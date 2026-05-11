@@ -218,7 +218,7 @@
   {
     "GroupId": "group_dungeon_ancient_rock_throne_1_5",
     "SlotIndex": 1,
-    "CharacterModelId": "char_sw_light_golem",
+    "CharacterModelId": "char_sw_light_warbear",
     "Row": "Back",
     "Column": 1,
     "EnemyType": "首领",
@@ -470,7 +470,7 @@
   {
     "GroupId": "group_dungeon_ancient_rock_throne_2_5",
     "SlotIndex": 1,
-    "CharacterModelId": "char_sw_light_golem",
+    "CharacterModelId": "char_sw_light_warbear",
     "Row": "Back",
     "Column": 1,
     "EnemyType": "首领",
@@ -722,7 +722,7 @@
   {
     "GroupId": "group_dungeon_ancient_rock_throne_3_5",
     "SlotIndex": 1,
-    "CharacterModelId": "char_sw_light_golem",
+    "CharacterModelId": "char_sw_light_warbear",
     "Row": "Back",
     "Column": 1,
     "EnemyType": "首领",
@@ -974,7 +974,7 @@
   {
     "GroupId": "group_dungeon_ancient_rock_throne_4_5",
     "SlotIndex": 1,
-    "CharacterModelId": "char_sw_light_golem",
+    "CharacterModelId": "char_sw_light_warbear",
     "Row": "Back",
     "Column": 1,
     "EnemyType": "首领",
@@ -1226,7 +1226,7 @@
   {
     "GroupId": "group_dungeon_ancient_rock_throne_5_5",
     "SlotIndex": 1,
-    "CharacterModelId": "char_sw_light_golem",
+    "CharacterModelId": "char_sw_light_warbear",
     "Row": "Back",
     "Column": 1,
     "EnemyType": "首领",
@@ -1478,7 +1478,7 @@
   {
     "GroupId": "group_dungeon_ancient_rock_throne_6_5",
     "SlotIndex": 1,
-    "CharacterModelId": "char_sw_light_golem",
+    "CharacterModelId": "char_sw_light_warbear",
     "Row": "Back",
     "Column": 1,
     "EnemyType": "首领",
@@ -1730,7 +1730,7 @@
   {
     "GroupId": "group_dungeon_ancient_rock_throne_7_5",
     "SlotIndex": 1,
-    "CharacterModelId": "char_sw_light_golem",
+    "CharacterModelId": "char_sw_light_warbear",
     "Row": "Back",
     "Column": 1,
     "EnemyType": "首领",
@@ -1982,7 +1982,7 @@
   {
     "GroupId": "group_dungeon_ancient_rock_throne_8_5",
     "SlotIndex": 1,
-    "CharacterModelId": "char_sw_light_golem",
+    "CharacterModelId": "char_sw_light_warbear",
     "Row": "Back",
     "Column": 1,
     "EnemyType": "首领",
@@ -2234,7 +2234,7 @@
   {
     "GroupId": "group_dungeon_ancient_rock_throne_9_5",
     "SlotIndex": 1,
-    "CharacterModelId": "char_sw_light_golem",
+    "CharacterModelId": "char_sw_light_warbear",
     "Row": "Back",
     "Column": 1,
     "EnemyType": "首领",
@@ -2486,7 +2486,7 @@
   {
     "GroupId": "group_dungeon_ancient_rock_throne_10_5",
     "SlotIndex": 1,
-    "CharacterModelId": "char_sw_light_golem",
+    "CharacterModelId": "char_sw_light_warbear",
     "Row": "Back",
     "Column": 1,
     "EnemyType": "首领",
@@ -2738,7 +2738,7 @@
   {
     "GroupId": "group_dungeon_ancient_rock_throne_11_5",
     "SlotIndex": 1,
-    "CharacterModelId": "char_sw_light_golem",
+    "CharacterModelId": "char_sw_light_warbear",
     "Row": "Back",
     "Column": 1,
     "EnemyType": "首领",
@@ -2894,7 +2894,7 @@
   {
     "GroupId": "group_dungeon_crimson_abyss_1_3",
     "SlotIndex": 1,
-    "CharacterModelId": "char_sw_fire_serpent",
+    "CharacterModelId": "char_sw_fire_imp",
     "Row": "Back",
     "Column": 1,
     "EnemyType": "精英",
@@ -2990,7 +2990,7 @@
   {
     "GroupId": "group_dungeon_crimson_abyss_1_5",
     "SlotIndex": 1,
-    "CharacterModelId": "char_sw_fire_dragon",
+    "CharacterModelId": "char_sw_fire_yeti",
     "Row": "Back",
     "Column": 1,
     "EnemyType": "首领",
@@ -3146,7 +3146,7 @@
   {
     "GroupId": "group_dungeon_crimson_abyss_2_3",
     "SlotIndex": 1,
-    "CharacterModelId": "char_sw_fire_serpent",
+    "CharacterModelId": "char_sw_fire_imp",
     "Row": "Back",
     "Column": 1,
     "EnemyType": "精英",
@@ -3242,7 +3242,7 @@
   {
     "GroupId": "group_dungeon_crimson_abyss_2_5",
     "SlotIndex": 1,
-    "CharacterModelId": "char_sw_fire_dragon",
+    "CharacterModelId": "char_sw_fire_yeti",
     "Row": "Back",
     "Column": 1,
     "EnemyType": "首领",
@@ -3398,7 +3398,7 @@
   {
     "GroupId": "group_dungeon_crimson_abyss_3_3",
     "SlotIndex": 1,
-    "CharacterModelId": "char_sw_fire_serpent",
+    "CharacterModelId": "char_sw_fire_imp",
     "Row": "Back",
     "Column": 1,
     "EnemyType": "精英",
@@ -3494,7 +3494,7 @@
   {
     "GroupId": "group_dungeon_crimson_abyss_3_5",
     "SlotIndex": 1,
-    "CharacterModelId": "char_sw_fire_dragon",
+    "CharacterModelId": "char_sw_fire_yeti",
     "Row": "Back",
     "Column": 1,
     "EnemyType": "首领",
@@ -3650,7 +3650,7 @@
   {
     "GroupId": "group_dungeon_crimson_abyss_4_3",
     "SlotIndex": 1,
-    "CharacterModelId": "char_sw_fire_serpent",
+    "CharacterModelId": "char_sw_fire_imp",
     "Row": "Back",
     "Column": 1,
     "EnemyType": "精英",
@@ -3746,7 +3746,7 @@
   {
     "GroupId": "group_dungeon_crimson_abyss_4_5",
     "SlotIndex": 1,
-    "CharacterModelId": "char_sw_fire_dragon",
+    "CharacterModelId": "char_sw_fire_yeti",
     "Row": "Back",
     "Column": 1,
     "EnemyType": "首领",
@@ -3902,7 +3902,7 @@
   {
     "GroupId": "group_dungeon_crimson_abyss_5_3",
     "SlotIndex": 1,
-    "CharacterModelId": "char_sw_fire_serpent",
+    "CharacterModelId": "char_sw_fire_imp",
     "Row": "Back",
     "Column": 1,
     "EnemyType": "精英",
@@ -3998,7 +3998,7 @@
   {
     "GroupId": "group_dungeon_crimson_abyss_5_5",
     "SlotIndex": 1,
-    "CharacterModelId": "char_sw_fire_dragon",
+    "CharacterModelId": "char_sw_fire_yeti",
     "Row": "Back",
     "Column": 1,
     "EnemyType": "首领",
@@ -4154,7 +4154,7 @@
   {
     "GroupId": "group_dungeon_crimson_abyss_6_3",
     "SlotIndex": 1,
-    "CharacterModelId": "char_sw_fire_serpent",
+    "CharacterModelId": "char_sw_fire_imp",
     "Row": "Back",
     "Column": 1,
     "EnemyType": "精英",
@@ -4250,7 +4250,7 @@
   {
     "GroupId": "group_dungeon_crimson_abyss_6_5",
     "SlotIndex": 1,
-    "CharacterModelId": "char_sw_fire_dragon",
+    "CharacterModelId": "char_sw_fire_yeti",
     "Row": "Back",
     "Column": 1,
     "EnemyType": "首领",
@@ -4406,7 +4406,7 @@
   {
     "GroupId": "group_dungeon_crimson_abyss_7_3",
     "SlotIndex": 1,
-    "CharacterModelId": "char_sw_fire_serpent",
+    "CharacterModelId": "char_sw_fire_imp",
     "Row": "Back",
     "Column": 1,
     "EnemyType": "精英",
@@ -4502,7 +4502,7 @@
   {
     "GroupId": "group_dungeon_crimson_abyss_7_5",
     "SlotIndex": 1,
-    "CharacterModelId": "char_sw_fire_dragon",
+    "CharacterModelId": "char_sw_fire_yeti",
     "Row": "Back",
     "Column": 1,
     "EnemyType": "首领",
@@ -4658,7 +4658,7 @@
   {
     "GroupId": "group_dungeon_crimson_abyss_8_3",
     "SlotIndex": 1,
-    "CharacterModelId": "char_sw_fire_serpent",
+    "CharacterModelId": "char_sw_fire_imp",
     "Row": "Back",
     "Column": 1,
     "EnemyType": "精英",
@@ -4754,7 +4754,7 @@
   {
     "GroupId": "group_dungeon_crimson_abyss_8_5",
     "SlotIndex": 1,
-    "CharacterModelId": "char_sw_fire_dragon",
+    "CharacterModelId": "char_sw_fire_yeti",
     "Row": "Back",
     "Column": 1,
     "EnemyType": "首领",
@@ -4910,7 +4910,7 @@
   {
     "GroupId": "group_dungeon_crimson_abyss_9_3",
     "SlotIndex": 1,
-    "CharacterModelId": "char_sw_fire_serpent",
+    "CharacterModelId": "char_sw_fire_imp",
     "Row": "Back",
     "Column": 1,
     "EnemyType": "精英",
@@ -5006,7 +5006,7 @@
   {
     "GroupId": "group_dungeon_crimson_abyss_9_5",
     "SlotIndex": 1,
-    "CharacterModelId": "char_sw_fire_dragon",
+    "CharacterModelId": "char_sw_fire_yeti",
     "Row": "Back",
     "Column": 1,
     "EnemyType": "首领",
@@ -5162,7 +5162,7 @@
   {
     "GroupId": "group_dungeon_crimson_abyss_10_3",
     "SlotIndex": 1,
-    "CharacterModelId": "char_sw_fire_serpent",
+    "CharacterModelId": "char_sw_fire_imp",
     "Row": "Back",
     "Column": 1,
     "EnemyType": "精英",
@@ -5258,7 +5258,7 @@
   {
     "GroupId": "group_dungeon_crimson_abyss_10_5",
     "SlotIndex": 1,
-    "CharacterModelId": "char_sw_fire_dragon",
+    "CharacterModelId": "char_sw_fire_yeti",
     "Row": "Back",
     "Column": 1,
     "EnemyType": "首领",
@@ -5414,7 +5414,7 @@
   {
     "GroupId": "group_dungeon_crimson_abyss_11_3",
     "SlotIndex": 1,
-    "CharacterModelId": "char_sw_fire_serpent",
+    "CharacterModelId": "char_sw_fire_imp",
     "Row": "Back",
     "Column": 1,
     "EnemyType": "精英",
@@ -5510,7 +5510,7 @@
   {
     "GroupId": "group_dungeon_crimson_abyss_11_5",
     "SlotIndex": 1,
-    "CharacterModelId": "char_sw_fire_dragon",
+    "CharacterModelId": "char_sw_fire_yeti",
     "Row": "Back",
     "Column": 1,
     "EnemyType": "首领",
@@ -5666,7 +5666,7 @@
   {
     "GroupId": "group_dungeon_soul_sanctum_1_3",
     "SlotIndex": 1,
-    "CharacterModelId": "char_sw_dark_lich",
+    "CharacterModelId": "char_sw_dark_imp",
     "Row": "Back",
     "Column": 1,
     "EnemyType": "精英",
@@ -5762,7 +5762,7 @@
   {
     "GroupId": "group_dungeon_soul_sanctum_1_5",
     "SlotIndex": 1,
-    "CharacterModelId": "char_sw_dark_death_knight",
+    "CharacterModelId": "char_sw_dark_vagabond",
     "Row": "Back",
     "Column": 1,
     "EnemyType": "首领",
@@ -5918,7 +5918,7 @@
   {
     "GroupId": "group_dungeon_soul_sanctum_2_3",
     "SlotIndex": 1,
-    "CharacterModelId": "char_sw_dark_lich",
+    "CharacterModelId": "char_sw_dark_imp",
     "Row": "Back",
     "Column": 1,
     "EnemyType": "精英",
@@ -6014,7 +6014,7 @@
   {
     "GroupId": "group_dungeon_soul_sanctum_2_5",
     "SlotIndex": 1,
-    "CharacterModelId": "char_sw_dark_death_knight",
+    "CharacterModelId": "char_sw_dark_vagabond",
     "Row": "Back",
     "Column": 1,
     "EnemyType": "首领",
@@ -6170,7 +6170,7 @@
   {
     "GroupId": "group_dungeon_soul_sanctum_3_3",
     "SlotIndex": 1,
-    "CharacterModelId": "char_sw_dark_lich",
+    "CharacterModelId": "char_sw_dark_imp",
     "Row": "Back",
     "Column": 1,
     "EnemyType": "精英",
@@ -6266,7 +6266,7 @@
   {
     "GroupId": "group_dungeon_soul_sanctum_3_5",
     "SlotIndex": 1,
-    "CharacterModelId": "char_sw_dark_death_knight",
+    "CharacterModelId": "char_sw_dark_vagabond",
     "Row": "Back",
     "Column": 1,
     "EnemyType": "首领",
@@ -6422,7 +6422,7 @@
   {
     "GroupId": "group_dungeon_soul_sanctum_4_3",
     "SlotIndex": 1,
-    "CharacterModelId": "char_sw_dark_lich",
+    "CharacterModelId": "char_sw_dark_imp",
     "Row": "Back",
     "Column": 1,
     "EnemyType": "精英",
@@ -6518,7 +6518,7 @@
   {
     "GroupId": "group_dungeon_soul_sanctum_4_5",
     "SlotIndex": 1,
-    "CharacterModelId": "char_sw_dark_death_knight",
+    "CharacterModelId": "char_sw_dark_vagabond",
     "Row": "Back",
     "Column": 1,
     "EnemyType": "首领",
@@ -6674,7 +6674,7 @@
   {
     "GroupId": "group_dungeon_soul_sanctum_5_3",
     "SlotIndex": 1,
-    "CharacterModelId": "char_sw_dark_lich",
+    "CharacterModelId": "char_sw_dark_imp",
     "Row": "Back",
     "Column": 1,
     "EnemyType": "精英",
@@ -6770,7 +6770,7 @@
   {
     "GroupId": "group_dungeon_soul_sanctum_5_5",
     "SlotIndex": 1,
-    "CharacterModelId": "char_sw_dark_death_knight",
+    "CharacterModelId": "char_sw_dark_vagabond",
     "Row": "Back",
     "Column": 1,
     "EnemyType": "首领",
@@ -6926,7 +6926,7 @@
   {
     "GroupId": "group_dungeon_soul_sanctum_6_3",
     "SlotIndex": 1,
-    "CharacterModelId": "char_sw_dark_lich",
+    "CharacterModelId": "char_sw_dark_imp",
     "Row": "Back",
     "Column": 1,
     "EnemyType": "精英",
@@ -7022,7 +7022,7 @@
   {
     "GroupId": "group_dungeon_soul_sanctum_6_5",
     "SlotIndex": 1,
-    "CharacterModelId": "char_sw_dark_death_knight",
+    "CharacterModelId": "char_sw_dark_vagabond",
     "Row": "Back",
     "Column": 1,
     "EnemyType": "首领",
@@ -7178,7 +7178,7 @@
   {
     "GroupId": "group_dungeon_soul_sanctum_7_3",
     "SlotIndex": 1,
-    "CharacterModelId": "char_sw_dark_lich",
+    "CharacterModelId": "char_sw_dark_imp",
     "Row": "Back",
     "Column": 1,
     "EnemyType": "精英",
@@ -7274,7 +7274,7 @@
   {
     "GroupId": "group_dungeon_soul_sanctum_7_5",
     "SlotIndex": 1,
-    "CharacterModelId": "char_sw_dark_death_knight",
+    "CharacterModelId": "char_sw_dark_vagabond",
     "Row": "Back",
     "Column": 1,
     "EnemyType": "首领",
@@ -7430,7 +7430,7 @@
   {
     "GroupId": "group_dungeon_soul_sanctum_8_3",
     "SlotIndex": 1,
-    "CharacterModelId": "char_sw_dark_lich",
+    "CharacterModelId": "char_sw_dark_imp",
     "Row": "Back",
     "Column": 1,
     "EnemyType": "精英",
@@ -7526,7 +7526,7 @@
   {
     "GroupId": "group_dungeon_soul_sanctum_8_5",
     "SlotIndex": 1,
-    "CharacterModelId": "char_sw_dark_death_knight",
+    "CharacterModelId": "char_sw_dark_vagabond",
     "Row": "Back",
     "Column": 1,
     "EnemyType": "首领",
@@ -7682,7 +7682,7 @@
   {
     "GroupId": "group_dungeon_soul_sanctum_9_3",
     "SlotIndex": 1,
-    "CharacterModelId": "char_sw_dark_lich",
+    "CharacterModelId": "char_sw_dark_imp",
     "Row": "Back",
     "Column": 1,
     "EnemyType": "精英",
@@ -7778,7 +7778,7 @@
   {
     "GroupId": "group_dungeon_soul_sanctum_9_5",
     "SlotIndex": 1,
-    "CharacterModelId": "char_sw_dark_death_knight",
+    "CharacterModelId": "char_sw_dark_vagabond",
     "Row": "Back",
     "Column": 1,
     "EnemyType": "首领",
@@ -7934,7 +7934,7 @@
   {
     "GroupId": "group_dungeon_soul_sanctum_10_3",
     "SlotIndex": 1,
-    "CharacterModelId": "char_sw_dark_lich",
+    "CharacterModelId": "char_sw_dark_imp",
     "Row": "Back",
     "Column": 1,
     "EnemyType": "精英",
@@ -8030,7 +8030,7 @@
   {
     "GroupId": "group_dungeon_soul_sanctum_10_5",
     "SlotIndex": 1,
-    "CharacterModelId": "char_sw_dark_death_knight",
+    "CharacterModelId": "char_sw_dark_vagabond",
     "Row": "Back",
     "Column": 1,
     "EnemyType": "首领",
@@ -8186,7 +8186,7 @@
   {
     "GroupId": "group_dungeon_soul_sanctum_11_3",
     "SlotIndex": 1,
-    "CharacterModelId": "char_sw_dark_lich",
+    "CharacterModelId": "char_sw_dark_imp",
     "Row": "Back",
     "Column": 1,
     "EnemyType": "精英",
@@ -8282,7 +8282,7 @@
   {
     "GroupId": "group_dungeon_soul_sanctum_11_5",
     "SlotIndex": 1,
-    "CharacterModelId": "char_sw_dark_death_knight",
+    "CharacterModelId": "char_sw_dark_vagabond",
     "Row": "Back",
     "Column": 1,
     "EnemyType": "首领",

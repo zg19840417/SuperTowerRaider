@@ -137,10 +137,9 @@ PLAYER_LEVEL_99_BASE_RATING_TARGET = round(QUALITY_BASE_RATING_TARGETS["R"] * R_
 MAX_PLAYER_ENEMY_LEVEL_GAP = 3
 TOWER_ENEMY_OVERLEVEL_GATE_STEP = 0.25
 TOWER_ENEMY_OVERLEVEL_GATE_CAP = 2.00
-DEFAULT_BATTLE_SHADOW_ANCHOR_Y = 0.05
-SPECIAL_BATTLE_SHADOW_ANCHOR_Y_BY_FAMILY = {
-    "elemental": -0.08,
-    "high_elemental": -0.08,
+DEFAULT_BATTLE_SHADOW_ANCHOR_Y = 0.0
+SPECIAL_BATTLE_SHADOW_ANCHOR_Y_BY_MODEL_ID = {
+    "char_sw_water_elemental": 0.1,
 }
 DISABLED_INCOMPLETE_PLAYER_CHARACTER_IDS = {
     "char_sw_water_fairy_queen",
@@ -161,12 +160,7 @@ SPECIAL_CHARACTER_STAT_QUALITY_OVERRIDES = {
 
 
 def battle_shadow_anchor_y(char_id):
-    parts = str(char_id or "").split("_")
-    if len(parts) >= 4 and parts[0] == "char" and parts[1] == "sw":
-        family = "_".join(parts[3:])
-        if family in SPECIAL_BATTLE_SHADOW_ANCHOR_Y_BY_FAMILY:
-            return SPECIAL_BATTLE_SHADOW_ANCHOR_Y_BY_FAMILY[family]
-    return DEFAULT_BATTLE_SHADOW_ANCHOR_Y
+    return SPECIAL_BATTLE_SHADOW_ANCHOR_Y_BY_MODEL_ID.get(str(char_id or ""), DEFAULT_BATTLE_SHADOW_ANCHOR_Y)
 MANUAL_PLAYER_FAMILY_KEYS = {
     "boomerang",
     "chakram",
@@ -3450,7 +3444,7 @@ def main():
     IDX_ELEMENT = 7
     IDX_QUALITY = 8
     IDX_DEFAULT_ROW = 10
-    IDX_ENABLED = 24
+    IDX_ENABLED = 25
 
     birth_quality_by_family = {
         "ifrit": "UR",
@@ -4694,7 +4688,7 @@ def main():
     sheets["TowerBossCharacterReward"].extend([
         [1, "char_sw_water_howl", "第3人：水 R 辅助霍尔，补齐治疗辅助"],
         [2, "char_sw_fire_warbear", "第4人：火 R 防御战熊，补齐第二前排"],
-        [3, "char_sw_water_elemental", "第5人：水 R 攻击元素，补齐后排输出"],
+        [3, "char_sw_water_viking", "第5人：水 R 攻击维京，补齐后排输出"],
     ])
 
     dungeon_texts = {
@@ -4756,17 +4750,17 @@ def main():
         "dungeon_ancient_rock_throne": {
             "Monster": ["monster_sw_scenario_wind_defense_forest_keeper", "monster_sw_scenario_wind_attack_monster_flower", "monster_sw_scenario_wind_support_mushroom", "monster_sw_scenario_light_defense_low_elemental", "monster_sw_scenario_dark_support_mimick"],
             "Elite": ["char_sw_wind_warbear", "monster_sw_scenario_wind_defense_forest_keeper", "monster_sw_scenario_wind_attack_monster_flower"],
-            "Boss": ["char_sw_light_golem", "monster_sw_scenario_light_defense_low_elemental", "monster_sw_scenario_dark_support_mimick"],
+            "Boss": ["char_sw_light_warbear", "monster_sw_scenario_light_defense_low_elemental", "monster_sw_scenario_dark_support_mimick"],
         },
         "dungeon_crimson_abyss": {
             "Monster": ["monster_sw_scenario_fire_defense_sandman", "monster_sw_scenario_fire_attack_battle_scorpion", "monster_sw_scenario_fire_support_mischievous_bat", "monster_sw_scenario_light_support_ghost", "monster_sw_scenario_dark_attack_skull_soldier"],
-            "Elite": ["char_sw_fire_serpent", "monster_sw_scenario_fire_defense_sandman", "monster_sw_scenario_fire_attack_battle_scorpion"],
-            "Boss": ["char_sw_fire_dragon", "monster_sw_scenario_fire_support_mischievous_bat", "monster_sw_scenario_dark_attack_skull_soldier"],
+            "Elite": ["char_sw_fire_imp", "monster_sw_scenario_fire_defense_sandman", "monster_sw_scenario_fire_attack_battle_scorpion"],
+            "Boss": ["char_sw_fire_yeti", "monster_sw_scenario_fire_support_mischievous_bat", "monster_sw_scenario_dark_attack_skull_soldier"],
         },
         "dungeon_soul_sanctum": {
             "Monster": ["monster_sw_scenario_dark_attack_skull_soldier", "monster_sw_scenario_dark_support_mimick", "monster_sw_scenario_light_support_ghost", "monster_sw_scenario_wind_support_mushroom", "monster_sw_scenario_water_support_mimick"],
-            "Elite": ["char_sw_dark_lich", "monster_sw_scenario_dark_attack_skull_soldier", "monster_sw_scenario_dark_support_mimick"],
-            "Boss": ["char_sw_dark_death_knight", "monster_sw_scenario_dark_attack_skull_soldier", "monster_sw_scenario_light_support_ghost"],
+            "Elite": ["char_sw_dark_imp", "monster_sw_scenario_dark_attack_skull_soldier", "monster_sw_scenario_dark_support_mimick"],
+            "Boss": ["char_sw_dark_vagabond", "monster_sw_scenario_dark_attack_skull_soldier", "monster_sw_scenario_light_support_ghost"],
         },
     }
 

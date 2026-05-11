@@ -299,7 +299,7 @@ namespace SuperTower.Runtime.UI
             pawn.anchorMax = new Vector2(0.95f, 0.90f);
             pawn.offsetMin = Vector2.zero;
             pawn.offsetMax = Vector2.zero;
-            if (!BuildSpriteBattlePawn(pawn, unit, TeamBattlefieldSpriteSize, 0.05f, true, true))
+            if (!BuildSpriteBattlePawn(pawn, unit, TeamBattlefieldSpriteSize, CharacterRosterPawnBottomAnchorY, true))
             {
                 BuildPlanePawnShadow(pawn, unit);
                 BuildProceduralBattlePawn(pawn, unit);

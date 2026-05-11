@@ -505,6 +505,9 @@ namespace SuperTower.Runtime.UI
         private const float InscriptionBookBagHorizontalPadding = 18f;
         private const int InscriptionBookWriteColumns = 5;
         private const float CharacterRosterSpriteSize = 210f;
+        private const float CharacterRosterPawnBottomAnchorY = -0.08f;
+        private const float CharacterRosterFloorAnchorY = 0.11f;
+        private const float CharacterRosterPawnToFloorAnchorDeltaY = CharacterRosterFloorAnchorY - CharacterRosterPawnBottomAnchorY;
         private const float RoleDetailPanelHeight = 645f;
         private const float CharacterSummaryLeftWeight = 50f;
         private const float CharacterSummaryRightWeight = 50f;
@@ -2426,7 +2429,7 @@ namespace SuperTower.Runtime.UI
             pawn.sizeDelta = new Vector2(420f, 420f);
             pawn.anchoredPosition = new Vector2(0f, -8f);
             var unit = BuildCharacterDisplayUnit(character);
-            if (!BuildSpriteBattlePawn(pawn, unit, 420f, 0f, false, false))
+            if (!BuildSpriteBattlePawn(pawn, unit, 420f, 0f, false))
             {
                 BuildProceduralBattlePawn(pawn, unit);
             }
@@ -2834,7 +2837,7 @@ namespace SuperTower.Runtime.UI
             pawn.offsetMin = new Vector2(0f, 24f);
             pawn.offsetMax = new Vector2(0f, -16f);
             var unit = BuildCharacterDisplayUnit(character);
-            if (!BuildSpriteBattlePawn(pawn, unit, 430f, 0.02f, false, false))
+            if (!BuildSpriteBattlePawn(pawn, unit, 430f, 0.02f, false))
             {
                 BuildProceduralBattlePawn(pawn, unit);
             }
@@ -5430,30 +5433,33 @@ namespace SuperTower.Runtime.UI
             tip.anchorMin = new Vector2(0.5f, 0.5f);
             tip.anchorMax = new Vector2(0.5f, 0.5f);
             tip.pivot = new Vector2(0.5f, 1f);
-            tip.sizeDelta = new Vector2(480f, 410f);
+            tip.sizeDelta = new Vector2(480f, 178f);
             tip.anchoredPosition = ResolveRoleTriTagTipPosition(source, tip.sizeDelta);
+            tip.gameObject.AddComponent<Mask>().showMaskGraphic = true;
             var layout = tip.gameObject.AddComponent<VerticalLayoutGroup>();
-            layout.padding = new RectOffset(24, 24, 22, 22);
-            layout.spacing = 8f;
+            layout.padding = new RectOffset(24, 24, 8, 8);
+            layout.spacing = 0f;
             layout.childControlWidth = true;
             layout.childControlHeight = false;
 
-            var level = AddText(tip, "等级：" + character.Level, 30, FontStyle.Bold, TextColor, TextAnchor.MiddleLeft);
-            SetLayout(level.rectTransform, -1f, 42f, 1f, 0f);
+            var level = AddText(tip, "等级：" + character.Level, 24, FontStyle.Bold, TextColor, TextAnchor.MiddleLeft);
+            SetLayout(level.rectTransform, -1f, 24f, 1f, 0f);
             var elementId = ResolveCharacterElement(character);
-            var element = AddText(tip, "元素：" + ElementDisplayName(elementId), 30, FontStyle.Bold, TextColor, TextAnchor.MiddleLeft);
-            SetLayout(element.rectTransform, -1f, 42f, 1f, 0f);
-            var elementDesc = AddText(tip, ElementAdvantageDescription(elementId), 22, FontStyle.Normal, MutedTextColor, TextAnchor.UpperLeft);
+            var element = AddText(tip, "元素：" + ElementDisplayName(elementId), 24, FontStyle.Bold, TextColor, TextAnchor.MiddleLeft);
+            SetLayout(element.rectTransform, -1f, 24f, 1f, 0f);
+            var elementDesc = AddText(tip, ElementAdvantageDescription(elementId), 18, FontStyle.Normal, MutedTextColor, TextAnchor.UpperLeft);
             elementDesc.horizontalOverflow = HorizontalWrapMode.Wrap;
-            elementDesc.verticalOverflow = VerticalWrapMode.Overflow;
-            SetLayout(elementDesc.rectTransform, -1f, 118f, 1f, 0f);
+            elementDesc.verticalOverflow = VerticalWrapMode.Truncate;
+            elementDesc.lineSpacing = 1.02f;
+            SetLayout(elementDesc.rectTransform, -1f, 38f, 1f, 0f);
             var professionId = ResolveCharacterProfession(character);
-            var profession = AddText(tip, "职业：" + ProfessionDisplayName(professionId), 30, FontStyle.Bold, TextColor, TextAnchor.MiddleLeft);
-            SetLayout(profession.rectTransform, -1f, 42f, 1f, 0f);
-            var professionDesc = AddText(tip, ProfessionInnateDescription(professionId), 22, FontStyle.Normal, MutedTextColor, TextAnchor.UpperLeft);
+            var profession = AddText(tip, "职业：" + ProfessionDisplayName(professionId), 24, FontStyle.Bold, TextColor, TextAnchor.MiddleLeft);
+            SetLayout(profession.rectTransform, -1f, 24f, 1f, 0f);
+            var professionDesc = AddText(tip, ProfessionInnateDescription(professionId), 18, FontStyle.Normal, MutedTextColor, TextAnchor.UpperLeft);
             professionDesc.horizontalOverflow = HorizontalWrapMode.Wrap;
-            professionDesc.verticalOverflow = VerticalWrapMode.Overflow;
-            SetLayout(professionDesc.rectTransform, -1f, 70f, 1f, 0f);
+            professionDesc.verticalOverflow = VerticalWrapMode.Truncate;
+            professionDesc.lineSpacing = 1.02f;
+            SetLayout(professionDesc.rectTransform, -1f, 28f, 1f, 0f);
             tip.SetAsLastSibling();
         }
 
@@ -5471,7 +5477,8 @@ namespace SuperTower.Runtime.UI
             RectTransformUtility.ScreenPointToLocalPointInRectangle(root, screenPoint, null, out var localPoint);
             var rootRect = root.rect;
             var x = Mathf.Clamp(localPoint.x - tipSize.x * 0.34f, rootRect.xMin + tipSize.x * 0.5f + 12f, rootRect.xMax - tipSize.x * 0.5f - 12f);
-            var y = Mathf.Clamp(localPoint.y - 12f, rootRect.yMin + tipSize.y + 12f, rootRect.yMax - 12f);
+            var statPanelTopY = rootRect.yMin + rootRect.height * 0.35f - 4f;
+            var y = Mathf.Clamp(statPanelTopY + tipSize.y + 6f, rootRect.yMin + tipSize.y + 12f, rootRect.yMax - 12f);
             return new Vector2(x, y);
         }
 
@@ -5483,7 +5490,7 @@ namespace SuperTower.Runtime.UI
                 : element == "Wind" ? "水"
                 : element == "Light" ? "暗"
                 : "光";
-            return "对" + target + "属性目标额外造成20%最终伤害\n受到" + target + "属性目标攻击时伤害-20%";
+            return "攻击" + target + "属性目标：+20%伤害\n受" + target + "属性目标攻击：-20%伤害";
         }
 
         private static string ProfessionInnateDescription(string profession)
@@ -6671,7 +6678,7 @@ namespace SuperTower.Runtime.UI
 
         private void BuildPlanePawnShadow(RectTransform parent, BattleDisplayUnit unit)
         {
-            BuildPlanePawnEllipseShadow(parent, unit, 0.05f, 1f);
+            BuildPlanePawnEllipseShadow(parent, unit, CharacterRosterFloorAnchorY, 1f);
         }
 
         private void BuildPlanePawnEllipseShadow(RectTransform parent, BattleDisplayUnit unit, float bottomAnchorY, float widthScale, float alphaScale = 1f)
@@ -6692,144 +6699,6 @@ namespace SuperTower.Runtime.UI
             image.raycastTarget = false;
         }
 
-        private Texture2D CreateReadableTextureCopy(Texture2D source)
-        {
-            var temporary = RenderTexture.GetTemporary(source.width, source.height, 0, RenderTextureFormat.Default, RenderTextureReadWrite.Default);
-            var previous = RenderTexture.active;
-            Graphics.Blit(source, temporary);
-            RenderTexture.active = temporary;
-
-            var readable = new Texture2D(source.width, source.height, TextureFormat.RGBA32, false);
-            readable.ReadPixels(new Rect(0, 0, source.width, source.height), 0, 0);
-            readable.Apply(false, false);
-
-            RenderTexture.active = previous;
-            RenderTexture.ReleaseTemporary(temporary);
-            return readable;
-        }
-
-        private float ResolveSpriteVisibleFootOffset(BattleDisplayUnit unit, float spriteSize)
-        {
-            var sprite = LoadBattlePawnSprite(unit);
-            if (sprite == null || sprite.texture == null)
-            {
-                return 0f;
-            }
-
-            var rect = sprite.rect;
-            var texture = sprite.texture;
-            Texture2D readableTexture = null;
-            var startX = Mathf.Max(0, Mathf.FloorToInt(rect.xMin));
-            var startY = Mathf.Max(0, Mathf.FloorToInt(rect.yMin));
-            var width = Mathf.Max(1, Mathf.FloorToInt(rect.width));
-            var height = Mathf.Max(1, Mathf.FloorToInt(rect.height));
-            try
-            {
-                if (!texture.isReadable)
-                {
-                    readableTexture = CreateReadableTextureCopy(texture);
-                    texture = readableTexture;
-                }
-
-                var fallbackVisibleY = -1;
-                var rowVisibleCounts = new int[height];
-                var rowCenterCounts = new int[height];
-                var rowSpans = new int[height];
-                var centerBandMinX = Mathf.RoundToInt(width * 0.18f);
-                var centerBandMaxX = Mathf.RoundToInt(width * 0.82f);
-                var maxVisiblePixels = 0;
-                var maxCenterPixels = 0;
-                for (var y = 0; y < height; y++)
-                {
-                    var py = Mathf.Clamp(startY + y, 0, texture.height - 1);
-                    var rowVisiblePixels = 0;
-                    var rowCenterPixels = 0;
-                    var minVisibleX = width;
-                    var maxVisibleX = -1;
-                    for (var x = 0; x < width; x++)
-                    {
-                        var px = Mathf.Clamp(startX + x, 0, texture.width - 1);
-                        if (texture.GetPixel(px, py).a > 0.08f)
-                        {
-                            if (fallbackVisibleY < 0)
-                            {
-                                fallbackVisibleY = y;
-                            }
-
-                            rowVisiblePixels++;
-                            minVisibleX = Mathf.Min(minVisibleX, x);
-                            maxVisibleX = Mathf.Max(maxVisibleX, x);
-                            if (x >= centerBandMinX && x <= centerBandMaxX)
-                            {
-                                rowCenterPixels++;
-                            }
-                        }
-                    }
-
-                    if (rowVisiblePixels > 0)
-                    {
-                        rowVisibleCounts[y] = rowVisiblePixels;
-                        rowCenterCounts[y] = rowCenterPixels;
-                        rowSpans[y] = maxVisibleX - minVisibleX + 1;
-                        maxVisiblePixels = Mathf.Max(maxVisiblePixels, rowVisiblePixels);
-                        maxCenterPixels = Mathf.Max(maxCenterPixels, rowCenterPixels);
-                    }
-                }
-
-                var stableRowPixelThreshold = Mathf.Max(18, Mathf.RoundToInt(maxVisiblePixels * 0.55f));
-                var stableRowSpanThreshold = Mathf.Max(28, Mathf.RoundToInt(width * 0.14f));
-                var centerBandPixelThreshold = Mathf.Max(12, Mathf.RoundToInt(maxCenterPixels * 0.35f));
-                if (ShouldUseSpriteBottomEdgeFoot(unit))
-                {
-                    stableRowPixelThreshold = Mathf.Max(8, Mathf.RoundToInt(maxVisiblePixels * 0.16f));
-                    stableRowSpanThreshold = Mathf.Max(10, Mathf.RoundToInt(width * 0.04f));
-                    centerBandPixelThreshold = Mathf.Max(6, Mathf.RoundToInt(maxCenterPixels * 0.10f));
-                }
-
-                for (var y = 0; y < height; y++)
-                {
-                    if (rowVisibleCounts[y] >= stableRowPixelThreshold
-                        && rowSpans[y] >= stableRowSpanThreshold
-                        && rowCenterCounts[y] >= centerBandPixelThreshold)
-                    {
-                        return CalculateSpriteFootOffset(spriteSize, rect, y);
-                    }
-                }
-
-                if (fallbackVisibleY >= 0)
-                {
-                    return CalculateSpriteFootOffset(spriteSize, rect, fallbackVisibleY);
-                }
-            }
-            catch (UnityException)
-            {
-                return 0f;
-            }
-            finally
-            {
-                if (readableTexture != null)
-                {
-                    Destroy(readableTexture);
-                }
-            }
-
-            return 0f;
-        }
-
-        private static bool ShouldUseSpriteBottomEdgeFoot(BattleDisplayUnit unit)
-        {
-            var modelId = unit == null ? string.Empty : unit.ModelId ?? string.Empty;
-            return modelId.Contains("_elemental");
-        }
-
-        private static float CalculateSpriteFootOffset(float spriteSize, Rect spriteRect, int visibleY)
-        {
-            var fitScale = spriteSize / Mathf.Max(spriteRect.width, spriteRect.height);
-            var renderedHeight = spriteRect.height * fitScale;
-            var bottomPadding = Mathf.Max(0f, (spriteSize - renderedHeight) * 0.5f);
-            return bottomPadding + visibleY * fitScale;
-        }
-
         private Sprite GetPlanePawnShadowSprite()
         {
             if (planePawnShadowSprite == null)
@@ -6842,15 +6711,15 @@ namespace SuperTower.Runtime.UI
 
         private bool BuildSpriteBattlePawn(RectTransform parent, BattleDisplayUnit unit)
         {
-            return BuildSpriteBattlePawn(parent, unit, PlaneBattleSpriteSize, 0.05f, true, true);
+            return BuildSpriteBattlePawn(parent, unit, PlaneBattleSpriteSize, CharacterRosterPawnBottomAnchorY, true);
         }
 
         private bool BuildSpriteBattlePawn(RectTransform parent, BattleDisplayUnit unit, float spriteSize, float bottomAnchorY)
         {
-            return BuildSpriteBattlePawn(parent, unit, spriteSize, bottomAnchorY, false, false);
+            return BuildSpriteBattlePawn(parent, unit, spriteSize, bottomAnchorY, false);
         }
 
-        private bool BuildSpriteBattlePawn(RectTransform parent, BattleDisplayUnit unit, float spriteSize, float bottomAnchorY, bool alignVisibleFootToAnchor, bool showGroundShadow)
+        private bool BuildSpriteBattlePawn(RectTransform parent, BattleDisplayUnit unit, float spriteSize, float bottomAnchorY, bool showGroundShadow)
         {
             var sprite = LoadBattlePawnSprite(unit);
             if (sprite == null)
@@ -6858,10 +6727,13 @@ namespace SuperTower.Runtime.UI
                 return false;
             }
 
-            var visibleFootOffset = alignVisibleFootToAnchor ? ResolveSpriteVisibleFootOffset(unit, spriteSize) : 0f;
             if (showGroundShadow)
             {
-                BuildPlanePawnEllipseShadow(parent, unit, ResolveBattleShadowAnchorY(unit), 1f);
+                BuildPlanePawnEllipseShadow(
+                    parent,
+                    unit,
+                    bottomAnchorY + CharacterRosterPawnToFloorAnchorDeltaY + ResolveBattleShadowAnchorYOffset(unit),
+                    1f);
             }
 
             var imageRoot = CreateContainer(parent, "SpritePawn");
@@ -6869,9 +6741,7 @@ namespace SuperTower.Runtime.UI
             imageRoot.anchorMax = new Vector2(0.5f, bottomAnchorY);
             imageRoot.pivot = new Vector2(0.5f, 0f);
             imageRoot.sizeDelta = new Vector2(spriteSize, spriteSize);
-            imageRoot.anchoredPosition = alignVisibleFootToAnchor
-                ? new Vector2(0f, -visibleFootOffset)
-                : Vector2.zero;
+            imageRoot.anchoredPosition = Vector2.zero;
 
             var image = imageRoot.gameObject.AddComponent<Image>();
             image.sprite = sprite;
@@ -6881,7 +6751,7 @@ namespace SuperTower.Runtime.UI
             return true;
         }
 
-        private float ResolveBattleShadowAnchorY(BattleDisplayUnit unit)
+        private float ResolveBattleShadowAnchorYOffset(BattleDisplayUnit unit)
         {
             var modelId = unit == null ? string.Empty : unit.ModelId ?? string.Empty;
             if (!string.IsNullOrWhiteSpace(modelId)
@@ -6893,7 +6763,7 @@ namespace SuperTower.Runtime.UI
                 return model.ShadowAnchorY;
             }
 
-            return 0.05f;
+            return 0f;
         }
 
         private Sprite LoadBattlePawnSprite(BattleDisplayUnit unit)
@@ -8703,7 +8573,7 @@ namespace SuperTower.Runtime.UI
             pawn.anchorMax = new Vector2(1f, 1f);
             pawn.offsetMin = Vector2.zero;
             pawn.offsetMax = Vector2.zero;
-            if (!BuildSpriteBattlePawn(pawn, unit, spec.SpriteSize, spec.PawnBottomAnchorY, false, false))
+            if (!BuildSpriteBattlePawn(pawn, unit, spec.SpriteSize, spec.PawnBottomAnchorY, false))
             {
                 BuildProceduralBattlePawn(pawn, unit);
             }
@@ -8779,7 +8649,7 @@ namespace SuperTower.Runtime.UI
                         CodexRosterCardGap,
                         CharacterRosterCardTopHeight,
                         CharacterRosterSpriteSize + 8f,
-                        -0.08f,
+                        CharacterRosterPawnBottomAnchorY,
                         20,
                         15,
                         new RectOffset(0, 0, 20, 20));
@@ -8790,7 +8660,7 @@ namespace SuperTower.Runtime.UI
                         CharacterRosterCardGap,
                         CharacterRosterCardTopHeight,
                         CharacterRosterSpriteSize,
-                        -0.08f,
+                        CharacterRosterPawnBottomAnchorY,
                         20,
                         15,
                         new RectOffset(
@@ -8805,7 +8675,7 @@ namespace SuperTower.Runtime.UI
                         RecruitResultCardGap,
                         CharacterRosterCardTopHeight,
                         CharacterRosterSpriteSize,
-                        -0.08f,
+                        CharacterRosterPawnBottomAnchorY,
                         20,
                         15,
                         new RectOffset(
@@ -8820,7 +8690,7 @@ namespace SuperTower.Runtime.UI
                         RecruitResultCardGap,
                         CharacterRosterCardTopHeight,
                         CharacterRosterSpriteSize,
-                        -0.08f,
+                        CharacterRosterPawnBottomAnchorY,
                         20,
                         15,
                         new RectOffset(6, 6, 6, 6));
@@ -8831,7 +8701,7 @@ namespace SuperTower.Runtime.UI
                         TeamStandbyCardGap,
                         CharacterRosterCardTopHeight,
                         CharacterRosterSpriteSize,
-                        -0.08f,
+                        CharacterRosterPawnBottomAnchorY,
                         20,
                         15,
                         new RectOffset(10, 10, 14, 14));
@@ -8842,7 +8712,7 @@ namespace SuperTower.Runtime.UI
                         CharacterRosterCardGap,
                         CharacterRosterCardTopHeight,
                         CharacterRosterSpriteSize,
-                        -0.08f,
+                        CharacterRosterPawnBottomAnchorY,
                         20,
                         15,
                         new RectOffset(
@@ -9209,7 +9079,7 @@ namespace SuperTower.Runtime.UI
                 pawn.sizeDelta = new Vector2(560f, 560f);
                 pawn.anchoredPosition = Vector2.zero;
                 var unit = BuildCharacterDisplayUnit(character);
-                if (!BuildSpriteBattlePawn(pawn, unit, 560f, 0f, false, false))
+                if (!BuildSpriteBattlePawn(pawn, unit, 560f, 0f, false))
                 {
                     AddIconImage(frame, "team", 120f);
                 }

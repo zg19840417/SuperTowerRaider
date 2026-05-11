@@ -27,20 +27,23 @@
 - `Assets/Scripts/Runtime/UI/GameUiTeamPanel.cs` 已承接队伍页、玩法队伍预设、阵型棋盘、待选角色和队伍拖拽投放逻辑，后续队伍编成展示优先在该模块内收敛。
 - `Assets/Scripts/Runtime/Battle/BattleSimulator.cs` 已经偏大，后续新增技能机制时必须控制局部复杂度。
 - 运行时代码中仍存在直接显示文本，需要逐步收敛到 `LanguageText`。
+- 当前完整主数据以 `docs/数据表/templates/GameData_MVP.xlsx` 和 Unity JSON 保持一致；但 `tools/build_game_data_mvp.py` 依赖的原作自动导入源文件不在仓库中，直接重跑生成脚本会丢失大量角色、技能和文本数据。
 
 ## 危险项
 
 - 禁止继续把大型 UI 功能直接堆进 `GameUiRoot.cs`。
 - 禁止重新引入第二份 `GameData_MVP.xlsx` 模板。
 - 禁止直接修改 JSON 产物。
+- 禁止在原作自动导入源恢复前直接用 `tools/build_game_data_mvp.py` 覆盖当前完整 Excel。
 - 禁止为了未来玩法提前引入复杂框架或抽象层。
 
 ## 优先修复建议
 
 1. 后续 UI 功能优先拆分独立小模块，让 `GameUiRoot.cs` 逐步退回总入口和调度角色。
-2. 新增技能机制优先在 `BattleSimulator.cs` 内部做局部化处理，避免跨多个系统散落特殊逻辑。
-3. 新增显示文本优先进入 `LanguageText`，逐步减少运行时代码中的硬编码文本。
-4. 每次提交前检查是否误改 JSON、重复 Excel、Unity 包版本或大资源。
+2. 恢复或重新纳管原作自动导入源文件，使 `tools/build_game_data_mvp.py` 能稳定重建完整 Excel。
+3. 新增技能机制优先在 `BattleSimulator.cs` 内部做局部化处理，避免跨多个系统散落特殊逻辑。
+4. 新增显示文本优先进入 `LanguageText`，逐步减少运行时代码中的硬编码文本。
+5. 每次提交前检查是否误改 JSON、重复 Excel、Unity 包版本或大资源。
 
 ## 后续健康度复查标准
 
