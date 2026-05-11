@@ -1,4 +1,5 @@
 ﻿using System;
+using SuperTower.Runtime.Characters;
 using SuperTower.Runtime.Data;
 using SuperTower.Runtime.Recruit;
 using UnityEngine;
@@ -79,45 +80,57 @@ namespace SuperTower.Runtime.UI
             CharacterModelRecord wishModel = null;
             var hasWishModel = !string.IsNullOrWhiteSpace(wishModelId)
                 && runtime.Store.CharacterModelById.TryGetValue(wishModelId, out wishModel);
+            var codexCardSpec = GetCharacterCardSpec(CharacterCardProfile.Codex);
+            const float dockPadding = 8f;
+            const float dockTitleHeight = 28f;
+            const float dockProgressHeight = 24f;
+            const float dockGap = 4f;
 
             var dock = CreatePanel(parent, "RecruitWishDock", new Color(0.025f, 0.028f, 0.046f, 0.88f));
-            dock.anchorMin = new Vector2(0.78f, 0.54f);
-            dock.anchorMax = new Vector2(0.96f, 0.75f);
-            dock.offsetMin = Vector2.zero;
-            dock.offsetMax = Vector2.zero;
+            dock.anchorMin = new Vector2(0.86f, 0.64f);
+            dock.anchorMax = new Vector2(0.86f, 0.64f);
+            dock.pivot = new Vector2(0.5f, 0.5f);
+            dock.sizeDelta = new Vector2(
+                codexCardSpec.Width + dockPadding * 2f,
+                codexCardSpec.Height + dockTitleHeight + dockProgressHeight + dockGap * 2f + dockPadding * 2f);
+            dock.anchoredPosition = Vector2.zero;
             ApplyBattleCardShape(dock, new Color(0.025f, 0.028f, 0.046f, 0.88f));
+
+            var title = AddText(dock, "心愿单", 20, FontStyle.Bold, AccentColor, TextAnchor.MiddleCenter);
+            title.rectTransform.anchorMin = new Vector2(0f, 1f);
+            title.rectTransform.anchorMax = new Vector2(1f, 1f);
+            title.rectTransform.pivot = new Vector2(0.5f, 1f);
+            title.rectTransform.sizeDelta = new Vector2(0f, dockTitleHeight);
+            title.rectTransform.anchoredPosition = new Vector2(0f, -dockPadding);
+            AddTextOutline(title);
 
             if (hasWishModel)
             {
-                BuildRecruitWishDockCard(dock, wishModel);
+                BuildRecruitWishDockCard(dock, wishModel, codexCardSpec, dockTitleHeight, dockProgressHeight, dockGap);
             }
             else
             {
                 var plus = AddText(dock, "+", 54, FontStyle.Bold, Color.white, TextAnchor.MiddleCenter);
-                plus.rectTransform.anchorMin = new Vector2(0f, 0.32f);
-                plus.rectTransform.anchorMax = new Vector2(1f, 1f);
-                plus.rectTransform.offsetMin = Vector2.zero;
-                plus.rectTransform.offsetMax = Vector2.zero;
-
-                var label = AddText(dock, "心愿单", 22, FontStyle.Bold, TextColor, TextAnchor.MiddleCenter);
-                label.rectTransform.anchorMin = new Vector2(0f, 0.15f);
-                label.rectTransform.anchorMax = new Vector2(1f, 0.38f);
-                label.rectTransform.offsetMin = Vector2.zero;
-                label.rectTransform.offsetMax = Vector2.zero;
+                plus.rectTransform.anchorMin = new Vector2(0.5f, 0.5f);
+                plus.rectTransform.anchorMax = new Vector2(0.5f, 0.5f);
+                plus.rectTransform.pivot = new Vector2(0.5f, 0.5f);
+                plus.rectTransform.sizeDelta = new Vector2(codexCardSpec.Width, codexCardSpec.Height);
+                plus.rectTransform.anchoredPosition = new Vector2(0f, (dockProgressHeight - dockTitleHeight) * 0.5f);
             }
 
             var bar = CreatePanel(dock, "RecruitWishProgressBar", BackgroundColor);
-            bar.anchorMin = new Vector2(0.08f, 0.04f);
-            bar.anchorMax = new Vector2(0.92f, 0.17f);
-            bar.offsetMin = Vector2.zero;
-            bar.offsetMax = Vector2.zero;
+            bar.anchorMin = new Vector2(0.5f, 0f);
+            bar.anchorMax = new Vector2(0.5f, 0f);
+            bar.pivot = new Vector2(0.5f, 0f);
+            bar.sizeDelta = new Vector2(codexCardSpec.Width, dockProgressHeight);
+            bar.anchoredPosition = new Vector2(0f, dockPadding);
             ApplyBattleCardShape(bar, BackgroundColor);
             var fill = CreatePanel(bar, "Fill", PurpleColor);
             fill.anchorMin = Vector2.zero;
             fill.anchorMax = new Vector2(Mathf.Clamp01(current / (float)target), 1f);
             fill.offsetMin = Vector2.zero;
             fill.offsetMax = Vector2.zero;
-            var progressLabel = AddText(bar, "心愿进度 " + current + "/" + target, 16, FontStyle.Bold, TextColor, TextAnchor.MiddleCenter);
+            var progressLabel = AddText(bar, current + "/" + target, 16, FontStyle.Bold, TextColor, TextAnchor.MiddleCenter);
             Stretch(progressLabel.rectTransform);
             progressLabel.resizeTextForBestFit = true;
             progressLabel.resizeTextMinSize = 10;
@@ -139,7 +152,13 @@ namespace SuperTower.Runtime.UI
             AddCardButton(clickArea, ShowRecruitWishModal);
         }
 
-        private void BuildRecruitWishDockCard(RectTransform parent, CharacterModelRecord model)
+        private void BuildRecruitWishDockCard(
+            RectTransform parent,
+            CharacterModelRecord model,
+            CharacterCardSpec spec,
+            float titleHeight,
+            float progressHeight,
+            float gap)
         {
             var unit = CreateCodexDisplayUnit(model);
             if (unit == null)
@@ -148,11 +167,12 @@ namespace SuperTower.Runtime.UI
             }
 
             var cardHost = CreateContainer(parent, "RecruitWishSelectedCardHost");
-            cardHost.anchorMin = new Vector2(0.07f, 0.18f);
-            cardHost.anchorMax = new Vector2(0.93f, 0.96f);
-            cardHost.offsetMin = Vector2.zero;
-            cardHost.offsetMax = Vector2.zero;
-            var card = BuildCharacterDisplayCard(cardHost, unit, null, false, CharacterCardProfile.RecruitWish);
+            cardHost.anchorMin = new Vector2(0.5f, 0.5f);
+            cardHost.anchorMax = new Vector2(0.5f, 0.5f);
+            cardHost.pivot = new Vector2(0.5f, 0.5f);
+            cardHost.sizeDelta = new Vector2(spec.Width, spec.Height);
+            cardHost.anchoredPosition = new Vector2(0f, (progressHeight - titleHeight) * 0.5f);
+            var card = BuildCharacterDisplayCard(cardHost, unit, null, false, CharacterCardProfile.Codex);
             Stretch(card);
         }
 

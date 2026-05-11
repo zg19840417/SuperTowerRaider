@@ -137,6 +137,11 @@ PLAYER_LEVEL_99_BASE_RATING_TARGET = round(QUALITY_BASE_RATING_TARGETS["R"] * R_
 MAX_PLAYER_ENEMY_LEVEL_GAP = 3
 TOWER_ENEMY_OVERLEVEL_GATE_STEP = 0.25
 TOWER_ENEMY_OVERLEVEL_GATE_CAP = 2.00
+DEFAULT_BATTLE_SHADOW_ANCHOR_Y = 0.05
+SPECIAL_BATTLE_SHADOW_ANCHOR_Y_BY_FAMILY = {
+    "elemental": -0.08,
+    "high_elemental": -0.08,
+}
 DISABLED_INCOMPLETE_PLAYER_CHARACTER_IDS = {
     "char_sw_water_fairy_queen",
     "char_sw_fire_fairy_queen",
@@ -153,6 +158,15 @@ SPECIAL_CHARACTER_QUALITY_OVERRIDES = {
 SPECIAL_CHARACTER_STAT_QUALITY_OVERRIDES = {
     "char_sw_light_fairy_queen": "SSR",
 }
+
+
+def battle_shadow_anchor_y(char_id):
+    parts = str(char_id or "").split("_")
+    if len(parts) >= 4 and parts[0] == "char" and parts[1] == "sw":
+        family = "_".join(parts[3:])
+        if family in SPECIAL_BATTLE_SHADOW_ANCHOR_Y_BY_FAMILY:
+            return SPECIAL_BATTLE_SHADOW_ANCHOR_Y_BY_FAMILY[family]
+    return DEFAULT_BATTLE_SHADOW_ANCHOR_Y
 MANUAL_PLAYER_FAMILY_KEYS = {
     "boomerang",
     "chakram",
@@ -2470,7 +2484,7 @@ def main():
             ["CharacterStatMaxAccuracy", "100", "int", "效果命中显示上限"],
             ["CharacterStatMaxResistance", "100", "int", "效果抵抗显示上限"],
         ],
-        "CharacterModel": [["Id", "PrefixTextId", "NameTextId", "DescTextId", "IsMonster", "RoleType", "Profession", "Element", "QualityId", "SpriteId", "DefaultRow", "TemplateSkillIds", "GuaranteedSkillIds", "SkillRollChances", "WeightId", "InitRangeId", "AptitudeRangeId", "CodexLevel", "CodexSkillLevel", "CodexMaxHp", "CodexMaxAtk", "CodexMaxSpd", "ReleaseOrderId", "IsCollabFamily", "Enabled", "Comment"]],
+        "CharacterModel": [["Id", "PrefixTextId", "NameTextId", "DescTextId", "IsMonster", "RoleType", "Profession", "Element", "QualityId", "SpriteId", "DefaultRow", "TemplateSkillIds", "GuaranteedSkillIds", "SkillRollChances", "WeightId", "InitRangeId", "AptitudeRangeId", "CodexLevel", "CodexSkillLevel", "CodexMaxHp", "CodexMaxAtk", "CodexMaxSpd", "ShadowAnchorY", "ReleaseOrderId", "IsCollabFamily", "Enabled", "Comment"]],
         "CharacterInitRange": [["Id", "HpMin", "HpMax", "AtkMin", "AtkMax", "SpdMin", "SpdMax", "CritRateMin", "CritRateMax", "CritDamageMin", "CritDamageMax", "AccuracyMin", "AccuracyMax", "ResistanceMin", "ResistanceMax", "Comment"]],
         "CharacterAptitudeRange": [["Id", "HpAptMin", "HpAptMax", "AtkAptMin", "AtkAptMax", "SpdAptMin", "SpdAptMax", "CritRateAptMin", "CritRateAptMax", "CritDamageAptMin", "CritDamageAptMax", "AccuracyAptMin", "AccuracyAptMax", "ResistanceAptMin", "ResistanceAptMax", "Comment"]],
         "CharacterRatingWeight": [
@@ -3782,6 +3796,7 @@ def main():
             codex_max_hp,
             codex_max_atk,
             codex_max_spd,
+            battle_shadow_anchor_y(char_id),
             character_release_order_id(char_id, is_monster),
             "true" if is_collab_family(char_id, is_monster) else "false",
             "true" if enabled else "false",

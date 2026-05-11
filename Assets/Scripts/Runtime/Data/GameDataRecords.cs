@@ -44,6 +44,7 @@ namespace SuperTower.Runtime.Data
         public int CodexMaxHp;
         public int CodexMaxAtk;
         public int CodexMaxSpd;
+        public float ShadowAnchorY;
         public int ReleaseOrderId;
         public bool IsCollabFamily;
         public bool Enabled;

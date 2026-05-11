@@ -70,7 +70,6 @@ namespace SuperTower.Runtime.UI
             Preview,
             RecruitResult,
             RecruitReveal,
-            RecruitWish,
             TeamStandby
         }
 
@@ -6671,7 +6670,7 @@ namespace SuperTower.Runtime.UI
             BuildPlanePawnEllipseShadow(parent, unit, 0.05f, 1f);
         }
 
-        private void BuildPlanePawnEllipseShadow(RectTransform parent, BattleDisplayUnit unit, float bottomAnchorY, float widthScale)
+        private void BuildPlanePawnEllipseShadow(RectTransform parent, BattleDisplayUnit unit, float bottomAnchorY, float widthScale, float alphaScale = 1f)
         {
             var prominent = IsProminentEnemyUnit(unit);
             var typeScale = prominent ? 1.36f : 1.18f;
@@ -6685,7 +6684,7 @@ namespace SuperTower.Runtime.UI
 
             var image = shadow.gameObject.AddComponent<Image>();
             image.sprite = GetPlanePawnShadowSprite();
-            image.color = new Color(0f, 0f, 0f, prominent ? 0.76f : 0.68f);
+            image.color = new Color(0f, 0f, 0f, (prominent ? 0.76f : 0.68f) * alphaScale);
             image.raycastTarget = false;
         }
 
@@ -6728,20 +6727,74 @@ namespace SuperTower.Runtime.UI
                     texture = readableTexture;
                 }
 
+                var fallbackVisibleY = -1;
+                var rowVisibleCounts = new int[height];
+                var rowCenterCounts = new int[height];
+                var rowSpans = new int[height];
+                var centerBandMinX = Mathf.RoundToInt(width * 0.18f);
+                var centerBandMaxX = Mathf.RoundToInt(width * 0.82f);
+                var maxVisiblePixels = 0;
+                var maxCenterPixels = 0;
                 for (var y = 0; y < height; y++)
                 {
                     var py = Mathf.Clamp(startY + y, 0, texture.height - 1);
+                    var rowVisiblePixels = 0;
+                    var rowCenterPixels = 0;
+                    var minVisibleX = width;
+                    var maxVisibleX = -1;
                     for (var x = 0; x < width; x++)
                     {
                         var px = Mathf.Clamp(startX + x, 0, texture.width - 1);
                         if (texture.GetPixel(px, py).a > 0.08f)
                         {
-                            var fitScale = spriteSize / Mathf.Max(rect.width, rect.height);
-                            var renderedHeight = rect.height * fitScale;
-                            var bottomPadding = Mathf.Max(0f, (spriteSize - renderedHeight) * 0.5f);
-                            return bottomPadding + y * fitScale;
+                            if (fallbackVisibleY < 0)
+                            {
+                                fallbackVisibleY = y;
+                            }
+
+                            rowVisiblePixels++;
+                            minVisibleX = Mathf.Min(minVisibleX, x);
+                            maxVisibleX = Mathf.Max(maxVisibleX, x);
+                            if (x >= centerBandMinX && x <= centerBandMaxX)
+                            {
+                                rowCenterPixels++;
+                            }
                         }
                     }
+
+                    if (rowVisiblePixels > 0)
+                    {
+                        rowVisibleCounts[y] = rowVisiblePixels;
+                        rowCenterCounts[y] = rowCenterPixels;
+                        rowSpans[y] = maxVisibleX - minVisibleX + 1;
+                        maxVisiblePixels = Mathf.Max(maxVisiblePixels, rowVisiblePixels);
+                        maxCenterPixels = Mathf.Max(maxCenterPixels, rowCenterPixels);
+                    }
+                }
+
+                var stableRowPixelThreshold = Mathf.Max(18, Mathf.RoundToInt(maxVisiblePixels * 0.55f));
+                var stableRowSpanThreshold = Mathf.Max(28, Mathf.RoundToInt(width * 0.14f));
+                var centerBandPixelThreshold = Mathf.Max(12, Mathf.RoundToInt(maxCenterPixels * 0.35f));
+                if (ShouldUseSpriteBottomEdgeFoot(unit))
+                {
+                    stableRowPixelThreshold = Mathf.Max(8, Mathf.RoundToInt(maxVisiblePixels * 0.16f));
+                    stableRowSpanThreshold = Mathf.Max(10, Mathf.RoundToInt(width * 0.04f));
+                    centerBandPixelThreshold = Mathf.Max(6, Mathf.RoundToInt(maxCenterPixels * 0.10f));
+                }
+
+                for (var y = 0; y < height; y++)
+                {
+                    if (rowVisibleCounts[y] >= stableRowPixelThreshold
+                        && rowSpans[y] >= stableRowSpanThreshold
+                        && rowCenterCounts[y] >= centerBandPixelThreshold)
+                    {
+                        return CalculateSpriteFootOffset(spriteSize, rect, y);
+                    }
+                }
+
+                if (fallbackVisibleY >= 0)
+                {
+                    return CalculateSpriteFootOffset(spriteSize, rect, fallbackVisibleY);
                 }
             }
             catch (UnityException)
@@ -6759,6 +6812,20 @@ namespace SuperTower.Runtime.UI
             return 0f;
         }
 
+        private static bool ShouldUseSpriteBottomEdgeFoot(BattleDisplayUnit unit)
+        {
+            var modelId = unit == null ? string.Empty : unit.ModelId ?? string.Empty;
+            return modelId.Contains("_elemental");
+        }
+
+        private static float CalculateSpriteFootOffset(float spriteSize, Rect spriteRect, int visibleY)
+        {
+            var fitScale = spriteSize / Mathf.Max(spriteRect.width, spriteRect.height);
+            var renderedHeight = spriteRect.height * fitScale;
+            var bottomPadding = Mathf.Max(0f, (spriteSize - renderedHeight) * 0.5f);
+            return bottomPadding + visibleY * fitScale;
+        }
+
         private Sprite GetPlanePawnShadowSprite()
         {
             if (planePawnShadowSprite == null)
@@ -6771,7 +6838,7 @@ namespace SuperTower.Runtime.UI
 
         private bool BuildSpriteBattlePawn(RectTransform parent, BattleDisplayUnit unit)
         {
-            return BuildSpriteBattlePawn(parent, unit, PlaneBattleSpriteSize, 0.05f, true, true);
+            return BuildSpriteBattlePawn(parent, unit, PlaneBattleSpriteSize, ResolveBattleShadowAnchorY(unit), true, true);
         }
 
         private bool BuildSpriteBattlePawn(RectTransform parent, BattleDisplayUnit unit, float spriteSize, float bottomAnchorY)
@@ -6808,6 +6875,21 @@ namespace SuperTower.Runtime.UI
             image.preserveAspect = true;
             image.raycastTarget = false;
             return true;
+        }
+
+        private float ResolveBattleShadowAnchorY(BattleDisplayUnit unit)
+        {
+            var modelId = unit == null ? string.Empty : unit.ModelId ?? string.Empty;
+            if (!string.IsNullOrWhiteSpace(modelId)
+                && runtime != null
+                && runtime.Store != null
+                && runtime.Store.CharacterModelById.TryGetValue(modelId, out var model)
+                && Math.Abs(model.ShadowAnchorY) > 0.0001f)
+            {
+                return model.ShadowAnchorY;
+            }
+
+            return 0.05f;
         }
 
         private Sprite LoadBattlePawnSprite(BattleDisplayUnit unit)
@@ -9092,17 +9174,6 @@ namespace SuperTower.Runtime.UI
                         20,
                         15,
                         new RectOffset(6, 6, 6, 6));
-                case CharacterCardProfile.RecruitWish:
-                    return new CharacterCardSpec(
-                        120f,
-                        170f,
-                        0f,
-                        34f,
-                        150f,
-                        -0.08f,
-                        16,
-                        11,
-                        new RectOffset(0, 0, 0, 0));
                 case CharacterCardProfile.TeamStandby:
                     return new CharacterCardSpec(
                         TeamStandbyCardWidth,
