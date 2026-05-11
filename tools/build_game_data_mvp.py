@@ -142,7 +142,6 @@ DISABLED_INCOMPLETE_PLAYER_CHARACTER_IDS = {
     "char_sw_fire_fairy_queen",
     "char_sw_wind_fairy_queen",
     "char_sw_dark_fairy_queen",
-    "char_sw_wind_imperfect_kung_fu",
     "char_sw_fire_low_elemental",
     "char_sw_water_low_elemental",
     "char_sw_wind_low_elemental",
@@ -185,6 +184,7 @@ MANUAL_PLAYER_FAMILY_KEYS = {
 AUTO_IMPORT_FAMILY_KEY_BY_MANUAL_FAMILY = {
     "boomerang": "boomerang_warrior",
     "chakram": "chakram_dancer",
+    "martial_cat": "martialcat",
     "martialcat": "martial_cat",
     "mysticwitch": "mystic_witch",
 }
@@ -3985,6 +3985,9 @@ def main():
         auto_rows = []
         for family in auto_family_imports:
             family_key = sanitize_id(family.get("family_key"))
+            canonical_manual_family_key = AUTO_IMPORT_FAMILY_KEY_BY_MANUAL_FAMILY.get(family_key)
+            if canonical_manual_family_key in MANUAL_PLAYER_FAMILY_KEYS:
+                continue
             family_name = family_display_name_zh(family)
             original_family_name = original_family_display_name(family)
             for sw_element, monster in family.get("elements", {}).items():
