@@ -5442,24 +5442,24 @@ namespace SuperTower.Runtime.UI
             layout.childControlWidth = true;
             layout.childControlHeight = false;
 
-            var level = AddText(tip, "等级：" + character.Level, 24, FontStyle.Bold, TextColor, TextAnchor.MiddleLeft);
-            SetLayout(level.rectTransform, -1f, 24f, 1f, 0f);
+            var level = AddText(tip, "等级：" + character.Level, 22, FontStyle.Bold, TextColor, TextAnchor.MiddleLeft);
+            SetLayout(level.rectTransform, -1f, 22f, 1f, 0f);
             var elementId = ResolveCharacterElement(character);
-            var element = AddText(tip, "元素：" + ElementDisplayName(elementId), 24, FontStyle.Bold, TextColor, TextAnchor.MiddleLeft);
-            SetLayout(element.rectTransform, -1f, 24f, 1f, 0f);
-            var elementDesc = AddText(tip, ElementAdvantageDescription(elementId), 18, FontStyle.Normal, MutedTextColor, TextAnchor.UpperLeft);
+            var element = AddText(tip, "元素：" + ElementDisplayName(elementId), 22, FontStyle.Bold, TextColor, TextAnchor.MiddleLeft);
+            SetLayout(element.rectTransform, -1f, 22f, 1f, 0f);
+            var elementDesc = AddText(tip, ElementAdvantageDescription(elementId), 17, FontStyle.Normal, MutedTextColor, TextAnchor.UpperLeft);
             elementDesc.horizontalOverflow = HorizontalWrapMode.Wrap;
             elementDesc.verticalOverflow = VerticalWrapMode.Truncate;
             elementDesc.lineSpacing = 1.02f;
-            SetLayout(elementDesc.rectTransform, -1f, 38f, 1f, 0f);
+            SetLayout(elementDesc.rectTransform, -1f, 34f, 1f, 0f);
             var professionId = ResolveCharacterProfession(character);
-            var profession = AddText(tip, "职业：" + ProfessionDisplayName(professionId), 24, FontStyle.Bold, TextColor, TextAnchor.MiddleLeft);
-            SetLayout(profession.rectTransform, -1f, 24f, 1f, 0f);
-            var professionDesc = AddText(tip, ProfessionInnateDescription(professionId), 18, FontStyle.Normal, MutedTextColor, TextAnchor.UpperLeft);
+            var profession = AddText(tip, "职业：" + ProfessionDisplayName(professionId), 22, FontStyle.Bold, TextColor, TextAnchor.MiddleLeft);
+            SetLayout(profession.rectTransform, -1f, 22f, 1f, 0f);
+            var professionDesc = AddText(tip, ProfessionInnateDescription(professionId), 17, FontStyle.Normal, MutedTextColor, TextAnchor.UpperLeft);
             professionDesc.horizontalOverflow = HorizontalWrapMode.Wrap;
             professionDesc.verticalOverflow = VerticalWrapMode.Truncate;
             professionDesc.lineSpacing = 1.02f;
-            SetLayout(professionDesc.rectTransform, -1f, 28f, 1f, 0f);
+            SetLayout(professionDesc.rectTransform, -1f, 26f, 1f, 0f);
             tip.SetAsLastSibling();
         }
 
