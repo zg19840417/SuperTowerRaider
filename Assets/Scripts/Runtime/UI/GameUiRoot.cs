@@ -69,6 +69,7 @@ namespace SuperTower.Runtime.UI
             Codex,
             Preview,
             RecruitResult,
+            RecruitReveal,
             TeamStandby
         }
 
@@ -131,6 +132,14 @@ namespace SuperTower.Runtime.UI
             public int Prestige;
             public int PrestigeLevel;
             public readonly List<CharacterModelRecord> Models = new List<CharacterModelRecord>();
+        }
+
+        private sealed class RecruitRevealCardState
+        {
+            public RectTransform Slot;
+            public RecruitReward Reward;
+            public bool Revealed;
+            public bool Revealing;
         }
 
         private sealed class DetailSquareGridLayout : LayoutGroup
@@ -644,6 +653,8 @@ namespace SuperTower.Runtime.UI
         private string firstFusionMaterialId;
         private string secondFusionMaterialId;
         private RecruitResult lastRecruitResult;
+        private readonly List<RecruitRevealCardState> recruitRevealCards = new List<RecruitRevealCardState>();
+        private Coroutine recruitRevealCoroutine;
         private string selectedDungeonId = "dungeon_ancient_rock_throne";
         private int selectedDungeonStage = 1;
         private DungeonRunResult lastDungeonRunResult;
@@ -2777,9 +2788,7 @@ namespace SuperTower.Runtime.UI
 
         private static string StripRichText(string text)
         {
-            return string.IsNullOrWhiteSpace(text)
-                ? string.Empty
-                : Regex.Replace(text, "<.*?>", string.Empty);
+            return GameUiTextRules.StripRichText(text);
         }
 
         private void BuildSkillCurrentLevelHeader(RectTransform parent, int level, int skillIndex, bool isActive, int cooldown)
@@ -2821,7 +2830,7 @@ namespace SuperTower.Runtime.UI
 
         private static string FormatSignedValue(int value, string suffix)
         {
-            return (value >= 0 ? "+" : "") + value + suffix;
+            return GameUiTextRules.FormatSignedValue(value, suffix);
         }
 
         private void BuildRoleSelectedPortrait(RectTransform parent, CharacterInstance character)
@@ -5144,123 +5153,148 @@ namespace SuperTower.Runtime.UI
 
         private void BuildRecruitPanel(RectTransform parent)
         {
-            AddSectionHeader(parent, "招募", "role_fire_attack");
             var wishName = GetRecruitWishCharacterName();
-            BuildRecruitHeroPanel(parent, wishName);
+            BuildRecruitSummonStage(parent, wishName);
             BuildRecruitActionsPanel(parent);
-            BuildRecruitResultPanel(parent);
         }
 
-        private void BuildRecruitHeroPanel(RectTransform parent, string wishName)
+        private void BuildRecruitSummonStage(RectTransform parent, string wishName)
         {
-            var panel = CreatePanel(parent, "RecruitHeroPanel", new Color(0.40f, 0.27f, 0.12f, 1f));
-            SetLayout(panel, -1f, RecruitPoolHeroHeight, 1f, 0f);
-            var layout = panel.gameObject.AddComponent<HorizontalLayoutGroup>();
-            layout.padding = new RectOffset(12, 12, 12, 12);
-            layout.spacing = 12f;
-            layout.childControlWidth = true;
-            layout.childControlHeight = true;
-            layout.childForceExpandWidth = false;
-
-            var left = CreatePanel(panel, "RecruitHeroCopy", new Color(0.12f, 0.08f, 0.045f, 0.82f));
-            SetLayout(left, -1f, -1f, 1f, 1f);
-            var leftLayout = left.gameObject.AddComponent<VerticalLayoutGroup>();
-            leftLayout.padding = new RectOffset(16, 16, 12, 10);
-            leftLayout.spacing = 6f;
-            leftLayout.childControlWidth = true;
-            leftLayout.childControlHeight = false;
-
-            var titleRow = CreateContainer(left, "RecruitHeroTitleRow");
-            SetLayout(titleRow, -1f, 48f, 1f, 0f);
-            var titleRowLayout = titleRow.gameObject.AddComponent<HorizontalLayoutGroup>();
-            titleRowLayout.spacing = 8f;
-            titleRowLayout.childControlHeight = true;
-            titleRowLayout.childControlWidth = true;
-            titleRowLayout.childForceExpandWidth = false;
-            var title = AddText(titleRow, "常规召唤池", 38, FontStyle.Bold, AccentColor, TextAnchor.MiddleLeft);
-            SetLayout(title.rectTransform, -1f, 46f, 1f, 0f);
-            CreateCompactTextButton(titleRow, "!", 46f, 46f, CardColor, ShowRecruitHelpModal);
-            var subtitle = AddText(left, "十连必出 1 张蓝卡", 24, FontStyle.Bold, TextColor, TextAnchor.MiddleLeft);
-            SetLayout(subtitle.rectTransform, -1f, 36f, 1f, 0f);
-            BuildRecruitWishProgress(left, wishName);
-
-            var right = CreatePanel(panel, "RecruitHeroPreview", new Color(0.18f, 0.10f, 0.055f, 0.95f));
-            SetLayout(right, 236f, -1f, 0f, 1f);
-            BuildRecruitFeaturedPreview(right);
+            var panel = CreatePanel(parent, "RecruitSummonStage", new Color(0.075f, 0.075f, 0.115f, 1f));
+            SetLayout(panel, -1f, -1f, 1f, 1f);
+            BuildRecruitStageBackdrop(panel);
+            BuildRecruitStageHeader(panel);
+            BuildRecruitWishDock(panel, wishName);
+            BuildRecruitPortal(panel);
+            BuildRecruitPoolBadge(panel);
         }
 
-        private void BuildRecruitFeaturedPreview(RectTransform parent)
+        private void BuildRecruitStageBackdrop(RectTransform parent)
         {
-            var layout = parent.gameObject.AddComponent<VerticalLayoutGroup>();
-            layout.padding = new RectOffset(10, 10, 10, 10);
-            layout.spacing = 6f;
-            layout.childControlWidth = true;
-            layout.childControlHeight = false;
-            AddText(parent, "本池可获得", 24, FontStyle.Bold, AccentColor, TextAnchor.MiddleCenter);
+            var sky = CreatePanel(parent, "RecruitHallSky", new Color(0.095f, 0.105f, 0.18f, 1f));
+            Stretch(sky);
 
-            var row = CreateContainer(parent, "RecruitFeaturedIcons");
-            SetLayout(row, -1f, 72f, 1f, 0f);
-            var rowLayout = row.gameObject.AddComponent<HorizontalLayoutGroup>();
-            rowLayout.spacing = 6f;
-            rowLayout.childAlignment = TextAnchor.MiddleCenter;
-            rowLayout.childControlWidth = false;
-            rowLayout.childControlHeight = true;
-            rowLayout.childForceExpandWidth = false;
-            BuildRecruitQualityIcon(row, "R");
-            BuildRecruitQualityIcon(row, "SR");
-            BuildRecruitQualityIcon(row, "SSR");
-            BuildRecruitQualityIcon(row, "UR");
+            for (var i = 0; i < 5; i++)
+            {
+                var x = 0.14f + i * 0.18f;
+                var pillar = CreatePanel(parent, "RecruitWindow" + i, new Color(0.17f, 0.24f, 0.39f, 0.56f));
+                pillar.anchorMin = new Vector2(x, 0.34f);
+                pillar.anchorMax = new Vector2(x + 0.08f, 0.92f);
+                pillar.offsetMin = Vector2.zero;
+                pillar.offsetMax = Vector2.zero;
+                var light = CreatePanel(pillar, "WindowLight", new Color(0.42f, 0.72f, 1f, 0.18f));
+                Stretch(light);
+                SetOffset(light, 8f, 8f, -8f, -8f);
+            }
 
-            var hint = AddText(parent, "水 / 火 / 风常规角色\n光暗高品质角色", 21, FontStyle.Bold, TextColor, TextAnchor.MiddleCenter);
-            SetLayout(hint.rectTransform, -1f, 62f, 1f, 0f);
+            BuildCharacterRosterSoftEllipse(parent, "RecruitUpperAura", new Vector2(0.5f, 0.63f), new Vector2(760f, 360f), new Color(0.30f, 0.55f, 1f, 0.13f));
+            BuildCharacterRosterSoftEllipse(parent, "RecruitFloorAura", new Vector2(0.5f, 0.22f), new Vector2(780f, 210f), new Color(0.20f, 0.62f, 1f, 0.25f));
+            BuildCharacterRosterSoftEllipse(parent, "RecruitPortalGlow", new Vector2(0.5f, 0.42f), new Vector2(420f, 360f), new Color(1f, 0.86f, 0.44f, 0.16f));
         }
 
-        private void BuildRecruitQualityIcon(RectTransform parent, string quality)
+        private void BuildRecruitStageHeader(RectTransform parent)
         {
-            var icon = CreatePanel(parent, "RecruitQuality" + quality, QualityIconColor(quality));
-            SetLayout(icon, 48f, 48f, 0f, 0f);
-            var image = icon.GetComponent<Image>();
-            image.sprite = GetBattleCardBorderSprite();
-            image.type = Image.Type.Sliced;
-            AddText(icon, quality, quality.Length > 2 ? 16 : 18, FontStyle.Bold, Color.white, TextAnchor.MiddleCenter);
+            var header = CreatePanel(parent, "RecruitStageHeader", new Color(0.02f, 0.025f, 0.045f, 0.62f));
+            header.anchorMin = new Vector2(0f, 0.82f);
+            header.anchorMax = new Vector2(1f, 1f);
+            header.offsetMin = Vector2.zero;
+            header.offsetMax = Vector2.zero;
+
+            var title = AddText(header, "常规召唤", 40, FontStyle.Bold, new Color(1f, 0.89f, 0.56f, 1f), TextAnchor.MiddleCenter);
+            title.rectTransform.anchorMin = new Vector2(0.2f, 0.36f);
+            title.rectTransform.anchorMax = new Vector2(0.8f, 0.86f);
+            title.rectTransform.offsetMin = Vector2.zero;
+            title.rectTransform.offsetMax = Vector2.zero;
+
+            var help = CreateCompactTextButton(header, "!", 54f, 54f, CardColor, ShowRecruitHelpModal);
+            var helpRect = help.GetComponent<RectTransform>();
+            helpRect.anchorMin = new Vector2(0.90f, 0.48f);
+            helpRect.anchorMax = new Vector2(0.90f, 0.48f);
+            helpRect.pivot = new Vector2(0.5f, 0.5f);
+            helpRect.anchoredPosition = Vector2.zero;
         }
 
-        private void BuildRecruitWishProgress(RectTransform parent, string wishName)
+        private void BuildRecruitWishDock(RectTransform parent, string wishName)
         {
             var current = Mathf.Clamp(runtime.State.RecruitWishProgress, 0, runtime.Recruit.WishTargetDraws);
             var target = Math.Max(1, runtime.Recruit.WishTargetDraws);
             var canClaim = current >= target && !string.IsNullOrWhiteSpace(wishName);
-            var row = CreatePanel(parent, "RecruitWishProgress", EmptyCardColor);
-            SetLayout(row, -1f, 54f, 1f, 0f);
 
-            var label = AddText(row, "心愿：" + (string.IsNullOrWhiteSpace(wishName) ? "未选择" : wishName), 22, FontStyle.Bold, TextColor, TextAnchor.MiddleLeft);
-            label.rectTransform.anchorMin = new Vector2(0f, 0f);
-            label.rectTransform.anchorMax = new Vector2(0.50f, 1f);
-            label.rectTransform.offsetMin = new Vector2(10f, 0f);
-            label.rectTransform.offsetMax = new Vector2(-6f, 0f);
+            var dock = CreatePanel(parent, "RecruitWishDock", new Color(0.025f, 0.028f, 0.046f, 0.88f));
+            dock.anchorMin = new Vector2(0.78f, 0.54f);
+            dock.anchorMax = new Vector2(0.96f, 0.75f);
+            dock.offsetMin = Vector2.zero;
+            dock.offsetMax = Vector2.zero;
+            ApplyBattleCardShape(dock, new Color(0.025f, 0.028f, 0.046f, 0.88f));
+            AddCardButton(dock, ShowRecruitWishModal);
 
-            var bar = CreatePanel(row, "RecruitWishProgressBar", BackgroundColor);
-            bar.anchorMin = new Vector2(0.50f, 0.22f);
-            bar.anchorMax = new Vector2(canClaim ? 0.84f : 1f, 0.78f);
-            bar.offsetMin = new Vector2(8f, 0f);
-            bar.offsetMax = new Vector2(-12f, 0f);
+            var plus = AddText(dock, "+", 54, FontStyle.Bold, Color.white, TextAnchor.MiddleCenter);
+            plus.rectTransform.anchorMin = new Vector2(0f, 0.32f);
+            plus.rectTransform.anchorMax = new Vector2(1f, 1f);
+            plus.rectTransform.offsetMin = Vector2.zero;
+            plus.rectTransform.offsetMax = Vector2.zero;
+
+            var label = AddText(dock, "心愿单", 22, FontStyle.Bold, TextColor, TextAnchor.MiddleCenter);
+            label.rectTransform.anchorMin = new Vector2(0f, 0.15f);
+            label.rectTransform.anchorMax = new Vector2(1f, 0.38f);
+            label.rectTransform.offsetMin = Vector2.zero;
+            label.rectTransform.offsetMax = Vector2.zero;
+
+            var bar = CreatePanel(dock, "RecruitWishProgressBar", BackgroundColor);
+            bar.anchorMin = new Vector2(0.10f, 0.05f);
+            bar.anchorMax = new Vector2(0.90f, 0.15f);
+            bar.offsetMin = Vector2.zero;
+            bar.offsetMax = Vector2.zero;
             var fill = CreatePanel(bar, "Fill", PurpleColor);
             fill.anchorMin = Vector2.zero;
             fill.anchorMax = new Vector2(Mathf.Clamp01(current / (float)target), 1f);
             fill.offsetMin = Vector2.zero;
             fill.offsetMax = Vector2.zero;
-            var progress = AddText(bar, current + "/" + target, 20, FontStyle.Bold, TextColor, TextAnchor.MiddleCenter);
-            Stretch(progress.rectTransform);
 
             if (canClaim)
             {
-                var claim = CreateCompactTextButton(row, "领取心愿", 126f, 42f, AccentColor, ClaimRecruitWishReward);
+                var claim = CreateCompactTextButton(parent, "领取心愿", 140f, 46f, AccentColor, ClaimRecruitWishReward);
                 var claimRect = claim.GetComponent<RectTransform>();
-                claimRect.anchorMin = new Vector2(1f, 0.5f);
-                claimRect.anchorMax = new Vector2(1f, 0.5f);
-                claimRect.pivot = new Vector2(1f, 0.5f);
-                claimRect.anchoredPosition = new Vector2(-10f, 0f);
+                claimRect.anchorMin = new Vector2(0.87f, 0.50f);
+                claimRect.anchorMax = new Vector2(0.87f, 0.50f);
+                claimRect.pivot = new Vector2(0.5f, 0.5f);
+                claimRect.anchoredPosition = Vector2.zero;
             }
+        }
+
+        private void BuildRecruitPortal(RectTransform parent)
+        {
+            var book = CreatePanel(parent, "RecruitFloatingBook", new Color(0.88f, 0.78f, 0.56f, 1f));
+            book.anchorMin = new Vector2(0.31f, 0.52f);
+            book.anchorMax = new Vector2(0.69f, 0.68f);
+            book.offsetMin = Vector2.zero;
+            book.offsetMax = Vector2.zero;
+            ApplyBattleCardShape(book, new Color(0.88f, 0.78f, 0.56f, 1f));
+            AddText(book, "契约之书", 34, FontStyle.Bold, new Color(0.18f, 0.10f, 0.05f, 1f), TextAnchor.MiddleCenter);
+
+            var pedestal = CreatePanel(parent, "RecruitPedestal", new Color(0.42f, 0.30f, 0.16f, 1f));
+            pedestal.anchorMin = new Vector2(0.18f, 0.12f);
+            pedestal.anchorMax = new Vector2(0.82f, 0.31f);
+            pedestal.offsetMin = Vector2.zero;
+            pedestal.offsetMax = Vector2.zero;
+            ApplyBattleCardShape(pedestal, new Color(0.42f, 0.30f, 0.16f, 1f));
+            BuildCharacterRosterSoftEllipse(pedestal, "PedestalLight", new Vector2(0.5f, 0.60f), new Vector2(380f, 88f), new Color(1f, 0.92f, 0.48f, 0.34f));
+            AddText(pedestal, "召唤法阵", 30, FontStyle.Bold, AccentColor, TextAnchor.MiddleCenter);
+        }
+
+        private void BuildRecruitPoolBadge(RectTransform parent)
+        {
+            var badge = CreatePanel(parent, "RecruitPoolBadge", new Color(0.025f, 0.028f, 0.046f, 0.74f));
+            badge.anchorMin = new Vector2(0.08f, 0.46f);
+            badge.anchorMax = new Vector2(0.36f, 0.60f);
+            badge.offsetMin = Vector2.zero;
+            badge.offsetMax = Vector2.zero;
+            ApplyBattleCardShape(badge, new Color(0.025f, 0.028f, 0.046f, 0.74f));
+            var label = AddText(badge, "十连必出 1 张 SR+\n心愿进度 " + runtime.State.RecruitWishProgress + "/" + runtime.Recruit.WishTargetDraws, 22, FontStyle.Bold, TextColor, TextAnchor.MiddleCenter);
+            Stretch(label.rectTransform);
+            label.resizeTextForBestFit = true;
+            label.resizeTextMinSize = 16;
+            label.resizeTextMaxSize = 22;
         }
 
         private void BuildRecruitActionsPanel(RectTransform parent)
@@ -17945,17 +17979,7 @@ namespace SuperTower.Runtime.UI
 
         private static string ToRomanSkillLevel(int level)
         {
-            switch (Mathf.Clamp(level, 1, 4))
-            {
-                case 4:
-                    return "IV";
-                case 3:
-                    return "III";
-                case 2:
-                    return "II";
-                default:
-                    return "I";
-            }
+            return GameUiTextRules.ToRomanSkillLevel(level);
         }
 
         private static int ResolveSkillNameLevelFontSize(string label)
@@ -19953,152 +19977,52 @@ namespace SuperTower.Runtime.UI
 
         private static string ColorizeEffectName(string name, SkillEffectRecord effect)
         {
-            return "<color=" + EffectNameColor(effect) + ">" + name + "</color>";
+            return GameUiTextRules.ColorizeEffectName(name, effect);
         }
 
         private static string ColorizeSkillAttributeKeywords(string text)
         {
-            if (string.IsNullOrWhiteSpace(text))
-            {
-                return text;
-            }
-
-            return Regex.Replace(text, "攻击力|最大生命|目标生命|自身生命|生命|速度", match =>
-            {
-                switch (match.Value)
-                {
-                    case "攻击力":
-                        return "<color=#FF5A4A>攻击力</color>";
-                    case "最大生命":
-                        return "最大<color=#55D86A>生命</color>";
-                    case "目标生命":
-                        return "目标<color=#55D86A>生命</color>";
-                    case "自身生命":
-                        return "自身<color=#55D86A>生命</color>";
-                    case "生命":
-                        return "<color=#55D86A>生命</color>";
-                    case "速度":
-                        return "<color=#F0B13A>速度</color>";
-                    default:
-                        return match.Value;
-                }
-            });
+            return GameUiTextRules.ColorizeSkillAttributeKeywords(text);
         }
 
         private static string EffectNameColor(SkillEffectRecord effect)
         {
-            return effect != null && effect.EffectKind == "Debuff" ? "#B26DFF" : "#58A6FF";
+            return GameUiTextRules.EffectNameColor(effect);
         }
 
         private static string FormatEffectKind(SkillEffectRecord effect)
         {
-            return effect.EffectKind == "Debuff" ? "减益" : effect.EffectKind == "Buff" ? "增益" : "效果";
+            return GameUiTextRules.FormatEffectKind(effect);
         }
 
         private static bool IsInstantSkillEffectForDescription(SkillEffectRecord effect)
         {
-            if (effect == null)
-            {
-                return false;
-            }
-
-            return effect.EffectType == "ActionGaugePercent"
-                || effect.EffectType == "Cleanse"
-                || effect.EffectType == "DispelBuff"
-                || effect.EffectType == "ReduceCooldown"
-                || effect.EffectType == "TeamUp";
+            return GameUiTextRules.IsInstantSkillEffectForDescription(effect);
         }
 
         private static string FormatEffectDetail(SkillEffectRecord effect)
         {
-            if (effect == null)
-            {
-                return string.Empty;
-            }
-
-            var value = FormatAbsPercent(effect.Value);
-            if (effect.EffectType == "FinalDamageTakenPercent")
-            {
-                return effect.Value < 0f ? "受到最终伤害降低" + value : "受到最终伤害提升" + value;
-            }
-
-            if (effect.EffectType == "AtkPercent")
-            {
-                return "攻击" + FormatSignedPercentSymbol(effect.Value) + value;
-            }
-
-            if (effect.EffectType == "SpdPercent")
-            {
-                return "速度" + FormatSignedPercentSymbol(effect.Value) + value;
-            }
-
-            if (effect.EffectType == "CritRate")
-            {
-                return "暴击几率" + FormatSignedPercentSymbol(effect.Value) + value;
-            }
-
-            if (effect.EffectType == "RegenPercent")
-            {
-                return "每次行动恢复最大生命" + value;
-            }
-
-            if (effect.EffectType == "Invincible")
-            {
-                return "不受任何伤害，且不会被施加新的减益";
-            }
-
-            if (effect.EffectType == "PoisonPercent" || effect.EffectType == "BleedPercent")
-            {
-                return "每层中毒每次行动损失最大生命" + value + "，最多9层";
-            }
-
-            if (IsInstantSkillEffectForDescription(effect))
-            {
-                return string.Empty;
-            }
-
-            if (effect.EffectType == "Stun")
-            {
-                return "无法行动";
-            }
-
-            if (effect.EffectType == "SkillBlock")
-            {
-                return "无法释放主动技能";
-            }
-
-            if (effect.EffectType == "HealBlock")
-            {
-                return "受到治疗降低";
-            }
-
-            return FormatEffectKind(effect) + FormatEffectValue(effect);
+            return GameUiTextRules.FormatEffectDetail(effect);
         }
 
         private static string FormatSignedPercentSymbol(float value)
         {
-            return value < 0f ? "-" : "+";
+            return GameUiTextRules.FormatSignedPercentSymbol(value);
         }
 
         private static string FormatEffectValue(SkillEffectRecord effect)
         {
-            if (effect == null || Math.Abs(effect.Value) < 0.0001f)
-            {
-                return string.Empty;
-            }
-
-            var prefix = effect.Value > 0f ? "+" : "";
-            return prefix + FormatPercent(effect.Value);
+            return GameUiTextRules.FormatEffectValue(effect);
         }
 
         private static string FormatAbsPercent(float value)
         {
-            return FormatPercent(Math.Abs(value));
+            return GameUiTextRules.FormatAbsPercent(value);
         }
 
         private static string FormatPercent(float value)
         {
-            return Mathf.RoundToInt(value * 100f) + "%";
+            return GameUiTextRules.FormatPercent(value);
         }
 
         private static string NormalizeElement(string element)
