@@ -16,9 +16,35 @@ namespace SuperTower.Runtime.UI
     {
         private void BuildDungeonPanel(RectTransform parent)
         {
-            AddSectionHeader(parent, "探险", "nav_explore");
-            var list = CreatePanel(parent, "DungeonList", TransparentColor);
-            SetLayout(list, -1f, 336f, 1f, 0f);
+            AddSectionHeader(parent, Tr("TXT_UI_ADVENTURE"), "nav_explore");
+            if (selectedAdventureView == AdventureView.TowerChapterList)
+            {
+                BuildTowerChapterListPanel(parent);
+                return;
+            }
+
+            if (selectedAdventureView == AdventureView.TowerPrepare)
+            {
+                BuildTowerPreparePanel(parent);
+                return;
+            }
+
+            if (selectedAdventureView == AdventureView.DungeonPrepare)
+            {
+                if (!runtime.Store.DungeonDefinitionById.TryGetValue(selectedDungeonId, out var selected))
+                {
+                    selectedAdventureView = AdventureView.Map;
+                    selectedDungeonId = "dungeon_ancient_rock_throne";
+                }
+                else
+                {
+                    BuildDungeonPreparePanel(parent, selected);
+                    return;
+                }
+            }
+
+            var list = CreatePanel(parent, "AdventureModeList", TransparentColor);
+            SetLayout(list, -1f, -1f, 1f, 1f);
             var layout = list.gameObject.AddComponent<VerticalLayoutGroup>();
             layout.spacing = 8f;
             layout.childControlWidth = true;
@@ -34,30 +60,12 @@ namespace SuperTower.Runtime.UI
 
                 BuildDungeonEntry(list, dungeon);
             }
-
-            if (selectedDungeonId == "tower_main")
-            {
-                BuildTowerPreparePanel(parent);
-                return;
-            }
-
-            if (!runtime.Store.DungeonDefinitionById.TryGetValue(selectedDungeonId, out var selected))
-            {
-                selectedDungeonId = "dungeon_ancient_rock_throne";
-                runtime.Store.DungeonDefinitionById.TryGetValue(selectedDungeonId, out selected);
-            }
-
-            if (selected != null)
-            {
-                BuildDungeonPreparePanel(parent, selected);
-            }
         }
 
         private void BuildMainTowerAdventureEntry(RectTransform parent)
         {
-            var selected = selectedDungeonId == "tower_main";
             var stage = runtime.State.CurrentStage;
-            var row = CreatePanel(parent, "MainTowerAdventureEntry", selected ? AccentColor : CardColor);
+            var row = CreatePanel(parent, "MainTowerAdventureEntry", CardColor);
             SetLayout(row, -1f, 58f, 1f, 0f);
             var layout = row.gameObject.AddComponent<HorizontalLayoutGroup>();
             layout.padding = new RectOffset(12, 12, 6, 6);
@@ -67,11 +75,94 @@ namespace SuperTower.Runtime.UI
             AddCardButton(row, delegate
             {
                 selectedDungeonId = "tower_main";
+                selectedAdventureView = AdventureView.TowerChapterList;
                 RefreshAll();
             });
             AddIconImage(row, "tower", 42f);
-            var text = AddText(row, "主线塔  第" + stage + "层挑战", 24, FontStyle.Bold, TextColor, TextAnchor.MiddleLeft);
+            var text = AddText(row, Tr("TXT_UI_MAIN_STORY_CHAPTERS") + "  " + Tr("TXT_UI_CURRENT_STAGE_VALUE", stage), 24, FontStyle.Bold, TextColor, TextAnchor.MiddleLeft);
             SetLayout(text.rectTransform, -1f, 46f, 1f, 0f);
+        }
+
+        private void BuildTowerChapterListPanel(RectTransform parent)
+        {
+            selectedDungeonId = "tower_main";
+            var state = runtime.State;
+            var currentStage = Math.Max(1, state.CurrentStage);
+            var panel = CreatePanel(parent, "TowerChapterList", CardColor);
+            SetLayout(panel, -1f, -1f, 1f, 1f);
+            var layout = panel.gameObject.AddComponent<VerticalLayoutGroup>();
+            layout.padding = new RectOffset(14, 14, 12, 12);
+            layout.spacing = 8f;
+            layout.childControlWidth = true;
+            layout.childControlHeight = false;
+
+            BuildAdventureBackRow(panel, Tr("TXT_UI_MAIN_STORY_CHAPTERS"), delegate
+            {
+                selectedAdventureView = AdventureView.Map;
+                RefreshAll();
+            });
+
+            AddText(panel, Tr("TXT_UI_TOWER_CHAPTER_LIST_HINT"), 20, FontStyle.Bold, MutedTextColor, TextAnchor.MiddleLeft);
+
+            var list = CreatePanel(panel, "TowerChapterRows", TransparentColor);
+            SetLayout(list, -1f, -1f, 1f, 1f);
+            var listLayout = list.gameObject.AddComponent<VerticalLayoutGroup>();
+            listLayout.spacing = 8f;
+            listLayout.childControlWidth = true;
+            listLayout.childControlHeight = false;
+
+            var maxStage = ResolveTowerMaxStage();
+            var startStage = Math.Max(1, currentStage - 2);
+            var endStage = Math.Min(maxStage, Math.Max(currentStage + 2, 5));
+            for (var stageId = startStage; stageId <= endStage; stageId++)
+            {
+                if (!runtime.Store.TowerStageById.TryGetValue(stageId, out var stage))
+                {
+                    continue;
+                }
+
+                BuildTowerChapterRow(list, stage, stageId == currentStage, stageId < currentStage);
+            }
+        }
+
+        private void BuildAdventureBackRow(RectTransform parent, string title, UnityEngine.Events.UnityAction onBack)
+        {
+            var row = CreateContainer(parent, title + "Header");
+            SetLayout(row, -1f, 54f, 1f, 0f);
+            var layout = row.gameObject.AddComponent<HorizontalLayoutGroup>();
+            layout.spacing = 8f;
+            layout.childControlWidth = true;
+            layout.childControlHeight = true;
+            layout.childForceExpandWidth = false;
+            CreateCompactTextButton(row, "<", 58f, 50f, EmptyCardColor, onBack);
+            var text = AddText(row, title, 28, FontStyle.Bold, AccentColor, TextAnchor.MiddleLeft);
+            SetLayout(text.rectTransform, -1f, 50f, 1f, 0f);
+        }
+
+        private void BuildTowerChapterRow(RectTransform parent, TowerStageRecord stage, bool current, bool cleared)
+        {
+            var row = CreatePanel(parent, "TowerChapterRow", current ? AccentColor : cleared ? EmptyCardColor : CardColor);
+            SetLayout(row, -1f, 78f, 1f, 0f);
+            var layout = row.gameObject.AddComponent<HorizontalLayoutGroup>();
+            layout.padding = new RectOffset(12, 12, 8, 8);
+            layout.spacing = 10f;
+            layout.childControlHeight = true;
+            layout.childControlWidth = true;
+            if (current)
+            {
+                AddCardButton(row, delegate
+                {
+                    selectedAdventureView = AdventureView.TowerPrepare;
+                    RefreshAll();
+                });
+            }
+
+            AddIconImage(row, current ? "tower_gate" : "tower_flag", 46f);
+            var count = TowerStageRoute.GetSubStageCount(stage.StageId);
+            var status = current ? Tr("TXT_UI_AVAILABLE") : cleared ? Tr("TXT_UI_CLEARED") : Tr("TXT_UI_LOCKED");
+            var title = GetStageDisplayTitle(stage) + "  " + Tr("TXT_UI_CONTINUOUS_SUBSTAGES_VALUE", count) + "  " + status;
+            var text = AddText(row, title, 23, FontStyle.Bold, current ? BackgroundColor : TextColor, TextAnchor.MiddleLeft);
+            SetLayout(text.rectTransform, -1f, 56f, 1f, 0f);
         }
 
         private void BuildTowerPreparePanel(RectTransform parent)
@@ -86,10 +177,17 @@ namespace SuperTower.Runtime.UI
             layout.childControlWidth = true;
             layout.childControlHeight = false;
 
-            AddText(panel, "主线塔 第" + state.CurrentStage + "层", 28, FontStyle.Bold, AccentColor, TextAnchor.MiddleLeft);
+            BuildAdventureBackRow(panel, Tr("TXT_UI_PRE_BATTLE"), delegate
+            {
+                selectedAdventureView = AdventureView.TowerChapterList;
+                RefreshAll();
+            });
+
+            AddText(panel, GetStageDisplayTitle(stage) + "  " + Tr("TXT_UI_STAGE_VALUE", state.CurrentStage), 28, FontStyle.Bold, AccentColor, TextAnchor.MiddleLeft);
             BuildTowerStageSummary(panel, stage);
+            BuildTowerPreBattleLineup(panel);
             BuildTowerTeamSummary(panel);
-            AddText(panel, "从第1小关开始挑战本层；通关首领后进入下一层并退出本次战斗，失败则退回本层第1小关。", 21, FontStyle.Bold, MutedTextColor, TextAnchor.MiddleLeft);
+            AddText(panel, Tr("TXT_UI_DIFFICULTY_DROP_RESERVED"), 21, FontStyle.Bold, MutedTextColor, TextAnchor.MiddleLeft);
 
             var actions = CreateContainer(panel, "TowerActions");
             SetLayout(actions, -1f, 62f, 1f, 0f);
@@ -105,7 +203,9 @@ namespace SuperTower.Runtime.UI
             }
             else
             {
-                CreateCompactTextButton(actions, "挑战本层", -1f, 56f, AccentColor, StartTowerStageRun);
+                CreateCompactTextButton(actions, Tr("TXT_UI_PLACEHOLDER_SPECIAL_BUTTON"), -1f, 56f, EmptyCardColor, delegate { });
+                CreateCompactTextButton(actions, Tr("TXT_UI_PLACEHOLDER_ASSIST_BUTTON"), -1f, 56f, EmptyCardColor, delegate { });
+                CreateCompactTextButton(actions, Tr("TXT_UI_START_BATTLE"), -1f, 56f, AccentColor, StartTowerStageRun);
             }
 
             if (lastTowerStageRunResult != null)
@@ -125,22 +225,43 @@ namespace SuperTower.Runtime.UI
             layout.childControlHeight = true;
             layout.childControlWidth = true;
             AddIconImage(row, "tower", 42f);
-            var text = AddText(row, GetStageDisplayTitle(stage) + "  " + count + "个连续关卡，最后一关为首领", 22, FontStyle.Bold, TextColor, TextAnchor.MiddleLeft);
+            var text = AddText(row, GetStageDisplayTitle(stage) + "  " + Tr("TXT_UI_CONTINUOUS_SUBSTAGES_BOSS_HINT", count), 22, FontStyle.Bold, TextColor, TextAnchor.MiddleLeft);
             SetLayout(text.rectTransform, -1f, 54f, 1f, 0f);
+        }
+
+        private void BuildTowerPreBattleLineup(RectTransform parent)
+        {
+            var row = CreatePanel(parent, "TowerPreBattleLineup", EmptyCardColor);
+            SetLayout(row, -1f, 98f, 1f, 0f);
+            var layout = row.gameObject.AddComponent<HorizontalLayoutGroup>();
+            layout.padding = new RectOffset(10, 10, 8, 8);
+            layout.spacing = 8f;
+            layout.childControlHeight = true;
+            layout.childControlWidth = false;
+
+            AddText(row, Tr("TXT_UI_PLAYER_SIDE"), 22, FontStyle.Bold, AccentColor, TextAnchor.MiddleCenter);
+            var players = GetTowerTeamMembers();
+            for (var i = 0; i < Math.Min(5, players.Count); i++)
+            {
+                BuildSmallCharacterIcon(row, players[i]);
+            }
+
+            var versus = AddText(row, Tr("TXT_UI_VERSUS"), 25, FontStyle.Bold, TextColor, TextAnchor.MiddleCenter);
+            SetLayout(versus.rectTransform, 58f, 72f, 0f, 0f);
+
+            AddText(row, Tr("TXT_UI_ENEMY_PREVIEW"), 22, FontStyle.Bold, AccentColor, TextAnchor.MiddleCenter);
+            var enemyCount = Math.Min(5, TowerStageRoute.GetSubStageCount(runtime.State.CurrentStage));
+            for (var i = 0; i < enemyCount; i++)
+            {
+                var cell = CreatePanel(row, "TowerEnemyPreview", CardColor);
+                SetLayout(cell, 54f, 54f, 0f, 0f);
+                AddIconImage(cell, i == enemyCount - 1 ? "tower_gate" : "battle", 34f);
+            }
         }
 
         private void BuildTowerTeamSummary(RectTransform parent)
         {
-            var team = new List<SuperTower.Runtime.Characters.CharacterInstance>();
-            foreach (var character in runtime.State.Characters)
-            {
-                if (character != null && character.TeamSlot > 0)
-                {
-                    team.Add(character);
-                }
-            }
-
-            team.Sort((left, right) => left.TeamSlot.CompareTo(right.TeamSlot));
+            var team = GetTowerTeamMembers();
             var row = CreatePanel(parent, "TowerTeam", EmptyCardColor);
             SetLayout(row, -1f, 82f, 1f, 0f);
             var layout = row.gameObject.AddComponent<HorizontalLayoutGroup>();
@@ -161,6 +282,28 @@ namespace SuperTower.Runtime.UI
                 var empty = AddText(row, "未配置，请到队伍页签调整主线阵型", 20, FontStyle.Bold, MutedTextColor, TextAnchor.MiddleLeft);
                 SetLayout(empty.rectTransform, -1f, 58f, 1f, 0f);
             }
+        }
+
+        private List<SuperTower.Runtime.Characters.CharacterInstance> GetTowerTeamMembers()
+        {
+            var team = new List<SuperTower.Runtime.Characters.CharacterInstance>();
+            foreach (var character in runtime.State.Characters)
+            {
+                if (character != null && character.TeamSlot > 0)
+                {
+                    team.Add(character);
+                }
+            }
+
+            team.Sort((left, right) => left.TeamSlot.CompareTo(right.TeamSlot));
+            return team;
+        }
+
+        private void BuildSmallCharacterIcon(RectTransform parent, SuperTower.Runtime.Characters.CharacterInstance character)
+        {
+            var cell = CreatePanel(parent, "SmallCharacterIcon", CardColor);
+            SetLayout(cell, 54f, 54f, 0f, 0f);
+            AddIconImage(cell, RoleIconKey(character.Element, character.Profession), 34f);
         }
 
         private void BuildTowerStageResultPanel(RectTransform parent, TowerStageRunResult result)
@@ -190,8 +333,7 @@ namespace SuperTower.Runtime.UI
         private void BuildDungeonEntry(RectTransform parent, DungeonDefinitionRecord dungeon)
         {
             var unlocked = runtime.State.AccountLevel >= dungeon.UnlockAccountLevel;
-            var selected = dungeon.Id == selectedDungeonId;
-            var row = CreatePanel(parent, "DungeonEntry", selected ? AccentColor : unlocked ? CardColor : EmptyCardColor);
+            var row = CreatePanel(parent, "DungeonEntry", unlocked ? CardColor : EmptyCardColor);
             SetLayout(row, -1f, 58f, 1f, 0f);
             var layout = row.gameObject.AddComponent<HorizontalLayoutGroup>();
             layout.padding = new RectOffset(12, 12, 6, 6);
@@ -201,6 +343,7 @@ namespace SuperTower.Runtime.UI
             AddCardButton(row, delegate
             {
                 selectedDungeonId = dungeon.Id;
+                selectedAdventureView = AdventureView.DungeonPrepare;
                 selectedDungeonStage = GetDefaultDungeonStage(dungeon.Id);
                 RefreshAll();
             });
@@ -225,6 +368,12 @@ namespace SuperTower.Runtime.UI
             selectedDungeonStage = Mathf.Clamp(selectedDungeonStage, 1, maxStage);
             var stageKey = dungeon.Id + ":" + selectedDungeonStage;
             runtime.Store.DungeonStageByKey.TryGetValue(stageKey, out var stage);
+
+            BuildAdventureBackRow(panel, runtime.Language.Get(dungeon.NameTextId), delegate
+            {
+                selectedAdventureView = AdventureView.Map;
+                RefreshAll();
+            });
 
             AddText(panel, runtime.Language.Get(dungeon.NameTextId) + " 第" + selectedDungeonStage + "层", 28, FontStyle.Bold, AccentColor, TextAnchor.MiddleLeft);
             BuildDungeonStageSelector(panel, dungeon);
@@ -335,11 +484,6 @@ namespace SuperTower.Runtime.UI
             if (dungeonBattlePlaying)
             {
                 AddText(panel, dungeonStopRequested ? "停止请求已提交，本轮结束后停止" : "连续挑战进行中", 20, FontStyle.Bold, MutedTextColor, TextAnchor.MiddleLeft);
-            }
-
-            if (dungeonResultCountdownActive)
-            {
-                AddText(panel, "未操作将在 " + Mathf.CeilToInt(Mathf.Max(0f, dungeonResultCountdownRemaining)) + " 秒后回到主线", 20, FontStyle.Bold, MutedTextColor, TextAnchor.MiddleLeft);
             }
 
             var actions = CreateContainer(panel, "DungeonLootActions");
@@ -870,8 +1014,26 @@ namespace SuperTower.Runtime.UI
             dungeonBattleCoroutine = null;
             activePanel = MainPanel.Dungeon;
             selectedDungeonId = "tower_main";
+            selectedAdventureView = AdventureView.TowerPrepare;
             SaveGameSilently();
             RefreshAll();
+        }
+
+        private int ResolveTowerMaxStage()
+        {
+            var maxStage = 1;
+            if (runtime != null && runtime.Store != null && runtime.Store.TowerStages != null)
+            {
+                foreach (var stage in runtime.Store.TowerStages)
+                {
+                    if (stage != null)
+                    {
+                        maxStage = Math.Max(maxStage, stage.StageId);
+                    }
+                }
+            }
+
+            return maxStage;
         }
 
         private IEnumerator PlayResolvedBattle(TowerRunResult run, bool boss, RewardResult rewards)

@@ -2,7 +2,7 @@
   {
     "sheet": "LanguageText",
     "file": "language_text.json",
-    "rows": 12284
+    "rows": 1667
   },
   {
     "sheet": "GlobalConfig",
@@ -12,17 +12,17 @@
   {
     "sheet": "CharacterModel",
     "file": "character_model.json",
-    "rows": 393
+    "rows": 134
   },
   {
     "sheet": "CharacterInitRange",
     "file": "character_init_range.json",
-    "rows": 393
+    "rows": 134
   },
   {
     "sheet": "CharacterAptitudeRange",
     "file": "character_aptitude_range.json",
-    "rows": 393
+    "rows": 134
   },
   {
     "sheet": "CharacterRatingWeight",
@@ -37,12 +37,12 @@
   {
     "sheet": "Skill",
     "file": "skill.json",
-    "rows": 3219
+    "rows": 174
   },
   {
     "sheet": "OriginalFinalFormReference",
     "file": "original_final_form_reference.json",
-    "rows": 2791
+    "rows": 0
   },
   {
     "sheet": "SkillEffect",
@@ -92,7 +92,7 @@
   {
     "sheet": "TowerEnemyPool",
     "file": "tower_enemy_pool.json",
-    "rows": 23463
+    "rows": 8118
   },
   {
     "sheet": "BossGroup",

@@ -172,6 +172,18 @@ namespace SuperTower.Runtime
             return TowerProgress.SettleBossBattle(State, battle);
         }
 
+        public TowerStageRunResult CreateTowerStageRunPlan()
+        {
+            EnsureState();
+            return TowerProgress.CreateStageRunPlan(State);
+        }
+
+        public void BeginTowerStageRun()
+        {
+            EnsureState();
+            TowerProgressService.ResetStageRun(State);
+        }
+
         public void RefreshStamina()
         {
             EnsureState();

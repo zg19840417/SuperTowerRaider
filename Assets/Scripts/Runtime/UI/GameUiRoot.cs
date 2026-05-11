@@ -73,6 +73,14 @@ namespace SuperTower.Runtime.UI
             TeamStandby
         }
 
+        private enum AdventureView
+        {
+            Map,
+            TowerChapterList,
+            TowerPrepare,
+            DungeonPrepare
+        }
+
         private struct CharacterCardSpec
         {
             public CharacterCardSpec(
@@ -587,7 +595,7 @@ namespace SuperTower.Runtime.UI
         private Vector2 activeAnimatedStartPosition;
         private Vector3 activeAnimatedStartScale;
         private Vector3 activeAnimatedStartRotation;
-        private MainPanel activePanel = MainPanel.Tower;
+        private MainPanel activePanel = MainPanel.Dungeon;
         private string status = "运行中";
         private TowerRunResult activeBattle;
         private Coroutine battleCoroutine;
@@ -639,8 +647,10 @@ namespace SuperTower.Runtime.UI
         private string secondFusionMaterialId;
         private RecruitResult lastRecruitResult;
         private string selectedDungeonId = "dungeon_ancient_rock_throne";
+        private AdventureView selectedAdventureView = AdventureView.Map;
         private int selectedDungeonStage = 1;
         private DungeonRunResult lastDungeonRunResult;
+        private TowerStageRunResult lastTowerStageRunResult;
         private string selectedTeamPresetId = "team_main";
 
         public void Initialize(GameRuntimeFacade gameRuntime, string initialStatus, IEnumerable<string> initialLogs)
@@ -656,11 +666,9 @@ namespace SuperTower.Runtime.UI
                 logs.AddRange(initialLogs);
             }
 
-            ResetCurrentStageRunForOnlineEntry();
             LoadIcons();
             BuildShell();
             RefreshAll();
-            StartAutomaticTowerRun();
         }
 
         private void LoadIcons()
@@ -1938,7 +1946,7 @@ namespace SuperTower.Runtime.UI
 
             AddNavButton(MainPanel.Role, "角色", "nav_role");
             AddNavButton(MainPanel.Team, "队伍", "nav_team");
-            AddNavButton(MainPanel.Dungeon, "副本", "nav_dungeon");
+            AddNavButton(MainPanel.Dungeon, "探险", "nav_explore");
             AddNavButton(MainPanel.Quest, "任务", "nav_quest");
             AddNavButton(MainPanel.Bag, "背包", "nav_bag");
             AddNavButton(MainPanel.Recruit, "招募", "nav_recruit");
@@ -1956,7 +1964,7 @@ namespace SuperTower.Runtime.UI
         private void ToggleDrawerPanel(MainPanel panel)
         {
             CancelDungeonResultCountdown();
-            activePanel = activePanel == panel ? MainPanel.Tower : panel;
+            activePanel = activePanel == panel ? MainPanel.Dungeon : panel;
             RequestRefreshAll();
         }
 
@@ -2201,6 +2209,18 @@ namespace SuperTower.Runtime.UI
 
                 icons[book.IconId] = CreateInscriptionIconSprite(book);
             }
+        }
+
+        private void BuildQuestPanel(RectTransform parent)
+        {
+            AddSectionHeader(parent, "任务", "fusion");
+            BuildInfoList(parent, "任务目标", "日常任务、活动任务、成就和登录奖励", new[]
+            {
+                new Tuple<string, string>("完成 3 次探险", "2 / 3"),
+                new Tuple<string, string>("升级 1 名角色", "0 / 1"),
+                new Tuple<string, string>("击败本层首领", runtime.CanChallengeBoss() ? "可挑战" : "未完成"),
+                new Tuple<string, string>("登录奖励", "可领取"),
+            });
         }
 
         private void BuildBagPanel(RectTransform parent)
@@ -7031,6 +7051,16 @@ namespace SuperTower.Runtime.UI
             return runtime.Language.Get(textId);
         }
 
+        private string Tr(string textId, params object[] args)
+        {
+            if (runtime == null || runtime.Language == null)
+            {
+                throw new InvalidOperationException("Language service is not initialized.");
+            }
+
+            return runtime.Language.Get(textId, args);
+        }
+
         private void BuildWorkbenchSlot(RectTransform parent, string title, string iconKey, string value)
         {
             var slot = CreatePanel(parent, "WorkbenchSlot", EmptyCardColor);
@@ -7775,12 +7805,6 @@ namespace SuperTower.Runtime.UI
 
         public void EnsureTowerAutomationRunning()
         {
-            if (dungeonBattlePlaying)
-            {
-                return;
-            }
-
-            StartAutomaticTowerRun();
         }
 
         private void ResetCurrentStageRunForOnlineEntry()
@@ -15192,5 +15216,3 @@ namespace SuperTower.Runtime.UI
         }
     }
 }
-
-

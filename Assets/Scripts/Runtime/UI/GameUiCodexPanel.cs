@@ -79,7 +79,7 @@ namespace SuperTower.Runtime.UI
             }
             CreateTextButton(header, "×", 58f, 58f, AccentColor, delegate
             {
-                activePanel = MainPanel.Tower;
+                activePanel = MainPanel.Dungeon;
                 RequestRefreshAll();
             });
 

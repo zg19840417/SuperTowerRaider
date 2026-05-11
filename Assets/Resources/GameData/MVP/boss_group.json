@@ -452,7 +452,7 @@
   {
     "GroupId": "boss_stage_46",
     "SlotIndex": 1,
-    "CharacterModelId": "char_sw_light_archangel",
+    "CharacterModelId": "char_sw_light_ifrit",
     "Level": 46,
     "Row": "Back",
     "Column": 2,
@@ -462,7 +462,7 @@
   {
     "GroupId": "boss_stage_47",
     "SlotIndex": 1,
-    "CharacterModelId": "char_sw_dark_archangel",
+    "CharacterModelId": "char_sw_dark_ifrit",
     "Level": 47,
     "Row": "Back",
     "Column": 2,
@@ -472,7 +472,7 @@
   {
     "GroupId": "boss_stage_48",
     "SlotIndex": 1,
-    "CharacterModelId": "char_sw_light_beast_monk",
+    "CharacterModelId": "char_sw_light_fairy_queen",
     "Level": 48,
     "Row": "Back",
     "Column": 2,
@@ -482,7 +482,7 @@
   {
     "GroupId": "boss_stage_49",
     "SlotIndex": 1,
-    "CharacterModelId": "char_sw_dark_beast_monk",
+    "CharacterModelId": "char_sw_light_inugami",
     "Level": 49,
     "Row": "Back",
     "Column": 2,
@@ -492,7 +492,7 @@
   {
     "GroupId": "boss_stage_50",
     "SlotIndex": 1,
-    "CharacterModelId": "char_sw_light_chimera",
+    "CharacterModelId": "char_sw_dark_inugami",
     "Level": 50,
     "Row": "Back",
     "Column": 2,
@@ -502,7 +502,7 @@
   {
     "GroupId": "boss_stage_51",
     "SlotIndex": 1,
-    "CharacterModelId": "char_sw_dark_chimera",
+    "CharacterModelId": "char_sw_light_griffon",
     "Level": 51,
     "Row": "Back",
     "Column": 2,
@@ -512,7 +512,7 @@
   {
     "GroupId": "boss_stage_52",
     "SlotIndex": 1,
-    "CharacterModelId": "char_sw_light_dragon",
+    "CharacterModelId": "char_sw_dark_griffon",
     "Level": 52,
     "Row": "Back",
     "Column": 2,
@@ -522,7 +522,7 @@
   {
     "GroupId": "boss_stage_53",
     "SlotIndex": 1,
-    "CharacterModelId": "char_sw_dark_dragon",
+    "CharacterModelId": "char_sw_light_pixie",
     "Level": 53,
     "Row": "Back",
     "Column": 2,
@@ -532,7 +532,7 @@
   {
     "GroupId": "boss_stage_54",
     "SlotIndex": 1,
-    "CharacterModelId": "char_sw_light_dragon_knight",
+    "CharacterModelId": "char_sw_dark_pixie",
     "Level": 54,
     "Row": "Back",
     "Column": 2,
@@ -542,7 +542,7 @@
   {
     "GroupId": "boss_stage_55",
     "SlotIndex": 1,
-    "CharacterModelId": "char_sw_dark_dragon_knight",
+    "CharacterModelId": "char_sw_light_vagabond",
     "Level": 55,
     "Row": "Back",
     "Column": 2,
@@ -552,7 +552,7 @@
   {
     "GroupId": "boss_stage_56",
     "SlotIndex": 1,
-    "CharacterModelId": "char_sw_light_hell_lady",
+    "CharacterModelId": "char_sw_dark_vagabond",
     "Level": 56,
     "Row": "Back",
     "Column": 2,
@@ -562,7 +562,7 @@
   {
     "GroupId": "boss_stage_57",
     "SlotIndex": 1,
-    "CharacterModelId": "char_sw_dark_hell_lady",
+    "CharacterModelId": "char_sw_light_martialcat",
     "Level": 57,
     "Row": "Back",
     "Column": 2,
@@ -572,7 +572,7 @@
   {
     "GroupId": "boss_stage_58",
     "SlotIndex": 1,
-    "CharacterModelId": "char_sw_light_imperfect",
+    "CharacterModelId": "char_sw_dark_martialcat",
     "Level": 58,
     "Row": "Back",
     "Column": 2,
@@ -582,7 +582,7 @@
   {
     "GroupId": "boss_stage_59",
     "SlotIndex": 1,
-    "CharacterModelId": "char_sw_dark_imperfect",
+    "CharacterModelId": "char_sw_light_phoenix",
     "Level": 59,
     "Row": "Back",
     "Column": 2,
@@ -592,7 +592,7 @@
   {
     "GroupId": "boss_stage_60",
     "SlotIndex": 1,
-    "CharacterModelId": "char_sw_light_monkey_king",
+    "CharacterModelId": "char_sw_dark_phoenix",
     "Level": 60,
     "Row": "Back",
     "Column": 2,
@@ -602,7 +602,7 @@
   {
     "GroupId": "boss_stage_61",
     "SlotIndex": 1,
-    "CharacterModelId": "char_sw_dark_monkey_king",
+    "CharacterModelId": "char_sw_light_vampire",
     "Level": 61,
     "Row": "Back",
     "Column": 2,
@@ -612,7 +612,7 @@
   {
     "GroupId": "boss_stage_62",
     "SlotIndex": 1,
-    "CharacterModelId": "char_sw_light_occult_girl",
+    "CharacterModelId": "char_sw_dark_vampire",
     "Level": 62,
     "Row": "Back",
     "Column": 2,
@@ -622,7 +622,7 @@
   {
     "GroupId": "boss_stage_63",
     "SlotIndex": 1,
-    "CharacterModelId": "char_sw_dark_occult_girl",
+    "CharacterModelId": "char_sw_light_mysticwitch",
     "Level": 63,
     "Row": "Back",
     "Column": 2,
@@ -632,7 +632,7 @@
   {
     "GroupId": "boss_stage_64",
     "SlotIndex": 1,
-    "CharacterModelId": "char_sw_light_oracle",
+    "CharacterModelId": "char_sw_dark_mysticwitch",
     "Level": 64,
     "Row": "Back",
     "Column": 2,
@@ -642,7 +642,7 @@
   {
     "GroupId": "boss_stage_65",
     "SlotIndex": 1,
-    "CharacterModelId": "char_sw_dark_oracle",
+    "CharacterModelId": "char_sw_light_harpu",
     "Level": 65,
     "Row": "Back",
     "Column": 2,
@@ -652,7 +652,7 @@
   {
     "GroupId": "boss_stage_66",
     "SlotIndex": 1,
-    "CharacterModelId": "char_sw_light_polar_queen",
+    "CharacterModelId": "char_sw_dark_harpu",
     "Level": 66,
     "Row": "Back",
     "Column": 2,
@@ -662,7 +662,7 @@
   {
     "GroupId": "boss_stage_67",
     "SlotIndex": 1,
-    "CharacterModelId": "char_sw_dark_polar_queen",
+    "CharacterModelId": "char_sw_light_sylph",
     "Level": 67,
     "Row": "Back",
     "Column": 2,
@@ -672,7 +672,7 @@
   {
     "GroupId": "boss_stage_68",
     "SlotIndex": 1,
-    "CharacterModelId": "char_sw_light_sage",
+    "CharacterModelId": "char_sw_dark_sylph",
     "Level": 68,
     "Row": "Back",
     "Column": 2,
@@ -682,7 +682,7 @@
   {
     "GroupId": "boss_stage_69",
     "SlotIndex": 1,
-    "CharacterModelId": "char_sw_dark_sage",
+    "CharacterModelId": "char_sw_light_rakshasa",
     "Level": 69,
     "Row": "Back",
     "Column": 2,
@@ -692,7 +692,7 @@
   {
     "GroupId": "boss_stage_70",
     "SlotIndex": 1,
-    "CharacterModelId": "char_sw_light_sky_dancer",
+    "CharacterModelId": "char_sw_dark_rakshasa",
     "Level": 70,
     "Row": "Back",
     "Column": 2,
@@ -702,7 +702,7 @@
   {
     "GroupId": "boss_stage_71",
     "SlotIndex": 1,
-    "CharacterModelId": "char_sw_dark_sky_dancer",
+    "CharacterModelId": "char_sw_light_joker",
     "Level": 71,
     "Row": "Back",
     "Column": 2,
@@ -712,7 +712,7 @@
   {
     "GroupId": "boss_stage_72",
     "SlotIndex": 1,
-    "CharacterModelId": "char_sw_light_valkyrja",
+    "CharacterModelId": "char_sw_dark_joker",
     "Level": 72,
     "Row": "Back",
     "Column": 2,
@@ -722,7 +722,7 @@
   {
     "GroupId": "boss_stage_73",
     "SlotIndex": 1,
-    "CharacterModelId": "char_sw_dark_valkyrja",
+    "CharacterModelId": "char_sw_light_garuda",
     "Level": 73,
     "Row": "Back",
     "Column": 2,
@@ -732,7 +732,7 @@
   {
     "GroupId": "boss_stage_74",
     "SlotIndex": 1,
-    "CharacterModelId": "char_sw_light_barbaric_king",
+    "CharacterModelId": "char_sw_dark_garuda",
     "Level": 74,
     "Row": "Back",
     "Column": 2,
@@ -742,7 +742,7 @@
   {
     "GroupId": "boss_stage_75",
     "SlotIndex": 1,
-    "CharacterModelId": "char_sw_dark_barbaric_king",
+    "CharacterModelId": "char_sw_light_fairy",
     "Level": 75,
     "Row": "Back",
     "Column": 2,
@@ -752,7 +752,7 @@
   {
     "GroupId": "boss_stage_76",
     "SlotIndex": 1,
-    "CharacterModelId": "char_sw_light_brownie_magician",
+    "CharacterModelId": "char_sw_dark_fairy",
     "Level": 76,
     "Row": "Back",
     "Column": 2,
@@ -762,7 +762,7 @@
   {
     "GroupId": "boss_stage_77",
     "SlotIndex": 1,
-    "CharacterModelId": "char_sw_dark_brownie_magician",
+    "CharacterModelId": "char_sw_light_hellhound",
     "Level": 77,
     "Row": "Back",
     "Column": 2,
@@ -772,7 +772,7 @@
   {
     "GroupId": "boss_stage_78",
     "SlotIndex": 1,
-    "CharacterModelId": "char_sw_light_death_knight",
+    "CharacterModelId": "char_sw_dark_hellhound",
     "Level": 78,
     "Row": "Back",
     "Column": 2,
@@ -782,7 +782,7 @@
   {
     "GroupId": "boss_stage_79",
     "SlotIndex": 1,
-    "CharacterModelId": "char_sw_dark_death_knight",
+    "CharacterModelId": "char_sw_light_howl",
     "Level": 79,
     "Row": "Back",
     "Column": 2,
@@ -792,7 +792,7 @@
   {
     "GroupId": "boss_stage_80",
     "SlotIndex": 1,
-    "CharacterModelId": "char_sw_light_epikion_priest",
+    "CharacterModelId": "char_sw_dark_howl",
     "Level": 80,
     "Row": "Back",
     "Column": 2,
@@ -802,7 +802,7 @@
   {
     "GroupId": "boss_stage_81",
     "SlotIndex": 1,
-    "CharacterModelId": "char_sw_dark_epikion_priest",
+    "CharacterModelId": "char_sw_light_imp",
     "Level": 81,
     "Row": "Back",
     "Column": 2,
@@ -812,7 +812,7 @@
   {
     "GroupId": "boss_stage_82",
     "SlotIndex": 1,
-    "CharacterModelId": "char_sw_light_imperfect_11600",
+    "CharacterModelId": "char_sw_dark_imp",
     "Level": 82,
     "Row": "Back",
     "Column": 2,
@@ -822,7 +822,7 @@
   {
     "GroupId": "boss_stage_83",
     "SlotIndex": 1,
-    "CharacterModelId": "char_sw_dark_imperfect_11600",
+    "CharacterModelId": "char_sw_light_salamander",
     "Level": 83,
     "Row": "Back",
     "Column": 2,
@@ -832,7 +832,7 @@
   {
     "GroupId": "boss_stage_84",
     "SlotIndex": 1,
-    "CharacterModelId": "char_sw_light_imperfect_16900",
+    "CharacterModelId": "char_sw_dark_salamander",
     "Level": 84,
     "Row": "Back",
     "Column": 2,
@@ -842,7 +842,7 @@
   {
     "GroupId": "boss_stage_85",
     "SlotIndex": 1,
-    "CharacterModelId": "char_sw_dark_imperfect_16900",
+    "CharacterModelId": "char_sw_light_viking",
     "Level": 85,
     "Row": "Back",
     "Column": 2,
@@ -852,7 +852,7 @@
   {
     "GroupId": "boss_stage_86",
     "SlotIndex": 1,
-    "CharacterModelId": "char_sw_light_imperfect_kung_fu",
+    "CharacterModelId": "char_sw_dark_viking",
     "Level": 86,
     "Row": "Back",
     "Column": 2,
@@ -862,7 +862,7 @@
   {
     "GroupId": "boss_stage_87",
     "SlotIndex": 1,
-    "CharacterModelId": "char_sw_dark_imperfect_kung_fu",
+    "CharacterModelId": "char_sw_light_warbear",
     "Level": 87,
     "Row": "Back",
     "Column": 2,
@@ -872,7 +872,7 @@
   {
     "GroupId": "boss_stage_88",
     "SlotIndex": 1,
-    "CharacterModelId": "char_sw_light_kobold_bomber",
+    "CharacterModelId": "char_sw_dark_warbear",
     "Level": 88,
     "Row": "Back",
     "Column": 2,
@@ -882,7 +882,7 @@
   {
     "GroupId": "boss_stage_89",
     "SlotIndex": 1,
-    "CharacterModelId": "char_sw_dark_kobold_bomber",
+    "CharacterModelId": "char_sw_light_yeti",
     "Level": 89,
     "Row": "Back",
     "Column": 2,
@@ -892,7 +892,7 @@
   {
     "GroupId": "boss_stage_90",
     "SlotIndex": 1,
-    "CharacterModelId": "char_sw_light_lich",
+    "CharacterModelId": "char_sw_dark_yeti",
     "Level": 90,
     "Row": "Back",
     "Column": 2,
@@ -902,7 +902,7 @@
   {
     "GroupId": "boss_stage_91",
     "SlotIndex": 1,
-    "CharacterModelId": "char_sw_dark_lich",
+    "CharacterModelId": "char_sw_light_ifrit",
     "Level": 91,
     "Row": "Back",
     "Column": 2,
@@ -912,7 +912,7 @@
   {
     "GroupId": "boss_stage_92",
     "SlotIndex": 1,
-    "CharacterModelId": "char_sw_light_magical_archer",
+    "CharacterModelId": "char_sw_dark_ifrit",
     "Level": 92,
     "Row": "Back",
     "Column": 2,
@@ -922,7 +922,7 @@
   {
     "GroupId": "boss_stage_93",
     "SlotIndex": 1,
-    "CharacterModelId": "char_sw_dark_magical_archer",
+    "CharacterModelId": "char_sw_light_fairy_queen",
     "Level": 93,
     "Row": "Back",
     "Column": 2,
@@ -932,7 +932,7 @@
   {
     "GroupId": "boss_stage_94",
     "SlotIndex": 1,
-    "CharacterModelId": "char_sw_light_nine_tailed_fox",
+    "CharacterModelId": "char_sw_light_inugami",
     "Level": 94,
     "Row": "Back",
     "Column": 2,
@@ -942,7 +942,7 @@
   {
     "GroupId": "boss_stage_95",
     "SlotIndex": 1,
-    "CharacterModelId": "char_sw_dark_nine_tailed_fox",
+    "CharacterModelId": "char_sw_dark_inugami",
     "Level": 95,
     "Row": "Back",
     "Column": 2,
@@ -952,7 +952,7 @@
   {
     "GroupId": "boss_stage_96",
     "SlotIndex": 1,
-    "CharacterModelId": "char_sw_light_phantom_thief",
+    "CharacterModelId": "char_sw_light_griffon",
     "Level": 96,
     "Row": "Back",
     "Column": 2,
@@ -962,7 +962,7 @@
   {
     "GroupId": "boss_stage_97",
     "SlotIndex": 1,
-    "CharacterModelId": "char_sw_dark_phantom_thief",
+    "CharacterModelId": "char_sw_dark_griffon",
     "Level": 97,
     "Row": "Back",
     "Column": 2,
@@ -972,7 +972,7 @@
   {
     "GroupId": "boss_stage_98",
     "SlotIndex": 1,
-    "CharacterModelId": "char_sw_light_pierrette",
+    "CharacterModelId": "char_sw_light_pixie",
     "Level": 98,
     "Row": "Back",
     "Column": 2,
@@ -982,7 +982,7 @@
   {
     "GroupId": "boss_stage_99",
     "SlotIndex": 1,
-    "CharacterModelId": "char_sw_dark_pierrette",
+    "CharacterModelId": "char_sw_dark_pixie",
     "Level": 99,
     "Row": "Back",
     "Column": 2,
