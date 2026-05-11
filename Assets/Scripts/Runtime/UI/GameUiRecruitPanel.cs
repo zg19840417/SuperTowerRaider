@@ -23,7 +23,6 @@ namespace SuperTower.Runtime.UI
             BuildRecruitStageHeader(panel);
             BuildRecruitWishDock(panel, wishName);
             BuildRecruitPortal(panel);
-            BuildRecruitPoolBadge(panel);
         }
 
         private void BuildRecruitStageBackdrop(RectTransform parent)
@@ -108,15 +107,22 @@ namespace SuperTower.Runtime.UI
             }
 
             var bar = CreatePanel(dock, "RecruitWishProgressBar", BackgroundColor);
-            bar.anchorMin = new Vector2(0.10f, 0.05f);
-            bar.anchorMax = new Vector2(0.90f, 0.15f);
+            bar.anchorMin = new Vector2(0.08f, 0.04f);
+            bar.anchorMax = new Vector2(0.92f, 0.17f);
             bar.offsetMin = Vector2.zero;
             bar.offsetMax = Vector2.zero;
+            ApplyBattleCardShape(bar, BackgroundColor);
             var fill = CreatePanel(bar, "Fill", PurpleColor);
             fill.anchorMin = Vector2.zero;
             fill.anchorMax = new Vector2(Mathf.Clamp01(current / (float)target), 1f);
             fill.offsetMin = Vector2.zero;
             fill.offsetMax = Vector2.zero;
+            var progressLabel = AddText(bar, "心愿进度 " + current + "/" + target, 16, FontStyle.Bold, TextColor, TextAnchor.MiddleCenter);
+            Stretch(progressLabel.rectTransform);
+            progressLabel.resizeTextForBestFit = true;
+            progressLabel.resizeTextMinSize = 10;
+            progressLabel.resizeTextMaxSize = 16;
+            AddTextOutline(progressLabel);
 
             if (canClaim)
             {
@@ -141,12 +147,13 @@ namespace SuperTower.Runtime.UI
                 return;
             }
 
-            var card = CreateContainer(parent, "RecruitWishSelectedCard");
-            card.anchorMin = new Vector2(0.07f, 0.18f);
-            card.anchorMax = new Vector2(0.93f, 0.96f);
-            card.offsetMin = Vector2.zero;
-            card.offsetMax = Vector2.zero;
-            BuildCharacterRosterCardVisual(card, unit, null, CharacterCardProfile.RecruitWish);
+            var cardHost = CreateContainer(parent, "RecruitWishSelectedCardHost");
+            cardHost.anchorMin = new Vector2(0.07f, 0.18f);
+            cardHost.anchorMax = new Vector2(0.93f, 0.96f);
+            cardHost.offsetMin = Vector2.zero;
+            cardHost.offsetMax = Vector2.zero;
+            var card = BuildCharacterDisplayCard(cardHost, unit, null, false, CharacterCardProfile.RecruitWish);
+            Stretch(card);
         }
 
         private void BuildRecruitPortal(RectTransform parent)
@@ -169,33 +176,30 @@ namespace SuperTower.Runtime.UI
             AddText(pedestal, "召唤法阵", 30, FontStyle.Bold, AccentColor, TextAnchor.MiddleCenter);
         }
 
-        private void BuildRecruitPoolBadge(RectTransform parent)
-        {
-            var badge = CreatePanel(parent, "RecruitPoolBadge", new Color(0.025f, 0.028f, 0.046f, 0.74f));
-            badge.anchorMin = new Vector2(0.08f, 0.46f);
-            badge.anchorMax = new Vector2(0.36f, 0.60f);
-            badge.offsetMin = Vector2.zero;
-            badge.offsetMax = Vector2.zero;
-            ApplyBattleCardShape(badge, new Color(0.025f, 0.028f, 0.046f, 0.74f));
-            var label = AddText(badge, "十连必出 1 张 SR+\n心愿进度 " + runtime.State.RecruitWishProgress + "/" + runtime.Recruit.WishTargetDraws, 22, FontStyle.Bold, TextColor, TextAnchor.MiddleCenter);
-            Stretch(label.rectTransform);
-            label.resizeTextForBestFit = true;
-            label.resizeTextMinSize = 16;
-            label.resizeTextMaxSize = 22;
-        }
-
         private void BuildRecruitActionsPanel(RectTransform parent)
         {
             var actions = CreatePanel(parent, "RecruitActions", CardColor);
             SetLayout(actions, -1f, RecruitActionHeight, 1f, 0f);
-            var layout = actions.gameObject.AddComponent<HorizontalLayoutGroup>();
-            layout.padding = new RectOffset(12, 12, 14, 14);
-            layout.spacing = 12f;
+            var layout = actions.gameObject.AddComponent<VerticalLayoutGroup>();
+            layout.padding = new RectOffset(12, 12, 8, 12);
+            layout.spacing = 8f;
             layout.childControlHeight = true;
             layout.childControlWidth = true;
-            layout.childForceExpandWidth = true;
-            CreateIconButton(actions, "单抽\n100钻", "diamond", runtime.State.Diamond >= runtime.Recruit.SingleDrawCost ? AccentColor : EmptyCardColor, delegate { RecruitDraw(false); });
-            CreateIconButton(actions, "十连\n900钻", "diamond", runtime.State.Diamond >= runtime.Recruit.TenDrawCost ? AccentColor : EmptyCardColor, delegate { RecruitDraw(true); });
+            layout.childForceExpandHeight = false;
+
+            var guarantee = AddText(actions, "十连必出 1 张 SR+", 24, FontStyle.Bold, AccentColor, TextAnchor.MiddleCenter);
+            SetLayout(guarantee.rectTransform, -1f, 30f, 1f, 0f);
+            AddTextOutline(guarantee);
+
+            var buttons = CreateContainer(actions, "RecruitActionButtons");
+            SetLayout(buttons, -1f, -1f, 1f, 1f);
+            var buttonLayout = buttons.gameObject.AddComponent<HorizontalLayoutGroup>();
+            buttonLayout.spacing = 12f;
+            buttonLayout.childControlHeight = true;
+            buttonLayout.childControlWidth = true;
+            buttonLayout.childForceExpandWidth = true;
+            CreateIconButton(buttons, "单抽\n100钻", "diamond", runtime.State.Diamond >= runtime.Recruit.SingleDrawCost ? AccentColor : EmptyCardColor, delegate { RecruitDraw(false); });
+            CreateIconButton(buttons, "十连\n900钻", "diamond", runtime.State.Diamond >= runtime.Recruit.TenDrawCost ? AccentColor : EmptyCardColor, delegate { RecruitDraw(true); });
         }
 
         private void RecruitDraw(bool tenDraw)
@@ -539,7 +543,7 @@ namespace SuperTower.Runtime.UI
             SetLayout(title.rectTransform, -1f, 60f, 1f, 0f);
             CreateTextButton(header, "×", 58f, 58f, AccentColor, HideDetailModal);
 
-            var content = CreateCharacterRosterGrid(panel, "RecruitWishList");
+            var content = CreateCharacterCardGrid(panel, "RecruitWishList", CharacterCardProfile.Codex);
             foreach (var model in runtime.Recruit.GetWishCandidates())
             {
                 BuildRecruitWishCard(content, model);
@@ -555,7 +559,7 @@ namespace SuperTower.Runtime.UI
             }
 
             var selected = runtime.State.RecruitWishCharacterModelId == model.Id;
-            var card = BuildCharacterRosterCard(
+            var card = BuildCharacterDisplayCard(
                 parent,
                 unit,
                 delegate
@@ -569,7 +573,8 @@ namespace SuperTower.Runtime.UI
                     HideDetailModal();
                     RefreshAll();
                 },
-                selected);
+                selected,
+                CharacterCardProfile.Codex);
             if (!IsCodexModelOwned(model.Id))
             {
                 BuildCodexUnownedMask(card);
