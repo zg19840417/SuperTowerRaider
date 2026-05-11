@@ -8743,7 +8743,7 @@ namespace SuperTower.Runtime.UI
             pad.offsetMax = Vector2.zero;
             AddTeamSlotDropTarget(pad, row, column);
             var image = pad.GetComponent<Image>();
-            image.sprite = GetPlanePawnShadowSprite();
+            image.sprite = CreateCircleSprite(image.color, new Color(0.36f, 0.24f, 0.11f, empty ? 0.62f : 0.86f));
             image.raycastTarget = true;
         }
 

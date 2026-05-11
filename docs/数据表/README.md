@@ -7,6 +7,8 @@ Excel 是主数据源，JSON 是导出产物。
 - [Excel 表结构设计](./Excel表结构设计.md)
 - [GameData_MVP.xlsx](./templates/GameData_MVP.xlsx)
 
+`docs/数据表/templates/GameData_MVP.xlsx` 是当前唯一主 Excel。项目内不保留第二份同名模板，避免 AI 或人工误改错误数据源。
+
 ## 当前关键表
 
 - `LanguageText`：语言文本。

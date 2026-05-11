@@ -1,0 +1,49 @@
+# 项目架构健康状态
+
+本文件记录当前项目的长期维护健康状态。它只写当前有效结论，用于后续重要开发节点后的健康度复查。
+
+## 当前总体判断
+
+项目核心架构仍可持续维护。运行时主链路清晰，业务服务层尚未失控；当前最大风险集中在 UI 总入口文件持续膨胀。
+
+## 健康项
+
+- 主数据流清晰：Excel / JSON -> `GameDataStore` -> `GameRuntimeFacade` -> Runtime Service -> UI。
+- 业务服务层以 `InventoryService`、`TeamService`、`RecruitService`、`DungeonRunService`、`TowerProgressService` 等小服务为主，职责整体可读。
+- 当前没有引入 ECS、DOTS、复杂事件总线、接口泛滥或过度抽象。
+- Prefab 依赖较轻，主场景只保留核心入口。
+- GitHub 基线已建立，Unity 缓存、临时目录、恢复目录已忽略，大型图片和 Excel 通过 Git LFS 管理。
+
+## 警告项
+
+- `Assets/Scripts/Runtime/UI/GameUiRoot.cs` 体量过大，是当前最高优先级技术债。
+- `GameUiRoot.cs` 同时承担页面调度、界面生成、战斗演示、角色详情、图鉴、队伍、副本、招募、动画和部分文案拼装。
+- `Assets/Scripts/Runtime/Battle/BattleSimulator.cs` 已经偏大，后续新增技能机制时必须控制局部复杂度。
+- 运行时代码中仍存在直接显示文本，需要逐步收敛到 `LanguageText`。
+
+## 危险项
+
+- 禁止继续把大型 UI 功能直接堆进 `GameUiRoot.cs`。
+- 禁止重新引入第二份 `GameData_MVP.xlsx` 模板。
+- 禁止直接修改 JSON 产物。
+- 禁止为了未来玩法提前引入复杂框架或抽象层。
+
+## 优先修复建议
+
+1. 后续 UI 功能优先拆分独立小模块，让 `GameUiRoot.cs` 逐步退回总入口和调度角色。
+2. 新增技能机制优先在 `BattleSimulator.cs` 内部做局部化处理，避免跨多个系统散落特殊逻辑。
+3. 新增显示文本优先进入 `LanguageText`，逐步减少运行时代码中的硬编码文本。
+4. 每次提交前检查是否误改 JSON、重复 Excel、Unity 包版本或大资源。
+
+## 后续健康度复查标准
+
+每次重要开发后至少检查：
+
+- 是否新增超过 500 行的大型单文件改动。
+- 是否继续扩大 `GameUiRoot.cs` 职责。
+- 是否绕过 `GameRuntimeFacade` 修改核心运行时状态。
+- 是否直接手改 JSON。
+- 是否新增硬编码显示文本。
+- 是否混入 Unity 包版本、ProjectSettings 或 Packages 的非业务改动。
+- 是否引入复杂框架、事件总线、过度接口或未来预留层。
+- 是否影响竖屏移动端、像素风和中低端安卓性能。

@@ -141,6 +141,7 @@ namespace SuperTower.Runtime.Data
         public int CooldownLevel4;
         public string Mechanics;
         public string MechanicParams;
+        public string Comment;
     }
 
     [Serializable]

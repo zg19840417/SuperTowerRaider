@@ -2345,6 +2345,7 @@ namespace SuperTower.Runtime.Battle
                 CooldownLevel4 = skill.CooldownLevel4,
                 Mechanics = mechanics,
                 MechanicParams = skill.MechanicParams,
+                Comment = skill.Comment,
             };
         }
 
