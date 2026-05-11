@@ -21,7 +21,7 @@ using UnityEngine.UI;
 
 namespace SuperTower.Runtime.UI
 {
-    public sealed class GameUiRoot : MonoBehaviour
+    public sealed partial class GameUiRoot : MonoBehaviour
     {
         private enum MainPanel
         {
@@ -132,14 +132,6 @@ namespace SuperTower.Runtime.UI
             public int Prestige;
             public int PrestigeLevel;
             public readonly List<CharacterModelRecord> Models = new List<CharacterModelRecord>();
-        }
-
-        private sealed class RecruitRevealCardState
-        {
-            public RectTransform Slot;
-            public RecruitReward Reward;
-            public bool Revealed;
-            public bool Revealing;
         }
 
         private sealed class DetailSquareGridLayout : LayoutGroup
@@ -653,8 +645,6 @@ namespace SuperTower.Runtime.UI
         private string firstFusionMaterialId;
         private string secondFusionMaterialId;
         private RecruitResult lastRecruitResult;
-        private readonly List<RecruitRevealCardState> recruitRevealCards = new List<RecruitRevealCardState>();
-        private Coroutine recruitRevealCoroutine;
         private string selectedDungeonId = "dungeon_ancient_rock_throne";
         private int selectedDungeonStage = 1;
         private DungeonRunResult lastDungeonRunResult;
@@ -5307,7 +5297,6 @@ namespace SuperTower.Runtime.UI
             layout.childControlHeight = true;
             layout.childControlWidth = true;
             layout.childForceExpandWidth = true;
-            CreateIconButton(actions, "心愿单", "team", EmptyCardColor, ShowRecruitWishModal);
             CreateIconButton(actions, "单抽\n100钻", "diamond", runtime.State.Diamond >= runtime.Recruit.SingleDrawCost ? AccentColor : EmptyCardColor, delegate { RecruitDraw(false); });
             CreateIconButton(actions, "十连\n900钻", "diamond", runtime.State.Diamond >= runtime.Recruit.TenDrawCost ? AccentColor : EmptyCardColor, delegate { RecruitDraw(true); });
         }
@@ -5325,7 +5314,7 @@ namespace SuperTower.Runtime.UI
             var best = GetBestRecruitQuality(result);
             AddLog((tenDraw ? "十连" : "单抽") + " -" + result.DiamondCost + "钻石 最高" + best, false);
             SaveGameSilently();
-            RefreshAll();
+            ShowRecruitResultReveal(result);
         }
 
         private void ClaimRecruitWishReward()
@@ -5341,7 +5330,7 @@ namespace SuperTower.Runtime.UI
 
             AddLog("已领取心愿角色", false);
             SaveGameSilently();
-            RefreshAll();
+            ShowRecruitResultReveal(result);
         }
 
         private void BuildRecruitResultPanel(RectTransform parent)
@@ -5471,6 +5460,11 @@ namespace SuperTower.Runtime.UI
 
         private void BuildRecruitRewardCard(RectTransform parent, RecruitReward reward)
         {
+            BuildRecruitRewardCard(parent, reward, CharacterCardProfile.RecruitResult);
+        }
+
+        private void BuildRecruitRewardCard(RectTransform parent, RecruitReward reward, CharacterCardProfile profile)
+        {
             if (reward == null || !runtime.Store.CharacterModelById.TryGetValue(reward.ModelId, out var model))
             {
                 return;
@@ -5484,13 +5478,20 @@ namespace SuperTower.Runtime.UI
 
             var cell = CreateContainer(parent, "RecruitRewardCell");
             SetLayout(cell, -1f, -1f, 1f, 1f);
+            if (profile == CharacterCardProfile.RecruitReveal)
+            {
+                Stretch(cell);
+            }
 
             var card = CreateContainer(cell, "RecruitRewardCard");
             card.anchorMin = Vector2.zero;
             card.anchorMax = Vector2.one;
             card.pivot = new Vector2(0.5f, 0.5f);
             SetOffset(card, 0f, RecruitResultTagHeight + RecruitResultTagGap, 0f, 0f);
-            BuildCharacterRosterCardVisual(card, unit, delegate { ShowCodexCharacterDetailModal(model); }, CharacterCardProfile.RecruitResult);
+            var onClick = profile == CharacterCardProfile.RecruitReveal
+                ? null
+                : new UnityEngine.Events.UnityAction(delegate { ShowCodexCharacterDetailModal(model); });
+            BuildCharacterRosterCardVisual(card, unit, onClick, profile);
 
             var rewardText = GetRecruitRewardTag(reward);
             if (!string.IsNullOrWhiteSpace(rewardText))
@@ -9444,38 +9445,12 @@ namespace SuperTower.Runtime.UI
 
         private static int CompareCodexModels(CharacterModelRecord left, CharacterModelRecord right)
         {
-            var qualityOrder = GetCodexQualitySortOrder(right == null ? "" : right.QualityId)
-                .CompareTo(GetCodexQualitySortOrder(left == null ? "" : left.QualityId));
-            if (qualityOrder != 0)
-            {
-                return qualityOrder;
-            }
-
-            var elementOrder = GetCodexElementSortOrder(left == null ? "" : left.Element)
-                .CompareTo(GetCodexElementSortOrder(right == null ? "" : right.Element));
-            if (elementOrder != 0)
-            {
-                return elementOrder;
-            }
-
-            var professionOrder = GetCodexProfessionSortOrder(left == null ? "" : left.Profession)
-                .CompareTo(GetCodexProfessionSortOrder(right == null ? "" : right.Profession));
-            if (professionOrder != 0)
-            {
-                return professionOrder;
-            }
-
-            return string.Compare(left == null ? "" : left.Id, right == null ? "" : right.Id, StringComparison.Ordinal);
-        }
-
-        private static int GetCodexQualitySortOrder(string qualityId)
-        {
-            return GameUiDisplayRules.GetQualitySortOrder(qualityId);
+            return GameUiCodexRules.CompareModels(left, right);
         }
 
         private static string[] GetCodexQualitySections(bool monsters)
         {
-            return new[] { "SP", "LE", "UR", "SSR", "SR", "R" };
+            return GameUiCodexRules.GetQualitySections(monsters);
         }
 
         private static int GetCodexElementSortOrder(string element)
@@ -9483,28 +9458,9 @@ namespace SuperTower.Runtime.UI
             return GameUiDisplayRules.GetElementSortOrder(element);
         }
 
-        private static int GetCodexProfessionSortOrder(string profession)
-        {
-            return GameUiDisplayRules.GetProfessionSortOrder(profession);
-        }
-
         private static int CompareCodexModelsByFamilyElement(CharacterModelRecord left, CharacterModelRecord right)
         {
-            var elementOrder = GetCodexElementSortOrder(left == null ? "" : left.Element)
-                .CompareTo(GetCodexElementSortOrder(right == null ? "" : right.Element));
-            if (elementOrder != 0)
-            {
-                return elementOrder;
-            }
-
-            var qualityOrder = GetCodexQualitySortOrder(right == null ? "" : right.QualityId)
-                .CompareTo(GetCodexQualitySortOrder(left == null ? "" : left.QualityId));
-            if (qualityOrder != 0)
-            {
-                return qualityOrder;
-            }
-
-            return string.Compare(left == null ? "" : left.Id, right == null ? "" : right.Id, StringComparison.Ordinal);
+            return GameUiCodexRules.CompareModelsByFamilyElement(left, right);
         }
 
         private void ShowCodexFilterModal()
@@ -10625,6 +10581,17 @@ namespace SuperTower.Runtime.UI
                             (int)RecruitResultGridPaddingHorizontal,
                             (int)RecruitResultGridPaddingVertical,
                             (int)RecruitResultGridPaddingVertical));
+                case CharacterCardProfile.RecruitReveal:
+                    return new CharacterCardSpec(
+                        CalculateRecruitResultCardWidth(),
+                        CalculateRecruitResultCellHeight(),
+                        RecruitResultCardGap,
+                        CharacterRosterCardTopHeight,
+                        CharacterRosterSpriteSize,
+                        -0.08f,
+                        20,
+                        15,
+                        new RectOffset(6, 6, 6, 6));
                 case CharacterCardProfile.TeamStandby:
                     return new CharacterCardSpec(
                         TeamStandbyCardWidth,
@@ -10667,7 +10634,9 @@ namespace SuperTower.Runtime.UI
             grid.cellSize = new Vector2(spec.Width, spec.Height);
             grid.spacing = new Vector2(spec.Gap, spec.Gap);
             grid.padding = spec.GridPadding;
-            grid.childAlignment = profile == CharacterCardProfile.RecruitResult ? TextAnchor.LowerCenter : TextAnchor.UpperCenter;
+            grid.childAlignment = profile == CharacterCardProfile.RecruitResult || profile == CharacterCardProfile.RecruitReveal
+                ? TextAnchor.MiddleCenter
+                : TextAnchor.UpperCenter;
         }
 
         private static void ApplyCharacterRosterGridLayout(GridLayoutGroup grid)
