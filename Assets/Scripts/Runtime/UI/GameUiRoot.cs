@@ -1647,78 +1647,17 @@ namespace SuperTower.Runtime.UI
 
         private static Color ElementIconColor(string element)
         {
-            element = NormalizeElement(element);
-            if (element == "Fire")
-            {
-                return new Color(1f, 0.12f, 0.10f, 1f);
-            }
-
-            if (element == "Wind")
-            {
-                return new Color(0.18f, 0.85f, 0.22f, 1f);
-            }
-
-            if (element == "Light")
-            {
-                return new Color(1f, 0.78f, 0.16f, 1f);
-            }
-
-            if (element == "Dark")
-            {
-                return new Color(0.62f, 0.28f, 1f, 1f);
-            }
-
-            return new Color(0.20f, 0.55f, 1f, 1f);
+            return GameUiDisplayRules.ElementIconColor(element);
         }
 
         private static Color QualityIconColor(string quality)
         {
-            if (quality == "SP")
-            {
-                return new Color(1f, 0.78f, 0.16f, 1f);
-            }
-
-            if (quality == "LE")
-            {
-                return new Color(1f, 0.42f, 0.76f, 1f);
-            }
-
-            if (quality == "R")
-            {
-                return new Color(0.18f, 0.95f, 0.28f, 1f);
-            }
-
-            if (quality == "SR")
-            {
-                return new Color(0.20f, 0.55f, 1f, 1f);
-            }
-
-            if (quality == "SSR")
-            {
-                return new Color(0.62f, 0.28f, 1f, 1f);
-            }
-
-            if (quality == "UR")
-            {
-                return new Color(1f, 0.55f, 0.08f, 1f);
-            }
-
-            return Color.white;
+            return GameUiDisplayRules.QualityIconColor(quality);
         }
 
         private static Color ProfessionIconColor(string profession)
         {
-            if (profession == "Defense")
-            {
-                return new Color(0.48f, 0.78f, 1f, 1f);
-            }
-
-            if (profession == "Support")
-            {
-                return new Color(0.35f, 0.92f, 0.55f, 1f);
-            }
-
-            return new Color(1f, 0.42f, 0.22f, 1f);
+            return GameUiDisplayRules.ProfessionIconColor(profession);
         }
 
         private static Sprite CreateGearSprite()
@@ -9497,37 +9436,7 @@ namespace SuperTower.Runtime.UI
 
         private static int GetCodexQualitySortOrder(string qualityId)
         {
-            if (string.Equals(qualityId, "SP", StringComparison.OrdinalIgnoreCase))
-            {
-                return 6;
-            }
-
-            if (string.Equals(qualityId, "LE", StringComparison.OrdinalIgnoreCase))
-            {
-                return 5;
-            }
-
-            if (string.Equals(qualityId, "UR", StringComparison.OrdinalIgnoreCase))
-            {
-                return 4;
-            }
-
-            if (string.Equals(qualityId, "SSR", StringComparison.OrdinalIgnoreCase))
-            {
-                return 3;
-            }
-
-            if (string.Equals(qualityId, "SR", StringComparison.OrdinalIgnoreCase))
-            {
-                return 2;
-            }
-
-            if (string.Equals(qualityId, "R", StringComparison.OrdinalIgnoreCase))
-            {
-                return 1;
-            }
-
-            return 0;
+            return GameUiDisplayRules.GetQualitySortOrder(qualityId);
         }
 
         private static string[] GetCodexQualitySections(bool monsters)
@@ -9537,28 +9446,12 @@ namespace SuperTower.Runtime.UI
 
         private static int GetCodexElementSortOrder(string element)
         {
-            for (var i = 0; i < CodexElements.Length; i++)
-            {
-                if (string.Equals(CodexElements[i], element, StringComparison.OrdinalIgnoreCase))
-                {
-                    return i;
-                }
-            }
-
-            return CodexElements.Length;
+            return GameUiDisplayRules.GetElementSortOrder(element);
         }
 
         private static int GetCodexProfessionSortOrder(string profession)
         {
-            for (var i = 0; i < CodexProfessions.Length; i++)
-            {
-                if (string.Equals(CodexProfessions[i], profession, StringComparison.OrdinalIgnoreCase))
-                {
-                    return i;
-                }
-            }
-
-            return CodexProfessions.Length;
+            return GameUiDisplayRules.GetProfessionSortOrder(profession);
         }
 
         private static int CompareCodexModelsByFamilyElement(CharacterModelRecord left, CharacterModelRecord right)
@@ -17829,175 +17722,42 @@ namespace SuperTower.Runtime.UI
 
         private static string ElementIconKey(string element)
         {
-            element = NormalizeElement(element);
-            if (element == "Fire")
-            {
-                return "element_fire";
-            }
-
-            if (element == "Wind")
-            {
-                return "element_wind";
-            }
-
-            if (element == "Light")
-            {
-                return "element_light";
-            }
-
-            if (element == "Dark")
-            {
-                return "element_dark";
-            }
-
-            return "element_water";
+            return GameUiDisplayRules.ElementIconKey(element);
         }
 
         private static string QualityIconKey(string quality)
         {
-            if (quality == "SP")
-            {
-                return "quality_sp";
-            }
-
-            if (quality == "LE")
-            {
-                return "quality_le";
-            }
-
-            if (quality == "R")
-            {
-                return "quality_r";
-            }
-
-            if (quality == "SR")
-            {
-                return "quality_sr";
-            }
-
-            if (quality == "SSR")
-            {
-                return "quality_ssr";
-            }
-
-            if (quality == "UR")
-            {
-                return "quality_ur";
-            }
-
-            return "quality_n";
+            return GameUiDisplayRules.QualityIconKey(quality);
         }
 
         private static string ProfessionIconKey(string profession)
         {
-            if (profession == "Defense")
-            {
-                return "profession_defense";
-            }
-
-            if (profession == "Support")
-            {
-                return "profession_support";
-            }
-
-            return "profession_attack";
+            return GameUiDisplayRules.ProfessionIconKey(profession);
         }
 
         private static string RoleIconKey(string element, string profession)
         {
-            return "role_" + RoleElementKey(element) + "_" + RoleProfessionKey(profession);
+            return GameUiDisplayRules.RoleIconKey(element, profession);
         }
 
         private static string RoleElementKey(string element)
         {
-            element = NormalizeElement(element);
-            if (element == "Fire")
-            {
-                return "fire";
-            }
-
-            if (element == "Wind")
-            {
-                return "wind";
-            }
-
-            if (element == "Light")
-            {
-                return "light";
-            }
-
-            if (element == "Dark")
-            {
-                return "dark";
-            }
-
-            return "water";
+            return GameUiDisplayRules.RoleElementKey(element);
         }
 
         private static string RoleProfessionKey(string profession)
         {
-            if (profession == "Defense")
-            {
-                return "defense";
-            }
-
-            if (profession == "Support")
-            {
-                return "support";
-            }
-
-            return "attack";
+            return GameUiDisplayRules.RoleProfessionKey(profession);
         }
 
         private static string ElementDisplayName(string element)
         {
-            element = NormalizeElement(element);
-            if (element == "Water")
-            {
-                return "水";
-            }
-
-            if (element == "Fire")
-            {
-                return "火";
-            }
-
-            if (element == "Wind")
-            {
-                return "风";
-            }
-
-            if (element == "Light")
-            {
-                return "光";
-            }
-
-            if (element == "Dark")
-            {
-                return "暗";
-            }
-
-            return "水";
+            return GameUiDisplayRules.ElementDisplayName(element);
         }
 
         private static string ProfessionDisplayName(string profession)
         {
-            if (profession == "Defense")
-            {
-                return "防御";
-            }
-
-            if (profession == "Attack")
-            {
-                return "攻击";
-            }
-
-            if (profession == "Support")
-            {
-                return "辅助";
-            }
-
-            return "攻击";
+            return GameUiDisplayRules.ProfessionDisplayName(profession);
         }
 
         private static string RowDisplayName(string row)
@@ -18017,17 +17777,7 @@ namespace SuperTower.Runtime.UI
 
         private static string ProfessionTagText(string profession)
         {
-            if (profession == "Defense")
-            {
-                return "坦";
-            }
-
-            if (profession == "Support")
-            {
-                return "辅";
-            }
-
-            return "攻";
+            return GameUiDisplayRules.ProfessionTagText(profession);
         }
 
         private bool IsCurrentPlayerCharacter(CharacterInstance character)
@@ -20353,15 +20103,7 @@ namespace SuperTower.Runtime.UI
 
         private static string NormalizeElement(string element)
         {
-            foreach (var known in RuntimeGameRules.Elements)
-            {
-                if (element == known)
-                {
-                    return element;
-                }
-            }
-
-            throw new InvalidOperationException("Invalid element: " + element);
+            return GameUiDisplayRules.NormalizeElement(element);
         }
 
         private static Color ParseHtmlColor(string value)
