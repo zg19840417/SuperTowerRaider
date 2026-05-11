@@ -1,0 +1,101 @@
+[
+  {
+    "Id": "resonance_fatal",
+    "InscriptionType": "Attack",
+    "NameTextId": "TXT_RESONANCE_FATAL_NAME",
+    "DescTextId": "TXT_RESONANCE_FATAL_DESC",
+    "Effect3": "FinalDamageDealtPercent",
+    "Value3": 0.05,
+    "Effect6": "FinalDamageDealtPercent",
+    "Value6": 0.1,
+    "Enabled": true
+  },
+  {
+    "Id": "resonance_blade",
+    "InscriptionType": "Attack",
+    "NameTextId": "TXT_RESONANCE_BLADE_NAME",
+    "DescTextId": "TXT_RESONANCE_BLADE_DESC",
+    "Effect3": "CritRate",
+    "Value3": 0.05,
+    "Effect6": "CritDamage",
+    "Value6": 0.15,
+    "Enabled": true
+  },
+  {
+    "Id": "resonance_vampire",
+    "InscriptionType": "Attack",
+    "NameTextId": "TXT_RESONANCE_VAMPIRE_NAME",
+    "DescTextId": "TXT_RESONANCE_VAMPIRE_DESC",
+    "Effect3": "LifestealPercent",
+    "Value3": 0.08,
+    "Effect6": "LifestealPercent",
+    "Value6": 0.16,
+    "Enabled": true
+  },
+  {
+    "Id": "resonance_energy",
+    "InscriptionType": "Defense",
+    "NameTextId": "TXT_RESONANCE_ENERGY_NAME",
+    "DescTextId": "TXT_RESONANCE_ENERGY_DESC",
+    "Effect3": "FinalDamageTakenPercent",
+    "Value3": -0.04,
+    "Effect6": "FinalDamageTakenPercent",
+    "Value6": -0.08,
+    "Enabled": true
+  },
+  {
+    "Id": "resonance_endure",
+    "InscriptionType": "Defense",
+    "NameTextId": "TXT_RESONANCE_ENDURE_NAME",
+    "DescTextId": "TXT_RESONANCE_ENDURE_DESC",
+    "Effect3": "Resistance",
+    "Value3": 0.08,
+    "Effect6": "ResistShield",
+    "Value6": 0.08,
+    "Enabled": true
+  },
+  {
+    "Id": "resonance_revenge",
+    "InscriptionType": "Defense",
+    "NameTextId": "TXT_RESONANCE_REVENGE_NAME",
+    "DescTextId": "TXT_RESONANCE_REVENGE_DESC",
+    "Effect3": "CounterChance",
+    "Value3": 0.1,
+    "Effect6": "CounterChance",
+    "Value6": 0.18,
+    "Enabled": true
+  },
+  {
+    "Id": "resonance_swift",
+    "InscriptionType": "Support",
+    "NameTextId": "TXT_RESONANCE_SWIFT_NAME",
+    "DescTextId": "TXT_RESONANCE_SWIFT_DESC",
+    "Effect3": "SpdFlat",
+    "Value3": 5,
+    "Effect6": "OpeningActionGauge",
+    "Value6": 0.1,
+    "Enabled": true
+  },
+  {
+    "Id": "resonance_focus",
+    "InscriptionType": "Support",
+    "NameTextId": "TXT_RESONANCE_FOCUS_NAME",
+    "DescTextId": "TXT_RESONANCE_FOCUS_DESC",
+    "Effect3": "Accuracy",
+    "Value3": 0.08,
+    "Effect6": "DebuffSuccessHeal",
+    "Value6": 0.05,
+    "Enabled": true
+  },
+  {
+    "Id": "resonance_despair",
+    "InscriptionType": "Support",
+    "NameTextId": "TXT_RESONANCE_DESPAIR_NAME",
+    "DescTextId": "TXT_RESONANCE_DESPAIR_DESC",
+    "Effect3": "StunChance",
+    "Value3": 0.08,
+    "Effect6": "StunChance",
+    "Value6": 0.12,
+    "Enabled": true
+  }
+]

@@ -1,0 +1,30 @@
+[
+  {
+    "Id": "weight_tank",
+    "RoleType": "Tank",
+    "HpWeight": 0.55,
+    "AtkWeight": 0.15,
+    "SpdWeight": 0.3
+  },
+  {
+    "Id": "weight_damage",
+    "RoleType": "Damage",
+    "HpWeight": 0.2,
+    "AtkWeight": 0.55,
+    "SpdWeight": 0.25
+  },
+  {
+    "Id": "weight_support",
+    "RoleType": "Support",
+    "HpWeight": 0.35,
+    "AtkWeight": 0.2,
+    "SpdWeight": 0.45
+  },
+  {
+    "Id": "weight_balance",
+    "RoleType": "Balance",
+    "HpWeight": 0.34,
+    "AtkWeight": 0.33,
+    "SpdWeight": 0.33
+  }
+]

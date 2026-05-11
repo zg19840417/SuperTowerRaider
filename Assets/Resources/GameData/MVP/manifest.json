@@ -1,0 +1,132 @@
+[
+  {
+    "sheet": "LanguageText",
+    "file": "language_text.json",
+    "rows": 12284
+  },
+  {
+    "sheet": "GlobalConfig",
+    "file": "global_config.json",
+    "rows": 56
+  },
+  {
+    "sheet": "CharacterModel",
+    "file": "character_model.json",
+    "rows": 393
+  },
+  {
+    "sheet": "CharacterInitRange",
+    "file": "character_init_range.json",
+    "rows": 393
+  },
+  {
+    "sheet": "CharacterAptitudeRange",
+    "file": "character_aptitude_range.json",
+    "rows": 393
+  },
+  {
+    "sheet": "CharacterRatingWeight",
+    "file": "character_rating_weight.json",
+    "rows": 4
+  },
+  {
+    "sheet": "CharacterExp",
+    "file": "character_exp.json",
+    "rows": 99
+  },
+  {
+    "sheet": "Skill",
+    "file": "skill.json",
+    "rows": 3219
+  },
+  {
+    "sheet": "OriginalFinalFormReference",
+    "file": "original_final_form_reference.json",
+    "rows": 2791
+  },
+  {
+    "sheet": "SkillEffect",
+    "file": "skill_effect.json",
+    "rows": 41
+  },
+  {
+    "sheet": "InscriptionBookQuality",
+    "file": "inscription_book_quality.json",
+    "rows": 3
+  },
+  {
+    "sheet": "InscriptionBook",
+    "file": "inscription_book.json",
+    "rows": 27
+  },
+  {
+    "sheet": "InscriptionResonance",
+    "file": "inscription_resonance.json",
+    "rows": 9
+  },
+  {
+    "sheet": "TowerStage",
+    "file": "tower_stage.json",
+    "rows": 99
+  },
+  {
+    "sheet": "TowerPowerTarget",
+    "file": "tower_power_target.json",
+    "rows": 99
+  },
+  {
+    "sheet": "TowerSubStage",
+    "file": "tower_sub_stage.json",
+    "rows": 480
+  },
+  {
+    "sheet": "EnemyLevelStatMultiplier",
+    "file": "enemy_level_stat_multiplier.json",
+    "rows": 99
+  },
+  {
+    "sheet": "TowerBossCharacterReward",
+    "file": "tower_boss_character_reward.json",
+    "rows": 3
+  },
+  {
+    "sheet": "TowerEnemyPool",
+    "file": "tower_enemy_pool.json",
+    "rows": 23463
+  },
+  {
+    "sheet": "BossGroup",
+    "file": "boss_group.json",
+    "rows": 99
+  },
+  {
+    "sheet": "DungeonDefinition",
+    "file": "dungeon_definition.json",
+    "rows": 7
+  },
+  {
+    "sheet": "DungeonStage",
+    "file": "dungeon_stage.json",
+    "rows": 330
+  },
+  {
+    "sheet": "DungeonEncounter",
+    "file": "dungeon_encounter.json",
+    "rows": 1650
+  },
+  {
+    "sheet": "DungeonEnemyGroup",
+    "file": "dungeon_enemy_group.json",
+    "rows": 6930
+  },
+  {
+    "sheet": "DropTable",
+    "file": "drop_table.json",
+    "rows": 3255
+  },
+  {
+    "sheet": "InitialPlayerData",
+    "file": "initial_player_data.json",
+    "rows": 5
+  }
+]

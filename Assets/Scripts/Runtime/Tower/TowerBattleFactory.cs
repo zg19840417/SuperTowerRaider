@@ -1,0 +1,722 @@
+using System;
+using System.Collections.Generic;
+using SuperTower.Runtime;
+using SuperTower.Runtime.Battle;
+using SuperTower.Runtime.Characters;
+using SuperTower.Runtime.Data;
+
+namespace SuperTower.Runtime.Tower
+{
+    public sealed class TowerBattleSetup
+    {
+        public TowerStageRecord Stage;
+        public List<CharacterInstance> Players;
+        public List<CharacterInstance> Enemies;
+        public BattleOptions Options;
+        public string EncounterType;
+        public int SubStageIndex;
+        public int EncounterLevel;
+    }
+
+    public sealed class TowerBattleFactory
+    {
+        private const int TimerDrivenBattleRoundLimit = 200;
+        private readonly GameDataStore store;
+        private readonly CharacterInstanceFactory characterFactory;
+        private readonly CharacterAttributeCalculator attributeCalculator;
+        private readonly BattleSimulator battleSimulator;
+        private readonly Random random;
+
+        public TowerBattleFactory(GameDataStore store, int seed = 0)
+        {
+            this.store = store ?? throw new ArgumentNullException(nameof(store));
+            characterFactory = new CharacterInstanceFactory(store, seed);
+            attributeCalculator = new CharacterAttributeCalculator(store);
+            battleSimulator = new BattleSimulator(store);
+            random = seed == 0 ? new Random() : new Random(seed);
+        }
+
+        public TowerBattleSetup CreateMonsterBattle(int stageId, List<CharacterInstance> players)
+        {
+            return CreateMonsterBattle(stageId, 0, players);
+        }
+
+        public TowerBattleSetup CreateMonsterBattle(int stageId, int completedSubStages, List<CharacterInstance> players)
+        {
+            var stage = GetStage(stageId);
+            var pool = GetEnemyPool(stage);
+            var encounterType = TowerStageRoute.GetEncounterType(stage.StageId, completedSubStages);
+            var encounterLevel = TowerStageRoute.GetEncounterLevel(stage.StageId, completedSubStages);
+            var subStage = GetSubStage(stage.StageId, completedSubStages + 1);
+            var enemies = encounterType == TowerStageRoute.EncounterElite
+                ? CreateEliteEnemies(stage.StageId, encounterLevel, pool)
+                : CreateMonsterEnemies(stage.StageId, encounterLevel, pool);
+            ApplySubStageEnemyMultiplier(enemies, subStage);
+            return CreateSetup(stage, completedSubStages + 1, encounterLevel, players, enemies, encounterType);
+        }
+
+        public TowerBattleSetup CreateBossBattle(int stageId, List<CharacterInstance> players)
+        {
+            return CreateBossBattle(stageId, 0, players);
+        }
+
+        public TowerBattleSetup CreateBossBattle(int stageId, int completedSubStages, List<CharacterInstance> players)
+        {
+            var stage = GetStage(stageId);
+            var group = GetBossGroup(stage);
+            var pool = GetEnemyPool(stage);
+            var encounterLevel = TowerStageRoute.GetEncounterLevel(stage.StageId, completedSubStages);
+            var subStage = GetSubStage(stage.StageId, completedSubStages + 1);
+            var enemies = CreateBossEnemies(stage.StageId, encounterLevel, group, pool);
+            ApplySubStageEnemyMultiplier(enemies, subStage);
+            return CreateSetup(stage, completedSubStages + 1, encounterLevel, players, enemies, TowerStageRoute.EncounterBoss);
+        }
+
+        public BattleResult SimulateMonsterBattle(int stageId, List<CharacterInstance> players)
+        {
+            return Simulate(CreateMonsterBattle(stageId, players));
+        }
+
+        public BattleResult SimulateBossBattle(int stageId, List<CharacterInstance> players)
+        {
+            return Simulate(CreateBossBattle(stageId, players));
+        }
+
+        public BattleResult Simulate(TowerBattleSetup setup)
+        {
+            if (setup == null)
+            {
+                throw new ArgumentNullException(nameof(setup));
+            }
+
+            var result = battleSimulator.Simulate(setup.Players, setup.Enemies, setup.Options);
+            result.EncounterType = setup.EncounterType;
+            return result;
+        }
+
+        private List<CharacterInstance> CreateMonsterEnemies(int stageId, int encounterLevel, List<TowerEnemyPoolRecord> pool)
+        {
+            var count = GetMonsterUnitBudget(stageId);
+            var usedSlots = new HashSet<string>(StringComparer.Ordinal);
+            var enemies = new List<CharacterInstance>(count);
+            var selectedRecords = SelectMonsterRecords(pool, CreateMonsterProfessionPlan(count), CreateMonsterQualityPlan(stageId, count));
+
+            for (var i = 0; i < selectedRecords.Count; i++)
+            {
+                var picked = selectedRecords[i];
+                var row = ResolveMonsterRow(picked, usedSlots);
+                var column = ResolveColumn(row, usedSlots);
+                var enemy = characterFactory.CreateEnemyBattleCharacter(picked.CharacterModelId, encounterLevel, row, column, 1f, null, "小怪");
+                ApplyEnemyLevelStatMultiplier(enemy, encounterLevel);
+                enemies.Add(enemy);
+            }
+
+            return enemies;
+        }
+
+        private List<CharacterInstance> CreateEliteEnemies(int stageId, int encounterLevel, List<TowerEnemyPoolRecord> pool)
+        {
+            var enemies = new List<CharacterInstance>(3);
+            var eliteRecord = PickWeighted(CreateEliteMonsterPool(GetSpecialEnemyQuality(stageId)));
+            var elite = characterFactory.CreateEnemyBattleCharacter(eliteRecord.CharacterModelId, encounterLevel, RuntimeGameRules.RowBack, 2, 1f, null, "精英");
+            elite.HpStatMultiplier = 2.0f;
+            elite.AtkStatMultiplier = 1.5f;
+            ApplyEnemyLevelStatMultiplier(elite, encounterLevel);
+            enemies.Add(elite);
+
+            AddFixedFrontMinions(enemies, encounterLevel, pool, 1f, stageId);
+            return enemies;
+        }
+
+        private List<CharacterInstance> CreateBossEnemies(int stageId, int encounterLevel, List<BossGroupRecord> group, List<TowerEnemyPoolRecord> pool)
+        {
+            var record = PickWeighted(CreateEliteMonsterPool(GetSpecialEnemyQuality(stageId)));
+            var earlyMultiplier = GetEarlyBossEncounterStrengthMultiplier(stageId);
+            var enemies = new List<CharacterInstance>(3);
+            var boss = characterFactory.CreateEnemyBattleCharacter(
+                record.CharacterModelId,
+                encounterLevel,
+                RuntimeGameRules.RowBack,
+                2,
+                1f,
+                null,
+                "首领");
+            boss.HpStatMultiplier = 2.5f * earlyMultiplier;
+            boss.AtkStatMultiplier = 1.75f * earlyMultiplier;
+            ApplyEnemyLevelStatMultiplier(boss, encounterLevel);
+            enemies.Add(boss);
+
+            AddFixedFrontMinions(enemies, encounterLevel, pool, earlyMultiplier, stageId);
+            return enemies;
+        }
+
+        private void AddFixedFrontMinions(List<CharacterInstance> enemies, int encounterLevel, List<TowerEnemyPoolRecord> pool, float multiplier, int stageId)
+        {
+            var minionRecords = SelectMonsterRecords(
+                pool,
+                new List<string> { RuntimeGameRules.ProfessionDefense, RuntimeGameRules.ProfessionAttack },
+                CreateMonsterQualityPlan(stageId, 2));
+            for (var i = 0; i < minionRecords.Count && enemies.Count < 3; i++)
+            {
+                var column = enemies.Count == 1 ? 1 : 3;
+                var minion = characterFactory.CreateEnemyBattleCharacter(
+                    minionRecords[i].CharacterModelId,
+                    encounterLevel,
+                    RuntimeGameRules.RowFront,
+                    column,
+                    1f,
+                    null,
+                    "小怪");
+                minion.HpStatMultiplier = multiplier;
+                minion.AtkStatMultiplier = multiplier;
+                ApplyEnemyLevelStatMultiplier(minion, encounterLevel);
+                enemies.Add(minion);
+            }
+        }
+
+        private void ApplyEnemyLevelStatMultiplier(CharacterInstance enemy, int encounterLevel)
+        {
+            if (!store.EnemyLevelStatMultiplierByLevel.TryGetValue(encounterLevel, out var multiplier))
+            {
+                throw new InvalidOperationException("Missing enemy level stat multiplier: " + encounterLevel);
+            }
+
+            enemy.HpStatMultiplier *= multiplier.HpMultiplier;
+            enemy.AtkStatMultiplier *= multiplier.AtkMultiplier;
+            attributeCalculator.RefreshRating(enemy);
+        }
+
+        private void ApplySubStageEnemyMultiplier(List<CharacterInstance> enemies, TowerSubStageRecord subStage)
+        {
+            var hpMultiplier = Math.Max(0.01f, subStage.EnemyHpMultiplier);
+            var atkMultiplier = Math.Max(0.01f, subStage.EnemyAtkMultiplier);
+            foreach (var enemy in enemies)
+            {
+                enemy.HpStatMultiplier *= hpMultiplier;
+                enemy.AtkStatMultiplier *= atkMultiplier;
+                attributeCalculator.RefreshRating(enemy);
+            }
+        }
+
+        private List<TowerEnemyPoolRecord> SelectMonsterRecords(List<TowerEnemyPoolRecord> pool, List<string> professions, List<CharacterQuality> qualities)
+        {
+            var selected = new List<TowerEnemyPoolRecord>(professions.Count);
+            var usedRecords = new HashSet<TowerEnemyPoolRecord>();
+            var normalPool = CreateNormalMonsterPool(pool);
+            for (var i = 0; i < professions.Count; i++)
+            {
+                var quality = qualities != null && i < qualities.Count ? qualities[i] : CharacterQuality.R;
+                var picked = PickWeightedByProfessionAndQuality(normalPool, professions[i], quality, usedRecords);
+                selected.Add(picked);
+                usedRecords.Add(picked);
+            }
+
+            return selected;
+        }
+
+        private List<TowerEnemyPoolRecord> CreateNormalMonsterPool(List<TowerEnemyPoolRecord> pool)
+        {
+            var result = new List<TowerEnemyPoolRecord>();
+            foreach (var record in pool)
+            {
+                if (!IsLightDarkMonster(record))
+                {
+                    result.Add(record);
+                }
+            }
+
+            return result.Count > 0 ? result : pool;
+        }
+
+        private List<TowerEnemyPoolRecord> CreateEliteMonsterPool(CharacterQuality quality)
+        {
+            var result = new List<TowerEnemyPoolRecord>();
+            foreach (var model in store.CharacterModels)
+            {
+                if (!model.Enabled
+                    || !model.IsMonster
+                    || !RuntimeGameRules.IsLightDarkElement(model.Element)
+                    || ParseQuality(model.QualityId) != quality)
+                {
+                    continue;
+                }
+
+                result.Add(new TowerEnemyPoolRecord
+                {
+                    PoolId = "elite_light_dark",
+                    CharacterModelId = model.Id,
+                    MinLevel = 1,
+                    MaxLevel = 999,
+                    Weight = 100,
+                    MinCount = 1,
+                    MaxCount = 1,
+                    RowPreference = model.DefaultRow,
+                });
+            }
+
+            return result.Count > 0 ? result : CreateAnyEliteMonsterPool();
+        }
+
+        private List<TowerEnemyPoolRecord> CreateAnyEliteMonsterPool()
+        {
+            var result = new List<TowerEnemyPoolRecord>();
+            foreach (var model in store.CharacterModels)
+            {
+                if (!model.Enabled || !model.IsMonster || !RuntimeGameRules.IsLightDarkElement(model.Element))
+                {
+                    continue;
+                }
+
+                result.Add(new TowerEnemyPoolRecord
+                {
+                    PoolId = "elite_light_dark",
+                    CharacterModelId = model.Id,
+                    MinLevel = 1,
+                    MaxLevel = 999,
+                    Weight = 100,
+                    MinCount = 1,
+                    MaxCount = 1,
+                    RowPreference = model.DefaultRow,
+                });
+            }
+
+            return result;
+        }
+
+        private TowerEnemyPoolRecord PickWeightedByProfessionAndQuality(
+            List<TowerEnemyPoolRecord> pool,
+            string profession,
+            CharacterQuality quality,
+            HashSet<TowerEnemyPoolRecord> usedRecords)
+        {
+            var candidates = new List<TowerEnemyPoolRecord>();
+            foreach (var record in pool)
+            {
+                if (!usedRecords.Contains(record)
+                    && CanAddQualityToEnemyTeam(record, usedRecords)
+                    && ResolveModelProfession(record) == profession
+                    && ResolveModelQuality(record) == quality)
+                {
+                    candidates.Add(record);
+                }
+            }
+
+            if (candidates.Count == 0)
+            {
+                foreach (var record in pool)
+                {
+                    if (CanAddQualityToEnemyTeam(record, usedRecords)
+                        && ResolveModelProfession(record) == profession
+                        && ResolveModelQuality(record) == quality)
+                    {
+                        candidates.Add(record);
+                    }
+                }
+            }
+
+            if (candidates.Count == 0)
+            {
+                foreach (var record in pool)
+                {
+                    if (!usedRecords.Contains(record)
+                        && CanAddQualityToEnemyTeam(record, usedRecords)
+                        && ResolveModelProfession(record) == profession)
+                    {
+                        candidates.Add(record);
+                    }
+                }
+            }
+
+            if (candidates.Count == 0)
+            {
+                foreach (var record in pool)
+                {
+                    if (CanAddQualityToEnemyTeam(record, usedRecords))
+                    {
+                        candidates.Add(record);
+                    }
+                }
+            }
+
+            return candidates.Count == 0 ? PickWeighted(pool) : PickWeighted(candidates);
+        }
+
+        private bool CanAddQualityToEnemyTeam(TowerEnemyPoolRecord candidate, HashSet<TowerEnemyPoolRecord> selectedRecords)
+        {
+            var quality = ResolveModelQuality(candidate);
+            var highRankCount = IsAtLeastQuality(quality, CharacterQuality.SR) ? 1 : 0;
+            var ssrRankCount = IsAtLeastQuality(quality, CharacterQuality.SSR) ? 1 : 0;
+            var urRankCount = IsAtLeastQuality(quality, CharacterQuality.UR) ? 1 : 0;
+
+            foreach (var selected in selectedRecords)
+            {
+                var selectedQuality = ResolveModelQuality(selected);
+                if (IsAtLeastQuality(selectedQuality, CharacterQuality.SR))
+                {
+                    highRankCount++;
+                }
+
+                if (IsAtLeastQuality(selectedQuality, CharacterQuality.SSR))
+                {
+                    ssrRankCount++;
+                }
+
+                if (IsAtLeastQuality(selectedQuality, CharacterQuality.UR))
+                {
+                    urRankCount++;
+                }
+            }
+
+            return highRankCount <= 3 && ssrRankCount <= 2 && urRankCount <= 1;
+        }
+
+        private static bool IsAtLeastQuality(CharacterQuality quality, CharacterQuality threshold)
+        {
+            return QualityRank(quality) >= QualityRank(threshold);
+        }
+
+        private static int QualityRank(CharacterQuality quality)
+        {
+            switch (quality)
+            {
+                case CharacterQuality.R:
+                    return 1;
+                case CharacterQuality.SR:
+                    return 2;
+                case CharacterQuality.SSR:
+                    return 3;
+                case CharacterQuality.UR:
+                    return 4;
+                case CharacterQuality.LE:
+                    return 5;
+                case CharacterQuality.SP:
+                    return 6;
+                default:
+                    return 0;
+            }
+        }
+
+        private TowerBattleSetup CreateSetup(
+            TowerStageRecord stage,
+            int subStageIndex,
+            int encounterLevel,
+            List<CharacterInstance> players,
+            List<CharacterInstance> enemies,
+            string encounterType)
+        {
+            if (players == null || players.Count == 0)
+            {
+                throw new ArgumentException("玩家队伍不能为空", nameof(players));
+            }
+
+            var options = new BattleOptions
+            {
+                RoundLimit = Math.Max(stage.RoundLimit, TimerDrivenBattleRoundLimit),
+            };
+
+            return new TowerBattleSetup
+            {
+                Stage = stage,
+                Players = players,
+                Enemies = enemies,
+                EncounterType = encounterType,
+                SubStageIndex = subStageIndex,
+                EncounterLevel = encounterLevel,
+                Options = options,
+            };
+        }
+
+        private TowerStageRecord GetStage(int stageId)
+        {
+            if (!store.TowerStageById.TryGetValue(stageId, out var stage))
+            {
+                throw new InvalidOperationException("缺少塔层配置：" + stageId);
+            }
+
+            return stage;
+        }
+
+        private List<TowerEnemyPoolRecord> GetEnemyPool(TowerStageRecord stage)
+        {
+            if (!store.TowerEnemyPoolsByPoolId.TryGetValue(stage.EnemyPoolId, out var pool) || pool.Count == 0)
+            {
+                throw new InvalidOperationException("缺少小怪池：" + stage.EnemyPoolId);
+            }
+
+            return pool;
+        }
+
+        private List<BossGroupRecord> GetBossGroup(TowerStageRecord stage)
+        {
+            if (!store.BossGroupsByGroupId.TryGetValue(stage.BossGroupId, out var group) || group.Count == 0)
+            {
+                throw new InvalidOperationException("缺少 BOSS 阵容：" + stage.BossGroupId);
+            }
+
+            return group;
+        }
+
+        private TowerSubStageRecord GetSubStage(int stageId, int subStageIndex)
+        {
+            var key = stageId + ":" + subStageIndex;
+            if (!store.TowerSubStageByKey.TryGetValue(key, out var subStage))
+            {
+                throw new InvalidOperationException("Missing tower substage: " + key);
+            }
+
+            return subStage;
+        }
+
+        private TowerEnemyPoolRecord PickWeighted(List<TowerEnemyPoolRecord> pool)
+        {
+            var totalWeight = 0;
+            foreach (var record in pool)
+            {
+                totalWeight += Math.Max(0, record.Weight);
+            }
+
+            if (totalWeight <= 0)
+            {
+                return pool[0];
+            }
+
+            var roll = random.Next(1, totalWeight + 1);
+            var cursor = 0;
+            foreach (var record in pool)
+            {
+                cursor += Math.Max(0, record.Weight);
+                if (roll <= cursor)
+                {
+                    return record;
+                }
+            }
+
+            return pool[pool.Count - 1];
+        }
+
+        private static int GetMonsterUnitBudget(int stageId)
+        {
+            if (stageId <= 4)
+            {
+                return Math.Max(1, stageId);
+            }
+
+            return 5;
+        }
+
+        private static List<CharacterQuality> CreateMonsterQualityPlan(int stageId, int count)
+        {
+            var result = new List<CharacterQuality>(Math.Max(0, count));
+            var r = 5;
+            var sr = 1;
+            var ssr = 0;
+            var ur = 0;
+            if (stageId >= 90)
+            {
+                r = 2;
+                sr = 2;
+                ssr = 1;
+                ur = 1;
+            }
+            else if (stageId >= 70)
+            {
+                r = 3;
+                sr = 1;
+                ssr = 1;
+                ur = 1;
+            }
+            else if (stageId >= 50)
+            {
+                r = 3;
+                sr = 2;
+                ssr = 1;
+            }
+            else if (stageId >= 40)
+            {
+                r = 4;
+                sr = 1;
+                ssr = 1;
+            }
+            else if (stageId >= 10)
+            {
+                r = 4;
+                sr = 2;
+                ssr = 0;
+            }
+
+            AddQuality(result, CharacterQuality.R, r, count);
+            AddQuality(result, CharacterQuality.SR, sr, count);
+            AddQuality(result, CharacterQuality.SSR, ssr, count);
+            AddQuality(result, CharacterQuality.UR, ur, count);
+            while (result.Count < count)
+            {
+                result.Add(CharacterQuality.R);
+            }
+
+            return result;
+        }
+
+        private static void AddQuality(List<CharacterQuality> result, CharacterQuality quality, int amount, int maxCount)
+        {
+            for (var i = 0; i < amount && result.Count < maxCount; i++)
+            {
+                result.Add(quality);
+            }
+        }
+
+        private static CharacterQuality GetSpecialEnemyQuality(int stageId)
+        {
+            if (stageId >= 70)
+            {
+                return CharacterQuality.UR;
+            }
+
+            return stageId >= 30 ? CharacterQuality.SSR : CharacterQuality.SR;
+        }
+
+        private List<string> CreateMonsterProfessionPlan(int actualUnitCount)
+        {
+            var professions = new List<string>(actualUnitCount);
+            if (actualUnitCount <= 1)
+            {
+                professions.Add(RuntimeGameRules.ProfessionAttack);
+            }
+            else if (actualUnitCount == 2)
+            {
+                professions.Add(random.Next(2) == 0 ? RuntimeGameRules.ProfessionDefense : RuntimeGameRules.ProfessionSupport);
+                professions.Add(RuntimeGameRules.ProfessionAttack);
+            }
+            else if (actualUnitCount == 3)
+            {
+                professions.Add(RuntimeGameRules.ProfessionDefense);
+                professions.Add(RuntimeGameRules.ProfessionAttack);
+                professions.Add(RuntimeGameRules.ProfessionSupport);
+            }
+            else if (actualUnitCount == 4)
+            {
+                professions.Add(RuntimeGameRules.ProfessionDefense);
+                professions.Add(RuntimeGameRules.ProfessionAttack);
+                professions.Add(RuntimeGameRules.ProfessionSupport);
+                professions.Add(PickAnyProfession());
+            }
+            else
+            {
+                professions.Add(RuntimeGameRules.ProfessionDefense);
+                professions.Add(RuntimeGameRules.ProfessionAttack);
+                professions.Add(RuntimeGameRules.ProfessionSupport);
+                var extras = PickTwoDifferentProfessions();
+                professions.Add(extras[0]);
+                professions.Add(extras[1]);
+            }
+
+            return professions;
+        }
+
+        private string PickAnyProfession()
+        {
+            return RuntimeGameRules.Professions[random.Next(RuntimeGameRules.Professions.Length)];
+        }
+
+        private string[] PickTwoDifferentProfessions()
+        {
+            var professions = new List<string>
+            {
+                RuntimeGameRules.ProfessionDefense,
+                RuntimeGameRules.ProfessionAttack,
+                RuntimeGameRules.ProfessionSupport,
+            };
+            var firstIndex = random.Next(professions.Count);
+            var first = professions[firstIndex];
+            professions.RemoveAt(firstIndex);
+            return new[] { first, professions[random.Next(professions.Count)] };
+        }
+
+        private static float GetEarlyBossEncounterStrengthMultiplier(int stageId)
+        {
+            if (stageId <= 1)
+            {
+                return 0.40f;
+            }
+
+            if (stageId == 2)
+            {
+                return 0.60f;
+            }
+
+            if (stageId == 3)
+            {
+                return 0.80f;
+            }
+
+            return stageId == 4 ? 0.90f : 1f;
+        }
+
+        private string ResolveMonsterRow(TowerEnemyPoolRecord record, HashSet<string> usedSlots)
+        {
+            if (ResolveModelProfession(record) == RuntimeGameRules.ProfessionDefense && HasFreeSlot(RuntimeGameRules.RowFront, usedSlots))
+            {
+                return RuntimeGameRules.RowFront;
+            }
+
+            return ResolveRow(record.RowPreference, usedSlots);
+        }
+
+        private string ResolveRow(string preference, HashSet<string> usedSlots)
+        {
+            if (!string.IsNullOrWhiteSpace(preference) && preference != "Any" && HasFreeSlot(preference, usedSlots))
+            {
+                return preference;
+            }
+
+            return HasFreeSlot(RuntimeGameRules.RowFront, usedSlots) ? RuntimeGameRules.RowFront : RuntimeGameRules.RowBack;
+        }
+
+        private static int ResolveColumn(string row, HashSet<string> usedSlots)
+        {
+            for (var column = 1; column <= 3; column++)
+            {
+                if (usedSlots.Add(SlotKey(row, column)))
+                {
+                    return column;
+                }
+            }
+
+            return 3;
+        }
+
+        private string ResolveModelProfession(TowerEnemyPoolRecord record)
+        {
+            return store.CharacterModelById.TryGetValue(record.CharacterModelId, out var model) ? model.Profession : string.Empty;
+        }
+
+        private CharacterQuality ResolveModelQuality(TowerEnemyPoolRecord record)
+        {
+            return store.CharacterModelById.TryGetValue(record.CharacterModelId, out var model)
+                ? ParseQuality(model.QualityId)
+                : CharacterQuality.N;
+        }
+
+        private static CharacterQuality ParseQuality(string value)
+        {
+            return Enum.TryParse(value, out CharacterQuality quality) ? quality : CharacterQuality.N;
+        }
+
+        private bool IsLightDarkMonster(TowerEnemyPoolRecord record)
+        {
+            return store.CharacterModelById.TryGetValue(record.CharacterModelId, out var model)
+                && RuntimeGameRules.IsLightDarkElement(model.Element);
+        }
+
+        private static bool HasFreeSlot(string row, HashSet<string> usedSlots)
+        {
+            return !usedSlots.Contains(SlotKey(row, 1))
+                || !usedSlots.Contains(SlotKey(row, 2))
+                || !usedSlots.Contains(SlotKey(row, 3));
+        }
+
+        private static string SlotKey(string row, int column)
+        {
+            return row + ":" + column;
+        }
+    }
+}

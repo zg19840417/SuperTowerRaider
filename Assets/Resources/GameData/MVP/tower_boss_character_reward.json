@@ -1,0 +1,14 @@
+[
+  {
+    "StageId": 1,
+    "CharacterModelId": "char_sw_water_howl"
+  },
+  {
+    "StageId": 2,
+    "CharacterModelId": "char_sw_fire_warbear"
+  },
+  {
+    "StageId": 3,
+    "CharacterModelId": "char_sw_water_elemental"
+  }
+]

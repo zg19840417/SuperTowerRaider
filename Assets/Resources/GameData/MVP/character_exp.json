@@ -1,0 +1,497 @@
+[
+  {
+    "Level": 1,
+    "ExpToNext": 10,
+    "TotalExp": 0
+  },
+  {
+    "Level": 2,
+    "ExpToNext": 40,
+    "TotalExp": 10
+  },
+  {
+    "Level": 3,
+    "ExpToNext": 90,
+    "TotalExp": 50
+  },
+  {
+    "Level": 4,
+    "ExpToNext": 160,
+    "TotalExp": 140
+  },
+  {
+    "Level": 5,
+    "ExpToNext": 250,
+    "TotalExp": 300
+  },
+  {
+    "Level": 6,
+    "ExpToNext": 360,
+    "TotalExp": 550
+  },
+  {
+    "Level": 7,
+    "ExpToNext": 490,
+    "TotalExp": 910
+  },
+  {
+    "Level": 8,
+    "ExpToNext": 640,
+    "TotalExp": 1400
+  },
+  {
+    "Level": 9,
+    "ExpToNext": 810,
+    "TotalExp": 2040
+  },
+  {
+    "Level": 10,
+    "ExpToNext": 1000,
+    "TotalExp": 2850
+  },
+  {
+    "Level": 11,
+    "ExpToNext": 1100,
+    "TotalExp": 3850
+  },
+  {
+    "Level": 12,
+    "ExpToNext": 1200,
+    "TotalExp": 4950
+  },
+  {
+    "Level": 13,
+    "ExpToNext": 1300,
+    "TotalExp": 6150
+  },
+  {
+    "Level": 14,
+    "ExpToNext": 1400,
+    "TotalExp": 7450
+  },
+  {
+    "Level": 15,
+    "ExpToNext": 1500,
+    "TotalExp": 8850
+  },
+  {
+    "Level": 16,
+    "ExpToNext": 1600,
+    "TotalExp": 10350
+  },
+  {
+    "Level": 17,
+    "ExpToNext": 1700,
+    "TotalExp": 11950
+  },
+  {
+    "Level": 18,
+    "ExpToNext": 1800,
+    "TotalExp": 13650
+  },
+  {
+    "Level": 19,
+    "ExpToNext": 1900,
+    "TotalExp": 15450
+  },
+  {
+    "Level": 20,
+    "ExpToNext": 2000,
+    "TotalExp": 17350
+  },
+  {
+    "Level": 21,
+    "ExpToNext": 2100,
+    "TotalExp": 19350
+  },
+  {
+    "Level": 22,
+    "ExpToNext": 2200,
+    "TotalExp": 21450
+  },
+  {
+    "Level": 23,
+    "ExpToNext": 2300,
+    "TotalExp": 23650
+  },
+  {
+    "Level": 24,
+    "ExpToNext": 2400,
+    "TotalExp": 25950
+  },
+  {
+    "Level": 25,
+    "ExpToNext": 2500,
+    "TotalExp": 28350
+  },
+  {
+    "Level": 26,
+    "ExpToNext": 2600,
+    "TotalExp": 30850
+  },
+  {
+    "Level": 27,
+    "ExpToNext": 2700,
+    "TotalExp": 33450
+  },
+  {
+    "Level": 28,
+    "ExpToNext": 2800,
+    "TotalExp": 36150
+  },
+  {
+    "Level": 29,
+    "ExpToNext": 2900,
+    "TotalExp": 38950
+  },
+  {
+    "Level": 30,
+    "ExpToNext": 3000,
+    "TotalExp": 41850
+  },
+  {
+    "Level": 31,
+    "ExpToNext": 3100,
+    "TotalExp": 44850
+  },
+  {
+    "Level": 32,
+    "ExpToNext": 3200,
+    "TotalExp": 47950
+  },
+  {
+    "Level": 33,
+    "ExpToNext": 3300,
+    "TotalExp": 51150
+  },
+  {
+    "Level": 34,
+    "ExpToNext": 3400,
+    "TotalExp": 54450
+  },
+  {
+    "Level": 35,
+    "ExpToNext": 3500,
+    "TotalExp": 57850
+  },
+  {
+    "Level": 36,
+    "ExpToNext": 3600,
+    "TotalExp": 61350
+  },
+  {
+    "Level": 37,
+    "ExpToNext": 3700,
+    "TotalExp": 64950
+  },
+  {
+    "Level": 38,
+    "ExpToNext": 3800,
+    "TotalExp": 68650
+  },
+  {
+    "Level": 39,
+    "ExpToNext": 3900,
+    "TotalExp": 72450
+  },
+  {
+    "Level": 40,
+    "ExpToNext": 4000,
+    "TotalExp": 76350
+  },
+  {
+    "Level": 41,
+    "ExpToNext": 4100,
+    "TotalExp": 80350
+  },
+  {
+    "Level": 42,
+    "ExpToNext": 4200,
+    "TotalExp": 84450
+  },
+  {
+    "Level": 43,
+    "ExpToNext": 4300,
+    "TotalExp": 88650
+  },
+  {
+    "Level": 44,
+    "ExpToNext": 4400,
+    "TotalExp": 92950
+  },
+  {
+    "Level": 45,
+    "ExpToNext": 4500,
+    "TotalExp": 97350
+  },
+  {
+    "Level": 46,
+    "ExpToNext": 4600,
+    "TotalExp": 101850
+  },
+  {
+    "Level": 47,
+    "ExpToNext": 4700,
+    "TotalExp": 106450
+  },
+  {
+    "Level": 48,
+    "ExpToNext": 4800,
+    "TotalExp": 111150
+  },
+  {
+    "Level": 49,
+    "ExpToNext": 4900,
+    "TotalExp": 115950
+  },
+  {
+    "Level": 50,
+    "ExpToNext": 5000,
+    "TotalExp": 120850
+  },
+  {
+    "Level": 51,
+    "ExpToNext": 5100,
+    "TotalExp": 125850
+  },
+  {
+    "Level": 52,
+    "ExpToNext": 5200,
+    "TotalExp": 130950
+  },
+  {
+    "Level": 53,
+    "ExpToNext": 5300,
+    "TotalExp": 136150
+  },
+  {
+    "Level": 54,
+    "ExpToNext": 5400,
+    "TotalExp": 141450
+  },
+  {
+    "Level": 55,
+    "ExpToNext": 5500,
+    "TotalExp": 146850
+  },
+  {
+    "Level": 56,
+    "ExpToNext": 5600,
+    "TotalExp": 152350
+  },
+  {
+    "Level": 57,
+    "ExpToNext": 5700,
+    "TotalExp": 157950
+  },
+  {
+    "Level": 58,
+    "ExpToNext": 5800,
+    "TotalExp": 163650
+  },
+  {
+    "Level": 59,
+    "ExpToNext": 5900,
+    "TotalExp": 169450
+  },
+  {
+    "Level": 60,
+    "ExpToNext": 6000,
+    "TotalExp": 175350
+  },
+  {
+    "Level": 61,
+    "ExpToNext": 6100,
+    "TotalExp": 181350
+  },
+  {
+    "Level": 62,
+    "ExpToNext": 6200,
+    "TotalExp": 187450
+  },
+  {
+    "Level": 63,
+    "ExpToNext": 6300,
+    "TotalExp": 193650
+  },
+  {
+    "Level": 64,
+    "ExpToNext": 6400,
+    "TotalExp": 199950
+  },
+  {
+    "Level": 65,
+    "ExpToNext": 6500,
+    "TotalExp": 206350
+  },
+  {
+    "Level": 66,
+    "ExpToNext": 6600,
+    "TotalExp": 212850
+  },
+  {
+    "Level": 67,
+    "ExpToNext": 6700,
+    "TotalExp": 219450
+  },
+  {
+    "Level": 68,
+    "ExpToNext": 6800,
+    "TotalExp": 226150
+  },
+  {
+    "Level": 69,
+    "ExpToNext": 6900,
+    "TotalExp": 232950
+  },
+  {
+    "Level": 70,
+    "ExpToNext": 7000,
+    "TotalExp": 239850
+  },
+  {
+    "Level": 71,
+    "ExpToNext": 7100,
+    "TotalExp": 246850
+  },
+  {
+    "Level": 72,
+    "ExpToNext": 7200,
+    "TotalExp": 253950
+  },
+  {
+    "Level": 73,
+    "ExpToNext": 7300,
+    "TotalExp": 261150
+  },
+  {
+    "Level": 74,
+    "ExpToNext": 7400,
+    "TotalExp": 268450
+  },
+  {
+    "Level": 75,
+    "ExpToNext": 7500,
+    "TotalExp": 275850
+  },
+  {
+    "Level": 76,
+    "ExpToNext": 7600,
+    "TotalExp": 283350
+  },
+  {
+    "Level": 77,
+    "ExpToNext": 7700,
+    "TotalExp": 290950
+  },
+  {
+    "Level": 78,
+    "ExpToNext": 7800,
+    "TotalExp": 298650
+  },
+  {
+    "Level": 79,
+    "ExpToNext": 7900,
+    "TotalExp": 306450
+  },
+  {
+    "Level": 80,
+    "ExpToNext": 8000,
+    "TotalExp": 314350
+  },
+  {
+    "Level": 81,
+    "ExpToNext": 8100,
+    "TotalExp": 322350
+  },
+  {
+    "Level": 82,
+    "ExpToNext": 8200,
+    "TotalExp": 330450
+  },
+  {
+    "Level": 83,
+    "ExpToNext": 8300,
+    "TotalExp": 338650
+  },
+  {
+    "Level": 84,
+    "ExpToNext": 8400,
+    "TotalExp": 346950
+  },
+  {
+    "Level": 85,
+    "ExpToNext": 8500,
+    "TotalExp": 355350
+  },
+  {
+    "Level": 86,
+    "ExpToNext": 8600,
+    "TotalExp": 363850
+  },
+  {
+    "Level": 87,
+    "ExpToNext": 8700,
+    "TotalExp": 372450
+  },
+  {
+    "Level": 88,
+    "ExpToNext": 8800,
+    "TotalExp": 381150
+  },
+  {
+    "Level": 89,
+    "ExpToNext": 8900,
+    "TotalExp": 389950
+  },
+  {
+    "Level": 90,
+    "ExpToNext": 9000,
+    "TotalExp": 398850
+  },
+  {
+    "Level": 91,
+    "ExpToNext": 9100,
+    "TotalExp": 407850
+  },
+  {
+    "Level": 92,
+    "ExpToNext": 9200,
+    "TotalExp": 416950
+  },
+  {
+    "Level": 93,
+    "ExpToNext": 9300,
+    "TotalExp": 426150
+  },
+  {
+    "Level": 94,
+    "ExpToNext": 9400,
+    "TotalExp": 435450
+  },
+  {
+    "Level": 95,
+    "ExpToNext": 9500,
+    "TotalExp": 444850
+  },
+  {
+    "Level": 96,
+    "ExpToNext": 9600,
+    "TotalExp": 454350
+  },
+  {
+    "Level": 97,
+    "ExpToNext": 9700,
+    "TotalExp": 463950
+  },
+  {
+    "Level": 98,
+    "ExpToNext": 9800,
+    "TotalExp": 473650
+  },
+  {
+    "Level": 99,
+    "ExpToNext": 0,
+    "TotalExp": 483450
+  }
+]

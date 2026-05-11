@@ -1,0 +1,515 @@
+﻿using System;
+using System.Collections.Generic;
+using SuperTower.Runtime.Characters;
+using SuperTower.Runtime.Data;
+using SuperTower.Runtime.Dungeons;
+using SuperTower.Runtime.Fusion;
+using SuperTower.Runtime.Inventory;
+using SuperTower.Runtime.Player;
+using SuperTower.Runtime.Recruit;
+using SuperTower.Runtime.Rewards;
+using SuperTower.Runtime.Save;
+using SuperTower.Runtime.Teams;
+using SuperTower.Runtime.Tower;
+
+namespace SuperTower.Runtime
+{
+    public sealed class GameRuntimeFacade
+    {
+        public GameDataStore Store { get; private set; }
+        public LanguageService Language { get; private set; }
+        public PlayerRuntimeState State { get; private set; }
+
+        public InventoryService Inventory { get; private set; }
+        public CharacterTrainingService Training { get; private set; }
+        public CharacterFusionService Fusion { get; private set; }
+        public RecruitService Recruit { get; private set; }
+        public TeamService Team { get; private set; }
+        public TowerProgressService TowerProgress { get; private set; }
+        public SaveService Save { get; private set; }
+        public DungeonRunService Dungeons { get; private set; }
+
+        private readonly PlayerStateFactory playerStateFactory;
+        private readonly RewardSettlementService rewardSettlement;
+
+        public GameRuntimeFacade(GameDataStore store, int seed = 0, SaveService saveService = null)
+        {
+            Store = store ?? throw new ArgumentNullException(nameof(store));
+            Language = new LanguageService(Store);
+            Inventory = new InventoryService(Store, seed);
+            Team = new TeamService(Store);
+            Training = new CharacterTrainingService(Store);
+            Fusion = new CharacterFusionService(Store, seed);
+            Recruit = new RecruitService(Store, seed);
+            Save = saveService ?? new SaveService();
+
+            playerStateFactory = new PlayerStateFactory(Store, seed);
+            rewardSettlement = new RewardSettlementService(Store, seed);
+            Dungeons = new DungeonRunService(Store, rewardSettlement, seed);
+            var battleFactory = new TowerBattleFactory(Store, seed);
+            TowerProgress = new TowerProgressService(battleFactory, rewardSettlement);
+        }
+
+        public PlayerRuntimeState StartNewGame()
+        {
+            State = playerStateFactory.CreateInitialState();
+            return State;
+        }
+
+        public SaveResult SaveGame()
+        {
+            return State == null ? new SaveResult { Success = false, Reason = "玩家状态为空" } : Save.Save(State);
+        }
+
+        public SaveResult LoadGame()
+        {
+            var result = Save.Load(out var loadedState);
+            if (result.Success)
+            {
+                State = loadedState;
+                RefreshAllCharacterRatings();
+                RefreshStamina();
+            }
+
+            return result;
+        }
+
+        public SaveResult DeleteSave()
+        {
+            return Save.Delete();
+        }
+
+        private void RefreshAllCharacterRatings()
+        {
+            if (State == null || State.Characters == null)
+            {
+                return;
+            }
+
+            var calculator = new CharacterAttributeCalculator(Store);
+            foreach (var character in State.Characters)
+            {
+                if (character != null)
+                {
+                    RefreshCharacterTemplateData(character);
+                    calculator.RefreshRating(character);
+                }
+            }
+        }
+
+        private void RefreshCharacterTemplateData(CharacterInstance character)
+        {
+            if (character == null || !Store.CharacterModelById.TryGetValue(character.ModelId, out var model))
+            {
+                return;
+            }
+
+            if (Store.CharacterInitRangeById.TryGetValue(model.InitRangeId, out var initRange))
+            {
+                character.BaseStats = CharacterAttributeCalculator.CalculateBaseStatsFromInitRange(initRange);
+            }
+
+            if (Store.CharacterAptitudeRangeById.TryGetValue(model.AptitudeRangeId, out var aptitudeRange))
+            {
+                var aptitudes = new CharacterAptitudes(
+                    aptitudeRange.HpAptMax,
+                    aptitudeRange.AtkAptMax,
+                    aptitudeRange.SpdAptMax,
+                    aptitudeRange.CritRateAptMax,
+                    aptitudeRange.CritDamageAptMax,
+                    aptitudeRange.AccuracyAptMax,
+                    aptitudeRange.ResistanceAptMax);
+                character.Aptitudes = aptitudes;
+                character.MaxAptitudes = aptitudes;
+            }
+
+            var templateSkillIds = Store.SplitIds(model.TemplateSkillIds);
+            if (templateSkillIds.Length > 0)
+            {
+                character.SkillIds = templateSkillIds;
+                character.EnsureSkillLevels(0);
+                CharacterSkillService.ClampPlayerSkillLevelsToCap(character);
+            }
+
+            character.Profession = model.Profession;
+            character.Element = model.Element;
+            character.Quality = Enum.TryParse(model.QualityId, out CharacterQuality quality) ? quality : character.Quality;
+        }
+
+        public TowerRunResult RunMonsterBattle()
+        {
+            EnsureState();
+            return TowerProgress.RunMonsterBattle(State);
+        }
+
+        public TowerRunResult CreateMonsterBattle()
+        {
+            EnsureState();
+            return TowerProgress.CreateMonsterBattle(State);
+        }
+
+        public RewardResult SettleMonsterBattle(Battle.BattleResult battle)
+        {
+            EnsureState();
+            return TowerProgress.SettleMonsterBattle(State, battle);
+        }
+
+        public TowerRunResult RunBossBattle()
+        {
+            EnsureState();
+            return TowerProgress.RunBossBattle(State);
+        }
+
+        public TowerRunResult CreateBossBattle()
+        {
+            EnsureState();
+            return TowerProgress.CreateBossBattle(State);
+        }
+
+        public RewardResult SettleBossBattle(Battle.BattleResult battle)
+        {
+            EnsureState();
+            return TowerProgress.SettleBossBattle(State, battle);
+        }
+
+        public void RefreshStamina()
+        {
+            EnsureState();
+            var max = GetTowerStaminaMax();
+            var now = CurrentUnixSeconds();
+            if (State.LastStaminaRecoverUnixSeconds <= 0)
+            {
+                if (State.Stamina <= 0)
+                {
+                    State.Stamina = max;
+                }
+
+                State.LastStaminaRecoverUnixSeconds = now;
+            }
+
+            State.Stamina = Math.Max(0, Math.Min(max, State.Stamina));
+            if (State.Stamina >= max)
+            {
+                State.LastStaminaRecoverUnixSeconds = now;
+                return;
+            }
+
+            var interval = GetTowerStaminaRecoverSeconds();
+            var elapsed = Math.Max(0, now - State.LastStaminaRecoverUnixSeconds);
+            var recovered = (int)(elapsed / interval);
+            if (recovered <= 0)
+            {
+                return;
+            }
+
+            State.Stamina = Math.Min(max, State.Stamina + recovered);
+            State.LastStaminaRecoverUnixSeconds += (long)recovered * interval;
+            if (State.Stamina >= max)
+            {
+                State.LastStaminaRecoverUnixSeconds = now;
+            }
+        }
+
+        public int GetTowerStaminaMax()
+        {
+            return GetRequiredConfigInt("TowerStaminaMax");
+        }
+
+        public int GetTowerStaminaRecoverSeconds()
+        {
+            return GetRequiredConfigInt("TowerStaminaRecoverSeconds");
+        }
+
+        public bool CanChallengeBoss()
+        {
+            EnsureState();
+            return rewardSettlement.CanChallengeBoss(State);
+        }
+
+        public CharacterTrainingResult TrainCharacter(string characterInstanceId)
+        {
+            EnsureState();
+            return Training.TrainOneLevel(State, characterInstanceId);
+        }
+
+        public CharacterTrainingResult ResetCharacter(string characterInstanceId)
+        {
+            EnsureState();
+            return Training.ResetLevel(State, characterInstanceId);
+        }
+
+        public FamilyPrestigeUpgradeResult UpgradeFamilyPrestige(string familyId)
+        {
+            EnsureState();
+            var result = FamilyPrestigeService.Upgrade(State, familyId);
+            if (result.Success)
+            {
+                RefreshAllCharacterRatings();
+            }
+
+            return result;
+        }
+
+        public int ClaimCodexCharacterDiamondReward(string modelId)
+        {
+            EnsureState();
+            if (string.IsNullOrWhiteSpace(modelId) || !HasCharacterModel(modelId) || HasClaimedCodexCharacterReward(modelId))
+            {
+                return 0;
+            }
+
+            if (!Store.CharacterModelById.TryGetValue(modelId, out var model))
+            {
+                return 0;
+            }
+
+            var amount = GetCodexCharacterDiamondReward(model.QualityId);
+            if (amount <= 0)
+            {
+                return 0;
+            }
+
+            State.ClaimedCodexCharacterRewards.Add(modelId);
+            State.Diamond += amount;
+            return amount;
+        }
+
+        public int ClaimFamilyPrestigeDiamondReward(string familyId)
+        {
+            EnsureState();
+            var level = FamilyPrestigeService.GetLevel(State, familyId);
+            var claim = FindFamilyPrestigeRewardClaim(familyId);
+            var claimedLevel = claim == null ? 0 : Math.Max(0, claim.ClaimedLevel);
+            if (level <= claimedLevel)
+            {
+                return 0;
+            }
+
+            var amount = (level - claimedLevel) * 10;
+            if (claim == null)
+            {
+                claim = new FamilyPrestigeRewardClaimState { FamilyId = familyId, ClaimedLevel = 0 };
+                State.ClaimedFamilyPrestigeRewards.Add(claim);
+            }
+
+            claim.ClaimedLevel = level;
+            State.Diamond += amount;
+            return amount;
+        }
+
+        public bool CanClaimCodexCharacterDiamondReward(string modelId)
+        {
+            EnsureState();
+            return !string.IsNullOrWhiteSpace(modelId)
+                && HasCharacterModel(modelId)
+                && !HasClaimedCodexCharacterReward(modelId)
+                && Store.CharacterModelById.TryGetValue(modelId, out var model)
+                && GetCodexCharacterDiamondReward(model.QualityId) > 0;
+        }
+
+        public bool CanClaimFamilyPrestigeDiamondReward(string familyId)
+        {
+            EnsureState();
+            var level = FamilyPrestigeService.GetLevel(State, familyId);
+            var claim = FindFamilyPrestigeRewardClaim(familyId);
+            return level > (claim == null ? 0 : Math.Max(0, claim.ClaimedLevel));
+        }
+
+        private bool HasCharacterModel(string modelId)
+        {
+            if (State == null || State.Characters == null)
+            {
+                return false;
+            }
+
+            foreach (var character in State.Characters)
+            {
+                if (character != null && character.ModelId == modelId)
+                {
+                    return true;
+                }
+            }
+
+            return false;
+        }
+
+        private bool HasClaimedCodexCharacterReward(string modelId)
+        {
+            State.ClaimedCodexCharacterRewards = State.ClaimedCodexCharacterRewards ?? new List<string>();
+            return State.ClaimedCodexCharacterRewards.Contains(modelId);
+        }
+
+        private FamilyPrestigeRewardClaimState FindFamilyPrestigeRewardClaim(string familyId)
+        {
+            State.ClaimedFamilyPrestigeRewards = State.ClaimedFamilyPrestigeRewards ?? new List<FamilyPrestigeRewardClaimState>();
+            foreach (var claim in State.ClaimedFamilyPrestigeRewards)
+            {
+                if (claim != null && claim.FamilyId == familyId)
+                {
+                    return claim;
+                }
+            }
+
+            return null;
+        }
+
+        private static int GetCodexCharacterDiamondReward(string qualityId)
+        {
+            switch (qualityId)
+            {
+                case "SP": return 1000;
+                case "LE": return 600;
+                case "UR": return 300;
+                case "SSR": return 100;
+                case "SR": return 30;
+                case "R": return 10;
+                default: return 0;
+            }
+        }
+
+        public InventoryOperationResult UseInscriptionBook(string inscriptionBookId, string characterInstanceId)
+        {
+            EnsureState();
+            return Inventory.UseInscriptionBook(State, inscriptionBookId, characterInstanceId);
+        }
+
+        public InventoryOperationResult SellInscriptionBook(string inscriptionBookId)
+        {
+            EnsureState();
+            return Inventory.SellInscriptionBook(State, inscriptionBookId);
+        }
+
+        public CharacterFusionResult FuseCharacters(string firstCharacterId, string secondCharacterId)
+        {
+            EnsureState();
+            return Fusion.Fuse(State, firstCharacterId, secondCharacterId);
+        }
+
+        public RecruitResult RecruitSingle()
+        {
+            EnsureState();
+            return Recruit.DrawSingle(State);
+        }
+
+        public RecruitResult RecruitTen()
+        {
+            EnsureState();
+            return Recruit.DrawTen(State);
+        }
+
+        public bool SetRecruitWishCharacter(string modelId)
+        {
+            EnsureState();
+            return Recruit.SetWishCharacter(State, modelId);
+        }
+
+        public RecruitResult ClaimRecruitWishReward()
+        {
+            EnsureState();
+            return Recruit.ClaimWishReward(State);
+        }
+
+        public TeamOperationResult DeployCharacter(string characterInstanceId, int teamSlot, string row, int column)
+        {
+            EnsureState();
+            return Team.Deploy(State, characterInstanceId, teamSlot, row, column);
+        }
+
+        public TeamOperationResult UndeployCharacter(string characterInstanceId)
+        {
+            EnsureState();
+            return Team.Undeploy(State, characterInstanceId);
+        }
+
+        public TeamOperationResult MoveCharacter(string characterInstanceId, string row, int column)
+        {
+            EnsureState();
+            return Team.MovePosition(State, characterInstanceId, row, column);
+        }
+
+        public TeamOperationResult SwapTeamSlot(string firstCharacterId, string secondCharacterId)
+        {
+            EnsureState();
+            return Team.SwapTeamSlot(State, firstCharacterId, secondCharacterId);
+        }
+
+        public List<CharacterInstance> GetTeamPreset(string presetId)
+        {
+            EnsureState();
+            return Team.GetPresetTeam(State, presetId);
+        }
+
+        public TeamOperationResult SaveTeamPreset(string presetId, List<TeamPresetSlotState> slots)
+        {
+            EnsureState();
+            return Team.SavePreset(State, presetId, slots);
+        }
+
+        public TeamOperationResult ClearTeamPreset(string presetId)
+        {
+            EnsureState();
+            return Team.ClearPreset(State, presetId);
+        }
+
+        public DungeonRunResult RunDungeon(string dungeonId, int stageIndex, int requestedRuns)
+        {
+            EnsureState();
+            if (!Store.DungeonDefinitionById.TryGetValue(dungeonId, out var dungeon))
+            {
+                return new DungeonRunResult { Success = false, DungeonId = dungeonId, StageIndex = stageIndex, StopReason = "副本不存在" };
+            }
+
+            var team = Team.GetPresetTeam(State, dungeon.TeamPresetId);
+            return Dungeons.Run(State, dungeonId, stageIndex, requestedRuns, team);
+        }
+
+        public DungeonRunResult CreateDungeonRunPlan(string dungeonId, int stageIndex, int requestedRuns)
+        {
+            EnsureState();
+            if (!Store.DungeonDefinitionById.TryGetValue(dungeonId, out var dungeon))
+            {
+                return new DungeonRunResult { Success = false, DungeonId = dungeonId, StageIndex = stageIndex, StopReason = "副本不存在" };
+            }
+
+            var team = Team.GetPresetTeam(State, dungeon.TeamPresetId);
+            return Dungeons.CreatePlan(State, dungeonId, stageIndex, requestedRuns, team);
+        }
+
+        public bool BeginDungeonRun(DungeonRunResult result, out string reason)
+        {
+            EnsureState();
+            return Dungeons.BeginRun(State, result, out reason);
+        }
+
+        public void SettleDungeonRunRecord(DungeonRunResult result, DungeonRunRecord record)
+        {
+            EnsureState();
+            Dungeons.SettleRecord(State, result, record);
+        }
+
+        private void EnsureState()
+        {
+            if (State == null)
+            {
+                throw new InvalidOperationException("请先开始新游戏或读取存档");
+            }
+        }
+
+        private int GetRequiredConfigInt(string id)
+        {
+            if (!Store.TryGetConfigInt(id, out var value) || value <= 0)
+            {
+                throw new InvalidOperationException("Missing or invalid global config: " + id);
+            }
+
+            return value;
+        }
+
+        private static long CurrentUnixSeconds()
+        {
+            return (long)Math.Floor((DateTime.UtcNow - new DateTime(1970, 1, 1)).TotalSeconds);
+        }
+
+    }
+}
+

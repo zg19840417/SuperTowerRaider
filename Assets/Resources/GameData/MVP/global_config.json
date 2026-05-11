@@ -1,0 +1,282 @@
+[
+  {
+    "Id": "MaxTeamSize",
+    "Value": "5",
+    "ValueType": "int"
+  },
+  {
+    "Id": "MaxCharacterBag",
+    "Value": "100",
+    "ValueType": "int"
+  },
+  {
+    "Id": "MaxInscriptionBookBag",
+    "Value": "300",
+    "ValueType": "int"
+  },
+  {
+    "Id": "MaxCharacterLevel",
+    "Value": "99",
+    "ValueType": "int"
+  },
+  {
+    "Id": "TowerMaxStage",
+    "Value": "99",
+    "ValueType": "int"
+  },
+  {
+    "Id": "StageProgressRequired",
+    "Value": "5",
+    "ValueType": "int"
+  },
+  {
+    "Id": "TowerStaminaMax",
+    "Value": "100",
+    "ValueType": "int"
+  },
+  {
+    "Id": "TowerStaminaRecoverSeconds",
+    "Value": "300",
+    "ValueType": "int"
+  },
+  {
+    "Id": "MaxSkillSlot",
+    "Value": "3",
+    "ValueType": "int"
+  },
+  {
+    "Id": "RecruitSingleDiamondCost",
+    "Value": "100",
+    "ValueType": "int"
+  },
+  {
+    "Id": "RecruitTenDiamondCost",
+    "Value": "900",
+    "ValueType": "int"
+  },
+  {
+    "Id": "RecruitWishTargetDraws",
+    "Value": "100",
+    "ValueType": "int"
+  },
+  {
+    "Id": "RecruitNormalRateRPermille",
+    "Value": "850",
+    "ValueType": "int"
+  },
+  {
+    "Id": "RecruitNormalRateSRPermille",
+    "Value": "130",
+    "ValueType": "int"
+  },
+  {
+    "Id": "RecruitNormalRateSSRPermille",
+    "Value": "20",
+    "ValueType": "int"
+  },
+  {
+    "Id": "RecruitNormalRateURPermille",
+    "Value": "0",
+    "ValueType": "int"
+  },
+  {
+    "Id": "RecruitPityRateRPermille",
+    "Value": "0",
+    "ValueType": "int"
+  },
+  {
+    "Id": "RecruitPityRateSRPermille",
+    "Value": "830",
+    "ValueType": "int"
+  },
+  {
+    "Id": "RecruitPityRateSSRPermille",
+    "Value": "120",
+    "ValueType": "int"
+  },
+  {
+    "Id": "RecruitPityRateURPermille",
+    "Value": "50",
+    "ValueType": "int"
+  },
+  {
+    "Id": "RecruitFullSpeedR",
+    "Value": "8",
+    "ValueType": "float"
+  },
+  {
+    "Id": "RecruitFullSpeedSR",
+    "Value": "5",
+    "ValueType": "float"
+  },
+  {
+    "Id": "RecruitFullSpeedSSR",
+    "Value": "3",
+    "ValueType": "float"
+  },
+  {
+    "Id": "RecruitFullSpeedUR",
+    "Value": "1",
+    "ValueType": "float"
+  },
+  {
+    "Id": "RecruitFullSpeedLE",
+    "Value": "1",
+    "ValueType": "float"
+  },
+  {
+    "Id": "RatingLevelOneR",
+    "Value": "200",
+    "ValueType": "int"
+  },
+  {
+    "Id": "RatingLevelOneSR",
+    "Value": "250",
+    "ValueType": "int"
+  },
+  {
+    "Id": "RatingLevelOneSSR",
+    "Value": "300",
+    "ValueType": "int"
+  },
+  {
+    "Id": "RatingLevelOneUR",
+    "Value": "350",
+    "ValueType": "int"
+  },
+  {
+    "Id": "RatingLevelOneLE",
+    "Value": "400",
+    "ValueType": "int"
+  },
+  {
+    "Id": "RatingLevel99Base",
+    "Value": "483734",
+    "ValueType": "int"
+  },
+  {
+    "Id": "RatingFullBuild",
+    "Value": "12000",
+    "ValueType": "int"
+  },
+  {
+    "Id": "RatingScoreScale",
+    "Value": "0.02",
+    "ValueType": "float"
+  },
+  {
+    "Id": "HpAtkRatioLevel1",
+    "Value": "2.0",
+    "ValueType": "float"
+  },
+  {
+    "Id": "HpAtkRatioLevel99",
+    "Value": "6.0",
+    "ValueType": "float"
+  },
+  {
+    "Id": "RLevel99HpAtkPointMultiplier",
+    "Value": "49.18",
+    "ValueType": "float"
+  },
+  {
+    "Id": "SRLevel99HpAtkPointMultiplier",
+    "Value": "43.9879",
+    "ValueType": "float"
+  },
+  {
+    "Id": "SSRLevel99HpAtkPointMultiplier",
+    "Value": "40.1553",
+    "ValueType": "float"
+  },
+  {
+    "Id": "URLevel99HpAtkPointMultiplier",
+    "Value": "37.1766",
+    "ValueType": "float"
+  },
+  {
+    "Id": "LELevel99HpAtkPointMultiplier",
+    "Value": "34.7755",
+    "ValueType": "float"
+  },
+  {
+    "Id": "SkillDamageNormalizationScale",
+    "Value": "1.291",
+    "ValueType": "float"
+  },
+  {
+    "Id": "LevelSuppressionDamageBonusCsv",
+    "Value": "0,0,0,0,0,0",
+    "ValueType": "csv_float"
+  },
+  {
+    "Id": "LevelSuppressionDamageReductionCsv",
+    "Value": "0,0,0,0,0,0",
+    "ValueType": "csv_float"
+  },
+  {
+    "Id": "FamilyPrestigeDuplicateR",
+    "Value": "10",
+    "ValueType": "int"
+  },
+  {
+    "Id": "FamilyPrestigeDuplicateSR",
+    "Value": "40",
+    "ValueType": "int"
+  },
+  {
+    "Id": "FamilyPrestigeDuplicateSSR",
+    "Value": "200",
+    "ValueType": "int"
+  },
+  {
+    "Id": "FamilyPrestigeDuplicateUR",
+    "Value": "1600",
+    "ValueType": "int"
+  },
+  {
+    "Id": "FamilyPrestigeDuplicateLE",
+    "Value": "6400",
+    "ValueType": "int"
+  },
+  {
+    "Id": "InscriptionTierRateCPermille",
+    "Value": "500",
+    "ValueType": "int"
+  },
+  {
+    "Id": "InscriptionTierRateBPermille",
+    "Value": "300",
+    "ValueType": "int"
+  },
+  {
+    "Id": "InscriptionTierRateAPermille",
+    "Value": "150",
+    "ValueType": "int"
+  },
+  {
+    "Id": "InscriptionTierRateSPermille",
+    "Value": "50",
+    "ValueType": "int"
+  },
+  {
+    "Id": "CharacterStatMaxCritRate",
+    "Value": "100",
+    "ValueType": "int"
+  },
+  {
+    "Id": "CharacterStatMaxCritDamage",
+    "Value": "999",
+    "ValueType": "int"
+  },
+  {
+    "Id": "CharacterStatMaxAccuracy",
+    "Value": "100",
+    "ValueType": "int"
+  },
+  {
+    "Id": "CharacterStatMaxResistance",
+    "Value": "100",
+    "ValueType": "int"
+  }
+]

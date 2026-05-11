@@ -1,0 +1,140 @@
+{
+  "9": {
+    "inputs": {
+      "filename_prefix": "z-image-turbo",
+      "images": [
+        "57:8",
+        0
+      ]
+    },
+    "class_type": "SaveImage",
+    "_meta": {
+      "title": "保存图像"
+    }
+  },
+  "57:30": {
+    "inputs": {
+      "clip_name": "qwen_3_4b.safetensors",
+      "type": "lumina2",
+      "device": "default"
+    },
+    "class_type": "CLIPLoader",
+    "_meta": {
+      "title": "加载CLIP"
+    }
+  },
+  "57:29": {
+    "inputs": {
+      "vae_name": "ae.safetensors"
+    },
+    "class_type": "VAELoader",
+    "_meta": {
+      "title": "加载VAE"
+    }
+  },
+  "57:33": {
+    "inputs": {
+      "conditioning": [
+        "57:27",
+        0
+      ]
+    },
+    "class_type": "ConditioningZeroOut",
+    "_meta": {
+      "title": "条件零化"
+    }
+  },
+  "57:8": {
+    "inputs": {
+      "samples": [
+        "57:3",
+        0
+      ],
+      "vae": [
+        "57:29",
+        0
+      ]
+    },
+    "class_type": "VAEDecode",
+    "_meta": {
+      "title": "VAE解码"
+    }
+  },
+  "57:28": {
+    "inputs": {
+      "unet_name": "z_image\\ZIT-动漫projectAnime_v10FP16.safetensors",
+      "weight_dtype": "default"
+    },
+    "class_type": "UNETLoader",
+    "_meta": {
+      "title": "UNet加载器"
+    }
+  },
+  "57:27": {
+    "inputs": {
+      "text": "竖版2:3手机游戏角色卡面，一名成年年轻女性暗元素攻击者，半写实二次元幻想卡牌风，high detail fantasy card illustration，精致漫画脸，成人女性自然写实比例，约7头身，身材修长匀称，胸部、腰臀和腿部比例协调不过分夸张，厚涂光影与赛璐璐边缘结合，主色为暗元素黑紫色，辅以深蓝、冷银与玫红微光，高对比暗色幻想背景，电影感光影，手游角色卡面立绘品质。\n\n人物身体占据画面主要面积，角色高度占画面85%-90%，人物是绝对主体，脸部、身体姿态、武器和暗元素主题色一眼清晰。她肤色冷白带月光般柔亮高光，五官精致冷艳，黑紫渐变长发在影雾中飘散，发丝分束清晰，眼睛为深紫色，正看向镜头，神情从容、冷淡、带一点藐视感，嘴角有极轻的笑意，像已经看穿对手。\n\n她穿着黑紫色幻想刺客轻甲，露肩短披风、贴身胸甲、高腰腰封、暗银护腕、皮革绑带与宝石腰饰，丝绸、皮革、金属与黑水晶材质层次清晰，服装华丽清凉但关键部位完整遮挡，性感优雅且审核友好。\n\n人物不是站姿，而是低身悬停在破碎黑曜石地面上方，身体侧向扭转回望镜头，一条腿自然弯曲向后收起，另一条腿沿画面下方形成斜线，左手向前按住一枚旋转的暗元素法阵，右手反握一把巨大的黑水晶弯镰。弯镰占据画面大面积，从画面右下斜向左上形成强烈对角线，刀刃半透明，边缘流动紫色幽光；长发、披风、影雾和法阵轨迹形成螺旋形构图线，背景中的暗月、破碎拱门和漂浮锁链围绕人物形成圆形框景，所有线条都把视线引向她的面部、眼神和镰刀。\n\n她的背景故事是：出生于超能塔第四十六层的“暗月回廊”，曾是清除失控幻影的影刃执行者。她在一次追猎中发现暗月回廊正在吞噬自己的守护者，于是带着封印镰刀离开阴影，加入爬塔团，寻找塔心腐化的源头。\n\n卡面背景为暗月回廊遗迹，破碎黑曜石地面、紫色月光、远处半坍塌塔门、漂浮锁链、暗影花瓣和旋转暗元素法阵共同构成纵深。画面采用艺术化构图，强对角线动势、螺旋影雾、圆形暗月框景、前中后景层次分明，背景虚实有序，人物轮廓被紫色边缘光清晰勾勒。超精细线稿，清晰轮廓，细腻皮肤高光，精致发丝，金属反光，黑水晶发光，局部暗影粒子，环境光反射，华丽暗元素特效，缩略图状态下也能清楚看见人物轮廓、武器和主题色。\n",
+      "clip": [
+        "57:30",
+        0
+      ]
+    },
+    "class_type": "CLIPTextEncode",
+    "_meta": {
+      "title": "CLIP文本编码"
+    }
+  },
+  "57:13": {
+    "inputs": {
+      "width": 1024,
+      "height": 1536,
+      "batch_size": 1
+    },
+    "class_type": "EmptySD3LatentImage",
+    "_meta": {
+      "title": "空Latent图像（SD3）"
+    }
+  },
+  "57:11": {
+    "inputs": {
+      "shift": 3,
+      "model": [
+        "57:28",
+        0
+      ]
+    },
+    "class_type": "ModelSamplingAuraFlow",
+    "_meta": {
+      "title": "采样算法（AuraFlow）"
+    }
+  },
+  "57:3": {
+    "inputs": {
+      "seed": 1015464712824718,
+      "steps": 8,
+      "cfg": 1,
+      "sampler_name": "res_multistep",
+      "scheduler": "simple",
+      "denoise": 1,
+      "model": [
+        "57:11",
+        0
+      ],
+      "positive": [
+        "57:27",
+        0
+      ],
+      "negative": [
+        "57:33",
+        0
+      ],
+      "latent_image": [
+        "57:13",
+        0
+      ]
+    },
+    "class_type": "KSampler",
+    "_meta": {
+      "title": "K采样器"
+    }
+  }
+}

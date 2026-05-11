@@ -1,0 +1,26 @@
+[
+  {
+    "Id": "blue",
+    "NameTextId": "TXT_inscription_book_QUALITY_BLUE_NAME",
+    "Color": "#4BA3FF",
+    "ResonancePoint": 1,
+    "SellGoldBase": 100,
+    "SortOrder": 1
+  },
+  {
+    "Id": "purple",
+    "NameTextId": "TXT_inscription_book_QUALITY_PURPLE_NAME",
+    "Color": "#B26DFF",
+    "ResonancePoint": 2,
+    "SellGoldBase": 500,
+    "SortOrder": 2
+  },
+  {
+    "Id": "orange",
+    "NameTextId": "TXT_inscription_book_QUALITY_ORANGE_NAME",
+    "Color": "#FF9F2E",
+    "ResonancePoint": 3,
+    "SellGoldBase": 2000,
+    "SortOrder": 3
+  }
+]

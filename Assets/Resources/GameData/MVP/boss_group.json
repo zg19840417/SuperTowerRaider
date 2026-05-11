@@ -1,0 +1,992 @@
+[
+  {
+    "GroupId": "boss_stage_1",
+    "SlotIndex": 1,
+    "CharacterModelId": "char_sw_light_ifrit",
+    "Level": 1,
+    "Row": "Back",
+    "Column": 2,
+    "StatMultiplier": 1,
+    "SkillOverride": ""
+  },
+  {
+    "GroupId": "boss_stage_2",
+    "SlotIndex": 1,
+    "CharacterModelId": "char_sw_dark_ifrit",
+    "Level": 2,
+    "Row": "Back",
+    "Column": 2,
+    "StatMultiplier": 1,
+    "SkillOverride": ""
+  },
+  {
+    "GroupId": "boss_stage_3",
+    "SlotIndex": 1,
+    "CharacterModelId": "char_sw_light_fairy_queen",
+    "Level": 3,
+    "Row": "Back",
+    "Column": 2,
+    "StatMultiplier": 1,
+    "SkillOverride": ""
+  },
+  {
+    "GroupId": "boss_stage_4",
+    "SlotIndex": 1,
+    "CharacterModelId": "char_sw_light_inugami",
+    "Level": 4,
+    "Row": "Back",
+    "Column": 2,
+    "StatMultiplier": 1,
+    "SkillOverride": ""
+  },
+  {
+    "GroupId": "boss_stage_5",
+    "SlotIndex": 1,
+    "CharacterModelId": "char_sw_dark_inugami",
+    "Level": 5,
+    "Row": "Back",
+    "Column": 2,
+    "StatMultiplier": 1,
+    "SkillOverride": ""
+  },
+  {
+    "GroupId": "boss_stage_6",
+    "SlotIndex": 1,
+    "CharacterModelId": "char_sw_light_griffon",
+    "Level": 6,
+    "Row": "Back",
+    "Column": 2,
+    "StatMultiplier": 1,
+    "SkillOverride": ""
+  },
+  {
+    "GroupId": "boss_stage_7",
+    "SlotIndex": 1,
+    "CharacterModelId": "char_sw_dark_griffon",
+    "Level": 7,
+    "Row": "Back",
+    "Column": 2,
+    "StatMultiplier": 1,
+    "SkillOverride": ""
+  },
+  {
+    "GroupId": "boss_stage_8",
+    "SlotIndex": 1,
+    "CharacterModelId": "char_sw_light_pixie",
+    "Level": 8,
+    "Row": "Back",
+    "Column": 2,
+    "StatMultiplier": 1,
+    "SkillOverride": ""
+  },
+  {
+    "GroupId": "boss_stage_9",
+    "SlotIndex": 1,
+    "CharacterModelId": "char_sw_dark_pixie",
+    "Level": 9,
+    "Row": "Back",
+    "Column": 2,
+    "StatMultiplier": 1,
+    "SkillOverride": ""
+  },
+  {
+    "GroupId": "boss_stage_10",
+    "SlotIndex": 1,
+    "CharacterModelId": "char_sw_light_vagabond",
+    "Level": 10,
+    "Row": "Back",
+    "Column": 2,
+    "StatMultiplier": 1,
+    "SkillOverride": ""
+  },
+  {
+    "GroupId": "boss_stage_11",
+    "SlotIndex": 1,
+    "CharacterModelId": "char_sw_dark_vagabond",
+    "Level": 11,
+    "Row": "Back",
+    "Column": 2,
+    "StatMultiplier": 1,
+    "SkillOverride": ""
+  },
+  {
+    "GroupId": "boss_stage_12",
+    "SlotIndex": 1,
+    "CharacterModelId": "char_sw_light_martialcat",
+    "Level": 12,
+    "Row": "Back",
+    "Column": 2,
+    "StatMultiplier": 1,
+    "SkillOverride": ""
+  },
+  {
+    "GroupId": "boss_stage_13",
+    "SlotIndex": 1,
+    "CharacterModelId": "char_sw_dark_martialcat",
+    "Level": 13,
+    "Row": "Back",
+    "Column": 2,
+    "StatMultiplier": 1,
+    "SkillOverride": ""
+  },
+  {
+    "GroupId": "boss_stage_14",
+    "SlotIndex": 1,
+    "CharacterModelId": "char_sw_light_phoenix",
+    "Level": 14,
+    "Row": "Back",
+    "Column": 2,
+    "StatMultiplier": 1,
+    "SkillOverride": ""
+  },
+  {
+    "GroupId": "boss_stage_15",
+    "SlotIndex": 1,
+    "CharacterModelId": "char_sw_dark_phoenix",
+    "Level": 15,
+    "Row": "Back",
+    "Column": 2,
+    "StatMultiplier": 1,
+    "SkillOverride": ""
+  },
+  {
+    "GroupId": "boss_stage_16",
+    "SlotIndex": 1,
+    "CharacterModelId": "char_sw_light_vampire",
+    "Level": 16,
+    "Row": "Back",
+    "Column": 2,
+    "StatMultiplier": 1,
+    "SkillOverride": ""
+  },
+  {
+    "GroupId": "boss_stage_17",
+    "SlotIndex": 1,
+    "CharacterModelId": "char_sw_dark_vampire",
+    "Level": 17,
+    "Row": "Back",
+    "Column": 2,
+    "StatMultiplier": 1,
+    "SkillOverride": ""
+  },
+  {
+    "GroupId": "boss_stage_18",
+    "SlotIndex": 1,
+    "CharacterModelId": "char_sw_light_mysticwitch",
+    "Level": 18,
+    "Row": "Back",
+    "Column": 2,
+    "StatMultiplier": 1,
+    "SkillOverride": ""
+  },
+  {
+    "GroupId": "boss_stage_19",
+    "SlotIndex": 1,
+    "CharacterModelId": "char_sw_dark_mysticwitch",
+    "Level": 19,
+    "Row": "Back",
+    "Column": 2,
+    "StatMultiplier": 1,
+    "SkillOverride": ""
+  },
+  {
+    "GroupId": "boss_stage_20",
+    "SlotIndex": 1,
+    "CharacterModelId": "char_sw_light_harpu",
+    "Level": 20,
+    "Row": "Back",
+    "Column": 2,
+    "StatMultiplier": 1,
+    "SkillOverride": ""
+  },
+  {
+    "GroupId": "boss_stage_21",
+    "SlotIndex": 1,
+    "CharacterModelId": "char_sw_dark_harpu",
+    "Level": 21,
+    "Row": "Back",
+    "Column": 2,
+    "StatMultiplier": 1,
+    "SkillOverride": ""
+  },
+  {
+    "GroupId": "boss_stage_22",
+    "SlotIndex": 1,
+    "CharacterModelId": "char_sw_light_sylph",
+    "Level": 22,
+    "Row": "Back",
+    "Column": 2,
+    "StatMultiplier": 1,
+    "SkillOverride": ""
+  },
+  {
+    "GroupId": "boss_stage_23",
+    "SlotIndex": 1,
+    "CharacterModelId": "char_sw_dark_sylph",
+    "Level": 23,
+    "Row": "Back",
+    "Column": 2,
+    "StatMultiplier": 1,
+    "SkillOverride": ""
+  },
+  {
+    "GroupId": "boss_stage_24",
+    "SlotIndex": 1,
+    "CharacterModelId": "char_sw_light_rakshasa",
+    "Level": 24,
+    "Row": "Back",
+    "Column": 2,
+    "StatMultiplier": 1,
+    "SkillOverride": ""
+  },
+  {
+    "GroupId": "boss_stage_25",
+    "SlotIndex": 1,
+    "CharacterModelId": "char_sw_dark_rakshasa",
+    "Level": 25,
+    "Row": "Back",
+    "Column": 2,
+    "StatMultiplier": 1,
+    "SkillOverride": ""
+  },
+  {
+    "GroupId": "boss_stage_26",
+    "SlotIndex": 1,
+    "CharacterModelId": "char_sw_light_joker",
+    "Level": 26,
+    "Row": "Back",
+    "Column": 2,
+    "StatMultiplier": 1,
+    "SkillOverride": ""
+  },
+  {
+    "GroupId": "boss_stage_27",
+    "SlotIndex": 1,
+    "CharacterModelId": "char_sw_dark_joker",
+    "Level": 27,
+    "Row": "Back",
+    "Column": 2,
+    "StatMultiplier": 1,
+    "SkillOverride": ""
+  },
+  {
+    "GroupId": "boss_stage_28",
+    "SlotIndex": 1,
+    "CharacterModelId": "char_sw_light_garuda",
+    "Level": 28,
+    "Row": "Back",
+    "Column": 2,
+    "StatMultiplier": 1,
+    "SkillOverride": ""
+  },
+  {
+    "GroupId": "boss_stage_29",
+    "SlotIndex": 1,
+    "CharacterModelId": "char_sw_dark_garuda",
+    "Level": 29,
+    "Row": "Back",
+    "Column": 2,
+    "StatMultiplier": 1,
+    "SkillOverride": ""
+  },
+  {
+    "GroupId": "boss_stage_30",
+    "SlotIndex": 1,
+    "CharacterModelId": "char_sw_light_fairy",
+    "Level": 30,
+    "Row": "Back",
+    "Column": 2,
+    "StatMultiplier": 1,
+    "SkillOverride": ""
+  },
+  {
+    "GroupId": "boss_stage_31",
+    "SlotIndex": 1,
+    "CharacterModelId": "char_sw_dark_fairy",
+    "Level": 31,
+    "Row": "Back",
+    "Column": 2,
+    "StatMultiplier": 1,
+    "SkillOverride": ""
+  },
+  {
+    "GroupId": "boss_stage_32",
+    "SlotIndex": 1,
+    "CharacterModelId": "char_sw_light_hellhound",
+    "Level": 32,
+    "Row": "Back",
+    "Column": 2,
+    "StatMultiplier": 1,
+    "SkillOverride": ""
+  },
+  {
+    "GroupId": "boss_stage_33",
+    "SlotIndex": 1,
+    "CharacterModelId": "char_sw_dark_hellhound",
+    "Level": 33,
+    "Row": "Back",
+    "Column": 2,
+    "StatMultiplier": 1,
+    "SkillOverride": ""
+  },
+  {
+    "GroupId": "boss_stage_34",
+    "SlotIndex": 1,
+    "CharacterModelId": "char_sw_light_howl",
+    "Level": 34,
+    "Row": "Back",
+    "Column": 2,
+    "StatMultiplier": 1,
+    "SkillOverride": ""
+  },
+  {
+    "GroupId": "boss_stage_35",
+    "SlotIndex": 1,
+    "CharacterModelId": "char_sw_dark_howl",
+    "Level": 35,
+    "Row": "Back",
+    "Column": 2,
+    "StatMultiplier": 1,
+    "SkillOverride": ""
+  },
+  {
+    "GroupId": "boss_stage_36",
+    "SlotIndex": 1,
+    "CharacterModelId": "char_sw_light_imp",
+    "Level": 36,
+    "Row": "Back",
+    "Column": 2,
+    "StatMultiplier": 1,
+    "SkillOverride": ""
+  },
+  {
+    "GroupId": "boss_stage_37",
+    "SlotIndex": 1,
+    "CharacterModelId": "char_sw_dark_imp",
+    "Level": 37,
+    "Row": "Back",
+    "Column": 2,
+    "StatMultiplier": 1,
+    "SkillOverride": ""
+  },
+  {
+    "GroupId": "boss_stage_38",
+    "SlotIndex": 1,
+    "CharacterModelId": "char_sw_light_salamander",
+    "Level": 38,
+    "Row": "Back",
+    "Column": 2,
+    "StatMultiplier": 1,
+    "SkillOverride": ""
+  },
+  {
+    "GroupId": "boss_stage_39",
+    "SlotIndex": 1,
+    "CharacterModelId": "char_sw_dark_salamander",
+    "Level": 39,
+    "Row": "Back",
+    "Column": 2,
+    "StatMultiplier": 1,
+    "SkillOverride": ""
+  },
+  {
+    "GroupId": "boss_stage_40",
+    "SlotIndex": 1,
+    "CharacterModelId": "char_sw_light_viking",
+    "Level": 40,
+    "Row": "Back",
+    "Column": 2,
+    "StatMultiplier": 1,
+    "SkillOverride": ""
+  },
+  {
+    "GroupId": "boss_stage_41",
+    "SlotIndex": 1,
+    "CharacterModelId": "char_sw_dark_viking",
+    "Level": 41,
+    "Row": "Back",
+    "Column": 2,
+    "StatMultiplier": 1,
+    "SkillOverride": ""
+  },
+  {
+    "GroupId": "boss_stage_42",
+    "SlotIndex": 1,
+    "CharacterModelId": "char_sw_light_warbear",
+    "Level": 42,
+    "Row": "Back",
+    "Column": 2,
+    "StatMultiplier": 1,
+    "SkillOverride": ""
+  },
+  {
+    "GroupId": "boss_stage_43",
+    "SlotIndex": 1,
+    "CharacterModelId": "char_sw_dark_warbear",
+    "Level": 43,
+    "Row": "Back",
+    "Column": 2,
+    "StatMultiplier": 1,
+    "SkillOverride": ""
+  },
+  {
+    "GroupId": "boss_stage_44",
+    "SlotIndex": 1,
+    "CharacterModelId": "char_sw_light_yeti",
+    "Level": 44,
+    "Row": "Back",
+    "Column": 2,
+    "StatMultiplier": 1,
+    "SkillOverride": ""
+  },
+  {
+    "GroupId": "boss_stage_45",
+    "SlotIndex": 1,
+    "CharacterModelId": "char_sw_dark_yeti",
+    "Level": 45,
+    "Row": "Back",
+    "Column": 2,
+    "StatMultiplier": 1,
+    "SkillOverride": ""
+  },
+  {
+    "GroupId": "boss_stage_46",
+    "SlotIndex": 1,
+    "CharacterModelId": "char_sw_light_archangel",
+    "Level": 46,
+    "Row": "Back",
+    "Column": 2,
+    "StatMultiplier": 1,
+    "SkillOverride": ""
+  },
+  {
+    "GroupId": "boss_stage_47",
+    "SlotIndex": 1,
+    "CharacterModelId": "char_sw_dark_archangel",
+    "Level": 47,
+    "Row": "Back",
+    "Column": 2,
+    "StatMultiplier": 1,
+    "SkillOverride": ""
+  },
+  {
+    "GroupId": "boss_stage_48",
+    "SlotIndex": 1,
+    "CharacterModelId": "char_sw_light_beast_monk",
+    "Level": 48,
+    "Row": "Back",
+    "Column": 2,
+    "StatMultiplier": 1,
+    "SkillOverride": ""
+  },
+  {
+    "GroupId": "boss_stage_49",
+    "SlotIndex": 1,
+    "CharacterModelId": "char_sw_dark_beast_monk",
+    "Level": 49,
+    "Row": "Back",
+    "Column": 2,
+    "StatMultiplier": 1,
+    "SkillOverride": ""
+  },
+  {
+    "GroupId": "boss_stage_50",
+    "SlotIndex": 1,
+    "CharacterModelId": "char_sw_light_chimera",
+    "Level": 50,
+    "Row": "Back",
+    "Column": 2,
+    "StatMultiplier": 1,
+    "SkillOverride": ""
+  },
+  {
+    "GroupId": "boss_stage_51",
+    "SlotIndex": 1,
+    "CharacterModelId": "char_sw_dark_chimera",
+    "Level": 51,
+    "Row": "Back",
+    "Column": 2,
+    "StatMultiplier": 1,
+    "SkillOverride": ""
+  },
+  {
+    "GroupId": "boss_stage_52",
+    "SlotIndex": 1,
+    "CharacterModelId": "char_sw_light_dragon",
+    "Level": 52,
+    "Row": "Back",
+    "Column": 2,
+    "StatMultiplier": 1,
+    "SkillOverride": ""
+  },
+  {
+    "GroupId": "boss_stage_53",
+    "SlotIndex": 1,
+    "CharacterModelId": "char_sw_dark_dragon",
+    "Level": 53,
+    "Row": "Back",
+    "Column": 2,
+    "StatMultiplier": 1,
+    "SkillOverride": ""
+  },
+  {
+    "GroupId": "boss_stage_54",
+    "SlotIndex": 1,
+    "CharacterModelId": "char_sw_light_dragon_knight",
+    "Level": 54,
+    "Row": "Back",
+    "Column": 2,
+    "StatMultiplier": 1,
+    "SkillOverride": ""
+  },
+  {
+    "GroupId": "boss_stage_55",
+    "SlotIndex": 1,
+    "CharacterModelId": "char_sw_dark_dragon_knight",
+    "Level": 55,
+    "Row": "Back",
+    "Column": 2,
+    "StatMultiplier": 1,
+    "SkillOverride": ""
+  },
+  {
+    "GroupId": "boss_stage_56",
+    "SlotIndex": 1,
+    "CharacterModelId": "char_sw_light_hell_lady",
+    "Level": 56,
+    "Row": "Back",
+    "Column": 2,
+    "StatMultiplier": 1,
+    "SkillOverride": ""
+  },
+  {
+    "GroupId": "boss_stage_57",
+    "SlotIndex": 1,
+    "CharacterModelId": "char_sw_dark_hell_lady",
+    "Level": 57,
+    "Row": "Back",
+    "Column": 2,
+    "StatMultiplier": 1,
+    "SkillOverride": ""
+  },
+  {
+    "GroupId": "boss_stage_58",
+    "SlotIndex": 1,
+    "CharacterModelId": "char_sw_light_imperfect",
+    "Level": 58,
+    "Row": "Back",
+    "Column": 2,
+    "StatMultiplier": 1,
+    "SkillOverride": ""
+  },
+  {
+    "GroupId": "boss_stage_59",
+    "SlotIndex": 1,
+    "CharacterModelId": "char_sw_dark_imperfect",
+    "Level": 59,
+    "Row": "Back",
+    "Column": 2,
+    "StatMultiplier": 1,
+    "SkillOverride": ""
+  },
+  {
+    "GroupId": "boss_stage_60",
+    "SlotIndex": 1,
+    "CharacterModelId": "char_sw_light_monkey_king",
+    "Level": 60,
+    "Row": "Back",
+    "Column": 2,
+    "StatMultiplier": 1,
+    "SkillOverride": ""
+  },
+  {
+    "GroupId": "boss_stage_61",
+    "SlotIndex": 1,
+    "CharacterModelId": "char_sw_dark_monkey_king",
+    "Level": 61,
+    "Row": "Back",
+    "Column": 2,
+    "StatMultiplier": 1,
+    "SkillOverride": ""
+  },
+  {
+    "GroupId": "boss_stage_62",
+    "SlotIndex": 1,
+    "CharacterModelId": "char_sw_light_occult_girl",
+    "Level": 62,
+    "Row": "Back",
+    "Column": 2,
+    "StatMultiplier": 1,
+    "SkillOverride": ""
+  },
+  {
+    "GroupId": "boss_stage_63",
+    "SlotIndex": 1,
+    "CharacterModelId": "char_sw_dark_occult_girl",
+    "Level": 63,
+    "Row": "Back",
+    "Column": 2,
+    "StatMultiplier": 1,
+    "SkillOverride": ""
+  },
+  {
+    "GroupId": "boss_stage_64",
+    "SlotIndex": 1,
+    "CharacterModelId": "char_sw_light_oracle",
+    "Level": 64,
+    "Row": "Back",
+    "Column": 2,
+    "StatMultiplier": 1,
+    "SkillOverride": ""
+  },
+  {
+    "GroupId": "boss_stage_65",
+    "SlotIndex": 1,
+    "CharacterModelId": "char_sw_dark_oracle",
+    "Level": 65,
+    "Row": "Back",
+    "Column": 2,
+    "StatMultiplier": 1,
+    "SkillOverride": ""
+  },
+  {
+    "GroupId": "boss_stage_66",
+    "SlotIndex": 1,
+    "CharacterModelId": "char_sw_light_polar_queen",
+    "Level": 66,
+    "Row": "Back",
+    "Column": 2,
+    "StatMultiplier": 1,
+    "SkillOverride": ""
+  },
+  {
+    "GroupId": "boss_stage_67",
+    "SlotIndex": 1,
+    "CharacterModelId": "char_sw_dark_polar_queen",
+    "Level": 67,
+    "Row": "Back",
+    "Column": 2,
+    "StatMultiplier": 1,
+    "SkillOverride": ""
+  },
+  {
+    "GroupId": "boss_stage_68",
+    "SlotIndex": 1,
+    "CharacterModelId": "char_sw_light_sage",
+    "Level": 68,
+    "Row": "Back",
+    "Column": 2,
+    "StatMultiplier": 1,
+    "SkillOverride": ""
+  },
+  {
+    "GroupId": "boss_stage_69",
+    "SlotIndex": 1,
+    "CharacterModelId": "char_sw_dark_sage",
+    "Level": 69,
+    "Row": "Back",
+    "Column": 2,
+    "StatMultiplier": 1,
+    "SkillOverride": ""
+  },
+  {
+    "GroupId": "boss_stage_70",
+    "SlotIndex": 1,
+    "CharacterModelId": "char_sw_light_sky_dancer",
+    "Level": 70,
+    "Row": "Back",
+    "Column": 2,
+    "StatMultiplier": 1,
+    "SkillOverride": ""
+  },
+  {
+    "GroupId": "boss_stage_71",
+    "SlotIndex": 1,
+    "CharacterModelId": "char_sw_dark_sky_dancer",
+    "Level": 71,
+    "Row": "Back",
+    "Column": 2,
+    "StatMultiplier": 1,
+    "SkillOverride": ""
+  },
+  {
+    "GroupId": "boss_stage_72",
+    "SlotIndex": 1,
+    "CharacterModelId": "char_sw_light_valkyrja",
+    "Level": 72,
+    "Row": "Back",
+    "Column": 2,
+    "StatMultiplier": 1,
+    "SkillOverride": ""
+  },
+  {
+    "GroupId": "boss_stage_73",
+    "SlotIndex": 1,
+    "CharacterModelId": "char_sw_dark_valkyrja",
+    "Level": 73,
+    "Row": "Back",
+    "Column": 2,
+    "StatMultiplier": 1,
+    "SkillOverride": ""
+  },
+  {
+    "GroupId": "boss_stage_74",
+    "SlotIndex": 1,
+    "CharacterModelId": "char_sw_light_barbaric_king",
+    "Level": 74,
+    "Row": "Back",
+    "Column": 2,
+    "StatMultiplier": 1,
+    "SkillOverride": ""
+  },
+  {
+    "GroupId": "boss_stage_75",
+    "SlotIndex": 1,
+    "CharacterModelId": "char_sw_dark_barbaric_king",
+    "Level": 75,
+    "Row": "Back",
+    "Column": 2,
+    "StatMultiplier": 1,
+    "SkillOverride": ""
+  },
+  {
+    "GroupId": "boss_stage_76",
+    "SlotIndex": 1,
+    "CharacterModelId": "char_sw_light_brownie_magician",
+    "Level": 76,
+    "Row": "Back",
+    "Column": 2,
+    "StatMultiplier": 1,
+    "SkillOverride": ""
+  },
+  {
+    "GroupId": "boss_stage_77",
+    "SlotIndex": 1,
+    "CharacterModelId": "char_sw_dark_brownie_magician",
+    "Level": 77,
+    "Row": "Back",
+    "Column": 2,
+    "StatMultiplier": 1,
+    "SkillOverride": ""
+  },
+  {
+    "GroupId": "boss_stage_78",
+    "SlotIndex": 1,
+    "CharacterModelId": "char_sw_light_death_knight",
+    "Level": 78,
+    "Row": "Back",
+    "Column": 2,
+    "StatMultiplier": 1,
+    "SkillOverride": ""
+  },
+  {
+    "GroupId": "boss_stage_79",
+    "SlotIndex": 1,
+    "CharacterModelId": "char_sw_dark_death_knight",
+    "Level": 79,
+    "Row": "Back",
+    "Column": 2,
+    "StatMultiplier": 1,
+    "SkillOverride": ""
+  },
+  {
+    "GroupId": "boss_stage_80",
+    "SlotIndex": 1,
+    "CharacterModelId": "char_sw_light_epikion_priest",
+    "Level": 80,
+    "Row": "Back",
+    "Column": 2,
+    "StatMultiplier": 1,
+    "SkillOverride": ""
+  },
+  {
+    "GroupId": "boss_stage_81",
+    "SlotIndex": 1,
+    "CharacterModelId": "char_sw_dark_epikion_priest",
+    "Level": 81,
+    "Row": "Back",
+    "Column": 2,
+    "StatMultiplier": 1,
+    "SkillOverride": ""
+  },
+  {
+    "GroupId": "boss_stage_82",
+    "SlotIndex": 1,
+    "CharacterModelId": "char_sw_light_imperfect_11600",
+    "Level": 82,
+    "Row": "Back",
+    "Column": 2,
+    "StatMultiplier": 1,
+    "SkillOverride": ""
+  },
+  {
+    "GroupId": "boss_stage_83",
+    "SlotIndex": 1,
+    "CharacterModelId": "char_sw_dark_imperfect_11600",
+    "Level": 83,
+    "Row": "Back",
+    "Column": 2,
+    "StatMultiplier": 1,
+    "SkillOverride": ""
+  },
+  {
+    "GroupId": "boss_stage_84",
+    "SlotIndex": 1,
+    "CharacterModelId": "char_sw_light_imperfect_16900",
+    "Level": 84,
+    "Row": "Back",
+    "Column": 2,
+    "StatMultiplier": 1,
+    "SkillOverride": ""
+  },
+  {
+    "GroupId": "boss_stage_85",
+    "SlotIndex": 1,
+    "CharacterModelId": "char_sw_dark_imperfect_16900",
+    "Level": 85,
+    "Row": "Back",
+    "Column": 2,
+    "StatMultiplier": 1,
+    "SkillOverride": ""
+  },
+  {
+    "GroupId": "boss_stage_86",
+    "SlotIndex": 1,
+    "CharacterModelId": "char_sw_light_imperfect_kung_fu",
+    "Level": 86,
+    "Row": "Back",
+    "Column": 2,
+    "StatMultiplier": 1,
+    "SkillOverride": ""
+  },
+  {
+    "GroupId": "boss_stage_87",
+    "SlotIndex": 1,
+    "CharacterModelId": "char_sw_dark_imperfect_kung_fu",
+    "Level": 87,
+    "Row": "Back",
+    "Column": 2,
+    "StatMultiplier": 1,
+    "SkillOverride": ""
+  },
+  {
+    "GroupId": "boss_stage_88",
+    "SlotIndex": 1,
+    "CharacterModelId": "char_sw_light_kobold_bomber",
+    "Level": 88,
+    "Row": "Back",
+    "Column": 2,
+    "StatMultiplier": 1,
+    "SkillOverride": ""
+  },
+  {
+    "GroupId": "boss_stage_89",
+    "SlotIndex": 1,
+    "CharacterModelId": "char_sw_dark_kobold_bomber",
+    "Level": 89,
+    "Row": "Back",
+    "Column": 2,
+    "StatMultiplier": 1,
+    "SkillOverride": ""
+  },
+  {
+    "GroupId": "boss_stage_90",
+    "SlotIndex": 1,
+    "CharacterModelId": "char_sw_light_lich",
+    "Level": 90,
+    "Row": "Back",
+    "Column": 2,
+    "StatMultiplier": 1,
+    "SkillOverride": ""
+  },
+  {
+    "GroupId": "boss_stage_91",
+    "SlotIndex": 1,
+    "CharacterModelId": "char_sw_dark_lich",
+    "Level": 91,
+    "Row": "Back",
+    "Column": 2,
+    "StatMultiplier": 1,
+    "SkillOverride": ""
+  },
+  {
+    "GroupId": "boss_stage_92",
+    "SlotIndex": 1,
+    "CharacterModelId": "char_sw_light_magical_archer",
+    "Level": 92,
+    "Row": "Back",
+    "Column": 2,
+    "StatMultiplier": 1,
+    "SkillOverride": ""
+  },
+  {
+    "GroupId": "boss_stage_93",
+    "SlotIndex": 1,
+    "CharacterModelId": "char_sw_dark_magical_archer",
+    "Level": 93,
+    "Row": "Back",
+    "Column": 2,
+    "StatMultiplier": 1,
+    "SkillOverride": ""
+  },
+  {
+    "GroupId": "boss_stage_94",
+    "SlotIndex": 1,
+    "CharacterModelId": "char_sw_light_nine_tailed_fox",
+    "Level": 94,
+    "Row": "Back",
+    "Column": 2,
+    "StatMultiplier": 1,
+    "SkillOverride": ""
+  },
+  {
+    "GroupId": "boss_stage_95",
+    "SlotIndex": 1,
+    "CharacterModelId": "char_sw_dark_nine_tailed_fox",
+    "Level": 95,
+    "Row": "Back",
+    "Column": 2,
+    "StatMultiplier": 1,
+    "SkillOverride": ""
+  },
+  {
+    "GroupId": "boss_stage_96",
+    "SlotIndex": 1,
+    "CharacterModelId": "char_sw_light_phantom_thief",
+    "Level": 96,
+    "Row": "Back",
+    "Column": 2,
+    "StatMultiplier": 1,
+    "SkillOverride": ""
+  },
+  {
+    "GroupId": "boss_stage_97",
+    "SlotIndex": 1,
+    "CharacterModelId": "char_sw_dark_phantom_thief",
+    "Level": 97,
+    "Row": "Back",
+    "Column": 2,
+    "StatMultiplier": 1,
+    "SkillOverride": ""
+  },
+  {
+    "GroupId": "boss_stage_98",
+    "SlotIndex": 1,
+    "CharacterModelId": "char_sw_light_pierrette",
+    "Level": 98,
+    "Row": "Back",
+    "Column": 2,
+    "StatMultiplier": 1,
+    "SkillOverride": ""
+  },
+  {
+    "GroupId": "boss_stage_99",
+    "SlotIndex": 1,
+    "CharacterModelId": "char_sw_dark_pierrette",
+    "Level": 99,
+    "Row": "Back",
+    "Column": 2,
+    "StatMultiplier": 1,
+    "SkillOverride": ""
+  }
+]

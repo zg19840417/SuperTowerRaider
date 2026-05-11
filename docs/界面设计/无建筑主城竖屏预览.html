@@ -1,0 +1,898 @@
+﻿<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>超能爬塔团 - 主界面挂机战斗预览</title>
+  <style>
+    :root {
+      --text: #fff3d6;
+      --muted: #c8a878;
+      --dark: #120d08;
+      --panel: rgba(38, 25, 15, .92);
+      --panel2: rgba(73, 45, 22, .9);
+      --line: #8b6331;
+      --gold: #f4bd57;
+      --gold2: #ffe49b;
+      --red: #d55239;
+      --blue: #4ca7de;
+      --green: #74c763;
+      --purple: #9c73df;
+      --shadow: 0 16px 34px rgba(0, 0, 0, .42);
+      font-family: "Microsoft YaHei", "Noto Sans SC", sans-serif;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      display: grid;
+      place-items: center;
+      background: #080706;
+      color: var(--text);
+    }
+
+    button {
+      font: inherit;
+      color: inherit;
+      cursor: pointer;
+    }
+
+    .phone {
+      width: min(calc(100vw - 18px), 430px);
+      height: min(calc(100vh - 18px), 764px);
+      min-height: 700px;
+      position: relative;
+      overflow: hidden;
+      border: 8px solid #21150c;
+      background:
+        linear-gradient(180deg, rgba(5, 8, 10, .05), rgba(5, 8, 10, .82) 61%, #100b08),
+        radial-gradient(circle at 50% 23%, rgba(244, 189, 87, .22), transparent 25%),
+        linear-gradient(145deg, #263423 0%, #61451f 50%, #15120c 100%);
+      box-shadow: 0 30px 70px rgba(0,0,0,.6);
+    }
+
+    .phone::before {
+      content: "";
+      position: absolute;
+      inset: 86px 10px 102px;
+      background:
+        repeating-linear-gradient(112deg, rgba(255, 230, 160, .08) 0 2px, transparent 2px 30px),
+        radial-gradient(ellipse at 50% 38%, rgba(255, 219, 134, .16), transparent 48%);
+      transform: perspective(520px) rotateX(58deg);
+      border: 2px solid rgba(255, 226, 154, .13);
+      border-radius: 50%;
+      pointer-events: none;
+    }
+
+    .grain {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      opacity: .18;
+      background-image:
+        linear-gradient(rgba(255,255,255,.08) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(255,255,255,.04) 1px, transparent 1px);
+      background-size: 6px 6px;
+      mix-blend-mode: soft-light;
+    }
+
+    .topbar {
+      position: absolute;
+      left: 10px;
+      right: 10px;
+      top: 10px;
+      height: 58px;
+      z-index: 6;
+      display: grid;
+      grid-template-columns: 1fr auto;
+      gap: 8px;
+    }
+
+    .profile, .resource, .stage, .battle, .panel, .quick, .nav button {
+      border: 2px solid var(--line);
+      box-shadow: var(--shadow);
+    }
+
+    .profile {
+      min-width: 0;
+      display: grid;
+      grid-template-columns: 42px 1fr;
+      gap: 8px;
+      padding: 6px;
+      background: rgba(19, 13, 8, .9);
+    }
+
+    .profile img {
+      width: 42px;
+      height: 42px;
+      object-fit: cover;
+      border: 2px solid var(--gold);
+      background: #1a1008;
+    }
+
+    .profile b {
+      display: block;
+      font-size: 15px;
+      line-height: 19px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .profile span {
+      display: block;
+      margin-top: 2px;
+      color: var(--muted);
+      font-size: 11px;
+    }
+
+    .resources {
+      display: grid;
+      grid-template-columns: repeat(2, auto);
+      gap: 5px;
+      align-content: start;
+    }
+
+    .resource {
+      height: 27px;
+      min-width: 72px;
+      display: grid;
+      place-items: center;
+      padding: 0 7px;
+      background: rgba(17, 11, 7, .9);
+      color: var(--gold2);
+      font-size: 12px;
+      font-weight: 900;
+    }
+
+    .main {
+      position: absolute;
+      left: 10px;
+      right: 10px;
+      top: 78px;
+      bottom: 92px;
+      z-index: 2;
+      display: grid;
+      grid-template-rows: 58px 196px minmax(0, 1fr) 56px;
+      gap: 9px;
+    }
+
+    .stage {
+      position: relative;
+      overflow: hidden;
+      padding: 9px 10px;
+      background:
+        linear-gradient(90deg, rgba(37, 24, 14, .95), rgba(96, 54, 24, .78)),
+        radial-gradient(circle at 88% 34%, rgba(244, 189, 87, .23), transparent 35%);
+    }
+
+    .stage small {
+      color: var(--gold2);
+      font-size: 11px;
+      font-weight: 900;
+    }
+
+    .stage h1 {
+      margin: 1px 0 0;
+      font-size: 20px;
+      line-height: 23px;
+      letter-spacing: 0;
+    }
+
+    .stage .state {
+      position: absolute;
+      right: 10px;
+      top: 10px;
+      padding: 5px 8px;
+      border: 1px solid rgba(255,255,255,.24);
+      background: rgba(0,0,0,.28);
+      color: #8df26f;
+      font-size: 12px;
+      font-weight: 900;
+    }
+
+    .battle {
+      position: relative;
+      overflow: hidden;
+      background:
+        linear-gradient(180deg, rgba(50, 88, 82, .7), rgba(34, 22, 15, .9)),
+        linear-gradient(115deg, rgba(76, 167, 222, .18), transparent 36%),
+        #211912;
+    }
+
+    .battle::before {
+      content: "";
+      position: absolute;
+      left: -8%;
+      right: -8%;
+      bottom: -20%;
+      height: 62%;
+      background:
+        linear-gradient(90deg, rgba(116, 199, 99, .2), rgba(244,189,87,.14), rgba(213,82,57,.15)),
+        repeating-linear-gradient(0deg, rgba(255,255,255,.08) 0 1px, transparent 1px 32px);
+      transform: perspective(460px) rotateX(58deg);
+      border-top: 2px solid rgba(255, 226, 154, .2);
+    }
+
+    .battle-head {
+      position: absolute;
+      left: 9px;
+      right: 9px;
+      top: 8px;
+      z-index: 3;
+      display: grid;
+      grid-template-columns: 1fr auto;
+      align-items: center;
+      gap: 8px;
+      color: var(--gold2);
+      font-size: 12px;
+      font-weight: 900;
+      text-shadow: 0 2px #000;
+    }
+
+    .speed {
+      padding: 4px 8px;
+      border: 1px solid rgba(255,255,255,.22);
+      background: rgba(0,0,0,.36);
+    }
+
+    .lane {
+      position: absolute;
+      left: 7%;
+      right: 7%;
+      height: 1px;
+      background: rgba(255, 226, 154, .2);
+    }
+
+    .lane.a { top: 38%; }
+    .lane.b { top: 57%; }
+    .lane.c { top: 76%; }
+
+    .unit {
+      position: absolute;
+      width: 46px;
+      height: 64px;
+      z-index: 2;
+    }
+
+    .unit.p1 { left: 12%; top: 38%; }
+    .unit.p2 { left: 25%; top: 56%; }
+    .unit.p3 { left: 11%; top: 72%; }
+    .unit.e1 { right: 13%; top: 38%; }
+    .unit.e2 { right: 27%; top: 56%; }
+    .unit.e3 { right: 12%; top: 72%; }
+
+    .hp {
+      position: absolute;
+      left: 0;
+      right: 0;
+      top: 0;
+      height: 7px;
+      border: 1px solid #251208;
+      background: rgba(0,0,0,.7);
+    }
+
+    .hp i {
+      display: block;
+      height: 100%;
+      width: var(--hp, 78%);
+      background: linear-gradient(90deg, var(--green), #dced62);
+    }
+
+    .sprite {
+      position: absolute;
+      left: 5px;
+      right: 5px;
+      bottom: 3px;
+      height: 52px;
+      transform: scaleX(var(--face, 1));
+    }
+
+    .sprite::before {
+      content: "";
+      position: absolute;
+      left: 13px;
+      top: 4px;
+      width: 16px;
+      height: 16px;
+      background: #ffd28f;
+      border: 2px solid #5c2d13;
+    }
+
+    .sprite::after {
+      content: "";
+      position: absolute;
+      left: 10px;
+      top: 22px;
+      width: 22px;
+      height: 25px;
+      background: var(--c);
+      box-shadow: -9px 4px var(--s), 10px 4px var(--s);
+    }
+
+    .shadow {
+      position: absolute;
+      left: 4px;
+      right: 4px;
+      bottom: 0;
+      height: 8px;
+      background: rgba(0,0,0,.45);
+      border-radius: 50%;
+    }
+
+    .skill {
+      position: absolute;
+      left: 34%;
+      top: 47%;
+      z-index: 4;
+      padding: 5px 8px;
+      background: rgba(0,0,0,.45);
+      border: 1px solid rgba(255,255,255,.2);
+      color: white;
+      font-size: 14px;
+      font-weight: 900;
+      text-shadow: 0 2px #000;
+    }
+
+    .damage {
+      position: absolute;
+      right: 22%;
+      top: 35%;
+      z-index: 4;
+      color: #ff5847;
+      font-size: 25px;
+      font-weight: 900;
+      text-shadow: 0 2px #000, 2px 0 #000;
+    }
+
+    .battle-actions {
+      position: absolute;
+      left: 9px;
+      right: 9px;
+      bottom: 9px;
+      z-index: 5;
+      display: grid;
+      grid-template-columns: 1fr 1fr 1fr;
+      gap: 7px;
+    }
+
+    .battle-actions button {
+      height: 32px;
+      border: 2px solid #ffd98b;
+      background: linear-gradient(#e7a84d, #87501f);
+      color: #2c1708;
+      font-size: 14px;
+      font-weight: 900;
+      text-shadow: 0 1px rgba(255,255,255,.35);
+    }
+
+    .battle-actions .pause {
+      background: linear-gradient(#4e7d95, #1d4458);
+      color: white;
+      text-shadow: 0 2px #102a38;
+    }
+
+    .panel {
+      min-height: 0;
+      overflow: hidden;
+      background: var(--panel);
+      display: grid;
+      grid-template-rows: auto auto 1fr;
+    }
+
+    .panel-head {
+      display: grid;
+      grid-template-columns: 1fr auto;
+      gap: 8px;
+      align-items: center;
+      padding: 9px 10px;
+      background: linear-gradient(90deg, rgba(91, 58, 29, .95), rgba(33, 22, 14, .95));
+      border-bottom: 1px solid rgba(255,255,255,.13);
+    }
+
+    .panel-head b {
+      display: block;
+      font-size: 17px;
+    }
+
+    .panel-head span {
+      display: block;
+      margin-top: 1px;
+      color: var(--muted);
+      font-size: 11px;
+    }
+
+    .pill {
+      padding: 5px 8px;
+      border: 1px solid rgba(255,255,255,.2);
+      background: rgba(0,0,0,.3);
+      color: var(--gold2);
+      font-size: 11px;
+      font-weight: 900;
+    }
+
+    .tabs {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 4px;
+      padding: 7px;
+      background: rgba(0,0,0,.2);
+    }
+
+    .tabs button {
+      height: 29px;
+      min-width: 0;
+      border: 1px solid rgba(255,255,255,.14);
+      background: rgba(0,0,0,.26);
+      color: var(--muted);
+      font-size: 12px;
+      font-weight: 900;
+    }
+
+    .tabs button.active {
+      border-color: var(--gold);
+      background: rgba(244, 189, 87, .18);
+      color: var(--gold2);
+    }
+
+    .content {
+      min-height: 0;
+      padding: 9px;
+      overflow: hidden;
+    }
+
+    .lines {
+      display: grid;
+      gap: 7px;
+    }
+
+    .line {
+      min-height: 34px;
+      display: grid;
+      grid-template-columns: 1fr auto;
+      gap: 8px;
+      align-items: center;
+      padding: 7px 8px;
+      border: 1px solid rgba(255,255,255,.13);
+      background: rgba(0,0,0,.22);
+      font-size: 13px;
+      font-weight: 900;
+    }
+
+    .line span {
+      min-width: 0;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .line em {
+      color: var(--gold2);
+      font-style: normal;
+    }
+
+    .cards {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 6px;
+    }
+
+    .card {
+      position: relative;
+      height: 102px;
+      overflow: hidden;
+      border: 2px solid rgba(255,255,255,.16);
+      background: #130d08;
+    }
+
+    .card img {
+      width: 100%;
+      height: 78px;
+      object-fit: cover;
+      display: block;
+    }
+
+    .card b {
+      display: block;
+      padding: 4px;
+      font-size: 10px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .tag {
+      position: absolute;
+      left: 4px;
+      top: 4px;
+      padding: 2px 5px;
+      border: 1px solid rgba(255,255,255,.22);
+      background: rgba(0,0,0,.65);
+      color: var(--gold2);
+      font-size: 9px;
+      font-weight: 900;
+    }
+
+    .pool {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      margin-top: 8px;
+    }
+
+    .pool button {
+      height: 44px;
+      border: 2px solid #ffd98b;
+      background: linear-gradient(#e4a64b, #86501f);
+      color: #2c1708;
+      font-size: 15px;
+      font-weight: 900;
+    }
+
+    .quick {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 6px;
+      padding: 7px;
+      background: var(--panel);
+    }
+
+    .quick div {
+      min-width: 0;
+      display: grid;
+      place-items: center;
+      align-content: center;
+      border: 1px solid rgba(255,255,255,.13);
+      background: rgba(0,0,0,.22);
+      font-size: 11px;
+      font-weight: 900;
+      text-align: center;
+    }
+
+    .quick b {
+      display: block;
+      color: var(--gold2);
+      font-size: 14px;
+      line-height: 18px;
+    }
+
+    .nav {
+      position: absolute;
+      left: 0;
+      right: 0;
+      bottom: 8px;
+      height: 78px;
+      z-index: 7;
+      display: grid;
+      grid-template-columns: repeat(7, 1fr);
+      gap: 3px;
+      padding: 6px 7px;
+      background: linear-gradient(180deg, rgba(15, 10, 6, .72), #0e0906);
+      border-top: 2px solid #4f3519;
+    }
+
+    .nav button {
+      min-width: 0;
+      display: grid;
+      place-items: center;
+      align-content: center;
+      gap: 2px;
+      border-color: #5d3d1d;
+      background: linear-gradient(#352214, #1a1009);
+      color: var(--muted);
+      font-size: 10px;
+      font-weight: 900;
+    }
+
+    .nav button.active {
+      color: var(--gold2);
+      border-color: var(--gold);
+      background: linear-gradient(#7c4d20, #26170c);
+    }
+
+    .nav img {
+      width: 22px;
+      height: 22px;
+      image-rendering: pixelated;
+    }
+  </style>
+</head>
+<body>
+  <main class="phone" aria-label="主界面挂机战斗预览">
+    <div class="grain"></div>
+
+    <header class="topbar">
+      <div class="profile">
+        <img src="../../Assets/Resources/CardPortrait/portrait_fire_attack.png" alt="头像">
+        <div>
+          <b>超能爬塔团</b>
+          <span>Lv.18 · 战力 18400</span>
+        </div>
+      </div>
+      <div class="resources">
+        <div class="resource">金币 12.8万</div>
+        <div class="resource">钻石 680</div>
+      </div>
+    </header>
+
+    <section class="main">
+      <section class="stage">
+        <small>主线探险 · 自动挂机</small>
+        <h1>旧王都高塔 第12层</h1>
+        <div class="state">运行中</div>
+      </section>
+
+      <section class="battle" aria-label="主界面挂机战斗模块">
+        <div class="battle-head">
+          <span>小怪进度 3 / 4 · 首领未开启</span>
+          <span class="speed">x2</span>
+        </div>
+        <div class="lane a"></div>
+        <div class="lane b"></div>
+        <div class="lane c"></div>
+
+        <div class="unit p1" style="--hp:82%;--c:#d34d32;--s:#7c281b"><div class="hp"><i></i></div><div class="shadow"></div><div class="sprite"></div></div>
+        <div class="unit p2" style="--hp:73%;--c:#3c9fda;--s:#1f5276"><div class="hp"><i></i></div><div class="shadow"></div><div class="sprite"></div></div>
+        <div class="unit p3" style="--hp:96%;--c:#65bd5b;--s:#32682e"><div class="hp"><i></i></div><div class="shadow"></div><div class="sprite"></div></div>
+        <div class="unit e1" style="--hp:68%;--c:#8f69d8;--s:#46306f;--face:-1"><div class="hp"><i></i></div><div class="shadow"></div><div class="sprite"></div></div>
+        <div class="unit e2" style="--hp:51%;--c:#a16b42;--s:#5b3520;--face:-1"><div class="hp"><i></i></div><div class="shadow"></div><div class="sprite"></div></div>
+        <div class="unit e3" style="--hp:89%;--c:#6f7f8c;--s:#39434b;--face:-1"><div class="hp"><i></i></div><div class="shadow"></div><div class="sprite"></div></div>
+
+        <div class="skill">水防御 · 护盾</div>
+        <div class="damage">-146</div>
+
+        <div class="battle-actions">
+          <button>收益</button>
+          <button class="pause">自动推进</button>
+          <button>首领待战</button>
+        </div>
+      </section>
+
+      <section class="panel">
+        <div class="panel-head">
+          <div>
+            <b id="panelTitle">探险</b>
+            <span id="panelSub">主线爬塔包装为首页挂机战斗，在线时自动推进。</span>
+          </div>
+          <div class="pill" id="panelTip">首页主体</div>
+        </div>
+        <div class="tabs" id="tabs"></div>
+        <div class="content" id="content"></div>
+      </section>
+
+      <section class="quick">
+        <div><b>3/4</b>小怪进度</div>
+        <div><b>18,000</b>推荐战力</div>
+        <div><b>12分</b>挂机时长</div>
+        <div><b>可领</b>离线收益</div>
+      </section>
+    </section>
+
+    <nav class="nav">
+      <button data-view="role"><img src="../../Assets/Resources/UI/Pixel/icon_skill.png" alt="">角色</button>
+      <button data-view="team"><img src="../../Assets/Resources/UI/Pixel/icon_team.png" alt="">队伍</button>
+      <button data-view="dungeon"><img src="../../Assets/Resources/UI/Pixel/icon_tower.png" alt="">副本</button>
+      <button class="active" data-view="explore"><img src="../../Assets/Resources/UI/Pixel/icon_battle.png" alt="">探险</button>
+      <button data-view="quest"><img src="../../Assets/Resources/UI/Pixel/icon_fusion.png" alt="">任务</button>
+      <button data-view="bag"><img src="../../Assets/Resources/UI/Pixel/nav_bag.png" alt="">背包</button>
+      <button data-view="recruit"><img src="../../Assets/Resources/UI/Pixel/icon_role_fire_attack.png" alt="">招募</button>
+    </nav>
+  </main>
+
+  <script>
+    const portrait = {
+      fire: "../../Assets/Resources/CardPortrait/portrait_fire_attack.png",
+      water: "../../Assets/Resources/CardPortrait/portrait_water_defense.png",
+      wind: "../../Assets/Resources/CardPortrait/portrait_wind_support.png",
+      dark: "../../Assets/Resources/CardPortrait/portrait_dark_attack.png",
+      light: "../../Assets/Resources/CardPortrait/portrait_light_support.png",
+      support: "../../Assets/Resources/CardPortrait/portrait_fire_support.png"
+    };
+
+    const views = {
+      role: {
+        title: "角色",
+        sub: "角色列表、筛选和培养入口。点击角色进入详情，详情内放升级和技能按钮。",
+        tip: "图鉴在此",
+        tabs: {
+          "全部": "cards",
+          "筛选": "lines",
+          "详情": "lines",
+          "图鉴": "cards"
+        },
+        cards: [
+          [portrait.water, "水防御 · Lv42", "防"],
+          [portrait.fire, "火攻击 · Lv39", "攻"],
+          [portrait.wind, "风辅助 · Lv35", "辅"],
+          [portrait.dark, "暗攻击 · Lv31", "攻"]
+        ],
+        lines: [
+          ["筛选条件", "元素 / 职业 / 品质"],
+          ["角色详情", "升级 / 技能"],
+          ["图鉴入口", "角色 / 怪物"],
+          ["培养动作", "只在详情页出现"]
+        ]
+      },
+      team: {
+        title: "队伍",
+        sub: "保存不同玩法的预设队伍。目前有主线爬塔预设和副本预设。",
+        tip: "预设队伍",
+        tabs: {
+          "主线": "cards",
+          "副本": "cards",
+          "保存": "lines",
+          "推荐": "lines"
+        },
+        cards: [
+          [portrait.water, "主线1号位", "防"],
+          [portrait.fire, "主线2号位", "攻"],
+          [portrait.wind, "主线3号位", "辅"],
+          [portrait.dark, "主线4号位", "攻"]
+        ],
+        lines: [
+          ["主线预设", "5人队"],
+          ["副本预设", "待配置"],
+          ["保存方案", "按玩法保存"],
+          ["队长技能", "不使用"]
+        ]
+      },
+      explore: {
+        title: "探险",
+        sub: "主线爬塔作为首页挂机战斗模块，负责自动推进和领取收益。",
+        tip: "自动推进",
+        tabs: {
+          "状态": "lines",
+          "收益": "lines",
+          "首领": "lines",
+          "记录": "lines"
+        },
+        lines: [
+          ["当前状态", "运行中"],
+          ["小怪进度", "3 / 4"],
+          ["首领挑战", "进度满开启"],
+          ["离线收益", "可领取"]
+        ]
+      },
+      dungeon: {
+        title: "副本",
+        sub: "陈列所有非主线玩法，采用列表形式，类似原作副本地图的功能集合。",
+        tip: "非主线",
+        tabs: {
+          "全部": "lines",
+          "资源": "lines",
+          "挑战": "lines",
+          "活动": "lines"
+        },
+        lines: [
+          ["元素试炼", "资源副本"],
+          ["金币试炼", "资源副本"],
+          ["首领回廊", "挑战玩法"],
+          ["限时活动", "未开放"]
+        ]
+      },
+      bag: {
+        title: "背包",
+        sub: "道具和消耗品集中管理；角色培养仍从角色详情进入。",
+        tip: "资源管理",
+        tabs: {
+          "道具": "lines",
+          "材料": "lines",
+          "消耗品": "lines",
+          "印记书": "lines"
+        },
+        lines: [
+          ["初级印记书", "3本"],
+          ["初级印记书", "1本"],
+          ["觉醒材料", "128"],
+          ["消耗品", "未开放"]
+        ]
+      },
+      recruit: {
+        title: "招募",
+        sub: "抽卡界面预留不同卡池页签。当前只有常规池，可单抽、十连和选择心愿 SSR。",
+        tip: "常规池",
+        tabs: {
+          "常规池": "pool",
+          "概率": "lines",
+          "记录": "lines",
+          "兑换": "lines"
+        },
+        lines: [
+          ["R", "85%"],
+          ["SR", "12%"],
+          ["SSR", "2.5%"],
+          ["UR", "0.5%"],
+          ["单抽", "1 金币"],
+          ["十连", "10 金币，至少 SR"]
+        ]
+      },
+      quest: {
+        title: "任务",
+        sub: "日常任务、活动任务和成就集中在这里。",
+        tip: "目标奖励",
+        tabs: {
+          "日常": "lines",
+          "活动": "lines",
+          "成就": "lines",
+          "登录": "lines"
+        },
+        lines: [
+          ["完成 3 次探险", "2 / 3"],
+          ["升级 1 名角色", "0 / 1"],
+          ["击败本层首领", "未完成"],
+          ["登录奖励", "可领取"]
+        ]
+      }
+    };
+
+    const panelTitle = document.querySelector("#panelTitle");
+    const panelSub = document.querySelector("#panelSub");
+    const panelTip = document.querySelector("#panelTip");
+    const tabs = document.querySelector("#tabs");
+    const content = document.querySelector("#content");
+
+    function renderCards(items) {
+      content.innerHTML = `<div class="cards">${items.map(([img, name, tag]) => `
+        <article class="card">
+          <span class="tag">${tag}</span>
+          <img src="${img}" alt="">
+          <b>${name}</b>
+        </article>
+      `).join("")}</div>`;
+    }
+
+    function renderLines(items) {
+      content.innerHTML = `<div class="lines">${items.map(([name, value]) => `
+        <div class="line"><span>${name}</span><em>${value}</em></div>
+      `).join("")}</div>`;
+    }
+
+    function renderPool() {
+      renderLines(views.recruit.lines);
+      content.insertAdjacentHTML("beforeend", `
+        <div class="pool">
+          <button>单抽</button>
+          <button>十连</button>
+        </div>
+      `);
+    }
+
+    function renderContent(view, type) {
+      if (type === "cards") return renderCards(view.cards || views.role.cards);
+      if (type === "pool") return renderPool();
+      renderLines(view.lines);
+    }
+
+    function renderView(key) {
+      const view = views[key];
+      panelTitle.textContent = view.title;
+      panelSub.textContent = view.sub;
+      panelTip.textContent = view.tip;
+      const names = Object.keys(view.tabs);
+      tabs.innerHTML = names.map((name, index) => `<button class="${index === 0 ? "active" : ""}" data-tab="${name}">${name}</button>`).join("");
+      renderContent(view, view.tabs[names[0]]);
+      tabs.querySelectorAll("button").forEach((button) => {
+        button.addEventListener("click", () => {
+          tabs.querySelectorAll("button").forEach((item) => item.classList.remove("active"));
+          button.classList.add("active");
+          renderContent(view, view.tabs[button.dataset.tab]);
+        });
+      });
+    }
+
+    document.querySelectorAll(".nav button").forEach((button) => {
+      button.addEventListener("click", () => {
+        document.querySelectorAll(".nav button").forEach((item) => item.classList.remove("active"));
+        button.classList.add("active");
+        renderView(button.dataset.view);
+      });
+    });
+
+    renderView("explore");
+  </script>
+</body>
+</html>
+
+

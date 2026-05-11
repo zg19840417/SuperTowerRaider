@@ -1,0 +1,86 @@
+[
+  {
+    "Id": "dungeon_ancient_rock_throne",
+    "NameTextId": "TXT_DUNGEON_ANCIENT_ROCK_THRONE_NAME",
+    "DungeonType": "Inscription",
+    "UnlockAccountLevel": 10,
+    "MaxStage": 11,
+    "TeamPresetId": "team_dungeon_rock",
+    "BackgroundId": "dungeon_bg_ancient_rock_throne",
+    "BossSpriteId": "boss_ancient_rock_king",
+    "ElementRule": "",
+    "RewardMode": "Repeat"
+  },
+  {
+    "Id": "dungeon_crimson_abyss",
+    "NameTextId": "TXT_DUNGEON_CRIMSON_ABYSS_NAME",
+    "DungeonType": "Inscription",
+    "UnlockAccountLevel": 30,
+    "MaxStage": 11,
+    "TeamPresetId": "team_dungeon_crimson",
+    "BackgroundId": "dungeon_bg_crimson_abyss",
+    "BossSpriteId": "boss_crimson_tyrant",
+    "ElementRule": "",
+    "RewardMode": "Repeat"
+  },
+  {
+    "Id": "dungeon_soul_sanctum",
+    "NameTextId": "TXT_DUNGEON_SOUL_SANCTUM_NAME",
+    "DungeonType": "Inscription",
+    "UnlockAccountLevel": 50,
+    "MaxStage": 11,
+    "TeamPresetId": "team_dungeon_soul",
+    "BackgroundId": "dungeon_bg_soul_sanctum",
+    "BossSpriteId": "boss_soul_judicator",
+    "ElementRule": "",
+    "RewardMode": "Repeat"
+  },
+  {
+    "Id": "dungeon_element_tower",
+    "NameTextId": "TXT_DUNGEON_ELEMENT_TOWER_NAME",
+    "DungeonType": "ElementHub",
+    "UnlockAccountLevel": 20,
+    "MaxStage": 0,
+    "TeamPresetId": "",
+    "BackgroundId": "dungeon_bg_element_tower",
+    "BossSpriteId": "",
+    "ElementRule": "",
+    "RewardMode": "Hub"
+  },
+  {
+    "Id": "dungeon_element_water_tower",
+    "NameTextId": "TXT_DUNGEON_ELEMENT_WATER_TOWER_NAME",
+    "DungeonType": "ElementTower",
+    "UnlockAccountLevel": 20,
+    "MaxStage": 99,
+    "TeamPresetId": "team_tower_water",
+    "BackgroundId": "dungeon_bg_element_tower",
+    "BossSpriteId": "",
+    "ElementRule": "RequireWind3;EnemyWater3PlusWindLightDark2",
+    "RewardMode": "Progress"
+  },
+  {
+    "Id": "dungeon_element_fire_tower",
+    "NameTextId": "TXT_DUNGEON_ELEMENT_FIRE_TOWER_NAME",
+    "DungeonType": "ElementTower",
+    "UnlockAccountLevel": 20,
+    "MaxStage": 99,
+    "TeamPresetId": "team_tower_fire",
+    "BackgroundId": "dungeon_bg_element_tower",
+    "BossSpriteId": "",
+    "ElementRule": "RequireWater3;EnemyFire3PlusWaterLightDark2",
+    "RewardMode": "Progress"
+  },
+  {
+    "Id": "dungeon_element_wind_tower",
+    "NameTextId": "TXT_DUNGEON_ELEMENT_WIND_TOWER_NAME",
+    "DungeonType": "ElementTower",
+    "UnlockAccountLevel": 20,
+    "MaxStage": 99,
+    "TeamPresetId": "team_tower_wind",
+    "BackgroundId": "dungeon_bg_element_tower",
+    "BossSpriteId": "",
+    "ElementRule": "RequireFire3;EnemyWind3PlusFireLightDark2",
+    "RewardMode": "Progress"
+  }
+]

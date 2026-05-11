@@ -1,0 +1,52 @@
+[
+  {
+    "Id": "init_char_wind_vagabond",
+    "DataType": "Character",
+    "RefId": "char_sw_wind_vagabond",
+    "Count": 1,
+    "Level": 1,
+    "TeamSlot": 1,
+    "Row": "Front",
+    "Column": 1
+  },
+  {
+    "Id": "init_char_fire_hellhound",
+    "DataType": "Character",
+    "RefId": "char_sw_fire_hellhound",
+    "Count": 1,
+    "Level": 1,
+    "TeamSlot": 2,
+    "Row": "Back",
+    "Column": 1
+  },
+  {
+    "Id": "init_gold",
+    "DataType": "Gold",
+    "RefId": "",
+    "Count": 100000,
+    "Level": 0,
+    "TeamSlot": 0,
+    "Row": "",
+    "Column": 0
+  },
+  {
+    "Id": "init_diamond",
+    "DataType": "Diamond",
+    "RefId": "",
+    "Count": 100000,
+    "Level": 0,
+    "TeamSlot": 0,
+    "Row": "",
+    "Column": 0
+  },
+  {
+    "Id": "init_tower",
+    "DataType": "Tower",
+    "RefId": "",
+    "Count": 1,
+    "Level": 0,
+    "TeamSlot": 0,
+    "Row": "",
+    "Column": 0
+  }
+]

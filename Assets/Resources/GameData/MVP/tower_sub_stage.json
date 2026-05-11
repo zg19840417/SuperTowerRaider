@@ -1,0 +1,4322 @@
+[
+  {
+    "StageId": 1,
+    "SubStageIndex": 1,
+    "EncounterType": "Monster",
+    "EnemyLevel": 1,
+    "EnemyHpMultiplier": 0.3593,
+    "EnemyAtkMultiplier": 0.3155,
+    "DropTableId": "drop_monster_stage_1_sub_1"
+  },
+  {
+    "StageId": 1,
+    "SubStageIndex": 2,
+    "EncounterType": "Boss",
+    "EnemyLevel": 1,
+    "EnemyHpMultiplier": 0.4666,
+    "EnemyAtkMultiplier": 0.4058,
+    "DropTableId": "drop_boss_stage_1_sub_2"
+  },
+  {
+    "StageId": 2,
+    "SubStageIndex": 1,
+    "EncounterType": "Monster",
+    "EnemyLevel": 1,
+    "EnemyHpMultiplier": 0.4497,
+    "EnemyAtkMultiplier": 0.3948,
+    "DropTableId": "drop_monster_stage_2_sub_1"
+  },
+  {
+    "StageId": 2,
+    "SubStageIndex": 2,
+    "EncounterType": "Boss",
+    "EnemyLevel": 2,
+    "EnemyHpMultiplier": 0.5725,
+    "EnemyAtkMultiplier": 0.4978,
+    "DropTableId": "drop_boss_stage_2_sub_2"
+  },
+  {
+    "StageId": 3,
+    "SubStageIndex": 1,
+    "EncounterType": "Monster",
+    "EnemyLevel": 1,
+    "EnemyHpMultiplier": 0.5049,
+    "EnemyAtkMultiplier": 0.4402,
+    "DropTableId": "drop_monster_stage_3_sub_1"
+  },
+  {
+    "StageId": 3,
+    "SubStageIndex": 2,
+    "EncounterType": "Monster",
+    "EnemyLevel": 2,
+    "EnemyHpMultiplier": 0.5458,
+    "EnemyAtkMultiplier": 0.476,
+    "DropTableId": "drop_monster_stage_3_sub_2"
+  },
+  {
+    "StageId": 3,
+    "SubStageIndex": 3,
+    "EncounterType": "Boss",
+    "EnemyLevel": 3,
+    "EnemyHpMultiplier": 0.6622,
+    "EnemyAtkMultiplier": 0.5758,
+    "DropTableId": "drop_boss_stage_3_sub_3"
+  },
+  {
+    "StageId": 4,
+    "SubStageIndex": 1,
+    "EncounterType": "Monster",
+    "EnemyLevel": 2,
+    "EnemyHpMultiplier": 0.5661,
+    "EnemyAtkMultiplier": 0.4935,
+    "DropTableId": "drop_monster_stage_4_sub_1"
+  },
+  {
+    "StageId": 4,
+    "SubStageIndex": 2,
+    "EncounterType": "Monster",
+    "EnemyLevel": 3,
+    "EnemyHpMultiplier": 0.6116,
+    "EnemyAtkMultiplier": 0.5334,
+    "DropTableId": "drop_monster_stage_4_sub_2"
+  },
+  {
+    "StageId": 4,
+    "SubStageIndex": 3,
+    "EncounterType": "Boss",
+    "EnemyLevel": 4,
+    "EnemyHpMultiplier": 0.7416,
+    "EnemyAtkMultiplier": 0.6449,
+    "DropTableId": "drop_boss_stage_4_sub_3"
+  },
+  {
+    "StageId": 5,
+    "SubStageIndex": 1,
+    "EncounterType": "Monster",
+    "EnemyLevel": 2,
+    "EnemyHpMultiplier": 0.5508,
+    "EnemyAtkMultiplier": 0.4763,
+    "DropTableId": "drop_monster_stage_5_sub_1"
+  },
+  {
+    "StageId": 5,
+    "SubStageIndex": 2,
+    "EncounterType": "Elite",
+    "EnemyLevel": 4,
+    "EnemyHpMultiplier": 0.6702,
+    "EnemyAtkMultiplier": 0.5864,
+    "DropTableId": "drop_elite_stage_5_sub_2"
+  },
+  {
+    "StageId": 5,
+    "SubStageIndex": 3,
+    "EncounterType": "Monster",
+    "EnemyLevel": 3,
+    "EnemyHpMultiplier": 0.6272,
+    "EnemyAtkMultiplier": 0.547,
+    "DropTableId": "drop_monster_stage_5_sub_3"
+  },
+  {
+    "StageId": 5,
+    "SubStageIndex": 4,
+    "EncounterType": "Boss",
+    "EnemyLevel": 5,
+    "EnemyHpMultiplier": 0.9306,
+    "EnemyAtkMultiplier": 0.8092,
+    "DropTableId": "drop_boss_stage_5_sub_4"
+  },
+  {
+    "StageId": 6,
+    "SubStageIndex": 1,
+    "EncounterType": "Monster",
+    "EnemyLevel": 3,
+    "EnemyHpMultiplier": 0.5537,
+    "EnemyAtkMultiplier": 0.4789,
+    "DropTableId": "drop_monster_stage_6_sub_1"
+  },
+  {
+    "StageId": 6,
+    "SubStageIndex": 2,
+    "EncounterType": "Elite",
+    "EnemyLevel": 5,
+    "EnemyHpMultiplier": 0.8415,
+    "EnemyAtkMultiplier": 0.7363,
+    "DropTableId": "drop_elite_stage_6_sub_2"
+  },
+  {
+    "StageId": 6,
+    "SubStageIndex": 3,
+    "EncounterType": "Monster",
+    "EnemyLevel": 4,
+    "EnemyHpMultiplier": 0.6303,
+    "EnemyAtkMultiplier": 0.5497,
+    "DropTableId": "drop_monster_stage_6_sub_3"
+  },
+  {
+    "StageId": 6,
+    "SubStageIndex": 4,
+    "EncounterType": "Boss",
+    "EnemyLevel": 6,
+    "EnemyHpMultiplier": 1.121,
+    "EnemyAtkMultiplier": 0.9748,
+    "DropTableId": "drop_boss_stage_6_sub_4"
+  },
+  {
+    "StageId": 7,
+    "SubStageIndex": 1,
+    "EncounterType": "Monster",
+    "EnemyLevel": 4,
+    "EnemyHpMultiplier": 0.5567,
+    "EnemyAtkMultiplier": 0.4815,
+    "DropTableId": "drop_monster_stage_7_sub_1"
+  },
+  {
+    "StageId": 7,
+    "SubStageIndex": 2,
+    "EncounterType": "Elite",
+    "EnemyLevel": 6,
+    "EnemyHpMultiplier": 1.0143,
+    "EnemyAtkMultiplier": 0.8875,
+    "DropTableId": "drop_elite_stage_7_sub_2"
+  },
+  {
+    "StageId": 7,
+    "SubStageIndex": 3,
+    "EncounterType": "Monster",
+    "EnemyLevel": 5,
+    "EnemyHpMultiplier": 0.7917,
+    "EnemyAtkMultiplier": 0.6904,
+    "DropTableId": "drop_monster_stage_7_sub_3"
+  },
+  {
+    "StageId": 7,
+    "SubStageIndex": 4,
+    "EncounterType": "Boss",
+    "EnemyLevel": 7,
+    "EnemyHpMultiplier": 1.3129,
+    "EnemyAtkMultiplier": 1.1416,
+    "DropTableId": "drop_boss_stage_7_sub_4"
+  },
+  {
+    "StageId": 8,
+    "SubStageIndex": 1,
+    "EncounterType": "Monster",
+    "EnemyLevel": 5,
+    "EnemyHpMultiplier": 0.6996,
+    "EnemyAtkMultiplier": 0.6051,
+    "DropTableId": "drop_monster_stage_8_sub_1"
+  },
+  {
+    "StageId": 8,
+    "SubStageIndex": 2,
+    "EncounterType": "Elite",
+    "EnemyLevel": 7,
+    "EnemyHpMultiplier": 1.1885,
+    "EnemyAtkMultiplier": 1.04,
+    "DropTableId": "drop_elite_stage_8_sub_2"
+  },
+  {
+    "StageId": 8,
+    "SubStageIndex": 3,
+    "EncounterType": "Monster",
+    "EnemyLevel": 6,
+    "EnemyHpMultiplier": 0.9546,
+    "EnemyAtkMultiplier": 0.8325,
+    "DropTableId": "drop_monster_stage_8_sub_3"
+  },
+  {
+    "StageId": 8,
+    "SubStageIndex": 4,
+    "EncounterType": "Boss",
+    "EnemyLevel": 8,
+    "EnemyHpMultiplier": 1.5062,
+    "EnemyAtkMultiplier": 1.3097,
+    "DropTableId": "drop_boss_stage_8_sub_4"
+  },
+  {
+    "StageId": 9,
+    "SubStageIndex": 1,
+    "EncounterType": "Monster",
+    "EnemyLevel": 6,
+    "EnemyHpMultiplier": 0.844,
+    "EnemyAtkMultiplier": 0.7299,
+    "DropTableId": "drop_monster_stage_9_sub_1"
+  },
+  {
+    "StageId": 9,
+    "SubStageIndex": 2,
+    "EncounterType": "Elite",
+    "EnemyLevel": 8,
+    "EnemyHpMultiplier": 1.3643,
+    "EnemyAtkMultiplier": 1.1938,
+    "DropTableId": "drop_elite_stage_9_sub_2"
+  },
+  {
+    "StageId": 9,
+    "SubStageIndex": 3,
+    "EncounterType": "Monster",
+    "EnemyLevel": 7,
+    "EnemyHpMultiplier": 1.1191,
+    "EnemyAtkMultiplier": 0.976,
+    "DropTableId": "drop_monster_stage_9_sub_3"
+  },
+  {
+    "StageId": 9,
+    "SubStageIndex": 4,
+    "EncounterType": "Boss",
+    "EnemyLevel": 9,
+    "EnemyHpMultiplier": 1.7009,
+    "EnemyAtkMultiplier": 1.479,
+    "DropTableId": "drop_boss_stage_9_sub_4"
+  },
+  {
+    "StageId": 10,
+    "SubStageIndex": 1,
+    "EncounterType": "Monster",
+    "EnemyLevel": 6,
+    "EnemyHpMultiplier": 0.9202,
+    "EnemyAtkMultiplier": 0.7924,
+    "DropTableId": "drop_monster_stage_10_sub_1"
+  },
+  {
+    "StageId": 10,
+    "SubStageIndex": 2,
+    "EncounterType": "Monster",
+    "EnemyLevel": 7,
+    "EnemyHpMultiplier": 1.1375,
+    "EnemyAtkMultiplier": 0.9917,
+    "DropTableId": "drop_monster_stage_10_sub_2"
+  },
+  {
+    "StageId": 10,
+    "SubStageIndex": 3,
+    "EncounterType": "Elite",
+    "EnemyLevel": 9,
+    "EnemyHpMultiplier": 1.8066,
+    "EnemyAtkMultiplier": 1.5755,
+    "DropTableId": "drop_elite_stage_10_sub_3"
+  },
+  {
+    "StageId": 10,
+    "SubStageIndex": 4,
+    "EncounterType": "Monster",
+    "EnemyLevel": 8,
+    "EnemyHpMultiplier": 1.3359,
+    "EnemyAtkMultiplier": 1.173,
+    "DropTableId": "drop_monster_stage_10_sub_4"
+  },
+  {
+    "StageId": 10,
+    "SubStageIndex": 5,
+    "EncounterType": "Boss",
+    "EnemyLevel": 10,
+    "EnemyHpMultiplier": 1.8932,
+    "EnemyAtkMultiplier": 1.6462,
+    "DropTableId": "drop_boss_stage_10_sub_5"
+  },
+  {
+    "StageId": 11,
+    "SubStageIndex": 1,
+    "EncounterType": "Monster",
+    "EnemyLevel": 7,
+    "EnemyHpMultiplier": 1.0803,
+    "EnemyAtkMultiplier": 0.9302,
+    "DropTableId": "drop_monster_stage_11_sub_1"
+  },
+  {
+    "StageId": 11,
+    "SubStageIndex": 2,
+    "EncounterType": "Monster",
+    "EnemyLevel": 8,
+    "EnemyHpMultiplier": 1.3074,
+    "EnemyAtkMultiplier": 1.1398,
+    "DropTableId": "drop_monster_stage_11_sub_2"
+  },
+  {
+    "StageId": 11,
+    "SubStageIndex": 3,
+    "EncounterType": "Elite",
+    "EnemyLevel": 10,
+    "EnemyHpMultiplier": 1.8463,
+    "EnemyAtkMultiplier": 1.6102,
+    "DropTableId": "drop_elite_stage_11_sub_3"
+  },
+  {
+    "StageId": 11,
+    "SubStageIndex": 4,
+    "EncounterType": "Monster",
+    "EnemyLevel": 9,
+    "EnemyHpMultiplier": 1.5107,
+    "EnemyAtkMultiplier": 1.3265,
+    "DropTableId": "drop_monster_stage_11_sub_4"
+  },
+  {
+    "StageId": 11,
+    "SubStageIndex": 5,
+    "EncounterType": "Boss",
+    "EnemyLevel": 11,
+    "EnemyHpMultiplier": 2.0911,
+    "EnemyAtkMultiplier": 1.8184,
+    "DropTableId": "drop_boss_stage_11_sub_5"
+  },
+  {
+    "StageId": 12,
+    "SubStageIndex": 1,
+    "EncounterType": "Monster",
+    "EnemyLevel": 8,
+    "EnemyHpMultiplier": 1.2422,
+    "EnemyAtkMultiplier": 1.0697,
+    "DropTableId": "drop_monster_stage_12_sub_1"
+  },
+  {
+    "StageId": 12,
+    "SubStageIndex": 2,
+    "EncounterType": "Monster",
+    "EnemyLevel": 9,
+    "EnemyHpMultiplier": 1.4792,
+    "EnemyAtkMultiplier": 1.2895,
+    "DropTableId": "drop_monster_stage_12_sub_2"
+  },
+  {
+    "StageId": 12,
+    "SubStageIndex": 3,
+    "EncounterType": "Elite",
+    "EnemyLevel": 11,
+    "EnemyHpMultiplier": 2.0406,
+    "EnemyAtkMultiplier": 1.7796,
+    "DropTableId": "drop_elite_stage_12_sub_3"
+  },
+  {
+    "StageId": 12,
+    "SubStageIndex": 4,
+    "EncounterType": "Monster",
+    "EnemyLevel": 10,
+    "EnemyHpMultiplier": 1.5446,
+    "EnemyAtkMultiplier": 1.3562,
+    "DropTableId": "drop_monster_stage_12_sub_4"
+  },
+  {
+    "StageId": 12,
+    "SubStageIndex": 5,
+    "EncounterType": "Boss",
+    "EnemyLevel": 12,
+    "EnemyHpMultiplier": 2.2907,
+    "EnemyAtkMultiplier": 1.9919,
+    "DropTableId": "drop_boss_stage_12_sub_5"
+  },
+  {
+    "StageId": 13,
+    "SubStageIndex": 1,
+    "EncounterType": "Monster",
+    "EnemyLevel": 9,
+    "EnemyHpMultiplier": 1.4061,
+    "EnemyAtkMultiplier": 1.2108,
+    "DropTableId": "drop_monster_stage_13_sub_1"
+  },
+  {
+    "StageId": 13,
+    "SubStageIndex": 2,
+    "EncounterType": "Monster",
+    "EnemyLevel": 10,
+    "EnemyHpMultiplier": 1.513,
+    "EnemyAtkMultiplier": 1.3191,
+    "DropTableId": "drop_monster_stage_13_sub_2"
+  },
+  {
+    "StageId": 13,
+    "SubStageIndex": 3,
+    "EncounterType": "Elite",
+    "EnemyLevel": 12,
+    "EnemyHpMultiplier": 2.2366,
+    "EnemyAtkMultiplier": 1.9505,
+    "DropTableId": "drop_elite_stage_13_sub_3"
+  },
+  {
+    "StageId": 13,
+    "SubStageIndex": 4,
+    "EncounterType": "Monster",
+    "EnemyLevel": 11,
+    "EnemyHpMultiplier": 1.7079,
+    "EnemyAtkMultiplier": 1.4996,
+    "DropTableId": "drop_monster_stage_13_sub_4"
+  },
+  {
+    "StageId": 13,
+    "SubStageIndex": 5,
+    "EncounterType": "Boss",
+    "EnemyLevel": 13,
+    "EnemyHpMultiplier": 2.3002,
+    "EnemyAtkMultiplier": 2.0001,
+    "DropTableId": "drop_boss_stage_13_sub_5"
+  },
+  {
+    "StageId": 14,
+    "SubStageIndex": 1,
+    "EncounterType": "Monster",
+    "EnemyLevel": 10,
+    "EnemyHpMultiplier": 1.4389,
+    "EnemyAtkMultiplier": 1.2391,
+    "DropTableId": "drop_monster_stage_14_sub_1"
+  },
+  {
+    "StageId": 14,
+    "SubStageIndex": 2,
+    "EncounterType": "Monster",
+    "EnemyLevel": 11,
+    "EnemyHpMultiplier": 1.6737,
+    "EnemyAtkMultiplier": 1.4592,
+    "DropTableId": "drop_monster_stage_14_sub_2"
+  },
+  {
+    "StageId": 14,
+    "SubStageIndex": 3,
+    "EncounterType": "Elite",
+    "EnemyLevel": 13,
+    "EnemyHpMultiplier": 2.2471,
+    "EnemyAtkMultiplier": 1.9597,
+    "DropTableId": "drop_elite_stage_14_sub_3"
+  },
+  {
+    "StageId": 14,
+    "SubStageIndex": 4,
+    "EncounterType": "Monster",
+    "EnemyLevel": 12,
+    "EnemyHpMultiplier": 1.8727,
+    "EnemyAtkMultiplier": 1.6443,
+    "DropTableId": "drop_monster_stage_14_sub_4"
+  },
+  {
+    "StageId": 14,
+    "SubStageIndex": 5,
+    "EncounterType": "Boss",
+    "EnemyLevel": 14,
+    "EnemyHpMultiplier": 2.3096,
+    "EnemyAtkMultiplier": 2.0084,
+    "DropTableId": "drop_boss_stage_14_sub_5"
+  },
+  {
+    "StageId": 15,
+    "SubStageIndex": 1,
+    "EncounterType": "Monster",
+    "EnemyLevel": 11,
+    "EnemyHpMultiplier": 1.5925,
+    "EnemyAtkMultiplier": 1.3713,
+    "DropTableId": "drop_monster_stage_15_sub_1"
+  },
+  {
+    "StageId": 15,
+    "SubStageIndex": 2,
+    "EncounterType": "Monster",
+    "EnemyLevel": 12,
+    "EnemyHpMultiplier": 1.8362,
+    "EnemyAtkMultiplier": 1.6008,
+    "DropTableId": "drop_monster_stage_15_sub_2"
+  },
+  {
+    "StageId": 15,
+    "SubStageIndex": 3,
+    "EncounterType": "Elite",
+    "EnemyLevel": 14,
+    "EnemyHpMultiplier": 2.2577,
+    "EnemyAtkMultiplier": 1.9689,
+    "DropTableId": "drop_elite_stage_15_sub_3"
+  },
+  {
+    "StageId": 15,
+    "SubStageIndex": 4,
+    "EncounterType": "Monster",
+    "EnemyLevel": 13,
+    "EnemyHpMultiplier": 1.8823,
+    "EnemyAtkMultiplier": 1.6528,
+    "DropTableId": "drop_monster_stage_15_sub_4"
+  },
+  {
+    "StageId": 15,
+    "SubStageIndex": 5,
+    "EncounterType": "Boss",
+    "EnemyLevel": 15,
+    "EnemyHpMultiplier": 2.3191,
+    "EnemyAtkMultiplier": 2.0166,
+    "DropTableId": "drop_boss_stage_15_sub_5"
+  },
+  {
+    "StageId": 16,
+    "SubStageIndex": 1,
+    "EncounterType": "Monster",
+    "EnemyLevel": 12,
+    "EnemyHpMultiplier": 1.7479,
+    "EnemyAtkMultiplier": 1.5051,
+    "DropTableId": "drop_monster_stage_16_sub_1"
+  },
+  {
+    "StageId": 16,
+    "SubStageIndex": 2,
+    "EncounterType": "Monster",
+    "EnemyLevel": 13,
+    "EnemyHpMultiplier": 1.8464,
+    "EnemyAtkMultiplier": 1.6097,
+    "DropTableId": "drop_monster_stage_16_sub_2"
+  },
+  {
+    "StageId": 16,
+    "SubStageIndex": 3,
+    "EncounterType": "Elite",
+    "EnemyLevel": 15,
+    "EnemyHpMultiplier": 2.2682,
+    "EnemyAtkMultiplier": 1.9781,
+    "DropTableId": "drop_elite_stage_16_sub_3"
+  },
+  {
+    "StageId": 16,
+    "SubStageIndex": 4,
+    "EncounterType": "Monster",
+    "EnemyLevel": 14,
+    "EnemyHpMultiplier": 1.8919,
+    "EnemyAtkMultiplier": 1.6612,
+    "DropTableId": "drop_monster_stage_16_sub_4"
+  },
+  {
+    "StageId": 16,
+    "SubStageIndex": 5,
+    "EncounterType": "Boss",
+    "EnemyLevel": 16,
+    "EnemyHpMultiplier": 2.3285,
+    "EnemyAtkMultiplier": 2.0248,
+    "DropTableId": "drop_boss_stage_16_sub_5"
+  },
+  {
+    "StageId": 17,
+    "SubStageIndex": 1,
+    "EncounterType": "Monster",
+    "EnemyLevel": 13,
+    "EnemyHpMultiplier": 1.7585,
+    "EnemyAtkMultiplier": 1.5143,
+    "DropTableId": "drop_monster_stage_17_sub_1"
+  },
+  {
+    "StageId": 17,
+    "SubStageIndex": 2,
+    "EncounterType": "Monster",
+    "EnemyLevel": 14,
+    "EnemyHpMultiplier": 1.8568,
+    "EnemyAtkMultiplier": 1.6187,
+    "DropTableId": "drop_monster_stage_17_sub_2"
+  },
+  {
+    "StageId": 17,
+    "SubStageIndex": 3,
+    "EncounterType": "Elite",
+    "EnemyLevel": 16,
+    "EnemyHpMultiplier": 2.2788,
+    "EnemyAtkMultiplier": 1.9873,
+    "DropTableId": "drop_elite_stage_17_sub_3"
+  },
+  {
+    "StageId": 17,
+    "SubStageIndex": 4,
+    "EncounterType": "Monster",
+    "EnemyLevel": 15,
+    "EnemyHpMultiplier": 1.9016,
+    "EnemyAtkMultiplier": 1.6697,
+    "DropTableId": "drop_monster_stage_17_sub_4"
+  },
+  {
+    "StageId": 17,
+    "SubStageIndex": 5,
+    "EncounterType": "Boss",
+    "EnemyLevel": 17,
+    "EnemyHpMultiplier": 2.338,
+    "EnemyAtkMultiplier": 2.033,
+    "DropTableId": "drop_boss_stage_17_sub_5"
+  },
+  {
+    "StageId": 18,
+    "SubStageIndex": 1,
+    "EncounterType": "Monster",
+    "EnemyLevel": 14,
+    "EnemyHpMultiplier": 1.7691,
+    "EnemyAtkMultiplier": 1.5234,
+    "DropTableId": "drop_monster_stage_18_sub_1"
+  },
+  {
+    "StageId": 18,
+    "SubStageIndex": 2,
+    "EncounterType": "Monster",
+    "EnemyLevel": 15,
+    "EnemyHpMultiplier": 1.8671,
+    "EnemyAtkMultiplier": 1.6277,
+    "DropTableId": "drop_monster_stage_18_sub_2"
+  },
+  {
+    "StageId": 18,
+    "SubStageIndex": 3,
+    "EncounterType": "Elite",
+    "EnemyLevel": 17,
+    "EnemyHpMultiplier": 2.2893,
+    "EnemyAtkMultiplier": 1.9965,
+    "DropTableId": "drop_elite_stage_18_sub_3"
+  },
+  {
+    "StageId": 18,
+    "SubStageIndex": 4,
+    "EncounterType": "Monster",
+    "EnemyLevel": 16,
+    "EnemyHpMultiplier": 1.9112,
+    "EnemyAtkMultiplier": 1.6782,
+    "DropTableId": "drop_monster_stage_18_sub_4"
+  },
+  {
+    "StageId": 18,
+    "SubStageIndex": 5,
+    "EncounterType": "Boss",
+    "EnemyLevel": 18,
+    "EnemyHpMultiplier": 2.3474,
+    "EnemyAtkMultiplier": 2.0413,
+    "DropTableId": "drop_boss_stage_18_sub_5"
+  },
+  {
+    "StageId": 19,
+    "SubStageIndex": 1,
+    "EncounterType": "Monster",
+    "EnemyLevel": 15,
+    "EnemyHpMultiplier": 1.7798,
+    "EnemyAtkMultiplier": 1.5326,
+    "DropTableId": "drop_monster_stage_19_sub_1"
+  },
+  {
+    "StageId": 19,
+    "SubStageIndex": 2,
+    "EncounterType": "Monster",
+    "EnemyLevel": 16,
+    "EnemyHpMultiplier": 1.8775,
+    "EnemyAtkMultiplier": 1.6368,
+    "DropTableId": "drop_monster_stage_19_sub_2"
+  },
+  {
+    "StageId": 19,
+    "SubStageIndex": 3,
+    "EncounterType": "Elite",
+    "EnemyLevel": 18,
+    "EnemyHpMultiplier": 2.2999,
+    "EnemyAtkMultiplier": 2.0057,
+    "DropTableId": "drop_elite_stage_19_sub_3"
+  },
+  {
+    "StageId": 19,
+    "SubStageIndex": 4,
+    "EncounterType": "Monster",
+    "EnemyLevel": 17,
+    "EnemyHpMultiplier": 1.9209,
+    "EnemyAtkMultiplier": 1.6867,
+    "DropTableId": "drop_monster_stage_19_sub_4"
+  },
+  {
+    "StageId": 19,
+    "SubStageIndex": 5,
+    "EncounterType": "Boss",
+    "EnemyLevel": 19,
+    "EnemyHpMultiplier": 2.3569,
+    "EnemyAtkMultiplier": 2.0495,
+    "DropTableId": "drop_boss_stage_19_sub_5"
+  },
+  {
+    "StageId": 20,
+    "SubStageIndex": 1,
+    "EncounterType": "Monster",
+    "EnemyLevel": 16,
+    "EnemyHpMultiplier": 1.8013,
+    "EnemyAtkMultiplier": 1.5512,
+    "DropTableId": "drop_monster_stage_20_sub_1"
+  },
+  {
+    "StageId": 20,
+    "SubStageIndex": 2,
+    "EncounterType": "Monster",
+    "EnemyLevel": 17,
+    "EnemyHpMultiplier": 1.8992,
+    "EnemyAtkMultiplier": 1.6557,
+    "DropTableId": "drop_monster_stage_20_sub_2"
+  },
+  {
+    "StageId": 20,
+    "SubStageIndex": 3,
+    "EncounterType": "Elite",
+    "EnemyLevel": 19,
+    "EnemyHpMultiplier": 2.3244,
+    "EnemyAtkMultiplier": 2.0271,
+    "DropTableId": "drop_elite_stage_20_sub_3"
+  },
+  {
+    "StageId": 20,
+    "SubStageIndex": 4,
+    "EncounterType": "Monster",
+    "EnemyLevel": 18,
+    "EnemyHpMultiplier": 1.9422,
+    "EnemyAtkMultiplier": 1.7054,
+    "DropTableId": "drop_monster_stage_20_sub_4"
+  },
+  {
+    "StageId": 20,
+    "SubStageIndex": 5,
+    "EncounterType": "Boss",
+    "EnemyLevel": 20,
+    "EnemyHpMultiplier": 2.3653,
+    "EnemyAtkMultiplier": 2.0568,
+    "DropTableId": "drop_boss_stage_20_sub_5"
+  },
+  {
+    "StageId": 21,
+    "SubStageIndex": 1,
+    "EncounterType": "Monster",
+    "EnemyLevel": 17,
+    "EnemyHpMultiplier": 1.8121,
+    "EnemyAtkMultiplier": 1.5604,
+    "DropTableId": "drop_monster_stage_21_sub_1"
+  },
+  {
+    "StageId": 21,
+    "SubStageIndex": 2,
+    "EncounterType": "Monster",
+    "EnemyLevel": 18,
+    "EnemyHpMultiplier": 1.9096,
+    "EnemyAtkMultiplier": 1.6648,
+    "DropTableId": "drop_monster_stage_21_sub_2"
+  },
+  {
+    "StageId": 21,
+    "SubStageIndex": 3,
+    "EncounterType": "Elite",
+    "EnemyLevel": 20,
+    "EnemyHpMultiplier": 2.32,
+    "EnemyAtkMultiplier": 2.0232,
+    "DropTableId": "drop_elite_stage_21_sub_3"
+  },
+  {
+    "StageId": 21,
+    "SubStageIndex": 4,
+    "EncounterType": "Monster",
+    "EnemyLevel": 19,
+    "EnemyHpMultiplier": 1.9519,
+    "EnemyAtkMultiplier": 1.7139,
+    "DropTableId": "drop_monster_stage_21_sub_4"
+  },
+  {
+    "StageId": 21,
+    "SubStageIndex": 5,
+    "EncounterType": "Boss",
+    "EnemyLevel": 21,
+    "EnemyHpMultiplier": 2.3747,
+    "EnemyAtkMultiplier": 2.065,
+    "DropTableId": "drop_boss_stage_21_sub_5"
+  },
+  {
+    "StageId": 22,
+    "SubStageIndex": 1,
+    "EncounterType": "Monster",
+    "EnemyLevel": 18,
+    "EnemyHpMultiplier": 1.8229,
+    "EnemyAtkMultiplier": 1.5697,
+    "DropTableId": "drop_monster_stage_22_sub_1"
+  },
+  {
+    "StageId": 22,
+    "SubStageIndex": 2,
+    "EncounterType": "Monster",
+    "EnemyLevel": 19,
+    "EnemyHpMultiplier": 1.9201,
+    "EnemyAtkMultiplier": 1.6739,
+    "DropTableId": "drop_monster_stage_22_sub_2"
+  },
+  {
+    "StageId": 22,
+    "SubStageIndex": 3,
+    "EncounterType": "Elite",
+    "EnemyLevel": 21,
+    "EnemyHpMultiplier": 2.3305,
+    "EnemyAtkMultiplier": 2.0324,
+    "DropTableId": "drop_elite_stage_22_sub_3"
+  },
+  {
+    "StageId": 22,
+    "SubStageIndex": 4,
+    "EncounterType": "Monster",
+    "EnemyLevel": 20,
+    "EnemyHpMultiplier": 1.9491,
+    "EnemyAtkMultiplier": 1.7114,
+    "DropTableId": "drop_monster_stage_22_sub_4"
+  },
+  {
+    "StageId": 22,
+    "SubStageIndex": 5,
+    "EncounterType": "Boss",
+    "EnemyLevel": 22,
+    "EnemyHpMultiplier": 2.3841,
+    "EnemyAtkMultiplier": 2.0731,
+    "DropTableId": "drop_boss_stage_22_sub_5"
+  },
+  {
+    "StageId": 23,
+    "SubStageIndex": 1,
+    "EncounterType": "Monster",
+    "EnemyLevel": 19,
+    "EnemyHpMultiplier": 1.8337,
+    "EnemyAtkMultiplier": 1.579,
+    "DropTableId": "drop_monster_stage_23_sub_1"
+  },
+  {
+    "StageId": 23,
+    "SubStageIndex": 2,
+    "EncounterType": "Monster",
+    "EnemyLevel": 20,
+    "EnemyHpMultiplier": 1.9182,
+    "EnemyAtkMultiplier": 1.6723,
+    "DropTableId": "drop_monster_stage_23_sub_2"
+  },
+  {
+    "StageId": 23,
+    "SubStageIndex": 3,
+    "EncounterType": "Elite",
+    "EnemyLevel": 22,
+    "EnemyHpMultiplier": 2.341,
+    "EnemyAtkMultiplier": 2.0416,
+    "DropTableId": "drop_elite_stage_23_sub_3"
+  },
+  {
+    "StageId": 23,
+    "SubStageIndex": 4,
+    "EncounterType": "Monster",
+    "EnemyLevel": 21,
+    "EnemyHpMultiplier": 1.9588,
+    "EnemyAtkMultiplier": 1.7199,
+    "DropTableId": "drop_monster_stage_23_sub_4"
+  },
+  {
+    "StageId": 23,
+    "SubStageIndex": 5,
+    "EncounterType": "Boss",
+    "EnemyLevel": 23,
+    "EnemyHpMultiplier": 2.3935,
+    "EnemyAtkMultiplier": 2.0813,
+    "DropTableId": "drop_boss_stage_23_sub_5"
+  },
+  {
+    "StageId": 24,
+    "SubStageIndex": 1,
+    "EncounterType": "Monster",
+    "EnemyLevel": 20,
+    "EnemyHpMultiplier": 1.8328,
+    "EnemyAtkMultiplier": 1.5782,
+    "DropTableId": "drop_monster_stage_24_sub_1"
+  },
+  {
+    "StageId": 24,
+    "SubStageIndex": 2,
+    "EncounterType": "Monster",
+    "EnemyLevel": 21,
+    "EnemyHpMultiplier": 1.9286,
+    "EnemyAtkMultiplier": 1.6813,
+    "DropTableId": "drop_monster_stage_24_sub_2"
+  },
+  {
+    "StageId": 24,
+    "SubStageIndex": 3,
+    "EncounterType": "Elite",
+    "EnemyLevel": 23,
+    "EnemyHpMultiplier": 2.3516,
+    "EnemyAtkMultiplier": 2.0508,
+    "DropTableId": "drop_elite_stage_24_sub_3"
+  },
+  {
+    "StageId": 24,
+    "SubStageIndex": 4,
+    "EncounterType": "Monster",
+    "EnemyLevel": 22,
+    "EnemyHpMultiplier": 1.9684,
+    "EnemyAtkMultiplier": 1.7284,
+    "DropTableId": "drop_monster_stage_24_sub_4"
+  },
+  {
+    "StageId": 24,
+    "SubStageIndex": 5,
+    "EncounterType": "Boss",
+    "EnemyLevel": 24,
+    "EnemyHpMultiplier": 2.4028,
+    "EnemyAtkMultiplier": 2.0894,
+    "DropTableId": "drop_boss_stage_24_sub_5"
+  },
+  {
+    "StageId": 25,
+    "SubStageIndex": 1,
+    "EncounterType": "Monster",
+    "EnemyLevel": 21,
+    "EnemyHpMultiplier": 1.8436,
+    "EnemyAtkMultiplier": 1.5875,
+    "DropTableId": "drop_monster_stage_25_sub_1"
+  },
+  {
+    "StageId": 25,
+    "SubStageIndex": 2,
+    "EncounterType": "Monster",
+    "EnemyLevel": 22,
+    "EnemyHpMultiplier": 1.939,
+    "EnemyAtkMultiplier": 1.6904,
+    "DropTableId": "drop_monster_stage_25_sub_2"
+  },
+  {
+    "StageId": 25,
+    "SubStageIndex": 3,
+    "EncounterType": "Elite",
+    "EnemyLevel": 24,
+    "EnemyHpMultiplier": 2.3621,
+    "EnemyAtkMultiplier": 2.06,
+    "DropTableId": "drop_elite_stage_25_sub_3"
+  },
+  {
+    "StageId": 25,
+    "SubStageIndex": 4,
+    "EncounterType": "Monster",
+    "EnemyLevel": 23,
+    "EnemyHpMultiplier": 1.9782,
+    "EnemyAtkMultiplier": 1.7369,
+    "DropTableId": "drop_monster_stage_25_sub_4"
+  },
+  {
+    "StageId": 25,
+    "SubStageIndex": 5,
+    "EncounterType": "Boss",
+    "EnemyLevel": 25,
+    "EnemyHpMultiplier": 2.4122,
+    "EnemyAtkMultiplier": 2.0976,
+    "DropTableId": "drop_boss_stage_25_sub_5"
+  },
+  {
+    "StageId": 26,
+    "SubStageIndex": 1,
+    "EncounterType": "Monster",
+    "EnemyLevel": 22,
+    "EnemyHpMultiplier": 1.8544,
+    "EnemyAtkMultiplier": 1.5969,
+    "DropTableId": "drop_monster_stage_26_sub_1"
+  },
+  {
+    "StageId": 26,
+    "SubStageIndex": 2,
+    "EncounterType": "Monster",
+    "EnemyLevel": 23,
+    "EnemyHpMultiplier": 1.9495,
+    "EnemyAtkMultiplier": 1.6996,
+    "DropTableId": "drop_monster_stage_26_sub_2"
+  },
+  {
+    "StageId": 26,
+    "SubStageIndex": 3,
+    "EncounterType": "Elite",
+    "EnemyLevel": 25,
+    "EnemyHpMultiplier": 2.3727,
+    "EnemyAtkMultiplier": 2.0692,
+    "DropTableId": "drop_elite_stage_26_sub_3"
+  },
+  {
+    "StageId": 26,
+    "SubStageIndex": 4,
+    "EncounterType": "Monster",
+    "EnemyLevel": 24,
+    "EnemyHpMultiplier": 1.9879,
+    "EnemyAtkMultiplier": 1.7454,
+    "DropTableId": "drop_monster_stage_26_sub_4"
+  },
+  {
+    "StageId": 26,
+    "SubStageIndex": 5,
+    "EncounterType": "Boss",
+    "EnemyLevel": 26,
+    "EnemyHpMultiplier": 2.4216,
+    "EnemyAtkMultiplier": 2.1057,
+    "DropTableId": "drop_boss_stage_26_sub_5"
+  },
+  {
+    "StageId": 27,
+    "SubStageIndex": 1,
+    "EncounterType": "Monster",
+    "EnemyLevel": 23,
+    "EnemyHpMultiplier": 1.8653,
+    "EnemyAtkMultiplier": 1.6063,
+    "DropTableId": "drop_monster_stage_27_sub_1"
+  },
+  {
+    "StageId": 27,
+    "SubStageIndex": 2,
+    "EncounterType": "Monster",
+    "EnemyLevel": 24,
+    "EnemyHpMultiplier": 1.96,
+    "EnemyAtkMultiplier": 1.7087,
+    "DropTableId": "drop_monster_stage_27_sub_2"
+  },
+  {
+    "StageId": 27,
+    "SubStageIndex": 3,
+    "EncounterType": "Elite",
+    "EnemyLevel": 26,
+    "EnemyHpMultiplier": 2.3832,
+    "EnemyAtkMultiplier": 2.0784,
+    "DropTableId": "drop_elite_stage_27_sub_3"
+  },
+  {
+    "StageId": 27,
+    "SubStageIndex": 4,
+    "EncounterType": "Monster",
+    "EnemyLevel": 25,
+    "EnemyHpMultiplier": 1.9976,
+    "EnemyAtkMultiplier": 1.754,
+    "DropTableId": "drop_monster_stage_27_sub_4"
+  },
+  {
+    "StageId": 27,
+    "SubStageIndex": 5,
+    "EncounterType": "Boss",
+    "EnemyLevel": 27,
+    "EnemyHpMultiplier": 2.4309,
+    "EnemyAtkMultiplier": 2.1139,
+    "DropTableId": "drop_boss_stage_27_sub_5"
+  },
+  {
+    "StageId": 28,
+    "SubStageIndex": 1,
+    "EncounterType": "Monster",
+    "EnemyLevel": 24,
+    "EnemyHpMultiplier": 1.8763,
+    "EnemyAtkMultiplier": 1.6157,
+    "DropTableId": "drop_monster_stage_28_sub_1"
+  },
+  {
+    "StageId": 28,
+    "SubStageIndex": 2,
+    "EncounterType": "Monster",
+    "EnemyLevel": 25,
+    "EnemyHpMultiplier": 1.9705,
+    "EnemyAtkMultiplier": 1.7179,
+    "DropTableId": "drop_monster_stage_28_sub_2"
+  },
+  {
+    "StageId": 28,
+    "SubStageIndex": 3,
+    "EncounterType": "Elite",
+    "EnemyLevel": 27,
+    "EnemyHpMultiplier": 2.3938,
+    "EnemyAtkMultiplier": 2.0876,
+    "DropTableId": "drop_elite_stage_28_sub_3"
+  },
+  {
+    "StageId": 28,
+    "SubStageIndex": 4,
+    "EncounterType": "Monster",
+    "EnemyLevel": 26,
+    "EnemyHpMultiplier": 2.0074,
+    "EnemyAtkMultiplier": 1.7626,
+    "DropTableId": "drop_monster_stage_28_sub_4"
+  },
+  {
+    "StageId": 28,
+    "SubStageIndex": 5,
+    "EncounterType": "Boss",
+    "EnemyLevel": 28,
+    "EnemyHpMultiplier": 2.4403,
+    "EnemyAtkMultiplier": 2.122,
+    "DropTableId": "drop_boss_stage_28_sub_5"
+  },
+  {
+    "StageId": 29,
+    "SubStageIndex": 1,
+    "EncounterType": "Monster",
+    "EnemyLevel": 25,
+    "EnemyHpMultiplier": 1.8872,
+    "EnemyAtkMultiplier": 1.6251,
+    "DropTableId": "drop_monster_stage_29_sub_1"
+  },
+  {
+    "StageId": 29,
+    "SubStageIndex": 2,
+    "EncounterType": "Monster",
+    "EnemyLevel": 26,
+    "EnemyHpMultiplier": 1.9811,
+    "EnemyAtkMultiplier": 1.7271,
+    "DropTableId": "drop_monster_stage_29_sub_2"
+  },
+  {
+    "StageId": 29,
+    "SubStageIndex": 3,
+    "EncounterType": "Elite",
+    "EnemyLevel": 28,
+    "EnemyHpMultiplier": 2.4044,
+    "EnemyAtkMultiplier": 2.0968,
+    "DropTableId": "drop_elite_stage_29_sub_3"
+  },
+  {
+    "StageId": 29,
+    "SubStageIndex": 4,
+    "EncounterType": "Monster",
+    "EnemyLevel": 27,
+    "EnemyHpMultiplier": 2.0171,
+    "EnemyAtkMultiplier": 1.7711,
+    "DropTableId": "drop_monster_stage_29_sub_4"
+  },
+  {
+    "StageId": 29,
+    "SubStageIndex": 5,
+    "EncounterType": "Boss",
+    "EnemyLevel": 29,
+    "EnemyHpMultiplier": 2.4497,
+    "EnemyAtkMultiplier": 2.1302,
+    "DropTableId": "drop_boss_stage_29_sub_5"
+  },
+  {
+    "StageId": 30,
+    "SubStageIndex": 1,
+    "EncounterType": "Monster",
+    "EnemyLevel": 26,
+    "EnemyHpMultiplier": 1.9321,
+    "EnemyAtkMultiplier": 1.6638,
+    "DropTableId": "drop_monster_stage_30_sub_1"
+  },
+  {
+    "StageId": 30,
+    "SubStageIndex": 2,
+    "EncounterType": "Monster",
+    "EnemyLevel": 27,
+    "EnemyHpMultiplier": 2.0272,
+    "EnemyAtkMultiplier": 1.7673,
+    "DropTableId": "drop_monster_stage_30_sub_2"
+  },
+  {
+    "StageId": 30,
+    "SubStageIndex": 3,
+    "EncounterType": "Elite",
+    "EnemyLevel": 29,
+    "EnemyHpMultiplier": 2.4581,
+    "EnemyAtkMultiplier": 2.1437,
+    "DropTableId": "drop_elite_stage_30_sub_3"
+  },
+  {
+    "StageId": 30,
+    "SubStageIndex": 4,
+    "EncounterType": "Monster",
+    "EnemyLevel": 28,
+    "EnemyHpMultiplier": 2.0631,
+    "EnemyAtkMultiplier": 1.8115,
+    "DropTableId": "drop_monster_stage_30_sub_4"
+  },
+  {
+    "StageId": 30,
+    "SubStageIndex": 5,
+    "EncounterType": "Boss",
+    "EnemyLevel": 30,
+    "EnemyHpMultiplier": 2.4767,
+    "EnemyAtkMultiplier": 2.1537,
+    "DropTableId": "drop_boss_stage_30_sub_5"
+  },
+  {
+    "StageId": 31,
+    "SubStageIndex": 1,
+    "EncounterType": "Monster",
+    "EnemyLevel": 27,
+    "EnemyHpMultiplier": 1.9444,
+    "EnemyAtkMultiplier": 1.6744,
+    "DropTableId": "drop_monster_stage_31_sub_1"
+  },
+  {
+    "StageId": 31,
+    "SubStageIndex": 2,
+    "EncounterType": "Monster",
+    "EnemyLevel": 28,
+    "EnemyHpMultiplier": 2.0392,
+    "EnemyAtkMultiplier": 1.7777,
+    "DropTableId": "drop_monster_stage_31_sub_2"
+  },
+  {
+    "StageId": 31,
+    "SubStageIndex": 3,
+    "EncounterType": "Elite",
+    "EnemyLevel": 30,
+    "EnemyHpMultiplier": 2.4443,
+    "EnemyAtkMultiplier": 2.1317,
+    "DropTableId": "drop_elite_stage_31_sub_3"
+  },
+  {
+    "StageId": 31,
+    "SubStageIndex": 4,
+    "EncounterType": "Monster",
+    "EnemyLevel": 29,
+    "EnemyHpMultiplier": 2.0742,
+    "EnemyAtkMultiplier": 1.8213,
+    "DropTableId": "drop_monster_stage_31_sub_4"
+  },
+  {
+    "StageId": 31,
+    "SubStageIndex": 5,
+    "EncounterType": "Boss",
+    "EnemyLevel": 31,
+    "EnemyHpMultiplier": 2.4875,
+    "EnemyAtkMultiplier": 2.1631,
+    "DropTableId": "drop_boss_stage_31_sub_5"
+  },
+  {
+    "StageId": 32,
+    "SubStageIndex": 1,
+    "EncounterType": "Monster",
+    "EnemyLevel": 28,
+    "EnemyHpMultiplier": 1.9567,
+    "EnemyAtkMultiplier": 1.685,
+    "DropTableId": "drop_monster_stage_32_sub_1"
+  },
+  {
+    "StageId": 32,
+    "SubStageIndex": 2,
+    "EncounterType": "Monster",
+    "EnemyLevel": 29,
+    "EnemyHpMultiplier": 2.0511,
+    "EnemyAtkMultiplier": 1.7881,
+    "DropTableId": "drop_monster_stage_32_sub_2"
+  },
+  {
+    "StageId": 32,
+    "SubStageIndex": 3,
+    "EncounterType": "Elite",
+    "EnemyLevel": 31,
+    "EnemyHpMultiplier": 2.4564,
+    "EnemyAtkMultiplier": 2.1422,
+    "DropTableId": "drop_elite_stage_32_sub_3"
+  },
+  {
+    "StageId": 32,
+    "SubStageIndex": 4,
+    "EncounterType": "Monster",
+    "EnemyLevel": 30,
+    "EnemyHpMultiplier": 2.0635,
+    "EnemyAtkMultiplier": 1.8118,
+    "DropTableId": "drop_monster_stage_32_sub_4"
+  },
+  {
+    "StageId": 32,
+    "SubStageIndex": 5,
+    "EncounterType": "Boss",
+    "EnemyLevel": 32,
+    "EnemyHpMultiplier": 2.4983,
+    "EnemyAtkMultiplier": 2.1725,
+    "DropTableId": "drop_boss_stage_32_sub_5"
+  },
+  {
+    "StageId": 33,
+    "SubStageIndex": 1,
+    "EncounterType": "Monster",
+    "EnemyLevel": 29,
+    "EnemyHpMultiplier": 1.9691,
+    "EnemyAtkMultiplier": 1.6956,
+    "DropTableId": "drop_monster_stage_33_sub_1"
+  },
+  {
+    "StageId": 33,
+    "SubStageIndex": 2,
+    "EncounterType": "Monster",
+    "EnemyLevel": 30,
+    "EnemyHpMultiplier": 2.0414,
+    "EnemyAtkMultiplier": 1.7797,
+    "DropTableId": "drop_monster_stage_33_sub_2"
+  },
+  {
+    "StageId": 33,
+    "SubStageIndex": 3,
+    "EncounterType": "Elite",
+    "EnemyLevel": 32,
+    "EnemyHpMultiplier": 2.4684,
+    "EnemyAtkMultiplier": 2.1527,
+    "DropTableId": "drop_elite_stage_33_sub_3"
+  },
+  {
+    "StageId": 33,
+    "SubStageIndex": 4,
+    "EncounterType": "Monster",
+    "EnemyLevel": 31,
+    "EnemyHpMultiplier": 2.0745,
+    "EnemyAtkMultiplier": 1.8215,
+    "DropTableId": "drop_monster_stage_33_sub_4"
+  },
+  {
+    "StageId": 33,
+    "SubStageIndex": 5,
+    "EncounterType": "Boss",
+    "EnemyLevel": 33,
+    "EnemyHpMultiplier": 2.5091,
+    "EnemyAtkMultiplier": 2.1819,
+    "DropTableId": "drop_boss_stage_33_sub_5"
+  },
+  {
+    "StageId": 34,
+    "SubStageIndex": 1,
+    "EncounterType": "Monster",
+    "EnemyLevel": 30,
+    "EnemyHpMultiplier": 1.9607,
+    "EnemyAtkMultiplier": 1.6884,
+    "DropTableId": "drop_monster_stage_34_sub_1"
+  },
+  {
+    "StageId": 34,
+    "SubStageIndex": 2,
+    "EncounterType": "Monster",
+    "EnemyLevel": 31,
+    "EnemyHpMultiplier": 2.0533,
+    "EnemyAtkMultiplier": 1.79,
+    "DropTableId": "drop_monster_stage_34_sub_2"
+  },
+  {
+    "StageId": 34,
+    "SubStageIndex": 3,
+    "EncounterType": "Elite",
+    "EnemyLevel": 33,
+    "EnemyHpMultiplier": 2.4804,
+    "EnemyAtkMultiplier": 2.1632,
+    "DropTableId": "drop_elite_stage_34_sub_3"
+  },
+  {
+    "StageId": 34,
+    "SubStageIndex": 4,
+    "EncounterType": "Monster",
+    "EnemyLevel": 32,
+    "EnemyHpMultiplier": 2.0856,
+    "EnemyAtkMultiplier": 1.8312,
+    "DropTableId": "drop_monster_stage_34_sub_4"
+  },
+  {
+    "StageId": 34,
+    "SubStageIndex": 5,
+    "EncounterType": "Boss",
+    "EnemyLevel": 34,
+    "EnemyHpMultiplier": 2.5199,
+    "EnemyAtkMultiplier": 2.1912,
+    "DropTableId": "drop_boss_stage_34_sub_5"
+  },
+  {
+    "StageId": 35,
+    "SubStageIndex": 1,
+    "EncounterType": "Monster",
+    "EnemyLevel": 31,
+    "EnemyHpMultiplier": 1.973,
+    "EnemyAtkMultiplier": 1.699,
+    "DropTableId": "drop_monster_stage_35_sub_1"
+  },
+  {
+    "StageId": 35,
+    "SubStageIndex": 2,
+    "EncounterType": "Monster",
+    "EnemyLevel": 32,
+    "EnemyHpMultiplier": 2.0652,
+    "EnemyAtkMultiplier": 1.8004,
+    "DropTableId": "drop_monster_stage_35_sub_2"
+  },
+  {
+    "StageId": 35,
+    "SubStageIndex": 3,
+    "EncounterType": "Elite",
+    "EnemyLevel": 34,
+    "EnemyHpMultiplier": 2.4925,
+    "EnemyAtkMultiplier": 2.1737,
+    "DropTableId": "drop_elite_stage_35_sub_3"
+  },
+  {
+    "StageId": 35,
+    "SubStageIndex": 4,
+    "EncounterType": "Monster",
+    "EnemyLevel": 33,
+    "EnemyHpMultiplier": 2.0966,
+    "EnemyAtkMultiplier": 1.8409,
+    "DropTableId": "drop_monster_stage_35_sub_4"
+  },
+  {
+    "StageId": 35,
+    "SubStageIndex": 5,
+    "EncounterType": "Boss",
+    "EnemyLevel": 35,
+    "EnemyHpMultiplier": 2.5307,
+    "EnemyAtkMultiplier": 2.2006,
+    "DropTableId": "drop_boss_stage_35_sub_5"
+  },
+  {
+    "StageId": 36,
+    "SubStageIndex": 1,
+    "EncounterType": "Monster",
+    "EnemyLevel": 32,
+    "EnemyHpMultiplier": 1.9854,
+    "EnemyAtkMultiplier": 1.7096,
+    "DropTableId": "drop_monster_stage_36_sub_1"
+  },
+  {
+    "StageId": 36,
+    "SubStageIndex": 2,
+    "EncounterType": "Monster",
+    "EnemyLevel": 33,
+    "EnemyHpMultiplier": 2.0771,
+    "EnemyAtkMultiplier": 1.8108,
+    "DropTableId": "drop_monster_stage_36_sub_2"
+  },
+  {
+    "StageId": 36,
+    "SubStageIndex": 3,
+    "EncounterType": "Elite",
+    "EnemyLevel": 35,
+    "EnemyHpMultiplier": 2.5045,
+    "EnemyAtkMultiplier": 2.1842,
+    "DropTableId": "drop_elite_stage_36_sub_3"
+  },
+  {
+    "StageId": 36,
+    "SubStageIndex": 4,
+    "EncounterType": "Monster",
+    "EnemyLevel": 34,
+    "EnemyHpMultiplier": 2.1077,
+    "EnemyAtkMultiplier": 1.8507,
+    "DropTableId": "drop_monster_stage_36_sub_4"
+  },
+  {
+    "StageId": 36,
+    "SubStageIndex": 5,
+    "EncounterType": "Boss",
+    "EnemyLevel": 36,
+    "EnemyHpMultiplier": 2.5415,
+    "EnemyAtkMultiplier": 2.21,
+    "DropTableId": "drop_boss_stage_36_sub_5"
+  },
+  {
+    "StageId": 37,
+    "SubStageIndex": 1,
+    "EncounterType": "Monster",
+    "EnemyLevel": 33,
+    "EnemyHpMultiplier": 1.9977,
+    "EnemyAtkMultiplier": 1.7203,
+    "DropTableId": "drop_monster_stage_37_sub_1"
+  },
+  {
+    "StageId": 37,
+    "SubStageIndex": 2,
+    "EncounterType": "Monster",
+    "EnemyLevel": 34,
+    "EnemyHpMultiplier": 2.089,
+    "EnemyAtkMultiplier": 1.8212,
+    "DropTableId": "drop_monster_stage_37_sub_2"
+  },
+  {
+    "StageId": 37,
+    "SubStageIndex": 3,
+    "EncounterType": "Elite",
+    "EnemyLevel": 36,
+    "EnemyHpMultiplier": 2.5166,
+    "EnemyAtkMultiplier": 2.1947,
+    "DropTableId": "drop_elite_stage_37_sub_3"
+  },
+  {
+    "StageId": 37,
+    "SubStageIndex": 4,
+    "EncounterType": "Monster",
+    "EnemyLevel": 35,
+    "EnemyHpMultiplier": 2.1188,
+    "EnemyAtkMultiplier": 1.8604,
+    "DropTableId": "drop_monster_stage_37_sub_4"
+  },
+  {
+    "StageId": 37,
+    "SubStageIndex": 5,
+    "EncounterType": "Boss",
+    "EnemyLevel": 37,
+    "EnemyHpMultiplier": 2.5523,
+    "EnemyAtkMultiplier": 2.2194,
+    "DropTableId": "drop_boss_stage_37_sub_5"
+  },
+  {
+    "StageId": 38,
+    "SubStageIndex": 1,
+    "EncounterType": "Monster",
+    "EnemyLevel": 34,
+    "EnemyHpMultiplier": 2.0102,
+    "EnemyAtkMultiplier": 1.731,
+    "DropTableId": "drop_monster_stage_38_sub_1"
+  },
+  {
+    "StageId": 38,
+    "SubStageIndex": 2,
+    "EncounterType": "Monster",
+    "EnemyLevel": 35,
+    "EnemyHpMultiplier": 2.101,
+    "EnemyAtkMultiplier": 1.8316,
+    "DropTableId": "drop_monster_stage_38_sub_2"
+  },
+  {
+    "StageId": 38,
+    "SubStageIndex": 3,
+    "EncounterType": "Elite",
+    "EnemyLevel": 37,
+    "EnemyHpMultiplier": 2.5287,
+    "EnemyAtkMultiplier": 2.2052,
+    "DropTableId": "drop_elite_stage_38_sub_3"
+  },
+  {
+    "StageId": 38,
+    "SubStageIndex": 4,
+    "EncounterType": "Monster",
+    "EnemyLevel": 36,
+    "EnemyHpMultiplier": 2.1299,
+    "EnemyAtkMultiplier": 1.8702,
+    "DropTableId": "drop_monster_stage_38_sub_4"
+  },
+  {
+    "StageId": 38,
+    "SubStageIndex": 5,
+    "EncounterType": "Boss",
+    "EnemyLevel": 38,
+    "EnemyHpMultiplier": 2.5631,
+    "EnemyAtkMultiplier": 2.2288,
+    "DropTableId": "drop_boss_stage_38_sub_5"
+  },
+  {
+    "StageId": 39,
+    "SubStageIndex": 1,
+    "EncounterType": "Monster",
+    "EnemyLevel": 35,
+    "EnemyHpMultiplier": 2.0226,
+    "EnemyAtkMultiplier": 1.7417,
+    "DropTableId": "drop_monster_stage_39_sub_1"
+  },
+  {
+    "StageId": 39,
+    "SubStageIndex": 2,
+    "EncounterType": "Monster",
+    "EnemyLevel": 36,
+    "EnemyHpMultiplier": 2.113,
+    "EnemyAtkMultiplier": 1.8421,
+    "DropTableId": "drop_monster_stage_39_sub_2"
+  },
+  {
+    "StageId": 39,
+    "SubStageIndex": 3,
+    "EncounterType": "Elite",
+    "EnemyLevel": 38,
+    "EnemyHpMultiplier": 2.5408,
+    "EnemyAtkMultiplier": 2.2158,
+    "DropTableId": "drop_elite_stage_39_sub_3"
+  },
+  {
+    "StageId": 39,
+    "SubStageIndex": 4,
+    "EncounterType": "Monster",
+    "EnemyLevel": 37,
+    "EnemyHpMultiplier": 2.141,
+    "EnemyAtkMultiplier": 1.8799,
+    "DropTableId": "drop_monster_stage_39_sub_4"
+  },
+  {
+    "StageId": 39,
+    "SubStageIndex": 5,
+    "EncounterType": "Boss",
+    "EnemyLevel": 39,
+    "EnemyHpMultiplier": 2.5739,
+    "EnemyAtkMultiplier": 2.2381,
+    "DropTableId": "drop_boss_stage_39_sub_5"
+  },
+  {
+    "StageId": 40,
+    "SubStageIndex": 1,
+    "EncounterType": "Monster",
+    "EnemyLevel": 36,
+    "EnemyHpMultiplier": 2.058,
+    "EnemyAtkMultiplier": 1.7721,
+    "DropTableId": "drop_monster_stage_40_sub_1"
+  },
+  {
+    "StageId": 40,
+    "SubStageIndex": 2,
+    "EncounterType": "Monster",
+    "EnemyLevel": 37,
+    "EnemyHpMultiplier": 2.1489,
+    "EnemyAtkMultiplier": 1.8734,
+    "DropTableId": "drop_monster_stage_40_sub_2"
+  },
+  {
+    "StageId": 40,
+    "SubStageIndex": 3,
+    "EncounterType": "Elite",
+    "EnemyLevel": 39,
+    "EnemyHpMultiplier": 2.5816,
+    "EnemyAtkMultiplier": 2.2514,
+    "DropTableId": "drop_elite_stage_40_sub_3"
+  },
+  {
+    "StageId": 40,
+    "SubStageIndex": 4,
+    "EncounterType": "Monster",
+    "EnemyLevel": 38,
+    "EnemyHpMultiplier": 2.1764,
+    "EnemyAtkMultiplier": 1.911,
+    "DropTableId": "drop_monster_stage_40_sub_4"
+  },
+  {
+    "StageId": 40,
+    "SubStageIndex": 5,
+    "EncounterType": "Boss",
+    "EnemyLevel": 40,
+    "EnemyHpMultiplier": 2.5789,
+    "EnemyAtkMultiplier": 2.2425,
+    "DropTableId": "drop_boss_stage_40_sub_5"
+  },
+  {
+    "StageId": 41,
+    "SubStageIndex": 1,
+    "EncounterType": "Monster",
+    "EnemyLevel": 37,
+    "EnemyHpMultiplier": 2.0705,
+    "EnemyAtkMultiplier": 1.7829,
+    "DropTableId": "drop_monster_stage_41_sub_1"
+  },
+  {
+    "StageId": 41,
+    "SubStageIndex": 2,
+    "EncounterType": "Monster",
+    "EnemyLevel": 38,
+    "EnemyHpMultiplier": 2.1609,
+    "EnemyAtkMultiplier": 1.8839,
+    "DropTableId": "drop_monster_stage_41_sub_2"
+  },
+  {
+    "StageId": 41,
+    "SubStageIndex": 3,
+    "EncounterType": "Elite",
+    "EnemyLevel": 40,
+    "EnemyHpMultiplier": 2.5591,
+    "EnemyAtkMultiplier": 2.2318,
+    "DropTableId": "drop_elite_stage_41_sub_3"
+  },
+  {
+    "StageId": 41,
+    "SubStageIndex": 4,
+    "EncounterType": "Monster",
+    "EnemyLevel": 39,
+    "EnemyHpMultiplier": 2.1875,
+    "EnemyAtkMultiplier": 1.9208,
+    "DropTableId": "drop_monster_stage_41_sub_4"
+  },
+  {
+    "StageId": 41,
+    "SubStageIndex": 5,
+    "EncounterType": "Boss",
+    "EnemyLevel": 41,
+    "EnemyHpMultiplier": 2.5895,
+    "EnemyAtkMultiplier": 2.2518,
+    "DropTableId": "drop_boss_stage_41_sub_5"
+  },
+  {
+    "StageId": 42,
+    "SubStageIndex": 1,
+    "EncounterType": "Monster",
+    "EnemyLevel": 38,
+    "EnemyHpMultiplier": 2.0831,
+    "EnemyAtkMultiplier": 1.7938,
+    "DropTableId": "drop_monster_stage_42_sub_1"
+  },
+  {
+    "StageId": 42,
+    "SubStageIndex": 2,
+    "EncounterType": "Monster",
+    "EnemyLevel": 39,
+    "EnemyHpMultiplier": 2.173,
+    "EnemyAtkMultiplier": 1.8944,
+    "DropTableId": "drop_monster_stage_42_sub_2"
+  },
+  {
+    "StageId": 42,
+    "SubStageIndex": 3,
+    "EncounterType": "Elite",
+    "EnemyLevel": 41,
+    "EnemyHpMultiplier": 2.5711,
+    "EnemyAtkMultiplier": 2.2422,
+    "DropTableId": "drop_elite_stage_42_sub_3"
+  },
+  {
+    "StageId": 42,
+    "SubStageIndex": 4,
+    "EncounterType": "Monster",
+    "EnemyLevel": 40,
+    "EnemyHpMultiplier": 2.1695,
+    "EnemyAtkMultiplier": 1.9049,
+    "DropTableId": "drop_monster_stage_42_sub_4"
+  },
+  {
+    "StageId": 42,
+    "SubStageIndex": 5,
+    "EncounterType": "Boss",
+    "EnemyLevel": 42,
+    "EnemyHpMultiplier": 2.6001,
+    "EnemyAtkMultiplier": 2.261,
+    "DropTableId": "drop_boss_stage_42_sub_5"
+  },
+  {
+    "StageId": 43,
+    "SubStageIndex": 1,
+    "EncounterType": "Monster",
+    "EnemyLevel": 39,
+    "EnemyHpMultiplier": 2.0957,
+    "EnemyAtkMultiplier": 1.8046,
+    "DropTableId": "drop_monster_stage_43_sub_1"
+  },
+  {
+    "StageId": 43,
+    "SubStageIndex": 2,
+    "EncounterType": "Monster",
+    "EnemyLevel": 40,
+    "EnemyHpMultiplier": 2.1561,
+    "EnemyAtkMultiplier": 1.8797,
+    "DropTableId": "drop_monster_stage_43_sub_2"
+  },
+  {
+    "StageId": 43,
+    "SubStageIndex": 3,
+    "EncounterType": "Elite",
+    "EnemyLevel": 42,
+    "EnemyHpMultiplier": 2.583,
+    "EnemyAtkMultiplier": 2.2526,
+    "DropTableId": "drop_elite_stage_43_sub_3"
+  },
+  {
+    "StageId": 43,
+    "SubStageIndex": 4,
+    "EncounterType": "Monster",
+    "EnemyLevel": 41,
+    "EnemyHpMultiplier": 2.1805,
+    "EnemyAtkMultiplier": 1.9146,
+    "DropTableId": "drop_monster_stage_43_sub_4"
+  },
+  {
+    "StageId": 43,
+    "SubStageIndex": 5,
+    "EncounterType": "Boss",
+    "EnemyLevel": 43,
+    "EnemyHpMultiplier": 2.6107,
+    "EnemyAtkMultiplier": 2.2702,
+    "DropTableId": "drop_boss_stage_43_sub_5"
+  },
+  {
+    "StageId": 44,
+    "SubStageIndex": 1,
+    "EncounterType": "Monster",
+    "EnemyLevel": 40,
+    "EnemyHpMultiplier": 2.0803,
+    "EnemyAtkMultiplier": 1.7914,
+    "DropTableId": "drop_monster_stage_44_sub_1"
+  },
+  {
+    "StageId": 44,
+    "SubStageIndex": 2,
+    "EncounterType": "Monster",
+    "EnemyLevel": 41,
+    "EnemyHpMultiplier": 2.1681,
+    "EnemyAtkMultiplier": 1.8901,
+    "DropTableId": "drop_monster_stage_44_sub_2"
+  },
+  {
+    "StageId": 44,
+    "SubStageIndex": 3,
+    "EncounterType": "Elite",
+    "EnemyLevel": 43,
+    "EnemyHpMultiplier": 2.595,
+    "EnemyAtkMultiplier": 2.263,
+    "DropTableId": "drop_elite_stage_44_sub_3"
+  },
+  {
+    "StageId": 44,
+    "SubStageIndex": 4,
+    "EncounterType": "Monster",
+    "EnemyLevel": 42,
+    "EnemyHpMultiplier": 2.1916,
+    "EnemyAtkMultiplier": 1.9243,
+    "DropTableId": "drop_monster_stage_44_sub_4"
+  },
+  {
+    "StageId": 44,
+    "SubStageIndex": 5,
+    "EncounterType": "Boss",
+    "EnemyLevel": 44,
+    "EnemyHpMultiplier": 2.6213,
+    "EnemyAtkMultiplier": 2.2794,
+    "DropTableId": "drop_boss_stage_44_sub_5"
+  },
+  {
+    "StageId": 45,
+    "SubStageIndex": 1,
+    "EncounterType": "Monster",
+    "EnemyLevel": 41,
+    "EnemyHpMultiplier": 2.0929,
+    "EnemyAtkMultiplier": 1.8022,
+    "DropTableId": "drop_monster_stage_45_sub_1"
+  },
+  {
+    "StageId": 45,
+    "SubStageIndex": 2,
+    "EncounterType": "Monster",
+    "EnemyLevel": 42,
+    "EnemyHpMultiplier": 2.1801,
+    "EnemyAtkMultiplier": 1.9006,
+    "DropTableId": "drop_monster_stage_45_sub_2"
+  },
+  {
+    "StageId": 45,
+    "SubStageIndex": 3,
+    "EncounterType": "Elite",
+    "EnemyLevel": 44,
+    "EnemyHpMultiplier": 2.6069,
+    "EnemyAtkMultiplier": 2.2735,
+    "DropTableId": "drop_elite_stage_45_sub_3"
+  },
+  {
+    "StageId": 45,
+    "SubStageIndex": 4,
+    "EncounterType": "Monster",
+    "EnemyLevel": 43,
+    "EnemyHpMultiplier": 2.2026,
+    "EnemyAtkMultiplier": 1.934,
+    "DropTableId": "drop_monster_stage_45_sub_4"
+  },
+  {
+    "StageId": 45,
+    "SubStageIndex": 5,
+    "EncounterType": "Boss",
+    "EnemyLevel": 45,
+    "EnemyHpMultiplier": 2.6319,
+    "EnemyAtkMultiplier": 2.2886,
+    "DropTableId": "drop_boss_stage_45_sub_5"
+  },
+  {
+    "StageId": 46,
+    "SubStageIndex": 1,
+    "EncounterType": "Monster",
+    "EnemyLevel": 42,
+    "EnemyHpMultiplier": 2.1054,
+    "EnemyAtkMultiplier": 1.813,
+    "DropTableId": "drop_monster_stage_46_sub_1"
+  },
+  {
+    "StageId": 46,
+    "SubStageIndex": 2,
+    "EncounterType": "Monster",
+    "EnemyLevel": 43,
+    "EnemyHpMultiplier": 2.1921,
+    "EnemyAtkMultiplier": 1.9111,
+    "DropTableId": "drop_monster_stage_46_sub_2"
+  },
+  {
+    "StageId": 46,
+    "SubStageIndex": 3,
+    "EncounterType": "Elite",
+    "EnemyLevel": 45,
+    "EnemyHpMultiplier": 2.6189,
+    "EnemyAtkMultiplier": 2.2839,
+    "DropTableId": "drop_elite_stage_46_sub_3"
+  },
+  {
+    "StageId": 46,
+    "SubStageIndex": 4,
+    "EncounterType": "Monster",
+    "EnemyLevel": 44,
+    "EnemyHpMultiplier": 2.2137,
+    "EnemyAtkMultiplier": 1.9438,
+    "DropTableId": "drop_monster_stage_46_sub_4"
+  },
+  {
+    "StageId": 46,
+    "SubStageIndex": 5,
+    "EncounterType": "Boss",
+    "EnemyLevel": 46,
+    "EnemyHpMultiplier": 2.6425,
+    "EnemyAtkMultiplier": 2.2978,
+    "DropTableId": "drop_boss_stage_46_sub_5"
+  },
+  {
+    "StageId": 47,
+    "SubStageIndex": 1,
+    "EncounterType": "Monster",
+    "EnemyLevel": 43,
+    "EnemyHpMultiplier": 2.118,
+    "EnemyAtkMultiplier": 1.8238,
+    "DropTableId": "drop_monster_stage_47_sub_1"
+  },
+  {
+    "StageId": 47,
+    "SubStageIndex": 2,
+    "EncounterType": "Monster",
+    "EnemyLevel": 44,
+    "EnemyHpMultiplier": 2.2041,
+    "EnemyAtkMultiplier": 1.9216,
+    "DropTableId": "drop_monster_stage_47_sub_2"
+  },
+  {
+    "StageId": 47,
+    "SubStageIndex": 3,
+    "EncounterType": "Elite",
+    "EnemyLevel": 46,
+    "EnemyHpMultiplier": 2.6308,
+    "EnemyAtkMultiplier": 2.2943,
+    "DropTableId": "drop_elite_stage_47_sub_3"
+  },
+  {
+    "StageId": 47,
+    "SubStageIndex": 4,
+    "EncounterType": "Monster",
+    "EnemyLevel": 45,
+    "EnemyHpMultiplier": 2.2248,
+    "EnemyAtkMultiplier": 1.9535,
+    "DropTableId": "drop_monster_stage_47_sub_4"
+  },
+  {
+    "StageId": 47,
+    "SubStageIndex": 5,
+    "EncounterType": "Boss",
+    "EnemyLevel": 47,
+    "EnemyHpMultiplier": 2.6531,
+    "EnemyAtkMultiplier": 2.307,
+    "DropTableId": "drop_boss_stage_47_sub_5"
+  },
+  {
+    "StageId": 48,
+    "SubStageIndex": 1,
+    "EncounterType": "Monster",
+    "EnemyLevel": 44,
+    "EnemyHpMultiplier": 2.1306,
+    "EnemyAtkMultiplier": 1.8347,
+    "DropTableId": "drop_monster_stage_48_sub_1"
+  },
+  {
+    "StageId": 48,
+    "SubStageIndex": 2,
+    "EncounterType": "Monster",
+    "EnemyLevel": 45,
+    "EnemyHpMultiplier": 2.2162,
+    "EnemyAtkMultiplier": 1.9321,
+    "DropTableId": "drop_monster_stage_48_sub_2"
+  },
+  {
+    "StageId": 48,
+    "SubStageIndex": 3,
+    "EncounterType": "Elite",
+    "EnemyLevel": 47,
+    "EnemyHpMultiplier": 2.6428,
+    "EnemyAtkMultiplier": 2.3048,
+    "DropTableId": "drop_elite_stage_48_sub_3"
+  },
+  {
+    "StageId": 48,
+    "SubStageIndex": 4,
+    "EncounterType": "Monster",
+    "EnemyLevel": 46,
+    "EnemyHpMultiplier": 2.236,
+    "EnemyAtkMultiplier": 1.9633,
+    "DropTableId": "drop_monster_stage_48_sub_4"
+  },
+  {
+    "StageId": 48,
+    "SubStageIndex": 5,
+    "EncounterType": "Boss",
+    "EnemyLevel": 48,
+    "EnemyHpMultiplier": 2.6636,
+    "EnemyAtkMultiplier": 2.3162,
+    "DropTableId": "drop_boss_stage_48_sub_5"
+  },
+  {
+    "StageId": 49,
+    "SubStageIndex": 1,
+    "EncounterType": "Monster",
+    "EnemyLevel": 45,
+    "EnemyHpMultiplier": 2.1433,
+    "EnemyAtkMultiplier": 1.8456,
+    "DropTableId": "drop_monster_stage_49_sub_1"
+  },
+  {
+    "StageId": 49,
+    "SubStageIndex": 2,
+    "EncounterType": "Monster",
+    "EnemyLevel": 46,
+    "EnemyHpMultiplier": 2.2283,
+    "EnemyAtkMultiplier": 1.9427,
+    "DropTableId": "drop_monster_stage_49_sub_2"
+  },
+  {
+    "StageId": 49,
+    "SubStageIndex": 3,
+    "EncounterType": "Elite",
+    "EnemyLevel": 48,
+    "EnemyHpMultiplier": 2.6548,
+    "EnemyAtkMultiplier": 2.3152,
+    "DropTableId": "drop_elite_stage_49_sub_3"
+  },
+  {
+    "StageId": 49,
+    "SubStageIndex": 4,
+    "EncounterType": "Monster",
+    "EnemyLevel": 47,
+    "EnemyHpMultiplier": 2.2471,
+    "EnemyAtkMultiplier": 1.9731,
+    "DropTableId": "drop_monster_stage_49_sub_4"
+  },
+  {
+    "StageId": 49,
+    "SubStageIndex": 5,
+    "EncounterType": "Boss",
+    "EnemyLevel": 49,
+    "EnemyHpMultiplier": 2.6742,
+    "EnemyAtkMultiplier": 2.3254,
+    "DropTableId": "drop_boss_stage_49_sub_5"
+  },
+  {
+    "StageId": 50,
+    "SubStageIndex": 1,
+    "EncounterType": "Monster",
+    "EnemyLevel": 46,
+    "EnemyHpMultiplier": 2.1648,
+    "EnemyAtkMultiplier": 1.8641,
+    "DropTableId": "drop_monster_stage_50_sub_1"
+  },
+  {
+    "StageId": 50,
+    "SubStageIndex": 2,
+    "EncounterType": "Monster",
+    "EnemyLevel": 47,
+    "EnemyHpMultiplier": 2.2496,
+    "EnemyAtkMultiplier": 1.9612,
+    "DropTableId": "drop_monster_stage_50_sub_2"
+  },
+  {
+    "StageId": 50,
+    "SubStageIndex": 3,
+    "EncounterType": "Elite",
+    "EnemyLevel": 49,
+    "EnemyHpMultiplier": 2.6776,
+    "EnemyAtkMultiplier": 2.3351,
+    "DropTableId": "drop_elite_stage_50_sub_3"
+  },
+  {
+    "StageId": 50,
+    "SubStageIndex": 4,
+    "EncounterType": "Monster",
+    "EnemyLevel": 48,
+    "EnemyHpMultiplier": 2.2674,
+    "EnemyAtkMultiplier": 1.9909,
+    "DropTableId": "drop_monster_stage_50_sub_4"
+  },
+  {
+    "StageId": 50,
+    "SubStageIndex": 5,
+    "EncounterType": "Boss",
+    "EnemyLevel": 50,
+    "EnemyHpMultiplier": 2.6794,
+    "EnemyAtkMultiplier": 2.3299,
+    "DropTableId": "drop_boss_stage_50_sub_5"
+  },
+  {
+    "StageId": 51,
+    "SubStageIndex": 1,
+    "EncounterType": "Monster",
+    "EnemyLevel": 47,
+    "EnemyHpMultiplier": 2.1759,
+    "EnemyAtkMultiplier": 1.8737,
+    "DropTableId": "drop_monster_stage_51_sub_1"
+  },
+  {
+    "StageId": 51,
+    "SubStageIndex": 2,
+    "EncounterType": "Monster",
+    "EnemyLevel": 48,
+    "EnemyHpMultiplier": 2.26,
+    "EnemyAtkMultiplier": 1.9703,
+    "DropTableId": "drop_monster_stage_51_sub_2"
+  },
+  {
+    "StageId": 51,
+    "SubStageIndex": 3,
+    "EncounterType": "Elite",
+    "EnemyLevel": 50,
+    "EnemyHpMultiplier": 2.6713,
+    "EnemyAtkMultiplier": 2.3296,
+    "DropTableId": "drop_elite_stage_51_sub_3"
+  },
+  {
+    "StageId": 51,
+    "SubStageIndex": 4,
+    "EncounterType": "Monster",
+    "EnemyLevel": 49,
+    "EnemyHpMultiplier": 2.2769,
+    "EnemyAtkMultiplier": 1.9992,
+    "DropTableId": "drop_monster_stage_51_sub_4"
+  },
+  {
+    "StageId": 51,
+    "SubStageIndex": 5,
+    "EncounterType": "Boss",
+    "EnemyLevel": 51,
+    "EnemyHpMultiplier": 2.6879,
+    "EnemyAtkMultiplier": 2.3373,
+    "DropTableId": "drop_boss_stage_51_sub_5"
+  },
+  {
+    "StageId": 52,
+    "SubStageIndex": 1,
+    "EncounterType": "Monster",
+    "EnemyLevel": 48,
+    "EnemyHpMultiplier": 2.187,
+    "EnemyAtkMultiplier": 1.8832,
+    "DropTableId": "drop_monster_stage_52_sub_1"
+  },
+  {
+    "StageId": 52,
+    "SubStageIndex": 2,
+    "EncounterType": "Monster",
+    "EnemyLevel": 49,
+    "EnemyHpMultiplier": 2.2705,
+    "EnemyAtkMultiplier": 1.9794,
+    "DropTableId": "drop_monster_stage_52_sub_2"
+  },
+  {
+    "StageId": 52,
+    "SubStageIndex": 3,
+    "EncounterType": "Elite",
+    "EnemyLevel": 51,
+    "EnemyHpMultiplier": 2.6812,
+    "EnemyAtkMultiplier": 2.3383,
+    "DropTableId": "drop_elite_stage_52_sub_3"
+  },
+  {
+    "StageId": 52,
+    "SubStageIndex": 4,
+    "EncounterType": "Monster",
+    "EnemyLevel": 50,
+    "EnemyHpMultiplier": 2.2725,
+    "EnemyAtkMultiplier": 1.9953,
+    "DropTableId": "drop_monster_stage_52_sub_4"
+  },
+  {
+    "StageId": 52,
+    "SubStageIndex": 5,
+    "EncounterType": "Boss",
+    "EnemyLevel": 52,
+    "EnemyHpMultiplier": 2.6963,
+    "EnemyAtkMultiplier": 2.3446,
+    "DropTableId": "drop_boss_stage_52_sub_5"
+  },
+  {
+    "StageId": 53,
+    "SubStageIndex": 1,
+    "EncounterType": "Monster",
+    "EnemyLevel": 49,
+    "EnemyHpMultiplier": 2.1981,
+    "EnemyAtkMultiplier": 1.8928,
+    "DropTableId": "drop_monster_stage_53_sub_1"
+  },
+  {
+    "StageId": 53,
+    "SubStageIndex": 2,
+    "EncounterType": "Monster",
+    "EnemyLevel": 50,
+    "EnemyHpMultiplier": 2.2672,
+    "EnemyAtkMultiplier": 1.9765,
+    "DropTableId": "drop_monster_stage_53_sub_2"
+  },
+  {
+    "StageId": 53,
+    "SubStageIndex": 3,
+    "EncounterType": "Elite",
+    "EnemyLevel": 52,
+    "EnemyHpMultiplier": 2.6911,
+    "EnemyAtkMultiplier": 2.3469,
+    "DropTableId": "drop_elite_stage_53_sub_3"
+  },
+  {
+    "StageId": 53,
+    "SubStageIndex": 4,
+    "EncounterType": "Monster",
+    "EnemyLevel": 51,
+    "EnemyHpMultiplier": 2.2819,
+    "EnemyAtkMultiplier": 2.0036,
+    "DropTableId": "drop_monster_stage_53_sub_4"
+  },
+  {
+    "StageId": 53,
+    "SubStageIndex": 5,
+    "EncounterType": "Boss",
+    "EnemyLevel": 53,
+    "EnemyHpMultiplier": 2.7047,
+    "EnemyAtkMultiplier": 2.3519,
+    "DropTableId": "drop_boss_stage_53_sub_5"
+  },
+  {
+    "StageId": 54,
+    "SubStageIndex": 1,
+    "EncounterType": "Monster",
+    "EnemyLevel": 50,
+    "EnemyHpMultiplier": 2.1959,
+    "EnemyAtkMultiplier": 1.891,
+    "DropTableId": "drop_monster_stage_54_sub_1"
+  },
+  {
+    "StageId": 54,
+    "SubStageIndex": 2,
+    "EncounterType": "Monster",
+    "EnemyLevel": 51,
+    "EnemyHpMultiplier": 2.2776,
+    "EnemyAtkMultiplier": 1.9856,
+    "DropTableId": "drop_monster_stage_54_sub_2"
+  },
+  {
+    "StageId": 54,
+    "SubStageIndex": 3,
+    "EncounterType": "Elite",
+    "EnemyLevel": 53,
+    "EnemyHpMultiplier": 2.701,
+    "EnemyAtkMultiplier": 2.3555,
+    "DropTableId": "drop_elite_stage_54_sub_3"
+  },
+  {
+    "StageId": 54,
+    "SubStageIndex": 4,
+    "EncounterType": "Monster",
+    "EnemyLevel": 52,
+    "EnemyHpMultiplier": 2.2913,
+    "EnemyAtkMultiplier": 2.0119,
+    "DropTableId": "drop_monster_stage_54_sub_4"
+  },
+  {
+    "StageId": 54,
+    "SubStageIndex": 5,
+    "EncounterType": "Boss",
+    "EnemyLevel": 54,
+    "EnemyHpMultiplier": 2.7131,
+    "EnemyAtkMultiplier": 2.3593,
+    "DropTableId": "drop_boss_stage_54_sub_5"
+  },
+  {
+    "StageId": 55,
+    "SubStageIndex": 1,
+    "EncounterType": "Monster",
+    "EnemyLevel": 51,
+    "EnemyHpMultiplier": 2.2071,
+    "EnemyAtkMultiplier": 1.9005,
+    "DropTableId": "drop_monster_stage_55_sub_1"
+  },
+  {
+    "StageId": 55,
+    "SubStageIndex": 2,
+    "EncounterType": "Monster",
+    "EnemyLevel": 52,
+    "EnemyHpMultiplier": 2.288,
+    "EnemyAtkMultiplier": 1.9947,
+    "DropTableId": "drop_monster_stage_55_sub_2"
+  },
+  {
+    "StageId": 55,
+    "SubStageIndex": 3,
+    "EncounterType": "Elite",
+    "EnemyLevel": 54,
+    "EnemyHpMultiplier": 2.7109,
+    "EnemyAtkMultiplier": 2.3641,
+    "DropTableId": "drop_elite_stage_55_sub_3"
+  },
+  {
+    "StageId": 55,
+    "SubStageIndex": 4,
+    "EncounterType": "Monster",
+    "EnemyLevel": 53,
+    "EnemyHpMultiplier": 2.3007,
+    "EnemyAtkMultiplier": 2.0201,
+    "DropTableId": "drop_monster_stage_55_sub_4"
+  },
+  {
+    "StageId": 55,
+    "SubStageIndex": 5,
+    "EncounterType": "Boss",
+    "EnemyLevel": 55,
+    "EnemyHpMultiplier": 2.7216,
+    "EnemyAtkMultiplier": 2.3666,
+    "DropTableId": "drop_boss_stage_55_sub_5"
+  },
+  {
+    "StageId": 56,
+    "SubStageIndex": 1,
+    "EncounterType": "Monster",
+    "EnemyLevel": 52,
+    "EnemyHpMultiplier": 2.2183,
+    "EnemyAtkMultiplier": 1.9102,
+    "DropTableId": "drop_monster_stage_56_sub_1"
+  },
+  {
+    "StageId": 56,
+    "SubStageIndex": 2,
+    "EncounterType": "Monster",
+    "EnemyLevel": 53,
+    "EnemyHpMultiplier": 2.2985,
+    "EnemyAtkMultiplier": 2.0038,
+    "DropTableId": "drop_monster_stage_56_sub_2"
+  },
+  {
+    "StageId": 56,
+    "SubStageIndex": 3,
+    "EncounterType": "Elite",
+    "EnemyLevel": 55,
+    "EnemyHpMultiplier": 2.7208,
+    "EnemyAtkMultiplier": 2.3728,
+    "DropTableId": "drop_elite_stage_56_sub_3"
+  },
+  {
+    "StageId": 56,
+    "SubStageIndex": 4,
+    "EncounterType": "Monster",
+    "EnemyLevel": 54,
+    "EnemyHpMultiplier": 2.3101,
+    "EnemyAtkMultiplier": 2.0284,
+    "DropTableId": "drop_monster_stage_56_sub_4"
+  },
+  {
+    "StageId": 56,
+    "SubStageIndex": 5,
+    "EncounterType": "Boss",
+    "EnemyLevel": 56,
+    "EnemyHpMultiplier": 2.73,
+    "EnemyAtkMultiplier": 2.3739,
+    "DropTableId": "drop_boss_stage_56_sub_5"
+  },
+  {
+    "StageId": 57,
+    "SubStageIndex": 1,
+    "EncounterType": "Monster",
+    "EnemyLevel": 53,
+    "EnemyHpMultiplier": 2.2295,
+    "EnemyAtkMultiplier": 1.9198,
+    "DropTableId": "drop_monster_stage_57_sub_1"
+  },
+  {
+    "StageId": 57,
+    "SubStageIndex": 2,
+    "EncounterType": "Monster",
+    "EnemyLevel": 54,
+    "EnemyHpMultiplier": 2.309,
+    "EnemyAtkMultiplier": 2.013,
+    "DropTableId": "drop_monster_stage_57_sub_2"
+  },
+  {
+    "StageId": 57,
+    "SubStageIndex": 3,
+    "EncounterType": "Elite",
+    "EnemyLevel": 56,
+    "EnemyHpMultiplier": 2.7307,
+    "EnemyAtkMultiplier": 2.3814,
+    "DropTableId": "drop_elite_stage_57_sub_3"
+  },
+  {
+    "StageId": 57,
+    "SubStageIndex": 4,
+    "EncounterType": "Monster",
+    "EnemyLevel": 55,
+    "EnemyHpMultiplier": 2.3196,
+    "EnemyAtkMultiplier": 2.0367,
+    "DropTableId": "drop_monster_stage_57_sub_4"
+  },
+  {
+    "StageId": 57,
+    "SubStageIndex": 5,
+    "EncounterType": "Boss",
+    "EnemyLevel": 57,
+    "EnemyHpMultiplier": 2.7384,
+    "EnemyAtkMultiplier": 2.3812,
+    "DropTableId": "drop_boss_stage_57_sub_5"
+  },
+  {
+    "StageId": 58,
+    "SubStageIndex": 1,
+    "EncounterType": "Monster",
+    "EnemyLevel": 54,
+    "EnemyHpMultiplier": 2.2407,
+    "EnemyAtkMultiplier": 1.9295,
+    "DropTableId": "drop_monster_stage_58_sub_1"
+  },
+  {
+    "StageId": 58,
+    "SubStageIndex": 2,
+    "EncounterType": "Monster",
+    "EnemyLevel": 55,
+    "EnemyHpMultiplier": 2.3196,
+    "EnemyAtkMultiplier": 2.0222,
+    "DropTableId": "drop_monster_stage_58_sub_2"
+  },
+  {
+    "StageId": 58,
+    "SubStageIndex": 3,
+    "EncounterType": "Elite",
+    "EnemyLevel": 57,
+    "EnemyHpMultiplier": 2.7406,
+    "EnemyAtkMultiplier": 2.3901,
+    "DropTableId": "drop_elite_stage_58_sub_3"
+  },
+  {
+    "StageId": 58,
+    "SubStageIndex": 4,
+    "EncounterType": "Monster",
+    "EnemyLevel": 56,
+    "EnemyHpMultiplier": 2.3291,
+    "EnemyAtkMultiplier": 2.045,
+    "DropTableId": "drop_monster_stage_58_sub_4"
+  },
+  {
+    "StageId": 58,
+    "SubStageIndex": 5,
+    "EncounterType": "Boss",
+    "EnemyLevel": 58,
+    "EnemyHpMultiplier": 2.7468,
+    "EnemyAtkMultiplier": 2.3886,
+    "DropTableId": "drop_boss_stage_58_sub_5"
+  },
+  {
+    "StageId": 59,
+    "SubStageIndex": 1,
+    "EncounterType": "Monster",
+    "EnemyLevel": 55,
+    "EnemyHpMultiplier": 2.252,
+    "EnemyAtkMultiplier": 1.9392,
+    "DropTableId": "drop_monster_stage_59_sub_1"
+  },
+  {
+    "StageId": 59,
+    "SubStageIndex": 2,
+    "EncounterType": "Monster",
+    "EnemyLevel": 56,
+    "EnemyHpMultiplier": 2.3301,
+    "EnemyAtkMultiplier": 2.0314,
+    "DropTableId": "drop_monster_stage_59_sub_2"
+  },
+  {
+    "StageId": 59,
+    "SubStageIndex": 3,
+    "EncounterType": "Elite",
+    "EnemyLevel": 58,
+    "EnemyHpMultiplier": 2.7506,
+    "EnemyAtkMultiplier": 2.3987,
+    "DropTableId": "drop_elite_stage_59_sub_3"
+  },
+  {
+    "StageId": 59,
+    "SubStageIndex": 4,
+    "EncounterType": "Monster",
+    "EnemyLevel": 57,
+    "EnemyHpMultiplier": 2.3385,
+    "EnemyAtkMultiplier": 2.0533,
+    "DropTableId": "drop_monster_stage_59_sub_4"
+  },
+  {
+    "StageId": 59,
+    "SubStageIndex": 5,
+    "EncounterType": "Boss",
+    "EnemyLevel": 59,
+    "EnemyHpMultiplier": 2.7553,
+    "EnemyAtkMultiplier": 2.3959,
+    "DropTableId": "drop_boss_stage_59_sub_5"
+  },
+  {
+    "StageId": 60,
+    "SubStageIndex": 1,
+    "EncounterType": "Monster",
+    "EnemyLevel": 56,
+    "EnemyHpMultiplier": 2.2808,
+    "EnemyAtkMultiplier": 1.964,
+    "DropTableId": "drop_monster_stage_60_sub_1"
+  },
+  {
+    "StageId": 60,
+    "SubStageIndex": 2,
+    "EncounterType": "Monster",
+    "EnemyLevel": 57,
+    "EnemyHpMultiplier": 2.3588,
+    "EnemyAtkMultiplier": 2.0564,
+    "DropTableId": "drop_monster_stage_60_sub_2"
+  },
+  {
+    "StageId": 60,
+    "SubStageIndex": 3,
+    "EncounterType": "Elite",
+    "EnemyLevel": 59,
+    "EnemyHpMultiplier": 2.7819,
+    "EnemyAtkMultiplier": 2.426,
+    "DropTableId": "drop_elite_stage_60_sub_3"
+  },
+  {
+    "StageId": 60,
+    "SubStageIndex": 4,
+    "EncounterType": "Monster",
+    "EnemyLevel": 58,
+    "EnemyHpMultiplier": 2.3662,
+    "EnemyAtkMultiplier": 2.0776,
+    "DropTableId": "drop_monster_stage_60_sub_4"
+  },
+  {
+    "StageId": 60,
+    "SubStageIndex": 5,
+    "EncounterType": "Boss",
+    "EnemyLevel": 60,
+    "EnemyHpMultiplier": 2.7575,
+    "EnemyAtkMultiplier": 2.3979,
+    "DropTableId": "drop_boss_stage_60_sub_5"
+  },
+  {
+    "StageId": 61,
+    "SubStageIndex": 1,
+    "EncounterType": "Monster",
+    "EnemyLevel": 57,
+    "EnemyHpMultiplier": 2.2921,
+    "EnemyAtkMultiplier": 1.9738,
+    "DropTableId": "drop_monster_stage_61_sub_1"
+  },
+  {
+    "StageId": 61,
+    "SubStageIndex": 2,
+    "EncounterType": "Monster",
+    "EnemyLevel": 58,
+    "EnemyHpMultiplier": 2.3694,
+    "EnemyAtkMultiplier": 2.0657,
+    "DropTableId": "drop_monster_stage_61_sub_2"
+  },
+  {
+    "StageId": 61,
+    "SubStageIndex": 3,
+    "EncounterType": "Elite",
+    "EnemyLevel": 60,
+    "EnemyHpMultiplier": 2.7642,
+    "EnemyAtkMultiplier": 2.4106,
+    "DropTableId": "drop_elite_stage_61_sub_3"
+  },
+  {
+    "StageId": 61,
+    "SubStageIndex": 4,
+    "EncounterType": "Monster",
+    "EnemyLevel": 59,
+    "EnemyHpMultiplier": 2.3757,
+    "EnemyAtkMultiplier": 2.086,
+    "DropTableId": "drop_monster_stage_61_sub_4"
+  },
+  {
+    "StageId": 61,
+    "SubStageIndex": 5,
+    "EncounterType": "Boss",
+    "EnemyLevel": 61,
+    "EnemyHpMultiplier": 2.7659,
+    "EnemyAtkMultiplier": 2.4051,
+    "DropTableId": "drop_boss_stage_61_sub_5"
+  },
+  {
+    "StageId": 62,
+    "SubStageIndex": 1,
+    "EncounterType": "Monster",
+    "EnemyLevel": 58,
+    "EnemyHpMultiplier": 2.3035,
+    "EnemyAtkMultiplier": 1.9836,
+    "DropTableId": "drop_monster_stage_62_sub_1"
+  },
+  {
+    "StageId": 62,
+    "SubStageIndex": 2,
+    "EncounterType": "Monster",
+    "EnemyLevel": 59,
+    "EnemyHpMultiplier": 2.3801,
+    "EnemyAtkMultiplier": 2.0749,
+    "DropTableId": "drop_monster_stage_62_sub_2"
+  },
+  {
+    "StageId": 62,
+    "SubStageIndex": 3,
+    "EncounterType": "Elite",
+    "EnemyLevel": 61,
+    "EnemyHpMultiplier": 2.7741,
+    "EnemyAtkMultiplier": 2.4192,
+    "DropTableId": "drop_elite_stage_62_sub_3"
+  },
+  {
+    "StageId": 62,
+    "SubStageIndex": 4,
+    "EncounterType": "Monster",
+    "EnemyLevel": 60,
+    "EnemyHpMultiplier": 2.3617,
+    "EnemyAtkMultiplier": 2.0737,
+    "DropTableId": "drop_monster_stage_62_sub_4"
+  },
+  {
+    "StageId": 62,
+    "SubStageIndex": 5,
+    "EncounterType": "Boss",
+    "EnemyLevel": 62,
+    "EnemyHpMultiplier": 2.7742,
+    "EnemyAtkMultiplier": 2.4124,
+    "DropTableId": "drop_boss_stage_62_sub_5"
+  },
+  {
+    "StageId": 63,
+    "SubStageIndex": 1,
+    "EncounterType": "Monster",
+    "EnemyLevel": 59,
+    "EnemyHpMultiplier": 2.3139,
+    "EnemyAtkMultiplier": 1.9925,
+    "DropTableId": "drop_monster_stage_63_sub_1"
+  },
+  {
+    "StageId": 63,
+    "SubStageIndex": 2,
+    "EncounterType": "Monster",
+    "EnemyLevel": 60,
+    "EnemyHpMultiplier": 2.366,
+    "EnemyAtkMultiplier": 2.0626,
+    "DropTableId": "drop_monster_stage_63_sub_2"
+  },
+  {
+    "StageId": 63,
+    "SubStageIndex": 3,
+    "EncounterType": "Elite",
+    "EnemyLevel": 62,
+    "EnemyHpMultiplier": 2.7826,
+    "EnemyAtkMultiplier": 2.4267,
+    "DropTableId": "drop_elite_stage_63_sub_3"
+  },
+  {
+    "StageId": 63,
+    "SubStageIndex": 4,
+    "EncounterType": "Monster",
+    "EnemyLevel": 61,
+    "EnemyHpMultiplier": 2.37,
+    "EnemyAtkMultiplier": 2.081,
+    "DropTableId": "drop_monster_stage_63_sub_4"
+  },
+  {
+    "StageId": 63,
+    "SubStageIndex": 5,
+    "EncounterType": "Boss",
+    "EnemyLevel": 63,
+    "EnemyHpMultiplier": 2.7826,
+    "EnemyAtkMultiplier": 2.4196,
+    "DropTableId": "drop_boss_stage_63_sub_5"
+  },
+  {
+    "StageId": 64,
+    "SubStageIndex": 1,
+    "EncounterType": "Monster",
+    "EnemyLevel": 60,
+    "EnemyHpMultiplier": 2.3001,
+    "EnemyAtkMultiplier": 1.9807,
+    "DropTableId": "drop_monster_stage_64_sub_1"
+  },
+  {
+    "StageId": 64,
+    "SubStageIndex": 2,
+    "EncounterType": "Monster",
+    "EnemyLevel": 61,
+    "EnemyHpMultiplier": 2.3743,
+    "EnemyAtkMultiplier": 2.0699,
+    "DropTableId": "drop_monster_stage_64_sub_2"
+  },
+  {
+    "StageId": 64,
+    "SubStageIndex": 3,
+    "EncounterType": "Elite",
+    "EnemyLevel": 63,
+    "EnemyHpMultiplier": 2.7912,
+    "EnemyAtkMultiplier": 2.4342,
+    "DropTableId": "drop_elite_stage_64_sub_3"
+  },
+  {
+    "StageId": 64,
+    "SubStageIndex": 4,
+    "EncounterType": "Monster",
+    "EnemyLevel": 62,
+    "EnemyHpMultiplier": 2.3772,
+    "EnemyAtkMultiplier": 2.0873,
+    "DropTableId": "drop_monster_stage_64_sub_4"
+  },
+  {
+    "StageId": 64,
+    "SubStageIndex": 5,
+    "EncounterType": "Boss",
+    "EnemyLevel": 64,
+    "EnemyHpMultiplier": 2.7909,
+    "EnemyAtkMultiplier": 2.4269,
+    "DropTableId": "drop_boss_stage_64_sub_5"
+  },
+  {
+    "StageId": 65,
+    "SubStageIndex": 1,
+    "EncounterType": "Monster",
+    "EnemyLevel": 61,
+    "EnemyHpMultiplier": 2.3082,
+    "EnemyAtkMultiplier": 1.9876,
+    "DropTableId": "drop_monster_stage_65_sub_1"
+  },
+  {
+    "StageId": 65,
+    "SubStageIndex": 2,
+    "EncounterType": "Monster",
+    "EnemyLevel": 62,
+    "EnemyHpMultiplier": 2.3815,
+    "EnemyAtkMultiplier": 2.0762,
+    "DropTableId": "drop_monster_stage_65_sub_2"
+  },
+  {
+    "StageId": 65,
+    "SubStageIndex": 3,
+    "EncounterType": "Elite",
+    "EnemyLevel": 64,
+    "EnemyHpMultiplier": 2.7997,
+    "EnemyAtkMultiplier": 2.4416,
+    "DropTableId": "drop_elite_stage_65_sub_3"
+  },
+  {
+    "StageId": 65,
+    "SubStageIndex": 4,
+    "EncounterType": "Monster",
+    "EnemyLevel": 63,
+    "EnemyHpMultiplier": 2.3844,
+    "EnemyAtkMultiplier": 2.0936,
+    "DropTableId": "drop_monster_stage_65_sub_4"
+  },
+  {
+    "StageId": 65,
+    "SubStageIndex": 5,
+    "EncounterType": "Boss",
+    "EnemyLevel": 65,
+    "EnemyHpMultiplier": 2.7992,
+    "EnemyAtkMultiplier": 2.4341,
+    "DropTableId": "drop_boss_stage_65_sub_5"
+  },
+  {
+    "StageId": 66,
+    "SubStageIndex": 1,
+    "EncounterType": "Monster",
+    "EnemyLevel": 62,
+    "EnemyHpMultiplier": 2.3152,
+    "EnemyAtkMultiplier": 1.9936,
+    "DropTableId": "drop_monster_stage_66_sub_1"
+  },
+  {
+    "StageId": 66,
+    "SubStageIndex": 2,
+    "EncounterType": "Monster",
+    "EnemyLevel": 63,
+    "EnemyHpMultiplier": 2.3887,
+    "EnemyAtkMultiplier": 2.0825,
+    "DropTableId": "drop_monster_stage_66_sub_2"
+  },
+  {
+    "StageId": 66,
+    "SubStageIndex": 3,
+    "EncounterType": "Elite",
+    "EnemyLevel": 65,
+    "EnemyHpMultiplier": 2.8083,
+    "EnemyAtkMultiplier": 2.4491,
+    "DropTableId": "drop_elite_stage_66_sub_3"
+  },
+  {
+    "StageId": 66,
+    "SubStageIndex": 4,
+    "EncounterType": "Monster",
+    "EnemyLevel": 64,
+    "EnemyHpMultiplier": 2.3916,
+    "EnemyAtkMultiplier": 2.1,
+    "DropTableId": "drop_monster_stage_66_sub_4"
+  },
+  {
+    "StageId": 66,
+    "SubStageIndex": 5,
+    "EncounterType": "Boss",
+    "EnemyLevel": 66,
+    "EnemyHpMultiplier": 2.8076,
+    "EnemyAtkMultiplier": 2.4414,
+    "DropTableId": "drop_boss_stage_66_sub_5"
+  },
+  {
+    "StageId": 67,
+    "SubStageIndex": 1,
+    "EncounterType": "Monster",
+    "EnemyLevel": 63,
+    "EnemyHpMultiplier": 2.3222,
+    "EnemyAtkMultiplier": 1.9997,
+    "DropTableId": "drop_monster_stage_67_sub_1"
+  },
+  {
+    "StageId": 67,
+    "SubStageIndex": 2,
+    "EncounterType": "Monster",
+    "EnemyLevel": 64,
+    "EnemyHpMultiplier": 2.3959,
+    "EnemyAtkMultiplier": 2.0887,
+    "DropTableId": "drop_monster_stage_67_sub_2"
+  },
+  {
+    "StageId": 67,
+    "SubStageIndex": 3,
+    "EncounterType": "Elite",
+    "EnemyLevel": 66,
+    "EnemyHpMultiplier": 2.8168,
+    "EnemyAtkMultiplier": 2.4565,
+    "DropTableId": "drop_elite_stage_67_sub_3"
+  },
+  {
+    "StageId": 67,
+    "SubStageIndex": 4,
+    "EncounterType": "Monster",
+    "EnemyLevel": 65,
+    "EnemyHpMultiplier": 2.3988,
+    "EnemyAtkMultiplier": 2.1063,
+    "DropTableId": "drop_monster_stage_67_sub_4"
+  },
+  {
+    "StageId": 67,
+    "SubStageIndex": 5,
+    "EncounterType": "Boss",
+    "EnemyLevel": 67,
+    "EnemyHpMultiplier": 2.8159,
+    "EnemyAtkMultiplier": 2.4486,
+    "DropTableId": "drop_boss_stage_67_sub_5"
+  },
+  {
+    "StageId": 68,
+    "SubStageIndex": 1,
+    "EncounterType": "Monster",
+    "EnemyLevel": 64,
+    "EnemyHpMultiplier": 2.3292,
+    "EnemyAtkMultiplier": 2.0057,
+    "DropTableId": "drop_monster_stage_68_sub_1"
+  },
+  {
+    "StageId": 68,
+    "SubStageIndex": 2,
+    "EncounterType": "Monster",
+    "EnemyLevel": 65,
+    "EnemyHpMultiplier": 2.4031,
+    "EnemyAtkMultiplier": 2.095,
+    "DropTableId": "drop_monster_stage_68_sub_2"
+  },
+  {
+    "StageId": 68,
+    "SubStageIndex": 3,
+    "EncounterType": "Elite",
+    "EnemyLevel": 67,
+    "EnemyHpMultiplier": 2.8254,
+    "EnemyAtkMultiplier": 2.464,
+    "DropTableId": "drop_elite_stage_68_sub_3"
+  },
+  {
+    "StageId": 68,
+    "SubStageIndex": 4,
+    "EncounterType": "Monster",
+    "EnemyLevel": 66,
+    "EnemyHpMultiplier": 2.406,
+    "EnemyAtkMultiplier": 2.1126,
+    "DropTableId": "drop_monster_stage_68_sub_4"
+  },
+  {
+    "StageId": 68,
+    "SubStageIndex": 5,
+    "EncounterType": "Boss",
+    "EnemyLevel": 68,
+    "EnemyHpMultiplier": 2.8243,
+    "EnemyAtkMultiplier": 2.4559,
+    "DropTableId": "drop_boss_stage_68_sub_5"
+  },
+  {
+    "StageId": 69,
+    "SubStageIndex": 1,
+    "EncounterType": "Monster",
+    "EnemyLevel": 65,
+    "EnemyHpMultiplier": 2.3361,
+    "EnemyAtkMultiplier": 2.0117,
+    "DropTableId": "drop_monster_stage_69_sub_1"
+  },
+  {
+    "StageId": 69,
+    "SubStageIndex": 2,
+    "EncounterType": "Monster",
+    "EnemyLevel": 66,
+    "EnemyHpMultiplier": 2.4103,
+    "EnemyAtkMultiplier": 2.1013,
+    "DropTableId": "drop_monster_stage_69_sub_2"
+  },
+  {
+    "StageId": 69,
+    "SubStageIndex": 3,
+    "EncounterType": "Elite",
+    "EnemyLevel": 68,
+    "EnemyHpMultiplier": 2.8339,
+    "EnemyAtkMultiplier": 2.4714,
+    "DropTableId": "drop_elite_stage_69_sub_3"
+  },
+  {
+    "StageId": 69,
+    "SubStageIndex": 4,
+    "EncounterType": "Monster",
+    "EnemyLevel": 67,
+    "EnemyHpMultiplier": 2.4132,
+    "EnemyAtkMultiplier": 2.1189,
+    "DropTableId": "drop_monster_stage_69_sub_4"
+  },
+  {
+    "StageId": 69,
+    "SubStageIndex": 5,
+    "EncounterType": "Boss",
+    "EnemyLevel": 69,
+    "EnemyHpMultiplier": 2.8326,
+    "EnemyAtkMultiplier": 2.4631,
+    "DropTableId": "drop_boss_stage_69_sub_5"
+  },
+  {
+    "StageId": 70,
+    "SubStageIndex": 1,
+    "EncounterType": "Monster",
+    "EnemyLevel": 66,
+    "EnemyHpMultiplier": 2.3664,
+    "EnemyAtkMultiplier": 2.0378,
+    "DropTableId": "drop_monster_stage_70_sub_1"
+  },
+  {
+    "StageId": 70,
+    "SubStageIndex": 2,
+    "EncounterType": "Monster",
+    "EnemyLevel": 67,
+    "EnemyHpMultiplier": 2.4416,
+    "EnemyAtkMultiplier": 2.1285,
+    "DropTableId": "drop_monster_stage_70_sub_2"
+  },
+  {
+    "StageId": 70,
+    "SubStageIndex": 3,
+    "EncounterType": "Elite",
+    "EnemyLevel": 69,
+    "EnemyHpMultiplier": 2.8708,
+    "EnemyAtkMultiplier": 2.5036,
+    "DropTableId": "drop_elite_stage_70_sub_3"
+  },
+  {
+    "StageId": 70,
+    "SubStageIndex": 4,
+    "EncounterType": "Monster",
+    "EnemyLevel": 68,
+    "EnemyHpMultiplier": 2.4445,
+    "EnemyAtkMultiplier": 2.1464,
+    "DropTableId": "drop_monster_stage_70_sub_4"
+  },
+  {
+    "StageId": 70,
+    "SubStageIndex": 5,
+    "EncounterType": "Boss",
+    "EnemyLevel": 70,
+    "EnemyHpMultiplier": 2.8318,
+    "EnemyAtkMultiplier": 2.4625,
+    "DropTableId": "drop_boss_stage_70_sub_5"
+  },
+  {
+    "StageId": 71,
+    "SubStageIndex": 1,
+    "EncounterType": "Monster",
+    "EnemyLevel": 67,
+    "EnemyHpMultiplier": 2.3734,
+    "EnemyAtkMultiplier": 2.0438,
+    "DropTableId": "drop_monster_stage_71_sub_1"
+  },
+  {
+    "StageId": 71,
+    "SubStageIndex": 2,
+    "EncounterType": "Monster",
+    "EnemyLevel": 68,
+    "EnemyHpMultiplier": 2.4488,
+    "EnemyAtkMultiplier": 2.1348,
+    "DropTableId": "drop_monster_stage_71_sub_2"
+  },
+  {
+    "StageId": 71,
+    "SubStageIndex": 3,
+    "EncounterType": "Elite",
+    "EnemyLevel": 70,
+    "EnemyHpMultiplier": 2.8418,
+    "EnemyAtkMultiplier": 2.4783,
+    "DropTableId": "drop_elite_stage_71_sub_3"
+  },
+  {
+    "StageId": 71,
+    "SubStageIndex": 4,
+    "EncounterType": "Monster",
+    "EnemyLevel": 69,
+    "EnemyHpMultiplier": 2.4517,
+    "EnemyAtkMultiplier": 2.1528,
+    "DropTableId": "drop_monster_stage_71_sub_4"
+  },
+  {
+    "StageId": 71,
+    "SubStageIndex": 5,
+    "EncounterType": "Boss",
+    "EnemyLevel": 71,
+    "EnemyHpMultiplier": 2.8401,
+    "EnemyAtkMultiplier": 2.4696,
+    "DropTableId": "drop_boss_stage_71_sub_5"
+  },
+  {
+    "StageId": 72,
+    "SubStageIndex": 1,
+    "EncounterType": "Monster",
+    "EnemyLevel": 68,
+    "EnemyHpMultiplier": 2.3804,
+    "EnemyAtkMultiplier": 2.0498,
+    "DropTableId": "drop_monster_stage_72_sub_1"
+  },
+  {
+    "StageId": 72,
+    "SubStageIndex": 2,
+    "EncounterType": "Monster",
+    "EnemyLevel": 69,
+    "EnemyHpMultiplier": 2.456,
+    "EnemyAtkMultiplier": 2.1411,
+    "DropTableId": "drop_monster_stage_72_sub_2"
+  },
+  {
+    "StageId": 72,
+    "SubStageIndex": 3,
+    "EncounterType": "Elite",
+    "EnemyLevel": 71,
+    "EnemyHpMultiplier": 2.8503,
+    "EnemyAtkMultiplier": 2.4857,
+    "DropTableId": "drop_elite_stage_72_sub_3"
+  },
+  {
+    "StageId": 72,
+    "SubStageIndex": 4,
+    "EncounterType": "Monster",
+    "EnemyLevel": 70,
+    "EnemyHpMultiplier": 2.4269,
+    "EnemyAtkMultiplier": 2.1309,
+    "DropTableId": "drop_monster_stage_72_sub_4"
+  },
+  {
+    "StageId": 72,
+    "SubStageIndex": 5,
+    "EncounterType": "Boss",
+    "EnemyLevel": 72,
+    "EnemyHpMultiplier": 2.8483,
+    "EnemyAtkMultiplier": 2.4768,
+    "DropTableId": "drop_boss_stage_72_sub_5"
+  },
+  {
+    "StageId": 73,
+    "SubStageIndex": 1,
+    "EncounterType": "Monster",
+    "EnemyLevel": 69,
+    "EnemyHpMultiplier": 2.3874,
+    "EnemyAtkMultiplier": 2.0558,
+    "DropTableId": "drop_monster_stage_73_sub_1"
+  },
+  {
+    "StageId": 73,
+    "SubStageIndex": 2,
+    "EncounterType": "Monster",
+    "EnemyLevel": 70,
+    "EnemyHpMultiplier": 2.4311,
+    "EnemyAtkMultiplier": 2.1194,
+    "DropTableId": "drop_monster_stage_73_sub_2"
+  },
+  {
+    "StageId": 73,
+    "SubStageIndex": 3,
+    "EncounterType": "Elite",
+    "EnemyLevel": 72,
+    "EnemyHpMultiplier": 2.8587,
+    "EnemyAtkMultiplier": 2.493,
+    "DropTableId": "drop_elite_stage_73_sub_3"
+  },
+  {
+    "StageId": 73,
+    "SubStageIndex": 4,
+    "EncounterType": "Monster",
+    "EnemyLevel": 71,
+    "EnemyHpMultiplier": 2.434,
+    "EnemyAtkMultiplier": 2.1372,
+    "DropTableId": "drop_monster_stage_73_sub_4"
+  },
+  {
+    "StageId": 73,
+    "SubStageIndex": 5,
+    "EncounterType": "Boss",
+    "EnemyLevel": 73,
+    "EnemyHpMultiplier": 2.8565,
+    "EnemyAtkMultiplier": 2.4839,
+    "DropTableId": "drop_boss_stage_73_sub_5"
+  },
+  {
+    "StageId": 74,
+    "SubStageIndex": 1,
+    "EncounterType": "Monster",
+    "EnemyLevel": 70,
+    "EnemyHpMultiplier": 2.3631,
+    "EnemyAtkMultiplier": 2.0349,
+    "DropTableId": "drop_monster_stage_74_sub_1"
+  },
+  {
+    "StageId": 74,
+    "SubStageIndex": 2,
+    "EncounterType": "Monster",
+    "EnemyLevel": 71,
+    "EnemyHpMultiplier": 2.4382,
+    "EnemyAtkMultiplier": 2.1256,
+    "DropTableId": "drop_monster_stage_74_sub_2"
+  },
+  {
+    "StageId": 74,
+    "SubStageIndex": 3,
+    "EncounterType": "Elite",
+    "EnemyLevel": 73,
+    "EnemyHpMultiplier": 2.8671,
+    "EnemyAtkMultiplier": 2.5004,
+    "DropTableId": "drop_elite_stage_74_sub_3"
+  },
+  {
+    "StageId": 74,
+    "SubStageIndex": 4,
+    "EncounterType": "Monster",
+    "EnemyLevel": 72,
+    "EnemyHpMultiplier": 2.4411,
+    "EnemyAtkMultiplier": 2.1434,
+    "DropTableId": "drop_monster_stage_74_sub_4"
+  },
+  {
+    "StageId": 74,
+    "SubStageIndex": 5,
+    "EncounterType": "Boss",
+    "EnemyLevel": 74,
+    "EnemyHpMultiplier": 2.8647,
+    "EnemyAtkMultiplier": 2.4911,
+    "DropTableId": "drop_boss_stage_74_sub_5"
+  },
+  {
+    "StageId": 75,
+    "SubStageIndex": 1,
+    "EncounterType": "Monster",
+    "EnemyLevel": 71,
+    "EnemyHpMultiplier": 2.37,
+    "EnemyAtkMultiplier": 2.0409,
+    "DropTableId": "drop_monster_stage_75_sub_1"
+  },
+  {
+    "StageId": 75,
+    "SubStageIndex": 2,
+    "EncounterType": "Monster",
+    "EnemyLevel": 72,
+    "EnemyHpMultiplier": 2.4453,
+    "EnemyAtkMultiplier": 2.1318,
+    "DropTableId": "drop_monster_stage_75_sub_2"
+  },
+  {
+    "StageId": 75,
+    "SubStageIndex": 3,
+    "EncounterType": "Elite",
+    "EnemyLevel": 74,
+    "EnemyHpMultiplier": 2.8756,
+    "EnemyAtkMultiplier": 2.5078,
+    "DropTableId": "drop_elite_stage_75_sub_3"
+  },
+  {
+    "StageId": 75,
+    "SubStageIndex": 4,
+    "EncounterType": "Monster",
+    "EnemyLevel": 73,
+    "EnemyHpMultiplier": 2.4482,
+    "EnemyAtkMultiplier": 2.1497,
+    "DropTableId": "drop_monster_stage_75_sub_4"
+  },
+  {
+    "StageId": 75,
+    "SubStageIndex": 5,
+    "EncounterType": "Boss",
+    "EnemyLevel": 75,
+    "EnemyHpMultiplier": 2.873,
+    "EnemyAtkMultiplier": 2.4982,
+    "DropTableId": "drop_boss_stage_75_sub_5"
+  },
+  {
+    "StageId": 76,
+    "SubStageIndex": 1,
+    "EncounterType": "Monster",
+    "EnemyLevel": 72,
+    "EnemyHpMultiplier": 2.3769,
+    "EnemyAtkMultiplier": 2.0468,
+    "DropTableId": "drop_monster_stage_76_sub_1"
+  },
+  {
+    "StageId": 76,
+    "SubStageIndex": 2,
+    "EncounterType": "Monster",
+    "EnemyLevel": 73,
+    "EnemyHpMultiplier": 2.4524,
+    "EnemyAtkMultiplier": 2.138,
+    "DropTableId": "drop_monster_stage_76_sub_2"
+  },
+  {
+    "StageId": 76,
+    "SubStageIndex": 3,
+    "EncounterType": "Elite",
+    "EnemyLevel": 75,
+    "EnemyHpMultiplier": 2.884,
+    "EnemyAtkMultiplier": 2.5151,
+    "DropTableId": "drop_elite_stage_76_sub_3"
+  },
+  {
+    "StageId": 76,
+    "SubStageIndex": 4,
+    "EncounterType": "Monster",
+    "EnemyLevel": 74,
+    "EnemyHpMultiplier": 2.4554,
+    "EnemyAtkMultiplier": 2.1559,
+    "DropTableId": "drop_monster_stage_76_sub_4"
+  },
+  {
+    "StageId": 76,
+    "SubStageIndex": 5,
+    "EncounterType": "Boss",
+    "EnemyLevel": 76,
+    "EnemyHpMultiplier": 2.8812,
+    "EnemyAtkMultiplier": 2.5054,
+    "DropTableId": "drop_boss_stage_76_sub_5"
+  },
+  {
+    "StageId": 77,
+    "SubStageIndex": 1,
+    "EncounterType": "Monster",
+    "EnemyLevel": 73,
+    "EnemyHpMultiplier": 2.3838,
+    "EnemyAtkMultiplier": 2.0527,
+    "DropTableId": "drop_monster_stage_77_sub_1"
+  },
+  {
+    "StageId": 77,
+    "SubStageIndex": 2,
+    "EncounterType": "Monster",
+    "EnemyLevel": 74,
+    "EnemyHpMultiplier": 2.4595,
+    "EnemyAtkMultiplier": 2.1442,
+    "DropTableId": "drop_monster_stage_77_sub_2"
+  },
+  {
+    "StageId": 77,
+    "SubStageIndex": 3,
+    "EncounterType": "Elite",
+    "EnemyLevel": 76,
+    "EnemyHpMultiplier": 2.8924,
+    "EnemyAtkMultiplier": 2.5225,
+    "DropTableId": "drop_elite_stage_77_sub_3"
+  },
+  {
+    "StageId": 77,
+    "SubStageIndex": 4,
+    "EncounterType": "Monster",
+    "EnemyLevel": 75,
+    "EnemyHpMultiplier": 2.4625,
+    "EnemyAtkMultiplier": 2.1622,
+    "DropTableId": "drop_monster_stage_77_sub_4"
+  },
+  {
+    "StageId": 77,
+    "SubStageIndex": 5,
+    "EncounterType": "Boss",
+    "EnemyLevel": 77,
+    "EnemyHpMultiplier": 2.8894,
+    "EnemyAtkMultiplier": 2.5126,
+    "DropTableId": "drop_boss_stage_77_sub_5"
+  },
+  {
+    "StageId": 78,
+    "SubStageIndex": 1,
+    "EncounterType": "Monster",
+    "EnemyLevel": 74,
+    "EnemyHpMultiplier": 2.3907,
+    "EnemyAtkMultiplier": 2.0586,
+    "DropTableId": "drop_monster_stage_78_sub_1"
+  },
+  {
+    "StageId": 78,
+    "SubStageIndex": 2,
+    "EncounterType": "Monster",
+    "EnemyLevel": 75,
+    "EnemyHpMultiplier": 2.4666,
+    "EnemyAtkMultiplier": 2.1503,
+    "DropTableId": "drop_monster_stage_78_sub_2"
+  },
+  {
+    "StageId": 78,
+    "SubStageIndex": 3,
+    "EncounterType": "Elite",
+    "EnemyLevel": 77,
+    "EnemyHpMultiplier": 2.9009,
+    "EnemyAtkMultiplier": 2.5298,
+    "DropTableId": "drop_elite_stage_78_sub_3"
+  },
+  {
+    "StageId": 78,
+    "SubStageIndex": 4,
+    "EncounterType": "Monster",
+    "EnemyLevel": 76,
+    "EnemyHpMultiplier": 2.4696,
+    "EnemyAtkMultiplier": 2.1684,
+    "DropTableId": "drop_monster_stage_78_sub_4"
+  },
+  {
+    "StageId": 78,
+    "SubStageIndex": 5,
+    "EncounterType": "Boss",
+    "EnemyLevel": 78,
+    "EnemyHpMultiplier": 2.8977,
+    "EnemyAtkMultiplier": 2.5197,
+    "DropTableId": "drop_boss_stage_78_sub_5"
+  },
+  {
+    "StageId": 79,
+    "SubStageIndex": 1,
+    "EncounterType": "Monster",
+    "EnemyLevel": 75,
+    "EnemyHpMultiplier": 2.3976,
+    "EnemyAtkMultiplier": 2.0646,
+    "DropTableId": "drop_monster_stage_79_sub_1"
+  },
+  {
+    "StageId": 79,
+    "SubStageIndex": 2,
+    "EncounterType": "Monster",
+    "EnemyLevel": 76,
+    "EnemyHpMultiplier": 2.4737,
+    "EnemyAtkMultiplier": 2.1565,
+    "DropTableId": "drop_monster_stage_79_sub_2"
+  },
+  {
+    "StageId": 79,
+    "SubStageIndex": 3,
+    "EncounterType": "Elite",
+    "EnemyLevel": 78,
+    "EnemyHpMultiplier": 2.9093,
+    "EnemyAtkMultiplier": 2.5372,
+    "DropTableId": "drop_elite_stage_79_sub_3"
+  },
+  {
+    "StageId": 79,
+    "SubStageIndex": 4,
+    "EncounterType": "Monster",
+    "EnemyLevel": 77,
+    "EnemyHpMultiplier": 2.4767,
+    "EnemyAtkMultiplier": 2.1747,
+    "DropTableId": "drop_monster_stage_79_sub_4"
+  },
+  {
+    "StageId": 79,
+    "SubStageIndex": 5,
+    "EncounterType": "Boss",
+    "EnemyLevel": 79,
+    "EnemyHpMultiplier": 2.9059,
+    "EnemyAtkMultiplier": 2.5269,
+    "DropTableId": "drop_boss_stage_79_sub_5"
+  },
+  {
+    "StageId": 80,
+    "SubStageIndex": 1,
+    "EncounterType": "Monster",
+    "EnemyLevel": 76,
+    "EnemyHpMultiplier": 2.4146,
+    "EnemyAtkMultiplier": 2.0792,
+    "DropTableId": "drop_monster_stage_80_sub_1"
+  },
+  {
+    "StageId": 80,
+    "SubStageIndex": 2,
+    "EncounterType": "Monster",
+    "EnemyLevel": 77,
+    "EnemyHpMultiplier": 2.4913,
+    "EnemyAtkMultiplier": 2.1719,
+    "DropTableId": "drop_monster_stage_80_sub_2"
+  },
+  {
+    "StageId": 80,
+    "SubStageIndex": 3,
+    "EncounterType": "Elite",
+    "EnemyLevel": 79,
+    "EnemyHpMultiplier": 2.9301,
+    "EnemyAtkMultiplier": 2.5553,
+    "DropTableId": "drop_elite_stage_80_sub_3"
+  },
+  {
+    "StageId": 80,
+    "SubStageIndex": 4,
+    "EncounterType": "Monster",
+    "EnemyLevel": 78,
+    "EnemyHpMultiplier": 2.4943,
+    "EnemyAtkMultiplier": 2.1901,
+    "DropTableId": "drop_monster_stage_80_sub_4"
+  },
+  {
+    "StageId": 80,
+    "SubStageIndex": 5,
+    "EncounterType": "Boss",
+    "EnemyLevel": 80,
+    "EnemyHpMultiplier": 2.9097,
+    "EnemyAtkMultiplier": 2.5302,
+    "DropTableId": "drop_boss_stage_80_sub_5"
+  },
+  {
+    "StageId": 81,
+    "SubStageIndex": 1,
+    "EncounterType": "Monster",
+    "EnemyLevel": 77,
+    "EnemyHpMultiplier": 2.4215,
+    "EnemyAtkMultiplier": 2.0852,
+    "DropTableId": "drop_monster_stage_81_sub_1"
+  },
+  {
+    "StageId": 81,
+    "SubStageIndex": 2,
+    "EncounterType": "Monster",
+    "EnemyLevel": 78,
+    "EnemyHpMultiplier": 2.4984,
+    "EnemyAtkMultiplier": 2.1781,
+    "DropTableId": "drop_monster_stage_81_sub_2"
+  },
+  {
+    "StageId": 81,
+    "SubStageIndex": 3,
+    "EncounterType": "Elite",
+    "EnemyLevel": 80,
+    "EnemyHpMultiplier": 2.9218,
+    "EnemyAtkMultiplier": 2.548,
+    "DropTableId": "drop_elite_stage_81_sub_3"
+  },
+  {
+    "StageId": 81,
+    "SubStageIndex": 4,
+    "EncounterType": "Monster",
+    "EnemyLevel": 79,
+    "EnemyHpMultiplier": 2.5014,
+    "EnemyAtkMultiplier": 2.1964,
+    "DropTableId": "drop_monster_stage_81_sub_4"
+  },
+  {
+    "StageId": 81,
+    "SubStageIndex": 5,
+    "EncounterType": "Boss",
+    "EnemyLevel": 81,
+    "EnemyHpMultiplier": 2.9179,
+    "EnemyAtkMultiplier": 2.5373,
+    "DropTableId": "drop_boss_stage_81_sub_5"
+  },
+  {
+    "StageId": 82,
+    "SubStageIndex": 1,
+    "EncounterType": "Monster",
+    "EnemyLevel": 78,
+    "EnemyHpMultiplier": 2.4284,
+    "EnemyAtkMultiplier": 2.0911,
+    "DropTableId": "drop_monster_stage_82_sub_1"
+  },
+  {
+    "StageId": 82,
+    "SubStageIndex": 2,
+    "EncounterType": "Monster",
+    "EnemyLevel": 79,
+    "EnemyHpMultiplier": 2.5055,
+    "EnemyAtkMultiplier": 2.1842,
+    "DropTableId": "drop_monster_stage_82_sub_2"
+  },
+  {
+    "StageId": 82,
+    "SubStageIndex": 3,
+    "EncounterType": "Elite",
+    "EnemyLevel": 81,
+    "EnemyHpMultiplier": 2.9302,
+    "EnemyAtkMultiplier": 2.5554,
+    "DropTableId": "drop_elite_stage_82_sub_3"
+  },
+  {
+    "StageId": 82,
+    "SubStageIndex": 4,
+    "EncounterType": "Monster",
+    "EnemyLevel": 80,
+    "EnemyHpMultiplier": 2.4942,
+    "EnemyAtkMultiplier": 2.19,
+    "DropTableId": "drop_monster_stage_82_sub_4"
+  },
+  {
+    "StageId": 82,
+    "SubStageIndex": 5,
+    "EncounterType": "Boss",
+    "EnemyLevel": 82,
+    "EnemyHpMultiplier": 2.9261,
+    "EnemyAtkMultiplier": 2.5444,
+    "DropTableId": "drop_boss_stage_82_sub_5"
+  },
+  {
+    "StageId": 83,
+    "SubStageIndex": 1,
+    "EncounterType": "Monster",
+    "EnemyLevel": 79,
+    "EnemyHpMultiplier": 2.4353,
+    "EnemyAtkMultiplier": 2.097,
+    "DropTableId": "drop_monster_stage_83_sub_1"
+  },
+  {
+    "StageId": 83,
+    "SubStageIndex": 2,
+    "EncounterType": "Monster",
+    "EnemyLevel": 80,
+    "EnemyHpMultiplier": 2.4982,
+    "EnemyAtkMultiplier": 2.1779,
+    "DropTableId": "drop_monster_stage_83_sub_2"
+  },
+  {
+    "StageId": 83,
+    "SubStageIndex": 3,
+    "EncounterType": "Elite",
+    "EnemyLevel": 82,
+    "EnemyHpMultiplier": 2.9385,
+    "EnemyAtkMultiplier": 2.5627,
+    "DropTableId": "drop_elite_stage_83_sub_3"
+  },
+  {
+    "StageId": 83,
+    "SubStageIndex": 4,
+    "EncounterType": "Monster",
+    "EnemyLevel": 81,
+    "EnemyHpMultiplier": 2.5013,
+    "EnemyAtkMultiplier": 2.1962,
+    "DropTableId": "drop_monster_stage_83_sub_4"
+  },
+  {
+    "StageId": 83,
+    "SubStageIndex": 5,
+    "EncounterType": "Boss",
+    "EnemyLevel": 83,
+    "EnemyHpMultiplier": 2.9343,
+    "EnemyAtkMultiplier": 2.5515,
+    "DropTableId": "drop_boss_stage_83_sub_5"
+  },
+  {
+    "StageId": 84,
+    "SubStageIndex": 1,
+    "EncounterType": "Monster",
+    "EnemyLevel": 80,
+    "EnemyHpMultiplier": 2.4282,
+    "EnemyAtkMultiplier": 2.091,
+    "DropTableId": "drop_monster_stage_84_sub_1"
+  },
+  {
+    "StageId": 84,
+    "SubStageIndex": 2,
+    "EncounterType": "Monster",
+    "EnemyLevel": 81,
+    "EnemyHpMultiplier": 2.5053,
+    "EnemyAtkMultiplier": 2.1841,
+    "DropTableId": "drop_monster_stage_84_sub_2"
+  },
+  {
+    "StageId": 84,
+    "SubStageIndex": 3,
+    "EncounterType": "Elite",
+    "EnemyLevel": 83,
+    "EnemyHpMultiplier": 2.9469,
+    "EnemyAtkMultiplier": 2.57,
+    "DropTableId": "drop_elite_stage_84_sub_3"
+  },
+  {
+    "StageId": 84,
+    "SubStageIndex": 4,
+    "EncounterType": "Monster",
+    "EnemyLevel": 82,
+    "EnemyHpMultiplier": 2.5084,
+    "EnemyAtkMultiplier": 2.2025,
+    "DropTableId": "drop_monster_stage_84_sub_4"
+  },
+  {
+    "StageId": 84,
+    "SubStageIndex": 5,
+    "EncounterType": "Boss",
+    "EnemyLevel": 84,
+    "EnemyHpMultiplier": 2.9425,
+    "EnemyAtkMultiplier": 2.5587,
+    "DropTableId": "drop_boss_stage_84_sub_5"
+  },
+  {
+    "StageId": 85,
+    "SubStageIndex": 1,
+    "EncounterType": "Monster",
+    "EnemyLevel": 81,
+    "EnemyHpMultiplier": 2.4351,
+    "EnemyAtkMultiplier": 2.0968,
+    "DropTableId": "drop_monster_stage_85_sub_1"
+  },
+  {
+    "StageId": 85,
+    "SubStageIndex": 2,
+    "EncounterType": "Monster",
+    "EnemyLevel": 82,
+    "EnemyHpMultiplier": 2.5124,
+    "EnemyAtkMultiplier": 2.1903,
+    "DropTableId": "drop_monster_stage_85_sub_2"
+  },
+  {
+    "StageId": 85,
+    "SubStageIndex": 3,
+    "EncounterType": "Elite",
+    "EnemyLevel": 84,
+    "EnemyHpMultiplier": 2.9553,
+    "EnemyAtkMultiplier": 2.5773,
+    "DropTableId": "drop_elite_stage_85_sub_3"
+  },
+  {
+    "StageId": 85,
+    "SubStageIndex": 4,
+    "EncounterType": "Monster",
+    "EnemyLevel": 83,
+    "EnemyHpMultiplier": 2.5154,
+    "EnemyAtkMultiplier": 2.2087,
+    "DropTableId": "drop_monster_stage_85_sub_4"
+  },
+  {
+    "StageId": 85,
+    "SubStageIndex": 5,
+    "EncounterType": "Boss",
+    "EnemyLevel": 85,
+    "EnemyHpMultiplier": 2.9506,
+    "EnemyAtkMultiplier": 2.5658,
+    "DropTableId": "drop_boss_stage_85_sub_5"
+  },
+  {
+    "StageId": 86,
+    "SubStageIndex": 1,
+    "EncounterType": "Monster",
+    "EnemyLevel": 82,
+    "EnemyHpMultiplier": 2.4419,
+    "EnemyAtkMultiplier": 2.1027,
+    "DropTableId": "drop_monster_stage_86_sub_1"
+  },
+  {
+    "StageId": 86,
+    "SubStageIndex": 2,
+    "EncounterType": "Monster",
+    "EnemyLevel": 83,
+    "EnemyHpMultiplier": 2.5194,
+    "EnemyAtkMultiplier": 2.1964,
+    "DropTableId": "drop_monster_stage_86_sub_2"
+  },
+  {
+    "StageId": 86,
+    "SubStageIndex": 3,
+    "EncounterType": "Elite",
+    "EnemyLevel": 85,
+    "EnemyHpMultiplier": 2.9637,
+    "EnemyAtkMultiplier": 2.5846,
+    "DropTableId": "drop_elite_stage_86_sub_3"
+  },
+  {
+    "StageId": 86,
+    "SubStageIndex": 4,
+    "EncounterType": "Monster",
+    "EnemyLevel": 84,
+    "EnemyHpMultiplier": 2.5225,
+    "EnemyAtkMultiplier": 2.2149,
+    "DropTableId": "drop_monster_stage_86_sub_4"
+  },
+  {
+    "StageId": 86,
+    "SubStageIndex": 5,
+    "EncounterType": "Boss",
+    "EnemyLevel": 86,
+    "EnemyHpMultiplier": 2.9588,
+    "EnemyAtkMultiplier": 2.5729,
+    "DropTableId": "drop_boss_stage_86_sub_5"
+  },
+  {
+    "StageId": 87,
+    "SubStageIndex": 1,
+    "EncounterType": "Monster",
+    "EnemyLevel": 83,
+    "EnemyHpMultiplier": 2.4487,
+    "EnemyAtkMultiplier": 2.1086,
+    "DropTableId": "drop_monster_stage_87_sub_1"
+  },
+  {
+    "StageId": 87,
+    "SubStageIndex": 2,
+    "EncounterType": "Monster",
+    "EnemyLevel": 84,
+    "EnemyHpMultiplier": 2.5265,
+    "EnemyAtkMultiplier": 2.2026,
+    "DropTableId": "drop_monster_stage_87_sub_2"
+  },
+  {
+    "StageId": 87,
+    "SubStageIndex": 3,
+    "EncounterType": "Elite",
+    "EnemyLevel": 86,
+    "EnemyHpMultiplier": 2.9721,
+    "EnemyAtkMultiplier": 2.592,
+    "DropTableId": "drop_elite_stage_87_sub_3"
+  },
+  {
+    "StageId": 87,
+    "SubStageIndex": 4,
+    "EncounterType": "Monster",
+    "EnemyLevel": 85,
+    "EnemyHpMultiplier": 2.5296,
+    "EnemyAtkMultiplier": 2.2211,
+    "DropTableId": "drop_monster_stage_87_sub_4"
+  },
+  {
+    "StageId": 87,
+    "SubStageIndex": 5,
+    "EncounterType": "Boss",
+    "EnemyLevel": 87,
+    "EnemyHpMultiplier": 2.967,
+    "EnemyAtkMultiplier": 2.58,
+    "DropTableId": "drop_boss_stage_87_sub_5"
+  },
+  {
+    "StageId": 88,
+    "SubStageIndex": 1,
+    "EncounterType": "Monster",
+    "EnemyLevel": 84,
+    "EnemyHpMultiplier": 2.4556,
+    "EnemyAtkMultiplier": 2.1145,
+    "DropTableId": "drop_monster_stage_88_sub_1"
+  },
+  {
+    "StageId": 88,
+    "SubStageIndex": 2,
+    "EncounterType": "Monster",
+    "EnemyLevel": 85,
+    "EnemyHpMultiplier": 2.5335,
+    "EnemyAtkMultiplier": 2.2087,
+    "DropTableId": "drop_monster_stage_88_sub_2"
+  },
+  {
+    "StageId": 88,
+    "SubStageIndex": 3,
+    "EncounterType": "Elite",
+    "EnemyLevel": 87,
+    "EnemyHpMultiplier": 2.9805,
+    "EnemyAtkMultiplier": 2.5993,
+    "DropTableId": "drop_elite_stage_88_sub_3"
+  },
+  {
+    "StageId": 88,
+    "SubStageIndex": 4,
+    "EncounterType": "Monster",
+    "EnemyLevel": 86,
+    "EnemyHpMultiplier": 2.5366,
+    "EnemyAtkMultiplier": 2.2273,
+    "DropTableId": "drop_monster_stage_88_sub_4"
+  },
+  {
+    "StageId": 88,
+    "SubStageIndex": 5,
+    "EncounterType": "Boss",
+    "EnemyLevel": 88,
+    "EnemyHpMultiplier": 2.9752,
+    "EnemyAtkMultiplier": 2.5871,
+    "DropTableId": "drop_boss_stage_88_sub_5"
+  },
+  {
+    "StageId": 89,
+    "SubStageIndex": 1,
+    "EncounterType": "Monster",
+    "EnemyLevel": 85,
+    "EnemyHpMultiplier": 2.4624,
+    "EnemyAtkMultiplier": 2.1204,
+    "DropTableId": "drop_monster_stage_89_sub_1"
+  },
+  {
+    "StageId": 89,
+    "SubStageIndex": 2,
+    "EncounterType": "Monster",
+    "EnemyLevel": 86,
+    "EnemyHpMultiplier": 2.5406,
+    "EnemyAtkMultiplier": 2.2149,
+    "DropTableId": "drop_monster_stage_89_sub_2"
+  },
+  {
+    "StageId": 89,
+    "SubStageIndex": 3,
+    "EncounterType": "Elite",
+    "EnemyLevel": 88,
+    "EnemyHpMultiplier": 2.9889,
+    "EnemyAtkMultiplier": 2.6066,
+    "DropTableId": "drop_elite_stage_89_sub_3"
+  },
+  {
+    "StageId": 89,
+    "SubStageIndex": 4,
+    "EncounterType": "Monster",
+    "EnemyLevel": 87,
+    "EnemyHpMultiplier": 2.5437,
+    "EnemyAtkMultiplier": 2.2335,
+    "DropTableId": "drop_monster_stage_89_sub_4"
+  },
+  {
+    "StageId": 89,
+    "SubStageIndex": 5,
+    "EncounterType": "Boss",
+    "EnemyLevel": 89,
+    "EnemyHpMultiplier": 2.9834,
+    "EnemyAtkMultiplier": 2.5942,
+    "DropTableId": "drop_boss_stage_89_sub_5"
+  },
+  {
+    "StageId": 90,
+    "SubStageIndex": 1,
+    "EncounterType": "Monster",
+    "EnemyLevel": 86,
+    "EnemyHpMultiplier": 2.486,
+    "EnemyAtkMultiplier": 2.1407,
+    "DropTableId": "drop_monster_stage_90_sub_1"
+  },
+  {
+    "StageId": 90,
+    "SubStageIndex": 2,
+    "EncounterType": "Monster",
+    "EnemyLevel": 87,
+    "EnemyHpMultiplier": 2.5649,
+    "EnemyAtkMultiplier": 2.2361,
+    "DropTableId": "drop_monster_stage_90_sub_2"
+  },
+  {
+    "StageId": 90,
+    "SubStageIndex": 3,
+    "EncounterType": "Elite",
+    "EnemyLevel": 89,
+    "EnemyHpMultiplier": 3.0176,
+    "EnemyAtkMultiplier": 2.6316,
+    "DropTableId": "drop_elite_stage_90_sub_3"
+  },
+  {
+    "StageId": 90,
+    "SubStageIndex": 4,
+    "EncounterType": "Monster",
+    "EnemyLevel": 88,
+    "EnemyHpMultiplier": 2.5681,
+    "EnemyAtkMultiplier": 2.2549,
+    "DropTableId": "drop_monster_stage_90_sub_4"
+  },
+  {
+    "StageId": 90,
+    "SubStageIndex": 5,
+    "EncounterType": "Boss",
+    "EnemyLevel": 90,
+    "EnemyHpMultiplier": 2.9837,
+    "EnemyAtkMultiplier": 2.5945,
+    "DropTableId": "drop_boss_stage_90_sub_5"
+  },
+  {
+    "StageId": 91,
+    "SubStageIndex": 1,
+    "EncounterType": "Monster",
+    "EnemyLevel": 87,
+    "EnemyHpMultiplier": 2.4917,
+    "EnemyAtkMultiplier": 2.1456,
+    "DropTableId": "drop_monster_stage_91_sub_1"
+  },
+  {
+    "StageId": 91,
+    "SubStageIndex": 2,
+    "EncounterType": "Monster",
+    "EnemyLevel": 88,
+    "EnemyHpMultiplier": 2.5708,
+    "EnemyAtkMultiplier": 2.2412,
+    "DropTableId": "drop_monster_stage_91_sub_2"
+  },
+  {
+    "StageId": 91,
+    "SubStageIndex": 3,
+    "EncounterType": "Elite",
+    "EnemyLevel": 90,
+    "EnemyHpMultiplier": 2.9963,
+    "EnemyAtkMultiplier": 2.6131,
+    "DropTableId": "drop_elite_stage_91_sub_3"
+  },
+  {
+    "StageId": 91,
+    "SubStageIndex": 4,
+    "EncounterType": "Monster",
+    "EnemyLevel": 89,
+    "EnemyHpMultiplier": 2.5739,
+    "EnemyAtkMultiplier": 2.26,
+    "DropTableId": "drop_monster_stage_91_sub_4"
+  },
+  {
+    "StageId": 91,
+    "SubStageIndex": 5,
+    "EncounterType": "Boss",
+    "EnemyLevel": 91,
+    "EnemyHpMultiplier": 2.9904,
+    "EnemyAtkMultiplier": 2.6003,
+    "DropTableId": "drop_boss_stage_91_sub_5"
+  },
+  {
+    "StageId": 92,
+    "SubStageIndex": 1,
+    "EncounterType": "Monster",
+    "EnemyLevel": 88,
+    "EnemyHpMultiplier": 2.4974,
+    "EnemyAtkMultiplier": 2.1505,
+    "DropTableId": "drop_monster_stage_92_sub_1"
+  },
+  {
+    "StageId": 92,
+    "SubStageIndex": 2,
+    "EncounterType": "Monster",
+    "EnemyLevel": 89,
+    "EnemyHpMultiplier": 2.5767,
+    "EnemyAtkMultiplier": 2.2463,
+    "DropTableId": "drop_monster_stage_92_sub_2"
+  },
+  {
+    "StageId": 92,
+    "SubStageIndex": 3,
+    "EncounterType": "Elite",
+    "EnemyLevel": 91,
+    "EnemyHpMultiplier": 3.0032,
+    "EnemyAtkMultiplier": 2.6191,
+    "DropTableId": "drop_elite_stage_92_sub_3"
+  },
+  {
+    "StageId": 92,
+    "SubStageIndex": 4,
+    "EncounterType": "Monster",
+    "EnemyLevel": 90,
+    "EnemyHpMultiplier": 2.5557,
+    "EnemyAtkMultiplier": 2.244,
+    "DropTableId": "drop_monster_stage_92_sub_4"
+  },
+  {
+    "StageId": 92,
+    "SubStageIndex": 5,
+    "EncounterType": "Boss",
+    "EnemyLevel": 92,
+    "EnemyHpMultiplier": 2.9971,
+    "EnemyAtkMultiplier": 2.6062,
+    "DropTableId": "drop_boss_stage_92_sub_5"
+  },
+  {
+    "StageId": 93,
+    "SubStageIndex": 1,
+    "EncounterType": "Monster",
+    "EnemyLevel": 89,
+    "EnemyHpMultiplier": 2.5031,
+    "EnemyAtkMultiplier": 2.1554,
+    "DropTableId": "drop_monster_stage_93_sub_1"
+  },
+  {
+    "StageId": 93,
+    "SubStageIndex": 2,
+    "EncounterType": "Monster",
+    "EnemyLevel": 90,
+    "EnemyHpMultiplier": 2.5584,
+    "EnemyAtkMultiplier": 2.2304,
+    "DropTableId": "drop_monster_stage_93_sub_2"
+  },
+  {
+    "StageId": 93,
+    "SubStageIndex": 3,
+    "EncounterType": "Elite",
+    "EnemyLevel": 92,
+    "EnemyHpMultiplier": 3.0102,
+    "EnemyAtkMultiplier": 2.6252,
+    "DropTableId": "drop_elite_stage_93_sub_3"
+  },
+  {
+    "StageId": 93,
+    "SubStageIndex": 4,
+    "EncounterType": "Monster",
+    "EnemyLevel": 91,
+    "EnemyHpMultiplier": 2.5615,
+    "EnemyAtkMultiplier": 2.2492,
+    "DropTableId": "drop_monster_stage_93_sub_4"
+  },
+  {
+    "StageId": 93,
+    "SubStageIndex": 5,
+    "EncounterType": "Boss",
+    "EnemyLevel": 93,
+    "EnemyHpMultiplier": 3.0038,
+    "EnemyAtkMultiplier": 2.612,
+    "DropTableId": "drop_boss_stage_93_sub_5"
+  },
+  {
+    "StageId": 94,
+    "SubStageIndex": 1,
+    "EncounterType": "Monster",
+    "EnemyLevel": 90,
+    "EnemyHpMultiplier": 2.4853,
+    "EnemyAtkMultiplier": 2.1401,
+    "DropTableId": "drop_monster_stage_94_sub_1"
+  },
+  {
+    "StageId": 94,
+    "SubStageIndex": 2,
+    "EncounterType": "Monster",
+    "EnemyLevel": 91,
+    "EnemyHpMultiplier": 2.5642,
+    "EnemyAtkMultiplier": 2.2355,
+    "DropTableId": "drop_monster_stage_94_sub_2"
+  },
+  {
+    "StageId": 94,
+    "SubStageIndex": 3,
+    "EncounterType": "Elite",
+    "EnemyLevel": 93,
+    "EnemyHpMultiplier": 3.0171,
+    "EnemyAtkMultiplier": 2.6312,
+    "DropTableId": "drop_elite_stage_94_sub_3"
+  },
+  {
+    "StageId": 94,
+    "SubStageIndex": 4,
+    "EncounterType": "Monster",
+    "EnemyLevel": 92,
+    "EnemyHpMultiplier": 2.5674,
+    "EnemyAtkMultiplier": 2.2543,
+    "DropTableId": "drop_monster_stage_94_sub_4"
+  },
+  {
+    "StageId": 94,
+    "SubStageIndex": 5,
+    "EncounterType": "Boss",
+    "EnemyLevel": 94,
+    "EnemyHpMultiplier": 3.0106,
+    "EnemyAtkMultiplier": 2.6179,
+    "DropTableId": "drop_boss_stage_94_sub_5"
+  },
+  {
+    "StageId": 95,
+    "SubStageIndex": 1,
+    "EncounterType": "Monster",
+    "EnemyLevel": 91,
+    "EnemyHpMultiplier": 2.491,
+    "EnemyAtkMultiplier": 2.145,
+    "DropTableId": "drop_monster_stage_95_sub_1"
+  },
+  {
+    "StageId": 95,
+    "SubStageIndex": 2,
+    "EncounterType": "Monster",
+    "EnemyLevel": 92,
+    "EnemyHpMultiplier": 2.5701,
+    "EnemyAtkMultiplier": 2.2406,
+    "DropTableId": "drop_monster_stage_95_sub_2"
+  },
+  {
+    "StageId": 95,
+    "SubStageIndex": 3,
+    "EncounterType": "Elite",
+    "EnemyLevel": 94,
+    "EnemyHpMultiplier": 3.024,
+    "EnemyAtkMultiplier": 2.6372,
+    "DropTableId": "drop_elite_stage_95_sub_3"
+  },
+  {
+    "StageId": 95,
+    "SubStageIndex": 4,
+    "EncounterType": "Monster",
+    "EnemyLevel": 93,
+    "EnemyHpMultiplier": 2.5732,
+    "EnemyAtkMultiplier": 2.2594,
+    "DropTableId": "drop_monster_stage_95_sub_4"
+  },
+  {
+    "StageId": 95,
+    "SubStageIndex": 5,
+    "EncounterType": "Boss",
+    "EnemyLevel": 95,
+    "EnemyHpMultiplier": 3.0173,
+    "EnemyAtkMultiplier": 2.6237,
+    "DropTableId": "drop_boss_stage_95_sub_5"
+  },
+  {
+    "StageId": 96,
+    "SubStageIndex": 1,
+    "EncounterType": "Monster",
+    "EnemyLevel": 92,
+    "EnemyHpMultiplier": 2.4966,
+    "EnemyAtkMultiplier": 2.1499,
+    "DropTableId": "drop_monster_stage_96_sub_1"
+  },
+  {
+    "StageId": 96,
+    "SubStageIndex": 2,
+    "EncounterType": "Monster",
+    "EnemyLevel": 93,
+    "EnemyHpMultiplier": 2.5759,
+    "EnemyAtkMultiplier": 2.2456,
+    "DropTableId": "drop_monster_stage_96_sub_2"
+  },
+  {
+    "StageId": 96,
+    "SubStageIndex": 3,
+    "EncounterType": "Elite",
+    "EnemyLevel": 95,
+    "EnemyHpMultiplier": 3.031,
+    "EnemyAtkMultiplier": 2.6433,
+    "DropTableId": "drop_elite_stage_96_sub_3"
+  },
+  {
+    "StageId": 96,
+    "SubStageIndex": 4,
+    "EncounterType": "Monster",
+    "EnemyLevel": 94,
+    "EnemyHpMultiplier": 2.579,
+    "EnemyAtkMultiplier": 2.2645,
+    "DropTableId": "drop_monster_stage_96_sub_4"
+  },
+  {
+    "StageId": 96,
+    "SubStageIndex": 5,
+    "EncounterType": "Boss",
+    "EnemyLevel": 96,
+    "EnemyHpMultiplier": 3.024,
+    "EnemyAtkMultiplier": 2.6296,
+    "DropTableId": "drop_boss_stage_96_sub_5"
+  },
+  {
+    "StageId": 97,
+    "SubStageIndex": 1,
+    "EncounterType": "Monster",
+    "EnemyLevel": 93,
+    "EnemyHpMultiplier": 2.5023,
+    "EnemyAtkMultiplier": 2.1547,
+    "DropTableId": "drop_monster_stage_97_sub_1"
+  },
+  {
+    "StageId": 97,
+    "SubStageIndex": 2,
+    "EncounterType": "Monster",
+    "EnemyLevel": 94,
+    "EnemyHpMultiplier": 2.5817,
+    "EnemyAtkMultiplier": 2.2507,
+    "DropTableId": "drop_monster_stage_97_sub_2"
+  },
+  {
+    "StageId": 97,
+    "SubStageIndex": 3,
+    "EncounterType": "Elite",
+    "EnemyLevel": 96,
+    "EnemyHpMultiplier": 3.0379,
+    "EnemyAtkMultiplier": 2.6493,
+    "DropTableId": "drop_elite_stage_97_sub_3"
+  },
+  {
+    "StageId": 97,
+    "SubStageIndex": 4,
+    "EncounterType": "Monster",
+    "EnemyLevel": 95,
+    "EnemyHpMultiplier": 2.5848,
+    "EnemyAtkMultiplier": 2.2696,
+    "DropTableId": "drop_monster_stage_97_sub_4"
+  },
+  {
+    "StageId": 97,
+    "SubStageIndex": 5,
+    "EncounterType": "Boss",
+    "EnemyLevel": 97,
+    "EnemyHpMultiplier": 3.0307,
+    "EnemyAtkMultiplier": 2.6354,
+    "DropTableId": "drop_boss_stage_97_sub_5"
+  },
+  {
+    "StageId": 98,
+    "SubStageIndex": 1,
+    "EncounterType": "Monster",
+    "EnemyLevel": 94,
+    "EnemyHpMultiplier": 2.5079,
+    "EnemyAtkMultiplier": 2.1596,
+    "DropTableId": "drop_monster_stage_98_sub_1"
+  },
+  {
+    "StageId": 98,
+    "SubStageIndex": 2,
+    "EncounterType": "Monster",
+    "EnemyLevel": 95,
+    "EnemyHpMultiplier": 2.5875,
+    "EnemyAtkMultiplier": 2.2558,
+    "DropTableId": "drop_monster_stage_98_sub_2"
+  },
+  {
+    "StageId": 98,
+    "SubStageIndex": 3,
+    "EncounterType": "Elite",
+    "EnemyLevel": 97,
+    "EnemyHpMultiplier": 3.0448,
+    "EnemyAtkMultiplier": 2.6554,
+    "DropTableId": "drop_elite_stage_98_sub_3"
+  },
+  {
+    "StageId": 98,
+    "SubStageIndex": 4,
+    "EncounterType": "Monster",
+    "EnemyLevel": 96,
+    "EnemyHpMultiplier": 2.5907,
+    "EnemyAtkMultiplier": 2.2747,
+    "DropTableId": "drop_monster_stage_98_sub_4"
+  },
+  {
+    "StageId": 98,
+    "SubStageIndex": 5,
+    "EncounterType": "Boss",
+    "EnemyLevel": 98,
+    "EnemyHpMultiplier": 3.0374,
+    "EnemyAtkMultiplier": 2.6412,
+    "DropTableId": "drop_boss_stage_98_sub_5"
+  },
+  {
+    "StageId": 99,
+    "SubStageIndex": 1,
+    "EncounterType": "Monster",
+    "EnemyLevel": 95,
+    "EnemyHpMultiplier": 2.5358,
+    "EnemyAtkMultiplier": 2.1836,
+    "DropTableId": "drop_monster_stage_99_sub_1"
+  },
+  {
+    "StageId": 99,
+    "SubStageIndex": 2,
+    "EncounterType": "Monster",
+    "EnemyLevel": 96,
+    "EnemyHpMultiplier": 2.6163,
+    "EnemyAtkMultiplier": 2.2809,
+    "DropTableId": "drop_monster_stage_99_sub_2"
+  },
+  {
+    "StageId": 99,
+    "SubStageIndex": 3,
+    "EncounterType": "Elite",
+    "EnemyLevel": 98,
+    "EnemyHpMultiplier": 3.0788,
+    "EnemyAtkMultiplier": 2.685,
+    "DropTableId": "drop_elite_stage_99_sub_3"
+  },
+  {
+    "StageId": 99,
+    "SubStageIndex": 4,
+    "EncounterType": "Monster",
+    "EnemyLevel": 97,
+    "EnemyHpMultiplier": 2.6195,
+    "EnemyAtkMultiplier": 2.3001,
+    "DropTableId": "drop_monster_stage_99_sub_4"
+  },
+  {
+    "StageId": 99,
+    "SubStageIndex": 5,
+    "EncounterType": "Boss",
+    "EnemyLevel": 99,
+    "EnemyHpMultiplier": 3.0333,
+    "EnemyAtkMultiplier": 2.6376,
+    "DropTableId": "drop_boss_stage_99_sub_5"
+  }
+]

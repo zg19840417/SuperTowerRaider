@@ -1,0 +1,418 @@
+﻿using System;
+using UnityEngine;
+
+namespace SuperTower.Runtime.Data
+{
+    [Serializable]
+    public sealed class LanguageTextRecord
+    {
+        public string Id;
+        public string ZhCN;
+        public string EnUS;
+    }
+
+    [Serializable]
+    public sealed class GlobalConfigRecord
+    {
+        public string Id;
+        public string Value;
+        public string ValueType;
+    }
+
+    [Serializable]
+    public sealed class CharacterModelRecord
+    {
+        public string Id;
+        public string PrefixTextId;
+        public string NameTextId;
+        public string DescTextId;
+        public bool IsMonster;
+        public string RoleType;
+        public string Profession;
+        public string Element;
+        public string QualityId;
+        public string SpriteId;
+        public string DefaultRow;
+        public string TemplateSkillIds;
+        public string GuaranteedSkillIds;
+        public string SkillRollChances;
+        public string WeightId;
+        public string InitRangeId;
+        public string AptitudeRangeId;
+        public int CodexLevel;
+        public int CodexSkillLevel;
+        public int CodexMaxHp;
+        public int CodexMaxAtk;
+        public int CodexMaxSpd;
+        public int ReleaseOrderId;
+        public bool IsCollabFamily;
+        public bool Enabled;
+    }
+
+    [Serializable]
+    public sealed class CharacterInitRangeRecord
+    {
+        public string Id;
+        public int HpMin;
+        public int HpMax;
+        public int AtkMin;
+        public int AtkMax;
+        public int SpdMin;
+        public int SpdMax;
+        public int CritRateMin;
+        public int CritRateMax;
+        public int CritDamageMin;
+        public int CritDamageMax;
+        public int AccuracyMin;
+        public int AccuracyMax;
+        public int ResistanceMin;
+        public int ResistanceMax;
+    }
+
+    [Serializable]
+    public sealed class CharacterAptitudeRangeRecord
+    {
+        public string Id;
+        public float HpAptMin;
+        public float HpAptMax;
+        public float AtkAptMin;
+        public float AtkAptMax;
+        public float SpdAptMin;
+        public float SpdAptMax;
+        public float CritRateAptMin;
+        public float CritRateAptMax;
+        public float CritDamageAptMin;
+        public float CritDamageAptMax;
+        public float AccuracyAptMin;
+        public float AccuracyAptMax;
+        public float ResistanceAptMin;
+        public float ResistanceAptMax;
+    }
+
+    [Serializable]
+    public sealed class CharacterRatingWeightRecord
+    {
+        public string Id;
+        public string RoleType;
+        public float HpWeight;
+        public float AtkWeight;
+        public float SpdWeight;
+    }
+
+    [Serializable]
+    public sealed class CharacterExpRecord
+    {
+        public int Level;
+        public int ExpToNext;
+        public int TotalExp;
+    }
+
+    [Serializable]
+    public sealed class SkillRecord
+    {
+        public string Id;
+        public string NameTextId;
+        public string DescTextId;
+        public string SkillTier;
+        public string SkillCategory;
+        public string SkillType;
+        public string TargetType;
+        public float Power;
+        public int FlatValue;
+        public int Cooldown;
+        public int Duration;
+        public string BuffStat;
+        public int ReleaseChance;
+        public string EffectIds;
+        public string IconId;
+        public string EffectId;
+        public bool Enabled;
+        public string Tags;
+        public string ExclusiveGroup;
+        public string AcquireType;
+        public string PowerSource;
+        public float PowerLevel1;
+        public float PowerLevel2;
+        public float PowerLevel3;
+        public float PowerLevel4;
+        public int CooldownLevel1;
+        public int CooldownLevel2;
+        public int CooldownLevel3;
+        public int CooldownLevel4;
+        public string Mechanics;
+        public string MechanicParams;
+    }
+
+    [Serializable]
+    public sealed class SkillEffectRecord
+    {
+        public string Id;
+        public string NameTextId;
+        public string EffectKind;
+        public string EffectType;
+        public float Value;
+        public int Duration;
+        public bool Enabled;
+        public string DispelType;
+        public bool IsMechanic;
+    }
+
+    [Serializable]
+    public sealed class InscriptionBookQualityRecord
+    {
+        public string Id;
+        public string NameTextId;
+        public string Color;
+        public int ResonancePoint;
+        public int SellGoldBase;
+        public int SortOrder;
+    }
+
+    [Serializable]
+    public sealed class InscriptionBookRecord
+    {
+        public string Id;
+        public string FamilyId;
+        public string Tier;
+        public string InscriptionType;
+        public string ResonanceId;
+        public string NameTextId;
+        public string DescTextId;
+        public string QualityId;
+        public string MainStat;
+        public float MainMin;
+        public float MainMax;
+        public string SubStatPool;
+        public int SubStatCount;
+        public int SellGold;
+        public string IconId;
+        public bool Enabled;
+    }
+
+    [Serializable]
+    public sealed class InscriptionResonanceRecord
+    {
+        public string Id;
+        public string InscriptionType;
+        public string NameTextId;
+        public string DescTextId;
+        public string Effect3;
+        public float Value3;
+        public string Effect6;
+        public float Value6;
+        public bool Enabled;
+    }
+
+    [Serializable]
+    public sealed class TowerStageRecord
+    {
+        public int StageId;
+        public string NameTextId;
+        public int ProgressRequired;
+        public string EnemyPoolId;
+        public string BossGroupId;
+        public int MonsterExp;
+        public int BossExp;
+        public int MonsterGoldMin;
+        public int MonsterGoldMax;
+        public int BossGoldMin;
+        public int BossGoldMax;
+        public string MonsterDropTableId;
+        public string BossDropTableId;
+        public int RoundLimit;
+    }
+
+    [Serializable]
+    public sealed class TowerEnemyPoolRecord
+    {
+        public string PoolId;
+        public string CharacterModelId;
+        public int MinLevel;
+        public int MaxLevel;
+        public int Weight;
+        public int MinCount;
+        public int MaxCount;
+        public string RowPreference;
+    }
+
+    [Serializable]
+    public sealed class TowerPowerTargetRecord
+    {
+        public int StageId;
+        public int ExpectedPlayerLevel;
+        public int ExpectedMemberCount;
+        public int ExpectedSkill1Level;
+        public int ExpectedSkill2Level;
+        public int ExpectedSkill3Level;
+        public float ExpectedSkillRatingMultiplier;
+        public int ExpectedUnlockedInscriptionSlots;
+        public int ExpectedInscriptionCount;
+        public string ExpectedInscriptionQuality;
+        public float ExpectedInscriptionRatingMultiplier;
+        public int ExpectedFamilyPrestigeLevel;
+        public float ExpectedFamilyPrestigeRatingMultiplier;
+        public float ExpectedMemberPower;
+        public float ExpectedTeamPower;
+        public float MonsterPowerRatio;
+        public float ElitePowerRatio;
+        public float BossPowerRatio;
+        public float MonsterRequiredTeamPower;
+        public float EliteRequiredTeamPower;
+        public float BossRequiredTeamPower;
+    }
+
+    [Serializable]
+    public sealed class TowerSubStageRecord
+    {
+        public int StageId;
+        public int SubStageIndex;
+        public string EncounterType;
+        public int EnemyLevel;
+        public float EnemyHpMultiplier;
+        public float EnemyAtkMultiplier;
+        public string DropTableId;
+    }
+
+    [Serializable]
+    public sealed class EnemyLevelStatMultiplierRecord
+    {
+        public int Level;
+        public float HpMultiplier;
+        public float AtkMultiplier;
+    }
+
+    [Serializable]
+    public sealed class TowerBossCharacterRewardRecord
+    {
+        public int StageId;
+        public string CharacterModelId;
+    }
+
+    [Serializable]
+    public sealed class BossGroupRecord
+    {
+        public string GroupId;
+        public int SlotIndex;
+        public string CharacterModelId;
+        public int Level;
+        public string Row;
+        public int Column;
+        public float StatMultiplier;
+        public string SkillOverride;
+    }
+
+    [Serializable]
+    public sealed class DropTableRecord
+    {
+        public string DropTableId;
+        public string DropItemId;
+        public string DropType;
+        public string RefId;
+        public int Weight;
+        public int MinCount;
+        public int MaxCount;
+        public string QualityId;
+        public int StageMin;
+        public int StageMax;
+    }
+
+    [Serializable]
+    public sealed class DungeonDefinitionRecord
+    {
+        public string Id;
+        public string NameTextId;
+        public string DungeonType;
+        public int UnlockAccountLevel;
+        public int MaxStage;
+        public string TeamPresetId;
+        public string BackgroundId;
+        public string BossSpriteId;
+        public string ElementRule;
+        public string RewardMode;
+    }
+
+    [Serializable]
+    public sealed class DungeonStageRecord
+    {
+        public string DungeonId;
+        public int StageIndex;
+        public int DisplayLevel;
+        public int StaminaCost;
+        public int RequiredAccountLevel;
+        public string DropTableId;
+        public int FirstClearDiamond;
+        public string FirstClearGoldFormula;
+    }
+
+    [Serializable]
+    public sealed class DungeonEncounterRecord
+    {
+        public string DungeonId;
+        public int StageIndex;
+        public int SubStageIndex;
+        public string EncounterType;
+        public int EnemyLevel;
+        public float EnemyHpMultiplier;
+        public float EnemyAtkMultiplier;
+        public string EnemyGroupId;
+    }
+
+    [Serializable]
+    public sealed class DungeonEnemyGroupRecord
+    {
+        public string GroupId;
+        public int SlotIndex;
+        public string CharacterModelId;
+        public string Row;
+        public int Column;
+        public string EnemyType;
+        public float HpMultiplier;
+        public float AtkMultiplier;
+        public string SkillOverride;
+        public string MechanicIconIds;
+    }
+
+    [Serializable]
+    public sealed class InitialPlayerDataRecord
+    {
+        public string Id;
+        public string DataType;
+        public string RefId;
+        public int Count;
+        public int Level;
+        public int TeamSlot;
+        public string Row;
+        public int Column;
+    }
+
+    [Serializable]
+    public sealed class GameDataJsonFiles
+    {
+        public TextAsset LanguageText;
+        public TextAsset GlobalConfig;
+        public TextAsset CharacterModel;
+        public TextAsset CharacterInitRange;
+        public TextAsset CharacterAptitudeRange;
+        public TextAsset CharacterRatingWeight;
+        public TextAsset CharacterExp;
+        public TextAsset Skill;
+        public TextAsset SkillEffect;
+        public TextAsset InscriptionBookQuality;
+        public TextAsset InscriptionBook;
+        public TextAsset InscriptionResonance;
+        public TextAsset TowerStage;
+        public TextAsset TowerPowerTarget;
+        public TextAsset TowerSubStage;
+        public TextAsset EnemyLevelStatMultiplier;
+        public TextAsset TowerBossCharacterReward;
+        public TextAsset TowerEnemyPool;
+        public TextAsset BossGroup;
+        public TextAsset DungeonDefinition;
+        public TextAsset DungeonStage;
+        public TextAsset DungeonEncounter;
+        public TextAsset DungeonEnemyGroup;
+        public TextAsset DropTable;
+        public TextAsset InitialPlayerData;
+    }
+}
+

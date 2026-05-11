@@ -1,0 +1,912 @@
+﻿using System;
+using System.IO;
+using System.Collections.Generic;
+using System.Reflection;
+using SuperTower.Runtime.Battle;
+using SuperTower.Runtime.Characters;
+using SuperTower.Runtime.Data;
+using SuperTower.Runtime.Player;
+using SuperTower.Runtime.Save;
+using SuperTower.Runtime.Tower;
+
+namespace SuperTower.Runtime.Smoke
+{
+    public sealed class GameRuntimeRegressionSuite
+    {
+        private readonly GameDataStore store;
+
+        public GameRuntimeRegressionSuite(GameDataStore store)
+        {
+            this.store = store ?? throw new ArgumentNullException(nameof(store));
+        }
+
+        public RuntimeRegressionResult Run()
+        {
+            var result = new RuntimeRegressionResult();
+            RunCase(result, "鏂版父鎴忓垵濮嬪寲", TestNewGame);
+            RunCase(result, "Replica characters use fixed skills", TestBirthSkillPoolRules);
+            RunCase(result, "Character refine and fusion modes", TestCharacterRefineAndFusionModes);
+            RunCase(result, "闃熶紞涓婇樀澶辫触涓嶆薄鏌撶姸鎬?", TestDeployFailureKeepsState);
+            RunCase(result, "瀛樻。鍚庡疄渚?ID 涓嶉噸澶?", TestPersistentInstanceIndexes);
+            RunCase(result, "灏忔€垬閾捐矾鍙墽琛?", TestMonsterBattle);
+            RunCase(result, "Early monster count ramp", TestEarlyMonsterCountRamp);
+            RunCase(result, "Defense monsters stay front row", TestDefenseMonstersStayFrontRow);
+            RunCase(result, "Enemy unit scaling", TestEnemyUnitScaling);
+            RunCase(result, "Encounter generation and rewards", TestEncounterGenerationAndRewards);
+            RunCase(result, "Boss encounter shape", RequireBossEncounterShape);
+            RunCase(result, "璐﹀彿绛夌骇涓庨噾甯佸煿鍏?", TestAccountLevelAndTraining);
+            RunCase(result, "鍏冪礌鍏嬪埗浼ゅ", TestElementDamageMultiplier);
+            RunCase(result, "鑱屼笟闃插尽鍑忎激", TestProfessionDefenseReduction);
+            RunCase(result, "榛樿鐩爣閫夋嫨浼樺厛绾?", TestDefaultTargetPriority);
+            RunCase(result, "Battle unit ids include side", TestBattleUnitIdsIncludeSide);
+            RunCase(result, "Speed controls action frequency", TestSpeedControlsActionFrequency);
+            RunCase(result, "Skill cooldown persists across battles", TestSkillCooldownPersistsAcrossBattles);
+            RunCase(result, "Area damage rolls per target", TestAreaDamageRollsPerTarget);
+            RunCase(result, "Same effect buffs merge", TestSameEffectBuffsMerge);
+            RunCase(result, "Damage reductions multiply", TestDamageReductionsMultiply);
+            RunCase(result, "Invincible blocks damage and debuffs", TestInvincibleBlocksDamageAndDebuffs);
+            RunCase(result, "Poison stacks merge and decay", TestPoisonStacksMergeAndDecay);
+            return result;
+        }
+
+        private static void RunCase(RuntimeRegressionResult result, string name, Action action)
+        {
+            try
+            {
+                action();
+                result.Pass(name);
+            }
+            catch (Exception ex)
+            {
+                result.Fail(name + ": " + ex.Message);
+            }
+        }
+
+        private void TestNewGame()
+        {
+            var runtime = CreateRuntime();
+            var state = runtime.StartNewGame();
+            Require(runtime.State.Characters.Count == 2, "初始小人数量应为 2");
+            Require(runtime.State.Gold == 100, "鍒濆閲戝竵搴斾负 100");
+            Require(runtime.State.CurrentStage == 1, "鍒濆濉斿眰搴斾负 1");
+            Require(runtime.State.AccountLevel == 1, "鍒濆璐﹀彿绛夌骇搴斾负 1");
+            foreach (var character in runtime.State.Characters)
+            {
+                RequireInitialStatPoints(character);
+                RequireAptitudeBudget(character);
+            }
+
+            Require(state.Characters.Exists(character => character.ModelId == "char_sw_water_living_armor"), "初始小人应包含水活体铠甲");
+            Require(state.Characters.Exists(character => character.ModelId == "char_sw_fire_martialcat"), "初始小人应包含火武斗猫");
+            foreach (var character in state.Characters)
+            {
+                Require(character.SkillLevels != null && character.SkillLevels.Count == character.SkillIds.Length, "初始小人每个技能都应有等级记录");
+                Require(character.GetSkillLevel(character.SkillIds[0]) == 1, "1级初始小人应只有1技能为1级");
+                Require(character.GetSkillLevel(character.SkillIds[1]) == 0, "1级初始小人2技能应未解锁");
+                Require(character.GetSkillLevel(character.SkillIds[2]) == 0, "1级初始小人3技能应未解锁");
+            }
+
+            Require(runtime.Team.ValidateTeam(runtime.State).Success, "鍒濆闃熶紞搴斿悎娉?");
+        }
+
+        private void TestBirthSkillPoolRules()
+        {
+            var raoqElements = new[] { "water", "fire", "wind", "light", "dark" };
+            foreach (var element in raoqElements)
+            {
+                var modelId = "char_sw_" + element + "_inugami";
+                Require(store.CharacterModelById.ContainsKey(modelId), "复刻角色家族应生成五属性模板：" + modelId);
+            }
+
+            Require(
+                FamilyPrestigeService.GetFamilyId("char_sw_water_inugami")
+                == FamilyPrestigeService.GetFamilyId("char_sw_fire_inugami"),
+                "同角色不同元素应共用家族声望");
+
+            foreach (var model in store.CharacterModels)
+            {
+                Require(
+                    model.Id.StartsWith("char_sw_", StringComparison.Ordinal)
+                    || model.Id.StartsWith("monster_sw_scenario_", StringComparison.Ordinal),
+                    "角色模板必须来自魔灵复刻：" + model.Id);
+                var skills = store.SplitIds(model.TemplateSkillIds);
+                var guaranteed = store.SplitIds(model.GuaranteedSkillIds);
+                Require(skills.Length == 3, "复刻模板应固定 3 个技能：" + model.Id);
+                Require(guaranteed.Length == 3, "复刻模板 3 个技能应全部必带：" + model.Id);
+                Require(model.SkillRollChances == "100,100,100", "复刻模板技能概率应全部为 100：" + model.Id);
+                foreach (var skillId in skills)
+                {
+                    Require(skillId.StartsWith("skill_sw_", StringComparison.Ordinal), "模板技能必须来自魔灵复刻：" + skillId);
+                }
+            }
+        }
+
+        private void TestCharacterRefineAndFusionModes()
+        {
+            var runtime = CreateRuntime();
+            var state = runtime.StartNewGame();
+            var firstWaterDefense = CreateManualCharacter(state, "char_sw_light_vagabond", 0, "Front", 1);
+            var secondWaterDefense = CreateManualCharacter(state, "char_sw_light_vagabond", 0, "Front", 2);
+            state.Characters.Add(firstWaterDefense);
+            state.Characters.Add(secondWaterDefense);
+
+            var refine = runtime.FuseCharacters(firstWaterDefense.InstanceId, secondWaterDefense.InstanceId);
+            Require(refine.Success, "相同英雄合成应成功进入洗炼");
+            Require(refine.Mode == "Refine", "相同英雄合成模式应为 Refine");
+            Require(refine.NewCharacter.Level == 1 && refine.NewCharacter.TeamSlot == 0, "洗炼结果应重置为 1 级且不上阵");
+            Require(refine.NewCharacter.ModelId == "char_sw_light_vagabond", "洗炼结果应保持同一角色模板");
+
+            var waterAttack = CreateManualCharacter(state, "char_sw_water_phoenix", 0, "Back", 1);
+            var windSupport = CreateManualCharacter(state, "char_sw_wind_griffon", 0, "Back", 2);
+            state.Characters.Add(waterAttack);
+            state.Characters.Add(windSupport);
+
+            var fusion = runtime.FuseCharacters(waterAttack.InstanceId, windSupport.InstanceId);
+            Require(fusion.Success, "不同英雄合成应成功进入融合");
+            Require(fusion.Mode == "Fusion", "不同英雄合成模式应为 Fusion");
+            Require(fusion.NewCharacter.Level == 1 && fusion.NewCharacter.TeamSlot == 0, "融合结果应重置为 1 级且不上阵");
+            Require(fusion.NewCharacter.Aptitudes.Hp > 0f && fusion.NewCharacter.BaseStats.Hp > 0, "融合结果应重新计算满级目标属性和1级基础属性");
+        }
+
+        private void TestDeployFailureKeepsState()
+        {
+            var runtime = CreateRuntime();
+            var state = runtime.StartNewGame();
+            var first = state.Characters[0];
+            var second = state.Characters[1];
+            var blocker = CreateManualCharacter(state, "regression_blocker", 3, "Back", 1);
+            state.Characters.Add(blocker);
+
+            var firstSlot = first.TeamSlot;
+            var firstRow = first.Row;
+            var firstColumn = first.Column;
+            var secondSlot = second.TeamSlot;
+            var secondRow = second.Row;
+            var secondColumn = second.Column;
+
+            var deploy = runtime.DeployCharacter(second.InstanceId, first.TeamSlot, blocker.Row, blocker.Column);
+            Require(!deploy.Success, "鍐茬獊绔欎綅涓婇樀搴斿け璐?");
+            Require(first.TeamSlot == firstSlot && first.Row == firstRow && first.Column == firstColumn, "鍘熸Ы浣嶅皬浜轰笉搴斿彉鍖?");
+            Require(second.TeamSlot == secondSlot && second.Row == secondRow && second.Column == secondColumn, "鍙戣捣涓婇樀灏忎汉涓嶅簲鍙樺寲");
+            Require(runtime.Team.ValidateTeam(state).Success, "澶辫触鍚庨槦浼嶄粛搴斿悎娉?");
+        }
+
+
+
+        private void TestPersistentInstanceIndexes()
+        {
+            var directory = Path.Combine(Path.GetTempPath(), "supertower_regression_" + Guid.NewGuid().ToString("N"));
+            var saveService = new SaveService(directory, "save.json");
+            try
+            {
+                var runtime = CreateRuntime(saveService);
+                var state = runtime.StartNewGame();
+                state.AccountLevel = 3;
+                state.BattlePlaybackSpeed = 2f;
+                var firstCharacterId = state.CreateCharacterInstanceId();
+                var save = runtime.SaveGame();
+                Require(save.Success, "淇濆瓨搴旀垚鍔?");
+
+                var loadedRuntime = CreateRuntime(saveService);
+                var load = loadedRuntime.LoadGame();
+                Require(load.Success, "璇诲彇搴旀垚鍔?");
+                Require(loadedRuntime.State.AccountLevel == 3, "璇绘。鍚庤处鍙风瓑绾у簲淇濈暀");
+                Require(Math.Abs(loadedRuntime.State.BattlePlaybackSpeed - 2f) < 0.01f, "读取后战斗倍速应保留");
+                var nextCharacterId = loadedRuntime.State.CreateCharacterInstanceId();
+                Require(nextCharacterId != firstCharacterId, "璇绘。鍚庡皬浜ID 涓嶅簲閲嶅");
+            }
+            finally
+            {
+                if (Directory.Exists(directory))
+                {
+                    Directory.Delete(directory, true);
+                }
+            }
+        }
+
+        private void TestMonsterBattle()
+        {
+            var runtime = CreateRuntime();
+            var state = runtime.StartNewGame();
+            var run = runtime.RunMonsterBattle();
+            Require(run.Battle != null, "灏忔€垬搴旇繑鍥炴垬鏂楃粨鏋?");
+            Require(
+                run.Battle.Status == BattleResultStatus.PlayerWin
+                || run.Battle.Status == BattleResultStatus.EnemyWin
+                || run.Battle.Status == BattleResultStatus.RoundLimitReached,
+                "灏忔€垬鐘舵€佸簲鍚堟硶");
+        }
+
+        private void TestEnemyUnitScaling()
+        {
+            var factory = new CharacterInstanceFactory(store, 1001);
+            var model = store.CharacterModels[0];
+            var minEnemy = factory.CreateEnemyBattleCharacter(model.Id, 1, "Front", 1);
+            var levelNineEnemy = factory.CreateEnemyBattleCharacter(model.Id, 9, "Front", 1);
+            var levelTenEnemy = factory.CreateEnemyBattleCharacter(model.Id, 10, "Front", 1);
+            var levelNineteenEnemy = factory.CreateEnemyBattleCharacter(model.Id, 19, "Front", 1);
+            var levelNinetyEnemy = factory.CreateEnemyBattleCharacter(model.Id, 90, "Front", 1);
+            var maxEnemy = factory.CreateEnemyBattleCharacter(model.Id, 99, "Front", 1);
+
+            Require(Math.Abs(minEnemy.StatMultiplier - 1f) <= 0.001f, "1级怪物修正系数应为 100%");
+            Require(Math.Abs(maxEnemy.StatMultiplier - 1f) <= 0.001f, "99级怪物不再使用等级线性修正");
+            Require(maxEnemy.GetSkillLevel(maxEnemy.SkillIds[0]) == 4, "99级敌方1技能应达到4级上限");
+            Require(maxEnemy.GetSkillLevel(maxEnemy.SkillIds[1]) == 3, "99级敌方2技能应达到3级上限");
+            Require(maxEnemy.GetSkillLevel(maxEnemy.SkillIds[2]) == 3, "99级敌方3技能应达到3级上限");
+        }
+
+        private void TestEarlyMonsterCountRamp()
+        {
+            var player = CreateBattleTestCharacter("early_count_player", "Defense", "Water", 1000, 100, 100);
+            var players = new System.Collections.Generic.List<CharacterInstance> { player };
+            var factory = new TowerBattleFactory(store, 1001);
+            for (var stage = 1; stage <= 5; stage++)
+            {
+                var setup = factory.CreateMonsterBattle(stage, players);
+                Require(GetEnemyUnitBudget(setup.Enemies) == stage, "第 " + stage + " 层小怪单位预算应等于层数");
+                var eliteCount = CountEliteEnemies(setup.Enemies);
+                if (stage <= 2)
+                {
+                    Require(eliteCount == 0, "前 2 层不应出现精英怪");
+                }
+
+                Require(eliteCount <= 1, "前 5 层最多只能出现 1 只精英怪");
+            }
+
+            var stageSix = factory.CreateMonsterBattle(6, players);
+            Require(GetEnemyUnitBudget(stageSix.Enemies) == 5, "第 6 层开始小怪战应固定 5 单位预算");
+        }
+
+        private void TestDefenseMonstersStayFrontRow()
+        {
+            var player = CreateBattleTestCharacter("monster_row_player", "Defense", "Water", 1000, 100, 100);
+            var players = new System.Collections.Generic.List<CharacterInstance> { player };
+            for (var seed = 1; seed <= 40; seed++)
+            {
+                var factory = new TowerBattleFactory(store, seed);
+                for (var stage = 1; stage <= 12; stage++)
+                {
+                    var setup = factory.CreateMonsterBattle(stage, players);
+                    foreach (var enemy in setup.Enemies)
+                    {
+                        if (enemy.Profession != "Defense")
+                        {
+                            continue;
+                        }
+
+                        Require(enemy.Row == "Front", "防御职业小怪只能出现在前排");
+                    }
+                }
+            }
+        }
+
+        private void TestEncounterGenerationAndRewards()
+        {
+            var runtime = CreateRuntime();
+            var state = runtime.StartNewGame();
+            var win = new BattleResult { Status = BattleResultStatus.PlayerWin, EncounterType = "Monster" };
+            var startGold = state.Gold;
+            var monsterReward = runtime.SettleMonsterBattle(win);
+            Require(monsterReward.Gold == 10, "1层小怪金币应为层数乘 10");
+            Require(state.Gold == startGold + monsterReward.Gold, "小怪金币应写入账号");
+
+            state.StageProgress = store.TowerStageById[state.CurrentStage].ProgressRequired;
+            var goldBeforeBoss = state.Gold;
+            var diamondBeforeBoss = state.Diamond;
+            var characterCountBeforeBoss = state.Characters.Count;
+            var bossReward = runtime.SettleBossBattle(new BattleResult { Status = BattleResultStatus.PlayerWin, EncounterType = "Boss" });
+            Require(bossReward.Gold == 0, "BOSS 不应掉落金币");
+            Require(bossReward.Diamond == 100, "BOSS 应掉落 100 钻石");
+            Require(state.Gold == goldBeforeBoss, "BOSS 结算不应改变金币");
+            Require(state.Diamond == diamondBeforeBoss + 100, "BOSS 钻石应写入账号");
+            Require(bossReward.Characters.Count == 1, "第 1 层 BOSS 胜利应固定掉落第 3 名角色");
+            Require(state.Characters.Count == characterCountBeforeBoss + 1, "BOSS 掉落角色应写入账号角色列表");
+            Require(
+                bossReward.Characters[0].Element == "Water"
+                || bossReward.Characters[0].Element == "Fire"
+                || bossReward.Characters[0].Element == "Wind",
+                "BOSS 掉落角色只能来自水火风三系");
+            Require(bossReward.Characters[0].ModelId == "char_sw_wind_inugami", "第 1 层 BOSS 应固定奖励风犬神辅助");
+
+            RequireFindEliteEncounter();
+        }
+
+        private void RequireFindEliteEncounter()
+        {
+            var player = CreateBattleTestCharacter("encounter_player", "Defense", "Water", 1000, 100, 100);
+            for (var seed = 1; seed <= 200; seed++)
+            {
+                var factory = new TowerBattleFactory(store, seed);
+                var setup = factory.CreateMonsterBattle(6, new System.Collections.Generic.List<CharacterInstance> { player });
+                var elite = setup.Enemies.Find(enemy => enemy.EnemyType == "精英");
+                if (elite == null)
+                {
+                    continue;
+                }
+
+                Require(setup.EncounterType == "Monster", "精英单位仍属于小怪战斗");
+                Require(GetEnemyUnitBudget(setup.Enemies) == 5, "含精英的小怪战仍应保持 5 单位预算");
+                Require(elite.Element == "Light" || elite.Element == "Dark", "精英怪应来自光/暗元素");
+                Require(Math.Abs(elite.HpStatMultiplier - 1.8f) <= 0.001f, "精英生命修正应为 2单位强度乘等级生命系数");
+                Require(Math.Abs(elite.AtkStatMultiplier - 1.08f) <= 0.001f, "精英攻击修正应为 1.5倍乘等级攻击系数");
+                Require(Math.Abs(elite.SpdStatMultiplier - 1f) <= 0.001f, "精英速度不应额外修正");
+                foreach (var enemy in setup.Enemies)
+                {
+                    if (enemy.EnemyType == "精英")
+                    {
+                        continue;
+                    }
+
+                    Require(enemy.Element != "Light" && enemy.Element != "Dark", "普通小怪不能来自光/暗元素");
+                }
+
+                return;
+            }
+
+            throw new InvalidOperationException("未能在固定种子范围内生成精英单位");
+        }
+
+        private void RequireBossEncounterShape()
+        {
+            var player = CreateBattleTestCharacter("boss_shape_player", "Defense", "Water", 1000, 100, 100);
+            var factory = new TowerBattleFactory(store, 1001);
+            var setup = factory.CreateBossBattle(1, new System.Collections.Generic.List<CharacterInstance> { player });
+            Require(setup.Enemies.Count == 3, "BOSS 战应生成 1 个首领 + 2 个小怪");
+            Require(setup.Enemies[0].EnemyType == "首领", "BOSS 战敌人类型应为首领");
+            Require(setup.Enemies[0].ModelId.StartsWith("char_sw_", StringComparison.Ordinal), "BOSS 应来自复刻角色池");
+            Require(setup.Enemies[0].Element == "Light" || setup.Enemies[0].Element == "Dark", "BOSS 只能是光或暗元素");
+            Require(Math.Abs(setup.Enemies[0].HpStatMultiplier - 0.82f) <= 0.001f, "第 1 层首领生命应为 2.5单位强度的 40% 乘等级生命系数");
+            Require(Math.Abs(setup.Enemies[0].AtkStatMultiplier - 0.42f) <= 0.001f, "第 1 层首领攻击应为 1.75倍攻击的 40% 乘等级攻击系数");
+            Require(Math.Abs(setup.Enemies[0].SpdStatMultiplier - 1f) <= 0.001f, "BOSS 速度不应额外修正");
+            for (var i = 1; i < setup.Enemies.Count; i++)
+            {
+                Require(setup.Enemies[i].EnemyType == "小怪", "BOSS 战随从应为小怪");
+                Require(setup.Enemies[i].Element != "Light" && setup.Enemies[i].Element != "Dark", "BOSS 战随从不能来自光/暗元素");
+                Require(Math.Abs(setup.Enemies[i].HpStatMultiplier - 0.328f) <= 0.001f, "第 1 层 BOSS 战随从应吃 40% 早期削弱和等级生命系数");
+                Require(Math.Abs(setup.Enemies[i].AtkStatMultiplier - 0.24f) <= 0.001f, "第 1 层 BOSS 战随从应吃 40% 早期削弱和等级攻击系数");
+            }
+
+            var stageSix = factory.CreateBossBattle(6, new System.Collections.Generic.List<CharacterInstance> { player });
+            Require(stageSix.Enemies.Count == 3, "第 6 层 BOSS 战也应生成 1 个首领 + 2 个小怪");
+            Require(Math.Abs(stageSix.Enemies[0].HpStatMultiplier - 2.15f) <= 0.001f, "第 6 层首领生命应使用完整 2.5单位强度乘等级生命系数");
+            Require(Math.Abs(stageSix.Enemies[0].AtkStatMultiplier - 1.1375f) <= 0.001f, "第 6 层首领攻击应使用 1.75倍攻击强度乘等级攻击系数");
+            Require(Math.Abs(stageSix.Enemies[1].HpStatMultiplier - 0.86f) <= 0.001f, "第 6 层 BOSS 战随从应为 1单位强度乘等级生命系数");
+            Require(Math.Abs(stageSix.Enemies[2].AtkStatMultiplier - 0.65f) <= 0.001f, "第 6 层 BOSS 战随从应为 1单位强度乘等级攻击系数");
+        }
+
+        private static int GetEnemyUnitBudget(System.Collections.Generic.List<CharacterInstance> enemies)
+        {
+            var result = 0;
+            foreach (var enemy in enemies)
+            {
+                result += enemy.EnemyType == "精英" ? 2 : 1;
+            }
+
+            return result;
+        }
+
+        private static int CountEliteEnemies(System.Collections.Generic.List<CharacterInstance> enemies)
+        {
+            var result = 0;
+            foreach (var enemy in enemies)
+            {
+                if (enemy.EnemyType == "精英")
+                {
+                    result++;
+                }
+            }
+
+            return result;
+        }
+
+        private void TestAccountLevelAndTraining()
+        {
+            var runtime = CreateRuntime();
+            var state = runtime.StartNewGame();
+            var character = state.Characters[0];
+            character.Exp = 0;
+            var startLevel = character.Level;
+
+            runtime.SettleMonsterBattle(new BattleResult { Status = BattleResultStatus.PlayerWin });
+            Require(character.Level == startLevel, "灏忔€儨鍒╀笉搴旂洿鎺ユ彁鍗囧皬浜虹瓑绾?");
+            Require(character.Exp == 0, "灏忔€儨鍒╀笉搴斿鍔犲皬浜虹粡楠?");
+
+            var stage = store.TowerStageById[state.CurrentStage];
+            state.StageProgress = stage.ProgressRequired;
+            var accountLevel = state.AccountLevel;
+            runtime.SettleBossBattle(new BattleResult { Status = BattleResultStatus.PlayerWin });
+            Require(state.AccountLevel == accountLevel + 1, "BOSS 鑳滃埄搴旀彁鍗囪处鍙风瓑绾?");
+
+            character.Level = 1;
+            state.Gold = 100000;
+            var train = runtime.TrainCharacter(character.InstanceId);
+            Require(train.Success, "閲戝竵瓒冲涓旀湭杈句笂闄愭椂搴旇兘鍩瑰吇鍗囩骇");
+            Require(character.Level == 2, "鍩瑰吇鍚庡皬浜虹瓑绾у簲 +1");
+            var goldAfterTrain = state.Gold;
+            var reset = runtime.ResetCharacter(character.InstanceId);
+            Require(reset.Success, "已升级小人应能重置");
+            Require(character.Level == 1, "重置后小人等级应变为1");
+            Require(state.Gold == goldAfterTrain + train.GoldCost, "重置应返还已消耗金币");
+        }
+
+        private void TestElementDamageMultiplier()
+        {
+            var player = CreateBattleTestCharacter("element_player", "Support", "Water", 100, 300, 50);
+            var enemy = CreateBattleTestCharacter("element_enemy", "Support", "Fire", 1000, 10, 1);
+            var battle = new BattleSimulator(store).Simulate(
+                new[] { player },
+                new[] { enemy },
+                new BattleOptions { RoundLimit = 1, RandomSeed = 1001 });
+
+            Require(battle.Logs.Count > 0, "鍏冪礌鎴樻枟搴斾骇鐢熻鍔ㄦ棩蹇?");
+            Require(battle.Logs[0].TargetChanges.Count > 0, "鍏冪礌鎴樻枟搴斾骇鐢熶激瀹虫棩蹇?");
+            Require(battle.Logs[0].TargetChanges[0].Value == 120, "水打火应造成 120% 伤害");
+        }
+
+        private void TestProfessionDefenseReduction()
+        {
+            var player = CreateBattleTestCharacter("profession_player", "Support", "Water", 100, 300, 50);
+            var enemy = CreateBattleTestCharacter("profession_enemy", "Defense", "Water", 1000, 10, 1);
+            var battle = new BattleSimulator(store).Simulate(
+                new[] { player },
+                new[] { enemy },
+                new BattleOptions { RoundLimit = 1, RandomSeed = 1001 });
+
+            Require(battle.Logs.Count > 0, "鑱屼笟鎴樻枟搴斾骇鐢熻鍔ㄦ棩蹇?");
+            Require(battle.Logs[0].TargetChanges.Count > 0, "鑱屼笟鎴樻枟搴斾骇鐢熶激瀹虫棩蹇?");
+            Require(battle.Logs[0].TargetChanges[0].Value == 70, "防御职业应降低 30% 直接伤害");
+        }
+
+        private void TestDefaultTargetPriority()
+        {
+            var player = CreateBattleTestCharacter("target_player", "Support", "Water", 100, 100, 100);
+            var frontBlocker = CreateBattleTestCharacter("target_front_blocker", "Support", "Water", 1000, 10, 1, "Front", 1);
+            var blockedBackTank = CreateBattleTestCharacter("target_blocked_back_tank", "Defense", "Fire", 10, 10, 1, "Back", 1);
+            var reachableBackTank = CreateBattleTestCharacter("target_reachable_back_tank", "Defense", "Fire", 1000, 10, 1, "Back", 2);
+            var battle = new BattleSimulator(store).Simulate(
+                new[] { player },
+                new[] { frontBlocker, blockedBackTank, reachableBackTank },
+                new BattleOptions { RoundLimit = 1, RandomSeed = 1001 });
+
+            Require(battle.Logs.Count > 0, "鐩爣閫夋嫨鎴樻枟搴斾骇鐢熻鍔ㄦ棩蹇?");
+            Require(battle.Logs[0].TargetIds.Count > 0, "鐩爣閫夋嫨鎴樻枟搴斾骇鐢熺洰鏍?");
+            Require(
+                battle.Logs[0].TargetIds[0] == "enemy:" + reachableBackTank.InstanceId,
+                "榛樿鐩爣搴旇烦杩囪鍚屽垪鍓嶆帓淇濇姢鐨勫悗鎺掞紝骞朵紭鍏堥€夋嫨鍙攣瀹氬潶鍏?鍏嬪埗鐩爣");
+        }
+
+        private void TestBattleUnitIdsIncludeSide()
+        {
+            var player = CreateBattleTestCharacter("shared_unit_id", "Attack", "Wind", 100, 100, 100);
+            var enemy = CreateBattleTestCharacter("shared_unit_id", "Attack", "Water", 100, 10, 10);
+            var battle = new BattleSimulator(store).Simulate(
+                new[] { player },
+                new[] { enemy },
+                new BattleOptions { RoundLimit = 1, RandomSeed = 1001 });
+
+            Require(battle.InitialUnits.Count == 2, "战斗应记录双方初始单位");
+            Require(battle.InitialUnits[0].UnitId == "player:shared_unit_id", "玩家战斗单位 ID 应带 player 前缀");
+            Require(battle.InitialUnits[1].UnitId == "enemy:shared_unit_id", "敌方战斗单位 ID 应带 enemy 前缀");
+            Require(battle.Logs.Count > 0 && battle.Logs[0].TargetIds.Count > 0, "战斗应产生带目标的行动日志");
+            if (battle.Logs[0].ActorId.StartsWith("player:", StringComparison.Ordinal))
+            {
+                Require(battle.Logs[0].TargetIds[0].StartsWith("enemy:", StringComparison.Ordinal), "玩家行动目标应为敌方单位 ID");
+            }
+            else
+            {
+                Require(battle.Logs[0].TargetIds[0].StartsWith("player:", StringComparison.Ordinal), "敌方行动目标应为玩家单位 ID");
+            }
+        }
+
+        private void TestSpeedControlsActionFrequency()
+        {
+            var fast = CreateBattleTestCharacter("timeline_fast", "Defense", "Water", 10000, 1, 200);
+            var slow = CreateBattleTestCharacter("timeline_slow", "Defense", "Water", 10000, 1, 50);
+            var battle = new BattleSimulator(store).Simulate(
+                new[] { fast },
+                new[] { slow },
+                new BattleOptions { RoundLimit = 1, RandomSeed = 1001 });
+
+            var fastActions = CountActorActions(battle, "player:timeline_fast");
+            var slowActions = CountActorActions(battle, "enemy:timeline_slow");
+            Require(fastActions > slowActions, "高速单位应在同一时间轴周期内获得更多出手机会");
+            Require(fastActions >= 3 && slowActions >= 1, "速度差应明显反映为出手频次差");
+        }
+
+        private void TestAreaDamageRollsPerTarget()
+        {
+            var player = CreateBattleTestCharacter("area_player", "Attack", "Wind", 100, 100, 100);
+            player.SkillIds = new[] { "skill_sw_shaina_2" };
+            SetSkillLevels(player, 3);
+            var firstEnemy = CreateBattleTestCharacter("area_enemy_first", "Support", "Water", 1000, 10, 10);
+            var normalEnemy = CreateBattleTestCharacter("area_enemy_normal", "Support", "Water", 1000, 10, 10);
+            var critEnemy = CreateBattleTestCharacter("area_enemy_crit", "Support", "Water", 1000, 10, 10);
+            var battle = new BattleSimulator(store).Simulate(
+                new[] { player },
+                new[] { firstEnemy, normalEnemy, critEnemy },
+                new BattleOptions { RoundLimit = 1, RandomSeed = 35 });
+
+            Require(battle.Logs.Count > 0, "群体伤害应产生行动日志");
+            var log = battle.Logs[0];
+            Require(log.SkillId == "skill_sw_shaina_2", "测试应释放复刻全体伤害技能");
+            Require(log.TargetChanges.Count == 3, "全体伤害应为每个目标生成独立变化记录");
+            Require(CountTargetChangesWithText(log, "暴击") == 1, "全体伤害中每个目标应独立判定暴击");
+        }
+
+        private static int CountActorActions(BattleResult result, string actorId)
+        {
+            var count = 0;
+            foreach (var log in result.Logs)
+            {
+                if (log.ActorId == actorId && (log.ActionType == "BasicAttack" || log.ActionType == "Damage" || log.ActionType == "Heal" || log.ActionType == "Buff" || log.ActionType == "Debuff" || log.ActionType == "Effect" || log.ActionType == "Control"))
+                {
+                    count++;
+                }
+            }
+
+            return count;
+        }
+
+        private void TestSameEffectBuffsMerge()
+        {
+            var simulator = new BattleSimulator(store);
+            var applyEffect = typeof(BattleSimulator).GetMethod("ApplyEffect", BindingFlags.Instance | BindingFlags.NonPublic);
+            Require(applyEffect != null, "战斗模拟器应提供效果应用逻辑");
+            Require(store.SkillEffectById.TryGetValue("effect_shield_wall_30", out var shortShield), "2回合减伤效果必须存在");
+            Require(store.SkillEffectById.TryGetValue("effect_shield_wall_3", out var longShield), "3回合减伤效果必须存在");
+
+            var target = new BattleUnit
+            {
+                Character = CreateBattleTestCharacter("same_effect_target", "Defense", "Water", 1000, 100, 100),
+            };
+
+            var firstApplied = (bool)applyEffect.Invoke(simulator, new object[] { target, target, "short_shield", shortShield });
+            var secondApplied = (bool)applyEffect.Invoke(simulator, new object[] { target, target, "long_shield", longShield });
+
+            Require(firstApplied && secondApplied, "相同效果应能正常应用");
+            Require(target.Buffs.Count == 1, "相同减伤效果应合并为一个 Buff");
+            Require(target.Buffs[0].RemainingRounds == 3, "相同效果合并后应保留较长持续回合");
+            Require(target.Buffs[0].EffectId == "effect_shield_wall_3", "相同效果合并后应记录较长持续效果");
+        }
+
+        private void TestDamageReductionsMultiply()
+        {
+            var simulator = new BattleSimulator(store);
+            var applyEffect = typeof(BattleSimulator).GetMethod("ApplyEffect", BindingFlags.Instance | BindingFlags.NonPublic);
+            var applyDamage = typeof(BattleSimulator).GetMethod("ApplyDamage", BindingFlags.Instance | BindingFlags.NonPublic);
+            Require(applyEffect != null, "减伤乘区测试需要效果应用逻辑");
+            Require(applyDamage != null, "减伤乘区测试需要伤害应用逻辑");
+            Require(store.SkillEffectById.TryGetValue("effect_shield_wall_30", out var shieldWall), "减伤效果必须存在");
+
+            var actorCharacter = CreateBattleTestCharacter("reduction_actor", "Support", "Water", 1000, 100, 100);
+            var targetCharacter = CreateBattleTestCharacter("reduction_target", "Defense", "Water", 1000, 10, 100);
+            var actor = new BattleUnit
+            {
+                Character = actorCharacter,
+                BaseFinalStats = actorCharacter.BaseStats,
+                CurrentHp = actorCharacter.BaseStats.Hp,
+            };
+            var target = new BattleUnit
+            {
+                Character = targetCharacter,
+                BaseFinalStats = targetCharacter.BaseStats,
+                CurrentHp = targetCharacter.BaseStats.Hp,
+            };
+
+            var applied = (bool)applyEffect.Invoke(simulator, new object[] { target, target, "shield_wall", shieldWall });
+            var changes = new List<BattleTargetChangeLog>();
+            var args = new object[] { actor, target, 1f, 0, "test_damage", changes, false, false };
+            var damage = (int)applyDamage.Invoke(simulator, args);
+
+            Require(applied, "减伤效果应能正常施加");
+            Require(damage == 56, "防御职业30%减伤与20%减伤Buff应乘法叠加为56%承伤");
+        }
+
+        private void TestInvincibleBlocksDamageAndDebuffs()
+        {
+            var simulator = new BattleSimulator(store);
+            var applyEffect = typeof(BattleSimulator).GetMethod("ApplyEffect", BindingFlags.Instance | BindingFlags.NonPublic);
+            var applyDamage = typeof(BattleSimulator).GetMethod("ApplyDamage", BindingFlags.Instance | BindingFlags.NonPublic);
+            Require(applyEffect != null, "无敌测试需要效果应用逻辑");
+            Require(applyDamage != null, "无敌测试需要伤害应用逻辑");
+            Require(store.SkillEffectById.TryGetValue("effect_invincible_1", out var invincible), "无敌效果必须存在");
+            Require(store.SkillEffectById.TryGetValue("effect_atk_down_30", out var attackDown), "攻击减少效果必须存在");
+
+            var actorCharacter = CreateBattleTestCharacter("invincible_actor", "Attack", "Fire", 1000, 300, 100);
+            var targetCharacter = CreateBattleTestCharacter("invincible_target", "Defense", "Water", 1000, 100, 100);
+            var actor = new BattleUnit
+            {
+                Character = actorCharacter,
+                BaseFinalStats = actorCharacter.BaseStats,
+                CurrentHp = actorCharacter.BaseStats.Hp,
+            };
+            var target = new BattleUnit
+            {
+                Character = targetCharacter,
+                BaseFinalStats = targetCharacter.BaseStats,
+                CurrentHp = targetCharacter.BaseStats.Hp,
+            };
+
+            var invincibleApplied = (bool)applyEffect.Invoke(simulator, new object[] { target, target, "invincible", invincible });
+            var debuffApplied = (bool)applyEffect.Invoke(simulator, new object[] { actor, target, "attack_down", attackDown });
+            var changes = new List<BattleTargetChangeLog>();
+            var args = new object[] { actor, target, 1f, 0, "test_damage", changes, false, false };
+            var damage = (int)applyDamage.Invoke(simulator, args);
+
+            Require(invincibleApplied, "无敌应能正常施加");
+            Require(!debuffApplied, "无敌状态下不应被施加新的减益");
+            Require(damage == 0, "无敌状态下不应受到任何直接伤害");
+            Require(target.CurrentHp == targetCharacter.BaseStats.Hp, "无敌状态下生命不应变化");
+        }
+
+        private static int CountTargetChangesWithText(BattleActionLog log, string text)
+        {
+            var count = 0;
+            foreach (var change in log.TargetChanges)
+            {
+                if (change.DisplayText == text)
+                {
+                    count++;
+                }
+            }
+
+            return count;
+        }
+
+        private static bool HasTargetChangeValue(BattleResult result, string displaySkillId, int value)
+        {
+            foreach (var log in result.Logs)
+            {
+                foreach (var change in log.TargetChanges)
+                {
+                    if (change.DisplaySkillId == displaySkillId && change.Value == value)
+                    {
+                        return true;
+                    }
+                }
+            }
+
+            return false;
+        }
+
+        private static void SetSkillLevels(CharacterInstance character, int level)
+        {
+            character.EnsureSkillLevels(level);
+            foreach (var skillLevel in character.SkillLevels)
+            {
+                skillLevel.Level = level;
+            }
+        }
+
+        private static bool HasTargetChange(BattleResult result, string effectId, string displayEvent)
+        {
+            foreach (var log in result.Logs)
+            {
+                foreach (var change in log.TargetChanges)
+                {
+                    if (change.DisplayEffectId == effectId && change.DisplayEvent == displayEvent)
+                    {
+                        return true;
+                    }
+                }
+            }
+
+            return false;
+        }
+
+        private static bool HasTargetChangeText(BattleResult result, string displayText)
+        {
+            foreach (var log in result.Logs)
+            {
+                foreach (var change in log.TargetChanges)
+                {
+                    if (change.DisplayText == displayText)
+                    {
+                        return true;
+                    }
+                }
+            }
+
+            return false;
+        }
+
+        private void TestSkillCooldownPersistsAcrossBattles()
+        {
+            var runtime = CreateRuntime();
+            var state = runtime.StartNewGame();
+            var player = state.Characters[0];
+            player.SkillIds = new[] { "skill_sw_raoq_2" };
+            player.SkillCooldowns.Clear();
+
+            var enemy = CreateBattleTestCharacter("cooldown_enemy", "Attack", "Water", 1, 1, 1);
+            var simulator = new BattleSimulator(store);
+            var preview = simulator.Simulate(
+                new List<CharacterInstance> { player },
+                new List<CharacterInstance> { enemy },
+                new BattleOptions { RoundLimit = 3 });
+
+            Require(preview.FinalSkillCooldowns.Count > 0, "战斗结果应记录最终技能冷却");
+            Require(player.SkillCooldowns.Count == 0, "预演战斗不应直接写回角色冷却");
+
+            runtime.SettleMonsterBattle(preview);
+            Require(FindSkillCooldown(player, "skill_sw_raoq_2") > 0, "结算后技能冷却应写回角色实例");
+
+            var secondPreview = simulator.Simulate(
+                new List<CharacterInstance> { player },
+                new List<CharacterInstance> { enemy },
+                new BattleOptions { RoundLimit = 1 });
+            Require(
+                !HasActionSkill(secondPreview, "skill_sw_raoq_2"),
+                "下一场战斗开始时应继承上场剩余冷却");
+        }
+
+        private static int FindSkillCooldown(CharacterInstance character, string skillId)
+        {
+            if (character == null || character.SkillCooldowns == null)
+            {
+                return 0;
+            }
+
+            foreach (var cooldown in character.SkillCooldowns)
+            {
+                if (cooldown != null && cooldown.SkillId == skillId)
+                {
+                    return cooldown.RemainingRounds;
+                }
+            }
+
+            return 0;
+        }
+
+        private static bool HasActionSkill(BattleResult result, string skillId)
+        {
+            if (result == null || result.Logs == null)
+            {
+                return false;
+            }
+
+            foreach (var log in result.Logs)
+            {
+                if (log.SkillId == skillId)
+                {
+                    return true;
+                }
+            }
+
+            return false;
+        }
+
+        private void TestPoisonStacksMergeAndDecay()
+        {
+            var simulator = new BattleSimulator(store);
+            var unit = new BattleUnit
+            {
+                UnitId = "poison_target",
+                Character = CreateBattleTestCharacter("poison_target", "Defense", "Water", 1000, 10, 100),
+                Side = BattleSide.Enemy,
+                BaseFinalStats = new CharacterStats(1000, 10, 100),
+                CurrentHp = 1000,
+            };
+
+            var poison = new SkillEffectRecord
+            {
+                Id = "effect_poison_10",
+                NameTextId = "TXT_EFFECT_POISON_10_NAME",
+                EffectKind = "Debuff",
+                EffectType = "PoisonPercent",
+                Value = 0.10f,
+                Duration = 1,
+                Enabled = true,
+                DispelType = "Dispellable",
+            };
+
+            var apply = typeof(BattleSimulator).GetMethod("ApplyEffect", System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.NonPublic);
+            Require(apply != null, "Poison test requires ApplyEffect");
+            for (var i = 0; i < 12; i++)
+            {
+                var applied = (bool)apply.Invoke(simulator, new object[] { unit, unit, "test_poison", poison });
+                Require(applied, "Poison application should succeed");
+            }
+
+            Require(unit.Buffs.Count == 1, "Poison should merge into one debuff");
+            Require(unit.Buffs[0].StackCount == 9, "Poison should cap at 9 stacks");
+
+            var tick = typeof(BattleSimulator).GetMethod("ApplyActionStartEffects", System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.NonPublic);
+            Require(tick != null, "Poison test requires ApplyActionStartEffects");
+            tick.Invoke(simulator, new object[] { 1, unit });
+
+            Require(unit.CurrentHp == 700, "Poison should consume one third of 9 stacks and deal 3 layers of damage");
+            Require(unit.Buffs.Count == 1 && unit.Buffs[0].StackCount == 6, "Poison should decay from 9 stacks to 6 stacks");
+        }
+
+        private GameRuntimeFacade CreateRuntime(SaveService saveService = null)
+        {
+            return new GameRuntimeFacade(store, 1001, saveService);
+        }
+
+        private static CharacterInstance CreateManualCharacter(
+            PlayerRuntimeState state,
+            string modelId,
+            int teamSlot,
+            string row,
+            int column)
+        {
+            return new CharacterInstance
+            {
+                InstanceId = state.CreateCharacterInstanceId(),
+                ModelId = modelId,
+                Profession = "Defense",
+                Element = "Water",
+                Level = 1,
+                BaseStats = new CharacterStats(100, 20, 10),
+                Aptitudes = new CharacterAptitudes(1000f, 1000f, 1000f),
+                MaxAptitudes = new CharacterAptitudes(1500f, 1000f, 1000f),
+                StatMultiplier = 1f,
+                SkillIds = Array.Empty<string>(),
+                TeamSlot = teamSlot,
+                Row = row,
+                Column = column,
+            };
+        }
+
+        private static CharacterInstance CreateBattleTestCharacter(
+            string instanceId,
+            string profession,
+            string element,
+            int hp,
+            int atk,
+            int spd,
+            string row = "Front",
+            int column = 1)
+        {
+            return new CharacterInstance
+            {
+                InstanceId = instanceId,
+                ModelId = instanceId,
+                Profession = profession,
+                Element = element,
+                Level = 1,
+                BaseStats = new CharacterStats(hp, atk, spd),
+                Aptitudes = new CharacterAptitudes(1000f, 1000f, 1000f),
+                MaxAptitudes = new CharacterAptitudes(1500f, 1000f, 1000f),
+                StatMultiplier = 1f,
+                SkillIds = Array.Empty<string>(),
+                TeamSlot = 1,
+                Row = row,
+                Column = column,
+            };
+        }
+
+        private static void Require(bool condition, string message)
+        {
+            if (!condition)
+            {
+                throw new InvalidOperationException(message);
+            }
+        }
+        private static void RequireInitialStatPoints(CharacterInstance character)
+        {
+            Require(character.BaseStats.Hp > 0, "1级生命基础属性应大于 0");
+            Require(character.BaseStats.Atk > 0, "1级攻击基础属性应大于 0");
+            Require(character.BaseStats.Spd > 0, "1级速度基础属性应大于 0");
+            Require(character.Aptitudes.Hp >= character.BaseStats.Hp, "满级生命目标不应低于1级基础属性");
+            Require(character.Aptitudes.Atk >= character.BaseStats.Atk, "满级攻击目标不应低于1级基础属性");
+            Require(character.Aptitudes.Spd >= character.BaseStats.Spd, "满级速度目标不应低于1级基础属性");
+        }
+
+        private static void RequireAptitudeBudget(CharacterInstance character)
+        {
+            Require(character.MaxAptitudes.Hp > 0f, "满级生命目标应大于 0");
+            Require(character.MaxAptitudes.Atk > 0f, "满级攻击目标应大于 0");
+            Require(character.MaxAptitudes.Spd > 0f, "满级速度目标应大于 0");
+            Require(Math.Abs(character.Aptitudes.Hp - character.MaxAptitudes.Hp) <= 0.001f, "生命目标属性应等于模板满级目标属性");
+            Require(Math.Abs(character.Aptitudes.Atk - character.MaxAptitudes.Atk) <= 0.001f, "攻击目标属性应等于模板满级目标属性");
+            Require(Math.Abs(character.Aptitudes.Spd - character.MaxAptitudes.Spd) <= 0.001f, "速度目标属性应等于模板满级目标属性");
+        }
+
+    }
+}
+
+
+
+
