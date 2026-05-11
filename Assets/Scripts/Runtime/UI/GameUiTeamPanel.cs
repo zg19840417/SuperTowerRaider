@@ -1,6 +1,7 @@
 ﻿using System;
 using System.Collections.Generic;
 using SuperTower.Runtime.Battle;
+using SuperTower.Runtime.Characters;
 using SuperTower.Runtime.Player;
 using SuperTower.Runtime.Teams;
 using UnityEngine;
