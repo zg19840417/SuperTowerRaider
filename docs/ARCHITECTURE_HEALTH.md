@@ -4,7 +4,7 @@
 
 ## 当前总体判断
 
-项目核心架构仍可持续维护。运行时主链路清晰，业务服务层尚未失控；当前最大风险集中在 UI 总入口文件体量仍然过大。低风险拆分已开始，品质 / 元素 / 职业显示规则、通用文本格式化规则、图鉴面板、图鉴排序规则、招募主面板、招募翻卡展示和队伍编成界面已经迁移到独立 UI 辅助模块。
+项目核心架构仍可持续维护。运行时主链路清晰，业务服务层尚未失控；当前最大风险集中在 UI 总入口文件体量仍然过大。低风险拆分已开始，品质 / 元素 / 职业显示规则、通用文本格式化规则、图鉴面板、图鉴排序规则、招募主面板、招募翻卡展示、队伍编成界面和角色详情界面已经迁移到独立 UI 辅助模块。
 
 ## 健康项
 
@@ -25,6 +25,7 @@
 - `Assets/Scripts/Runtime/UI/GameUiRecruitPanel.cs` 已承接招募主面板、心愿入口、招募说明、心愿选择和招募结果面板，后续招募入口展示优先在该模块内收敛。
 - `Assets/Scripts/Runtime/UI/GameUiRecruitReveal.cs` 已承接招募翻卡展示逻辑，后续招募结果展示优先在该模块内收敛。
 - `Assets/Scripts/Runtime/UI/GameUiTeamPanel.cs` 已承接队伍页、玩法队伍预设、阵型棋盘、待选角色和队伍拖拽投放逻辑，后续队伍编成展示优先在该模块内收敛。
+- `Assets/Scripts/Runtime/UI/GameUiCharacterDetailPanel.cs` 已承接角色详情、基础信息、技能格、印记槽、印记铭刻弹窗和角色养成操作，后续角色详情展示优先在该模块内收敛。
 - `Assets/Scripts/Runtime/Battle/BattleSimulator.cs` 已经偏大，后续新增技能机制时必须控制局部复杂度。
 - 运行时代码中仍存在直接显示文本，需要逐步收敛到 `LanguageText`。
 - 当前完整主数据以 `docs/数据表/templates/GameData_MVP.xlsx` 和 Unity JSON 保持一致；但 `tools/build_game_data_mvp.py` 依赖的原作自动导入源文件不在仓库中，直接重跑生成脚本会丢失大量角色、技能和文本数据。
