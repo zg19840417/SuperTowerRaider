@@ -29,7 +29,6 @@ namespace SuperTower.Runtime.Data
                 TowerStage = LoadAsset(root, "tower_stage"),
                 TowerPowerTarget = LoadAsset(root, "tower_power_target"),
                 TowerSubStage = LoadAsset(root, "tower_sub_stage"),
-                EnemyLevelStatMultiplier = LoadAsset(root, "enemy_level_stat_multiplier"),
                 TowerBossCharacterReward = LoadAsset(root, "tower_boss_character_reward"),
                 TowerEnemyPool = LoadAsset(root, "tower_enemy_pool"),
                 BossGroup = LoadAsset(root, "boss_group"),
@@ -37,6 +36,7 @@ namespace SuperTower.Runtime.Data
                 DungeonStage = LoadAsset(root, "dungeon_stage"),
                 DungeonEncounter = LoadAsset(root, "dungeon_encounter"),
                 DungeonEnemyGroup = LoadAsset(root, "dungeon_enemy_group"),
+                TerritoryDefinition = LoadAsset(root, "territory_definition"),
                 DropTable = LoadAsset(root, "drop_table"),
                 InitialPlayerData = LoadAsset(root, "initial_player_data"),
             };

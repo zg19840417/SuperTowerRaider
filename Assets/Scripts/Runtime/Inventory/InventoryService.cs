@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Collections.Generic;
 using SuperTower.Runtime.Characters;
 using SuperTower.Runtime.Data;
@@ -19,51 +19,41 @@ namespace SuperTower.Runtime.Inventory
             random = seed == 0 ? new Random() : new Random(seed);
         }
 
-        public InventoryOperationResult SellInscriptionBook(PlayerRuntimeState state, string inscriptionBookId)
+        public InventoryOperationResult SellInscription(PlayerRuntimeState state, string inscriptionInstanceId)
         {
             if (state == null)
             {
                 return Fail("玩家状态为空");
             }
 
-            var stack = state.InscriptionBookBag.Find(item => item != null && item.InscriptionBookId == inscriptionBookId);
-            if (stack == null || stack.Count <= 0)
+            var inscription = FindInscription(state, inscriptionInstanceId);
+            if (inscription == null)
             {
-                return Fail("印记书不存在");
+                return Fail("印记不存在");
             }
 
             var gold = 0;
-            if (store.InscriptionBookById.TryGetValue(stack.InscriptionBookId, out var record))
+            if (store.InscriptionBookById.TryGetValue(inscription.TemplateId, out var record))
             {
                 gold = Math.Max(0, record.SellGold);
             }
 
-            stack.Count--;
-            if (stack.Count <= 0)
-            {
-                state.InscriptionBookBag.Remove(stack);
-            }
-
+            state.Inscriptions.Remove(inscription);
             state.Gold += gold;
             return Ok(gold);
         }
 
-        public InventoryOperationResult UseInscriptionBook(PlayerRuntimeState state, string inscriptionBookId, string characterInstanceId)
+        public InventoryOperationResult UseInscription(PlayerRuntimeState state, string inscriptionInstanceId, string characterInstanceId)
         {
             if (state == null)
             {
                 return Fail("玩家状态为空");
             }
 
-            var stack = state.InscriptionBookBag.Find(item => item != null && item.InscriptionBookId == inscriptionBookId);
-            if (stack == null || stack.Count <= 0)
+            var inscription = FindInscription(state, inscriptionInstanceId);
+            if (inscription == null)
             {
-                return Fail("印记书不存在");
-            }
-
-            if (!store.InscriptionBookById.TryGetValue(inscriptionBookId, out var book) || book == null || !book.Enabled)
-            {
-                return Fail("印记书配置不存在");
+                return Fail("印记不存在");
             }
 
             var character = FindCharacter(state, characterInstanceId);
@@ -82,7 +72,7 @@ namespace SuperTower.Runtime.Inventory
                 }
 
                 slot.SlotType = CharacterSkillService.GetInscriptionSlotType(character.Profession, slot.SlotIndex);
-                if (slot.Unlocked && CanWriteToSlot(book.InscriptionType, slot.SlotType))
+                if (slot.Unlocked && CanWriteToSlot(inscription.InscriptionType, slot.SlotType))
                 {
                     unlocked.Add(slot);
                 }
@@ -94,35 +84,145 @@ namespace SuperTower.Runtime.Inventory
             }
 
             var selected = PickWeightedSlot(unlocked);
-            var replaced = false;
-            replaced = !string.IsNullOrWhiteSpace(selected.InscriptionBookId);
-            selected.InscriptionBookId = book.Id;
-            selected.FamilyId = book.FamilyId;
-            selected.InscriptionType = book.InscriptionType;
-            selected.QualityId = book.QualityId;
-            selected.MainStat = book.MainStat;
-            selected.MainValue = RollInscriptionStatValue(book.MainStat);
-            selected.SubStat1 = string.Empty;
-            selected.SubValue1 = 0f;
-            selected.SubStat2 = string.Empty;
-            selected.SubValue2 = 0f;
-            RollSubStats(book, selected);
+            var replaced = !string.IsNullOrWhiteSpace(selected.InscriptionInstanceId);
 
-            stack.Count--;
-            if (stack.Count <= 0)
-            {
-                state.InscriptionBookBag.Remove(stack);
-            }
+            selected.InscriptionInstanceId = inscription.InstanceId;
+            selected.TemplateId = inscription.TemplateId;
+            selected.FamilyId = inscription.FamilyId;
+            selected.InscriptionType = inscription.InscriptionType;
+            selected.QualityId = inscription.QualityId;
+            selected.MainStat = inscription.MainStat;
+            selected.MainValue = inscription.MainValue;
+            selected.SubStat1 = inscription.SubStat1;
+            selected.SubValue1 = inscription.SubValue1;
+            selected.SubStat2 = inscription.SubStat2;
+            selected.SubValue2 = inscription.SubValue2;
+            selected.ExclusiveCharacterModelId = inscription.ExclusiveCharacterModelId;
+            selected.SpecialEffectId = inscription.SpecialEffectId;
+            selected.SpecialEffectValue = inscription.SpecialEffectValue;
 
+            state.Inscriptions.Remove(inscription);
             attributeCalculator.RefreshRating(character);
 
             return new InventoryOperationResult
             {
                 Success = true,
-                AppliedInscriptionBookId = book.Id,
+                AppliedInscriptionInstanceId = inscription.InstanceId,
                 SlotIndex = selected.SlotIndex,
                 ReplacedExistingInscription = replaced,
             };
+        }
+
+        public InventoryOperationResult UseInscriptionInSlot(PlayerRuntimeState state, string inscriptionInstanceId, string characterInstanceId, int slotIndex)
+        {
+            if (state == null)
+            {
+                return Fail("玩家状态为空");
+            }
+
+            var inscription = FindInscription(state, inscriptionInstanceId);
+            if (inscription == null)
+            {
+                return Fail("印记不存在");
+            }
+
+            var character = FindCharacter(state, characterInstanceId);
+            if (character == null)
+            {
+                return Fail("角色不存在");
+            }
+
+            character.EnsureInscriptionSlots();
+            var selected = FindInscriptionSlot(character, slotIndex);
+            if (selected == null)
+            {
+                return Fail("印记槽不存在");
+            }
+
+            selected.SlotType = CharacterSkillService.GetInscriptionSlotType(character.Profession, selected.SlotIndex);
+            if (!selected.Unlocked)
+            {
+                return Fail("印记槽尚未解锁");
+            }
+
+            if (!CanWriteToSlot(inscription.InscriptionType, selected.SlotType))
+            {
+                return Fail("印记类型不匹配");
+            }
+
+            var replaced = !string.IsNullOrWhiteSpace(selected.InscriptionInstanceId);
+            ApplyInscriptionToSlot(selected, inscription);
+            state.Inscriptions.Remove(inscription);
+            attributeCalculator.RefreshRating(character);
+
+            return new InventoryOperationResult
+            {
+                Success = true,
+                AppliedInscriptionInstanceId = inscription.InstanceId,
+                SlotIndex = selected.SlotIndex,
+                ReplacedExistingInscription = replaced,
+            };
+        }
+
+        public InscriptionInstance CreateInscriptionInstance(PlayerRuntimeState state, InscriptionBookRecord template)
+        {
+            if (state == null)
+            {
+                throw new ArgumentNullException(nameof(state));
+            }
+
+            if (template == null)
+            {
+                throw new ArgumentNullException(nameof(template));
+            }
+
+            var inscription = new InscriptionInstance
+            {
+                InstanceId = state.CreateInscriptionInstanceId(),
+                TemplateId = template.Id,
+                FamilyId = template.FamilyId,
+                InscriptionType = template.InscriptionType,
+                QualityId = template.QualityId,
+                MainStat = template.MainStat,
+                MainValue = RollInscriptionStatValue(template.QualityId, template.MainStat),
+                SubStat1 = string.Empty,
+                SubValue1 = 0f,
+                SubStat2 = string.Empty,
+                SubValue2 = 0f,
+            };
+
+            RollSubStats(template, inscription);
+            RollSpecialEffect(template, inscription);
+            return inscription;
+        }
+
+        private void RollSpecialEffect(InscriptionBookRecord template, InscriptionInstance inscription)
+        {
+            if (template == null
+                || inscription == null
+                || !string.Equals(template.QualityId, "UR", StringComparison.Ordinal))
+            {
+                return;
+            }
+
+            var candidates = new List<CharacterModelRecord>();
+            foreach (var model in store.CharacterModels)
+            {
+                if (model != null && model.Enabled && model.PlayerObtainable && !model.IsMonster)
+                {
+                    candidates.Add(model);
+                }
+            }
+
+            if (candidates.Count == 0)
+            {
+                return;
+            }
+
+            var target = candidates[random.Next(candidates.Count)];
+            inscription.ExclusiveCharacterModelId = target.Id;
+            inscription.SpecialEffectId = "HpAtkPercent";
+            inscription.SpecialEffectValue = 0.10f;
         }
 
         private InscriptionSlotState PickWeightedSlot(List<InscriptionSlotState> slots)
@@ -130,14 +230,18 @@ namespace SuperTower.Runtime.Inventory
             var total = 0;
             foreach (var slot in slots)
             {
-                total += string.IsNullOrWhiteSpace(slot.InscriptionBookId) ? 5 : 1;
+                total += string.IsNullOrWhiteSpace(slot.InscriptionInstanceId)
+                    ? 5
+                    : 1;
             }
 
             var roll = random.Next(1, total + 1);
             var cursor = 0;
             foreach (var slot in slots)
             {
-                cursor += string.IsNullOrWhiteSpace(slot.InscriptionBookId) ? 5 : 1;
+                cursor += string.IsNullOrWhiteSpace(slot.InscriptionInstanceId)
+                    ? 5
+                    : 1;
                 if (roll <= cursor)
                 {
                     return slot;
@@ -147,40 +251,47 @@ namespace SuperTower.Runtime.Inventory
             return slots[slots.Count - 1];
         }
 
-        private static bool CanWriteToSlot(string inscriptionType, string slotType)
+        public static bool CanWriteToSlot(string inscriptionType, string slotType)
         {
-            return slotType == "Universal" || inscriptionType == slotType;
+            return inscriptionType == "Universal" || slotType == "Universal" || inscriptionType == slotType;
         }
 
-        private float RollValue(float min, float max)
+        private float RollValue(float min, float max, bool integer)
         {
             if (max <= min)
             {
-                return max;
+                return integer ? (int)Math.Round(max, MidpointRounding.AwayFromZero) : RoundOneDecimalPercent(max);
             }
 
-            return (float)Math.Round(min + (max - min) * random.NextDouble(), 3, MidpointRounding.AwayFromZero);
+            var value = min + (max - min) * (float)random.NextDouble();
+            return integer ? (int)Math.Round(value, MidpointRounding.AwayFromZero) : RoundOneDecimalPercent(value);
         }
 
-        private void RollSubStats(InscriptionBookRecord book, InscriptionSlotState slot)
+        private static float RoundOneDecimalPercent(float value)
         {
-            var pool = SplitPool(book.SubStatPool);
-            var count = Math.Min(Math.Max(0, book.SubStatCount), Math.Min(2, pool.Count));
+            return (float)(Math.Round(value * 1000f, MidpointRounding.AwayFromZero) / 1000f);
+        }
+
+        private void RollSubStats(InscriptionBookRecord template, InscriptionInstance inscription)
+        {
+            var pool = SplitPool(template.SubStatPool);
+            pool.RemoveAll(item => item == template.MainStat);
+            var count = Math.Min(Math.Max(0, template.SubStatCount), Math.Min(2, pool.Count));
             for (var i = 0; i < count; i++)
             {
                 var index = random.Next(pool.Count);
                 var stat = pool[index];
                 pool.RemoveAt(index);
-                var value = RollInscriptionStatValue(stat);
+                var value = RollInscriptionStatValue(template.QualityId, stat);
                 if (i == 0)
                 {
-                    slot.SubStat1 = stat;
-                    slot.SubValue1 = value;
+                    inscription.SubStat1 = stat;
+                    inscription.SubValue1 = value;
                 }
                 else
                 {
-                    slot.SubStat2 = stat;
-                    slot.SubValue2 = value;
+                    inscription.SubStat2 = stat;
+                    inscription.SubValue2 = value;
                 }
             }
         }
@@ -205,77 +316,74 @@ namespace SuperTower.Runtime.Inventory
             return result;
         }
 
-        private float RollInscriptionStatValue(string stat)
+        private float RollInscriptionStatValue(string qualityId, string stat)
         {
+            var range = RollInscriptionTierRange(qualityId);
             if (stat == "SpdFlat")
             {
-                return RollInscriptionSpeedValue();
+                return RollValue(range.Min * 100f, range.Max * 100f, true);
             }
 
-            var range = RollInscriptionPercentTierRange();
-            return RollValue(range.Min, range.Max);
+            return RollValue(range.Min, range.Max, false);
         }
 
-        private (float Min, float Max) RollInscriptionPercentTierRange()
+        private (float Min, float Max) RollInscriptionTierRange(string qualityId)
         {
             var tier = RollInscriptionTier();
+            var range = GetQualityStatRange(qualityId);
             if (tier == 0)
             {
-                return (0.021f, 0.04f);
+                return (range.C, range.B);
             }
 
             if (tier == 1)
             {
-                return (0.041f, 0.06f);
+                return (range.B, range.A);
             }
 
-            return tier == 2 ? (0.061f, 0.08f) : (0.081f, 0.10f);
+            return tier == 2 ? (range.A, range.S) : (range.S, range.S);
         }
 
-        private float RollInscriptionSpeedValue()
+        private static (float C, float B, float A, float S) GetQualityStatRange(string qualityId)
         {
-            var tier = RollInscriptionTier();
-            if (tier == 0)
+            switch (qualityId)
             {
-                return random.Next(2, 5);
+                case "R": return (0.072f, 0.108f, 0.144f, 0.18f);
+                case "SR": return (0.054f, 0.081f, 0.108f, 0.14f);
+                case "SSR": return (0.048f, 0.072f, 0.096f, 0.12f);
+                case "UR": return (0.048f, 0.072f, 0.096f, 0.12f);
+                default: return (0.048f, 0.072f, 0.096f, 0.12f);
             }
-
-            if (tier == 1)
-            {
-                return random.Next(5, 7);
-            }
-
-            return tier == 2 ? random.Next(7, 9) : random.Next(9, 11);
         }
 
         private int RollInscriptionTier()
         {
-            var c = GetConfigPermille("InscriptionTierRateCPermille", 500);
-            var b = GetConfigPermille("InscriptionTierRateBPermille", 300);
-            var a = GetConfigPermille("InscriptionTierRateAPermille", 150);
-            var s = GetConfigPermille("InscriptionTierRateSPermille", 50);
+            var s = GetConfigPermille("InscriptionTierRateSPermille", 10);
+            var a = GetConfigPermille("InscriptionTierRateAPermille", 30);
+            var b = GetConfigPermille("InscriptionTierRateBPermille", 50);
+            var c = GetConfigPermille("InscriptionTierRateCPermille", 80);
             var total = c + b + a + s;
             if (total <= 0)
             {
-                c = 500;
-                b = 300;
-                a = 150;
-                s = 50;
-                total = 1000;
+                s = 10;
+                a = 30;
+                b = 50;
+                c = 80;
+                total = 170;
             }
 
             var roll = random.Next(total);
-            if (roll < c)
+            if (roll < s)
             {
-                return 0;
+                return 3;
             }
 
-            if (roll < c + b)
+            if (roll < s + a)
             {
-                return 1;
+                return 2;
             }
 
-            return roll < c + b + a ? 2 : 3;
+            return roll < s + a + b ? 1 : 0;
         }
 
         private int GetConfigPermille(string id, int fallback)
@@ -317,6 +425,39 @@ namespace SuperTower.Runtime.Inventory
 
             state.Characters.Remove(character);
             return Ok();
+        }
+
+        private static InscriptionInstance FindInscription(PlayerRuntimeState state, string inscriptionInstanceId)
+        {
+            return state.Inscriptions.Find(item => item != null && item.InstanceId == inscriptionInstanceId);
+        }
+
+        private static InscriptionSlotState FindInscriptionSlot(CharacterInstance character, int slotIndex)
+        {
+            if (character == null || character.InscriptionSlots == null)
+            {
+                return null;
+            }
+
+            return character.InscriptionSlots.Find(slot => slot != null && slot.SlotIndex == slotIndex);
+        }
+
+        private static void ApplyInscriptionToSlot(InscriptionSlotState selected, InscriptionInstance inscription)
+        {
+            selected.InscriptionInstanceId = inscription.InstanceId;
+            selected.TemplateId = inscription.TemplateId;
+            selected.FamilyId = inscription.FamilyId;
+            selected.InscriptionType = inscription.InscriptionType;
+            selected.QualityId = inscription.QualityId;
+            selected.MainStat = inscription.MainStat;
+            selected.MainValue = inscription.MainValue;
+            selected.SubStat1 = inscription.SubStat1;
+            selected.SubValue1 = inscription.SubValue1;
+            selected.SubStat2 = inscription.SubStat2;
+            selected.SubValue2 = inscription.SubValue2;
+            selected.ExclusiveCharacterModelId = inscription.ExclusiveCharacterModelId;
+            selected.SpecialEffectId = inscription.SpecialEffectId;
+            selected.SpecialEffectValue = inscription.SpecialEffectValue;
         }
 
         private static CharacterInstance FindCharacter(PlayerRuntimeState state, string characterInstanceId)
@@ -366,4 +507,3 @@ namespace SuperTower.Runtime.Inventory
         }
     }
 }
-

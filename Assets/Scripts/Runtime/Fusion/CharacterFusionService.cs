@@ -156,7 +156,7 @@ namespace SuperTower.Runtime.Fusion
             var candidates = new List<CharacterModelRecord>();
             foreach (var model in store.CharacterModels)
             {
-                if (!model.IsMonster && model.Enabled && !IsLightDark(model.Element))
+                if (!model.IsMonster && model.Enabled && model.PlayerObtainable && !IsLightDark(model.Element))
                 {
                     candidates.Add(model);
                 }
@@ -164,7 +164,7 @@ namespace SuperTower.Runtime.Fusion
 
             if (candidates.Count == 0)
             {
-                throw new InvalidOperationException("Missing enabled core hero model.");
+                throw new InvalidOperationException("Missing player obtainable core hero model.");
             }
 
             return candidates[random.Next(candidates.Count)].Id;

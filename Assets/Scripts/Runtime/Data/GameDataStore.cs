@@ -21,7 +21,6 @@ namespace SuperTower.Runtime.Data
         public TowerStageRecord[] TowerStages { get; private set; }
         public TowerPowerTargetRecord[] TowerPowerTargets { get; private set; }
         public TowerSubStageRecord[] TowerSubStages { get; private set; }
-        public EnemyLevelStatMultiplierRecord[] EnemyLevelStatMultipliers { get; private set; }
         public TowerBossCharacterRewardRecord[] TowerBossCharacterRewards { get; private set; }
         public TowerEnemyPoolRecord[] TowerEnemyPools { get; private set; }
         public BossGroupRecord[] BossGroups { get; private set; }
@@ -29,6 +28,7 @@ namespace SuperTower.Runtime.Data
         public DungeonStageRecord[] DungeonStages { get; private set; }
         public DungeonEncounterRecord[] DungeonEncounters { get; private set; }
         public DungeonEnemyGroupRecord[] DungeonEnemyGroups { get; private set; }
+        public TerritoryDefinitionRecord[] TerritoryDefinitions { get; private set; }
         public DropTableRecord[] DropTables { get; private set; }
         public InitialPlayerDataRecord[] InitialPlayerData { get; private set; }
 
@@ -48,7 +48,6 @@ namespace SuperTower.Runtime.Data
         public Dictionary<int, TowerStageRecord> TowerStageById { get; private set; }
         public Dictionary<int, TowerPowerTargetRecord> TowerPowerTargetByStageId { get; private set; }
         public Dictionary<string, TowerSubStageRecord> TowerSubStageByKey { get; private set; }
-        public Dictionary<int, EnemyLevelStatMultiplierRecord> EnemyLevelStatMultiplierByLevel { get; private set; }
         public Dictionary<int, TowerBossCharacterRewardRecord> TowerBossCharacterRewardByStageId { get; private set; }
         public Dictionary<string, List<TowerEnemyPoolRecord>> TowerEnemyPoolsByPoolId { get; private set; }
         public Dictionary<string, List<BossGroupRecord>> BossGroupsByGroupId { get; private set; }
@@ -56,6 +55,7 @@ namespace SuperTower.Runtime.Data
         public Dictionary<string, DungeonStageRecord> DungeonStageByKey { get; private set; }
         public Dictionary<string, DungeonEncounterRecord> DungeonEncounterByKey { get; private set; }
         public Dictionary<string, List<DungeonEnemyGroupRecord>> DungeonEnemyGroupsByGroupId { get; private set; }
+        public Dictionary<string, TerritoryDefinitionRecord> TerritoryDefinitionById { get; private set; }
         public Dictionary<string, List<DropTableRecord>> DropTablesByTableId { get; private set; }
 
         public static GameDataStore Load(GameDataJsonFiles files)
@@ -82,7 +82,6 @@ namespace SuperTower.Runtime.Data
                 TowerStages = JsonArrayParser.FromJsonArray<TowerStageRecord>(files.TowerStage),
                 TowerPowerTargets = JsonArrayParser.FromJsonArray<TowerPowerTargetRecord>(files.TowerPowerTarget),
                 TowerSubStages = JsonArrayParser.FromJsonArray<TowerSubStageRecord>(files.TowerSubStage),
-                EnemyLevelStatMultipliers = JsonArrayParser.FromJsonArray<EnemyLevelStatMultiplierRecord>(files.EnemyLevelStatMultiplier),
                 TowerBossCharacterRewards = JsonArrayParser.FromJsonArray<TowerBossCharacterRewardRecord>(files.TowerBossCharacterReward),
                 TowerEnemyPools = JsonArrayParser.FromJsonArray<TowerEnemyPoolRecord>(files.TowerEnemyPool),
                 BossGroups = JsonArrayParser.FromJsonArray<BossGroupRecord>(files.BossGroup),
@@ -90,6 +89,7 @@ namespace SuperTower.Runtime.Data
                 DungeonStages = JsonArrayParser.FromJsonArray<DungeonStageRecord>(files.DungeonStage),
                 DungeonEncounters = JsonArrayParser.FromJsonArray<DungeonEncounterRecord>(files.DungeonEncounter),
                 DungeonEnemyGroups = JsonArrayParser.FromJsonArray<DungeonEnemyGroupRecord>(files.DungeonEnemyGroup),
+                TerritoryDefinitions = FilterEnabledTerritories(JsonArrayParser.FromJsonArray<TerritoryDefinitionRecord>(files.TerritoryDefinition)),
                 DropTables = JsonArrayParser.FromJsonArray<DropTableRecord>(files.DropTable),
                 InitialPlayerData = JsonArrayParser.FromJsonArray<InitialPlayerDataRecord>(files.InitialPlayerData),
             };
@@ -152,7 +152,6 @@ namespace SuperTower.Runtime.Data
             TowerStageById = BuildIntIndex(TowerStages, item => item.StageId);
             TowerPowerTargetByStageId = BuildIntIndex(TowerPowerTargets, item => item.StageId);
             TowerSubStageByKey = BuildStringIndex(TowerSubStages, item => item.StageId + ":" + item.SubStageIndex);
-            EnemyLevelStatMultiplierByLevel = BuildIntIndex(EnemyLevelStatMultipliers, item => item.Level);
             TowerBossCharacterRewardByStageId = BuildIntIndex(TowerBossCharacterRewards, item => item.StageId);
             TowerEnemyPoolsByPoolId = BuildStringGroup(TowerEnemyPools, item => item.PoolId);
             BossGroupsByGroupId = BuildStringGroup(BossGroups, item => item.GroupId);
@@ -160,6 +159,7 @@ namespace SuperTower.Runtime.Data
             DungeonStageByKey = BuildStringIndex(DungeonStages, item => item.DungeonId + ":" + item.StageIndex);
             DungeonEncounterByKey = BuildStringIndex(DungeonEncounters, item => item.DungeonId + ":" + item.StageIndex + ":" + item.SubStageIndex);
             DungeonEnemyGroupsByGroupId = BuildStringGroup(DungeonEnemyGroups, item => item.GroupId);
+            TerritoryDefinitionById = BuildStringIndex(TerritoryDefinitions, item => item.Id);
             DropTablesByTableId = BuildStringGroup(DropTables, item => item.DropTableId);
         }
 
@@ -194,6 +194,26 @@ namespace SuperTower.Runtime.Data
                 }
             }
 
+            return result.ToArray();
+        }
+
+        private static TerritoryDefinitionRecord[] FilterEnabledTerritories(TerritoryDefinitionRecord[] items)
+        {
+            if (items == null || items.Length == 0)
+            {
+                return Array.Empty<TerritoryDefinitionRecord>();
+            }
+
+            var result = new List<TerritoryDefinitionRecord>();
+            foreach (var item in items)
+            {
+                if (item != null && item.Enabled)
+                {
+                    result.Add(item);
+                }
+            }
+
+            result.Sort((left, right) => left.SortOrder.CompareTo(right.SortOrder));
             return result.ToArray();
         }
 

@@ -18,6 +18,8 @@ namespace SuperTower.Runtime.UI
 
         private readonly List<RecruitRevealCardState> recruitRevealCards = new List<RecruitRevealCardState>();
         private Coroutine recruitRevealCoroutine;
+        private RectTransform recruitRevealActionsRoot;
+        private RecruitResult recruitRevealResult;
 
         private void ShowRecruitResultReveal(RecruitResult result)
         {
@@ -33,6 +35,8 @@ namespace SuperTower.Runtime.UI
             }
 
             recruitRevealCards.Clear();
+            recruitRevealResult = result;
+            recruitRevealActionsRoot = null;
             ClearChildren(modalLayer);
             modalLayer.gameObject.SetActive(true);
 
@@ -41,55 +45,121 @@ namespace SuperTower.Runtime.UI
 
             var panel = CreatePanel(modalLayer, "RecruitRevealPanel", new Color(0.030f, 0.032f, 0.052f, 1f));
             panel.anchorMin = new Vector2(0.03f, 0.04f);
-            panel.anchorMax = new Vector2(0.97f, 0.96f);
+            panel.anchorMax = new Vector2(0.97f, 0.92f);
             panel.offsetMin = Vector2.zero;
             panel.offsetMax = Vector2.zero;
             ApplyBattleCardShape(panel, new Color(0.030f, 0.032f, 0.052f, 1f));
 
             var layout = panel.gameObject.AddComponent<VerticalLayoutGroup>();
-            layout.padding = new RectOffset(14, 14, 12, 14);
-            layout.spacing = 10f;
+            layout.padding = new RectOffset(12, 12, 10, 12);
+            layout.spacing = 8f;
             layout.childControlWidth = true;
             layout.childControlHeight = true;
             layout.childForceExpandHeight = false;
 
-            var header = CreateContainer(panel, "RecruitRevealHeader");
-            SetLayout(header, -1f, 64f, 1f, 0f);
-            var headerLayout = header.gameObject.AddComponent<HorizontalLayoutGroup>();
-            headerLayout.spacing = 10f;
-            headerLayout.childControlHeight = true;
-            headerLayout.childControlWidth = true;
-            headerLayout.childForceExpandWidth = false;
-            AddIconImage(header, "diamond", 50f);
-            var title = AddText(header, result.DrawCount > 0 ? "召唤结果" : "心愿结果", 34, FontStyle.Bold, AccentColor, TextAnchor.MiddleLeft);
-            SetLayout(title.rectTransform, -1f, 60f, 1f, 0f);
-            CreateTextButton(header, "×", 58f, 58f, CardColor, CloseRecruitRevealOverlay);
-
-            var summary = AddText(panel, BuildRecruitResultSummary(result), 22, FontStyle.Bold, TextColor, TextAnchor.MiddleLeft);
-            SetLayout(summary.rectTransform, -1f, 32f, 1f, 0f);
+            var header = CreatePanel(panel, "RecruitRevealTitleBar", new Color(0.020f, 0.022f, 0.036f, 1f));
+            SetLayout(header, -1f, 92f, 1f, 0f);
+            ApplyBattleCardShape(header, new Color(0.020f, 0.022f, 0.036f, 1f));
+            var title = AddText(header, result.DrawCount > 0 ? "召唤结果" : "心愿结果", 46, FontStyle.Bold, AccentColor, TextAnchor.MiddleCenter);
+            Stretch(title.rectTransform);
+            SetOffset(title.rectTransform, 80f, 0f, -80f, 0f);
+            AddTextOutline(title);
+            var close = CreateTextButton(header, "×", 58f, 58f, CardColor, CloseRecruitRevealOverlay);
+            var closeRect = close.GetComponent<RectTransform>();
+            closeRect.anchorMin = new Vector2(1f, 0.5f);
+            closeRect.anchorMax = new Vector2(1f, 0.5f);
+            closeRect.pivot = new Vector2(1f, 0.5f);
+            closeRect.anchoredPosition = new Vector2(-10f, 0f);
 
             var gridHost = CreatePanel(panel, "RecruitRevealGridHost", EmptyCardColor);
-            SetLayout(gridHost, -1f, -1f, 1f, 1f);
-            BuildRecruitRevealGrid(gridHost, result);
+            SetLayout(gridHost, -1f, 1380f, 1f, 0f);
+            BuildRecruitRevealLadder(gridHost, result);
 
             var actions = CreateContainer(panel, "RecruitRevealActions");
-            SetLayout(actions, -1f, 58f, 1f, 0f);
-            var actionsLayout = actions.gameObject.AddComponent<HorizontalLayoutGroup>();
+            SetLayout(actions, -1f, 116f, 1f, 0f);
+            recruitRevealActionsRoot = actions;
+            BuildRecruitRevealActions(false);
+        }
+
+        private void BuildRecruitRevealActions(bool revealed)
+        {
+            if (recruitRevealActionsRoot == null)
+            {
+                return;
+            }
+
+            ClearChildren(recruitRevealActionsRoot);
+            var actions = recruitRevealActionsRoot;
+            var actionsLayout = actions.GetComponent<HorizontalLayoutGroup>();
+            if (actionsLayout == null)
+            {
+                actionsLayout = actions.gameObject.AddComponent<HorizontalLayoutGroup>();
+            }
+
             actionsLayout.spacing = 12f;
             actionsLayout.childControlWidth = true;
             actionsLayout.childControlHeight = true;
             actionsLayout.childForceExpandWidth = true;
-            CreateCompactTextButton(actions, "一键翻卡", -1f, 54f, AccentColor, RevealAllRecruitCards);
-            CreateCompactTextButton(actions, "关闭", -1f, 54f, CardColor, CloseRecruitRevealOverlay);
+            if (revealed)
+            {
+                var tenDraw = recruitRevealResult != null && recruitRevealResult.DrawCount >= 10;
+                var cost = tenDraw ? runtime.Recruit.TenDrawCost : runtime.Recruit.SingleDrawCost;
+                CreateRecruitRevealActionButton(actions, (tenDraw ? "再次十连" : "再次单抽") + "\n" + cost + "钻", AccentColor, delegate { RecruitDraw(tenDraw); });
+            }
+            else
+            {
+                CreateRecruitRevealActionButton(actions, "一键翻卡", AccentColor, RevealAllRecruitCards);
+            }
+
+            CreateRecruitRevealActionButton(actions, "返回", CardColor, CloseRecruitRevealOverlay);
         }
 
-        private void BuildRecruitRevealGrid(RectTransform parent, RecruitResult result)
+        private Button CreateRecruitRevealActionButton(RectTransform parent, string label, Color color, UnityEngine.Events.UnityAction onClick)
+        {
+            var button = CreateCompactTextButton(parent, label, -1f, 108f, color, onClick);
+            var buttonRect = button.GetComponent<RectTransform>();
+            ApplyBattleCardShape(buttonRect, color);
+            var outline = button.gameObject.GetComponent<Outline>();
+            if (outline == null)
+            {
+                outline = button.gameObject.AddComponent<Outline>();
+            }
+
+            outline.effectColor = new Color(0.02f, 0.014f, 0.008f, 1f);
+            outline.effectDistance = new Vector2(3f, -3f);
+            var text = button.GetComponentInChildren<Text>();
+            if (text != null)
+            {
+                text.fontSize = 30;
+                text.lineSpacing = 1.08f;
+                text.horizontalOverflow = HorizontalWrapMode.Wrap;
+                text.verticalOverflow = VerticalWrapMode.Truncate;
+                text.resizeTextForBestFit = true;
+                text.resizeTextMinSize = 22;
+                text.resizeTextMaxSize = 30;
+                Stretch(text.rectTransform);
+                SetOffset(text.rectTransform, 12f, 8f, -12f, -8f);
+                AddTextOutline(text);
+            }
+
+            return button;
+        }
+
+        private void BuildRecruitRevealLadder(RectTransform parent, RecruitResult result)
         {
             var content = CreateContainer(parent, "RecruitRevealGrid");
             Stretch(content);
             SetOffset(content, 8f, 8f, -8f, -8f);
-            var grid = content.gameObject.AddComponent<GridLayoutGroup>();
-            ApplyCharacterCardGridLayout(grid, CharacterCardProfile.RecruitReveal);
+            var layout = content.gameObject.AddComponent<RecruitResultLadderLayout>();
+            layout.CardAspect = CodexRosterCardAspect;
+            layout.TagHeight = RecruitResultTagHeight;
+            layout.TagGap = RecruitResultTagGap;
+            layout.ColumnGap = 36f;
+            layout.TwoColumnCenterOffsetRatio = 0.34f;
+            layout.RowGap = 18f;
+            layout.CardWidth = CalculateCodexRosterCardWidth();
+            layout.OverlapRows = true;
+            layout.padding = new RectOffset(6, 6, 6, 6);
 
             for (var i = 0; i < result.Rewards.Count; i++)
             {
@@ -117,6 +187,7 @@ namespace SuperTower.Runtime.UI
             var qualityColor = QualityIconColor(state.Reward == null ? "" : state.Reward.QualityId);
             var back = CreatePanel(state.Slot, "RecruitCardBack", new Color(0.045f, 0.048f, 0.075f, 1f));
             Stretch(back);
+            SetOffset(back, 0f, RecruitResultTagHeight + RecruitResultTagGap, 0f, 0f);
             ApplyBattleCardShape(back, new Color(0.045f, 0.048f, 0.075f, 1f));
 
             var glow = CreatePanel(back, "RecruitCardBackGlow", qualityColor);
@@ -222,6 +293,7 @@ namespace SuperTower.Runtime.UI
             }
 
             recruitRevealCoroutine = null;
+            BuildRecruitRevealActions(true);
         }
 
         private void CloseRecruitRevealOverlay()
@@ -233,6 +305,8 @@ namespace SuperTower.Runtime.UI
             }
 
             recruitRevealCards.Clear();
+            recruitRevealActionsRoot = null;
+            recruitRevealResult = null;
             HideDetailModal();
             RefreshAll();
         }

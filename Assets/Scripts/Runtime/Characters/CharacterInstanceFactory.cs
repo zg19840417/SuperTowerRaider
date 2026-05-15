@@ -181,6 +181,7 @@ namespace SuperTower.Runtime.Characters
                 throw new InvalidOperationException("Monster model cannot be added to player characters: " + modelId);
             }
 
+            level = Math.Max(1, Math.Min(CharacterAttributeCalculator.MaxCharacterLevel, level));
             var maxAptitudes = GetMaxAptitudes(model);
             var aptitudes = maxAptitudes;
             var baseStats = GetBaseStats(model);

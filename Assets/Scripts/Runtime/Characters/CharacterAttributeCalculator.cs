@@ -7,8 +7,9 @@ namespace SuperTower.Runtime.Characters
 {
     public sealed class CharacterAttributeCalculator
     {
+        public const int MaxCharacterLevel = 60;
         public const float HpToAttributePointRatioLevel1 = 2.0f;
-        public const float HpToAttributePointRatioLevel99 = 6.0f;
+        public const float HpToAttributePointRatioMax = HpToAttributePointRatioLevel1;
         public const float RatingScoreScale = 0.02f;
         private const float RatingSpeedBaseline = 100f;
         private const float RatingFullSkillEv = 551f;
@@ -76,7 +77,7 @@ namespace SuperTower.Runtime.Characters
 
             foreach (var slot in instance.InscriptionSlots)
             {
-                if (slot == null || string.IsNullOrWhiteSpace(slot.InscriptionBookId))
+                if (slot == null || string.IsNullOrWhiteSpace(slot.InscriptionInstanceId))
                 {
                     continue;
                 }
@@ -84,6 +85,11 @@ namespace SuperTower.Runtime.Characters
                 AddInscriptionStat(slot.MainStat, slot.MainValue, ref hpPercent, ref atkPercent, ref spdFlat, ref critRate, ref critDamage, ref accuracy, ref resistance);
                 AddInscriptionStat(slot.SubStat1, slot.SubValue1, ref hpPercent, ref atkPercent, ref spdFlat, ref critRate, ref critDamage, ref accuracy, ref resistance);
                 AddInscriptionStat(slot.SubStat2, slot.SubValue2, ref hpPercent, ref atkPercent, ref spdFlat, ref critRate, ref critDamage, ref accuracy, ref resistance);
+                if (IsActiveExclusiveSpecialEffect(instance, slot))
+                {
+                    hpPercent += slot.SpecialEffectValue;
+                    atkPercent += slot.SpecialEffectValue;
+                }
             }
 
             return new CharacterStats(
@@ -153,7 +159,7 @@ namespace SuperTower.Runtime.Characters
                 throw new InvalidOperationException("缺少小人资质范围：" + model.AptitudeRangeId);
             }
 
-            return CalculateLevel99AttributePoints(baseStats, aptitudes);
+            return CalculateLevelMaxAttributePoints(baseStats, aptitudes);
         }
 
         public float CalculateRatingScore(
@@ -201,8 +207,8 @@ namespace SuperTower.Runtime.Characters
                 return fixedQuality;
             }
 
-            var minScore = CalculateTemplateExtremeLevel99AttributePoints(model.Profession, aptitudeRange, false);
-            var maxScore = CalculateTemplateExtremeLevel99AttributePoints(model.Profession, aptitudeRange, true);
+            var minScore = CalculateTemplateExtremeLevelMaxAttributePoints(model.Profession, aptitudeRange, false);
+            var maxScore = CalculateTemplateExtremeLevelMaxAttributePoints(model.Profession, aptitudeRange, true);
             if (maxScore <= minScore)
             {
                 return CharacterQuality.N;
@@ -232,7 +238,7 @@ namespace SuperTower.Runtime.Characters
             return normalized >= 0.2f ? CharacterQuality.R : CharacterQuality.N;
         }
 
-        public static float CalculateLevel99AttributePoints(CharacterStats baseStats, CharacterAptitudes aptitudes)
+        public static float CalculateLevelMaxAttributePoints(CharacterStats baseStats, CharacterAptitudes aptitudes)
         {
             var stats = new CharacterStats(
                 RoundStat(aptitudes.Hp),
@@ -242,7 +248,7 @@ namespace SuperTower.Runtime.Characters
                 RoundStat(aptitudes.CritDamage),
                 RoundStat(aptitudes.Accuracy),
                 RoundStat(aptitudes.Resistance));
-            return CalculateRatingScore(stats, 99, null);
+            return CalculateRatingScore(stats, MaxCharacterLevel, null);
         }
 
         public static float CalculateAttributePoints(CharacterStats stats, int level)
@@ -282,7 +288,7 @@ namespace SuperTower.Runtime.Characters
         {
             var t = CalculateLevelProgress(level);
             return HpToAttributePointRatioLevel1
-                + (HpToAttributePointRatioLevel99 - HpToAttributePointRatioLevel1) * t;
+                + (HpToAttributePointRatioMax - HpToAttributePointRatioLevel1) * t;
         }
 
         public static CharacterStats CalculateBaseStatsFromInitRange(CharacterInitRangeRecord initRange)
@@ -304,16 +310,15 @@ namespace SuperTower.Runtime.Characters
 
         public static CharacterStats CalculateStatsAtLevel(CharacterStats baseStats, CharacterAptitudes maxStats, int level)
         {
-            var t = CalculateLevelProgress(level);
-            var growthT = CalculateLevelGrowthProgress(level);
+            var hpAtkMultiplier = GetHpAtkLevelMultiplier(level);
             return new CharacterStats(
-                RoundStat(GeometricLerp(baseStats.Hp, maxStats.Hp, growthT)),
-                RoundStat(GeometricLerp(baseStats.Atk, maxStats.Atk, growthT)),
+                RoundStat(baseStats.Hp * hpAtkMultiplier),
+                RoundStat(baseStats.Atk * hpAtkMultiplier),
                 RoundStat(baseStats.Spd),
-                ResolvePercentStat(RoundStat(Lerp(baseStats.CritRate, maxStats.CritRate, t)), RuntimeGameRules.DefaultCritRatePercent),
-                ResolvePercentStat(RoundStat(Lerp(baseStats.CritDamage, maxStats.CritDamage, t)), RuntimeGameRules.DefaultCritDamagePercent),
-                ResolvePercentStat(RoundStat(Lerp(baseStats.Accuracy, maxStats.Accuracy, t)), RuntimeGameRules.DefaultAccuracyPercent),
-                ResolvePercentStat(RoundStat(Lerp(baseStats.Resistance, maxStats.Resistance, t)), RuntimeGameRules.DefaultResistancePercent));
+                ResolvePercentStat(baseStats.CritRate, RuntimeGameRules.DefaultCritRatePercent),
+                ResolvePercentStat(baseStats.CritDamage, RuntimeGameRules.DefaultCritDamagePercent),
+                ResolvePercentStat(baseStats.Accuracy, RuntimeGameRules.DefaultAccuracyPercent),
+                ResolvePercentStat(baseStats.Resistance, RuntimeGameRules.DefaultResistancePercent));
         }
 
         public static CharacterStats CalculateStatsAtLevel(CharacterInstance instance)
@@ -326,7 +331,7 @@ namespace SuperTower.Runtime.Characters
             return CalculateStatsAtLevel(instance.BaseStats, instance.Aptitudes, instance.Level);
         }
 
-        public static float CalculateTemplateExtremeLevel99AttributePoints(
+        public static float CalculateTemplateExtremeLevelMaxAttributePoints(
             string profession,
             CharacterAptitudeRangeRecord aptitudeRange,
             bool maximum)
@@ -340,7 +345,7 @@ namespace SuperTower.Runtime.Characters
                     RoundStat(maxStats.Hp),
                     RoundStat(maxStats.Atk),
                     RoundStat(maxStats.Spd)),
-                99);
+                MaxCharacterLevel);
         }
 
         private static float Lerp(float from, float to, float t)
@@ -348,45 +353,36 @@ namespace SuperTower.Runtime.Characters
             return from + (to - from) * t;
         }
 
-        private static float GeometricLerp(float from, float to, float t)
-        {
-            if (from <= 0f || to <= 0f)
-            {
-                return Lerp(from, to, t);
-            }
-
-            return (float)(from * Math.Pow(to / from, t));
-        }
-
         private static float CalculateLevelProgress(int level)
         {
-            return Math.Max(0f, Math.Min(1f, (Math.Max(1f, level) - 1f) / 98f));
+            return Math.Max(0f, Math.Min(1f, (Math.Max(1f, level) - 1f) / (MaxCharacterLevel - 1f)));
         }
 
-        private static float CalculateLevelGrowthProgress(int level)
+        private static bool IsActiveExclusiveSpecialEffect(CharacterInstance instance, InscriptionSlotState slot)
         {
-            var clamped = Math.Max(1, Math.Min(99, level));
-            var max = LevelGrowthMultipliers[98];
-            if (max <= 1f)
-            {
-                return CalculateLevelProgress(level);
-            }
+            return instance != null
+                && slot != null
+                && string.Equals(slot.QualityId, "UR", StringComparison.Ordinal)
+                && string.Equals(slot.SpecialEffectId, "HpAtkPercent", StringComparison.Ordinal)
+                && slot.SpecialEffectValue > 0f
+                && !string.IsNullOrWhiteSpace(slot.ExclusiveCharacterModelId)
+                && string.Equals(slot.ExclusiveCharacterModelId, instance.ModelId, StringComparison.Ordinal);
+        }
 
-            return Math.Max(0f, Math.Min(1f, (LevelGrowthMultipliers[clamped - 1] - 1f) / (max - 1f)));
+        private static float GetHpAtkLevelMultiplier(int level)
+        {
+            var clamped = Math.Max(1, Math.Min(MaxCharacterLevel, level));
+            return LevelGrowthMultipliers[clamped - 1];
         }
 
         private static float[] BuildLevelGrowthMultipliers()
         {
-            var values = new float[99];
+            var values = new float[MaxCharacterLevel];
             var multiplier = 1f;
             values[0] = multiplier;
-            for (var level = 2; level <= 99; level++)
+            for (var level = 2; level <= MaxCharacterLevel; level++)
             {
-                var previousLevel = level - 1;
-                var growthRate = previousLevel <= 60
-                    ? 0.02f + (previousLevel - 1) * 0.0005f
-                    : 0.05f;
-                multiplier *= 1f + growthRate;
+                multiplier *= 1.1f;
                 values[level - 1] = multiplier;
             }
 
@@ -484,7 +480,7 @@ namespace SuperTower.Runtime.Characters
                 return skill.PowerLevel3 > 0f ? skill.PowerLevel3 : skill.PowerLevel2 > 0f ? skill.PowerLevel2 : skill.Power;
             }
 
-            return skill.PowerLevel4 > 0f ? skill.PowerLevel4 : skill.PowerLevel3 > 0f ? skill.PowerLevel3 : skill.PowerLevel2 > 0f ? skill.PowerLevel2 : skill.Power;
+            return skill.PowerLevel3 > 0f ? skill.PowerLevel3 : skill.PowerLevel2 > 0f ? skill.PowerLevel2 : skill.Power;
         }
 
         private static int ResolveSkillCooldown(SkillRecord skill, int level)
@@ -509,7 +505,7 @@ namespace SuperTower.Runtime.Characters
                 return skill.CooldownLevel3 > 0 ? skill.CooldownLevel3 : skill.CooldownLevel2 > 0 ? skill.CooldownLevel2 : skill.Cooldown;
             }
 
-            return skill.CooldownLevel4 > 0 ? skill.CooldownLevel4 : skill.CooldownLevel3 > 0 ? skill.CooldownLevel3 : skill.CooldownLevel2 > 0 ? skill.CooldownLevel2 : skill.Cooldown;
+            return skill.CooldownLevel3 > 0 ? skill.CooldownLevel3 : skill.CooldownLevel2 > 0 ? skill.CooldownLevel2 : skill.Cooldown;
         }
 
         private static float ResolveTargetRatingMultiplier(string targetType)

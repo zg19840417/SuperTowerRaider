@@ -35,7 +35,6 @@ namespace SuperTower.Runtime.Data
         public string DefaultRow;
         public string TemplateSkillIds;
         public string GuaranteedSkillIds;
-        public string SkillRollChances;
         public string WeightId;
         public string InitRangeId;
         public string AptitudeRangeId;
@@ -48,6 +47,9 @@ namespace SuperTower.Runtime.Data
         public int ReleaseOrderId;
         public bool IsCollabFamily;
         public bool Enabled;
+        public bool PlayerObtainable;
+        public bool EnemyPoolEligible;
+        public string RecommendedInscriptionStats;
     }
 
     [Serializable]
@@ -135,13 +137,14 @@ namespace SuperTower.Runtime.Data
         public float PowerLevel1;
         public float PowerLevel2;
         public float PowerLevel3;
-        public float PowerLevel4;
         public int CooldownLevel1;
         public int CooldownLevel2;
         public int CooldownLevel3;
-        public int CooldownLevel4;
         public string Mechanics;
         public string MechanicParams;
+        public string SkillVfxMotionTag;
+        public string SkillVfxThemeTag;
+        public string SkillVfxImpactTag;
         public string Comment;
     }
 
@@ -198,10 +201,10 @@ namespace SuperTower.Runtime.Data
         public string InscriptionType;
         public string NameTextId;
         public string DescTextId;
-        public string Effect3;
-        public float Value3;
-        public string Effect6;
-        public float Value6;
+        public string Effect2;
+        public float Value2;
+        public string Effect4;
+        public float Value4;
         public bool Enabled;
     }
 
@@ -213,14 +216,6 @@ namespace SuperTower.Runtime.Data
         public int ProgressRequired;
         public string EnemyPoolId;
         public string BossGroupId;
-        public int MonsterExp;
-        public int BossExp;
-        public int MonsterGoldMin;
-        public int MonsterGoldMax;
-        public int BossGoldMin;
-        public int BossGoldMax;
-        public string MonsterDropTableId;
-        public string BossDropTableId;
         public int RoundLimit;
     }
 
@@ -272,15 +267,8 @@ namespace SuperTower.Runtime.Data
         public int EnemyLevel;
         public float EnemyHpMultiplier;
         public float EnemyAtkMultiplier;
+        public string EnemyGroupId;
         public string DropTableId;
-    }
-
-    [Serializable]
-    public sealed class EnemyLevelStatMultiplierRecord
-    {
-        public int Level;
-        public float HpMultiplier;
-        public float AtkMultiplier;
     }
 
     [Serializable]
@@ -324,7 +312,7 @@ namespace SuperTower.Runtime.Data
         public string Id;
         public string NameTextId;
         public string DungeonType;
-        public int UnlockAccountLevel;
+        public int UnlockLegionReputation;
         public int MaxStage;
         public string TeamPresetId;
         public string BackgroundId;
@@ -340,7 +328,6 @@ namespace SuperTower.Runtime.Data
         public int StageIndex;
         public int DisplayLevel;
         public int StaminaCost;
-        public int RequiredAccountLevel;
         public string DropTableId;
         public int FirstClearDiamond;
         public string FirstClearGoldFormula;
@@ -375,6 +362,24 @@ namespace SuperTower.Runtime.Data
     }
 
     [Serializable]
+    public sealed class TerritoryDefinitionRecord
+    {
+        public string Id;
+        public string NameTextId;
+        public string TimeSpaceType;
+        public int SortOrder;
+        public int UnlockLegionReputation;
+        public int MaxFloor;
+        public int AdmissionPowerBase;
+        public int AdmissionPowerPerFloor;
+        public string RequiredElement;
+        public string BossMechanicGroup;
+        public string TeamPresetId;
+        public string IconId;
+        public bool Enabled;
+    }
+
+    [Serializable]
     public sealed class InitialPlayerDataRecord
     {
         public string Id;
@@ -405,7 +410,6 @@ namespace SuperTower.Runtime.Data
         public TextAsset TowerStage;
         public TextAsset TowerPowerTarget;
         public TextAsset TowerSubStage;
-        public TextAsset EnemyLevelStatMultiplier;
         public TextAsset TowerBossCharacterReward;
         public TextAsset TowerEnemyPool;
         public TextAsset BossGroup;
@@ -413,6 +417,7 @@ namespace SuperTower.Runtime.Data
         public TextAsset DungeonStage;
         public TextAsset DungeonEncounter;
         public TextAsset DungeonEnemyGroup;
+        public TextAsset TerritoryDefinition;
         public TextAsset DropTable;
         public TextAsset InitialPlayerData;
     }

@@ -1,0 +1,65 @@
+[
+  {
+    "CharacterModelId": "char_sw_wind_pixie",
+    "Slot1SkillId": "skill_sw_shannon_1",
+    "Slot2SkillId": "skill_sw_shannon_3",
+    "Slot3SkillId": "skill_sw_shannon_2",
+    "Enabled": true
+  },
+  {
+    "CharacterModelId": "char_sw_fire_martialcat",
+    "Slot1SkillId": "skill_sw_naomi_1",
+    "Slot2SkillId": "skill_sw_martialcat_counter_2",
+    "Slot3SkillId": "skill_sw_naomi_3",
+    "Enabled": true
+  },
+  {
+    "CharacterModelId": "char_sw_light_martialcat",
+    "Slot1SkillId": "skill_sw_naomi_1",
+    "Slot2SkillId": "skill_sw_martialcat_counter_2",
+    "Slot3SkillId": "skill_sw_naomi_3",
+    "Enabled": true
+  },
+  {
+    "CharacterModelId": "char_sw_dark_martialcat",
+    "Slot1SkillId": "skill_sw_dark_martialcat_1",
+    "Slot2SkillId": "skill_sw_naomi_2",
+    "Slot3SkillId": "skill_sw_dark_martialcat_3",
+    "Enabled": true
+  },
+  {
+    "CharacterModelId": "char_sw_fire_chakram",
+    "Slot1SkillId": "skill_sw_talia_1",
+    "Slot2SkillId": "skill_sw_fire_chakram_2",
+    "Slot3SkillId": "skill_sw_fire_chakram_3",
+    "Enabled": true
+  },
+  {
+    "CharacterModelId": "char_sw_light_chakram",
+    "Slot1SkillId": "skill_sw_talia_1",
+    "Slot2SkillId": "skill_sw_fire_chakram_2",
+    "Slot3SkillId": "skill_sw_light_chakram_3",
+    "Enabled": true
+  },
+  {
+    "CharacterModelId": "char_sw_wind_chakram",
+    "Slot1SkillId": "skill_sw_talia_1",
+    "Slot2SkillId": "skill_sw_wind_chakram_2",
+    "Slot3SkillId": "skill_sw_wind_chakram_3",
+    "Enabled": true
+  },
+  {
+    "CharacterModelId": "char_sw_dark_mysticwitch",
+    "Slot1SkillId": "skill_sw_megan_1",
+    "Slot2SkillId": "skill_sw_dark_mysticwitch_2",
+    "Slot3SkillId": "skill_sw_dark_mysticwitch_3",
+    "Enabled": true
+  },
+  {
+    "CharacterModelId": "char_sw_light_mysticwitch",
+    "Slot1SkillId": "skill_sw_megan_1",
+    "Slot2SkillId": "skill_sw_light_mysticwitch_2",
+    "Slot3SkillId": "skill_sw_light_mysticwitch_3",
+    "Enabled": true
+  }
+]

@@ -34,9 +34,10 @@ namespace SuperTower.Runtime.Smoke
             RunCase(result, "Enemy unit scaling", TestEnemyUnitScaling);
             RunCase(result, "Encounter generation and rewards", TestEncounterGenerationAndRewards);
             RunCase(result, "Boss encounter shape", RequireBossEncounterShape);
-            RunCase(result, "璐﹀彿绛夌骇涓庨噾甯佸煿鍏?", TestAccountLevelAndTraining);
+            RunCase(result, "Tutorial reward characters and battle tags", TestTutorialMilestones);
+            RunCase(result, "军团声望与金币培养", TestLegionReputationAndTraining);
             RunCase(result, "鍏冪礌鍏嬪埗浼ゅ", TestElementDamageMultiplier);
-            RunCase(result, "鑱屼笟闃插尽鍑忎激", TestProfessionDefenseReduction);
+            RunCase(result, "职业特效格挡", TestProfessionBlock);
             RunCase(result, "榛樿鐩爣閫夋嫨浼樺厛绾?", TestDefaultTargetPriority);
             RunCase(result, "Battle unit ids include side", TestBattleUnitIdsIncludeSide);
             RunCase(result, "Speed controls action frequency", TestSpeedControlsActionFrequency);
@@ -67,22 +68,22 @@ namespace SuperTower.Runtime.Smoke
             var runtime = CreateRuntime();
             var state = runtime.StartNewGame();
             Require(runtime.State.Characters.Count == 2, "初始小人数量应为 2");
-            Require(runtime.State.Gold == 100, "鍒濆閲戝竵搴斾负 100");
+            Require(runtime.State.Gold == 1000, "初始金币应为 1000");
             Require(runtime.State.CurrentStage == 1, "鍒濆濉斿眰搴斾负 1");
-            Require(runtime.State.AccountLevel == 1, "鍒濆璐﹀彿绛夌骇搴斾负 1");
+            Require(runtime.State.LegionReputation == 1, "初始军团声望应为 1");
             foreach (var character in runtime.State.Characters)
             {
                 RequireInitialStatPoints(character);
                 RequireAptitudeBudget(character);
             }
 
-            Require(state.Characters.Exists(character => character.ModelId == "char_sw_water_living_armor"), "初始小人应包含水活体铠甲");
-            Require(state.Characters.Exists(character => character.ModelId == "char_sw_fire_martialcat"), "初始小人应包含火武斗猫");
+            Require(state.Characters.Exists(character => character.ModelId == "char_sw_wind_vagabond"), "初始角色应包含风流浪者");
+            Require(state.Characters.Exists(character => character.ModelId == "char_sw_fire_hellhound"), "初始角色应包含火地狱犬");
             foreach (var character in state.Characters)
             {
                 Require(character.SkillLevels != null && character.SkillLevels.Count == character.SkillIds.Length, "初始小人每个技能都应有等级记录");
-                Require(character.GetSkillLevel(character.SkillIds[0]) == 1, "1级初始小人应只有1技能为1级");
-                Require(character.GetSkillLevel(character.SkillIds[1]) == 0, "1级初始小人2技能应未解锁");
+                Require(character.GetSkillLevel(character.SkillIds[0]) == 1, "1级初始小人1技能应为1级");
+                Require(character.GetSkillLevel(character.SkillIds[1]) == 1, "1级初始小人2技能应为1级");
                 Require(character.GetSkillLevel(character.SkillIds[2]) == 0, "1级初始小人3技能应未解锁");
             }
 
@@ -113,7 +114,6 @@ namespace SuperTower.Runtime.Smoke
                 var guaranteed = store.SplitIds(model.GuaranteedSkillIds);
                 Require(skills.Length == 3, "复刻模板应固定 3 个技能：" + model.Id);
                 Require(guaranteed.Length == 3, "复刻模板 3 个技能应全部必带：" + model.Id);
-                Require(model.SkillRollChances == "100,100,100", "复刻模板技能概率应全部为 100：" + model.Id);
                 foreach (var skillId in skills)
                 {
                     Require(skillId.StartsWith("skill_sw_", StringComparison.Ordinal), "模板技能必须来自魔灵复刻：" + skillId);
@@ -181,7 +181,7 @@ namespace SuperTower.Runtime.Smoke
             {
                 var runtime = CreateRuntime(saveService);
                 var state = runtime.StartNewGame();
-                state.AccountLevel = 3;
+                state.LegionReputation = 3;
                 state.BattlePlaybackSpeed = 2f;
                 var firstCharacterId = state.CreateCharacterInstanceId();
                 var save = runtime.SaveGame();
@@ -190,7 +190,7 @@ namespace SuperTower.Runtime.Smoke
                 var loadedRuntime = CreateRuntime(saveService);
                 var load = loadedRuntime.LoadGame();
                 Require(load.Success, "璇诲彇搴旀垚鍔?");
-                Require(loadedRuntime.State.AccountLevel == 3, "璇绘。鍚庤处鍙风瓑绾у簲淇濈暀");
+                Require(loadedRuntime.State.LegionReputation == 3, "读档后军团声望应保留");
                 Require(Math.Abs(loadedRuntime.State.BattlePlaybackSpeed - 2f) < 0.01f, "读取后战斗倍速应保留");
                 var nextCharacterId = loadedRuntime.State.CreateCharacterInstanceId();
                 Require(nextCharacterId != firstCharacterId, "璇绘。鍚庡皬浜ID 涓嶅簲閲嶅");
@@ -225,14 +225,16 @@ namespace SuperTower.Runtime.Smoke
             var levelNineEnemy = factory.CreateEnemyBattleCharacter(model.Id, 9, "Front", 1);
             var levelTenEnemy = factory.CreateEnemyBattleCharacter(model.Id, 10, "Front", 1);
             var levelNineteenEnemy = factory.CreateEnemyBattleCharacter(model.Id, 19, "Front", 1);
-            var levelNinetyEnemy = factory.CreateEnemyBattleCharacter(model.Id, 90, "Front", 1);
+            var levelThirtyEnemy = factory.CreateEnemyBattleCharacter(model.Id, 30, "Front", 1);
             var maxEnemy = factory.CreateEnemyBattleCharacter(model.Id, 99, "Front", 1);
 
             Require(Math.Abs(minEnemy.StatMultiplier - 1f) <= 0.001f, "1级怪物修正系数应为 100%");
-            Require(Math.Abs(maxEnemy.StatMultiplier - 1f) <= 0.001f, "99级怪物不再使用等级线性修正");
-            Require(maxEnemy.GetSkillLevel(maxEnemy.SkillIds[0]) == 4, "99级敌方1技能应达到4级上限");
-            Require(maxEnemy.GetSkillLevel(maxEnemy.SkillIds[1]) == 3, "99级敌方2技能应达到3级上限");
-            Require(maxEnemy.GetSkillLevel(maxEnemy.SkillIds[2]) == 3, "99级敌方3技能应达到3级上限");
+            Require(Math.Abs(maxEnemy.StatMultiplier - 1f) <= 0.001f, "60级怪物不再使用等级线性修正");
+            Require(maxEnemy.Level == 60, "敌方等级应被限制到 60 级");
+            Require(maxEnemy.GetSkillLevel(maxEnemy.SkillIds[0]) == 3, "60级敌方1技能应达到3级上限");
+            Require(maxEnemy.GetSkillLevel(maxEnemy.SkillIds[1]) == 3, "60级敌方2技能应达到3级上限");
+            Require(maxEnemy.GetSkillLevel(maxEnemy.SkillIds[2]) == 2, "60级敌方3技能应通过角色等级达到2级");
+            Require(CharacterSkillService.GetSkillLevelUnlockText(2, 3) == "暂未开放", "3技能3级应显示暂未开放");
         }
 
         private void TestEarlyMonsterCountRamp()
@@ -287,28 +289,85 @@ namespace SuperTower.Runtime.Smoke
             var win = new BattleResult { Status = BattleResultStatus.PlayerWin, EncounterType = "Monster" };
             var startGold = state.Gold;
             var monsterReward = runtime.SettleMonsterBattle(win);
-            Require(monsterReward.Gold == 10, "1层小怪金币应为层数乘 10");
+            Require(monsterReward.Gold == 50, "1层小怪首通金币应为重复金币 10 的 5 倍");
             Require(state.Gold == startGold + monsterReward.Gold, "小怪金币应写入账号");
+            state.StageProgress = 0;
+            var repeatGoldBefore = state.Gold;
+            var repeatMonsterReward = runtime.SettleMonsterBattle(win);
+            Require(repeatMonsterReward.Gold >= 8 && repeatMonsterReward.Gold <= 12, "1层小怪重复金币应在 10 金币基础上 0.8~1.2 浮动");
+            Require(state.Gold == repeatGoldBefore + repeatMonsterReward.Gold, "重复小怪金币应写入账号");
 
             state.StageProgress = store.TowerStageById[state.CurrentStage].ProgressRequired;
             var goldBeforeBoss = state.Gold;
             var diamondBeforeBoss = state.Diamond;
-            var characterCountBeforeBoss = state.Characters.Count;
             var bossReward = runtime.SettleBossBattle(new BattleResult { Status = BattleResultStatus.PlayerWin, EncounterType = "Boss" });
-            Require(bossReward.Gold == 0, "BOSS 不应掉落金币");
+            Require(bossReward.Gold == 50, "1层 BOSS 首通金币应为重复金币 10 的 5 倍");
             Require(bossReward.Diamond == 100, "BOSS 应掉落 100 钻石");
-            Require(state.Gold == goldBeforeBoss, "BOSS 结算不应改变金币");
+            Require(!bossReward.StageAdvanced, "BOSS 胜利不应自动进入下一层");
+            Require(bossReward.NextStageReady, "BOSS 胜利后应标记可以手动进入下一层");
+            Require(state.CurrentStage == 1, "BOSS 胜利后仍应停留在当前层重复刷");
+            Require(state.TowerNextStageReady, "BOSS 胜利后下一层按钮应可用");
+            Require(state.Gold == goldBeforeBoss + bossReward.Gold, "BOSS 金币应写入账号");
             Require(state.Diamond == diamondBeforeBoss + 100, "BOSS 钻石应写入账号");
-            Require(bossReward.Characters.Count == 1, "第 1 层 BOSS 胜利应固定掉落第 3 名角色");
-            Require(state.Characters.Count == characterCountBeforeBoss + 1, "BOSS 掉落角色应写入账号角色列表");
-            Require(
-                bossReward.Characters[0].Element == "Water"
-                || bossReward.Characters[0].Element == "Fire"
-                || bossReward.Characters[0].Element == "Wind",
-                "BOSS 掉落角色只能来自水火风三系");
-            Require(bossReward.Characters[0].ModelId == "char_sw_wind_inugami", "第 1 层 BOSS 应固定奖励风犬神辅助");
+            Require(bossReward.Characters.Count == 0, "第 1 层 BOSS 不应固定掉落角色");
 
             RequireFindEliteEncounter();
+        }
+
+        private void TestTutorialMilestones()
+        {
+            var runtime = CreateRuntime();
+            var state = runtime.StartNewGame();
+
+            ClearTowerStage(runtime, 1);
+            Require(state.TowerNextStageReady, "第1层首领胜利后下一层按钮应可用");
+            Require(!state.Characters.Exists(character => character.ModelId == "char_sw_wind_pixie"), "第1层不应奖励风小仙子");
+            runtime.AdvanceTowerStage();
+
+            ClearTowerStage(runtime, 2);
+            Require(state.Characters.Exists(character => character.ModelId == "char_sw_wind_pixie"), "第2层首领应奖励风小仙子");
+            runtime.AdvanceTowerStage();
+
+            ClearTowerStage(runtime, 3);
+            Require(state.Inscriptions.Exists(inscription => inscription.InscriptionType == "Defense"), "第3层首通应提供防御型印记");
+            runtime.AdvanceTowerStage();
+
+            ClearTowerStage(runtime, 4);
+            Require(state.Inscriptions.Exists(inscription => inscription.InscriptionType == "Support"), "第4层首通应提供辅助型印记");
+            runtime.AdvanceTowerStage();
+
+            ClearTowerStage(runtime, 5);
+            var fireWarbear = state.Characters.Find(character => character.ModelId == "char_sw_fire_warbear");
+            Require(fireWarbear != null, "第5层首领应奖励火战熊");
+            Require(fireWarbear.Row == "Back" && fireWarbear.Column == 2, "火战熊默认应放在中路后排，供新手引导调整");
+            runtime.AdvanceTowerStage();
+
+            ClearTowerStage(runtime, 6);
+            Require(state.Inscriptions.Exists(inscription => inscription.InscriptionType == "Attack"), "第6层首通应提供攻击型印记");
+            runtime.AdvanceTowerStage();
+
+            ClearTowerStage(runtime, 7);
+            runtime.AdvanceTowerStage();
+
+            ClearTowerStage(runtime, 8);
+            Require(state.Inscriptions.Exists(inscription => inscription.InscriptionType == "Defense"), "第8层首通应再次提供防御型印记");
+            runtime.AdvanceTowerStage();
+
+            ClearTowerStage(runtime, 9);
+            runtime.AdvanceTowerStage();
+
+            ClearTowerStage(runtime, 10);
+            Require(state.Characters.Exists(character => character.ModelId == "char_sw_wind_imp"), "第10层首领应奖励风小恶魔");
+        }
+
+        private static void ClearTowerStage(GameRuntimeFacade runtime, int stage)
+        {
+            runtime.State.CurrentStage = stage;
+            runtime.State.StageProgress = Math.Max(0, TowerStageRoute.GetSubStageCount(stage) - 1);
+            runtime.State.TowerNextStageReady = false;
+            var reward = runtime.SettleBossBattle(new BattleResult { Status = BattleResultStatus.PlayerWin, EncounterType = TowerStageRoute.EncounterBoss });
+            Require(reward != null, "首领结算应返回奖励");
+            Require(runtime.State.TowerNextStageReady, "第 " + stage + " 层首领胜利后应进入可下一层状态");
         }
 
         private void RequireFindEliteEncounter()
@@ -399,7 +458,7 @@ namespace SuperTower.Runtime.Smoke
             return result;
         }
 
-        private void TestAccountLevelAndTraining()
+        private void TestLegionReputationAndTraining()
         {
             var runtime = CreateRuntime();
             var state = runtime.StartNewGame();
@@ -413,9 +472,9 @@ namespace SuperTower.Runtime.Smoke
 
             var stage = store.TowerStageById[state.CurrentStage];
             state.StageProgress = stage.ProgressRequired;
-            var accountLevel = state.AccountLevel;
+            var legionReputation = state.LegionReputation;
             runtime.SettleBossBattle(new BattleResult { Status = BattleResultStatus.PlayerWin });
-            Require(state.AccountLevel == accountLevel + 1, "BOSS 鑳滃埄搴旀彁鍗囪处鍙风瓑绾?");
+            Require(state.LegionReputation == legionReputation, "主线 BOSS 胜利不应提升军团声望");
 
             character.Level = 1;
             state.Gold = 100000;
@@ -440,10 +499,10 @@ namespace SuperTower.Runtime.Smoke
 
             Require(battle.Logs.Count > 0, "鍏冪礌鎴樻枟搴斾骇鐢熻鍔ㄦ棩蹇?");
             Require(battle.Logs[0].TargetChanges.Count > 0, "鍏冪礌鎴樻枟搴斾骇鐢熶激瀹虫棩蹇?");
-            Require(battle.Logs[0].TargetChanges[0].Value == 120, "水打火应造成 120% 伤害");
+            Require(battle.Logs[0].TargetChanges[0].Value >= 104 && battle.Logs[0].TargetChanges[0].Value <= 156, "水打火应在 130% 伤害基础上 0.8~1.2 浮动");
         }
 
-        private void TestProfessionDefenseReduction()
+        private void TestProfessionBlock()
         {
             var player = CreateBattleTestCharacter("profession_player", "Support", "Water", 100, 300, 50);
             var enemy = CreateBattleTestCharacter("profession_enemy", "Defense", "Water", 1000, 10, 1);
@@ -454,7 +513,15 @@ namespace SuperTower.Runtime.Smoke
 
             Require(battle.Logs.Count > 0, "鑱屼笟鎴樻枟搴斾骇鐢熻鍔ㄦ棩蹇?");
             Require(battle.Logs[0].TargetChanges.Count > 0, "鑱屼笟鎴樻枟搴斾骇鐢熶激瀹虫棩蹇?");
-            Require(battle.Logs[0].TargetChanges[0].Value == 70, "防御职业应降低 30% 直接伤害");
+            var change = battle.Logs[0].TargetChanges[0];
+            if (change.DisplayText == "格挡")
+            {
+                Require(change.Value >= 40 && change.Value <= 60, "防御职业触发格挡时应降低 50% 最终伤害");
+            }
+            else
+            {
+                Require(change.Value >= 80 && change.Value <= 120, "防御职业未触发格挡时不再提供直接减伤");
+            }
         }
 
         private void TestDefaultTargetPriority()
@@ -552,21 +619,23 @@ namespace SuperTower.Runtime.Smoke
             var simulator = new BattleSimulator(store);
             var applyEffect = typeof(BattleSimulator).GetMethod("ApplyEffect", BindingFlags.Instance | BindingFlags.NonPublic);
             Require(applyEffect != null, "战斗模拟器应提供效果应用逻辑");
-            Require(store.SkillEffectById.TryGetValue("effect_shield_wall_30", out var shortShield), "2回合减伤效果必须存在");
-            Require(store.SkillEffectById.TryGetValue("effect_shield_wall_3", out var longShield), "3回合减伤效果必须存在");
+            Require(store.SkillEffectById.TryGetValue("effect_shield_wall_30", out var shield), "减伤效果必须存在");
+            Require(store.SkillById.TryGetValue("skill_sw_megan_3", out var shortShieldSkill), "2回合减伤技能必须存在");
+            Require(store.SkillById.TryGetValue("skill_sw_shannon_3", out var longShieldSkill), "3回合减伤技能必须存在");
 
             var target = new BattleUnit
             {
                 Character = CreateBattleTestCharacter("same_effect_target", "Defense", "Water", 1000, 100, 100),
             };
 
-            var firstApplied = (bool)applyEffect.Invoke(simulator, new object[] { target, target, "short_shield", shortShield });
-            var secondApplied = (bool)applyEffect.Invoke(simulator, new object[] { target, target, "long_shield", longShield });
+            var firstApplied = (bool)applyEffect.Invoke(simulator, new object[] { target, target, shortShieldSkill.Id, shield });
+            var secondApplied = (bool)applyEffect.Invoke(simulator, new object[] { target, target, longShieldSkill.Id, shield });
 
             Require(firstApplied && secondApplied, "相同效果应能正常应用");
             Require(target.Buffs.Count == 1, "相同减伤效果应合并为一个 Buff");
-            Require(target.Buffs[0].RemainingRounds == 3, "相同效果合并后应保留较长持续回合");
-            Require(target.Buffs[0].EffectId == "effect_shield_wall_3", "相同效果合并后应记录较长持续效果");
+            Require(shortShieldSkill.Duration == 2 && longShieldSkill.Duration == 3, "减伤持续回合应由技能定义");
+            Require(target.Buffs[0].RemainingRounds == 3, "相同效果合并后应保留较长技能持续回合");
+            Require(target.Buffs[0].EffectId == "effect_shield_wall_30", "相同效果合并后应记录统一减伤效果");
         }
 
         private void TestDamageReductionsMultiply()
@@ -599,7 +668,7 @@ namespace SuperTower.Runtime.Smoke
             var damage = (int)applyDamage.Invoke(simulator, args);
 
             Require(applied, "减伤效果应能正常施加");
-            Require(damage == 56, "防御职业30%减伤与20%减伤Buff应乘法叠加为56%承伤");
+            Require(damage >= 56 && damage <= 84, "30%减伤 Buff 应在直接伤害后再做 0.8~1.2 最终伤害浮动");
         }
 
         private void TestInvincibleBlocksDamageAndDebuffs()

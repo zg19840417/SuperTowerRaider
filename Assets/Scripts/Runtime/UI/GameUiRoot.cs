@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Collections;
 using System.Collections.Generic;
 using System.Text;
@@ -63,6 +63,22 @@ namespace SuperTower.Runtime.UI
             Button
         }
 
+        private enum PixelButtonStyle
+        {
+            Primary,
+            Secondary,
+            Disabled,
+            Danger
+        }
+
+        private enum PixelButtonSurface
+        {
+            Standard,
+            Flat,
+            Navigation,
+            Icon
+        }
+
         private enum CharacterCardProfile
         {
             Roster,
@@ -73,12 +89,57 @@ namespace SuperTower.Runtime.UI
             TeamStandby
         }
 
+        private enum TutorialActionKind
+        {
+            WaitForBattle,
+            OpenRolePanel,
+            SelectCharacter,
+            UpgradeCharacter,
+            EquipInscription,
+            OpenInscriptionSlotPicker,
+            SelectInscriptionCandidate,
+            ConfirmInscriptionEquip,
+            MoveCharacterToFrontMiddle,
+            ReturnTower,
+            OpenBattleStats,
+            UseBattleSpeed,
+            AdvanceNextStage,
+            ContinueBattle
+        }
+
+        private struct TutorialAction
+        {
+            public TutorialAction(
+                TutorialActionKind kind,
+                Vector2 anchorMin,
+                Vector2 anchorMax,
+                string textId,
+                bool hideUntilProgressChanges,
+                bool targetsGameArea)
+            {
+                Kind = kind;
+                AnchorMin = anchorMin;
+                AnchorMax = anchorMax;
+                TextId = textId;
+                HideUntilProgressChanges = hideUntilProgressChanges;
+                TargetsGameArea = targetsGameArea;
+            }
+
+            public TutorialActionKind Kind { get; }
+            public Vector2 AnchorMin { get; }
+            public Vector2 AnchorMax { get; }
+            public string TextId { get; }
+            public bool HideUntilProgressChanges { get; }
+            public bool TargetsGameArea { get; }
+        }
+
         private enum AdventureView
         {
             Map,
             TowerChapterList,
             TowerPrepare,
-            DungeonPrepare
+            DungeonPrepare,
+            Territory
         }
 
         private struct CharacterCardSpec
@@ -132,226 +193,6 @@ namespace SuperTower.Runtime.UI
             }
         }
 
-        private sealed class DetailSquareGridLayout : LayoutGroup
-        {
-            public int Columns = 3;
-            public int Rows = 4;
-            public float Spacing = 6f;
-
-            public override void CalculateLayoutInputHorizontal()
-            {
-                base.CalculateLayoutInputHorizontal();
-                SetLayoutInputForAxis(0f, 0f, 1f, 0);
-            }
-
-            public override void CalculateLayoutInputVertical()
-            {
-                var cellSize = CalculateCellSize();
-                var height = padding.vertical + Rows * cellSize + Math.Max(0, Rows - 1) * Spacing;
-                SetLayoutInputForAxis(height, height, 1f, 1);
-            }
-
-            public override void SetLayoutHorizontal()
-            {
-                ApplyLayout();
-            }
-
-            public override void SetLayoutVertical()
-            {
-                ApplyLayout();
-            }
-
-            private float CalculateCellSize()
-            {
-                var availableWidth = rectTransform.rect.width - padding.horizontal - Math.Max(0, Columns - 1) * Spacing;
-                var availableHeight = rectTransform.rect.height - padding.vertical - Math.Max(0, Rows - 1) * Spacing;
-                if (availableWidth <= 0f)
-                {
-                    return 0f;
-                }
-
-                if (availableHeight <= 0f)
-                {
-                    return availableWidth / Math.Max(1, Columns);
-                }
-
-                return Math.Min(availableWidth / Math.Max(1, Columns), availableHeight / Math.Max(1, Rows));
-            }
-
-            private void ApplyLayout()
-            {
-                var cellSize = CalculateCellSize();
-                var totalWidth = Columns * cellSize + Math.Max(0, Columns - 1) * Spacing;
-                var totalHeight = Rows * cellSize + Math.Max(0, Rows - 1) * Spacing;
-                var startX = padding.left + Math.Max(0f, (rectTransform.rect.width - padding.horizontal - totalWidth) * 0.5f);
-                var startY = padding.top + Math.Max(0f, (rectTransform.rect.height - padding.vertical - totalHeight) * 0.5f);
-
-                for (var i = 0; i < rectChildren.Count; i++)
-                {
-                    var child = rectChildren[i];
-                    var row = i / Math.Max(1, Columns);
-                    var column = i % Math.Max(1, Columns);
-                    SetChildAlongAxis(child, 0, startX + column * (cellSize + Spacing), cellSize);
-                    SetChildAlongAxis(child, 1, startY + row * (cellSize + Spacing), cellSize);
-                }
-            }
-        }
-
-        private sealed class SkillSkillGridLayout : LayoutGroup
-        {
-            public float MinTitleHeight = 24f;
-            public float CellSpacing = 5f;
-            public float CellScale = 0.95f;
-            public bool IncludeInscription = true;
-
-            public override void CalculateLayoutInputHorizontal()
-            {
-                base.CalculateLayoutInputHorizontal();
-                SetLayoutInputForAxis(0f, 0f, 1f, 0);
-            }
-
-            public override void CalculateLayoutInputVertical()
-            {
-                var cellSize = CalculateCellSize(out var titleHeight);
-                var height = IncludeInscription
-                    ? padding.vertical + titleHeight * 2f + cellSize * 4f + CellSpacing * 3f
-                    : padding.vertical + titleHeight + cellSize;
-                SetLayoutInputForAxis(height, height, 1f, 1);
-            }
-
-            public override void SetLayoutHorizontal()
-            {
-                ApplyLayout();
-            }
-
-            public override void SetLayoutVertical()
-            {
-                ApplyLayout();
-            }
-
-            private float CalculateCellSize(out float titleHeight)
-            {
-                var widthCell = (rectTransform.rect.width - padding.horizontal - CellSpacing * 2f) / 3f;
-                var heightCell = IncludeInscription
-                    ? (rectTransform.rect.height - padding.vertical - MinTitleHeight * 2f - CellSpacing * 3f) / 4f
-                    : rectTransform.rect.height - padding.vertical - MinTitleHeight;
-                var baseCell = Math.Max(0f, Math.Min(widthCell, heightCell));
-                var cellSize = baseCell * Mathf.Clamp(CellScale, 0.1f, 1f);
-                if (!IncludeInscription)
-                {
-                    titleHeight = MinTitleHeight;
-                    return cellSize;
-                }
-
-                var availableHeight = rectTransform.rect.height - padding.vertical - CellSpacing * 3f;
-                titleHeight = Math.Max(MinTitleHeight, (availableHeight - cellSize * 4f) * 0.5f);
-                return cellSize;
-            }
-
-            private void ApplyLayout()
-            {
-                var cellSize = CalculateCellSize(out var titleHeight);
-                var gridWidth = cellSize * 3f + CellSpacing * 2f;
-                var totalHeight = IncludeInscription
-                    ? titleHeight * 2f + cellSize * 4f + CellSpacing * 3f
-                    : titleHeight + cellSize + CellSpacing;
-                var startX = padding.left + Math.Max(0f, (rectTransform.rect.width - padding.horizontal - gridWidth) * 0.5f);
-                var startY = padding.top + Math.Max(0f, (rectTransform.rect.height - padding.vertical - totalHeight) * 0.5f);
-
-                if (rectChildren.Count <= 0)
-                {
-                    return;
-                }
-
-                SetChildAlongAxis(rectChildren[0], 0, startX, gridWidth);
-                SetChildAlongAxis(rectChildren[0], 1, startY, titleHeight);
-
-                var SkillY = startY + titleHeight;
-                for (var i = 0; i < 3 && i + 1 < rectChildren.Count; i++)
-                {
-                    SetChildAlongAxis(rectChildren[i + 1], 0, startX + i * (cellSize + CellSpacing), cellSize);
-                    SetChildAlongAxis(rectChildren[i + 1], 1, SkillY, cellSize);
-                }
-
-                if (!IncludeInscription)
-                {
-                    return;
-                }
-
-                var skillTitleIndex = 4;
-                var skillTitleY = SkillY + cellSize + CellSpacing;
-                if (skillTitleIndex < rectChildren.Count)
-                {
-                    SetChildAlongAxis(rectChildren[skillTitleIndex], 0, startX, gridWidth);
-                    SetChildAlongAxis(rectChildren[skillTitleIndex], 1, skillTitleY, titleHeight);
-                }
-
-                var skillStartY = skillTitleY + titleHeight;
-                for (var i = 0; i < 9 && i + 5 < rectChildren.Count; i++)
-                {
-                    var row = i / 3;
-                    var column = i % 3;
-                    SetChildAlongAxis(rectChildren[i + 5], 0, startX + column * (cellSize + CellSpacing), cellSize);
-                    SetChildAlongAxis(rectChildren[i + 5], 1, skillStartY + row * (cellSize + CellSpacing), cellSize);
-                }
-            }
-        }
-
-        private sealed class BagSquareGridLayout : LayoutGroup
-        {
-            public int Columns = 6;
-            public float Spacing = 14f;
-            public float FixedCellSize = 0f;
-
-            public override void CalculateLayoutInputHorizontal()
-            {
-                base.CalculateLayoutInputHorizontal();
-                SetLayoutInputForAxis(0f, 0f, 1f, 0);
-            }
-
-            public override void CalculateLayoutInputVertical()
-            {
-                var cellSize = CalculateCellSize();
-                var rows = Mathf.CeilToInt(rectChildren.Count / (float)Math.Max(1, Columns));
-                var height = padding.vertical + rows * cellSize + Math.Max(0, rows - 1) * Spacing;
-                SetLayoutInputForAxis(height, height, 1f, 1);
-            }
-
-            public override void SetLayoutHorizontal()
-            {
-                ApplyLayout();
-            }
-
-            public override void SetLayoutVertical()
-            {
-                ApplyLayout();
-            }
-
-            private float CalculateCellSize()
-            {
-                if (FixedCellSize > 0f)
-                {
-                    return FixedCellSize;
-                }
-
-                var availableWidth = rectTransform.rect.width - padding.horizontal - Math.Max(0, Columns - 1) * Spacing;
-                return availableWidth <= 0f ? 0f : availableWidth / Math.Max(1, Columns);
-            }
-
-            private void ApplyLayout()
-            {
-                var cellSize = CalculateCellSize();
-                for (var i = 0; i < rectChildren.Count; i++)
-                {
-                    var child = rectChildren[i];
-                    var row = i / Math.Max(1, Columns);
-                    var column = i % Math.Max(1, Columns);
-                    SetChildAlongAxis(child, 0, padding.left + column * (cellSize + Spacing), cellSize);
-                    SetChildAlongAxis(child, 1, padding.top + row * (cellSize + Spacing), cellSize);
-                }
-            }
-        }
-
         private static readonly Color BackgroundColor = new Color(0.075f, 0.055f, 0.04f, 1f);
         private static readonly Color PanelColor = new Color(0.19f, 0.14f, 0.09f, 0.96f);
         private static readonly Color CardColor = new Color(0.34f, 0.27f, 0.17f, 1f);
@@ -370,13 +211,22 @@ namespace SuperTower.Runtime.UI
         private const float BattleAttackActionSeconds = 1.93f;
         private const float BattleCastActionSeconds = 1.36f;
         private const float BattleCastPositionMoveSeconds = 0.24f;
-        private const float BattleCastPositionSettleSeconds = 0.6f;
+        private const float BattleCastPositionSettleSeconds = 0.18f;
         private const float BattleAttackWindupPullDistance = 7f;
         private const float BattleEndingDeathMaxWaitSeconds = 4.2f;
         private const float BattleBaseAnimationSpeed = 1.3f;
         private const float TowerTravelSeconds = 3f;
         private const float BottomNavHeight = 112f;
         private const float TopStatusHeight = 96f;
+        private const float TopStatusLeftWidth = 260f;
+        private const float TopStatusRightWidth = 220f;
+        private const float TopStatusUnlockButtonWidth = 136f;
+        private const float TopStatusSettingsButtonSize = 60f;
+        private const float TopStatusResourceSpacing = 14f;
+        private const float TopStatusStaminaWidth = 202f;
+        private const float TopStatusDiamondWidth = 142f;
+        private const float TopStatusGoldWidth = 142f;
+        private const float TopStatusResourceIconSize = 32f;
         private const float ShellHorizontalInset = 10f;
         private const float ShellVerticalInset = 24f;
         private const float BattleCardHpBarHeight = 34f;
@@ -452,8 +302,12 @@ namespace SuperTower.Runtime.UI
         private const float PlaneBattleEnemySideMaxX = 0.96f;
         private const float PlaneBattlePlayerCastAnchorX = 0.47f;
         private const float PlaneBattleEnemyCastAnchorX = 0.53f;
-        private const float PlaneBattleFeedbackLayerSize = 118f;
-        private const float PlaneBattleFeedbackScale = 0.68f;
+        private const float PlaneBattleFeedbackLayerSize = 180f;
+        private const float PlaneBattleFeedbackScale = 1f;
+        private const float BattleVfxProjectilePixelsPerSecond = 760f;
+        private const float BattleVfxProjectileMinSeconds = 0.30f;
+        private const float BattleVfxProjectileMaxSeconds = 0.88f;
+        private const float BattleVfxDropSeconds = 0.38f;
         private const int PlaneBattleSkillTextFontSize = 32;
         private const int PlaneBattleFloatingTextFontSize = 38;
         private const int PlaneBattleDamageTextFontSize = 46;
@@ -468,6 +322,12 @@ namespace SuperTower.Runtime.UI
         private const float PlaneBattlefieldFlex = 0.56f;
         private const float BattleHudBottomAnchorY = 0f;
         private const float BattleHudBottomOffsetY = 8f;
+        private const float BattleHudNextStageButtonWidth = 84f;
+        private const float BattleHudTagButtonSize = 58f;
+        private const float BattleHudTagSpacing = 12f;
+        private const float BattleHudRightInset = 18f;
+        private const float BattleHudCornerReservedWidth = BattleHudTagButtonSize * 2f + BattleHudTagSpacing * 2f + BattleHudNextStageButtonWidth;
+        private const float BattleHudRouteLabelWidth = 246f;
         private const float ProminentEnemyPawnScale = 1.5f;
         private const float ProminentEnemyPawnVisualCenterLift = 42f;
         private const float ProminentEnemyBarAnchorMinY = 0.86f;
@@ -504,6 +364,10 @@ namespace SuperTower.Runtime.UI
         private const float CharacterRosterCardTopHeight = 46f;
         private const float CharacterRosterGridPaddingHorizontal = 10f;
         private const float CharacterRosterGridPaddingVertical = 18f;
+        private const float CharacterRosterGridOuterPaddingHorizontal = 4f;
+        private const float CharacterRosterCellInnerPadding = 10f;
+        private const float CharacterRosterGridSafetyInset = 22f;
+        private const float CodexRosterGridSafetyInset = 6f;
         private const float CodexPanelPaddingHorizontal = 14f;
         private const float CodexSectionListPaddingHorizontal = 12f;
         private const float CodexSectionGridPaddingHorizontal = 0f;
@@ -516,6 +380,22 @@ namespace SuperTower.Runtime.UI
         private const float CharacterRosterPawnBottomAnchorY = -0.08f;
         private const float CharacterRosterFloorAnchorY = 0.11f;
         private const float CharacterRosterPawnToFloorAnchorDeltaY = CharacterRosterFloorAnchorY - CharacterRosterPawnBottomAnchorY;
+        private const float TutorialNpcSpriteSize = 256f;
+        private const float TutorialHandAnimationFrameSeconds = 0.12f;
+        private const float TutorialHandSize = 76f;
+        private const float TutorialTapRippleStartSize = 58f;
+        private const float TutorialTapRippleEndSize = 168f;
+        private const float TutorialTapPulseStartSize = 36f;
+        private const float TutorialTapPulseEndSize = 82f;
+        private const float TutorialTipTextLineSpacing = 1.22f;
+        private const float TutorialBubbleFloatFrameSeconds = 0.12f;
+        private const float TutorialBubbleFloatAmplitude = 4f;
+        private const float TutorialBubbleWidth = 640f;
+        private const float TutorialBubbleMinHeight = 124f;
+        private const float TutorialBubbleHorizontalPadding = 44f;
+        private const float TutorialBubbleVerticalPadding = 22f;
+        private const float TutorialBubbleTextLineHeight = 34f;
+        private const int TutorialCompletionStep = 54;
         private const float RoleDetailPanelHeight = 645f;
         private const float CharacterSummaryLeftWeight = 50f;
         private const float CharacterSummaryRightWeight = 50f;
@@ -525,37 +405,71 @@ namespace SuperTower.Runtime.UI
         private static readonly string[] PlayerBattleRows = { "Front", "Back" };
         private static readonly string[] CodexElements = { "Water", "Fire", "Wind", "Light", "Dark" };
         private static readonly string[] CodexProfessions = { "All", "Defense", "Attack", "Support" };
+        private static readonly Vector2 TutorialRoleNavAnchorMin = new Vector2(0.00f, 0.00f);
+        private static readonly Vector2 TutorialRoleNavAnchorMax = new Vector2(0.16f, 0.10f);
+        private static readonly Vector2 TutorialWindVagabondCardAnchorMin = new Vector2(0.03f, 0.40f);
+        private static readonly Vector2 TutorialWindVagabondCardAnchorMax = new Vector2(0.20f, 0.49f);
+        private static readonly Vector2 TutorialRoleUpgradeButtonAnchorMin = new Vector2(0.62f, 0.47f);
+        private static readonly Vector2 TutorialRoleUpgradeButtonAnchorMax = new Vector2(0.88f, 0.55f);
+        private static readonly Vector2 TutorialBattleStatsAnchorMin = new Vector2(0.78f, 0.50f);
+        private static readonly Vector2 TutorialBattleStatsAnchorMax = new Vector2(0.88f, 0.60f);
+        private static readonly Vector2 TutorialBattleSpeedAnchorMin = new Vector2(0.67f, 0.50f);
+        private static readonly Vector2 TutorialBattleSpeedAnchorMax = new Vector2(0.77f, 0.60f);
+        private static readonly Vector2 TutorialNextStageButtonAnchorMin = new Vector2(0.86f, 0.35f);
+        private static readonly Vector2 TutorialNextStageButtonAnchorMax = new Vector2(0.96f, 0.50f);
+        private static readonly Vector2 TutorialInscriptionSlotAnchorMin = new Vector2(0.54f, 0.59f);
+        private static readonly Vector2 TutorialInscriptionSlotAnchorMax = new Vector2(0.64f, 0.67f);
+        private static readonly Vector2 TutorialInscriptionCandidateAnchorMin = new Vector2(0.12f, 0.42f);
+        private static readonly Vector2 TutorialInscriptionCandidateAnchorMax = new Vector2(0.28f, 0.52f);
+        private static readonly Vector2 TutorialInscriptionEquipButtonAnchorMin = new Vector2(0.14f, 0.12f);
+        private static readonly Vector2 TutorialInscriptionEquipButtonAnchorMax = new Vector2(0.48f, 0.20f);
+        private static readonly Vector2 TutorialFreeTapAnchorMin = new Vector2(0.76f, 0.12f);
+        private static readonly Vector2 TutorialFreeTapAnchorMax = new Vector2(0.96f, 0.24f);
 
         private GameRuntimeFacade runtime;
         private RectTransform contentRoot;
         private RectTransform navRoot;
+        private RectTransform territoryGoldClaimRoot;
         private RectTransform statusRoot;
         private RectTransform modalLayer;
         private RectTransform rewardFlightLayer;
         private RectTransform narrativeLayer;
+        private RectTransform tutorialLayer;
+        private RectTransform loginLayer;
+        private RectTransform unlockAllButtonRoot;
         private RectTransform towerPerspectiveArea;
         private Text statusText;
         private Text resourceText;
         private Text diamondText;
         private Text staminaText;
+        private Coroutine diamondCountAnimationCoroutine;
+        private Text territoryGoldClaimText;
+        private RectTransform territoryGoldProgressFill;
         private Text battleRoundText;
         private Text battleSpeedText;
         private Image battleStatsTagImage;
+        private RectTransform nextTowerStageButtonRect;
         private RectTransform topBattleNotice;
         private RectTransform battleAnimationLayer;
         private RectTransform battleDefeatFadeOverlay;
         private RectTransform battleStatsPanel;
         private RectTransform battleStatsPanelHost;
+        private Coroutine battleStatsRenderCoroutine;
         private RectTransform battleCharacterDetailPanel;
+        private Coroutine towerAdvanceCoroutine;
         private readonly List<string> logs = new List<string>();
         private readonly Dictionary<string, Sprite> icons = new Dictionary<string, Sprite>(StringComparer.Ordinal);
         private readonly Dictionary<string, Sprite> cardPortraits = new Dictionary<string, Sprite>(StringComparer.Ordinal);
         private readonly Dictionary<string, Sprite> battlePawnSprites = new Dictionary<string, Sprite>(StringComparer.Ordinal);
         private readonly Dictionary<string, List<Sprite>> battleEffectFrames = new Dictionary<string, List<Sprite>>(StringComparer.Ordinal);
         private readonly Dictionary<string, Sprite> roleLevelBadgeSprites = new Dictionary<string, Sprite>(StringComparer.Ordinal);
+        private readonly Dictionary<string, Sprite> uiSkinSprites = new Dictionary<string, Sprite>(StringComparer.Ordinal);
         private Sprite battleCardShapeSprite;
         private Sprite battleCardBorderSprite;
         private Sprite battleCardInnerBorderSprite;
+        private Sprite pixelButtonBodySprite;
+        private Sprite pixelButtonBorderSprite;
+        private Sprite pixelButtonInnerBorderSprite;
         private Sprite hitExplosionCircleSprite;
         private Sprite healCrossSprite;
         private Sprite buffDiamondSprite;
@@ -595,11 +509,15 @@ namespace SuperTower.Runtime.UI
         private Vector2 activeAnimatedStartPosition;
         private Vector3 activeAnimatedStartScale;
         private Vector3 activeAnimatedStartRotation;
-        private MainPanel activePanel = MainPanel.Dungeon;
+        private MainPanel activePanel = MainPanel.Tower;
         private string status = "运行中";
         private TowerRunResult activeBattle;
         private Coroutine battleCoroutine;
         private bool autoMonsterRunning;
+        private bool loginScreenVisible = true;
+#if UNITY_EDITOR
+        private bool editorUiAuditMode;
+#endif
         private bool battlePlaying;
         private bool bossBattleActive;
         private bool battlePreparing;
@@ -620,6 +538,15 @@ namespace SuperTower.Runtime.UI
         private bool pendingMonsterTravel;
         private int lastEntryStoryStage;
         private bool suppressEntryStory;
+        private int hiddenTutorialStep;
+        private int hiddenTutorialStage;
+        private int hiddenTutorialProgress;
+        private Coroutine tutorialHandAnimationCoroutine;
+        private RectTransform tutorialHandTransform;
+        private Coroutine tutorialBubbleFloatCoroutine;
+        private RectTransform tutorialBubbleTransform;
+        private string pendingRoleLevelFeedbackCharacterId;
+        private int pendingRoleLevelFeedbackLevel;
         private Coroutine narrativeBannerCoroutine;
         private Coroutine idleChatterCoroutine;
         private Coroutine activeChatterBubbleCoroutine;
@@ -630,9 +557,15 @@ namespace SuperTower.Runtime.UI
         private bool selectedCodexFamilyMode;
         private string selectedCodexElement = "Water";
         private string selectedCodexProfession = "All";
+        private float codexListScrollPosition = 1f;
+        private Coroutine restoreCodexScrollCoroutine;
         private ScrollRect roleRosterScrollRect;
         private float roleRosterScrollPosition = 1f;
         private string selectedRoleCharacterId;
+        private readonly Dictionary<string, RectTransform> roleRosterCardByModelId = new Dictionary<string, RectTransform>();
+        private readonly Dictionary<string, RectTransform> tutorialInscriptionSlotRectByKey = new Dictionary<string, RectTransform>();
+        private RectTransform tutorialInscriptionCandidateRect;
+        private RectTransform tutorialInscriptionEquipButtonRect;
         private string selectedCharacterDetailInfoKind = string.Empty;
         private string selectedCharacterDetailInfoId = string.Empty;
         private int selectedCharacterDetailSkillIndex = -1;
@@ -652,6 +585,7 @@ namespace SuperTower.Runtime.UI
         private DungeonRunResult lastDungeonRunResult;
         private TowerStageRunResult lastTowerStageRunResult;
         private string selectedTeamPresetId = "team_main";
+        private string selectedTeamStandbyCharacterId = string.Empty;
 
         public void Initialize(GameRuntimeFacade gameRuntime, string initialStatus, IEnumerable<string> initialLogs)
         {
@@ -669,7 +603,83 @@ namespace SuperTower.Runtime.UI
             LoadIcons();
             BuildShell();
             RefreshAll();
+            ShowLoginScreen();
         }
+
+#if UNITY_EDITOR
+        public void EditorShowUiAuditScreen(string screenId)
+        {
+            if (runtime == null || runtime.State == null)
+            {
+                return;
+            }
+
+            editorUiAuditMode = screenId != "login";
+            Debug.Log("SuperTower UI audit screen: " + screenId);
+            HideDetailModal();
+            loginScreenVisible = false;
+            if (loginLayer != null)
+            {
+                ClearChildren(loginLayer);
+                loginLayer.gameObject.SetActive(false);
+            }
+
+            switch (screenId)
+            {
+                case "login":
+                    activePanel = MainPanel.Tower;
+                    RefreshAll();
+                    ShowLoginScreen();
+                    break;
+                case "battle":
+                    activePanel = MainPanel.Tower;
+                    RefreshAll();
+                    EnsureTowerAutomationRunning();
+                    break;
+                case "role":
+                    activePanel = MainPanel.Role;
+                    RefreshAll();
+                    break;
+                case "recruit":
+                    activePanel = MainPanel.Recruit;
+                    RefreshAll();
+                    break;
+                case "recruit_reveal":
+                    activePanel = MainPanel.Recruit;
+                    RefreshAll();
+                    ShowRecruitResultReveal(runtime.RecruitTen());
+                    break;
+                case "dungeon":
+                    activePanel = MainPanel.Dungeon;
+                    selectedAdventureView = AdventureView.Map;
+                    RefreshAll();
+                    break;
+                case "codex":
+                    activePanel = MainPanel.Codex;
+                    selectedCodexFamilyMode = false;
+                    selectedCodexMonsters = false;
+                    ResetCodexScrollPosition();
+                    RefreshAll();
+                    break;
+                case "settings":
+                    activePanel = MainPanel.Settings;
+                    RefreshAll();
+                    HideDetailModal();
+                    break;
+                default:
+                    activePanel = MainPanel.Tower;
+                    RefreshAll();
+                    break;
+            }
+
+            if (screenId != "login" && loginLayer != null)
+            {
+                loginScreenVisible = false;
+                ClearChildren(loginLayer);
+                loginLayer.gameObject.SetActive(false);
+            }
+        }
+#endif
 
         private void LoadIcons()
         {
@@ -692,37 +702,37 @@ namespace SuperTower.Runtime.UI
             AddIcon("nav_recruit", "nav_recruit");
             if (!icons.ContainsKey("settings"))
             {
-                icons["settings"] = CreateGearSprite();
+                icons["settings"] = GameUiSpriteFactory.CreateGearSprite();
             }
 
-            icons["gold"] = CreateCircleSprite(new Color(0.95f, 0.70f, 0.18f, 1f), new Color(0.36f, 0.20f, 0.05f, 1f));
-            icons["diamond"] = CreateCircleSprite(new Color(0.36f, 0.88f, 1f, 1f), new Color(0.05f, 0.22f, 0.36f, 1f));
-            icons["stat_atk"] = CreateStatIconSprite(true);
-            icons["stat_spd"] = CreateStatIconSprite(false);
-            icons["stat_hp"] = CreateHealthIconSprite();
-            icons["crit"] = CreateCriticalIconSprite();
-            icons["quality_n"] = CreateQualityIconSprite("N");
-            icons["quality_r"] = CreateQualityIconSprite("R");
-            icons["quality_sr"] = CreateQualityIconSprite("SR");
-            icons["quality_ssr"] = CreateQualityIconSprite("SSR");
-            icons["quality_ur"] = CreateQualityIconSprite("UR");
-            icons["quality_le"] = CreateQualityIconSprite("LE");
-            icons["quality_sp"] = CreateQualityIconSprite("SP");
-            icons["element_water"] = CreateElementIconSprite("Water");
-            icons["element_fire"] = CreateElementIconSprite("Fire");
-            icons["element_wind"] = CreateElementIconSprite("Wind");
-            icons["element_light"] = CreateElementIconSprite("Light");
-            icons["element_dark"] = CreateElementIconSprite("Dark");
-            icons["profession_defense"] = CreateProfessionIconSprite("Defense");
-            icons["profession_attack"] = CreateProfessionIconSprite("Attack");
-            icons["profession_support"] = CreateProfessionIconSprite("Support");
+            icons["gold"] = GameUiSpriteFactory.CreateCircleSprite(new Color(0.95f, 0.70f, 0.18f, 1f), new Color(0.36f, 0.20f, 0.05f, 1f));
+            icons["diamond"] = GameUiSpriteFactory.CreateCircleSprite(new Color(0.36f, 0.88f, 1f, 1f), new Color(0.05f, 0.22f, 0.36f, 1f));
+            icons["stat_atk"] = GameUiSpriteFactory.CreateStatIconSprite(true);
+            icons["stat_spd"] = GameUiSpriteFactory.CreateStatIconSprite(false);
+            icons["stat_hp"] = GameUiSpriteFactory.CreateHealthIconSprite();
+            icons["crit"] = GameUiSpriteFactory.CreateCriticalIconSprite();
+            icons["quality_n"] = GameUiSpriteFactory.CreateQualityIconSprite("N");
+            icons["quality_r"] = GameUiSpriteFactory.CreateQualityIconSprite("R");
+            icons["quality_sr"] = GameUiSpriteFactory.CreateQualityIconSprite("SR");
+            icons["quality_ssr"] = GameUiSpriteFactory.CreateQualityIconSprite("SSR");
+            icons["quality_ur"] = GameUiSpriteFactory.CreateQualityIconSprite("UR");
+            icons["quality_le"] = GameUiSpriteFactory.CreateQualityIconSprite("LE");
+            icons["quality_sp"] = GameUiSpriteFactory.CreateQualityIconSprite("SP");
+            icons["element_water"] = GameUiSpriteFactory.CreateElementIconSprite("Water");
+            icons["element_fire"] = GameUiSpriteFactory.CreateElementIconSprite("Fire");
+            icons["element_wind"] = GameUiSpriteFactory.CreateElementIconSprite("Wind");
+            icons["element_light"] = GameUiSpriteFactory.CreateElementIconSprite("Light");
+            icons["element_dark"] = GameUiSpriteFactory.CreateElementIconSprite("Dark");
+            icons["profession_defense"] = GameUiSpriteFactory.CreateProfessionIconSprite("Defense");
+            icons["profession_attack"] = GameUiSpriteFactory.CreateProfessionIconSprite("Attack");
+            icons["profession_support"] = GameUiSpriteFactory.CreateProfessionIconSprite("Support");
             AddRoleIcons();
             AddRoleLevelBadgeSprites();
             AddSkillIcons();
             AddInscriptionIcons();
-            icons["tower_flag"] = CreateTowerFlagSprite();
-            icons["tower_gate"] = CreateTowerGateSprite();
-            icons["legion"] = CreateTowerFlagSprite();
+            icons["tower_flag"] = GameUiSpriteFactory.CreateTowerFlagSprite();
+            icons["tower_gate"] = GameUiSpriteFactory.CreateTowerGateSprite();
+            icons["legion"] = GameUiSpriteFactory.CreateTowerFlagSprite();
             AddPartIcons();
             LoadBattleEffectFrames();
         }
@@ -736,6 +746,36 @@ namespace SuperTower.Runtime.UI
             }
 
             icons[key] = Sprite.Create(texture, new Rect(0, 0, texture.width, texture.height), new Vector2(0.5f, 0.5f), 100f);
+        }
+
+        private Sprite LoadUiSkinSprite(string resourceName, Vector4 border)
+        {
+            if (string.IsNullOrWhiteSpace(resourceName))
+            {
+                return null;
+            }
+
+            if (uiSkinSprites.TryGetValue(resourceName, out var cached))
+            {
+                return cached;
+            }
+
+            var texture = Resources.Load<Texture2D>("UI/Pixel/" + resourceName);
+            if (texture == null)
+            {
+                return null;
+            }
+
+            var sprite = Sprite.Create(
+                texture,
+                new Rect(0, 0, texture.width, texture.height),
+                new Vector2(0.5f, 0.5f),
+                100f,
+                0,
+                SpriteMeshType.FullRect,
+                border);
+            uiSkinSprites[resourceName] = sprite;
+            return sprite;
         }
 
         private void AddRoleIcons()
@@ -759,7 +799,7 @@ namespace SuperTower.Runtime.UI
             {
                 foreach (var profession in professions)
                 {
-                    roleLevelBadgeSprites[element + "_" + profession] = CreateRoleLevelBadgeSprite(element, profession);
+                    roleLevelBadgeSprites[element + "_" + profession] = GameUiSpriteFactory.CreateRoleLevelBadgeSprite(element, profession);
                 }
             }
         }
@@ -778,7 +818,7 @@ namespace SuperTower.Runtime.UI
                     continue;
                 }
 
-                icons[ResolveRuntimeSkillIconKey(skill, false)] = CreateSkillIconSprite(skill, false);
+                icons[GameUiSpriteFactory.ResolveRuntimeSkillIconKey(skill, false)] = GameUiSpriteFactory.CreateSkillIconSprite(skill, false);
             }
         }
 
@@ -1247,11 +1287,13 @@ namespace SuperTower.Runtime.UI
                 : book.InscriptionType == "Defense"
                     ? new Color(0.10f, 0.24f, 0.38f, 1f)
                     : new Color(0.18f, 0.32f, 0.18f, 1f);
-            var main = book.QualityId == "orange"
+            var main = book.QualityId == "UR"
                 ? new Color(1f, 0.72f, 0.24f, 1f)
-                : book.QualityId == "purple"
+                : book.QualityId == "SSR"
                     ? new Color(0.78f, 0.48f, 1f, 1f)
-                    : new Color(0.35f, 0.72f, 1f, 1f);
+                    : book.QualityId == "SR"
+                        ? new Color(0.35f, 0.72f, 1f, 1f)
+                        : new Color(0.45f, 0.86f, 0.52f, 1f);
 
             for (var y = 0; y < size; y++)
             {
@@ -1286,7 +1328,7 @@ namespace SuperTower.Runtime.UI
                 }
             }
 
-            var pips = book.QualityId == "orange" ? 3 : book.QualityId == "purple" ? 2 : 1;
+            var pips = book.QualityId == "UR" ? 4 : book.QualityId == "SSR" ? 3 : book.QualityId == "SR" ? 2 : 1;
             for (var i = 0; i < pips; i++)
             {
                 var cx = 18 + i * 6;
@@ -1731,7 +1773,7 @@ namespace SuperTower.Runtime.UI
 
         private void AddPartIcon(string partId, int shape)
         {
-            icons["part_" + partId] = CreatePartSprite(shape);
+            icons["part_" + partId] = GameUiSpriteFactory.CreatePartSprite(shape);
         }
 
         private static Sprite CreatePartSprite(int shape)
@@ -1861,6 +1903,15 @@ namespace SuperTower.Runtime.UI
             navLayout.childForceExpandWidth = true;
             BuildBottomNav();
 
+            territoryGoldClaimRoot = CreateContainer(root, "TerritoryGoldClaimFloatingButton");
+            territoryGoldClaimRoot.anchorMin = new Vector2(1f, 0f);
+            territoryGoldClaimRoot.anchorMax = new Vector2(1f, 0f);
+            territoryGoldClaimRoot.pivot = new Vector2(1f, 0f);
+            territoryGoldClaimRoot.anchoredPosition = new Vector2(-ShellHorizontalInset - 12f, ShellVerticalInset + BottomNavHeight + 14f);
+            territoryGoldClaimRoot.sizeDelta = new Vector2(188f, 58f);
+            BuildTerritoryGoldClaimFloatingButton(territoryGoldClaimRoot);
+            UpdateTerritoryGoldClaimVisibility();
+
             rewardFlightLayer = CreateContainer(root, "RewardFlightLayer");
             Stretch(rewardFlightLayer);
             rewardFlightLayer.gameObject.SetActive(false);
@@ -1871,6 +1922,15 @@ namespace SuperTower.Runtime.UI
 
             narrativeLayer = CreateContainer(root, "NarrativeLayer");
             Stretch(narrativeLayer);
+
+            tutorialLayer = CreateContainer(root, "TutorialLayer");
+            Stretch(tutorialLayer);
+
+            unlockAllButtonRoot = CreateContainer(root, "UnlockAllButtonLayer");
+            Stretch(unlockAllButtonRoot);
+
+            loginLayer = CreateContainer(root, "LoginLayer");
+            Stretch(loginLayer);
         }
 
         private void BuildStatusBar(RectTransform parent)
@@ -1881,32 +1941,37 @@ namespace SuperTower.Runtime.UI
             layout.childControlHeight = true;
             layout.childControlWidth = true;
             layout.childForceExpandWidth = false;
-            layout.childAlignment = TextAnchor.MiddleCenter;
+            layout.childAlignment = TextAnchor.MiddleLeft;
 
             var left = CreateContainer(parent, "StatusLeft");
-            SetLayout(left, 260f, 60f, 0f, 0f);
+            SetLayout(left, TopStatusLeftWidth, 60f, 0f, 0f);
             var leftLayout = left.gameObject.AddComponent<HorizontalLayoutGroup>();
             leftLayout.childAlignment = TextAnchor.MiddleLeft;
             leftLayout.childControlHeight = true;
             leftLayout.childControlWidth = true;
             statusText = AddText(left, "", 30, FontStyle.Bold, AccentColor, TextAnchor.MiddleLeft);
             ApplyUiTextStyle(statusText, UiTextStyle.EmphasisValue, UiTextSurface.Dark);
+            statusText.horizontalOverflow = HorizontalWrapMode.Overflow;
+            statusText.verticalOverflow = VerticalWrapMode.Truncate;
+            statusText.resizeTextForBestFit = true;
+            statusText.resizeTextMinSize = 20;
+            statusText.resizeTextMaxSize = 30;
             SetLayout(statusText.rectTransform, -1f, 48f, 1f, 0f);
 
             var center = CreateContainer(parent, "StatusCenter");
             SetLayout(center, -1f, 60f, 1f, 0f);
             var centerLayout = center.gameObject.AddComponent<HorizontalLayoutGroup>();
-            centerLayout.spacing = 22f;
-            centerLayout.childAlignment = TextAnchor.MiddleCenter;
+            centerLayout.spacing = TopStatusResourceSpacing;
+            centerLayout.childAlignment = TextAnchor.MiddleLeft;
             centerLayout.childControlWidth = true;
             centerLayout.childControlHeight = true;
             centerLayout.childForceExpandWidth = false;
-            staminaText = BuildStatusResource(center, "stat_spd", 212f, 158f);
-            diamondText = BuildStatusResource(center, "diamond", 150f, 96f);
-            resourceText = BuildStatusResource(center, "gold", 150f, 96f);
+            staminaText = BuildStatusResource(center, "stat_spd", TopStatusStaminaWidth, 148f);
+            diamondText = BuildStatusResource(center, "diamond", TopStatusDiamondWidth, 88f);
+            resourceText = BuildStatusResource(center, "gold", TopStatusGoldWidth, 88f);
 
             var right = CreateContainer(parent, "StatusRight");
-            SetLayout(right, 76f, 60f, 0f, 0f);
+            SetLayout(right, TopStatusRightWidth, 60f, 0f, 0f);
             var rightLayout = right.gameObject.AddComponent<HorizontalLayoutGroup>();
             rightLayout.spacing = 8f;
             rightLayout.childControlWidth = true;
@@ -1917,7 +1982,48 @@ namespace SuperTower.Runtime.UI
             {
                 ToggleDrawerPanel(MainPanel.Settings);
             });
-            SetLayout(settingsButton.GetComponent<RectTransform>(), 60f, 60f, 0f, 0f);
+            SetLayout(settingsButton.GetComponent<RectTransform>(), TopStatusSettingsButtonSize, TopStatusSettingsButtonSize, 0f, 0f);
+        }
+
+        private void BuildTerritoryGoldClaimFloatingButton(RectTransform parent)
+        {
+            ClearChildren(parent);
+            var module = CreatePanel(parent, "TerritoryGoldClaimStatus", AccentColor);
+            Stretch(module);
+            var moduleImage = module.GetComponent<Image>();
+            moduleImage.sprite = GetBattleCardShapeSprite();
+            moduleImage.type = Image.Type.Sliced;
+            AddCardButton(module, ClaimTerritoryGold);
+
+            territoryGoldClaimText = AddText(module, "鏀惰幏", 28, FontStyle.Bold, new Color(0.12f, 0.075f, 0.030f, 1f), TextAnchor.MiddleCenter);
+            ApplyUiTextStyle(territoryGoldClaimText, UiTextStyle.EmphasisValue, UiTextSurface.Light);
+            territoryGoldClaimText.horizontalOverflow = HorizontalWrapMode.Overflow;
+            Stretch(territoryGoldClaimText.rectTransform);
+            SetOffset(territoryGoldClaimText.rectTransform, 8f, 4f, -8f, -8f);
+            territoryGoldClaimText.raycastTarget = false;
+
+            var track = CreatePanel(module, "TerritoryGoldStorageTrack", new Color(0.055f, 0.040f, 0.026f, 1f));
+            track.anchorMin = new Vector2(0f, 0f);
+            track.anchorMax = new Vector2(1f, 0f);
+            track.pivot = new Vector2(0.5f, 0f);
+            track.offsetMin = new Vector2(14f, 7f);
+            track.offsetMax = new Vector2(-14f, 13f);
+            var trackImage = track.GetComponent<Image>();
+            if (trackImage != null)
+            {
+                trackImage.raycastTarget = false;
+            }
+
+            territoryGoldProgressFill = CreatePanel(track, "TerritoryGoldStorageFill", new Color(0.92f, 0.68f, 0.24f, 1f));
+            territoryGoldProgressFill.anchorMin = Vector2.zero;
+            territoryGoldProgressFill.anchorMax = new Vector2(0f, 1f);
+            territoryGoldProgressFill.offsetMin = Vector2.zero;
+            territoryGoldProgressFill.offsetMax = Vector2.zero;
+            var fillImage = territoryGoldProgressFill.GetComponent<Image>();
+            if (fillImage != null)
+            {
+                fillImage.raycastTarget = false;
+            }
         }
 
         private Text BuildStatusResource(RectTransform parent, string iconKey, float groupWidth, float textWidth)
@@ -1931,11 +2037,14 @@ namespace SuperTower.Runtime.UI
             layout.childControlHeight = true;
             layout.childForceExpandWidth = false;
 
-            AddIconImage(group, iconKey, 34f);
+            AddIconImage(group, iconKey, TopStatusResourceIconSize);
             var text = AddText(group, "", 30, FontStyle.Bold, TextColor, TextAnchor.MiddleLeft);
             ApplyUiTextStyle(text, UiTextStyle.StatValue, UiTextSurface.Dark);
             text.horizontalOverflow = HorizontalWrapMode.Overflow;
             text.verticalOverflow = VerticalWrapMode.Truncate;
+            text.resizeTextForBestFit = true;
+            text.resizeTextMinSize = 16;
+            text.resizeTextMaxSize = 30;
             SetLayout(text.rectTransform, textWidth, 48f, 0f, 0f);
             return text;
         }
@@ -1963,9 +2072,78 @@ namespace SuperTower.Runtime.UI
 
         private void ToggleDrawerPanel(MainPanel panel)
         {
+            if (!IsMainPanelUnlockedByTutorial(panel) || IsTutorialBlockingPanel(panel))
+            {
+                return;
+            }
+
             CancelDungeonResultCountdown();
-            activePanel = activePanel == panel ? MainPanel.Dungeon : panel;
+            if (panel == MainPanel.Codex && activePanel != MainPanel.Codex)
+            {
+                ResetCodexScrollPosition();
+            }
+
+            activePanel = activePanel == panel ? MainPanel.Tower : panel;
             RequestRefreshAll();
+        }
+
+        private bool IsTutorialBlockingPanel(MainPanel panel)
+        {
+            if (IsTutorialFullyUnlocked()
+                || runtime == null
+                || runtime.State == null
+                || runtime.State.TutorialStep <= 0
+                || runtime.State.TutorialStep >= TutorialCompletionStep)
+            {
+                return false;
+            }
+
+            if (IsTutorialStepTemporarilyHidden(runtime.State.TutorialStep))
+            {
+                return false;
+            }
+
+            var requiredPanel = TutorialRequiredPanel(runtime.State.TutorialStep);
+            if (requiredPanel.HasValue)
+            {
+                return panel != requiredPanel.Value;
+            }
+
+            return true;
+        }
+
+        private bool IsMainPanelUnlockedByTutorial(MainPanel panel)
+        {
+            if (panel == MainPanel.Tower || panel == MainPanel.Settings)
+            {
+                return true;
+            }
+
+            if (IsTutorialFullyUnlocked() || runtime == null || runtime.State == null)
+            {
+                return true;
+            }
+
+            var step = ResolveTutorialStep();
+            if (step <= 0 || step >= TutorialCompletionStep)
+            {
+                return true;
+            }
+
+            switch (panel)
+            {
+                case MainPanel.Role:
+                    return step >= 4;
+                case MainPanel.Team:
+                case MainPanel.Dungeon:
+                case MainPanel.Quest:
+                case MainPanel.Bag:
+                case MainPanel.Recruit:
+                case MainPanel.Codex:
+                    return false;
+                default:
+                    return false;
+            }
         }
 
         private void RequestRefreshAll()
@@ -1976,6 +2154,11 @@ namespace SuperTower.Runtime.UI
             }
 
             deferredRefreshCoroutine = StartCoroutine(RefreshAllNextFrame());
+        }
+
+        private void ResetCodexScrollPosition()
+        {
+            codexListScrollPosition = 1f;
         }
 
         private IEnumerator RefreshAllNextFrame()
@@ -1992,6 +2175,12 @@ namespace SuperTower.Runtime.UI
                 return;
             }
 
+#if UNITY_EDITOR
+            if (!editorUiAuditMode)
+#endif
+            {
+                ReconnectTutorialAfterInterruption();
+            }
             RefreshStatus();
             BuildBottomNav();
             StopFloatingFeedback();
@@ -1999,6 +2188,7 @@ namespace SuperTower.Runtime.UI
             battleRoundText = null;
             battleSpeedText = null;
             battleStatsTagImage = null;
+            nextTowerStageButtonRect = null;
             towerPerspectiveArea = null;
             battleAnimationLayer = null;
             battleStatsPanelHost = null;
@@ -2008,6 +2198,10 @@ namespace SuperTower.Runtime.UI
             planeBattleHudDefaultText = string.Empty;
             topBattleNotice = null;
             battleUnitViews.Clear();
+            roleRosterCardByModelId.Clear();
+            tutorialInscriptionSlotRectByKey.Clear();
+            tutorialInscriptionCandidateRect = null;
+            tutorialInscriptionEquipButtonRect = null;
             ClearChildren(contentRoot);
 
             if (activePanel == MainPanel.Role)
@@ -2052,16 +2246,100 @@ namespace SuperTower.Runtime.UI
             }
 
             UpdateIdleChatterLoop();
+            BuildTutorialOverlay();
+            BuildUnlockAllButtonOverlay();
+            UpdateLoginScreenVisibility();
         }
 
         private void RefreshStatus()
         {
             var state = runtime.State;
-            runtime.RefreshStamina();
-            statusText.text = "军团等级：" + state.AccountLevel;
+            runtime.RefreshResources();
+            statusText.text = string.Format(Tr("TXT_UI_LEGION_REPUTATION_VALUE"), state.LegionReputation);
             staminaText.text = state.Stamina + "/" + runtime.GetTowerStaminaMax();
             resourceText.text = state.Gold.ToString();
-            diamondText.text = state.Diamond.ToString();
+            if (diamondCountAnimationCoroutine == null)
+            {
+                diamondText.text = state.Diamond.ToString();
+            }
+
+            if (territoryGoldClaimText != null)
+            {
+                var pendingGold = runtime.GetPendingTerritoryGold();
+                territoryGoldClaimText.text = pendingGold > 0 ? "鏀惰幏 " + pendingGold : "鏀惰幏";
+            }
+
+            if (territoryGoldProgressFill != null)
+            {
+                territoryGoldProgressFill.anchorMax = new Vector2(runtime.GetTerritoryGoldStorageProgress(), 1f);
+            }
+
+            UpdateTerritoryGoldClaimVisibility();
+        }
+
+        private void UpdateTerritoryGoldClaimVisibility()
+        {
+            if (territoryGoldClaimRoot == null)
+            {
+                return;
+            }
+
+            territoryGoldClaimRoot.gameObject.SetActive(activePanel == MainPanel.Dungeon);
+        }
+
+        private void ClaimTerritoryGold()
+        {
+            var gold = runtime.ClaimTerritoryGold();
+            AddLog(gold > 0 ? "收获过去时空金币 +" + gold : "暂无可收获金币", false);
+            if (gold > 0)
+            {
+                SaveGameSilently();
+            }
+
+            RefreshStatus();
+        }
+
+        private void AnimateDiamondHudNumber(int from, int to)
+        {
+            if (diamondText == null)
+            {
+                return;
+            }
+
+            if (diamondCountAnimationCoroutine != null)
+            {
+                StopCoroutine(diamondCountAnimationCoroutine);
+                diamondCountAnimationCoroutine = null;
+            }
+
+            diamondCountAnimationCoroutine = StartCoroutine(AnimateDiamondHudNumberRoutine(from, to));
+        }
+
+        private IEnumerator AnimateDiamondHudNumberRoutine(int from, int to)
+        {
+            if (diamondText == null)
+            {
+                diamondCountAnimationCoroutine = null;
+                yield break;
+            }
+
+            var startScale = diamondText.rectTransform.localScale;
+            var duration = 0.62f;
+            var elapsed = 0f;
+            while (elapsed < duration)
+            {
+                elapsed += Time.deltaTime;
+                var t = Mathf.Clamp01(elapsed / duration);
+                var value = Mathf.RoundToInt(Mathf.Lerp(from, to, EaseOut(t)));
+                diamondText.text = value.ToString();
+                var pulse = Mathf.Sin(t * Mathf.PI) * 0.14f;
+                diamondText.rectTransform.localScale = startScale * (1f + pulse);
+                yield return null;
+            }
+
+            diamondText.text = to.ToString();
+            diamondText.rectTransform.localScale = startScale;
+            diamondCountAnimationCoroutine = null;
         }
 
         private void RefreshAutoTowerUi()
@@ -2207,7 +2485,7 @@ namespace SuperTower.Runtime.UI
                     continue;
                 }
 
-                icons[book.IconId] = CreateInscriptionIconSprite(book);
+                icons[book.IconId] = GameUiSpriteFactory.CreateInscriptionIconSprite(book);
             }
         }
 
@@ -2311,10 +2589,81 @@ namespace SuperTower.Runtime.UI
         {
             if (battlePlaybackSpeed >= 5f)
             {
-                return "×5";
+                return "脳5";
             }
 
-            return battlePlaybackSpeed >= 2f ? "×2" : "×1";
+            return battlePlaybackSpeed >= 2f ? "脳2" : "脳1";
+        }
+
+        private bool IsBattleStatsUnlocked()
+        {
+            return IsTutorialFeatureUnlocked(36, 7);
+        }
+
+        private bool IsBattleSpeedUnlocked()
+        {
+            return IsTutorialFeatureUnlocked(44, 9);
+        }
+
+        private bool IsTutorialFeatureUnlocked(int tutorialStep, int fallbackStage)
+        {
+            if (runtime == null || runtime.State == null)
+            {
+                return false;
+            }
+
+            return runtime.State.TutorialFullyUnlocked
+                || runtime.State.TutorialStep >= tutorialStep
+                || runtime.State.CurrentStage >= fallbackStage;
+        }
+
+        private void ApplyBattleTagUnlockState()
+        {
+            if (!IsBattleStatsUnlocked() && battleStatsPanelVisible)
+            {
+                battleStatsPanelVisible = false;
+                SaveBattleStatsTagPreference(false);
+                DestroyBattleStatsPanel();
+            }
+
+            if (!IsBattleSpeedUnlocked() && battlePlaybackSpeed > 1f)
+            {
+                battlePlaybackSpeed = 1f;
+                SaveBattleSpeedTagPreference(battlePlaybackSpeed);
+                if (runtime != null && runtime.State != null)
+                {
+                    runtime.State.BattlePlaybackSpeed = 1f;
+                }
+            }
+        }
+
+        private void ResetBattleTagStateForNewAccount()
+        {
+            battleStatsPanelVisible = false;
+            battlePlaybackSpeed = 1f;
+            selectedBattleDetailUnitId = string.Empty;
+            SaveBattleStatsTagPreference(false);
+            SaveBattleSpeedTagPreference(1f);
+            DestroyBattleStatsPanel();
+            if (runtime != null && runtime.State != null)
+            {
+                runtime.State.BattlePlaybackSpeed = 1f;
+            }
+        }
+
+        private void DestroyBattleStatsPanel()
+        {
+            if (battleStatsRenderCoroutine != null)
+            {
+                StopCoroutine(battleStatsRenderCoroutine);
+                battleStatsRenderCoroutine = null;
+            }
+
+            if (battleStatsPanel != null)
+            {
+                Destroy(battleStatsPanel.gameObject);
+                battleStatsPanel = null;
+            }
         }
 
         private void LoadBattleTagPreferences()
@@ -2328,6 +2677,8 @@ namespace SuperTower.Runtime.UI
             {
                 runtime.State.BattlePlaybackSpeed = battlePlaybackSpeed;
             }
+
+            ApplyBattleTagUnlockState();
         }
 
         private static void SaveBattleStatsTagPreference(bool visible)
@@ -2344,6 +2695,13 @@ namespace SuperTower.Runtime.UI
 
         private void ToggleBattleStatsPanel()
         {
+            if (!IsBattleStatsUnlocked())
+            {
+                battleStatsPanelVisible = false;
+                SaveBattleStatsTagPreference(false);
+                return;
+            }
+
             battleStatsPanelVisible = !battleStatsPanelVisible;
             if (battleStatsPanelVisible)
             {
@@ -2365,573 +2723,15 @@ namespace SuperTower.Runtime.UI
                         RenderBattleStatsPanel();
                     }
                 }
-                else if (battleStatsPanel != null)
+                else
                 {
-                    Destroy(battleStatsPanel.gameObject);
-                    battleStatsPanel = null;
+                    DestroyBattleStatsPanel();
                 }
 
                 return;
             }
 
             RefreshAll();
-        }
-
-        private void BuildBattleStatsPanel(RectTransform parent)
-        {
-            battleStatsPanel = CreatePanel(parent, "BattleStatsPanel", new Color(0.090f, 0.064f, 0.038f, 0.98f));
-            var layoutElement = battleStatsPanel.gameObject.AddComponent<LayoutElement>();
-            layoutElement.ignoreLayout = true;
-            battleStatsPanel.anchorMin = Vector2.zero;
-            battleStatsPanel.anchorMax = Vector2.one;
-            battleStatsPanel.pivot = new Vector2(0.5f, 0.5f);
-            battleStatsPanel.offsetMin = Vector2.zero;
-            battleStatsPanel.offsetMax = Vector2.zero;
-            battleStatsPanel.SetAsLastSibling();
-
-            RenderBattleStatsPanel();
-        }
-
-        private bool TryBuildBattleCharacterDetailPanel(RectTransform parent)
-        {
-            if (parent == null || string.IsNullOrWhiteSpace(selectedBattleDetailUnitId))
-            {
-                return false;
-            }
-
-            var character = FindBattleUnit(selectedBattleDetailUnitId, BattleSide.Player)
-                ?? FindBattleUnit(selectedBattleDetailUnitId, BattleSide.Enemy);
-            if (character == null)
-            {
-                selectedBattleDetailUnitId = string.Empty;
-                return false;
-            }
-
-            BuildBattleCharacterDetailPanel(parent, character);
-            return true;
-        }
-
-        private void BuildBattleCharacterDetailPanel(RectTransform parent, CharacterInstance character)
-        {
-            battleCharacterDetailPanel = CreatePanel(parent, "BattleCharacterDetailPanel", PanelColor);
-            var layoutElement = battleCharacterDetailPanel.gameObject.AddComponent<LayoutElement>();
-            layoutElement.ignoreLayout = true;
-            battleCharacterDetailPanel.anchorMin = Vector2.zero;
-            battleCharacterDetailPanel.anchorMax = Vector2.one;
-            battleCharacterDetailPanel.pivot = new Vector2(0.5f, 0.5f);
-            battleCharacterDetailPanel.offsetMin = Vector2.zero;
-            battleCharacterDetailPanel.offsetMax = Vector2.zero;
-            battleCharacterDetailPanel.SetAsLastSibling();
-
-            BuildCharacterSummaryDetailModule(
-                battleCharacterDetailPanel,
-                character,
-                IsCurrentPlayerCharacter(character),
-                HideBattleCharacterDetailPanel);
-        }
-
-        private void ShowBattleCharacterDetail(BattleDisplayUnit unit)
-        {
-            if (unit == null)
-            {
-                return;
-            }
-
-            var character = FindBattleUnit(unit.UnitId, unit.Side);
-            if (character == null)
-            {
-                return;
-            }
-
-            if (selectedBattleDetailUnitId == unit.UnitId && battleCharacterDetailPanel != null)
-            {
-                HideBattleCharacterDetailPanel();
-                return;
-            }
-
-            if (selectedBattleDetailUnitId != unit.UnitId)
-            {
-                ClearSelectedCharacterDetailInfo();
-            }
-
-            selectedBattleDetailUnitId = unit.UnitId;
-            if (battleStatsPanelVisible)
-            {
-                battleStatsPanelVisible = false;
-                SaveBattleStatsTagPreference(false);
-                UpdateBattleStatsTagVisual();
-            }
-
-            if (battleStatsPanel != null)
-            {
-                Destroy(battleStatsPanel.gameObject);
-                battleStatsPanel = null;
-            }
-
-            if (battleCharacterDetailPanel != null)
-            {
-                Destroy(battleCharacterDetailPanel.gameObject);
-                battleCharacterDetailPanel = null;
-            }
-
-            if (battleStatsPanelHost != null)
-            {
-                BuildBattleCharacterDetailPanel(battleStatsPanelHost, character);
-                return;
-            }
-
-            RefreshAll();
-        }
-
-        private void LearnCharacterSkills(CharacterInstance character)
-        {
-            if (character == null)
-            {
-                return;
-            }
-
-            character.EnsureInscriptionSlots();
-            foreach (var slot in character.InscriptionSlots)
-            {
-                if (slot == null)
-                {
-                    continue;
-                }
-
-                slot.SlotType = CharacterSkillService.GetInscriptionSlotType(character.Profession, slot.SlotIndex);
-                if (character.Level < CharacterSkillService.GetInscriptionSlotUnlockLevel(slot.SlotIndex))
-                {
-                    slot.Unlocked = false;
-                    slot.InscriptionBookId = string.Empty;
-                }
-            }
-
-            SaveGameSilently();
-            AddLog("已刷新印记槽状态", false);
-            RefreshAll();
-        }
-
-        private void ShowRoleTriTagTip(CharacterInstance character, RectTransform source)
-        {
-            if (modalLayer == null || character == null || source == null)
-            {
-                return;
-            }
-
-            ClearChildren(modalLayer);
-            modalLayer.gameObject.SetActive(true);
-            var mask = CreatePanel(modalLayer, "TriTagTipMask", new Color(0f, 0f, 0f, 0.06f));
-            Stretch(mask);
-            AddCardButton(mask, HideDetailModal);
-
-            var tip = CreatePanel(modalLayer, "TriTagTip", new Color(0.105f, 0.075f, 0.045f, 0.97f));
-            tip.anchorMin = new Vector2(0.5f, 0.5f);
-            tip.anchorMax = new Vector2(0.5f, 0.5f);
-            tip.pivot = new Vector2(0.5f, 1f);
-            tip.sizeDelta = new Vector2(480f, 178f);
-            tip.anchoredPosition = ResolveRoleTriTagTipPosition(source, tip.sizeDelta);
-            tip.gameObject.AddComponent<Mask>().showMaskGraphic = true;
-            var layout = tip.gameObject.AddComponent<VerticalLayoutGroup>();
-            layout.padding = new RectOffset(24, 24, 8, 8);
-            layout.spacing = 0f;
-            layout.childControlWidth = true;
-            layout.childControlHeight = false;
-
-            var level = AddText(tip, "等级：" + character.Level, 22, FontStyle.Bold, TextColor, TextAnchor.MiddleLeft);
-            SetLayout(level.rectTransform, -1f, 22f, 1f, 0f);
-            var elementId = ResolveCharacterElement(character);
-            var element = AddText(tip, "元素：" + ElementDisplayName(elementId), 22, FontStyle.Bold, TextColor, TextAnchor.MiddleLeft);
-            SetLayout(element.rectTransform, -1f, 22f, 1f, 0f);
-            var elementDesc = AddText(tip, ElementAdvantageDescription(elementId), 17, FontStyle.Normal, MutedTextColor, TextAnchor.UpperLeft);
-            elementDesc.horizontalOverflow = HorizontalWrapMode.Wrap;
-            elementDesc.verticalOverflow = VerticalWrapMode.Truncate;
-            elementDesc.lineSpacing = 1.02f;
-            SetLayout(elementDesc.rectTransform, -1f, 34f, 1f, 0f);
-            var professionId = ResolveCharacterProfession(character);
-            var profession = AddText(tip, "职业：" + ProfessionDisplayName(professionId), 22, FontStyle.Bold, TextColor, TextAnchor.MiddleLeft);
-            SetLayout(profession.rectTransform, -1f, 22f, 1f, 0f);
-            var professionDesc = AddText(tip, ProfessionInnateDescription(professionId), 17, FontStyle.Normal, MutedTextColor, TextAnchor.UpperLeft);
-            professionDesc.horizontalOverflow = HorizontalWrapMode.Wrap;
-            professionDesc.verticalOverflow = VerticalWrapMode.Truncate;
-            professionDesc.lineSpacing = 1.02f;
-            SetLayout(professionDesc.rectTransform, -1f, 26f, 1f, 0f);
-            tip.SetAsLastSibling();
-        }
-
-        private Vector2 ResolveRoleTriTagTipPosition(RectTransform source, Vector2 tipSize)
-        {
-            var root = modalLayer == null ? null : modalLayer;
-            if (root == null || source == null)
-            {
-                return new Vector2(0f, 120f);
-            }
-
-            var worldCorners = new Vector3[4];
-            source.GetWorldCorners(worldCorners);
-            var screenPoint = RectTransformUtility.WorldToScreenPoint(null, worldCorners[0]);
-            RectTransformUtility.ScreenPointToLocalPointInRectangle(root, screenPoint, null, out var localPoint);
-            var rootRect = root.rect;
-            var x = Mathf.Clamp(localPoint.x - tipSize.x * 0.34f, rootRect.xMin + tipSize.x * 0.5f + 12f, rootRect.xMax - tipSize.x * 0.5f - 12f);
-            var statPanelTopY = rootRect.yMin + rootRect.height * 0.35f - 4f;
-            var y = Mathf.Clamp(statPanelTopY + tipSize.y + 6f, rootRect.yMin + tipSize.y + 12f, rootRect.yMax - 12f);
-            return new Vector2(x, y);
-        }
-
-        private static string ElementAdvantageDescription(string element)
-        {
-            element = NormalizeElement(element);
-            var target = element == "Fire" ? "风"
-                : element == "Water" ? "火"
-                : element == "Wind" ? "水"
-                : element == "Light" ? "暗"
-                : "光";
-            return "攻击" + target + "属性目标：+20%伤害\n受" + target + "属性目标攻击：-20%伤害";
-        }
-
-        private static string ProfessionInnateDescription(string profession)
-        {
-            if (profession == "Defense")
-            {
-                return "受到直接伤害时额外获得30%减伤";
-            }
-
-            if (profession == "Support")
-            {
-                return "行动后有15%概率追击";
-            }
-
-            return "自带15%暴击几率";
-        }
-
-        private void HideBattleCharacterDetailPanel()
-        {
-            selectedBattleDetailUnitId = string.Empty;
-            if (battleCharacterDetailPanel == null)
-            {
-                return;
-            }
-
-            Destroy(battleCharacterDetailPanel.gameObject);
-            battleCharacterDetailPanel = null;
-        }
-
-        private void RenderBattleStatsPanel()
-        {
-            if (battleStatsPanel == null || !battleStatsPanelVisible)
-            {
-                return;
-            }
-
-            var stats = new List<BattleRuntimeStats>(battleStatsByUnitId.Values);
-            stats.Sort(CompareBattleRuntimeStats);
-            var subtotalStats = BuildBattleStatsSubtotalRows(stats);
-            var maxValue = 1;
-            foreach (var item in stats)
-            {
-                maxValue = Math.Max(maxValue, item.DamageDealt);
-                maxValue = Math.Max(maxValue, item.HealingDone);
-                maxValue = Math.Max(maxValue, item.DamageTaken);
-                maxValue = Math.Max(maxValue, item.HealingTaken);
-            }
-
-            var subtotalMaxValue = 1;
-            foreach (var item in subtotalStats)
-            {
-                subtotalMaxValue = Math.Max(subtotalMaxValue, item.DamageDealt);
-                subtotalMaxValue = Math.Max(subtotalMaxValue, item.HealingDone);
-                subtotalMaxValue = Math.Max(subtotalMaxValue, item.DamageTaken);
-                subtotalMaxValue = Math.Max(subtotalMaxValue, item.HealingTaken);
-            }
-
-            battleStatsPanel.offsetMin = Vector2.zero;
-            battleStatsPanel.offsetMax = Vector2.zero;
-
-            var rootLayout = battleStatsPanel.GetComponent<VerticalLayoutGroup>();
-            if (rootLayout == null)
-            {
-                rootLayout = battleStatsPanel.gameObject.AddComponent<VerticalLayoutGroup>();
-            }
-            rootLayout.padding = new RectOffset(14, 14, 10, 12);
-            rootLayout.spacing = 5f;
-            rootLayout.childControlWidth = true;
-            rootLayout.childControlHeight = true;
-            rootLayout.childForceExpandWidth = true;
-            rootLayout.childForceExpandHeight = false;
-
-            ClearChildren(battleStatsPanel);
-            BuildBattleStatsTitleRow(battleStatsPanel);
-            BuildBattleStatsColumnHeader(battleStatsPanel);
-
-            var renderedVisualRows = 0;
-            renderedVisualRows = BuildBattleStatsSideRows(battleStatsPanel, stats, BattleSide.Enemy, maxValue, renderedVisualRows);
-            BuildBattleStatsEmptyRow(battleStatsPanel, renderedVisualRows, true);
-            renderedVisualRows++;
-            renderedVisualRows = BuildBattleStatsSideRows(battleStatsPanel, stats, BattleSide.Player, maxValue, renderedVisualRows);
-            BuildBattleStatsEmptyRow(battleStatsPanel, renderedVisualRows, true);
-            foreach (var subtotal in subtotalStats)
-            {
-                BuildBattleStatsTableRow(battleStatsPanel, subtotal, subtotalMaxValue);
-            }
-
-            LayoutRebuilder.ForceRebuildLayoutImmediate(battleStatsPanel);
-        }
-
-        private int BuildBattleStatsSideRows(RectTransform parent, List<BattleRuntimeStats> stats, BattleSide side, int maxValue, int renderedVisualRows)
-        {
-            var renderedUnitRows = 0;
-            for (var i = 0; i < stats.Count && renderedUnitRows < BattleStatsFixedRowsPerSide; i++)
-            {
-                if (stats[i].Side != side)
-                {
-                    continue;
-                }
-
-                BuildBattleStatsTableRow(parent, stats[i], maxValue);
-                renderedUnitRows++;
-                renderedVisualRows++;
-            }
-
-            while (renderedUnitRows < BattleStatsFixedRowsPerSide)
-            {
-                BuildBattleStatsEmptyRow(parent, renderedVisualRows, false);
-                renderedUnitRows++;
-                renderedVisualRows++;
-            }
-
-            return renderedVisualRows;
-        }
-
-        private static List<BattleRuntimeStats> BuildBattleStatsSubtotalRows(List<BattleRuntimeStats> stats)
-        {
-            var rows = new List<BattleRuntimeStats>();
-            AppendBattleStatsSubtotalRow(rows, stats, BattleSide.Enemy, "敌方总计");
-            AppendBattleStatsSubtotalRow(rows, stats, BattleSide.Player, "我方总计");
-            return rows;
-        }
-
-        private static void AppendBattleStatsSubtotalRow(List<BattleRuntimeStats> rows, List<BattleRuntimeStats> stats, BattleSide side, string totalName)
-        {
-            var total = new BattleRuntimeStats
-            {
-                UnitId = side == BattleSide.Enemy ? "total_enemy" : "total_player",
-                Side = side,
-                Name = totalName,
-                IsTotal = true,
-            };
-
-            var hasAny = false;
-            foreach (var item in stats)
-            {
-                if (item.Side != side)
-                {
-                    continue;
-                }
-
-                hasAny = true;
-                total.DamageDealt += item.DamageDealt;
-                total.HealingDone += item.HealingDone;
-                total.DamageTaken += item.DamageTaken;
-                total.HealingTaken += item.HealingTaken;
-            }
-
-            if (hasAny)
-            {
-                rows.Add(total);
-            }
-        }
-
-        private int CompareBattleRuntimeStats(BattleRuntimeStats left, BattleRuntimeStats right)
-        {
-            var side = GetBattleStatsSideSort(left.Side).CompareTo(GetBattleStatsSideSort(right.Side));
-            if (side != 0)
-            {
-                return side;
-            }
-
-            return string.CompareOrdinal(left.UnitId, right.UnitId);
-        }
-
-        private static int GetBattleStatsSideSort(BattleSide side)
-        {
-            return side == BattleSide.Enemy ? 0 : 1;
-        }
-
-        private void BuildBattleStatsTitleRow(RectTransform parent)
-        {
-            var row = CreateContainer(parent, "StatsTitleRow");
-            SetLayout(row, -1f, BattleStatsTitleRowHeight, 1f, 0f);
-            var layout = row.gameObject.AddComponent<HorizontalLayoutGroup>();
-            layout.spacing = 3f;
-            layout.childControlWidth = true;
-            layout.childControlHeight = true;
-            layout.childForceExpandWidth = false;
-
-            var titleCell = CreatePanel(row, "StatsTitleCell", new Color(0.055f, 0.040f, 0.026f, 1f));
-            SetLayout(titleCell, -1f, BattleStatsTitleRowHeight, 1f, 0f);
-            var text = AddCompactText(titleCell, "实时统计", BattleStatsTitleFontSize, FontStyle.Bold, AccentColor, TextAnchor.MiddleCenter);
-            AddTextOutline(text);
-            Stretch(text.rectTransform);
-
-            var close = CreateCompactTextButton(row, "X", BattleStatsCloseButtonWidth, BattleStatsTitleRowHeight, EmptyCardColor, ToggleBattleStatsPanel);
-            AddTextOutline(close.GetComponentInChildren<Text>());
-            SetLayout(close.GetComponent<RectTransform>(), BattleStatsCloseButtonWidth, BattleStatsTitleRowHeight, 0f, 0f);
-        }
-
-        private void BuildBattleStatsColumnHeader(RectTransform parent)
-        {
-            var row = CreateContainer(parent, "StatsColumnHeader");
-            SetLayout(row, -1f, 46f, 1f, 0f);
-            AddBattleStatsTableLayout(row);
-            BuildBattleStatsTextCell(row, "", BattleStatsNameColumnWidth, TextColor, TextAnchor.MiddleCenter, false, BattleStatsHeaderFontSize);
-            BuildBattleStatsTextCell(row, "伤害", -1f, AccentColor, TextAnchor.MiddleCenter, true, BattleStatsHeaderFontSize);
-            BuildBattleStatsTextCell(row, "承伤", -1f, AccentColor, TextAnchor.MiddleCenter, true, BattleStatsHeaderFontSize);
-            BuildBattleStatsTextCell(row, "治疗", -1f, AccentColor, TextAnchor.MiddleCenter, true, BattleStatsHeaderFontSize);
-            BuildBattleStatsTextCell(row, "受疗", -1f, AccentColor, TextAnchor.MiddleCenter, true, BattleStatsHeaderFontSize);
-        }
-
-        private void BuildBattleStatsTableRow(RectTransform parent, BattleRuntimeStats stats, int maxValue)
-        {
-            var row = CreatePanel(parent, "StatsRow_" + stats.UnitId.Replace(':', '_'), new Color(0.105f, 0.074f, 0.044f, 0.92f));
-            SetLayout(row, -1f, BattleStatsRowHeight, 1f, 0f);
-            AddBattleStatsTableLayout(row);
-
-            var nameColor = stats.Side == BattleSide.Player ? AccentColor : new Color(1f, 0.42f, 0.34f, 1f);
-
-            BuildBattleStatsNameCell(row, stats, nameColor);
-            BuildBattleStatsMetric(row, stats.UnitId, "伤", stats.DamageDealt, maxValue, new Color(0.94f, 0.18f, 0.14f, 1f));
-            BuildBattleStatsMetric(row, stats.UnitId, "承", stats.DamageTaken, maxValue, new Color(0.95f, 0.58f, 0.22f, 1f));
-            BuildBattleStatsMetric(row, stats.UnitId, "疗", stats.HealingDone, maxValue, new Color(0.28f, 0.88f, 0.36f, 1f));
-            BuildBattleStatsMetric(row, stats.UnitId, "受", stats.HealingTaken, maxValue, new Color(0.34f, 0.72f, 1f, 1f));
-        }
-
-        private void BuildBattleStatsEmptyRow(RectTransform parent, int index, bool separator)
-        {
-            var row = CreatePanel(parent, "StatsEmptyRow_" + index, separator ? new Color(0.075f, 0.052f, 0.032f, 0.76f) : new Color(0.095f, 0.066f, 0.040f, 0.70f));
-            SetLayout(row, -1f, BattleStatsRowHeight, 1f, 0f);
-            AddBattleStatsTableLayout(row);
-            BuildBattleStatsTextCell(row, "", BattleStatsNameColumnWidth, MutedTextColor, TextAnchor.MiddleLeft, false, BattleStatsNameFontSize);
-            for (var i = 0; i < 4; i++)
-            {
-                BuildBattleStatsTextCell(row, "", -1f, MutedTextColor, TextAnchor.MiddleCenter, false, BattleStatsValueFontSize);
-            }
-        }
-
-        private void AddBattleStatsTableLayout(RectTransform row)
-        {
-            var layout = row.gameObject.AddComponent<HorizontalLayoutGroup>();
-            layout.padding = new RectOffset(2, 2, 0, 0);
-            layout.spacing = BattleStatsColumnSpacing;
-            layout.childControlWidth = true;
-            layout.childControlHeight = true;
-            layout.childForceExpandWidth = false;
-            layout.childForceExpandHeight = true;
-        }
-
-        private void BuildBattleStatsTextCell(RectTransform parent, string value, float width, Color color, TextAnchor anchor, bool outline, int fontSize)
-        {
-            var cell = CreatePanel(parent, "StatsTextCell", new Color(0.125f, 0.086f, 0.052f, 0.60f));
-            SetLayout(cell, width, -1f, width < 0f ? 1f : 0f, 1f);
-            var text = AddCompactText(cell, value, fontSize, FontStyle.Bold, color, anchor);
-            if (outline)
-            {
-                AddTextOutline(text);
-            }
-
-            Stretch(text.rectTransform);
-            text.rectTransform.offsetMin = new Vector2(6f, 0f);
-            text.rectTransform.offsetMax = new Vector2(-6f, 0f);
-            text.horizontalOverflow = HorizontalWrapMode.Overflow;
-        }
-
-        private void BuildBattleStatsNameCell(RectTransform parent, BattleRuntimeStats stats, Color color)
-        {
-            var cell = CreatePanel(parent, "StatsNameCell", new Color(0.125f, 0.086f, 0.052f, 0.60f));
-            SetLayout(cell, BattleStatsNameColumnWidth, -1f, 0f, 1f);
-            var layout = cell.gameObject.AddComponent<HorizontalLayoutGroup>();
-            layout.padding = new RectOffset(6, 6, 0, 0);
-            layout.spacing = 6f;
-            layout.childAlignment = TextAnchor.MiddleLeft;
-            layout.childControlWidth = true;
-            layout.childControlHeight = true;
-            layout.childForceExpandWidth = false;
-            layout.childForceExpandHeight = false;
-
-            if (stats.IsTotal)
-            {
-                var badgeSpacer = CreateContainer(cell, "StatsTotalSpacer");
-                SetFixedLayout(badgeSpacer, BattleStatsRoleTagSize, BattleStatsRoleTagSize);
-            }
-            else
-            {
-                var badgeHost = CreateContainer(cell, "StatsRoleTagHost");
-                SetFixedLayout(badgeHost, BattleStatsRoleTagSize, BattleStatsRoleTagSize);
-                BuildRoleLevelBadge(
-                    badgeHost,
-                    new BattleDisplayUnit
-                    {
-                        Level = stats.Level,
-                        Element = stats.Element,
-                        Profession = stats.Profession,
-                    },
-                    new Vector2(0.5f, 0.5f),
-                    BattleStatsRoleTagSize,
-                    15);
-            }
-
-            var text = AddCompactText(cell, stats.Name, BattleStatsNameFontSize, FontStyle.Bold, color, TextAnchor.MiddleLeft);
-            text.horizontalOverflow = HorizontalWrapMode.Overflow;
-            text.verticalOverflow = VerticalWrapMode.Overflow;
-            SetLayout(text.rectTransform, -1f, BattleStatsRowHeight, 1f, 0f);
-            AddTextOutline(text);
-            text.horizontalOverflow = HorizontalWrapMode.Overflow;
-        }
-
-        private void BuildBattleStatsMetric(RectTransform parent, string unitId, string label, int value, int maxValue, Color color)
-        {
-            var cell = CreatePanel(parent, "Metric_" + label, new Color(0.125f, 0.086f, 0.052f, 0.60f));
-            SetLayout(cell, -1f, -1f, 1f, 1f);
-            var track = CreatePanel(cell, "MetricTrack", new Color(0.040f, 0.028f, 0.018f, 0.96f));
-            track.anchorMin = Vector2.zero;
-            track.anchorMax = Vector2.one;
-            track.offsetMin = new Vector2(7f, 8f);
-            track.offsetMax = new Vector2(-7f, -8f);
-            var fill = CreatePanel(track, "MetricFill", color);
-            fill.anchorMin = Vector2.zero;
-            var targetRatio = Mathf.Clamp01(value / (float)Math.Max(1, maxValue));
-            var metricKey = unitId + "|" + label;
-            battleStatsMetricRatios.TryGetValue(metricKey, out var previousRatio);
-            fill.anchorMax = new Vector2(previousRatio, 1f);
-            fill.offsetMin = Vector2.zero;
-            fill.offsetMax = Vector2.zero;
-            var text = AddCompactText(cell, value > 0 ? value.ToString() : "", BattleStatsValueFontSize, FontStyle.Bold, TextColor, TextAnchor.MiddleCenter);
-            AddTextOutline(text);
-            Stretch(text.rectTransform);
-            battleStatsMetricRatios[metricKey] = targetRatio;
-            StartCoroutine(AnimateBattleStatsMetricFill(fill, previousRatio, targetRatio));
-        }
-
-        private IEnumerator AnimateBattleStatsMetricFill(RectTransform fill, float from, float to)
-        {
-            var elapsed = 0f;
-            const float duration = 0.22f;
-            while (elapsed < duration)
-            {
-                if (fill == null)
-                {
-                    yield break;
-                }
-
-                elapsed += Time.unscaledDeltaTime;
-                var t = Mathf.Clamp01(elapsed / duration);
-                t = 1f - Mathf.Pow(1f - t, 3f);
-                fill.anchorMax = new Vector2(Mathf.Lerp(from, to, t), 1f);
-                yield return null;
-            }
-
-            if (fill != null)
-            {
-                fill.anchorMax = new Vector2(to, 1f);
-            }
         }
 
         private static float NormalizeBattlePlaybackSpeed(float value)
@@ -2946,6 +2746,23 @@ namespace SuperTower.Runtime.UI
 
         private void ToggleBattlePlaybackSpeed()
         {
+            if (!IsBattleSpeedUnlocked())
+            {
+                battlePlaybackSpeed = 1f;
+                SaveBattleSpeedTagPreference(battlePlaybackSpeed);
+                if (runtime != null && runtime.State != null)
+                {
+                    runtime.State.BattlePlaybackSpeed = 1f;
+                }
+
+                if (battleSpeedText != null)
+                {
+                    battleSpeedText.text = GetBattleSpeedLabel();
+                }
+
+                return;
+            }
+
             battlePlaybackSpeed = battlePlaybackSpeed >= 5f
                 ? 1f
                 : battlePlaybackSpeed >= 2f ? 5f : 2f;
@@ -2976,6 +2793,14 @@ namespace SuperTower.Runtime.UI
         {
             switch (qualityId)
             {
+                case "R":
+                    return new Color(0.45f, 0.86f, 0.52f, 1f);
+                case "SR":
+                    return new Color(0.24f, 0.56f, 0.96f, 1f);
+                case "SSR":
+                    return new Color(0.62f, 0.32f, 0.96f, 1f);
+                case "UR":
+                    return new Color(0.96f, 0.56f, 0.18f, 1f);
                 case "blue":
                     return new Color(0.24f, 0.56f, 0.96f, 1f);
                 case "purple":
@@ -2987,1963 +2812,6 @@ namespace SuperTower.Runtime.UI
             }
         }
 
-        private void BuildBattleStage(RectTransform parent, TowerStageRecord stage)
-        {
-            battleStatsPanel = null;
-            battleCharacterDetailPanel = null;
-            var stagePanel = CreatePanel(parent, "BattleStage", PanelColor);
-            SetLayout(stagePanel, -1f, -1f, 1f, 1f);
-            var layout = stagePanel.gameObject.AddComponent<VerticalLayoutGroup>();
-            layout.padding = new RectOffset(0, 0, 0, 0);
-            layout.spacing = 0f;
-            layout.childControlWidth = true;
-            layout.childControlHeight = true;
-            layout.childForceExpandHeight = false;
-
-            if (activeBattle != null && activeBattle.Battle != null)
-            {
-                var battlefield = CreatePanel(stagePanel, "PlaneBattlefield", TransparentColor);
-                SetLayout(battlefield, -1f, -1f, 1f, PlaneBattlefieldFlex);
-                towerPerspectiveArea = battlefield;
-                BuildPlaneBattlefield(battlefield);
-            }
-            else
-            {
-                var field = CreatePanel(stagePanel, "PlaneClimbField", TransparentColor);
-                SetLayout(field, -1f, -1f, 1f, PlaneBattlefieldFlex);
-                towerPerspectiveArea = field;
-                BuildPlaneClimbField(field, stage);
-            }
-
-            battleAnimationLayer = CreateContainer(stagePanel, "BattleAnimationLayer");
-            Stretch(battleAnimationLayer);
-            var layerLayout = battleAnimationLayer.gameObject.AddComponent<LayoutElement>();
-            layerLayout.ignoreLayout = true;
-            battleAnimationLayer.SetAsLastSibling();
-            BuildBattleBottomHud(stagePanel, stage);
-        }
-
-        private void BuildBattleBottomHud(RectTransform parent, TowerStageRecord stage)
-        {
-            BuildBattleRouteLabel(parent, stage);
-            BuildBattleProgressChain(parent, stage);
-            BuildBattleTimerLabel(parent);
-            BuildBattleCornerTags(parent);
-        }
-
-        private void BuildBattleRouteLabel(RectTransform parent, TowerStageRecord stage)
-        {
-            var state = runtime.State;
-            var currentIndex = ResolveCurrentSubStageIndex(stage);
-            var labelRoot = CreatePanel(parent, "BattleRouteLabel", new Color(0.035f, 0.025f, 0.018f, 0.74f));
-            labelRoot.GetComponent<Image>().raycastTarget = false;
-            labelRoot.anchorMin = new Vector2(0f, BattleHudBottomAnchorY);
-            labelRoot.anchorMax = new Vector2(0f, BattleHudBottomAnchorY);
-            labelRoot.pivot = new Vector2(0f, 0f);
-            labelRoot.anchoredPosition = new Vector2(18f, BattleHudBottomOffsetY);
-            labelRoot.sizeDelta = new Vector2(320f, 58f);
-            var layoutElement = labelRoot.gameObject.AddComponent<LayoutElement>();
-            layoutElement.ignoreLayout = true;
-
-            var text = AddCompactText(labelRoot, "探险-第" + state.CurrentStage + "层-第" + currentIndex + "小关", 23, FontStyle.Bold, TextColor, TextAnchor.MiddleLeft);
-            text.raycastTarget = false;
-            Stretch(text.rectTransform);
-            text.rectTransform.offsetMin = new Vector2(14f, 0f);
-            text.rectTransform.offsetMax = new Vector2(-10f, 0f);
-            text.horizontalOverflow = HorizontalWrapMode.Overflow;
-            AddTextOutline(text);
-        }
-
-        private void BuildBattleProgressChain(RectTransform parent, TowerStageRecord stage)
-        {
-            var count = TowerStageRoute.GetSubStageCount(runtime.State.CurrentStage);
-            var currentIndex = ResolveCurrentSubStageIndex(stage);
-            var chainWidth = Mathf.Max(160f, count * 48f + Mathf.Max(0, count - 1) * 12f);
-            var chainRoot = CreatePanel(parent, "BattleProgressChain", new Color(0.035f, 0.025f, 0.018f, 0.64f));
-            chainRoot.GetComponent<Image>().raycastTarget = false;
-            chainRoot.anchorMin = new Vector2(0.5f, BattleHudBottomAnchorY);
-            chainRoot.anchorMax = new Vector2(0.5f, BattleHudBottomAnchorY);
-            chainRoot.pivot = new Vector2(0.5f, 0f);
-            chainRoot.anchoredPosition = new Vector2(0f, BattleHudBottomOffsetY);
-            chainRoot.sizeDelta = new Vector2(chainWidth, 58f);
-            var layoutElement = chainRoot.gameObject.AddComponent<LayoutElement>();
-            layoutElement.ignoreLayout = true;
-
-            var layout = chainRoot.gameObject.AddComponent<HorizontalLayoutGroup>();
-            layout.padding = new RectOffset(14, 14, 8, 8);
-            layout.spacing = 12f;
-            layout.childAlignment = TextAnchor.MiddleCenter;
-            layout.childControlWidth = false;
-            layout.childControlHeight = false;
-            layout.childForceExpandWidth = false;
-            layout.childForceExpandHeight = false;
-
-            for (var i = 1; i <= count; i++)
-            {
-                BuildBattleProgressNode(chainRoot, i, currentIndex, i == count);
-            }
-        }
-
-        private void BuildBattleProgressNode(RectTransform parent, int index, int currentIndex, bool boss)
-        {
-            var completed = index < currentIndex;
-            var current = index == currentIndex;
-            var fill = current ? AccentColor : completed ? new Color(0.52f, 0.36f, 0.15f, 1f) : new Color(0.12f, 0.09f, 0.07f, 1f);
-            var border = current ? new Color(1f, 0.88f, 0.38f, 1f) : new Color(0.31f, 0.23f, 0.14f, 1f);
-            var node = CreatePanel(parent, "BattleProgressNode" + index, Color.white);
-            SetFixedLayout(node, 42f, 42f);
-            var image = node.GetComponent<Image>();
-            image.sprite = CreateCircleSprite(fill, border);
-            image.type = Image.Type.Simple;
-            image.raycastTarget = false;
-
-            var mark = boss ? "◆" : "●";
-            var text = AddCompactText(node, mark, boss ? 23 : 18, FontStyle.Bold, current ? TextColor : MutedTextColor, TextAnchor.MiddleCenter);
-            text.raycastTarget = false;
-            Stretch(text.rectTransform);
-            AddTextOutline(text);
-        }
-
-        private int ResolveCurrentSubStageIndex(TowerStageRecord stage)
-        {
-            if (activeBattle != null && activeBattle.Setup != null && activeBattle.Setup.SubStageIndex > 0)
-            {
-                return activeBattle.Setup.SubStageIndex;
-            }
-
-            var stageId = stage == null ? runtime.State.CurrentStage : stage.StageId;
-            var count = TowerStageRoute.GetSubStageCount(stageId);
-            return Mathf.Clamp(runtime.State.StageProgress + 1, 1, count);
-        }
-
-        private void BuildBattleTimerLabel(RectTransform parent)
-        {
-            var timerRoot = CreatePanel(parent, "BattleTimerLabel", new Color(0.035f, 0.025f, 0.018f, 0.72f));
-            timerRoot.GetComponent<Image>().raycastTarget = false;
-            timerRoot.anchorMin = new Vector2(1f, BattleHudBottomAnchorY);
-            timerRoot.anchorMax = new Vector2(1f, BattleHudBottomAnchorY);
-            timerRoot.pivot = new Vector2(1f, 0f);
-            timerRoot.anchoredPosition = new Vector2(-162f, BattleHudBottomOffsetY);
-            timerRoot.sizeDelta = new Vector2(104f, 58f);
-            var layoutElement = timerRoot.gameObject.AddComponent<LayoutElement>();
-            layoutElement.ignoreLayout = true;
-
-            var icon = AddIconImage(timerRoot, "stat_spd", 28f);
-            icon.raycastTarget = false;
-            icon.rectTransform.anchorMin = new Vector2(0f, 0f);
-            icon.rectTransform.anchorMax = new Vector2(0f, 1f);
-            icon.rectTransform.pivot = new Vector2(0f, 0.5f);
-            icon.rectTransform.anchoredPosition = new Vector2(14f, 0f);
-            icon.rectTransform.sizeDelta = new Vector2(28f, 28f);
-
-            battleRoundText = AddCompactText(timerRoot, GetBattleRoundLabel(), 23, FontStyle.Bold, TextColor, TextAnchor.MiddleRight);
-            battleRoundText.raycastTarget = false;
-            battleRoundText.rectTransform.anchorMin = new Vector2(0f, 0f);
-            battleRoundText.rectTransform.anchorMax = new Vector2(1f, 1f);
-            battleRoundText.rectTransform.offsetMin = new Vector2(40f, 0f);
-            battleRoundText.rectTransform.offsetMax = new Vector2(-12f, 0f);
-            battleRoundText.horizontalOverflow = HorizontalWrapMode.Overflow;
-            AddTextOutline(battleRoundText);
-        }
-
-        private void BuildBattleCornerTags(RectTransform parent)
-        {
-            var tagRoot = CreateContainer(parent, "BattleCornerTags");
-            tagRoot.anchorMin = new Vector2(1f, BattleHudBottomAnchorY);
-            tagRoot.anchorMax = new Vector2(1f, BattleHudBottomAnchorY);
-            tagRoot.pivot = new Vector2(1f, 0f);
-            tagRoot.anchoredPosition = new Vector2(-18f, BattleHudBottomOffsetY);
-            tagRoot.sizeDelta = new Vector2(132f, 58f);
-            var layoutElement = tagRoot.gameObject.AddComponent<LayoutElement>();
-            layoutElement.ignoreLayout = true;
-            var layout = tagRoot.gameObject.AddComponent<HorizontalLayoutGroup>();
-            layout.spacing = 12f;
-            layout.childAlignment = TextAnchor.MiddleRight;
-            layout.childControlWidth = false;
-            layout.childControlHeight = false;
-            layout.childForceExpandWidth = false;
-            layout.childForceExpandHeight = false;
-
-            var speedButton = CreateBattleTagButton(tagRoot, GetBattleSpeedLabel(), CardColor, ToggleBattlePlaybackSpeed);
-            battleSpeedText = speedButton.GetComponentInChildren<Text>();
-            var statsButton = CreateBattleTagButton(tagRoot, "统", battleStatsPanelVisible ? AccentColor : CardColor, ToggleBattleStatsPanel);
-            battleStatsTagImage = statsButton.GetComponent<Image>();
-        }
-
-        private void UpdateBattleStatsTagVisual()
-        {
-            if (battleStatsTagImage == null)
-            {
-                return;
-            }
-
-            var color = battleStatsPanelVisible ? AccentColor : CardColor;
-            battleStatsTagImage.color = color;
-            battleStatsTagImage.sprite = CreateCircleSprite(color, new Color(0.08f, 0.05f, 0.03f, 1f));
-        }
-
-        private void BuildPlaneClimbField(RectTransform parent, TowerStageRecord stage)
-        {
-            var field = CreatePanel(parent, "PlaneClimbFrame", new Color(0.09f, 0.065f, 0.04f, 1f));
-            Stretch(field);
-
-            BuildPlaneBattleBackdrop(field);
-            var hudRoot = BuildPlaneBattleHud(field, false);
-            BuildPlaneClimbHud(hudRoot, stage);
-            BuildPlaneClimbRoute(field, stage);
-
-            var units = GetDisplayUnits(BattleSide.Player);
-            units.Sort(delegate (BattleDisplayUnit left, BattleDisplayUnit right)
-            {
-                return PlaneBattleUnitAnchor(right).y.CompareTo(PlaneBattleUnitAnchor(left).y);
-            });
-
-            foreach (var unit in units)
-            {
-                if (unit.Empty || unit.CurrentHp <= 0)
-                {
-                    continue;
-                }
-
-                BuildPlaneBattleUnit(field, unit);
-            }
-        }
-
-        private void BuildPlaneClimbRoute(RectTransform parent, TowerStageRecord stage)
-        {
-            // The forest top HUD carries climb state text; keep the field itself clear for unit motion.
-        }
-
-        private RectTransform BuildPlaneBattleHud(RectTransform parent, bool battleMode)
-        {
-            var root = CreatePanel(parent, battleMode ? "PlaneBattleEnemyHud" : "PlaneClimbHud", TransparentColor);
-            root.anchorMin = PlaneBattleHudAnchorMin;
-            root.anchorMax = PlaneBattleHudAnchorMax;
-            root.offsetMin = Vector2.zero;
-            root.offsetMax = Vector2.zero;
-            root.GetComponent<Image>().raycastTarget = false;
-
-            planeBattleHudRoot = root;
-            return root;
-        }
-
-        private void BuildPlaneBattleRuntimeHud(RectTransform parent)
-        {
-            if (parent == null)
-            {
-                return;
-            }
-
-            planeBattleHudText = AddOverlayText(parent, string.Empty, 27, FontStyle.Bold, TextColor, TextAnchor.MiddleLeft);
-            planeBattleHudText.rectTransform.anchorMin = new Vector2(0.035f, 0.16f);
-            planeBattleHudText.rectTransform.anchorMax = new Vector2(0.965f, 0.86f);
-            planeBattleHudText.rectTransform.offsetMin = Vector2.zero;
-            planeBattleHudText.rectTransform.offsetMax = Vector2.zero;
-            planeBattleHudText.horizontalOverflow = HorizontalWrapMode.Wrap;
-            planeBattleHudText.verticalOverflow = VerticalWrapMode.Truncate;
-            planeBattleHudText.raycastTarget = false;
-            AddTextOutline(planeBattleHudText);
-            planeBattleHudDefaultText = string.Empty;
-        }
-
-        private void BuildPlaneClimbHud(RectTransform parent, TowerStageRecord stage)
-        {
-            if (parent == null)
-            {
-                return;
-            }
-
-            planeBattleHudText = AddOverlayText(parent, string.Empty, 27, FontStyle.Bold, TextColor, TextAnchor.MiddleLeft);
-            planeBattleHudText.rectTransform.anchorMin = new Vector2(0.035f, 0.12f);
-            planeBattleHudText.rectTransform.anchorMax = new Vector2(0.965f, 0.86f);
-            planeBattleHudText.rectTransform.offsetMin = Vector2.zero;
-            planeBattleHudText.rectTransform.offsetMax = Vector2.zero;
-            planeBattleHudText.horizontalOverflow = HorizontalWrapMode.Wrap;
-            planeBattleHudText.verticalOverflow = VerticalWrapMode.Truncate;
-            planeBattleHudText.raycastTarget = false;
-            AddTextOutline(planeBattleHudText);
-            planeBattleHudDefaultText = string.Empty;
-        }
-
-        private void BuildTowerClimbView(RectTransform parent, TowerStageRecord stage)
-        {
-            var state = runtime.State;
-            var required = Math.Max(1, stage.ProgressRequired);
-            var progress = Mathf.Clamp(state.StageProgress, 0, required);
-            var canBoss = runtime.CanChallengeBoss();
-
-            var frame = CreatePanel(parent, "TowerClimbView", new Color(0.12f, 0.085f, 0.055f, 1f));
-            Stretch(frame);
-
-            var title = AddOverlayText(frame, GetStageDisplayTitle(stage), 38, FontStyle.Bold, AccentColor, TextAnchor.UpperCenter);
-            title.rectTransform.anchorMin = new Vector2(0.05f, 0.88f);
-            title.rectTransform.anchorMax = new Vector2(0.95f, 0.98f);
-            title.rectTransform.offsetMin = Vector2.zero;
-            title.rectTransform.offsetMax = Vector2.zero;
-
-            var subtitle = AddOverlayText(frame, canBoss ? Tr("TXT_UI_GATE_READY") : Tr("TXT_UI_CLIMBING"), 28, FontStyle.Bold, canBoss ? new Color(1f, 0.25f, 0.18f, 1f) : MutedTextColor, TextAnchor.UpperCenter);
-            subtitle.rectTransform.anchorMin = new Vector2(0.05f, 0.82f);
-            subtitle.rectTransform.anchorMax = new Vector2(0.95f, 0.90f);
-            subtitle.rectTransform.offsetMin = Vector2.zero;
-            subtitle.rectTransform.offsetMax = Vector2.zero;
-
-            var corridor = CreatePanel(frame, "TowerFirstPersonCorridor", new Color(0.08f, 0.055f, 0.035f, 1f));
-            corridor.anchorMin = new Vector2(0.08f, 0.10f);
-            corridor.anchorMax = new Vector2(0.92f, 0.80f);
-            corridor.offsetMin = Vector2.zero;
-            corridor.offsetMax = Vector2.zero;
-
-            BuildTowerCorridorFrame(corridor, 0, new Color(0.22f, 0.15f, 0.085f, 1f));
-            BuildTowerCorridorFrame(corridor, 1, new Color(0.18f, 0.12f, 0.07f, 1f));
-            BuildTowerCorridorFrame(corridor, 2, new Color(0.14f, 0.09f, 0.055f, 1f));
-            BuildTowerCorridorFrame(corridor, 3, new Color(0.10f, 0.065f, 0.04f, 1f));
-
-            var gate = CreatePanel(corridor, "BossGate", canBoss ? new Color(0.64f, 0.08f, 0.05f, 1f) : new Color(0.28f, 0.19f, 0.12f, 1f));
-            gate.anchorMin = new Vector2(0.39f, 0.44f);
-            gate.anchorMax = new Vector2(0.61f, 0.70f);
-            gate.offsetMin = Vector2.zero;
-            gate.offsetMax = Vector2.zero;
-            AddOverlayText(gate, canBoss ? Tr("TXT_UI_BOSS_GATE_READY") : Tr("TXT_UI_BOSS_GATE_LOCKED"), 24, FontStyle.Bold, TextColor, TextAnchor.MiddleCenter);
-
-            BuildTowerCorridorProgress(corridor, progress, required, canBoss);
-        }
-
-        private void BuildTowerCorridorFrame(RectTransform parent, int index, Color color)
-        {
-            var inset = 0.05f + index * 0.105f;
-            var frame = CreatePanel(parent, "CorridorFrame" + index, color);
-            frame.anchorMin = new Vector2(inset, inset * 0.72f);
-            frame.anchorMax = new Vector2(1f - inset, 1f - inset * 0.72f);
-            frame.offsetMin = Vector2.zero;
-            frame.offsetMax = Vector2.zero;
-        }
-
-        private void BuildTowerCorridorProgress(RectTransform parent, int progress, int required, bool canBoss)
-        {
-            var row = CreatePanel(parent, "CorridorProgress", new Color(0.06f, 0.04f, 0.025f, 0.82f));
-            row.anchorMin = new Vector2(0.08f, 0.04f);
-            row.anchorMax = new Vector2(0.92f, 0.15f);
-            row.offsetMin = Vector2.zero;
-            row.offsetMax = Vector2.zero;
-            var layout = row.gameObject.AddComponent<HorizontalLayoutGroup>();
-            layout.padding = new RectOffset(12, 12, 10, 10);
-            layout.spacing = 8f;
-            layout.childAlignment = TextAnchor.MiddleCenter;
-            layout.childControlWidth = true;
-            layout.childControlHeight = true;
-            layout.childForceExpandWidth = true;
-
-            for (var i = 1; i <= required; i++)
-            {
-                var node = CreatePanel(row, "CorridorNode" + i, i <= progress ? AccentColor : EmptyCardColor);
-                SetLayout(node, -1f, 44f, 1f, 0f);
-            }
-
-            var text = AddOverlayText(parent, canBoss ? Tr("TXT_UI_AT_GATE") : progress + "/" + required, 28, FontStyle.Bold, canBoss ? AccentColor : TextColor, TextAnchor.MiddleCenter);
-            text.rectTransform.anchorMin = new Vector2(0.38f, 0.16f);
-            text.rectTransform.anchorMax = new Vector2(0.62f, 0.24f);
-            text.rectTransform.offsetMin = Vector2.zero;
-            text.rectTransform.offsetMax = Vector2.zero;
-        }
-
-        private void BuildPlaneBattlefield(RectTransform parent)
-        {
-            battleDefeatFadeOverlay = null;
-            var field = CreatePanel(parent, "PlaneFieldFrame", new Color(0.09f, 0.065f, 0.04f, 1f));
-            Stretch(field);
-
-            BuildPlaneBattleBackdrop(field);
-            BuildPlaneEmptyClickCatcher(field);
-            var hudRoot = BuildPlaneBattleHud(field, true);
-            BuildPlaneBattleRuntimeHud(hudRoot);
-
-            var units = new List<BattleDisplayUnit>();
-            units.AddRange(GetDisplayUnits(BattleSide.Enemy));
-            units.AddRange(GetDisplayUnits(BattleSide.Player));
-            RectTransform prominentEnemyBarRoot;
-            var prominentEnemyBars = BuildPlaneProminentEnemyBars(field, units, out prominentEnemyBarRoot);
-            units.Sort(delegate (BattleDisplayUnit left, BattleDisplayUnit right)
-            {
-                return PlaneBattleUnitAnchor(right).y.CompareTo(PlaneBattleUnitAnchor(left).y);
-            });
-
-            foreach (var unit in units)
-            {
-                if (unit.Empty || unit.CurrentHp <= 0 && !HasStayOnFieldAfterDeathSkill(unit.UnitId, unit.Side))
-                {
-                    continue;
-                }
-
-                prominentEnemyBars.TryGetValue(unit.UnitId, out var prominentBar);
-                BuildPlaneBattleUnit(field, unit, prominentBar);
-            }
-
-            BuildBattleDefeatFadeOverlay(field);
-            if (planeBattleHudRoot != null)
-            {
-                planeBattleHudRoot.SetAsLastSibling();
-            }
-            else if (prominentEnemyBarRoot != null)
-            {
-                prominentEnemyBarRoot.SetAsLastSibling();
-            }
-        }
-
-        private void BuildPlaneEmptyClickCatcher(RectTransform parent)
-        {
-            var catcher = CreatePanel(parent, "PlaneEmptyClickCatcher", TransparentColor);
-            Stretch(catcher);
-            AddCardButton(catcher, HideBattleCharacterDetailPanelIfVisible);
-        }
-
-        private void HideBattleCharacterDetailPanelIfVisible()
-        {
-            if (string.IsNullOrWhiteSpace(selectedBattleDetailUnitId) && battleCharacterDetailPanel == null)
-            {
-                return;
-            }
-
-            HideBattleCharacterDetailPanel();
-        }
-
-        private void BuildBattleDefeatFadeOverlay(RectTransform parent)
-        {
-            battleDefeatFadeOverlay = CreatePanel(parent, "BattleDefeatFadeOverlay", new Color(0f, 0f, 0f, 0f));
-            battleDefeatFadeOverlay.anchorMin = Vector2.zero;
-            battleDefeatFadeOverlay.anchorMax = Vector2.one;
-            battleDefeatFadeOverlay.offsetMin = Vector2.zero;
-            battleDefeatFadeOverlay.offsetMax = Vector2.zero;
-            var image = battleDefeatFadeOverlay.GetComponent<Image>();
-            image.raycastTarget = false;
-            battleDefeatFadeOverlay.SetAsLastSibling();
-        }
-
-        private Dictionary<string, PlaneBattleBarRefs> BuildPlaneProminentEnemyBars(RectTransform parent, List<BattleDisplayUnit> units, out RectTransform root)
-        {
-            var result = new Dictionary<string, PlaneBattleBarRefs>(StringComparer.Ordinal);
-            root = null;
-            var prominentUnits = new List<BattleDisplayUnit>();
-            foreach (var unit in units)
-            {
-                if (IsProminentEnemyUnit(unit) && unit.CurrentHp > 0)
-                {
-                    prominentUnits.Add(unit);
-                }
-            }
-
-            if (prominentUnits.Count == 0)
-            {
-                return result;
-            }
-
-            prominentUnits.Sort(delegate (BattleDisplayUnit left, BattleDisplayUnit right)
-            {
-                var typeCompare = ProminentEnemyTypeRank(right).CompareTo(ProminentEnemyTypeRank(left));
-                return typeCompare != 0 ? typeCompare : left.Column.CompareTo(right.Column);
-            });
-
-            root = CreateContainer(parent, "ProminentEnemyBars");
-            root.anchorMin = new Vector2(0.52f, ProminentEnemyBarAnchorMinY);
-            root.anchorMax = new Vector2(0.96f, ProminentEnemyBarAnchorMaxY);
-            root.offsetMin = Vector2.zero;
-            root.offsetMax = Vector2.zero;
-            var layout = root.gameObject.AddComponent<HorizontalLayoutGroup>();
-            layout.padding = new RectOffset(0, 0, 0, 0);
-            layout.spacing = 4f;
-            layout.childControlWidth = true;
-            layout.childControlHeight = true;
-            layout.childForceExpandWidth = true;
-            layout.childForceExpandHeight = true;
-
-            foreach (var unit in prominentUnits)
-            {
-                result[unit.UnitId] = BuildPlaneProminentEnemyBar(root, unit);
-            }
-
-            return result;
-        }
-
-        private PlaneBattleBarRefs BuildPlaneProminentEnemyBar(RectTransform parent, BattleDisplayUnit unit)
-        {
-            var segment = CreatePanel(parent, "ProminentEnemyBar_" + unit.UnitId, TransparentColor);
-            SetLayout(segment, -1f, -1f, 1f, 1f);
-
-            var hpBack = CreatePanel(segment, "ProminentHpBack", new Color(0.035f, 0.025f, 0.018f, 0.94f));
-            hpBack.anchorMin = new Vector2(0.18f, 0.50f);
-            hpBack.anchorMax = new Vector2(0.96f, 0.72f);
-            hpBack.offsetMin = Vector2.zero;
-            hpBack.offsetMax = Vector2.zero;
-            var hpOutline = hpBack.gameObject.AddComponent<Outline>();
-            hpOutline.effectColor = new Color(0f, 0f, 0f, 0.9f);
-            hpOutline.effectDistance = new Vector2(2f, -2f);
-
-            var fillColor = new Color(0.58f, 0.16f, 0.13f, 1f);
-            var delayFill = CreatePanel(hpBack, "ProminentHpDelay", fillColor);
-            Stretch(delayFill);
-            delayFill.anchorMax = new Vector2(Mathf.Clamp01(unit.CurrentHp / (float)Math.Max(1, unit.MaxHp)), 1f);
-
-            var fill = CreatePanel(hpBack, "ProminentHpFill", fillColor);
-            Stretch(fill);
-            fill.anchorMax = new Vector2(Mathf.Clamp01(unit.CurrentHp / (float)Math.Max(1, unit.MaxHp)), 1f);
-
-            var gaugeBack = CreatePanel(segment, "ProminentGaugeBack", new Color(0.02f, 0.018f, 0.014f, 0.88f));
-            gaugeBack.anchorMin = new Vector2(0.18f, 0.40f);
-            gaugeBack.anchorMax = new Vector2(0.96f, 0.47f);
-            gaugeBack.offsetMin = Vector2.zero;
-            gaugeBack.offsetMax = Vector2.zero;
-
-            var gaugeFill = CreatePanel(gaugeBack, "ProminentGaugeFill", new Color(1f, 0.78f, 0.18f, 1f));
-            Stretch(gaugeFill);
-            gaugeFill.anchorMax = new Vector2(Mathf.Clamp01(unit.ActionGaugeRatio), 1f);
-
-            var badgeHost = CreateContainer(segment, "ProminentBadgeHost");
-            badgeHost.anchorMin = new Vector2(0.18f, 0.55f);
-            badgeHost.anchorMax = new Vector2(0.18f, 0.55f);
-            badgeHost.pivot = new Vector2(0.5f, 0.5f);
-            badgeHost.sizeDelta = new Vector2(76f, 76f);
-            badgeHost.anchoredPosition = Vector2.zero;
-            BuildPlaneLevelBadge(badgeHost, unit, 0.5f, 0.5f, 72f, 26);
-            badgeHost.SetAsLastSibling();
-
-            return new PlaneBattleBarRefs
-            {
-                Fill = fill,
-                DelayFill = delayFill,
-                ActionGaugeFill = gaugeFill,
-                HpText = null,
-                StatusBar = BuildPlaneStatusBarBelow(segment),
-            };
-        }
-
-        private void BuildPlaneBattleBackdrop(RectTransform parent)
-        {
-            var backgroundSprite = GetPlaneBattleBackgroundSprite();
-            if (backgroundSprite != null)
-            {
-                var background = CreatePanel(parent, "PlaneForestBackground", Color.white);
-                background.anchorMin = new Vector2(0f, 0f);
-                background.anchorMax = new Vector2(1f, 1f);
-                background.offsetMin = new Vector2(-PlaneBattleBackgroundScrollPadding, -PlaneBattleBackgroundBottomOverscan);
-                background.offsetMax = new Vector2(PlaneBattleBackgroundScrollPadding, PlaneBattleBackgroundTopOverscan);
-                var backgroundImage = background.GetComponent<Image>();
-                backgroundImage.sprite = backgroundSprite;
-                backgroundImage.type = Image.Type.Simple;
-                backgroundImage.preserveAspect = true;
-                planeBattleBackgroundLayers.Add(background);
-                return;
-            }
-
-            var floor = CreatePanel(parent, "PlaneFloor", new Color(0.18f, 0.125f, 0.075f, 1f));
-            floor.anchorMin = new Vector2(0.04f, 0.06f);
-            floor.anchorMax = new Vector2(0.96f, 0.94f);
-            floor.offsetMin = Vector2.zero;
-            floor.offsetMax = Vector2.zero;
-        }
-
-        private Sprite GetPlaneBattleBackgroundSprite()
-        {
-            if (planeBattleBackgroundSprite != null)
-            {
-                return planeBattleBackgroundSprite;
-            }
-
-            var texture = Resources.Load<Texture2D>("UI/BattleBackgrounds/battle_bg_forest");
-            if (texture == null)
-            {
-                return null;
-            }
-
-            planeBattleBackgroundSprite = Sprite.Create(texture, new Rect(0, 0, texture.width, texture.height), new Vector2(0.5f, 0.5f), 100f);
-            return planeBattleBackgroundSprite;
-        }
-
-        private void BuildPlaneBattleUnit(RectTransform parent, BattleDisplayUnit unit, PlaneBattleBarRefs externalBars = null)
-        {
-            var root = CreatePanel(parent, unit.UnitId, TransparentColor);
-            UseCenterScalePivot(root);
-            var anchor = PlaneBattleUnitAnchor(unit);
-            root.anchorMin = anchor;
-            root.anchorMax = anchor;
-            root.sizeDelta = new Vector2(PlaneBattleUnitWidth, PlaneBattleUnitHeight);
-            root.anchoredPosition = new Vector2(0f, PlaneBattleUnitVerticalOffset);
-
-            AddCardButton(root, delegate
-            {
-                ShowBattleCharacterDetail(unit);
-            });
-
-            var pawn = CreateContainer(root, "Pawn");
-            pawn.anchorMin = new Vector2(0.08f, 0.02f);
-            pawn.anchorMax = new Vector2(0.92f, 0.88f);
-            pawn.offsetMin = Vector2.zero;
-            pawn.offsetMax = Vector2.zero;
-            pawn.localScale = PlaneBattlePawnFacingScale(unit) * ResolvePlaneBattlePawnScale(unit);
-            if (IsProminentEnemyUnit(unit))
-            {
-                pawn.anchoredPosition = new Vector2(0f, ProminentEnemyPawnVisualCenterLift);
-            }
-
-            if (!BuildSpriteBattlePawn(pawn, unit))
-            {
-                BuildPlanePawnShadow(pawn, unit);
-                BuildProceduralBattlePawn(pawn, unit);
-            }
-
-            BuildBattlePawnBounds(pawn);
-
-            var showOverheadBars = !IsProminentEnemyUnit(unit);
-            var overhead = showOverheadBars ? BuildPlaneOverheadUi(root) : null;
-
-            var statusBar = externalBars != null ? externalBars.StatusBar : showOverheadBars ? BuildPlaneStatusBar(overhead) : null;
-            RectTransform fill;
-            RectTransform delayFill;
-            RectTransform actionGaugeFill;
-            Text hpText;
-            if (externalBars != null)
-            {
-                fill = externalBars.Fill;
-                delayFill = externalBars.DelayFill;
-                actionGaugeFill = externalBars.ActionGaugeFill;
-                hpText = externalBars.HpText;
-            }
-            else if (showOverheadBars)
-            {
-                BuildBattleOverheadBounds(overhead);
-                BuildPlaneHpBars(overhead, unit, out fill, out delayFill, out hpText, out actionGaugeFill);
-                BuildPlaneLevelBadge(overhead, unit, 0.36f, 0.23f);
-            }
-            else
-            {
-                fill = null;
-                delayFill = null;
-                actionGaugeFill = null;
-                hpText = null;
-            }
-
-            battleUnitViews[unit.UnitId] = new BattleUnitView
-            {
-                Root = root,
-                AnimationRoot = pawn,
-                Body = pawn,
-                RootImage = null,
-                BaseColor = unit.Side == BattleSide.Player ? CardColor : new Color(0.28f, 0.12f, 0.12f, 1f),
-                Side = unit.Side,
-                Row = unit.Row,
-                IsBattlePawn = true,
-                RestingAnimationPosition = pawn.anchoredPosition,
-                RestingAnimationScale = pawn.localScale,
-                MotionFollowerRoot = externalBars == null ? root : null,
-                StatusBar = statusBar,
-                Fill = fill,
-                DelayFill = delayFill,
-                ActionGaugeFill = actionGaugeFill,
-                HpText = hpText,
-                MaxHp = unit.MaxHp,
-                CurrentHp = unit.CurrentHp,
-            };
-        }
-
-        private static Vector3 PlaneBattlePawnFacingScale(BattleDisplayUnit unit)
-        {
-            return unit != null && unit.Side == BattleSide.Enemy
-                ? new Vector3(-1f, 1f, 1f)
-                : Vector3.one;
-        }
-
-        private static float ResolvePlaneBattlePawnScale(BattleDisplayUnit unit)
-        {
-            return IsProminentEnemyUnit(unit) ? ProminentEnemyPawnScale : 1f;
-        }
-
-        private void BuildBattlePawnBounds(RectTransform pawn)
-        {
-            if (!ShowBattlePawnBounds || pawn == null)
-            {
-                return;
-            }
-
-            var border = CreatePanel(pawn, "PawnDebugBounds", TransparentColor);
-            Stretch(border);
-            var image = border.GetComponent<Image>();
-            image.sprite = GetBattleCardBorderSprite();
-            image.type = Image.Type.Sliced;
-            image.color = new Color(0.2f, 0.95f, 1f, 0.88f);
-            image.raycastTarget = false;
-            border.SetAsLastSibling();
-        }
-
-        private void BuildBattleHpBarBounds(RectTransform hpBack)
-        {
-            BuildDebugBounds(hpBack, "HpBarDebugBounds", new Color(1f, 0f, 0f, 1f), -5f);
-        }
-
-        private void BuildBattleOverheadBounds(RectTransform overhead)
-        {
-            if (!ShowBattleHpBarBounds)
-            {
-                return;
-            }
-
-            BuildDebugBounds(overhead, "OverheadDebugBounds", new Color(0.3f, 1f, 0.1f, 1f), 0f);
-        }
-
-        private void BuildDebugBounds(RectTransform parent, string name, Color color, float outset)
-        {
-            if (parent == null)
-            {
-                return;
-            }
-
-            var border = CreateContainer(parent, name);
-            Stretch(border);
-            SetOffset(border, outset, outset, -outset, -outset);
-            var image = border.gameObject.AddComponent<Image>();
-            image.sprite = GetBattleCardBorderSprite();
-            image.type = Image.Type.Sliced;
-            image.color = color;
-            image.raycastTarget = false;
-
-            var outline = border.gameObject.AddComponent<Outline>();
-            outline.effectColor = color;
-            outline.effectDistance = new Vector2(2f, -2f);
-            border.SetAsLastSibling();
-        }
-
-        private static Vector2 PlaneBattleUnitAnchor(BattleDisplayUnit unit)
-        {
-            var laneIndex = Mathf.Clamp(unit.Column, 1, 3) - 1;
-            var front = unit.Row == "Front";
-            var sideMin = unit.Side == BattleSide.Player ? PlaneBattlePlayerSideMinX : PlaneBattleEnemySideMinX;
-            var sideMax = unit.Side == BattleSide.Player ? PlaneBattlePlayerSideMaxX : PlaneBattleEnemySideMaxX;
-            var sideCenter = (sideMin + sideMax) * 0.5f;
-            var rowOffset = (sideMax - sideMin) * 0.24f;
-            if (unit.Side == BattleSide.Player)
-            {
-                return new Vector2(sideCenter + (front ? rowOffset : -rowOffset), PlaneBattleLaneY(laneIndex));
-            }
-
-            return new Vector2(sideCenter + (front ? -rowOffset : rowOffset), PlaneBattleLaneY(laneIndex));
-        }
-
-        private static float PlaneBattleLaneY(int laneIndex)
-        {
-            return laneIndex == 0 ? PlaneBattleTopLaneAnchorY : laneIndex == 1 ? PlaneBattleMiddleLaneAnchorY : PlaneBattleBottomLaneAnchorY;
-        }
-
-        private static bool IsProminentEnemyUnit(BattleDisplayUnit unit)
-        {
-            return unit != null
-                && unit.Side == BattleSide.Enemy
-                && (unit.EnemyType == "首领" || unit.EnemyType == "精英");
-        }
-
-        private static int ProminentEnemyTypeRank(BattleDisplayUnit unit)
-        {
-            return unit != null && unit.EnemyType == "首领" ? 2 : unit != null && unit.EnemyType == "精英" ? 1 : 0;
-        }
-
-        private void BuildProceduralBattlePawn(RectTransform parent, BattleDisplayUnit unit)
-        {
-            var element = ElementIconColor(unit.Element);
-            var dark = new Color(element.r * 0.45f, element.g * 0.45f, element.b * 0.45f, 1f);
-            var trim = unit.Side == BattleSide.Player ? new Color(0.95f, 0.76f, 0.36f, 1f) : new Color(0.95f, 0.26f, 0.18f, 1f);
-
-            BuildPawnPart(parent, "BackLeg", new Vector2(0.44f, 0.02f), new Vector2(0.58f, 0.34f), dark, -8f);
-            BuildPawnPart(parent, "FrontLeg", new Vector2(0.58f, 0.02f), new Vector2(0.72f, 0.36f), element, 8f);
-            BuildPawnPart(parent, "Body", new Vector2(0.34f, 0.32f), new Vector2(0.74f, 0.70f), element, -4f);
-            BuildPawnPart(parent, "Chest", new Vector2(0.42f, 0.46f), new Vector2(0.80f, 0.64f), trim, -4f);
-            BuildPawnPart(parent, "BackArm", new Vector2(0.22f, 0.36f), new Vector2(0.46f, 0.52f), dark, 18f);
-            BuildPawnPart(parent, "FrontArm", new Vector2(0.66f, 0.36f), new Vector2(0.92f, 0.52f), element, -22f);
-            BuildPawnPart(parent, "Head", new Vector2(0.42f, 0.66f), new Vector2(0.68f, 0.88f), new Color(0.96f, 0.74f, 0.56f, 1f), 0f);
-            BuildPawnPart(parent, "Hair", new Vector2(0.40f, 0.78f), new Vector2(0.70f, 0.96f), dark, -5f);
-
-            if (unit.Profession == "Defense")
-            {
-                BuildPawnPart(parent, "Shield", new Vector2(0.08f, 0.32f), new Vector2(0.36f, 0.62f), trim, 8f);
-            }
-            else if (unit.Profession == "Support")
-            {
-                BuildPawnPart(parent, "Charm", new Vector2(0.76f, 0.52f), new Vector2(0.96f, 0.74f), new Color(0.55f, 0.95f, 1f, 1f), -18f);
-            }
-            else
-            {
-                BuildPawnPart(parent, "Blade", new Vector2(0.78f, 0.42f), new Vector2(1.02f, 0.86f), new Color(0.88f, 0.90f, 0.92f, 1f), -26f);
-            }
-        }
-
-        private void BuildPlanePawnShadow(RectTransform parent, BattleDisplayUnit unit)
-        {
-            BuildPlanePawnEllipseShadow(parent, unit, CharacterRosterFloorAnchorY, 1f);
-        }
-
-        private void BuildPlanePawnEllipseShadow(RectTransform parent, BattleDisplayUnit unit, float bottomAnchorY, float widthScale, float alphaScale = 1f)
-        {
-            var prominent = IsProminentEnemyUnit(unit);
-            var typeScale = prominent ? 1.36f : 1.18f;
-            var height = 34f * typeScale;
-            var shadow = CreateContainer(parent, "PawnGroundShadow");
-            shadow.anchorMin = new Vector2(0.5f, bottomAnchorY);
-            shadow.anchorMax = new Vector2(0.5f, bottomAnchorY);
-            shadow.pivot = new Vector2(0.5f, 0.5f);
-            shadow.sizeDelta = new Vector2(176f * typeScale * widthScale, height);
-            shadow.anchoredPosition = new Vector2(0f, -height * 0.10f);
-
-            var image = shadow.gameObject.AddComponent<Image>();
-            image.sprite = GetPlanePawnShadowSprite();
-            image.color = new Color(0f, 0f, 0f, (prominent ? 0.76f : 0.68f) * alphaScale);
-            image.raycastTarget = false;
-        }
-
-        private Sprite GetPlanePawnShadowSprite()
-        {
-            if (planePawnShadowSprite == null)
-            {
-                planePawnShadowSprite = CreateSoftCircleSprite();
-            }
-
-            return planePawnShadowSprite;
-        }
-
-        private bool BuildSpriteBattlePawn(RectTransform parent, BattleDisplayUnit unit)
-        {
-            return BuildSpriteBattlePawn(parent, unit, PlaneBattleSpriteSize, CharacterRosterPawnBottomAnchorY, true);
-        }
-
-        private bool BuildSpriteBattlePawn(RectTransform parent, BattleDisplayUnit unit, float spriteSize, float bottomAnchorY)
-        {
-            return BuildSpriteBattlePawn(parent, unit, spriteSize, bottomAnchorY, false);
-        }
-
-        private bool BuildSpriteBattlePawn(RectTransform parent, BattleDisplayUnit unit, float spriteSize, float bottomAnchorY, bool showGroundShadow)
-        {
-            var sprite = LoadBattlePawnSprite(unit);
-            if (sprite == null)
-            {
-                return false;
-            }
-
-            if (showGroundShadow)
-            {
-                BuildPlanePawnEllipseShadow(
-                    parent,
-                    unit,
-                    bottomAnchorY + CharacterRosterPawnToFloorAnchorDeltaY + ResolveBattleShadowAnchorYOffset(unit),
-                    1f);
-            }
-
-            var imageRoot = CreateContainer(parent, "SpritePawn");
-            imageRoot.anchorMin = new Vector2(0.5f, bottomAnchorY);
-            imageRoot.anchorMax = new Vector2(0.5f, bottomAnchorY);
-            imageRoot.pivot = new Vector2(0.5f, 0f);
-            imageRoot.sizeDelta = new Vector2(spriteSize, spriteSize);
-            imageRoot.anchoredPosition = Vector2.zero;
-
-            var image = imageRoot.gameObject.AddComponent<Image>();
-            image.sprite = sprite;
-            image.color = Color.white;
-            image.preserveAspect = true;
-            image.raycastTarget = false;
-            return true;
-        }
-
-        private float ResolveBattleShadowAnchorYOffset(BattleDisplayUnit unit)
-        {
-            var modelId = unit == null ? string.Empty : unit.ModelId ?? string.Empty;
-            if (!string.IsNullOrWhiteSpace(modelId)
-                && runtime != null
-                && runtime.Store != null
-                && runtime.Store.CharacterModelById.TryGetValue(modelId, out var model)
-                && Math.Abs(model.ShadowAnchorY) > 0.0001f)
-            {
-                return model.ShadowAnchorY;
-            }
-
-            return 0f;
-        }
-
-        private Sprite LoadBattlePawnSprite(BattleDisplayUnit unit)
-        {
-            var character = unit == null ? null : FindBattleUnit(unit.UnitId, unit.Side);
-            var modelId = character == null ? unit == null ? "" : unit.ModelId : character.ModelId;
-            if (string.IsNullOrWhiteSpace(modelId))
-            {
-                return null;
-            }
-
-            if (battlePawnSprites.TryGetValue(modelId, out var cached))
-            {
-                return cached;
-            }
-
-            var texture = Resources.Load<Texture2D>("UI/BattleSprites/" + modelId);
-            if (texture == null)
-            {
-                return null;
-            }
-
-            var sprite = Sprite.Create(texture, new Rect(0, 0, texture.width, texture.height), new Vector2(0.5f, 0f), 100f);
-            battlePawnSprites[modelId] = sprite;
-            return sprite;
-        }
-
-        private RectTransform BuildPawnPart(RectTransform parent, string name, Vector2 anchorMin, Vector2 anchorMax, Color color, float angle)
-        {
-            var part = CreatePanel(parent, name, color);
-            part.anchorMin = anchorMin;
-            part.anchorMax = anchorMax;
-            part.offsetMin = Vector2.zero;
-            part.offsetMax = Vector2.zero;
-            part.localEulerAngles = new Vector3(0f, 0f, angle);
-            return part;
-        }
-
-        private RectTransform BuildPlaneOverheadUi(RectTransform parent)
-        {
-            var overhead = CreateContainer(parent, "PlaneOverheadUi");
-            overhead.anchorMin = new Vector2(0.5f, 1f);
-            overhead.anchorMax = new Vector2(0.5f, 1f);
-            overhead.pivot = new Vector2(0.5f, 0.5f);
-            overhead.sizeDelta = new Vector2(150f, 58f);
-            overhead.anchoredPosition = Vector2.zero;
-            return overhead;
-        }
-
-        private void BuildPlaneLevelBadge(RectTransform parent, BattleDisplayUnit unit, float centerY = 0.35f, float centerX = 0.13f, float size = 44f, int fontSize = 18)
-        {
-            var badge = BuildRoleLevelBadge(parent, unit, new Vector2(centerX, centerY), size, fontSize);
-            if (badge == null)
-            {
-                return;
-            }
-        }
-
-        private RectTransform BuildRoleLevelBadge(RectTransform parent, BattleDisplayUnit unit, Vector2 anchor, float size, int fontSize)
-        {
-            if (parent == null || unit == null)
-            {
-                return null;
-            }
-
-            var badge = CreateContainer(parent, "RoleLevelBadge");
-            badge.pivot = new Vector2(0.5f, 0.5f);
-            badge.anchorMin = anchor;
-            badge.anchorMax = anchor;
-            badge.sizeDelta = new Vector2(size, size);
-            badge.anchoredPosition = Vector2.zero;
-
-            var image = badge.gameObject.AddComponent<Image>();
-            image.sprite = GetRoleLevelBadgeSprite(unit.Element, unit.Profession);
-            image.color = Color.white;
-            image.raycastTarget = false;
-
-            var levelFontSize = Math.Max(fontSize, Mathf.RoundToInt(size * 0.52f));
-            var text = AddCompactText(badge, Math.Max(1, unit.Level).ToString(), levelFontSize, FontStyle.Bold, Color.white, TextAnchor.MiddleCenter);
-            text.rectTransform.anchorMin = new Vector2(0.06f, 0.12f);
-            text.rectTransform.anchorMax = new Vector2(0.94f, 0.88f);
-            text.rectTransform.offsetMin = Vector2.zero;
-            text.rectTransform.offsetMax = Vector2.zero;
-            AddTextOutline(text);
-
-            return badge;
-        }
-
-        private Sprite GetRoleLevelBadgeSprite(string element, string profession)
-        {
-            var normalizedElement = NormalizeElement(element);
-            var key = (string.IsNullOrWhiteSpace(normalizedElement) ? "Water" : normalizedElement) + "_" + (string.IsNullOrWhiteSpace(profession) ? "Attack" : profession);
-            if (!roleLevelBadgeSprites.TryGetValue(key, out var sprite))
-            {
-                sprite = CreateRoleLevelBadgeSprite(normalizedElement, profession);
-                roleLevelBadgeSprites[key] = sprite;
-            }
-
-            return sprite;
-        }
-
-        private static Sprite CreateRoleLevelBadgeSprite(string element, string profession)
-        {
-            const int size = 96;
-            var texture = new Texture2D(size, size);
-            var fill = ElementIconColor(element);
-            var border = new Color(0.025f, 0.018f, 0.012f, 1f);
-            var innerBorder = new Color(1f, 0.86f, 0.34f, 1f);
-            var highlight = new Color(1f, 0.96f, 0.68f, 1f);
-
-            bool IsFilled(int x, int y)
-            {
-                var nx = (x + 0.5f - size * 0.5f) / (size * 0.5f);
-                var ny = (y + 0.5f - size * 0.5f) / (size * 0.5f);
-                if (profession == "Defense")
-                {
-                    if (ny < -0.88f || ny > 0.82f)
-                    {
-                        return false;
-                    }
-
-                    var width = ny < -0.22f
-                        ? Mathf.Lerp(0.18f, 0.74f, Mathf.Clamp01((ny + 0.88f) / 0.66f))
-                        : 0.74f;
-                    return Math.Abs(nx) <= width;
-                }
-
-                if (profession == "Support")
-                {
-                    var vertical = Math.Abs(nx) <= 0.42f && Math.Abs(ny) <= 0.88f;
-                    var horizontal = Math.Abs(nx) <= 0.84f && Math.Abs(ny) <= 0.42f;
-                    return vertical || horizontal;
-                }
-
-                return Math.Abs(nx) * 0.86f + Math.Abs(ny) <= 0.98f;
-            }
-
-            for (var y = 0; y < size; y++)
-            {
-                for (var x = 0; x < size; x++)
-                {
-                    var inside = IsFilled(x, y);
-                    if (!inside)
-                    {
-                        texture.SetPixel(x, y, Color.clear);
-                        continue;
-                    }
-
-                    var edge = !IsFilled(Mathf.Clamp(x - 3, 0, size - 1), y)
-                        || !IsFilled(Mathf.Clamp(x + 3, 0, size - 1), y)
-                        || !IsFilled(x, Mathf.Clamp(y - 3, 0, size - 1))
-                        || !IsFilled(x, Mathf.Clamp(y + 3, 0, size - 1));
-                    var innerEdge = !edge && (!IsFilled(Mathf.Clamp(x - 7, 0, size - 1), y)
-                        || !IsFilled(Mathf.Clamp(x + 7, 0, size - 1), y)
-                        || !IsFilled(x, Mathf.Clamp(y - 7, 0, size - 1))
-                        || !IsFilled(x, Mathf.Clamp(y + 7, 0, size - 1)));
-                    var shine = y > size * 0.54f && x < size * 0.54f;
-                    texture.SetPixel(x, y, edge ? border : innerEdge ? innerBorder : shine ? Color.Lerp(fill, highlight, 0.18f) : fill);
-                }
-            }
-
-            texture.filterMode = FilterMode.Point;
-            texture.Apply();
-            return Sprite.Create(texture, new Rect(0, 0, size, size), new Vector2(0.5f, 0.5f), 100f);
-        }
-
-        private static Color ResolvePlaneLevelBadgeFrameColor(BattleDisplayUnit unit)
-        {
-            if (unit != null && unit.EnemyType == "首领")
-            {
-                return new Color(0.66f, 0.12f, 0.08f, 1f);
-            }
-
-            if (unit != null && unit.EnemyType == "精英")
-            {
-                return new Color(0.42f, 0.20f, 0.72f, 1f);
-            }
-
-            return new Color(0.39f, 0.27f, 0.12f, 1f);
-        }
-
-        private static Color ResolvePlaneLevelBadgeOutlineColor(BattleDisplayUnit unit)
-        {
-            if (unit != null && unit.EnemyType == "首领")
-            {
-                return new Color(1f, 0.86f, 0.30f, 1f);
-            }
-
-            if (unit != null && unit.EnemyType == "精英")
-            {
-                return new Color(0.82f, 0.70f, 1f, 1f);
-            }
-
-            return new Color(0.96f, 0.75f, 0.34f, 1f);
-        }
-
-        private RectTransform BuildPlaneStatusBar(RectTransform parent)
-        {
-            var bar = CreateContainer(parent, "PlaneStatusBar");
-            bar.anchorMin = new Vector2(0.28f, 0.62f);
-            bar.anchorMax = new Vector2(0.96f, 0.98f);
-            bar.offsetMin = Vector2.zero;
-            bar.offsetMax = Vector2.zero;
-            var layout = bar.gameObject.AddComponent<HorizontalLayoutGroup>();
-            layout.spacing = 2f;
-            layout.childAlignment = TextAnchor.LowerLeft;
-            layout.childControlWidth = false;
-            layout.childControlHeight = false;
-            layout.childForceExpandWidth = false;
-            layout.childForceExpandHeight = false;
-            return bar;
-        }
-
-        private RectTransform BuildPlaneStatusBarBelow(RectTransform parent)
-        {
-            var bar = CreateContainer(parent, "PlaneStatusBar");
-            bar.anchorMin = new Vector2(0.26f, 0.02f);
-            bar.anchorMax = new Vector2(0.96f, 0.19f);
-            bar.offsetMin = Vector2.zero;
-            bar.offsetMax = Vector2.zero;
-            var layout = bar.gameObject.AddComponent<HorizontalLayoutGroup>();
-            layout.spacing = 2f;
-            layout.childAlignment = TextAnchor.UpperLeft;
-            layout.childControlWidth = false;
-            layout.childControlHeight = false;
-            layout.childForceExpandWidth = false;
-            layout.childForceExpandHeight = false;
-            return bar;
-        }
-
-        private void BuildPlaneHpBars(
-            RectTransform parent,
-            BattleDisplayUnit unit,
-            out RectTransform fill,
-            out RectTransform delayFill,
-            out Text hpText,
-            out RectTransform actionGaugeFill)
-        {
-            var hpBack = CreatePanel(parent, "PlaneHpBack", new Color(0.035f, 0.025f, 0.018f, 0.92f));
-            hpBack.anchorMin = new Vector2(0.23f, 0.35f);
-            hpBack.anchorMax = new Vector2(0.96f, 0.53f);
-            hpBack.offsetMin = Vector2.zero;
-            hpBack.offsetMax = Vector2.zero;
-            var hpOutline = hpBack.gameObject.AddComponent<Outline>();
-            hpOutline.effectColor = new Color(0f, 0f, 0f, 0.9f);
-            hpOutline.effectDistance = new Vector2(2f, -2f);
-            hpBack.anchoredPosition = Vector2.zero;
-
-            delayFill = CreatePanel(hpBack, "PlaneHpDelay", new Color(0.9f, 0.62f, 0.20f, 1f));
-            Stretch(delayFill);
-            delayFill.anchorMax = new Vector2(Mathf.Clamp01(unit.CurrentHp / (float)Math.Max(1, unit.MaxHp)), 1f);
-
-            fill = CreatePanel(hpBack, "PlaneHpFill", new Color(0.24f, 0.88f, 0.30f, 1f));
-            Stretch(fill);
-            fill.anchorMax = new Vector2(Mathf.Clamp01(unit.CurrentHp / (float)Math.Max(1, unit.MaxHp)), 1f);
-
-            hpText = AddText(hpBack, unit.CurrentHp + "/" + unit.MaxHp, 14, FontStyle.Bold, Color.white, TextAnchor.MiddleCenter);
-            Stretch(hpText.rectTransform);
-
-            var gaugeBack = CreatePanel(parent, "PlaneGaugeBack", new Color(0.02f, 0.018f, 0.014f, 0.9f));
-            gaugeBack.anchorMin = new Vector2(0.23f, 0.21f);
-            gaugeBack.anchorMax = new Vector2(0.96f, 0.31f);
-            gaugeBack.offsetMin = Vector2.zero;
-            gaugeBack.offsetMax = Vector2.zero;
-            gaugeBack.anchoredPosition = Vector2.zero;
-
-            actionGaugeFill = CreatePanel(gaugeBack, "PlaneGaugeFill", new Color(1f, 0.78f, 0.18f, 1f));
-            Stretch(actionGaugeFill);
-            actionGaugeFill.anchorMax = new Vector2(Mathf.Clamp01(unit.ActionGaugeRatio), 1f);
-        }
-
-        private void BuildBattleSide(RectTransform parent, BattleSide side)
-        {
-            var gridRoot = CreateContainer(parent, side == BattleSide.Enemy ? "EnemyBattleGrid" : "PlayerBattleGrid");
-            Stretch(gridRoot);
-            AddBattleStyleUnitGrid(gridRoot, BattleStyleUnitGridMode.Board);
-
-            var units = GetDisplayUnits(side);
-            var rows = side == BattleSide.Enemy ? EnemyBattleRows : PlayerBattleRows;
-            foreach (var row in rows)
-            {
-                for (var column = 1; column <= 3; column++)
-                {
-                    BuildBattleUnitCard(gridRoot, FindDisplayUnit(units, side, row, column) ?? new BattleDisplayUnit
-                    {
-                        UnitId = side + "_empty_" + row + "_" + column,
-                        Side = side,
-                        Row = row,
-                        Column = column,
-                        MaxHp = 1,
-                        CurrentHp = 0,
-                        Empty = true,
-                    });
-                }
-            }
-        }
-
-        private static BattleDisplayUnit FindDisplayUnit(List<BattleDisplayUnit> units, BattleSide side, string row, int column)
-        {
-            foreach (var unit in units)
-            {
-                if (unit.Side == side && unit.Row == row && unit.Column == column)
-                {
-                    return unit;
-                }
-            }
-
-            return null;
-        }
-
-        private List<BattleDisplayUnit> GetDisplayUnits(BattleSide side)
-        {
-            var units = new List<BattleDisplayUnit>();
-            if (activeBattle != null && activeBattle.Battle != null)
-            {
-                foreach (var snapshot in activeBattle.Battle.InitialUnits)
-                {
-                    if (snapshot.Side != side)
-                    {
-                        continue;
-                    }
-
-                    var enemyType = string.IsNullOrWhiteSpace(snapshot.EnemyType) ? FindBattleUnitEnemyType(snapshot.UnitId, side) : snapshot.EnemyType;
-                    units.Add(new BattleDisplayUnit
-                    {
-                        UnitId = snapshot.UnitId,
-                        Side = snapshot.Side,
-                        Row = snapshot.Row,
-                        Column = snapshot.Column,
-                        Name = ShortBattleUnitName(snapshot.UnitId, side),
-                        Level = FindBattleUnitLevel(snapshot.UnitId, side),
-                        Quality = ResolveDisplayQuality(side, enemyType, FindBattleUnitQuality(snapshot.UnitId, side)),
-                        EnemyType = enemyType,
-                        MaxHp = snapshot.MaxHp,
-                        CurrentHp = battleCurrentHpByUnitId.TryGetValue(snapshot.UnitId, out var currentHp) ? currentHp : snapshot.CurrentHp,
-                        ActionGaugeRatio = battleActionGaugeByUnitId.TryGetValue(snapshot.UnitId, out var gaugeRatio) ? gaugeRatio : snapshot.ActionGaugeRatio,
-                        Atk = snapshot.Atk,
-                        Spd = snapshot.Spd,
-                        Element = ResolveBattleUnitElement(snapshot.UnitId, side),
-                        Profession = ResolveBattleUnitProfession(snapshot.UnitId, side),
-                        PortraitId = ResolveBattleUnitPortraitId(snapshot.UnitId, side),
-                    });
-                }
-            }
-            else if (side == BattleSide.Player)
-            {
-                foreach (var character in runtime.State.Characters)
-                {
-                    if (character.TeamSlot <= 0)
-                    {
-                        continue;
-                    }
-
-                    var finalStats = CalculateDisplayedFinalStats(character);
-                    var currentHp = ResolveCarryoverDisplayHp(character.InstanceId, finalStats.Hp);
-                    units.Add(new BattleDisplayUnit
-                    {
-                        UnitId = character.InstanceId,
-                        Side = BattleSide.Player,
-                        Row = character.Row,
-                        Column = character.Column,
-                        Name = ShortCharacterName(character),
-                        Level = character.Level,
-                        Quality = character.Quality.ToString(),
-                        EnemyType = "",
-                        MaxHp = Math.Max(1, finalStats.Hp),
-                        CurrentHp = currentHp,
-                        ActionGaugeRatio = 0f,
-                        Atk = finalStats.Atk,
-                        Spd = finalStats.Spd,
-                        Element = ResolveCharacterElement(character),
-                        Profession = ResolveCharacterProfession(character),
-                        PortraitId = ResolveCharacterPortraitId(character),
-                    });
-                }
-            }
-
-            return units;
-        }
-
-        private int ResolveCarryoverDisplayHp(string characterInstanceId, int characterMaxHp)
-        {
-            var maxHp = Math.Max(1, characterMaxHp);
-            if (runtime == null
-                || runtime.State == null
-                || runtime.State.BattleCarryovers == null
-                || string.IsNullOrWhiteSpace(characterInstanceId))
-            {
-                return maxHp;
-            }
-
-            foreach (var carryover in runtime.State.BattleCarryovers)
-            {
-                if (carryover == null || carryover.CharacterInstanceId != characterInstanceId)
-                {
-                    continue;
-                }
-
-                return Mathf.Clamp(carryover.CurrentHp, 0, maxHp);
-            }
-
-            return maxHp;
-        }
-
-        private void BuildBattleUnitCard(RectTransform parent, BattleDisplayUnit unit)
-        {
-            if (unit.Empty)
-            {
-                var placeholder = CreateContainer(parent, unit.UnitId);
-                SetLayout(placeholder, -1f, -1f, 1f, 1f);
-                return;
-            }
-
-            if (unit.CurrentHp <= 0 && !HasStayOnFieldAfterDeathSkill(unit.UnitId, unit.Side))
-            {
-                var placeholder = CreateContainer(parent, unit.UnitId + "_dead");
-                SetLayout(placeholder, -1f, -1f, 1f, 1f);
-                return;
-            }
-
-            var cardColor = unit.Side == BattleSide.Player ? CardColor : new Color(0.28f, 0.12f, 0.12f, 1f);
-            BuildBattleUnitCardFrame(parent, unit, cardColor, delegate
-            {
-                var character = FindBattleUnit(unit.UnitId, unit.Side);
-                if (character != null)
-                {
-                    ShowCharacterDetail(character);
-                }
-            }, false, true, true);
-        }
-
-        private RectTransform BuildBattleUnitCardFrame(
-            RectTransform parent,
-            BattleDisplayUnit unit,
-            Color cardColor,
-            UnityEngine.Events.UnityAction onClick,
-            bool stretch,
-            bool registerBattleView,
-            bool showStatusBar)
-        {
-            var card = CreatePanel(parent, unit.UnitId, TransparentColor);
-            UseCenterScalePivot(card);
-            if (stretch)
-            {
-                Stretch(card);
-            }
-            else
-            {
-                SetLayout(card, -1f, -1f, 1f, 1f);
-            }
-
-            if (onClick != null)
-            {
-                AddCardButton(card, onClick);
-            }
-
-            var visualRoot = CreateContainer(card, "CardVisual");
-            Stretch(visualRoot);
-            UseCenterScalePivot(visualRoot);
-
-            BuildBattleUnitQualityBorder(visualRoot, unit);
-            var body = BuildBattleUnitCardBody(visualRoot, cardColor);
-            BuildBattleUnitPortrait(body, unit);
-            var statusBar = showStatusBar ? BuildBattleStatusBar(body) : null;
-            BuildBattleUnitTopStatusRow(body, unit, out var fill, out var delayFill, out var hpText, out var actionGaugeFill);
-            if (registerBattleView)
-            {
-                battleUnitViews[unit.UnitId] = new BattleUnitView
-                {
-                    Root = card,
-                    AnimationRoot = visualRoot,
-                    Body = body,
-                    RootImage = body.GetComponent<Image>(),
-                    BaseColor = cardColor,
-                    Side = unit.Side,
-                    Row = unit.Row,
-                    IsBattlePawn = false,
-                    RestingAnimationPosition = visualRoot.anchoredPosition,
-                    RestingAnimationScale = Vector3.one,
-                    StatusBar = statusBar,
-                    Fill = fill,
-                    DelayFill = delayFill,
-                    ActionGaugeFill = actionGaugeFill,
-                    HpText = hpText,
-                    MaxHp = unit.MaxHp,
-                    CurrentHp = unit.CurrentHp,
-                };
-            }
-
-            return card;
-        }
-
-        private RectTransform BuildBattleUnitCardBody(RectTransform parent, Color cardColor)
-        {
-            var body = CreatePanel(parent, "CardBody", cardColor);
-            UseCenterScalePivot(body);
-            ApplyBattleCardShape(body, cardColor);
-            Stretch(body);
-            return body;
-        }
-
-        private void ApplyBattleCardShape(RectTransform card, Color color)
-        {
-            var image = card.GetComponent<Image>();
-            if (image == null)
-            {
-                return;
-            }
-
-            image.sprite = GetBattleCardShapeSprite();
-            image.type = Image.Type.Sliced;
-            image.color = color;
-        }
-
-        private void BuildBattleUnitPortrait(RectTransform portraitModule, BattleDisplayUnit unit)
-        {
-            var portrait = LoadCardPortrait(unit.PortraitId);
-            if (portrait == null)
-            {
-                return;
-            }
-
-            var portraitMask = CreatePanel(portraitModule, "CardPortraitMask", Color.white);
-            Stretch(portraitMask);
-            var maskImage = portraitMask.GetComponent<Image>();
-            maskImage.sprite = GetBattleCardShapeSprite();
-            maskImage.type = Image.Type.Sliced;
-            var mask = portraitMask.gameObject.AddComponent<Mask>();
-            mask.showMaskGraphic = false;
-
-            var imageObject = new GameObject("CardPortrait", typeof(RectTransform), typeof(Image));
-            imageObject.transform.SetParent(portraitMask, false);
-            var rect = imageObject.GetComponent<RectTransform>();
-            Stretch(rect);
-            var image = imageObject.GetComponent<Image>();
-            image.sprite = portrait;
-            image.preserveAspect = false;
-            image.color = Color.white;
-            var fitter = imageObject.AddComponent<CardPortraitCoverFitter>();
-            fitter.Image = image;
-            fitter.FitInside = false;
-            fitter.TopAligned = true;
-
-            var shade = CreatePanel(portraitMask, "PortraitShade", new Color(0f, 0f, 0f, 0.20f));
-            Stretch(shade);
-        }
-
-        private Sprite LoadCardPortrait(string portraitId)
-        {
-            if (string.IsNullOrWhiteSpace(portraitId))
-            {
-                return null;
-            }
-
-            if (cardPortraits.TryGetValue(portraitId, out var cached))
-            {
-                return cached;
-            }
-
-            var texture = Resources.Load<Texture2D>("CardPortrait/" + portraitId);
-            if (texture == null)
-            {
-                return null;
-            }
-
-            var sprite = Sprite.Create(texture, new Rect(0, 0, texture.width, texture.height), new Vector2(0.5f, 0.5f), 100f);
-            cardPortraits[portraitId] = sprite;
-            return sprite;
-        }
-
-        private Sprite GetBattleCardShapeSprite()
-        {
-            if (battleCardShapeSprite == null)
-            {
-                battleCardShapeSprite = CreateRoundedRectSprite(64, 10);
-            }
-
-            return battleCardShapeSprite;
-        }
-
-        private Sprite GetBattleCardBorderSprite()
-        {
-            if (battleCardBorderSprite == null)
-            {
-                battleCardBorderSprite = CreateRoundedRectBorderSprite(64, 10, 4);
-            }
-
-            return battleCardBorderSprite;
-        }
-
-        private Sprite GetBattleCardInnerBorderSprite()
-        {
-            if (battleCardInnerBorderSprite == null)
-            {
-                battleCardInnerBorderSprite = CreateRoundedRectBorderSprite(64, 10, 3);
-            }
-
-            return battleCardInnerBorderSprite;
-        }
-
-        private Sprite GetHitExplosionCircleSprite()
-        {
-            if (hitExplosionCircleSprite == null)
-            {
-                hitExplosionCircleSprite = CreateCircleBorderSprite(64, 5);
-            }
-
-            return hitExplosionCircleSprite;
-        }
-
-        private Sprite GetHealCrossSprite()
-        {
-            if (healCrossSprite == null)
-            {
-                healCrossSprite = CreateCrossSprite(32, 8);
-            }
-
-            return healCrossSprite;
-        }
-
-        private Sprite GetBuffDiamondSprite()
-        {
-            if (buffDiamondSprite == null)
-            {
-                buffDiamondSprite = CreateDiamondSprite(32);
-            }
-
-            return buffDiamondSprite;
-        }
-
-        private Sprite GetDebuffMarkSprite()
-        {
-            if (debuffMarkSprite == null)
-            {
-                debuffMarkSprite = CreateXSprite(32, 6);
-            }
-
-            return debuffMarkSprite;
-        }
-
-        private Sprite GetReviveHeartSprite()
-        {
-            if (reviveHeartSprite == null)
-            {
-                reviveHeartSprite = CreateHeartSprite(32);
-            }
-
-            return reviveHeartSprite;
-        }
-
-        private static Sprite CreateRoundedRectSprite(int size, int radius)
-        {
-            var texture = new Texture2D(size, size);
-            var innerMax = size - 1 - radius;
-            for (var y = 0; y < size; y++)
-            {
-                for (var x = 0; x < size; x++)
-                {
-                    var cx = x < radius ? radius : x > innerMax ? innerMax : x;
-                    var cy = y < radius ? radius : y > innerMax ? innerMax : y;
-                    var distance = Vector2.Distance(new Vector2(x, y), new Vector2(cx, cy));
-                    texture.SetPixel(x, y, distance <= radius ? Color.white : Color.clear);
-                }
-            }
-
-            texture.filterMode = FilterMode.Point;
-            texture.Apply();
-            return Sprite.Create(
-                texture,
-                new Rect(0, 0, size, size),
-                new Vector2(0.5f, 0.5f),
-                100f,
-                0,
-                SpriteMeshType.FullRect,
-                new Vector4(radius, radius, radius, radius));
-        }
-
-        private static Sprite CreateRoundedRectBorderSprite(int size, int radius, int thickness)
-        {
-            var texture = new Texture2D(size, size);
-            var innerSize = size - thickness * 2;
-            var innerRadius = Math.Max(0, radius - thickness);
-            for (var y = 0; y < size; y++)
-            {
-                for (var x = 0; x < size; x++)
-                {
-                    var outer = IsInsideRoundedRect(x, y, size, radius);
-                    var inner = x >= thickness
-                        && y >= thickness
-                        && x < size - thickness
-                        && y < size - thickness
-                        && IsInsideRoundedRect(x - thickness, y - thickness, innerSize, innerRadius);
-                    texture.SetPixel(x, y, outer && !inner ? Color.white : Color.clear);
-                }
-            }
-
-            texture.filterMode = FilterMode.Point;
-            texture.Apply();
-            return Sprite.Create(
-                texture,
-                new Rect(0, 0, size, size),
-                new Vector2(0.5f, 0.5f),
-                100f,
-                0,
-                SpriteMeshType.FullRect,
-                new Vector4(radius, radius, radius, radius));
-        }
-
-        private static Sprite CreateCircleBorderSprite(int size, int thickness)
-        {
-            var texture = new Texture2D(size, size);
-            var center = new Vector2((size - 1) * 0.5f, (size - 1) * 0.5f);
-            var outerRadius = size * 0.5f - 1f;
-            var innerRadius = Mathf.Max(0f, outerRadius - thickness);
-            for (var y = 0; y < size; y++)
-            {
-                for (var x = 0; x < size; x++)
-                {
-                    var distance = Vector2.Distance(new Vector2(x, y), center);
-                    texture.SetPixel(x, y, distance <= outerRadius && distance >= innerRadius ? Color.white : Color.clear);
-                }
-            }
-
-            texture.filterMode = FilterMode.Point;
-            texture.Apply();
-            return Sprite.Create(texture, new Rect(0, 0, size, size), new Vector2(0.5f, 0.5f), 100f);
-        }
-
-        private static Sprite CreateCrossSprite(int size, int thickness)
-        {
-            var texture = new Texture2D(size, size);
-            var center = size / 2;
-            var halfThickness = Mathf.Max(1, thickness / 2);
-            for (var y = 0; y < size; y++)
-            {
-                for (var x = 0; x < size; x++)
-                {
-                    var horizontal = Math.Abs(y - center) <= halfThickness && x >= 4 && x < size - 4;
-                    var vertical = Math.Abs(x - center) <= halfThickness && y >= 4 && y < size - 4;
-                    texture.SetPixel(x, y, horizontal || vertical ? Color.white : Color.clear);
-                }
-            }
-
-            texture.filterMode = FilterMode.Point;
-            texture.Apply();
-            return Sprite.Create(texture, new Rect(0, 0, size, size), new Vector2(0.5f, 0.5f), 100f);
-        }
-
-        private static Sprite CreateDiamondSprite(int size)
-        {
-            var texture = new Texture2D(size, size);
-            var center = (size - 1) * 0.5f;
-            var radius = size * 0.42f;
-            for (var y = 0; y < size; y++)
-            {
-                for (var x = 0; x < size; x++)
-                {
-                    var distance = Math.Abs(x - center) + Math.Abs(y - center);
-                    texture.SetPixel(x, y, distance <= radius ? Color.white : Color.clear);
-                }
-            }
-
-            texture.filterMode = FilterMode.Point;
-            texture.Apply();
-            return Sprite.Create(texture, new Rect(0, 0, size, size), new Vector2(0.5f, 0.5f), 100f);
-        }
-
-        private static Sprite CreateXSprite(int size, int thickness)
-        {
-            var texture = new Texture2D(size, size);
-            var halfThickness = Mathf.Max(1, thickness / 2);
-            for (var y = 0; y < size; y++)
-            {
-                for (var x = 0; x < size; x++)
-                {
-                    var main = Math.Abs(x - y) <= halfThickness;
-                    var cross = Math.Abs(x + y - (size - 1)) <= halfThickness;
-                    var inside = x >= 5 && y >= 5 && x < size - 5 && y < size - 5;
-                    texture.SetPixel(x, y, inside && (main || cross) ? Color.white : Color.clear);
-                }
-            }
-
-            texture.filterMode = FilterMode.Point;
-            texture.Apply();
-            return Sprite.Create(texture, new Rect(0, 0, size, size), new Vector2(0.5f, 0.5f), 100f);
-        }
-
-        private static Sprite CreateHeartSprite(int size)
-        {
-            var texture = new Texture2D(size, size);
-            var center = new Vector2((size - 1) * 0.5f, (size - 1) * 0.56f);
-            for (var y = 0; y < size; y++)
-            {
-                for (var x = 0; x < size; x++)
-                {
-                    var nx = (x - center.x) / (size * 0.45f);
-                    var ny = (center.y - y) / (size * 0.45f);
-                    var a = nx * nx + ny * ny - 0.3f;
-                    var heart = a * a * a - nx * nx * ny * ny * ny <= 0f;
-                    texture.SetPixel(x, y, heart ? Color.white : Color.clear);
-                }
-            }
-
-            texture.filterMode = FilterMode.Point;
-            texture.Apply();
-            return Sprite.Create(texture, new Rect(0, 0, size, size), new Vector2(0.5f, 0.5f), 100f);
-        }
-
-        private static bool IsInsideRoundedRect(int x, int y, int size, int radius)
-        {
-            var innerMax = size - 1 - radius;
-            var cx = x < radius ? radius : x > innerMax ? innerMax : x;
-            var cy = y < radius ? radius : y > innerMax ? innerMax : y;
-            return Vector2.Distance(new Vector2(x, y), new Vector2(cx, cy)) <= radius;
-        }
-
-        private void BuildBattleUnitQualityBorder(RectTransform card, BattleDisplayUnit unit)
-        {
-            var outer = CreatePanel(card, "CardOuterShadowBorder", new Color(0.018f, 0.012f, 0.008f, 1f));
-            Stretch(outer);
-            SetOffset(outer, -BattleCardQualityBorderOutset - 2f, -BattleCardQualityBorderOutset - 2f, BattleCardQualityBorderOutset + 2f, BattleCardQualityBorderOutset + 2f);
-            var outerImage = outer.GetComponent<Image>();
-            outerImage.sprite = GetBattleCardBorderSprite();
-            outerImage.type = Image.Type.Sliced;
-            outerImage.raycastTarget = false;
-
-            var color = QualityIconColor(unit.Quality);
-            var glowColor = color;
-            glowColor.a = 0.14f;
-            var glow = CreatePanel(card, "QualityOuterGlow", glowColor);
-            Stretch(glow);
-            SetOffset(glow, -BattleCardQualityBorderOutset - 3f, -BattleCardQualityBorderOutset - 3f, BattleCardQualityBorderOutset + 3f, BattleCardQualityBorderOutset + 3f);
-            var glowImage = glow.GetComponent<Image>();
-            glowImage.sprite = GetBattleCardBorderSprite();
-            glowImage.type = Image.Type.Sliced;
-            glowImage.raycastTarget = false;
-
-            color.a = 0.70f;
-            var border = CreatePanel(card, "QualityRoundedBorder", color);
-            Stretch(border);
-            SetOffset(border, -BattleCardQualityBorderOutset, -BattleCardQualityBorderOutset, BattleCardQualityBorderOutset, BattleCardQualityBorderOutset);
-            var image = border.GetComponent<Image>();
-            image.sprite = GetBattleCardBorderSprite();
-            image.type = Image.Type.Sliced;
-            image.raycastTarget = false;
-
-            var darkRim = CreatePanel(card, "CardDarkInnerRim", new Color(0.02f, 0.014f, 0.01f, 0.55f));
-            Stretch(darkRim);
-            SetOffset(darkRim, -BattleCardQualityBorderOutset * 0.5f, -BattleCardQualityBorderOutset * 0.5f, BattleCardQualityBorderOutset * 0.5f, BattleCardQualityBorderOutset * 0.5f);
-            var darkRimImage = darkRim.GetComponent<Image>();
-            darkRimImage.sprite = GetBattleCardInnerBorderSprite();
-            darkRimImage.type = Image.Type.Sliced;
-            darkRimImage.raycastTarget = false;
-
-            var inner = CreatePanel(card, "CardInnerShadowBorder", new Color(1f, 0.88f, 0.58f, 0.12f));
-            Stretch(inner);
-            SetOffset(inner, -1f, -1f, 1f, 1f);
-            var innerImage = inner.GetComponent<Image>();
-            innerImage.sprite = GetBattleCardInnerBorderSprite();
-            innerImage.type = Image.Type.Sliced;
-            innerImage.raycastTarget = false;
-        }
-
-        private void BuildBattleUnitTopStatusRow(RectTransform parent, BattleDisplayUnit unit, out RectTransform fill, out RectTransform delayFill, out Text hpText, out RectTransform actionGaugeFill)
-        {
-            var row = CreatePanel(parent, "TopStatusHpRow", new Color(0.04f, 0.03f, 0.02f, 0.72f));
-            row.anchorMin = new Vector2(0f, 1f);
-            row.anchorMax = new Vector2(1f, 1f);
-            row.pivot = new Vector2(0.5f, 1f);
-            row.offsetMin = new Vector2(0f, -BattleCardHpBarHeight);
-            row.offsetMax = Vector2.zero;
-            ApplyBattleCardShape(row, new Color(0.04f, 0.03f, 0.02f, 0.72f));
-
-            var initialRatio = Mathf.Clamp01(unit.CurrentHp / (float)Math.Max(1, unit.MaxHp));
-            var delayObject = new GameObject("DelayFill", typeof(RectTransform), typeof(Image));
-            delayObject.transform.SetParent(row, false);
-            delayFill = delayObject.GetComponent<RectTransform>();
-            delayFill.anchorMin = new Vector2(0f, 0f);
-            delayFill.anchorMax = new Vector2(initialRatio, 1f);
-            delayFill.offsetMin = Vector2.zero;
-            delayFill.offsetMax = Vector2.zero;
-            var delayImage = delayObject.GetComponent<Image>();
-            delayImage.sprite = GetBattleCardShapeSprite();
-            delayImage.type = Image.Type.Sliced;
-            delayImage.color = new Color(0.96f, 0.58f, 0.34f, 0.58f);
-
-            var fillObject = new GameObject("Fill", typeof(RectTransform), typeof(Image));
-            fillObject.transform.SetParent(row, false);
-            fill = fillObject.GetComponent<RectTransform>();
-            fill.anchorMin = new Vector2(0f, 0f);
-            fill.anchorMax = new Vector2(initialRatio, 1f);
-            fill.offsetMin = Vector2.zero;
-            fill.offsetMax = Vector2.zero;
-            var fillImage = fillObject.GetComponent<Image>();
-            fillImage.sprite = GetBattleCardShapeSprite();
-            fillImage.type = Image.Type.Sliced;
-            fillImage.color = new Color(0.74f, 0.18f, 0.16f, 0.68f);
-
-            BuildBattleCardTopText(row, unit);
-            var gaugeRow = CreatePanel(parent, "ActionGaugeRow", new Color(0.035f, 0.028f, 0.018f, 0.78f));
-            gaugeRow.anchorMin = new Vector2(0f, 1f);
-            gaugeRow.anchorMax = new Vector2(1f, 1f);
-            gaugeRow.pivot = new Vector2(0.5f, 1f);
-            gaugeRow.offsetMin = new Vector2(0f, -BattleCardHpBarHeight - BattleCardActionGaugeHeight);
-            gaugeRow.offsetMax = new Vector2(0f, -BattleCardHpBarHeight);
-
-            var actionGaugeObject = new GameObject("ActionGaugeFill", typeof(RectTransform), typeof(Image));
-            actionGaugeObject.transform.SetParent(gaugeRow, false);
-            actionGaugeFill = actionGaugeObject.GetComponent<RectTransform>();
-            actionGaugeFill.anchorMin = new Vector2(0f, 0f);
-            actionGaugeFill.anchorMax = new Vector2(Mathf.Clamp01(unit.ActionGaugeRatio), 1f);
-            actionGaugeFill.offsetMin = Vector2.zero;
-            actionGaugeFill.offsetMax = Vector2.zero;
-            var actionGaugeImage = actionGaugeObject.GetComponent<Image>();
-            actionGaugeImage.color = new Color(1f, 0.82f, 0.16f, 0.92f);
-            hpText = null;
-        }
-
-        private void BuildBattleCardTopText(RectTransform parent, BattleDisplayUnit unit)
-        {
-            var level = AddCompactText(parent, "Lv." + unit.Level, 18, FontStyle.Bold, TextColor, TextAnchor.MiddleLeft);
-            level.rectTransform.anchorMin = new Vector2(0f, 0f);
-            level.rectTransform.anchorMax = new Vector2(0f, 1f);
-            level.rectTransform.offsetMin = new Vector2(8f, 0f);
-            level.rectTransform.offsetMax = new Vector2(76f, 0f);
-            AddTextOutline(level);
-
-            var name = AddCompactText(parent, unit.Name, 18, FontStyle.Bold, TextColor, TextAnchor.MiddleCenter);
-            name.rectTransform.anchorMin = new Vector2(0f, 0f);
-            name.rectTransform.anchorMax = new Vector2(1f, 1f);
-            name.rectTransform.offsetMin = new Vector2(72f, 0f);
-            name.rectTransform.offsetMax = new Vector2(-62f, 0f);
-            AddTextOutline(name);
-
-            var icon = AddIconImage(parent, RoleIconKey(unit.Element, unit.Profession), 40f);
-            if (icon == null)
-            {
-                return;
-            }
-
-            icon.rectTransform.anchorMin = new Vector2(1f, 0.5f);
-            icon.rectTransform.anchorMax = new Vector2(1f, 0.5f);
-            icon.rectTransform.pivot = new Vector2(1f, 0.5f);
-            icon.rectTransform.anchoredPosition = new Vector2(-4f, 0f);
-        }
-
-        private void BuildBattleUnitTitleRow(RectTransform parent, BattleDisplayUnit unit, int rowIndex)
-        {
-            var row = CreateContainer(parent, "TitleRow");
-            SetBattleCardRow(row, rowIndex);
-            var layout = row.gameObject.AddComponent<HorizontalLayoutGroup>();
-            layout.spacing = 6f;
-            layout.childAlignment = TextAnchor.MiddleCenter;
-            layout.childControlHeight = true;
-            layout.childControlWidth = true;
-            layout.childForceExpandWidth = false;
-
-            var levelText = AddText(row, "Lv." + unit.Level, 32, FontStyle.Bold, AccentColor, TextAnchor.MiddleRight);
-            SetLayout(levelText.rectTransform, 90f, BattleCardBadgeHeight, 0f, 0f);
-            var nameText = AddText(row, unit.Name, 32, FontStyle.Bold, TextColor, TextAnchor.MiddleLeft);
-            nameText.horizontalOverflow = HorizontalWrapMode.Overflow;
-            SetLayout(nameText.rectTransform, -1f, BattleCardBadgeHeight, 1f, 0f);
-        }
-
-        private void BuildBattleUnitTagBadges(RectTransform parent, BattleDisplayUnit unit, int rowIndex)
-        {
-            var row = CreateContainer(parent, "TagBadges");
-            SetBattleCardRow(row, rowIndex);
-            var layout = row.gameObject.AddComponent<HorizontalLayoutGroup>();
-            layout.spacing = 4f;
-            layout.childAlignment = TextAnchor.MiddleCenter;
-            layout.childControlHeight = true;
-            layout.childControlWidth = false;
-            layout.childForceExpandHeight = false;
-            layout.childForceExpandWidth = false;
-
-            if (unit.Side == BattleSide.Enemy)
-            {
-                BuildBattleUnitTextBadge(row, string.IsNullOrWhiteSpace(unit.EnemyType) ? "小怪" : unit.EnemyType);
-            }
-            else
-            {
-                BuildBattleUnitIconBadge(row, QualityIconKey(unit.Quality), BattleCardQualityBadgeWidth, BattleCardBadgeHeight, BattleCardQualityIconWidth, BattleCardQualityIconHeight);
-            }
-            BuildBattleUnitRoleTagBadge(row, unit.Element, unit.Profession);
-        }
-
-        private void BuildBattleUnitStatBadges(RectTransform parent, BattleDisplayUnit unit, int rowIndex)
-        {
-            var row = CreateContainer(parent, "StatBadges");
-            SetBattleCardRow(row, rowIndex);
-            var layout = row.gameObject.AddComponent<HorizontalLayoutGroup>();
-            layout.spacing = 6f;
-            layout.childAlignment = TextAnchor.MiddleCenter;
-            layout.childControlHeight = true;
-            layout.childControlWidth = false;
-            layout.childForceExpandHeight = false;
-            layout.childForceExpandWidth = false;
-
-            BuildBattleUnitStatBadge(row, "stat_atk", unit.Atk.ToString());
-            BuildBattleUnitStatBadge(row, "stat_spd", unit.Spd.ToString());
-        }
-
-        private void BuildBattleUnitIconBadge(RectTransform parent, string iconKey)
-        {
-            BuildBattleUnitIconBadge(parent, iconKey, 34f, BattleCardBadgeHeight, BattleCardIconSize);
-        }
-
-        private void BuildBattleUnitTextBadge(RectTransform parent, string value)
-        {
-            BuildBattleUnitTextBadge(parent, value, AccentColor);
-        }
-
-        private void BuildBattleUnitTextBadge(RectTransform parent, string value, Color textColor)
-        {
-            var badge = CreatePanel(parent, "TextBadge", new Color(0.11f, 0.09f, 0.07f, 1f));
-            SetFixedLayout(badge, BattleCardQualityBadgeWidth, BattleCardBadgeHeight);
-            AddText(badge, value, 28, FontStyle.Bold, textColor, TextAnchor.MiddleCenter);
-        }
-
-        private void BuildBattleUnitRoleTagBadge(RectTransform parent, string element, string profession)
-        {
-            BuildBattleUnitRoleTagBadge(parent, element, profession, BattleCardElementBadgeWidth, BattleCardBadgeHeight, 52f);
-        }
-
-        private void BuildBattleUnitRoleTagBadge(RectTransform parent, string element, string profession, float width, float height, float iconSize)
-        {
-            var badge = CreatePanel(parent, "RoleTagBadge", new Color(0.11f, 0.09f, 0.07f, 1f));
-            SetFixedLayout(badge, width, height);
-            AddIconImage(badge, RoleIconKey(element, profession), iconSize);
-        }
-
-        private void BuildBattleUnitIconBadge(RectTransform parent, string iconKey, float width, float height, float iconSize)
-        {
-            BuildBattleUnitIconBadge(parent, iconKey, width, height, iconSize, iconSize);
-        }
-
-        private void BuildBattleUnitIconBadge(RectTransform parent, string iconKey, float width, float height, float iconWidth, float iconHeight)
-        {
-            var badge = CreatePanel(parent, "IconBadge", new Color(0.11f, 0.09f, 0.07f, 1f));
-            SetFixedLayout(badge, width, height);
-            var layout = badge.gameObject.AddComponent<HorizontalLayoutGroup>();
-            layout.padding = new RectOffset(2, 2, 2, 2);
-            layout.childAlignment = TextAnchor.MiddleCenter;
-            layout.childControlHeight = true;
-            layout.childControlWidth = true;
-            layout.childForceExpandHeight = false;
-            layout.childForceExpandWidth = false;
-            AddIconImage(badge, iconKey, iconWidth, iconHeight);
-        }
-
-        private void BuildBattleUnitStatBadge(RectTransform parent, string iconKey, string value)
-        {
-            var badge = CreatePanel(parent, "StatBadge", new Color(0.11f, 0.09f, 0.07f, 1f));
-            SetFixedLayout(badge, BattleCardStatBadgeWidth, BattleCardBadgeHeight);
-            var layout = badge.gameObject.AddComponent<HorizontalLayoutGroup>();
-            layout.padding = new RectOffset(3, 3, 2, 2);
-            layout.spacing = 3f;
-            layout.childAlignment = TextAnchor.MiddleCenter;
-            layout.childControlHeight = true;
-            layout.childControlWidth = true;
-            layout.childForceExpandWidth = false;
-
-            AddIconImage(badge, iconKey, BattleCardIconSize);
-            var valueText = AddText(badge, value, 30, FontStyle.Bold, TextColor, TextAnchor.MiddleCenter);
-            valueText.horizontalOverflow = HorizontalWrapMode.Overflow;
-            SetLayout(valueText.rectTransform, -1f, BattleCardBadgeHeight, 1f, 0f);
-        }
-
-        private static void SetBattleCardRow(RectTransform row, int rowIndex)
-        {
-            const float rowRatio = 0.25f;
-            row.anchorMin = new Vector2(0f, 1f);
-            row.anchorMin = new Vector2(0f, 1f - (rowIndex + 1) * rowRatio);
-            row.anchorMax = new Vector2(1f, 1f - rowIndex * rowRatio);
-            row.pivot = new Vector2(0.5f, 1f);
-            row.offsetMin = new Vector2(6f, 1f);
-            row.offsetMax = new Vector2(-6f, -1f);
-        }
-
-        private static void SetBattleCardContent(RectTransform content)
-        {
-            Stretch(content);
-            SetOffset(content, 6f, 6f, -6f, -6f);
-        }
 
         private RectTransform CreateTeamCharacterScroll(RectTransform parent, string name, int itemCount)
         {
@@ -5000,1009 +2868,6 @@ namespace SuperTower.Runtime.UI
                 ModelId = character.ModelId,
                 PortraitId = ResolveCharacterPortraitId(character),
             };
-        }
-
-        private void BuildInscriptionBookBagPanel(RectTransform parent)
-        {
-            var panel = CreatePanel(parent, "InscriptionBookBagPanel", TransparentColor);
-            SetLayout(panel, -1f, -1f, 1f, 1f);
-            var layout = panel.gameObject.AddComponent<VerticalLayoutGroup>();
-            layout.padding = new RectOffset(12, 12, 8, 8);
-            layout.spacing = 0f;
-            layout.childControlWidth = true;
-            layout.childControlHeight = true;
-            layout.childForceExpandWidth = true;
-            layout.childForceExpandHeight = true;
-
-            var bag = runtime.State.InscriptionBookBag ?? new List<InscriptionBookStack>();
-            var grid = CreatePanel(panel, "InscriptionBookBagGrid", new Color(0.045f, 0.033f, 0.022f, 0.88f));
-            SetLayout(grid, -1f, -1f, 1f, 1f);
-            var gridElement = grid.GetComponent<LayoutElement>();
-            gridElement.minHeight = 760f;
-            var gridImage = grid.GetComponent<Image>();
-            gridImage.sprite = GetBattleCardShapeSprite();
-            gridImage.type = Image.Type.Sliced;
-            var gridLayout = grid.gameObject.AddComponent<BagSquareGridLayout>();
-            gridLayout.Columns = InscriptionBookBagColumns;
-            gridLayout.Spacing = InscriptionBookBagSpacing;
-            gridLayout.padding = new RectOffset((int)InscriptionBookBagHorizontalPadding, (int)InscriptionBookBagHorizontalPadding, 18, 18);
-
-            var visibleSlotCount = Math.Max(30, Mathf.CeilToInt(Math.Max(1, bag.Count) / (float)InscriptionBookBagColumns) * InscriptionBookBagColumns);
-            foreach (var book in bag)
-            {
-                BuildInscriptionBookBagSlot(grid, book);
-            }
-
-            for (var index = bag.Count; index < visibleSlotCount; index++)
-            {
-                BuildInscriptionBookBagSlot(grid, null);
-            }
-        }
-
-        private void BuildInscriptionBookBagSlot(RectTransform parent, InscriptionBookStack book)
-        {
-            var qualityId = ResolveInscriptionBookQualityId(book);
-            var hasBook = book != null;
-            var slot = CreatePanel(parent, "InscriptionBookBagSlot", hasBook ? new Color(0.155f, 0.112f, 0.072f, 1f) : new Color(0.095f, 0.068f, 0.045f, 0.9f));
-            var slotImage = slot.GetComponent<Image>();
-            slotImage.sprite = GetBattleCardShapeSprite();
-            slotImage.type = Image.Type.Sliced;
-            if (hasBook)
-            {
-                AddCardButton(slot, delegate { ShowInscriptionBookDetail(book); });
-            }
-
-            var iconKey = ResolveInscriptionBookIconKey(book);
-            var icon = CreatePanel(slot, "InscriptionBookIcon", hasBook ? QualityColor(qualityId) : new Color(0f, 0f, 0f, 0f));
-            icon.anchorMin = new Vector2(0.06f, 0.06f);
-            icon.anchorMax = new Vector2(0.94f, 0.94f);
-            icon.offsetMin = Vector2.zero;
-            icon.offsetMax = Vector2.zero;
-            var iconImage = icon.GetComponent<Image>();
-            iconImage.sprite = GetBattleCardShapeSprite();
-            iconImage.type = Image.Type.Sliced;
-            iconImage.raycastTarget = false;
-            if (hasBook && icons.TryGetValue(iconKey, out var sprite))
-            {
-                iconImage.sprite = sprite;
-                iconImage.color = Color.white;
-                iconImage.preserveAspect = true;
-                iconImage.type = Image.Type.Simple;
-            }
-
-            if (hasBook && book.Count > 1)
-            {
-                var badge = CreatePanel(slot, "StackBadge", new Color(0.035f, 0.025f, 0.018f, 0.92f));
-                badge.anchorMin = new Vector2(0.56f, 0.02f);
-                badge.anchorMax = new Vector2(0.96f, 0.28f);
-                badge.offsetMin = Vector2.zero;
-                badge.offsetMax = Vector2.zero;
-                var badgeImage = badge.GetComponent<Image>();
-                badgeImage.sprite = GetBattleCardShapeSprite();
-                badgeImage.type = Image.Type.Sliced;
-                var count = AddText(badge, book.Count.ToString(), 24, FontStyle.Bold, TextColor, TextAnchor.MiddleCenter);
-                Stretch(count.rectTransform);
-            }
-        }
-
-        private string ResolveInscriptionBookIconKey(InscriptionBookStack book)
-        {
-            if (book != null
-                && runtime.Store.InscriptionBookById.TryGetValue(book.InscriptionBookId, out var record)
-                && !string.IsNullOrWhiteSpace(record.IconId)
-                && icons.ContainsKey(record.IconId))
-            {
-                return record.IconId;
-            }
-
-            return "book";
-        }
-
-        private void ShowInscriptionBookDetail(InscriptionBookStack book)
-        {
-            ShowDetailModal("book", FormatInscriptionBookName(book), new List<string>
-            {
-                "数量：" + (book == null ? 0 : Math.Max(1, book.Count)),
-                FormatInscriptionBookEffect(book),
-            });
-        }
-
-        private string FormatInscriptionBookName(InscriptionBookStack book)
-        {
-            if (book != null && runtime.Store.InscriptionBookById.TryGetValue(book.InscriptionBookId, out var record))
-            {
-                return runtime.Language.Get(record.NameTextId);
-            }
-
-            return book == null ? "印记书" : ShortId(book.InscriptionBookId);
-        }
-
-        private string FormatInscriptionBookEffect(InscriptionBookStack book)
-        {
-            if (book == null)
-            {
-                return string.Empty;
-            }
-
-            if (!runtime.Store.InscriptionBookById.TryGetValue(book.InscriptionBookId, out var record) || record == null)
-            {
-                return string.Empty;
-            }
-
-            return FormatInscriptionType(record.InscriptionType) + "  " + FormatInscriptionStatName(record.MainStat) + " "
-                + FormatInscriptionStatValue(record.MainStat, record.MainMin) + "-"
-                + FormatInscriptionStatValue(record.MainStat, record.MainMax);
-        }
-
-        private string FormatInscriptionLandingSlots(CharacterInstance character, string inscriptionBookId)
-        {
-            var slots = GetInscriptionLandingSlotIndexes(character, inscriptionBookId);
-            if (string.IsNullOrWhiteSpace(inscriptionBookId))
-            {
-                return "先选一本印记书";
-            }
-
-            if (slots.Count == 0)
-            {
-                return "没有可落入的已激活槽";
-            }
-
-            return "随机落入：" + string.Join("/", slots);
-        }
-
-        private bool CanSelectedBookLandInSlot(string inscriptionBookId, string slotType)
-        {
-            if (string.IsNullOrWhiteSpace(inscriptionBookId)
-                || !runtime.Store.InscriptionBookById.TryGetValue(inscriptionBookId, out var book)
-                || book == null)
-            {
-                return false;
-            }
-
-            return slotType == "Universal" || slotType == book.InscriptionType;
-        }
-
-        private List<string> GetInscriptionLandingSlotIndexes(CharacterInstance character, string inscriptionBookId)
-        {
-            var result = new List<string>();
-            if (character == null
-                || string.IsNullOrWhiteSpace(inscriptionBookId)
-                || !runtime.Store.InscriptionBookById.TryGetValue(inscriptionBookId, out var book)
-                || book == null)
-            {
-                return result;
-            }
-
-            character.EnsureInscriptionSlots();
-            foreach (var slot in character.InscriptionSlots)
-            {
-                if (slot == null || !slot.Unlocked)
-                {
-                    continue;
-                }
-
-                var slotType = string.IsNullOrWhiteSpace(slot.SlotType)
-                    ? CharacterSkillService.GetInscriptionSlotType(character.Profession, slot.SlotIndex)
-                    : slot.SlotType;
-                if (slotType == "Universal" || slotType == book.InscriptionType)
-                {
-                    result.Add(slot.SlotIndex.ToString());
-                }
-            }
-
-            return result;
-        }
-
-        private string FormatInscriptionBookName(string inscriptionBookId)
-        {
-            if (!string.IsNullOrWhiteSpace(inscriptionBookId)
-                && runtime.Store.InscriptionBookById.TryGetValue(inscriptionBookId, out var record))
-            {
-                return runtime.Language.Get(record.NameTextId);
-            }
-
-            return string.IsNullOrWhiteSpace(inscriptionBookId) ? "印记" : ShortId(inscriptionBookId);
-        }
-
-        private string FormatInscriptionSlotDetail(CharacterInstance character, int slotIndex)
-        {
-            if (character == null)
-            {
-                return string.Empty;
-            }
-
-            character.EnsureInscriptionSlots();
-            foreach (var slot in character.InscriptionSlots)
-            {
-                if (slot == null || slot.SlotIndex != slotIndex)
-                {
-                    continue;
-                }
-
-                var lines = new List<string>();
-                lines.Add("槽位：" + FormatInscriptionType(slot.SlotType));
-                lines.Add(FormatInscriptionStat(slot.MainStat, slot.MainValue));
-                if (!string.IsNullOrWhiteSpace(slot.SubStat1))
-                {
-                    lines.Add(FormatInscriptionStat(slot.SubStat1, slot.SubValue1));
-                }
-
-                if (!string.IsNullOrWhiteSpace(slot.SubStat2))
-                {
-                    lines.Add(FormatInscriptionStat(slot.SubStat2, slot.SubValue2));
-                }
-
-                lines.Add("铭刻后无法取下，只能被新印记覆盖。");
-                return string.Join("\n", lines);
-            }
-
-            return string.Empty;
-        }
-
-        private static string FormatInscriptionType(string type)
-        {
-            switch (type)
-            {
-                case "Attack": return "攻击";
-                case "Defense": return "防御";
-                case "Support": return "辅助";
-                case "Universal": return "通用";
-                default: return "通用";
-            }
-        }
-
-        private string FormatInscriptionStat(string stat, float value)
-        {
-            return FormatInscriptionStatName(stat) + " +" + FormatInscriptionStatValue(stat, value);
-        }
-
-        private string FormatInscriptionStatName(string stat)
-        {
-            switch (stat)
-            {
-                case "HpPercent": return "生命";
-                case "AtkPercent": return "攻击";
-                case "SpdFlat": return "速度";
-                case "CritRate": return "暴击";
-                case "CritDamage": return "爆伤";
-                case "Accuracy": return "命中";
-                case "Resistance": return "抵抗";
-                default: return ShortId(stat);
-            }
-        }
-
-        private string FormatInscriptionStatValue(string stat, float value)
-        {
-            return stat == "SpdFlat" ? Mathf.RoundToInt(value).ToString() : FormatPercent(value);
-        }
-
-        private string ResolveInscriptionBookQualityId(InscriptionBookStack book)
-        {
-            if (book != null && runtime.Store.InscriptionBookById.TryGetValue(book.InscriptionBookId, out var record))
-            {
-                return record.QualityId;
-            }
-
-            return RuntimeGameRules.InscriptionBookDefaultQualityId;
-        }
-
-        private string ResolveInscriptionBookQualityId(string inscriptionBookId)
-        {
-            if (!string.IsNullOrWhiteSpace(inscriptionBookId)
-                && runtime.Store.InscriptionBookById.TryGetValue(inscriptionBookId, out var record))
-            {
-                return record.QualityId;
-            }
-
-            return RuntimeGameRules.InscriptionBookDefaultQualityId;
-        }
-
-        private static GridLayoutGroup AddBattleStyleUnitGrid(RectTransform parent, BattleStyleUnitGridMode mode)
-        {
-            var grid = parent.gameObject.AddComponent<GridLayoutGroup>();
-            ApplyBattleStyleUnitGridLayout(grid, mode);
-            if (mode == BattleStyleUnitGridMode.Board)
-            {
-                AddBattleStyleUnitGridFitter(parent);
-            }
-
-            return grid;
-        }
-
-        private static void ApplyBattleStyleUnitGridLayout(GridLayoutGroup grid, BattleStyleUnitGridMode mode)
-        {
-            if (grid == null)
-            {
-                return;
-            }
-
-            grid.constraint = GridLayoutGroup.Constraint.FixedColumnCount;
-            grid.constraintCount = BattleStyleUnitGridColumns;
-            grid.cellSize = new Vector2(BattleCardGridWidth, BattleCardGridHeight);
-            if (mode == BattleStyleUnitGridMode.Board)
-            {
-                grid.spacing = new Vector2(30f, BattleCardGridMinGap);
-                grid.padding = new RectOffset(30, 30, (int)BattleCardGridMinGap, (int)BattleCardGridMinGap);
-                grid.childAlignment = TextAnchor.MiddleCenter;
-                return;
-            }
-
-            grid.spacing = new Vector2(BattleStyleUnitListGap, BattleStyleUnitListGap);
-            grid.padding = new RectOffset(
-                (int)BattleStyleUnitListGap,
-                (int)BattleStyleUnitListGap,
-                (int)BattleStyleUnitListGap,
-                (int)BattleStyleUnitListGap);
-            grid.childAlignment = TextAnchor.UpperCenter;
-        }
-
-        private static void AddBattleStyleUnitGridFitter(RectTransform parent)
-        {
-            var fitter = parent.gameObject.AddComponent<BattleUnitGridFitter>();
-            fitter.Columns = BattleStyleUnitGridColumns;
-            fitter.Rows = BattleStyleUnitGridRows;
-            fitter.MinGap = BattleCardGridMinGap;
-            fitter.UseAspectRatio = false;
-            fitter.CardWidthScale = BattleCardBattleWidthScale;
-            fitter.CardHeightScale = BattleCardBattleHeightScale;
-            fitter.TopPaddingWeight = 0.28f;
-            fitter.RowGapWeight = 1f;
-            fitter.BottomPaddingWeight = 0.22f;
-            fitter.LogCellSize = true;
-            fitter.DebugLabel = parent.name;
-        }
-
-        private static int CalculateBattleStyleUnitGridRows(int itemCount)
-        {
-            return Math.Max(1, (itemCount + BattleStyleUnitGridColumns - 1) / BattleStyleUnitGridColumns);
-        }
-
-        private static float CalculateBattleStyleUnitListHeight(int rowCount)
-        {
-            var rows = Math.Max(1, rowCount);
-            return BattleStyleUnitListGap * 2f
-                + rows * BattleCardGridHeight
-                + Math.Max(0, rows - 1) * BattleStyleUnitListGap;
-        }
-
-        private Button CreateCompactIconButton(RectTransform parent, string label, string iconKey, float width, Color color, UnityEngine.Events.UnityAction onClick)
-        {
-            var buttonObject = new GameObject(label + "Button", typeof(RectTransform), typeof(Image), typeof(Button));
-            buttonObject.transform.SetParent(parent, false);
-            var buttonRect = buttonObject.GetComponent<RectTransform>();
-            SetLayout(buttonRect, width, 64f, 0f, 0f);
-            AddImage(buttonObject, color);
-            var button = buttonObject.GetComponent<Button>();
-            button.targetGraphic = buttonObject.GetComponent<Image>();
-            AddButtonClick(button, onClick);
-
-            var layout = buttonRect.gameObject.AddComponent<HorizontalLayoutGroup>();
-            layout.padding = new RectOffset(10, 10, 8, 8);
-            layout.spacing = 6f;
-            layout.childAlignment = TextAnchor.MiddleCenter;
-            layout.childControlWidth = true;
-            layout.childControlHeight = true;
-            layout.childForceExpandWidth = false;
-            AddIconImage(buttonRect, iconKey, 34f);
-            var text = AddCompactText(buttonRect, label, 24, FontStyle.Bold, color == AccentColor ? BackgroundColor : TextColor, TextAnchor.MiddleCenter);
-            text.horizontalOverflow = HorizontalWrapMode.Overflow;
-            text.verticalOverflow = VerticalWrapMode.Overflow;
-            SetLayout(text.rectTransform, -1f, 46f, 1f, 0f);
-            return button;
-        }
-
-        private void BuildFusionPanel(RectTransform parent)
-        {
-            AddSectionHeader(parent, "合成台", "fusion");
-            PruneFusionSelection();
-            var firstMaterial = FindFusionMaterial(firstFusionMaterialId);
-            var secondMaterial = FindFusionMaterial(secondFusionMaterialId);
-            var materials = GetSelectedFusionMaterials();
-            var workbench = CreatePanel(parent, "FusionWorkbench", CardColor);
-            SetLayout(workbench, -1f, 250f, 1f, 0f);
-            var layout = workbench.gameObject.AddComponent<HorizontalLayoutGroup>();
-            layout.padding = new RectOffset(16, 16, 16, 16);
-            layout.spacing = 14f;
-            layout.childControlWidth = true;
-            layout.childControlHeight = true;
-            layout.childForceExpandWidth = true;
-            BuildWorkbenchSlot(workbench, "材料A", "fusion", firstMaterial != null ? ShortCharacterName(firstMaterial) : "未放入");
-            BuildWorkbenchSlot(workbench, "+", "fusion", "");
-            BuildWorkbenchSlot(workbench, "材料B", "fusion", secondMaterial != null ? ShortCharacterName(secondMaterial) : "未放入");
-
-            var result = CreatePanel(parent, "FusionResult", materials.Count >= 2 ? AccentColor : EmptyCardColor);
-            SetLayout(result, -1f, 180f, 1f, 0f);
-            var resultLayout = result.gameObject.AddComponent<VerticalLayoutGroup>();
-            resultLayout.padding = new RectOffset(16, 16, 18, 18);
-            resultLayout.spacing = 8f;
-            AddText(result, BuildFusionModeTitle(materials), 30, FontStyle.Bold, TextColor, TextAnchor.MiddleCenter);
-            AddText(result, BuildFusionModeHint(materials), 24, FontStyle.Normal, materials.Count >= 2 ? BackgroundColor : MutedTextColor, TextAnchor.MiddleCenter);
-            if (materials.Count >= 2)
-            {
-                CreateIconButton(result, "执行", "fusion", CardColor, FuseSelectedCharacters);
-            }
-            BuildFusionMaterialPicker(parent);
-        }
-
-        private void BuildSettingsPanel(RectTransform parent)
-        {
-            AddSectionHeader(parent, "设置", "settings");
-
-            var account = CreatePanel(parent, "AccountSettings", CardColor);
-            SetLayout(account, -1f, 120f, 1f, 0f);
-            var accountLayout = account.gameObject.AddComponent<VerticalLayoutGroup>();
-            accountLayout.padding = new RectOffset(14, 14, 10, 10);
-            accountLayout.spacing = 8f;
-            AddText(account, "军团等级：" + runtime.State.AccountLevel, 24, FontStyle.Bold, AccentColor, TextAnchor.MiddleLeft);
-
-            var accountActions = CreateContainer(account, "AccountActions");
-            SetLayout(accountActions, -1f, 64f, 1f, 0f);
-            var accountActionLayout = accountActions.gameObject.AddComponent<HorizontalLayoutGroup>();
-            accountActionLayout.spacing = 8f;
-            accountActionLayout.childControlHeight = true;
-            accountActionLayout.childControlWidth = true;
-            accountActionLayout.childForceExpandWidth = true;
-            CreateCompactTextButton(accountActions, "保存", -1f, 52f, CardColor, SaveGame);
-            CreateCompactTextButton(accountActions, "读取", -1f, 52f, CardColor, LoadGame);
-            CreateCompactTextButton(accountActions, "重置账号", -1f, 52f, CardColor, ResetAccount);
-            CreateCompactTextButton(accountActions, "图鉴", -1f, 52f, AccentColor, ShowCodexModal);
-        }
-
-        private RectTransform BuildBattleStatusBar(RectTransform card)
-        {
-            var bar = CreateContainer(card, "BattleStatusBar");
-            var laneWidth = BattleCardBodyWidth / 6f;
-            bar.anchorMin = new Vector2(1f, 0f);
-            bar.anchorMax = new Vector2(1f, 1f);
-            bar.pivot = new Vector2(1f, 0.5f);
-            bar.offsetMin = new Vector2(-laneWidth, 0f);
-            bar.offsetMax = Vector2.zero;
-
-            var layout = bar.gameObject.AddComponent<VerticalLayoutGroup>();
-            layout.spacing = 2f;
-            layout.childControlWidth = true;
-            layout.childControlHeight = false;
-            layout.childForceExpandWidth = true;
-            layout.childForceExpandHeight = false;
-            layout.childAlignment = TextAnchor.LowerCenter;
-
-            for (var i = 0; i < 6; i++)
-            {
-                BuildBattleStatusEmptyCell(bar);
-            }
-
-            return bar;
-        }
-
-        private void BuildBattleStatusEmptyCell(RectTransform parent)
-        {
-            BuildBattleStatusEmptyCell(parent, BattleCardBodyWidth / 6f);
-        }
-
-        private void BuildBattleStatusEmptyCell(RectTransform parent, float size)
-        {
-            var cell = CreateContainer(parent, "StatusIconEmpty");
-            SetFixedLayout(cell, size, size);
-        }
-
-        private RectTransform CreateCharacterRosterGrid(RectTransform parent, string name)
-        {
-            return CreateCharacterCardGrid(parent, name, CharacterCardProfile.Roster);
-        }
-
-        private RectTransform CreateCharacterCardGrid(RectTransform parent, string name, CharacterCardProfile profile)
-        {
-            var content = CreateScrollGrid(parent, name, -1f, CharacterRosterGridColumns);
-            ApplyCharacterCardGridLayout(content.GetComponent<GridLayoutGroup>(), profile);
-            return content;
-        }
-
-        private RectTransform BuildCharacterRosterCard(RectTransform parent, BattleDisplayUnit unit, UnityEngine.Events.UnityAction onClick, bool selected)
-        {
-            return BuildCharacterDisplayCard(parent, unit, onClick, selected, CharacterCardProfile.Roster);
-        }
-
-        private RectTransform BuildCharacterDisplayCard(
-            RectTransform parent,
-            BattleDisplayUnit unit,
-            UnityEngine.Events.UnityAction onClick,
-            bool selected,
-            CharacterCardProfile profile)
-        {
-            var slot = CreatePanel(parent, "CharacterRosterSlot", TransparentColor);
-            SetLayout(slot, -1f, -1f, 1f, 1f);
-            var inner = CreateContainer(slot, "CharacterRosterCard");
-            Stretch(inner);
-            inner.offsetMin = Vector2.zero;
-            inner.offsetMax = Vector2.zero;
-            FillSingleChild(inner);
-            BuildCharacterRosterCardVisual(inner, unit, onClick, profile);
-            if (selected)
-            {
-                BuildCharacterRosterSelectionFrame(slot);
-            }
-
-            return slot;
-        }
-
-        private void BuildCharacterRosterSelectionFrame(RectTransform parent)
-        {
-            BuildCharacterRosterSelectionGlow(parent, "SelectionGlowOuter", 18f, new Color(1f, 0.86f, 0.32f, 0.22f));
-            BuildCharacterRosterSelectionGlow(parent, "SelectionGlowMiddle", 12f, new Color(1f, 0.78f, 0.18f, 0.42f));
-            BuildCharacterRosterSelectionGlow(parent, "SelectionGlowCore", 6f, new Color(1f, 0.95f, 0.58f, 0.92f));
-        }
-
-        private void BuildCharacterRosterSelectionGlow(RectTransform parent, string name, float outset, Color color)
-        {
-            var glow = CreatePanel(parent, name, color);
-            Stretch(glow);
-            SetOffset(glow, -outset, -outset, outset, outset);
-            var image = glow.GetComponent<Image>();
-            image.sprite = GetBattleCardBorderSprite();
-            image.type = Image.Type.Sliced;
-            image.raycastTarget = false;
-        }
-
-        private void BuildCharacterRosterCardVisual(RectTransform parent, BattleDisplayUnit unit, UnityEngine.Events.UnityAction onClick)
-        {
-            BuildCharacterRosterCardVisual(parent, unit, onClick, CharacterCardProfile.Roster);
-        }
-
-        private void BuildCharacterRosterCardVisual(
-            RectTransform parent,
-            BattleDisplayUnit unit,
-            UnityEngine.Events.UnityAction onClick,
-            CharacterCardProfile profile)
-        {
-            var spec = GetCharacterCardSpec(profile);
-            var card = CreatePanel(parent, unit.UnitId, TransparentColor);
-            SetLayout(card, -1f, -1f, 1f, 1f);
-            Stretch(card);
-            UseCenterScalePivot(card);
-            if (onClick != null)
-            {
-                AddCardButton(card, onClick);
-            }
-
-            var visualRoot = CreateContainer(card, "CodexCardVisual");
-            Stretch(visualRoot);
-            BuildBattleUnitQualityBorder(visualRoot, unit);
-
-            var bodyColor = CodexCardBodyColor(unit);
-            var body = CreatePanel(visualRoot, "CodexCardBody", bodyColor);
-            Stretch(body);
-            ApplyBattleCardShape(body, bodyColor);
-
-            BuildCharacterRosterCardBackground(body, unit);
-            BuildCharacterRosterCardTopRow(body, unit, spec);
-            BuildCharacterRosterCardFigure(body, unit, spec);
-        }
-
-        private void BuildCharacterRosterCardBackground(RectTransform parent, BattleDisplayUnit unit)
-        {
-            var elementColor = ElementIconColor(unit.Element);
-            BuildCharacterRosterSoftEllipse(
-                parent,
-                "RosterElementBackdrop",
-                new Vector2(0.5f, 0.55f),
-                new Vector2(210f, 238f),
-                new Color(elementColor.r, elementColor.g, elementColor.b, 0.18f));
-            BuildCharacterRosterSoftEllipse(
-                parent,
-                "RosterUpperGlow",
-                new Vector2(0.5f, 0.82f),
-                new Vector2(164f, 72f),
-                new Color(1f, 0.92f, 0.70f, 0.10f));
-            BuildCharacterRosterSoftEllipse(
-                parent,
-                "RosterLowerShadow",
-                new Vector2(0.5f, 0.08f),
-                new Vector2(190f, 88f),
-                new Color(0f, 0f, 0f, 0.28f));
-        }
-
-        private void BuildCharacterRosterCardTopRow(RectTransform parent, BattleDisplayUnit unit, CharacterCardSpec spec)
-        {
-            var top = CreateContainer(parent, "CodexTopRow");
-            top.anchorMin = new Vector2(0.05f, 1f);
-            top.anchorMax = new Vector2(0.99f, 1f);
-            top.pivot = new Vector2(0.5f, 1f);
-            top.offsetMin = new Vector2(0f, -spec.TopHeight - 2f);
-            top.offsetMax = Vector2.zero;
-
-            var namePlate = CreatePanel(top, "CodexNamePlate", new Color(0.055f, 0.038f, 0.026f, 0.82f));
-            namePlate.anchorMin = new Vector2(0f, 0.18f);
-            namePlate.anchorMax = new Vector2(0.80f, 0.88f);
-            namePlate.offsetMin = Vector2.zero;
-            namePlate.offsetMax = Vector2.zero;
-            ApplyBattleCardShape(namePlate, new Color(0.055f, 0.038f, 0.026f, 0.82f));
-
-            var name = AddCompactText(namePlate, unit.Name, spec.NameFontSize, FontStyle.Bold, QualityIconColor(unit.Quality), TextAnchor.MiddleCenter);
-            Stretch(name.rectTransform);
-            SetOffset(name.rectTransform, 5f, 0f, -5f, 1f);
-            name.horizontalOverflow = HorizontalWrapMode.Overflow;
-            name.resizeTextForBestFit = true;
-            name.resizeTextMinSize = spec.NameMinFontSize;
-            name.resizeTextMaxSize = spec.NameFontSize;
-            AddTextOutline(name);
-
-            var icon = CreateContainer(top, "CodexRoleIcon");
-            icon.anchorMin = new Vector2(1f, 0.5f);
-            icon.anchorMax = new Vector2(1f, 0.5f);
-            icon.pivot = new Vector2(1f, 0.5f);
-            icon.sizeDelta = new Vector2(42f, 42f);
-            icon.anchoredPosition = Vector2.zero;
-            BuildRoleLevelBadge(icon, unit, new Vector2(0.5f, 0.5f), 42f, 14);
-        }
-
-        private void BuildCharacterRosterCardFigure(RectTransform parent, BattleDisplayUnit unit, CharacterCardSpec spec)
-        {
-            var figureArea = CreateContainer(parent, "CodexFigureArea");
-            figureArea.anchorMin = new Vector2(0.01f, 0.00f);
-            figureArea.anchorMax = new Vector2(0.99f, 0.82f);
-            figureArea.offsetMin = Vector2.zero;
-            figureArea.offsetMax = Vector2.zero;
-
-            BuildCharacterRosterStage(figureArea, unit);
-
-            var glow = CreateContainer(figureArea, "CodexFigureGlow");
-            glow.anchorMin = new Vector2(0.5f, 0.46f);
-            glow.anchorMax = new Vector2(0.5f, 0.46f);
-            glow.pivot = new Vector2(0.5f, 0.5f);
-            glow.sizeDelta = new Vector2(176f, 138f);
-            glow.anchoredPosition = Vector2.zero;
-            var glowImage = glow.gameObject.AddComponent<Image>();
-            glowImage.sprite = GetPlanePawnShadowSprite();
-            var elementColor = ElementIconColor(unit.Element);
-            glowImage.color = new Color(elementColor.r, elementColor.g, elementColor.b, 0.18f);
-            glowImage.raycastTarget = false;
-
-            var shade = CreatePanel(figureArea, "CodexFigureShade", new Color(1f, 1f, 1f, 0.05f));
-            shade.anchorMin = new Vector2(0.01f, 0.01f);
-            shade.anchorMax = new Vector2(0.99f, 0.94f);
-            shade.offsetMin = Vector2.zero;
-            shade.offsetMax = Vector2.zero;
-
-            var pawn = CreateContainer(figureArea, "CodexPawn");
-            pawn.anchorMin = new Vector2(0f, 0f);
-            pawn.anchorMax = new Vector2(1f, 1f);
-            pawn.offsetMin = Vector2.zero;
-            pawn.offsetMax = Vector2.zero;
-            if (!BuildSpriteBattlePawn(pawn, unit, spec.SpriteSize, spec.PawnBottomAnchorY, false))
-            {
-                BuildProceduralBattlePawn(pawn, unit);
-            }
-        }
-
-        private void BuildCharacterRosterStage(RectTransform parent, BattleDisplayUnit unit)
-        {
-            var elementColor = ElementIconColor(unit.Element);
-            BuildCharacterRosterSoftEllipse(
-                parent,
-                "RosterBackSpot",
-                new Vector2(0.5f, 0.53f),
-                new Vector2(166f, 178f),
-                new Color(elementColor.r, elementColor.g, elementColor.b, 0.26f));
-            BuildCharacterRosterSoftEllipse(
-                parent,
-                "RosterCenterLight",
-                new Vector2(0.5f, 0.45f),
-                new Vector2(132f, 118f),
-                new Color(1f, 0.92f, 0.68f, 0.16f));
-            var platform = CreatePanel(
-                parent,
-                "RosterStagePlatform",
-                new Color(
-                    0.16f + elementColor.r * 0.22f,
-                    0.12f + elementColor.g * 0.18f,
-                    0.075f + elementColor.b * 0.18f,
-                    0.82f));
-            platform.anchorMin = new Vector2(0.10f, 0.02f);
-            platform.anchorMax = new Vector2(0.90f, 0.19f);
-            platform.offsetMin = Vector2.zero;
-            platform.offsetMax = Vector2.zero;
-            BuildCharacterRosterSoftEllipse(
-                parent,
-                "RosterFloorLight",
-                new Vector2(0.5f, 0.11f),
-                new Vector2(164f, 52f),
-                new Color(elementColor.r, elementColor.g, elementColor.b, 0.40f));
-        }
-
-        private void BuildCharacterRosterSoftEllipse(RectTransform parent, string name, Vector2 anchor, Vector2 size, Color color)
-        {
-            var ellipse = CreateContainer(parent, name);
-            ellipse.anchorMin = anchor;
-            ellipse.anchorMax = anchor;
-            ellipse.pivot = new Vector2(0.5f, 0.5f);
-            ellipse.sizeDelta = size;
-            ellipse.anchoredPosition = Vector2.zero;
-            var image = ellipse.gameObject.AddComponent<Image>();
-            image.sprite = GetPlanePawnShadowSprite();
-            image.color = color;
-            image.raycastTarget = false;
-        }
-
-        private static Color CodexCardBodyColor(BattleDisplayUnit unit)
-        {
-            var element = ElementIconColor(unit.Element);
-            return new Color(
-                0.20f + element.r * 0.16f,
-                0.16f + element.g * 0.14f,
-                0.10f + element.b * 0.14f,
-                1f);
-        }
-
-        private static CharacterCardSpec GetCharacterCardSpec(CharacterCardProfile profile)
-        {
-            switch (profile)
-            {
-                case CharacterCardProfile.Codex:
-                    return new CharacterCardSpec(
-                        CalculateCodexRosterCardWidth(),
-                        CalculateCodexRosterCardHeight(),
-                        CodexRosterCardGap,
-                        CharacterRosterCardTopHeight,
-                        CharacterRosterSpriteSize + 8f,
-                        CharacterRosterPawnBottomAnchorY,
-                        20,
-                        15,
-                        new RectOffset(0, 0, 20, 20));
-                case CharacterCardProfile.Preview:
-                    return new CharacterCardSpec(
-                        CharacterRosterCardWidth,
-                        CharacterRosterCardHeight,
-                        CharacterRosterCardGap,
-                        CharacterRosterCardTopHeight,
-                        CharacterRosterSpriteSize,
-                        CharacterRosterPawnBottomAnchorY,
-                        20,
-                        15,
-                        new RectOffset(
-                            (int)CharacterRosterGridPaddingHorizontal,
-                            (int)CharacterRosterGridPaddingHorizontal,
-                            (int)CharacterRosterGridPaddingVertical,
-                            (int)CharacterRosterGridPaddingVertical));
-                case CharacterCardProfile.RecruitResult:
-                    return new CharacterCardSpec(
-                        CalculateRecruitResultCardWidth(),
-                        CalculateRecruitResultCellHeight(),
-                        RecruitResultCardGap,
-                        CharacterRosterCardTopHeight,
-                        CharacterRosterSpriteSize,
-                        CharacterRosterPawnBottomAnchorY,
-                        20,
-                        15,
-                        new RectOffset(
-                            (int)RecruitResultGridPaddingHorizontal,
-                            (int)RecruitResultGridPaddingHorizontal,
-                            (int)RecruitResultGridPaddingVertical,
-                            (int)RecruitResultGridPaddingVertical));
-                case CharacterCardProfile.RecruitReveal:
-                    return new CharacterCardSpec(
-                        CalculateRecruitResultCardWidth(),
-                        CalculateRecruitResultCellHeight(),
-                        RecruitResultCardGap,
-                        CharacterRosterCardTopHeight,
-                        CharacterRosterSpriteSize,
-                        CharacterRosterPawnBottomAnchorY,
-                        20,
-                        15,
-                        new RectOffset(6, 6, 6, 6));
-                case CharacterCardProfile.TeamStandby:
-                    return new CharacterCardSpec(
-                        TeamStandbyCardWidth,
-                        TeamStandbyCardHeight,
-                        TeamStandbyCardGap,
-                        CharacterRosterCardTopHeight,
-                        CharacterRosterSpriteSize,
-                        CharacterRosterPawnBottomAnchorY,
-                        20,
-                        15,
-                        new RectOffset(10, 10, 14, 14));
-                default:
-                    return new CharacterCardSpec(
-                        CharacterRosterCardWidth,
-                        CharacterRosterCardHeight,
-                        CharacterRosterCardGap,
-                        CharacterRosterCardTopHeight,
-                        CharacterRosterSpriteSize,
-                        CharacterRosterPawnBottomAnchorY,
-                        20,
-                        15,
-                        new RectOffset(
-                            (int)CharacterRosterGridPaddingHorizontal,
-                            (int)CharacterRosterGridPaddingHorizontal,
-                            (int)CharacterRosterGridPaddingVertical,
-                            (int)CharacterRosterGridPaddingVertical));
-            }
-        }
-
-        private static void ApplyCharacterCardGridLayout(GridLayoutGroup grid, CharacterCardProfile profile)
-        {
-            if (grid == null)
-            {
-                return;
-            }
-
-            var spec = GetCharacterCardSpec(profile);
-            grid.constraint = GridLayoutGroup.Constraint.FixedColumnCount;
-            grid.constraintCount = CharacterRosterGridColumns;
-            grid.cellSize = new Vector2(spec.Width, spec.Height);
-            grid.spacing = new Vector2(spec.Gap, spec.Gap);
-            grid.padding = spec.GridPadding;
-            grid.childAlignment = profile == CharacterCardProfile.RecruitResult || profile == CharacterCardProfile.RecruitReveal
-                ? TextAnchor.MiddleCenter
-                : TextAnchor.UpperCenter;
-        }
-
-        private static void ApplyCharacterRosterGridLayout(GridLayoutGroup grid)
-        {
-            ApplyCharacterCardGridLayout(grid, CharacterCardProfile.Roster);
-        }
-
-        private static void ApplyCodexRosterGridLayout(GridLayoutGroup grid)
-        {
-            ApplyCharacterCardGridLayout(grid, CharacterCardProfile.Codex);
-        }
-
-        private static float CalculateCodexRosterCardWidth()
-        {
-            var contentWidth = CharacterDetailReferenceWidth
-                - ShellHorizontalInset * 2f
-                - CodexPanelPaddingHorizontal * 2f
-                - CodexSectionListPaddingHorizontal * 2f
-                - CodexSectionGridPaddingHorizontal * 2f;
-            var spacingWidth = CodexRosterCardGap * (CharacterRosterGridColumns - 1);
-            return Mathf.Floor((contentWidth - spacingWidth) / CharacterRosterGridColumns);
-        }
-
-        private static float CalculateCodexRosterCardHeight()
-        {
-            return Mathf.Ceil(CalculateCodexRosterCardWidth() * CodexRosterCardAspect);
-        }
-
-        private static float CalculateRecruitResultCardWidth()
-        {
-            var contentWidth = CharacterDetailReferenceWidth
-                - ShellHorizontalInset * 2f
-                - RecruitResultPanelPaddingHorizontal * 2f
-                - RecruitResultGridPaddingHorizontal * 2f;
-            var spacingWidth = RecruitResultCardGap * (CharacterRosterGridColumns - 1);
-            return Mathf.Floor((contentWidth - spacingWidth) / CharacterRosterGridColumns);
-        }
-
-        private static float CalculateRecruitResultCardHeight()
-        {
-            return Mathf.Ceil(CalculateRecruitResultCardWidth() * CodexRosterCardAspect);
-        }
-
-        private static float CalculateRecruitResultCellHeight()
-        {
-            return CalculateRecruitResultCardHeight() + RecruitResultTagGap + RecruitResultTagHeight;
-        }
-
-        private static float CalculateRecruitResultGridHeight()
-        {
-            return RecruitResultGridPaddingVertical * 2f
-                + CalculateRecruitResultCellHeight() * 2f
-                + RecruitResultCardGap;
-        }
-
-        private CharacterStats CreateCodexBaseStats(CharacterModelRecord model, CharacterAptitudes aptitudes)
-        {
-            if (model != null
-                && runtime != null
-                && runtime.Store != null
-                && runtime.Store.CharacterInitRangeById.TryGetValue(model.InitRangeId, out var initRange))
-            {
-                return CharacterAttributeCalculator.CalculateBaseStatsFromInitRange(initRange);
-            }
-
-            return new CharacterStats(
-                Math.Max(1, RoundStat(aptitudes.Hp)),
-                Math.Max(1, RoundStat(aptitudes.Atk)),
-                Math.Max(1, RoundStat(aptitudes.Spd)),
-                ResolvePercentStat(RoundStat(aptitudes.CritRate), RuntimeGameRules.DefaultCritRatePercent),
-                ResolvePercentStat(RoundStat(aptitudes.CritDamage), RuntimeGameRules.DefaultCritDamagePercent),
-                ResolvePercentStat(RoundStat(aptitudes.Accuracy), RuntimeGameRules.DefaultAccuracyPercent),
-                ResolvePercentStat(RoundStat(aptitudes.Resistance), RuntimeGameRules.DefaultResistancePercent));
-        }
-
-        private static bool TryGetCodexDisplayStats(CharacterModelRecord model, out CharacterStats stats)
-        {
-            if (model != null && model.CodexMaxHp > 0 && model.CodexMaxAtk > 0 && model.CodexMaxSpd > 0)
-            {
-                stats = new CharacterStats(
-                    model.CodexMaxHp,
-                    model.CodexMaxAtk,
-                    model.CodexMaxSpd,
-                    RuntimeGameRules.DefaultCritRatePercent,
-                    RuntimeGameRules.DefaultCritDamagePercent,
-                    RuntimeGameRules.DefaultAccuracyPercent,
-                    RuntimeGameRules.DefaultResistancePercent);
-                return true;
-            }
-
-            stats = CharacterStats.Zero;
-            return false;
-        }
-
-        private static CharacterStats CalculateStatsAtLevel(CharacterStats baseStats, CharacterAptitudes aptitudes, int level)
-        {
-            return CharacterAttributeCalculator.CalculateStatsAtLevel(baseStats, aptitudes, level);
-        }
-
-        private void ShowCodexCharacterDetailModal(CharacterModelRecord model)
-        {
-            if (model == null || modalLayer == null)
-            {
-                return;
-            }
-
-            var character = CreateCodexDetailCharacter(model);
-            if (character == null)
-            {
-                return;
-            }
-
-            ShowCharacterDetailModal(character, false, ShowCodexModal);
-        }
-
-        private CharacterInstance CreateCodexDetailCharacter(CharacterModelRecord model)
-        {
-            if (model == null
-                || runtime == null
-                || runtime.Store == null
-                || !runtime.Store.CharacterAptitudeRangeById.TryGetValue(model.AptitudeRangeId, out var aptitudeRange))
-            {
-                return null;
-            }
-
-            var maxAptitudes = new CharacterAptitudes(
-                aptitudeRange.HpAptMax,
-                aptitudeRange.AtkAptMax,
-                aptitudeRange.SpdAptMax,
-                aptitudeRange.CritRateAptMax,
-                aptitudeRange.CritDamageAptMax,
-                aptitudeRange.AccuracyAptMax,
-                aptitudeRange.ResistanceAptMax);
-            var baseStats = CreateCodexBaseStats(model, maxAptitudes);
-            var calculator = new CharacterAttributeCalculator(runtime.Store);
-
-            var character = new CharacterInstance
-            {
-                InstanceId = "codex:" + model.Id,
-                ModelId = model.Id,
-                Profession = model.Profession,
-                Element = model.Element,
-                EnemyType = "",
-                Level = model.CodexLevel > 0 ? model.CodexLevel : 99,
-                Exp = 0,
-                BaseStats = baseStats,
-                Aptitudes = maxAptitudes,
-                MaxAptitudes = maxAptitudes,
-                StatMultiplier = 1f,
-                HpStatMultiplier = 1f,
-                AtkStatMultiplier = 1f,
-                SpdStatMultiplier = 1f,
-                SkillIds = GetTemplateSkillIds(model).ToArray(),
-                RatingScore = 0f,
-                Quality = Enum.TryParse(model.QualityId, out CharacterQuality fixedQuality) ? fixedQuality : CharacterQuality.N,
-                TeamSlot = -1,
-                Row = model.DefaultRow,
-                Column = 0,
-            };
-
-            var codexSkillLevel = model.CodexSkillLevel > 0 ? model.CodexSkillLevel : 2;
-            character.EnsureSkillLevels(codexSkillLevel);
-            foreach (var skillId in character.SkillIds)
-            {
-                character.SetSkillLevel(skillId, codexSkillLevel);
-            }
-
-            calculator.RefreshRating(character);
-            return character;
         }
 
         private void ShowCharacterDetail(CharacterInstance character)
@@ -6109,7 +2974,8 @@ namespace SuperTower.Runtime.UI
             buttonObject.transform.SetParent(parent, false);
             var buttonRect = buttonObject.GetComponent<RectTransform>();
             SetFixedLayout(buttonRect, DetailActionButtonWidth, DetailActionButtonHeight);
-            AddImage(buttonObject, color);
+            var image = AddImage(buttonObject, color);
+            ApplyPixelButtonSkin(buttonRect, image, ResolvePixelButtonStyle(color), PixelButtonSurface.Navigation);
             var button = buttonObject.GetComponent<Button>();
             button.targetGraphic = buttonObject.GetComponent<Image>();
             AddButtonClick(button, onClick);
@@ -6124,7 +2990,7 @@ namespace SuperTower.Runtime.UI
 
             AddIconImage(buttonRect, iconKey, 34f);
             var text = AddText(buttonRect, label, 28, FontStyle.Bold, TextColor, TextAnchor.MiddleLeft);
-            text.horizontalOverflow = HorizontalWrapMode.Overflow;
+            ApplyButtonTextFit(text, 28, 14);
             SetLayout(text.rectTransform, -1f, 48f, 1f, 0f);
             return button;
         }
@@ -6149,7 +3015,7 @@ namespace SuperTower.Runtime.UI
             var title = AddText(header, FullCharacterName(character), 36, FontStyle.Bold, TextColor, TextAnchor.MiddleLeft);
             title.horizontalOverflow = HorizontalWrapMode.Overflow;
             SetLayout(title.rectTransform, -1f, 58f, 1f, 0f);
-            CreateTextButton(header, "×", 58f, 58f, AccentColor, closeAction ?? new UnityEngine.Events.UnityAction(HideDetailModal));
+            CreateTextButton(header, "关", 58f, 58f, AccentColor, closeAction ?? new UnityEngine.Events.UnityAction(HideDetailModal));
         }
 
         private void BuildHeaderBadge(RectTransform parent, string value, float width)
@@ -6376,7 +3242,7 @@ namespace SuperTower.Runtime.UI
             layout.childForceExpandHeight = false;
 
             BuildInfoTableRow(table, "职业", ProfessionDisplayName(ResolveCharacterProfession(character)));
-            BuildInfoTableRow(table, "元素", ElementDisplayName(ResolveCharacterElement(character)));
+            BuildInfoTableRow(table, "属性", ElementDisplayName(ResolveCharacterElement(character)));
             if (isMonster)
             {
                 BuildInfoTableRow(table, "类型", MonsterTypeText(character));
@@ -6388,7 +3254,9 @@ namespace SuperTower.Runtime.UI
                 {
                     var familyId = FamilyPrestigeService.GetFamilyId(character.ModelId);
                     var prestigeLevel = FamilyPrestigeService.GetLevel(runtime.State, familyId);
-                    BuildInfoTableRow(table, "家族声望", prestigeLevel >= FamilyPrestigeService.MaxLevel ? "Max" : "Lv." + prestigeLevel);
+                    var seasonPrestige = FamilyPrestigeService.GetSeasonPrestige(runtime.State, familyId);
+                    BuildInfoTableRow(table, "瀹舵棌涔嬪姏", prestigeLevel >= FamilyPrestigeService.MaxLevel ? "Max" : "Lv." + prestigeLevel);
+                    BuildInfoTableRow(table, "璧涘瀹舵棌涔嬪姏", seasonPrestige.ToString());
                 }
             }
 
@@ -6439,7 +3307,7 @@ namespace SuperTower.Runtime.UI
 
             BuildCharacterStatsHeader(table, hideAptitudes);
             BuildCharacterStatTableRow(table, "生命", FormatFinalStatWithBonus(finalStats.Hp, levelStats.Hp), maxAptitudes.Hp, minAptitudes.Hp, maxAptitudes.Hp, hideAptitudes);
-            BuildCharacterStatTableRow(table, "攻击", FormatFinalStatWithBonus(finalStats.Atk, levelStats.Atk), maxAptitudes.Atk, minAptitudes.Atk, maxAptitudes.Atk, hideAptitudes);
+            BuildCharacterStatTableRow(table, "鏀诲嚮", FormatFinalStatWithBonus(finalStats.Atk, levelStats.Atk), maxAptitudes.Atk, minAptitudes.Atk, maxAptitudes.Atk, hideAptitudes);
             BuildCharacterStatTableRow(table, "速度", FormatFinalStatWithBonus(finalStats.Spd, levelStats.Spd), maxAptitudes.Spd, minAptitudes.Spd, maxAptitudes.Spd, hideAptitudes);
         }
 
@@ -6578,7 +3446,7 @@ namespace SuperTower.Runtime.UI
         private string GetResetTrainingButtonLabel(CharacterInstance character)
         {
             var refund = runtime.Training.GetResetGoldRefund(character.Level);
-            return character.Level <= 1 ? "重置" : "重置 +" + refund;
+            return character.Level <= 1 ? "重置" : "重置+" + refund;
         }
 
         private void TrainCharacterFromDetail(CharacterInstance character)
@@ -6592,7 +3460,8 @@ namespace SuperTower.Runtime.UI
             }
 
             SaveGameSilently();
-            AddLog("升级 Lv." + result.NewLevel + " 金" + result.GoldCost, false);
+            AddLog("升级 Lv." + result.NewLevel + " 金币 " + result.GoldCost, false);
+            MarkRoleLevelFeedback(character.InstanceId, result.NewLevel);
             RefreshAll();
             ShowCharacterDetailModal(character);
         }
@@ -6608,7 +3477,7 @@ namespace SuperTower.Runtime.UI
             }
 
             SaveGameSilently();
-            AddLog("重置 Lv.1 返金" + result.GoldRefund, false);
+            AddLog("重置到 Lv.1 返还金币 " + result.GoldRefund, false);
             RefreshAll();
             ShowCharacterDetailModal(character);
         }
@@ -6677,7 +3546,7 @@ namespace SuperTower.Runtime.UI
             layout.childControlHeight = true;
             AddText(cell, label, 26, FontStyle.Bold, AccentColor, TextAnchor.MiddleCenter);
             BuildStatLine(cell, "最终", finalValue, TextColor);
-            BuildStatLine(cell, "初值", baseValue, MutedTextColor);
+            BuildStatLine(cell, "初始", baseValue, MutedTextColor);
             BuildAptitudeBar(cell, aptitudeValue, minAptitudeValue, maxAptitudeValue);
         }
 
@@ -6788,107 +3657,6 @@ namespace SuperTower.Runtime.UI
             cardImage.type = Image.Type.Sliced;
         }
 
-        private void ShowDetailModal(string iconKey, string title, List<string> lines)
-        {
-            if (modalLayer == null)
-            {
-                return;
-            }
-
-            ClearChildren(modalLayer);
-            modalLayer.gameObject.SetActive(true);
-
-            var mask = CreatePanel(modalLayer, "ModalMask", new Color(0f, 0f, 0f, 0.58f));
-            Stretch(mask);
-            var maskButton = mask.gameObject.AddComponent<Button>();
-            maskButton.targetGraphic = mask.GetComponent<Image>();
-            maskButton.onClick.AddListener(HideDetailModal);
-
-            var panel = CreatePanel(modalLayer, "DetailPanel", PanelColor);
-            panel.anchorMin = new Vector2(0.08f, 0.22f);
-            panel.anchorMax = new Vector2(0.92f, 0.78f);
-            panel.offsetMin = Vector2.zero;
-            panel.offsetMax = Vector2.zero;
-
-            var layout = panel.gameObject.AddComponent<VerticalLayoutGroup>();
-            layout.padding = new RectOffset(24, 24, 24, 24);
-            layout.spacing = 12f;
-            layout.childControlWidth = true;
-            layout.childControlHeight = true;
-            layout.childForceExpandHeight = false;
-
-            var header = CreateContainer(panel, "Header");
-            SetLayout(header, -1f, 72f, 1f, 0f);
-            var headerLayout = header.gameObject.AddComponent<HorizontalLayoutGroup>();
-            headerLayout.spacing = 12f;
-            headerLayout.childControlHeight = true;
-            headerLayout.childControlWidth = true;
-            headerLayout.childForceExpandWidth = false;
-            AddIconImage(header, iconKey, 58f);
-            var titleText = AddText(header, title, 34, FontStyle.Bold, TextColor, TextAnchor.MiddleLeft);
-            SetLayout(titleText.rectTransform, -1f, 68f, 1f, 0f);
-            CreateTextButton(header, "×", 58f, 58f, AccentColor, HideDetailModal);
-
-            foreach (var line in lines)
-            {
-                AddText(panel, line, 30, FontStyle.Bold, TextColor, TextAnchor.MiddleLeft);
-            }
-        }
-
-        private void ShowSimpleModal(string title, string body)
-        {
-            if (modalLayer == null)
-            {
-                return;
-            }
-
-            ClearChildren(modalLayer);
-            modalLayer.gameObject.SetActive(true);
-
-            var mask = CreatePanel(modalLayer, "SimpleModalMask", new Color(0f, 0f, 0f, 0.58f));
-            Stretch(mask);
-            var maskButton = mask.gameObject.AddComponent<Button>();
-            maskButton.targetGraphic = mask.GetComponent<Image>();
-            maskButton.onClick.AddListener(HideDetailModal);
-
-            var panel = CreatePanel(modalLayer, "SimpleModalPanel", PanelColor);
-            panel.anchorMin = new Vector2(0.07f, 0.18f);
-            panel.anchorMax = new Vector2(0.93f, 0.82f);
-            panel.offsetMin = Vector2.zero;
-            panel.offsetMax = Vector2.zero;
-
-            var layout = panel.gameObject.AddComponent<VerticalLayoutGroup>();
-            layout.padding = new RectOffset(22, 22, 20, 20);
-            layout.spacing = 12f;
-            layout.childControlWidth = true;
-            layout.childControlHeight = false;
-
-            var header = CreateContainer(panel, "Header");
-            SetLayout(header, -1f, 64f, 1f, 0f);
-            var headerLayout = header.gameObject.AddComponent<HorizontalLayoutGroup>();
-            headerLayout.spacing = 10f;
-            headerLayout.childControlHeight = true;
-            headerLayout.childControlWidth = true;
-            headerLayout.childForceExpandWidth = false;
-            var titleText = AddText(header, title, 34, FontStyle.Bold, TextColor, TextAnchor.MiddleLeft);
-            SetLayout(titleText.rectTransform, -1f, 60f, 1f, 0f);
-            CreateTextButton(header, "×", 58f, 58f, AccentColor, HideDetailModal);
-
-            var bodyText = AddText(panel, body, 25, FontStyle.Bold, TextColor, TextAnchor.UpperLeft);
-            SetLayout(bodyText.rectTransform, -1f, -1f, 1f, 1f);
-        }
-
-        private void HideDetailModal()
-        {
-            if (modalLayer == null)
-            {
-                return;
-            }
-
-            ClearChildren(modalLayer);
-            modalLayer.gameObject.SetActive(false);
-        }
-
         private void TryShowEntryStory(TowerStageRecord stage)
         {
             if (stage == null || battlePlaying || suppressEntryStory || activePanel != MainPanel.Tower)
@@ -6945,7 +3713,7 @@ namespace SuperTower.Runtime.UI
             AddIconImage(header, "tower", 58f);
             var title = AddText(header, Tr("TXT_UI_TOWER_ARCHIVE"), 40, FontStyle.Bold, TextColor, TextAnchor.MiddleLeft);
             SetLayout(title.rectTransform, -1f, 68f, 1f, 0f);
-            CreateTextButton(header, "×", 58f, 58f, AccentColor, HideDetailModal);
+            CreateTextButton(header, "关", 58f, 58f, AccentColor, HideDetailModal);
 
             AddStoryArchiveBlock(panel, Tr("TXT_UI_ENTRY_RECORD"), GetStageDisplayTitle(stage), GetTowerStoryText("ENTRY", stage.StageId));
             AddStoryArchiveBlock(panel, Tr("TXT_UI_BOSS_ECHO"), Tr("TXT_UI_BEFORE_BOSS"), GetTowerStoryText("BOSS", stage.StageId));
@@ -6959,7 +3727,7 @@ namespace SuperTower.Runtime.UI
             var layout = block.gameObject.AddComponent<VerticalLayoutGroup>();
             layout.padding = new RectOffset(16, 16, 12, 12);
             layout.spacing = 4f;
-            AddText(block, label + " · " + title, 28, FontStyle.Bold, AccentColor, TextAnchor.MiddleLeft);
+            AddText(block, label + " 路 " + title, 28, FontStyle.Bold, AccentColor, TextAnchor.MiddleLeft);
             var text = AddText(block, body, 28, FontStyle.Normal, TextColor, TextAnchor.UpperLeft);
             SetLayout(text.rectTransform, -1f, 92f, 1f, 0f);
         }
@@ -7194,7 +3962,8 @@ namespace SuperTower.Runtime.UI
             buttonObject.transform.SetParent(parent, false);
             var buttonRect = buttonObject.GetComponent<RectTransform>();
             SetLayout(buttonRect, -1f, 88f, 1f, 0f);
-            AddImage(buttonObject, color);
+            var image = AddImage(buttonObject, color);
+            ApplyPixelButtonSkin(buttonRect, image, ResolvePixelButtonStyle(color), PixelButtonSurface.Icon);
             var button = buttonObject.GetComponent<Button>();
             button.targetGraphic = buttonObject.GetComponent<Image>();
             AddButtonClick(button, onClick);
@@ -7230,7 +3999,8 @@ namespace SuperTower.Runtime.UI
             buttonObject.transform.SetParent(parent, false);
             var buttonRect = buttonObject.GetComponent<RectTransform>();
             SetLayout(buttonRect, -1f, -1f, 1f, 1f);
-            AddImage(buttonObject, color);
+            var image = AddImage(buttonObject, color);
+            ApplyPixelButtonSkin(buttonRect, image, ResolvePixelButtonStyle(color), PixelButtonSurface.Standard);
             var button = buttonObject.GetComponent<Button>();
             button.targetGraphic = buttonObject.GetComponent<Image>();
             AddButtonClick(button, onClick);
@@ -7256,7 +4026,8 @@ namespace SuperTower.Runtime.UI
             buttonObject.transform.SetParent(parent, false);
             var buttonRect = buttonObject.GetComponent<RectTransform>();
             SetLayout(buttonRect, 60f, 60f, 0f, 0f);
-            AddImage(buttonObject, color);
+            var image = AddImage(buttonObject, color);
+            ApplyPixelButtonSkin(buttonRect, image, ResolvePixelButtonStyle(color), PixelButtonSurface.Icon);
             var button = buttonObject.GetComponent<Button>();
             button.targetGraphic = buttonObject.GetComponent<Image>();
             AddButtonClick(button, onClick);
@@ -7276,13 +4047,13 @@ namespace SuperTower.Runtime.UI
             buttonObject.transform.SetParent(parent, false);
             var buttonRect = buttonObject.GetComponent<RectTransform>();
             SetLayout(buttonRect, width, height, 0f, 0f);
-            AddImage(buttonObject, color);
+            var image = AddImage(buttonObject, color);
+            ApplyPixelButtonSkin(buttonRect, image, ResolvePixelButtonStyle(color), PixelButtonSurface.Standard);
             var button = buttonObject.GetComponent<Button>();
             button.targetGraphic = buttonObject.GetComponent<Image>();
             AddButtonClick(button, onClick);
             var text = AddStyledText(buttonRect, label, 22, FontStyle.Bold, TextColor, TextAnchor.MiddleCenter, UiTextStyle.Button, UiTextSurface.Button);
-            text.horizontalOverflow = HorizontalWrapMode.Overflow;
-            text.verticalOverflow = VerticalWrapMode.Overflow;
+            ApplyButtonTextFit(text, 22, 14);
             return button;
         }
 
@@ -7292,13 +4063,13 @@ namespace SuperTower.Runtime.UI
             buttonObject.transform.SetParent(parent, false);
             var buttonRect = buttonObject.GetComponent<RectTransform>();
             SetLayout(buttonRect, width, height, 0f, 0f);
-            AddImage(buttonObject, color);
+            var image = AddImage(buttonObject, color);
+            ApplyPixelButtonSkin(buttonRect, image, ResolvePixelButtonStyle(color), PixelButtonSurface.Standard);
             var button = buttonObject.GetComponent<Button>();
             button.targetGraphic = buttonObject.GetComponent<Image>();
             AddButtonClick(button, onClick);
             var text = AddStyledText(buttonRect, label, 18, FontStyle.Bold, TextColor, TextAnchor.MiddleCenter, UiTextStyle.Button, UiTextSurface.Button);
-            text.horizontalOverflow = HorizontalWrapMode.Overflow;
-            text.verticalOverflow = VerticalWrapMode.Overflow;
+            ApplyButtonTextFit(text, 18, 12);
             return button;
         }
 
@@ -7322,6 +4093,176 @@ namespace SuperTower.Runtime.UI
             return button;
         }
 
+        private void ApplyPixelButtonSkin(RectTransform buttonRect, Image image, PixelButtonStyle style)
+        {
+            ApplyPixelButtonSkin(buttonRect, image, style, PixelButtonSurface.Standard);
+        }
+
+        private void ApplyPixelButtonSkin(RectTransform buttonRect, Image image, PixelButtonStyle style, PixelButtonSurface surface)
+        {
+            if (buttonRect == null || image == null)
+            {
+                return;
+            }
+
+            var palette = ResolvePixelButtonPalette(style);
+            var usesGeneratedSkin = LoadUiSkinSprite(ResolvePixelButtonSkinName(style), new Vector4(34f, 34f, 28f, 28f)) != null;
+            image.sprite = GetPixelButtonBodySprite(style);
+            image.type = Image.Type.Sliced;
+            image.color = usesGeneratedSkin ? Color.white : palette.Body;
+            if (buttonRect.Find("PixelButtonTopSheen") != null)
+            {
+                return;
+            }
+
+            if (usesGeneratedSkin)
+            {
+                return;
+            }
+
+            var top = CreateButtonSkinLayer(buttonRect, "PixelButtonTopSheen", palette.TopSheen);
+            top.anchorMin = new Vector2(0f, 0.58f);
+            top.anchorMax = new Vector2(1f, 1f);
+            top.offsetMin = new Vector2(surface == PixelButtonSurface.Icon ? 5f : 7f, 0f);
+            top.offsetMax = new Vector2(surface == PixelButtonSurface.Icon ? -5f : -7f, surface == PixelButtonSurface.Navigation ? -10f : -6f);
+
+            var bottom = CreateButtonSkinLayer(buttonRect, "PixelButtonBottomShade", palette.BottomShade);
+            bottom.anchorMin = Vector2.zero;
+            bottom.anchorMax = new Vector2(1f, 0.42f);
+            bottom.offsetMin = new Vector2(surface == PixelButtonSurface.Icon ? 5f : 7f, surface == PixelButtonSurface.Navigation ? 8f : 6f);
+            bottom.offsetMax = new Vector2(surface == PixelButtonSurface.Icon ? -5f : -7f, 0f);
+
+            var shadow = buttonRect.gameObject.GetComponent<Outline>();
+            if (shadow == null)
+            {
+                shadow = buttonRect.gameObject.AddComponent<Outline>();
+            }
+
+            shadow.effectColor = palette.DropShadow;
+            shadow.effectDistance = surface == PixelButtonSurface.Standard
+                ? new Vector2(1.1f, -1.4f)
+                : new Vector2(0.8f, -1.2f);
+
+            bottom.SetAsFirstSibling();
+            top.SetAsFirstSibling();
+        }
+
+        private static void ApplyButtonTextFit(Text text, int maxSize, int minSize)
+        {
+            if (text == null)
+            {
+                return;
+            }
+
+            text.horizontalOverflow = HorizontalWrapMode.Wrap;
+            text.verticalOverflow = VerticalWrapMode.Truncate;
+            text.resizeTextForBestFit = true;
+            text.resizeTextMaxSize = maxSize;
+            text.resizeTextMinSize = minSize;
+        }
+
+        private RectTransform CreateButtonSkinLayer(RectTransform parent, string name, Color color)
+        {
+            var layer = CreatePanel(parent, name, color);
+            var layout = layer.gameObject.AddComponent<LayoutElement>();
+            layout.ignoreLayout = true;
+            var image = layer.GetComponent<Image>();
+            image.raycastTarget = false;
+            image.sprite = GetPixelButtonBodySprite();
+            image.type = Image.Type.Sliced;
+            return layer;
+        }
+
+        private static string ResolvePixelButtonSkinName(PixelButtonStyle style)
+        {
+            switch (style)
+            {
+                case PixelButtonStyle.Primary:
+                    return "ui_button_primary";
+                case PixelButtonStyle.Disabled:
+                    return "ui_button_disabled";
+                case PixelButtonStyle.Danger:
+                    return "ui_button_danger";
+                default:
+                    return "ui_button_secondary";
+            }
+        }
+
+        private PixelButtonStyle ResolvePixelButtonStyle(Color color)
+        {
+            if (ColorsApproximatelyEqual(color, AccentColor))
+            {
+                return PixelButtonStyle.Primary;
+            }
+
+            if (ColorsApproximatelyEqual(color, EmptyCardColor) || color.a < 0.55f)
+            {
+                return PixelButtonStyle.Disabled;
+            }
+
+            if (color.r > 0.45f && color.g < 0.22f && color.b < 0.18f)
+            {
+                return PixelButtonStyle.Danger;
+            }
+
+            return PixelButtonStyle.Secondary;
+        }
+
+        private static bool ColorsApproximatelyEqual(Color left, Color right)
+        {
+            return Mathf.Abs(left.r - right.r) < 0.035f
+                && Mathf.Abs(left.g - right.g) < 0.035f
+                && Mathf.Abs(left.b - right.b) < 0.035f
+                && Mathf.Abs(left.a - right.a) < 0.08f;
+        }
+
+        private static PixelButtonPalette ResolvePixelButtonPalette(PixelButtonStyle style)
+        {
+            switch (style)
+            {
+                case PixelButtonStyle.Primary:
+                    return new PixelButtonPalette
+                    {
+                        Body = new Color(0.68f, 0.34f, 0.12f, 1f),
+                        TopSheen = new Color(1f, 0.78f, 0.30f, 0.34f),
+                        BottomShade = new Color(0.20f, 0.10f, 0.045f, 0.42f),
+                        Border = new Color(1f, 0.77f, 0.30f, 0.98f),
+                        InnerRim = new Color(0.16f, 0.075f, 0.03f, 0.72f),
+                        DropShadow = new Color(0.055f, 0.032f, 0.018f, 0.95f),
+                    };
+                case PixelButtonStyle.Disabled:
+                    return new PixelButtonPalette
+                    {
+                        Body = new Color(0.20f, 0.145f, 0.09f, 0.86f),
+                        TopSheen = new Color(0.64f, 0.48f, 0.30f, 0.14f),
+                        BottomShade = new Color(0.045f, 0.032f, 0.022f, 0.50f),
+                        Border = new Color(0.45f, 0.34f, 0.20f, 0.82f),
+                        InnerRim = new Color(0.06f, 0.045f, 0.03f, 0.70f),
+                        DropShadow = new Color(0.02f, 0.014f, 0.01f, 0.78f),
+                    };
+                case PixelButtonStyle.Danger:
+                    return new PixelButtonPalette
+                    {
+                        Body = new Color(0.58f, 0.16f, 0.09f, 1f),
+                        TopSheen = new Color(1f, 0.54f, 0.30f, 0.26f),
+                        BottomShade = new Color(0.12f, 0.028f, 0.018f, 0.48f),
+                        Border = new Color(0.95f, 0.54f, 0.24f, 0.95f),
+                        InnerRim = new Color(0.12f, 0.028f, 0.018f, 0.72f),
+                        DropShadow = new Color(0.045f, 0.014f, 0.008f, 0.92f),
+                    };
+                default:
+                    return new PixelButtonPalette
+                    {
+                        Body = new Color(0.31f, 0.19f, 0.095f, 0.98f),
+                        TopSheen = new Color(0.95f, 0.66f, 0.30f, 0.18f),
+                        BottomShade = new Color(0.07f, 0.045f, 0.026f, 0.48f),
+                        Border = new Color(0.77f, 0.52f, 0.25f, 0.92f),
+                        InnerRim = new Color(0.08f, 0.052f, 0.03f, 0.72f),
+                        DropShadow = new Color(0.025f, 0.016f, 0.010f, 0.90f),
+                    };
+            }
+        }
+
         private void AddButtonClick(Button button, UnityEngine.Events.UnityAction onClick)
         {
             if (button == null)
@@ -7332,11 +4273,61 @@ namespace SuperTower.Runtime.UI
             button.onClick.AddListener(delegate
             {
                 CancelDungeonResultCountdown();
+                PlayButtonPressFeedback(button);
                 if (onClick != null)
                 {
                     onClick.Invoke();
                 }
             });
+        }
+
+        private void PlayButtonPressFeedback(Button button)
+        {
+            if (button == null)
+            {
+                return;
+            }
+
+            var rect = button.GetComponent<RectTransform>();
+            if (rect == null)
+            {
+                return;
+            }
+
+            StartCoroutine(ButtonPressFeedback(rect));
+        }
+
+        private void MarkRoleLevelFeedback(string characterId, int level)
+        {
+            if (string.IsNullOrWhiteSpace(characterId))
+            {
+                return;
+            }
+
+            pendingRoleLevelFeedbackCharacterId = characterId;
+            pendingRoleLevelFeedbackLevel = level;
+        }
+
+        private IEnumerator ButtonPressFeedback(RectTransform rect)
+        {
+            if (rect == null)
+            {
+                yield break;
+            }
+
+            var startScale = rect.localScale;
+            rect.localScale = startScale * 0.94f;
+            yield return null;
+            if (rect != null)
+            {
+                rect.localScale = startScale * 1.03f;
+            }
+
+            yield return null;
+            if (rect != null)
+            {
+                rect.localScale = startScale;
+            }
         }
 
         private Image AddIconImage(RectTransform parent, string iconKey, float size)
@@ -7744,11 +4735,23 @@ namespace SuperTower.Runtime.UI
             return (totalSeconds / 60) + ":" + (totalSeconds % 60).ToString("00");
         }
 
+        private bool IsTutorialOverlayActive()
+        {
+            return tutorialLayer != null
+                && tutorialLayer.gameObject.activeInHierarchy
+                && tutorialLayer.childCount > 0;
+        }
+
         private bool TickBattleTimer(float deltaSeconds)
         {
             if (!battlePlaying || battlePreparing || battleTimeLimitReached)
             {
                 return battleTimeLimitReached;
+            }
+
+            if (IsTutorialOverlayActive())
+            {
+                return false;
             }
 
             battleTimerRemaining = Mathf.Max(0f, battleTimerRemaining - Mathf.Max(0f, deltaSeconds));
@@ -7769,32 +4772,52 @@ namespace SuperTower.Runtime.UI
 
         private float GetBattlePlaybackDelta(float deltaSeconds)
         {
-            return Mathf.Max(0f, deltaSeconds) * BattleBaseAnimationSpeed * GetTowerPlaybackSpeed();
+            if (IsTutorialOverlayActive())
+            {
+                return 0f;
+            }
+
+            return Mathf.Max(0f, deltaSeconds) * BattleBaseAnimationSpeed * GetBattlePlaybackSpeed();
         }
 
         private float GetBattleTimerDelta(float deltaSeconds)
         {
-            return Mathf.Max(0f, deltaSeconds) * GetTowerPlaybackSpeed();
+            if (IsTutorialOverlayActive())
+            {
+                return 0f;
+            }
+
+            return Mathf.Max(0f, deltaSeconds) * GetBattlePlaybackSpeed();
         }
 
-        private float GetTowerPlaybackSpeed()
+        private float GetBattlePlaybackSpeed()
         {
             return Mathf.Clamp(battlePlaybackSpeed, 1f, 5f);
         }
 
+        private float GetNonBattlePlaybackSpeed()
+        {
+            if (battlePlaybackSpeed >= 5f)
+            {
+                return 5f;
+            }
+
+            return battlePlaybackSpeed >= 2f ? 1.5f : 1f;
+        }
+
         private float GetTowerPlaybackDelta(float deltaSeconds)
         {
-            return Mathf.Max(0f, deltaSeconds) * GetTowerPlaybackSpeed();
+            return Mathf.Max(0f, deltaSeconds) * GetNonBattlePlaybackSpeed();
         }
 
         private float GetScaledTowerWaitSeconds(float seconds)
         {
-            return Mathf.Max(0.01f, Mathf.Max(0f, seconds) / GetTowerPlaybackSpeed());
+            return Mathf.Max(0.01f, Mathf.Max(0f, seconds) / GetNonBattlePlaybackSpeed());
         }
 
         private void StartAutomaticTowerRun()
         {
-            if (runtime == null || runtime.State == null || dungeonBattlePlaying)
+            if (runtime == null || runtime.State == null || dungeonBattlePlaying || loginScreenVisible)
             {
                 return;
             }
@@ -7805,6 +4828,23 @@ namespace SuperTower.Runtime.UI
 
         public void EnsureTowerAutomationRunning()
         {
+            if (runtime == null
+                || runtime.State == null
+                || dungeonBattlePlaying
+                || loginScreenVisible
+                || battlePlaying
+                || activeBattle != null)
+            {
+                return;
+            }
+
+            if (!autoMonsterRunning)
+            {
+                StartAutomaticTowerRun();
+                return;
+            }
+
+            EnsureBattleDriver();
         }
 
         private void ResetCurrentStageRunForOnlineEntry()
@@ -7831,7 +4871,7 @@ namespace SuperTower.Runtime.UI
                         yield return PlayBattle(true);
                         if (!lastBattlePlayerWon)
                         {
-                            AddLog("首领战失败，退回本层第1小关", false);
+                            AddLog("小关胜利，准备下一小关", false);
                         }
 
                         continue;
@@ -7932,10 +4972,6 @@ namespace SuperTower.Runtime.UI
             else
             {
                 yield return ShowBattleHudNotice(Tr("TXT_UI_BATTLE_WIN"), rewards, 1.8f);
-                if (bossBattleActive && rewards != null && rewards.AccountLevelUp)
-                {
-                    yield return AnimateLegionLevelReward(rewards);
-                }
             }
 
             ClearPersistentCorpseLootDrops();
@@ -8016,8 +5052,11 @@ namespace SuperTower.Runtime.UI
                 text.rectTransform.anchorMax = hasRewards ? new Vector2(0.66f, 0.90f) : new Vector2(0.96f, 0.90f);
                 text.rectTransform.offsetMin = Vector2.zero;
                 text.rectTransform.offsetMax = Vector2.zero;
-                text.horizontalOverflow = HorizontalWrapMode.Wrap;
+                text.horizontalOverflow = HorizontalWrapMode.Overflow;
                 text.verticalOverflow = VerticalWrapMode.Truncate;
+                text.resizeTextForBestFit = true;
+                text.resizeTextMinSize = 20;
+                text.resizeTextMaxSize = 27;
                 AddTextOutline(text);
 
                 if (hasRewards)
@@ -8051,6 +5090,11 @@ namespace SuperTower.Runtime.UI
 
                 var text = AddCompactText(notice, message, 25, FontStyle.Bold, TextColor, TextAnchor.MiddleLeft);
                 SetLayout(text.rectTransform, 360f, -1f, 0f, 1f);
+                text.horizontalOverflow = HorizontalWrapMode.Overflow;
+                text.verticalOverflow = VerticalWrapMode.Truncate;
+                text.resizeTextForBestFit = true;
+                text.resizeTextMinSize = 18;
+                text.resizeTextMaxSize = 25;
                 text.raycastTarget = false;
                 AddTextOutline(text);
 
@@ -8147,22 +5191,17 @@ namespace SuperTower.Runtime.UI
 
             foreach (var prestige in rewards.FamilyPrestiges)
             {
-                if (prestige != null && prestige.Amount > 0)
+                if (prestige != null && (prestige.Amount > 0 || prestige.SeasonAmount > 0))
                 {
-                    BuildHudRewardIcon(parent, "fusion", PurpleColor, prestige.Amount.ToString());
+                    BuildHudRewardIcon(parent, "fusion", PurpleColor, prestige.Amount + "/" + prestige.SeasonAmount);
                 }
             }
 
-            if (rewards.AccountLevelRewardItems > 0)
+            foreach (var reward in rewards.Inscriptions)
             {
-                BuildHudRewardIcon(parent, "legion", AccentColor, rewards.AccountLevelRewardItems.ToString());
-            }
-
-            foreach (var book in rewards.InscriptionBooks)
-            {
-                if (book != null)
+                if (reward != null && reward.Inscription != null)
                 {
-                    BuildHudRewardIcon(parent, "book", QualityColor(ResolveInscriptionBookQualityId(book.InscriptionBookId)), Math.Max(1, book.Count).ToString());
+                    BuildHudRewardIcon(parent, ResolveInscriptionBookIconKey(reward.Inscription), QualityColor(reward.Inscription.QualityId), "1");
                 }
             }
         }
@@ -8178,8 +5217,7 @@ namespace SuperTower.Runtime.UI
                 || rewards.Diamond > 0
                 || rewards.Characters.Count > 0
                 || rewards.FamilyPrestiges.Count > 0
-                || rewards.AccountLevelRewardItems > 0
-                || rewards.InscriptionBooks.Count > 0;
+                || rewards.Inscriptions.Count > 0;
         }
 
         private void BuildHudRewardIcon(RectTransform parent, string iconKey, Color color, string count)
@@ -8696,7 +5734,7 @@ namespace SuperTower.Runtime.UI
 
         private void UpdateIdleChatterLoop()
         {
-            var shouldRun = activePanel == MainPanel.Tower && activeBattle == null && !battlePlaying && !autoMonsterRunning && runtime != null && runtime.State != null;
+            var shouldRun = activePanel == MainPanel.Tower && activeBattle == null && !battlePlaying && !autoMonsterRunning && !loginScreenVisible && runtime != null && runtime.State != null;
             if (!shouldRun)
             {
                 StopIdleChatterLoop();
@@ -8728,7 +5766,7 @@ namespace SuperTower.Runtime.UI
         private IEnumerator IdleChatterLoop()
         {
             yield return new WaitForSeconds(2.5f);
-            while (activePanel == MainPanel.Tower && activeBattle == null && !battlePlaying && !autoMonsterRunning)
+            while (activePanel == MainPanel.Tower && activeBattle == null && !battlePlaying && !autoMonsterRunning && !loginScreenVisible)
             {
                 if (modalLayer == null || !modalLayer.gameObject.activeSelf)
                 {
@@ -8935,25 +5973,6 @@ namespace SuperTower.Runtime.UI
             }
         }
 
-        private IEnumerator AnimateLegionLevelReward(RewardResult rewards)
-        {
-            if (rewardFlightLayer == null || rewards == null || rewards.AccountLevelRewardItems <= 0 || statusText == null)
-            {
-                yield break;
-            }
-
-            ClearChildren(rewardFlightLayer);
-            rewardFlightLayer.gameObject.SetActive(true);
-
-            var rewardSources = new List<RewardFlightSource>();
-            AddInlineRewardSource(rewardSources, "legion", AccentColor, GetRewardTarget(RewardFlightTarget.AccountLevel), 0, rewardFlightLayer);
-            yield return AnimateSettlementRewards(rewardSources, rewardFlightLayer);
-            yield return PulseLegionLevelText();
-
-            ClearChildren(rewardFlightLayer);
-            rewardFlightLayer.gameObject.SetActive(false);
-        }
-
         private void AddInlineRewardSource(
             List<RewardFlightSource> rewardSources,
             string iconKey,
@@ -9105,7 +6124,12 @@ namespace SuperTower.Runtime.UI
                 return resourceText.rectTransform;
             }
 
-            if (target == RewardFlightTarget.AccountLevel && statusText != null)
+            if (target == RewardFlightTarget.Diamond && diamondText != null)
+            {
+                return diamondText.rectTransform;
+            }
+
+            if (target == RewardFlightTarget.LegionReputation && statusText != null)
             {
                 return statusText.rectTransform;
             }
@@ -9113,7 +6137,7 @@ namespace SuperTower.Runtime.UI
             return navRoot;
         }
 
-        private IEnumerator PulseLegionLevelText()
+        private IEnumerator PulseLegionReputationText()
         {
             if (statusText == null)
             {
@@ -9152,2715 +6176,6 @@ namespace SuperTower.Runtime.UI
             trigger.triggers.Add(entry);
         }
 
-        private IEnumerator AnimateBattle(BattleResult battle)
-        {
-            EnsureActiveBattleViews(battle);
-            if (battle == null || battle.Logs.Count == 0)
-            {
-                var wait = 0f;
-                while (wait < 0.6f)
-                {
-                    var delta = GetBattlePlaybackDelta(Time.deltaTime);
-                    wait += delta;
-                    if (TickBattleTimer(GetBattleTimerDelta(Time.deltaTime)))
-                    {
-                        yield break;
-                    }
-
-                    yield return null;
-                }
-
-                yield break;
-            }
-
-            var endingActionLog = ShouldPlayBattleEndingSlowDeath(battle) ? FindBattleEndingActionLog(battle) : null;
-            var actionRound = 0;
-            foreach (var log in battle.Logs)
-            {
-                if (battleInterrupted || battleTimeLimitReached)
-                {
-                    yield break;
-                }
-
-                var isEndingAction = ReferenceEquals(log, endingActionLog);
-                if (log.ActionType == "State")
-                {
-                    ApplyTargetChanges(log, isEndingAction);
-                    if (isEndingAction)
-                    {
-                        yield return WaitBattleEndingSlowDeaths();
-                    }
-
-                    continue;
-                }
-
-                actionRound++;
-                displayRound = actionRound;
-                if (battleRoundText != null)
-                {
-                    battleRoundText.text = FormatBattleTimer();
-                }
-
-                activeUnitAnimation = StartCoroutine(AnimateAction(log, isEndingAction));
-                yield return activeUnitAnimation;
-                activeUnitAnimation = null;
-                StopActorAnimation();
-            }
-        }
-
-        private BattleActionLog FindBattleEndingActionLog(BattleResult battle)
-        {
-            if (battle == null || battle.Logs == null || battle.Logs.Count == 0)
-            {
-                return null;
-            }
-
-            if (battle.Status != BattleResultStatus.PlayerWin && battle.Status != BattleResultStatus.EnemyWin)
-            {
-                return null;
-            }
-
-            var defeatedSide = battle.Status == BattleResultStatus.PlayerWin ? BattleSide.Enemy : BattleSide.Player;
-            var unitSideById = new Dictionary<string, BattleSide>(StringComparer.Ordinal);
-            var currentHpByUnitId = new Dictionary<string, int>(StringComparer.Ordinal);
-            foreach (var unit in battle.InitialUnits)
-            {
-                if (unit == null || string.IsNullOrWhiteSpace(unit.UnitId))
-                {
-                    continue;
-                }
-
-                unitSideById[unit.UnitId] = unit.Side;
-                currentHpByUnitId[unit.UnitId] = unit.CurrentHp;
-            }
-
-            foreach (var log in battle.Logs)
-            {
-                if (log == null || log.TargetChanges == null)
-                {
-                    continue;
-                }
-
-                var hasDecisiveDeath = false;
-                foreach (var change in log.TargetChanges)
-                {
-                    if (change == null || string.IsNullOrWhiteSpace(change.TargetId))
-                    {
-                        continue;
-                    }
-
-                    currentHpByUnitId[change.TargetId] = change.AfterHp;
-                    if (change.BeforeHp > 0
-                        && change.AfterHp <= 0
-                        && unitSideById.TryGetValue(change.TargetId, out var targetSide)
-                        && targetSide == defeatedSide)
-                    {
-                        hasDecisiveDeath = true;
-                    }
-                }
-
-                if (hasDecisiveDeath && IsBattleSideDefeated(defeatedSide, unitSideById, currentHpByUnitId))
-                {
-                    return log;
-                }
-            }
-
-            return null;
-        }
-
-        private bool ShouldPlayBattleEndingSlowDeath(BattleResult battle)
-        {
-            if (activeBattle != null && activeBattle.Setup != null)
-            {
-                var setup = activeBattle.Setup;
-                if (setup.EncounterType == TowerStageRoute.EncounterBoss)
-                {
-                    return true;
-                }
-
-                if (setup.Stage != null && setup.SubStageIndex >= TowerStageRoute.GetSubStageCount(setup.Stage.StageId))
-                {
-                    return true;
-                }
-            }
-
-            return battle != null && battle.EncounterType == TowerStageRoute.EncounterBoss;
-        }
-
-        private static bool IsBattleSideDefeated(
-            BattleSide side,
-            Dictionary<string, BattleSide> unitSideById,
-            Dictionary<string, int> currentHpByUnitId)
-        {
-            var found = false;
-            foreach (var pair in unitSideById)
-            {
-                if (pair.Value != side)
-                {
-                    continue;
-                }
-
-                found = true;
-                currentHpByUnitId.TryGetValue(pair.Key, out var hp);
-                if (hp > 0)
-                {
-                    return false;
-                }
-            }
-
-            return found;
-        }
-
-        private BattleResult CreateInterruptedBattleResult(BattleResult source)
-        {
-            var result = new BattleResult
-            {
-                Status = BattleResultStatus.EnemyWin,
-                Rounds = Math.Max(1, displayRound)
-            };
-
-            if (source == null)
-            {
-                return result;
-            }
-
-            result.InitialUnits.AddRange(source.InitialUnits);
-            return result;
-        }
-
-        private BattleResult CreateTimedOutBattleResult(BattleResult source)
-        {
-            var result = new BattleResult
-            {
-                Status = BattleResultStatus.EnemyWin,
-                Rounds = Math.Max(1, displayRound),
-            };
-
-            if (source == null)
-            {
-                return result;
-            }
-
-            result.EncounterType = source.EncounterType;
-            result.InitialUnits.AddRange(source.InitialUnits);
-            return result;
-        }
-
-        private void StopActorAnimation()
-        {
-            if (activeUnitAnimation != null)
-            {
-                StopCoroutine(activeUnitAnimation);
-                activeUnitAnimation = null;
-            }
-
-            RestoreActiveActorAnimation();
-
-            foreach (var pair in battleUnitViews)
-            {
-                var view = pair.Value;
-                if (view.Root != null)
-                {
-                    view.Root.localScale = Vector3.one;
-                }
-
-                if (view.AnimationRoot != null)
-                {
-                    view.AnimationRoot.anchoredPosition = view.RestingAnimationPosition;
-                    view.AnimationRoot.localScale = view.RestingAnimationScale;
-                    view.AnimationRoot.localEulerAngles = Vector3.zero;
-                }
-            }
-        }
-
-        private IEnumerator WaitBattleTimerSeconds(float seconds)
-        {
-            var elapsed = 0f;
-            while (elapsed < seconds)
-            {
-                var delta = GetBattlePlaybackDelta(Time.deltaTime);
-                elapsed += delta;
-                if (TickBattleTimer(GetBattleTimerDelta(Time.deltaTime)))
-                {
-                    yield break;
-                }
-
-                yield return null;
-            }
-        }
-
-        private IEnumerator AnimateAction(BattleActionLog log, bool isEndingAction = false)
-        {
-            if (log == null)
-            {
-                yield return WaitBattleTimerSeconds(BattleAttackActionSeconds);
-                yield break;
-            }
-
-            BattleUnitView actorView = null;
-            if (!string.IsNullOrWhiteSpace(log.ActorId))
-            {
-                battleUnitViews.TryGetValue(log.ActorId, out actorView);
-            }
-            var targetView = FindPrimaryTargetView(log);
-            var actorAnimationRoot = GetBattleCardFeedbackRoot(actorView);
-            var useBattleCastPosition = ShouldUseBattleCastPosition(log);
-            var isCastInPlace = useBattleCastPosition || log.ActionType == "Heal" || log.ActionType == "Buff" || log.ActionType == "Debuff" || log.ActionType == "Effect" || log.ActionType == "State";
-            var actionSeconds = isCastInPlace ? BattleCastActionSeconds : BattleAttackActionSeconds;
-            if (useBattleCastPosition)
-            {
-                actionSeconds += BattleCastPositionMoveSeconds + BattleCastPositionSettleSeconds;
-            }
-            AnimateBattleActionGauge(log.ActorId, actorView, 1f, BattleActionGaugeReadyTweenSeconds);
-            if (actorView == null || actorView.Root == null || actorAnimationRoot == null)
-            {
-                yield return WaitBattleTimerSeconds(actionSeconds * 0.50f);
-                if (battleTimeLimitReached)
-                {
-                    yield break;
-                }
-
-                ApplyTargetChanges(log, isEndingAction);
-                if (isEndingAction)
-                {
-                    yield return WaitBattleEndingSlowDeaths();
-                }
-
-                yield return WaitBattleTimerSeconds(actionSeconds * 0.50f);
-                yield break;
-            }
-
-            RestoreActiveActorAnimation();
-            StopShakeCard(actorAnimationRoot);
-            UseCenterScalePivot(actorAnimationRoot);
-            PromoteActorToBattleAnimationLayer(actorAnimationRoot, actorView.Root);
-            activeAnimatedRoot = actorAnimationRoot;
-            activeAnimatedStartPosition = actorAnimationRoot.anchoredPosition;
-            activeAnimatedStartScale = actorAnimationRoot.localScale;
-            activeAnimatedStartRotation = actorAnimationRoot.localEulerAngles;
-            var motionFollowerStarts = CaptureActorMotionFollowerStarts(actorView, actorAnimationRoot);
-            ShowActorSkillName(actorAnimationRoot, log.ActorId, actorView.Side, log.SkillId);
-            var assistAnimations = isCastInPlace ? new List<AssistAttackAnimation>() : PrepareAssistAttackAnimations(log, targetView);
-            const float tableLiftDirection = -1f;
-            var lungeOffset = isCastInPlace ? Vector2.zero : CalculateLungeOffset(actorView, targetView);
-            var castMoveRatio = useBattleCastPosition
-                ? BattleCastPositionMoveSeconds / Math.Max(0.01f, actionSeconds)
-                : 0f;
-            var castSettleRatio = useBattleCastPosition
-                ? BattleCastPositionSettleSeconds / Math.Max(0.01f, actionSeconds)
-                : 0f;
-            var castActionStart = castMoveRatio + castSettleRatio;
-            var castActionScale = useBattleCastPosition
-                ? BattleCastActionSeconds / Math.Max(0.01f, actionSeconds)
-                : 1f;
-            var takeoffEnd = castActionStart + 0.26f * castActionScale;
-            var takeoffPauseEnd = castActionStart + (isCastInPlace ? 0.28f : 0.31f) * castActionScale;
-            var windupEnd = isCastInPlace ? takeoffPauseEnd : castActionStart + 0.49f * castActionScale;
-            var impactTime = castActionStart + (isCastInPlace ? 0.26f : 0.62f) * castActionScale;
-            var recoilEnd = castActionStart + (isCastInPlace ? 0.78f : 0.74f) * castActionScale;
-            var landingStart = castActionStart + 0.86f * castActionScale;
-            var actionStartPosition = useBattleCastPosition ? CalculateCastPosition(actorView, activeAnimatedStartPosition) : activeAnimatedStartPosition;
-            var takeoffPosition = actionStartPosition + new Vector2(0f, tableLiftDirection * CastInPlaceLiftHeight);
-            var hitPosition = activeAnimatedStartPosition + lungeOffset;
-            var takeoffScale = activeAnimatedStartScale * 1.08f;
-            var windupScale = activeAnimatedStartScale * 1.04f;
-            var attackDirection = lungeOffset.sqrMagnitude > 1f ? lungeOffset.normalized : new Vector2(0f, 1f);
-            var windupPullDirection = isCastInPlace
-                ? Vector2.zero
-                : -attackDirection;
-            var windupPosition = takeoffPosition + windupPullDirection * BattleAttackWindupPullDistance;
-            var attackFlightLift = tableLiftDirection * 54f;
-            var hoverPosition = isCastInPlace ? takeoffPosition : hitPosition;
-            var impactPosition = isCastInPlace ? hoverPosition : hitPosition + new Vector2(0f, attackFlightLift);
-            var elapsed = 0f;
-            var applied = false;
-
-            while (elapsed < actionSeconds)
-            {
-                if (battleInterrupted || actorView.Root == null || actorAnimationRoot == null)
-                {
-                    RestoreActorMotionFollowers(motionFollowerStarts);
-                    RestoreActiveActorAnimation();
-                    RestoreAssistAttackAnimations(assistAnimations);
-                    yield break;
-                }
-
-                var delta = GetBattlePlaybackDelta(Time.deltaTime);
-                if (TickBattleTimer(GetBattleTimerDelta(Time.deltaTime)))
-                {
-                    RestoreActorMotionFollowers(motionFollowerStarts);
-                    RestoreActiveActorAnimation();
-                    RestoreAssistAttackAnimations(assistAnimations);
-                    yield break;
-                }
-
-                elapsed += delta;
-                var t = Mathf.Clamp01(elapsed / actionSeconds);
-                if (!applied && t >= impactTime)
-                {
-                    SetActorImpactFrame(
-                        actorAnimationRoot,
-                        isCastInPlace,
-                        hoverPosition,
-                        impactPosition,
-                        activeAnimatedStartScale,
-                        activeAnimatedStartRotation);
-                    ApplyActorMotionFollowerOffset(motionFollowerStarts, actorAnimationRoot.anchoredPosition - activeAnimatedStartPosition);
-                    applied = true;
-                    ApplyTargetChanges(log, isEndingAction);
-                    SetAssistAttackImpactFrames(assistAnimations);
-                    yield return null;
-                    continue;
-                }
-
-                if (t < takeoffEnd)
-                {
-                    if (useBattleCastPosition && t < castMoveRatio)
-                    {
-                        var moveK = t / Math.Max(0.01f, castMoveRatio);
-                        actorAnimationRoot.anchoredPosition = Vector2.Lerp(activeAnimatedStartPosition, actionStartPosition, EaseOut(moveK));
-                        actorAnimationRoot.localScale = activeAnimatedStartScale;
-                    }
-                    else if (useBattleCastPosition && t < castActionStart)
-                    {
-                        actorAnimationRoot.anchoredPosition = actionStartPosition;
-                        actorAnimationRoot.localScale = activeAnimatedStartScale;
-                    }
-                    else
-                    {
-                        var k = useBattleCastPosition
-                            ? (t - castActionStart) / Math.Max(0.01f, takeoffEnd - castActionStart)
-                            : t / takeoffEnd;
-                        actorAnimationRoot.anchoredPosition = Vector2.Lerp(actionStartPosition, takeoffPosition, EaseOut(k));
-                        actorAnimationRoot.localScale = Vector3.Lerp(activeAnimatedStartScale, takeoffScale, k);
-                    }
-
-                    actorAnimationRoot.localEulerAngles = activeAnimatedStartRotation;
-                    UpdateAssistAttackAnimations(assistAnimations, t, takeoffEnd, windupEnd, impactTime, recoilEnd, landingStart);
-                }
-                else if (isCastInPlace && t < landingStart)
-                {
-                    actorAnimationRoot.anchoredPosition = takeoffPosition;
-                    actorAnimationRoot.localScale = takeoffScale;
-                    actorAnimationRoot.localEulerAngles = activeAnimatedStartRotation;
-                    UpdateAssistAttackAnimations(assistAnimations, t, takeoffEnd, windupEnd, impactTime, recoilEnd, landingStart);
-                }
-                else if (t < takeoffPauseEnd)
-                {
-                    actorAnimationRoot.anchoredPosition = takeoffPosition;
-                    actorAnimationRoot.localScale = takeoffScale;
-                    actorAnimationRoot.localEulerAngles = activeAnimatedStartRotation;
-                    UpdateAssistAttackAnimations(assistAnimations, t, takeoffEnd, windupEnd, impactTime, recoilEnd, landingStart);
-                }
-                else if (t < windupEnd)
-                {
-                    var k = (t - takeoffPauseEnd) / (windupEnd - takeoffPauseEnd);
-                    actorAnimationRoot.anchoredPosition = Vector2.Lerp(takeoffPosition, windupPosition, Mathf.SmoothStep(0f, 1f, k));
-                    actorAnimationRoot.localScale = Vector3.Lerp(takeoffScale, windupScale, k);
-                    actorAnimationRoot.localEulerAngles = activeAnimatedStartRotation;
-                    UpdateAssistAttackAnimations(assistAnimations, t, takeoffEnd, windupEnd, impactTime, recoilEnd, landingStart);
-                }
-                else if (t < impactTime)
-                {
-                    var k = (t - windupEnd) / (impactTime - windupEnd);
-                    var attackK = EaseInCubic(k);
-                    var lift = isCastInPlace ? Mathf.Sin(k * Mathf.PI) * 10f : -attackFlightLift * attackK;
-                    actorAnimationRoot.anchoredPosition = isCastInPlace
-                        ? Vector2.Lerp(windupPosition, takeoffPosition, EaseOutCubic(k)) + new Vector2(0f, tableLiftDirection * lift)
-                        : Vector2.Lerp(windupPosition, hitPosition, attackK) + new Vector2(0f, tableLiftDirection * lift);
-                    actorAnimationRoot.localScale = isCastInPlace
-                        ? Vector3.Lerp(windupScale, activeAnimatedStartScale * 1.12f, EaseOut(k))
-                        : Vector3.Lerp(windupScale, activeAnimatedStartScale * 1.26f, attackK);
-                    actorAnimationRoot.localEulerAngles = activeAnimatedStartRotation;
-                    UpdateAssistAttackAnimations(assistAnimations, t, takeoffEnd, windupEnd, impactTime, recoilEnd, landingStart);
-                }
-                else if (t < recoilEnd)
-                {
-                    var k = (t - impactTime) / (recoilEnd - impactTime);
-                    var lift = isCastInPlace ? Mathf.Sin(k * Mathf.PI) * 10f : 0f;
-                    actorAnimationRoot.anchoredPosition = isCastInPlace
-                        ? takeoffPosition
-                        : Vector2.Lerp(impactPosition, takeoffPosition, EaseOutCubic(k));
-                    actorAnimationRoot.localScale = activeAnimatedStartScale * ((isCastInPlace ? 1.12f : 1.26f) - (isCastInPlace ? 0.02f : 0.18f) * k);
-                    actorAnimationRoot.localEulerAngles = activeAnimatedStartRotation;
-                    UpdateAssistAttackAnimations(assistAnimations, t, takeoffEnd, windupEnd, impactTime, recoilEnd, landingStart);
-                }
-                else if (t < landingStart)
-                {
-                    actorAnimationRoot.anchoredPosition = takeoffPosition;
-                    actorAnimationRoot.localScale = activeAnimatedStartScale * (isCastInPlace ? 1.10f : 1.08f);
-                    actorAnimationRoot.localEulerAngles = activeAnimatedStartRotation;
-                    UpdateAssistAttackAnimations(assistAnimations, t, takeoffEnd, windupEnd, impactTime, recoilEnd, landingStart);
-                }
-                else
-                {
-                    var k = (t - landingStart) / (1f - landingStart);
-                    actorAnimationRoot.anchoredPosition = isCastInPlace
-                        ? Vector2.Lerp(takeoffPosition, useBattleCastPosition ? activeAnimatedStartPosition : actionStartPosition, EaseOut(k))
-                        : Vector2.Lerp(takeoffPosition, activeAnimatedStartPosition, EaseOut(k));
-                    actorAnimationRoot.localScale = activeAnimatedStartScale * (1.08f - 0.08f * k);
-                    actorAnimationRoot.localEulerAngles = activeAnimatedStartRotation;
-                    UpdateAssistAttackAnimations(assistAnimations, t, takeoffEnd, windupEnd, impactTime, recoilEnd, landingStart);
-                }
-
-                ApplyActorMotionFollowerOffset(motionFollowerStarts, actorAnimationRoot.anchoredPosition - activeAnimatedStartPosition);
-                yield return null;
-            }
-
-            if (!applied)
-            {
-                ApplyTargetChanges(log, isEndingAction);
-            }
-
-            RestoreActorMotionFollowers(motionFollowerStarts);
-            RestoreActiveActorAnimation();
-            RestoreAssistAttackAnimations(assistAnimations);
-            if (isEndingAction)
-            {
-                yield return WaitBattleEndingSlowDeaths();
-            }
-        }
-
-        private IEnumerator WaitBattleEndingSlowDeaths()
-        {
-            if (!battleEndingSlowDeathStarted)
-            {
-                yield break;
-            }
-
-            var elapsed = 0f;
-            while (battleEndingSlowDeathCount > 0 && elapsed < BattleEndingDeathMaxWaitSeconds)
-            {
-                elapsed += Time.deltaTime;
-                yield return null;
-            }
-        }
-
-        private List<AssistAttackAnimation> PrepareAssistAttackAnimations(BattleActionLog log, BattleUnitView targetView)
-        {
-            var result = new List<AssistAttackAnimation>();
-            if (log == null || log.AssistActorIds == null || log.AssistActorIds.Count == 0)
-            {
-                return result;
-            }
-
-            foreach (var assistActorId in log.AssistActorIds)
-            {
-                if (string.IsNullOrWhiteSpace(assistActorId) || assistActorId == log.ActorId)
-                {
-                    continue;
-                }
-
-                if (!battleUnitViews.TryGetValue(assistActorId, out var assistView) || assistView == null || assistView.AnimationRoot == null)
-                {
-                    continue;
-                }
-
-                var root = assistView.AnimationRoot;
-                StopShakeCard(root);
-                UseCenterScalePivot(root);
-                var start = root.anchoredPosition;
-                var lunge = CalculateAssistLungeOffset(assistView, targetView);
-                result.Add(new AssistAttackAnimation
-                {
-                    Root = root,
-                    StartPosition = start,
-                    ImpactPosition = start + lunge,
-                    StartScale = root.localScale,
-                    StartRotation = root.localEulerAngles,
-                });
-            }
-
-            return result;
-        }
-
-        private static Vector2 CalculateAssistLungeOffset(BattleUnitView assistView, BattleUnitView targetView)
-        {
-            if (assistView == null || assistView.Root == null || targetView == null || targetView.Root == null)
-            {
-                throw new InvalidOperationException("Missing assist lunge view.");
-            }
-
-            var parent = assistView.Root.parent as RectTransform;
-            if (parent == null)
-            {
-                throw new InvalidOperationException("Missing assist lunge parent.");
-            }
-
-            var assistWorld = assistView.Root.TransformPoint(assistView.Root.rect.center);
-            var assistLocal = (Vector2)parent.InverseTransformPoint(assistWorld);
-            var targetWorld = targetView.Root.TransformPoint(targetView.Root.rect.center);
-            var targetLocal = (Vector2)parent.InverseTransformPoint(targetWorld);
-            var delta = targetLocal - assistLocal;
-            if (delta.sqrMagnitude < 1f)
-            {
-                throw new InvalidOperationException("Invalid assist lunge target offset.");
-            }
-
-            return delta.normalized * Mathf.Min(78f, Mathf.Max(46f, delta.magnitude * 0.34f));
-        }
-
-        private static void UpdateAssistAttackAnimations(
-            List<AssistAttackAnimation> animations,
-            float t,
-            float takeoffEnd,
-            float windupEnd,
-            float impactTime,
-            float recoilEnd,
-            float landingStart)
-        {
-            if (animations == null || animations.Count == 0)
-            {
-                return;
-            }
-
-            foreach (var animation in animations)
-            {
-                if (animation.Root == null)
-                {
-                    continue;
-                }
-
-                if (t < windupEnd)
-                {
-                    animation.Root.anchoredPosition = animation.StartPosition;
-                    animation.Root.localScale = animation.StartScale;
-                }
-                else if (t < impactTime)
-                {
-                    var k = EaseInCubic((t - windupEnd) / Math.Max(0.01f, impactTime - windupEnd));
-                    animation.Root.anchoredPosition = Vector2.Lerp(animation.StartPosition, animation.ImpactPosition, k);
-                    animation.Root.localScale = Vector3.Lerp(animation.StartScale, animation.StartScale * 1.16f, k);
-                }
-                else if (t < recoilEnd)
-                {
-                    var k = EaseOutCubic((t - impactTime) / Math.Max(0.01f, recoilEnd - impactTime));
-                    animation.Root.anchoredPosition = Vector2.Lerp(animation.ImpactPosition, animation.StartPosition, k);
-                    animation.Root.localScale = Vector3.Lerp(animation.StartScale * 1.16f, animation.StartScale, k);
-                }
-                else
-                {
-                    animation.Root.anchoredPosition = animation.StartPosition;
-                    animation.Root.localScale = animation.StartScale;
-                }
-
-                animation.Root.localEulerAngles = animation.StartRotation;
-            }
-        }
-
-        private static void SetAssistAttackImpactFrames(List<AssistAttackAnimation> animations)
-        {
-            if (animations == null)
-            {
-                return;
-            }
-
-            foreach (var animation in animations)
-            {
-                if (animation.Root == null)
-                {
-                    continue;
-                }
-
-                animation.Root.anchoredPosition = animation.ImpactPosition;
-                animation.Root.localScale = animation.StartScale * 1.16f;
-                animation.Root.localEulerAngles = animation.StartRotation;
-            }
-        }
-
-        private static void RestoreAssistAttackAnimations(List<AssistAttackAnimation> animations)
-        {
-            if (animations == null)
-            {
-                return;
-            }
-
-            foreach (var animation in animations)
-            {
-                if (animation.Root == null)
-                {
-                    continue;
-                }
-
-                animation.Root.anchoredPosition = animation.StartPosition;
-                animation.Root.localScale = animation.StartScale;
-                animation.Root.localEulerAngles = animation.StartRotation;
-            }
-        }
-
-        private void ApplyTargetChanges(BattleActionLog log, bool isEndingAction = false)
-        {
-            if (isEndingAction)
-            {
-                battleEndingSlowDeathStarted = false;
-                battleEndingSlowDeathCount = 0;
-            }
-
-            var floatingSlotByTargetId = new Dictionary<string, int>(StringComparer.Ordinal);
-            foreach (var change in log.TargetChanges)
-            {
-                var floatingSlot = 0;
-                if (!string.IsNullOrWhiteSpace(change.TargetId))
-                {
-                    floatingSlotByTargetId.TryGetValue(change.TargetId, out floatingSlot);
-                    floatingSlotByTargetId[change.TargetId] = floatingSlot + 1;
-                }
-
-                ApplyHpChange(change, log.ActionType, log.ActorId, floatingSlot, isEndingAction);
-                AccumulateBattleRuntimeStats(log, change);
-            }
-
-            UpdateBattleActionGauges(log);
-            RenderBattleStatsPanel();
-        }
-
-        private void UpdateBattleActionGauges(BattleActionLog log)
-        {
-            if (log == null || log.GaugeStates == null)
-            {
-                return;
-            }
-
-            foreach (var gauge in log.GaugeStates)
-            {
-                if (string.IsNullOrWhiteSpace(gauge.UnitId))
-                {
-                    continue;
-                }
-
-                var ratio = Mathf.Clamp01(gauge.Ratio);
-                battleActionGaugeByUnitId[gauge.UnitId] = ratio;
-                if (battleUnitViews.TryGetValue(gauge.UnitId, out var view))
-                {
-                    AnimateBattleActionGauge(gauge.UnitId, view, ratio, BattleActionGaugeTweenSeconds);
-                }
-            }
-        }
-
-        private void AnimateBattleActionGauge(string unitId, BattleUnitView view, float ratio, float duration)
-        {
-            if (string.IsNullOrWhiteSpace(unitId) || view == null || view.ActionGaugeFill == null)
-            {
-                return;
-            }
-
-            if (battleActionGaugeCoroutines.TryGetValue(unitId, out var running) && running != null)
-            {
-                StopCoroutine(running);
-            }
-
-            battleActionGaugeCoroutines[unitId] = StartCoroutine(AnimateBattleActionGaugeFill(unitId, view, Mathf.Clamp01(ratio), duration));
-        }
-
-        private IEnumerator AnimateBattleActionGaugeFill(string unitId, BattleUnitView view, float targetRatio, float duration)
-        {
-            if (view == null || view.ActionGaugeFill == null)
-            {
-                yield break;
-            }
-
-            var fill = view.ActionGaugeFill;
-            var startRatio = Mathf.Clamp01(fill.anchorMax.x);
-            if (duration <= 0.01f || Mathf.Abs(startRatio - targetRatio) < 0.001f)
-            {
-                SetBattleActionGauge(view, targetRatio);
-                battleActionGaugeCoroutines.Remove(unitId);
-                yield break;
-            }
-
-            var elapsed = 0f;
-            while (elapsed < duration)
-            {
-                if (view.Root == null || fill == null)
-                {
-                    battleActionGaugeCoroutines.Remove(unitId);
-                    yield break;
-                }
-
-                elapsed += GetBattlePlaybackDelta(Time.deltaTime);
-                var k = Mathf.Clamp01(elapsed / duration);
-                SetBattleActionGauge(view, Mathf.Lerp(startRatio, targetRatio, Mathf.SmoothStep(0f, 1f, k)));
-                yield return null;
-            }
-
-            SetBattleActionGauge(view, targetRatio);
-            battleActionGaugeCoroutines.Remove(unitId);
-        }
-
-        private void StopBattleActionGaugeAnimations()
-        {
-            foreach (var pair in battleActionGaugeCoroutines)
-            {
-                if (pair.Value != null)
-                {
-                    StopCoroutine(pair.Value);
-                }
-            }
-
-            battleActionGaugeCoroutines.Clear();
-        }
-
-        private static void SetBattleActionGauge(BattleUnitView view, float ratio)
-        {
-            if (view == null || view.ActionGaugeFill == null)
-            {
-                return;
-            }
-
-            view.ActionGaugeFill.anchorMax = new Vector2(Mathf.Clamp01(ratio), 1f);
-        }
-
-        private void ShowActorSkillName(RectTransform actorRoot, string actorId, BattleSide actorSide, string skillId)
-        {
-            if (actorRoot == null
-                || string.IsNullOrWhiteSpace(skillId)
-                || IsBattleUnitFirstSkill(actorId, actorSide, skillId)
-                || !runtime.Store.SkillById.ContainsKey(skillId))
-            {
-                return;
-            }
-
-            floatingNumberCoroutines.Add(StartCoroutine(FloatingNumber(actorRoot, GetSkillName(skillId), Color.white, PlaneBattleSkillTextFontSize, 0)));
-        }
-
-        private bool IsBattleUnitFirstSkill(string unitId, BattleSide side, string skillId)
-        {
-            var character = FindBattleUnit(unitId, side);
-            return character != null
-                && character.SkillIds != null
-                && character.SkillIds.Length > 0
-                && string.Equals(character.SkillIds[0], skillId, StringComparison.Ordinal);
-        }
-
-        private BattleUnitView FindPrimaryTargetView(BattleActionLog log)
-        {
-            foreach (var change in log.TargetChanges)
-            {
-                if (battleUnitViews.TryGetValue(change.TargetId, out var view) && view.Root != null)
-                {
-                    return view;
-                }
-            }
-
-            foreach (var targetId in log.TargetIds)
-            {
-                if (battleUnitViews.TryGetValue(targetId, out var view) && view.Root != null)
-                {
-                    return view;
-                }
-            }
-
-            return null;
-        }
-
-        private bool ShouldUseBattleCastPosition(BattleActionLog log)
-        {
-            if (log == null)
-            {
-                return false;
-            }
-
-            if (!IsOffensiveBattleAction(log))
-            {
-                return false;
-            }
-
-            if (CountBattleActionTargets(log) > 1)
-            {
-                return true;
-            }
-
-            if (string.IsNullOrWhiteSpace(log.SkillId) || runtime == null || runtime.Store == null)
-            {
-                return false;
-            }
-
-            return runtime.Store.SkillById.TryGetValue(log.SkillId, out var skill)
-                && string.Equals(skill.TargetType, "AllEnemy", StringComparison.Ordinal);
-        }
-
-        private static bool IsOffensiveBattleAction(BattleActionLog log)
-        {
-            return log != null
-                && (string.Equals(log.ActionType, "Damage", StringComparison.Ordinal)
-                    || string.Equals(log.ActionType, "BasicAttack", StringComparison.Ordinal));
-        }
-
-        private static int CountBattleActionTargets(BattleActionLog log)
-        {
-            if (log == null)
-            {
-                return 0;
-            }
-
-            var targetIds = new HashSet<string>(StringComparer.Ordinal);
-            if (log.TargetIds != null)
-            {
-                foreach (var targetId in log.TargetIds)
-                {
-                    if (!string.IsNullOrWhiteSpace(targetId))
-                    {
-                        targetIds.Add(targetId);
-                    }
-                }
-            }
-
-            if (targetIds.Count > 0)
-            {
-                return targetIds.Count;
-            }
-
-            if (log.TargetChanges != null)
-            {
-                foreach (var change in log.TargetChanges)
-                {
-                    if (change != null && !string.IsNullOrWhiteSpace(change.TargetId))
-                    {
-                        targetIds.Add(change.TargetId);
-                    }
-                }
-            }
-
-            return targetIds.Count;
-        }
-
-        private static Vector2 CalculateLungeOffset(BattleUnitView actorView, BattleUnitView targetView)
-        {
-            if (actorView == null || actorView.Root == null || targetView == null || targetView.Root == null)
-            {
-                return new Vector2(0f, 28f);
-            }
-
-            var parent = actorView.Root.parent as RectTransform;
-            if (parent == null)
-            {
-                return new Vector2(0f, 28f);
-            }
-
-            var actorWorld = actorView.Root.TransformPoint(actorView.Root.rect.center);
-            var actorLocal = (Vector2)parent.InverseTransformPoint(actorWorld);
-            var targetWorld = targetView.Root.TransformPoint(targetView.Root.rect.center);
-            var targetLocal = (Vector2)parent.InverseTransformPoint(targetWorld);
-            var delta = targetLocal - actorLocal;
-            if (delta.sqrMagnitude < 1f)
-            {
-                return new Vector2(0f, 28f);
-            }
-
-            var distance = delta.magnitude;
-            return delta.normalized * Mathf.Min(214f, Mathf.Max(72f, distance * 0.66f));
-        }
-
-        private Vector2 CalculateCastPosition(BattleUnitView actorView, Vector2 actorStartPosition)
-        {
-            if (actorView == null || actorView.Root == null || battleAnimationLayer == null)
-            {
-                return actorStartPosition;
-            }
-
-            var field = actorView.Root.parent as RectTransform;
-            if (field == null)
-            {
-                return actorStartPosition;
-            }
-
-            var castAnchor = new Vector2(
-                actorView.Side == BattleSide.Player ? PlaneBattlePlayerCastAnchorX : PlaneBattleEnemyCastAnchorX,
-                PlaneBattleMiddleLaneAnchorY);
-            var castWorld = field.TransformPoint(new Vector3(
-                field.rect.xMin + field.rect.width * castAnchor.x,
-                field.rect.yMin + field.rect.height * castAnchor.y,
-                0f));
-            return (Vector2)battleAnimationLayer.InverseTransformPoint(castWorld) + new Vector2(0f, PlaneBattleUnitVerticalOffset);
-        }
-
-        private static void SetActorImpactFrame(
-            RectTransform actorRoot,
-            bool isCastInPlace,
-            Vector2 hoverPosition,
-            Vector2 hitPosition,
-            Vector3 startScale,
-            Vector3 startRotation)
-        {
-            if (actorRoot == null)
-            {
-                return;
-            }
-
-            actorRoot.anchoredPosition = isCastInPlace ? hoverPosition : hitPosition;
-            actorRoot.localScale = startScale * (isCastInPlace ? 1.10f : 1.26f);
-            actorRoot.localEulerAngles = startRotation;
-        }
-
-        private static Dictionary<RectTransform, Vector2> CaptureActorMotionFollowerStarts(BattleUnitView view, RectTransform actorRoot)
-        {
-            var result = new Dictionary<RectTransform, Vector2>();
-            if (view == null || !view.IsBattlePawn || view.MotionFollowerRoot == null || view.MotionFollowerRoot == actorRoot)
-            {
-                return result;
-            }
-
-            result[view.MotionFollowerRoot] = view.MotionFollowerRoot.anchoredPosition;
-            return result;
-        }
-
-        private static void SetActorActionPosition(
-            RectTransform actorRoot,
-            Vector2 position,
-            Vector2 actorStartPosition,
-            Dictionary<RectTransform, Vector2> motionFollowerStarts)
-        {
-            if (actorRoot == null)
-            {
-                return;
-            }
-
-            actorRoot.anchoredPosition = position;
-            ApplyActorMotionFollowerOffset(motionFollowerStarts, position - actorStartPosition);
-        }
-
-        private static void ApplyActorMotionFollowerOffset(Dictionary<RectTransform, Vector2> motionFollowerStarts, Vector2 offset)
-        {
-            if (motionFollowerStarts == null)
-            {
-                return;
-            }
-
-            foreach (var pair in motionFollowerStarts)
-            {
-                if (pair.Key != null)
-                {
-                    pair.Key.anchoredPosition = pair.Value + offset;
-                }
-            }
-        }
-
-        private static void RestoreActorMotionFollowers(Dictionary<RectTransform, Vector2> motionFollowerStarts)
-        {
-            if (motionFollowerStarts == null)
-            {
-                return;
-            }
-
-            foreach (var pair in motionFollowerStarts)
-            {
-                if (pair.Key != null)
-                {
-                    pair.Key.anchoredPosition = pair.Value;
-                }
-            }
-        }
-
-        private static float EaseIn(float value)
-        {
-            return value * value;
-        }
-
-        private static float EaseInCubic(float value)
-        {
-            return value * value * value;
-        }
-
-        private static float EaseOut(float value)
-        {
-            return 1f - (1f - value) * (1f - value);
-        }
-
-        private static float EaseOutCubic(float value)
-        {
-            var t = 1f - value;
-            return 1f - t * t * t;
-        }
-
-        private static float EaseOutBack(float value)
-        {
-            const float overshoot = 1.72f;
-            var t = value - 1f;
-            return 1f + t * t * ((overshoot + 1f) * t + overshoot);
-        }
-
-        private void ApplyHpChange(BattleTargetChangeLog change, string actionType, string actorId, int floatingSlot, bool isEndingAction = false)
-        {
-            battleCurrentHpByUnitId[change.TargetId] = change.AfterHp;
-            if (!battleUnitViews.TryGetValue(change.TargetId, out var view))
-            {
-                return;
-            }
-
-            if (view.Root == null || view.Fill == null)
-            {
-                return;
-            }
-
-            view.CurrentHp = change.AfterHp;
-            if (change.AfterHp > 0)
-            {
-                SetBattleCardVisible(view, true);
-            }
-
-            var ratio = Mathf.Clamp01(change.AfterHp / (float)Math.Max(1, change.MaxHp));
-            UpdateBattleHpBar(view, ratio, change.AfterHp > change.BeforeHp);
-            if (view.HpText != null)
-            {
-                view.HpText.text = change.AfterHp + "/" + change.MaxHp;
-            }
-            UpdateBattleStatusIcons(view, change);
-            var hasValue = change.Value > 0;
-            var isHeal = actionType == "Heal" && (hasValue || change.DisplayKind == "Heal") || change.AfterHp > change.BeforeHp;
-            var feedbackKind = ResolveCombatFeedbackKind(change, isHeal);
-            var color = ResolveFloatingTextColor(change, isHeal);
-            var label = BuildTargetFloatingLabel(change, isHeal);
-            var isEndingFatalDeath = isEndingAction
-                && change.BeforeHp > 0
-                && change.AfterHp <= 0
-                && ShouldHideDeadBattleCard(change.TargetId, view.Side, actorId);
-            if (string.IsNullOrWhiteSpace(label))
-            {
-                if (feedbackKind != "None" && feedbackKind != "Hit")
-                {
-                    StartBattleFeedbackCoroutine(CombatFeedbackEffect(GetBattleCardFeedbackRoot(view), feedbackKind, isEndingFatalDeath));
-                }
-
-                if (change.DisplayEvent == "GhostStart")
-                {
-                    StartBattleFeedbackCoroutine(GhostDeathCard(view));
-                }
-
-                return;
-            }
-
-            if (feedbackKind != "None")
-            {
-                StartBattleFeedbackCoroutine(CombatFeedbackEffect(GetBattleCardFeedbackRoot(view), feedbackKind, isEndingFatalDeath));
-            }
-
-            var isCritical = IsCriticalDamage(change, isHeal, hasValue);
-            var isGaugeChange = change.DisplayEvent == "Gauge";
-            if (change.DisplayText == "闪避")
-            {
-                StartBattleFeedbackCoroutine(DodgeCardReaction(view));
-            }
-            else if (!isHeal && hasValue && !isGaugeChange && (change.AfterHp > 0 || isEndingFatalDeath))
-            {
-                StartNormalHitCardReaction(view, isEndingFatalDeath);
-            }
-
-            floatingNumberCoroutines.Add(StartCoroutine(isCritical || !isHeal && hasValue && !isGaugeChange
-                ? DamageFloatingNumber(view.Root, label, color, floatingSlot)
-                : FloatingNumber(view.Root, label, color, PlaneBattleFloatingTextFontSize, floatingSlot)));
-            if (change.DisplayEvent == "GhostStart")
-            {
-                StartBattleFeedbackCoroutine(GhostDeathCard(view));
-            }
-            else if (change.DisplayEvent == "GhostRevive")
-            {
-                StartBattleFeedbackCoroutine(ReviveCard(view));
-            }
-
-            if (change.AfterHp <= 0 && ShouldHideDeadBattleCard(change.TargetId, view.Side, actorId))
-            {
-                var showCorpseLoot = view.Side == BattleSide.Enemy && change.BeforeHp > 0;
-                if (isEndingAction && change.BeforeHp > 0)
-                {
-                    battleEndingSlowDeathStarted = true;
-                    StartBattleFeedbackCoroutine(BattleEndingSlowDeathCard(view, showCorpseLoot));
-                }
-                else
-                {
-                    StartBattleFeedbackCoroutine(ShatterDeadBattleCard(view, 0.58f, showCorpseLoot));
-                }
-            }
-        }
-
-        private bool ShouldHideDeadBattleCard(string targetId, BattleSide targetSide, string actorId)
-        {
-            if (!HasStayOnFieldAfterDeathSkill(targetId, targetSide))
-            {
-                return true;
-            }
-
-            return ActorBlocksStayOnFieldAfterDeath(actorId);
-        }
-
-        private bool ActorBlocksStayOnFieldAfterDeath(string actorId)
-        {
-            if (string.IsNullOrWhiteSpace(actorId))
-            {
-                return false;
-            }
-
-            if (battleUnitViews.TryGetValue(actorId, out var actorView))
-            {
-                var actor = FindBattleUnit(actorId, actorView.Side);
-                return HasSkillType(actor, "PassiveExorcism");
-            }
-
-            return HasSkillType(FindBattleUnit(actorId, BattleSide.Player), "PassiveExorcism")
-                || HasSkillType(FindBattleUnit(actorId, BattleSide.Enemy), "PassiveExorcism");
-        }
-
-        private IEnumerator HideDeadBattleCard(BattleUnitView view)
-        {
-            yield return new WaitForSeconds(0.52f);
-            if (view == null || view.Root == null || view.CurrentHp > 0)
-            {
-                yield break;
-            }
-
-            SetBattleCardVisible(view, false);
-        }
-
-        private IEnumerator ShatterDeadBattleCard(BattleUnitView view, float delay, bool showCorpseLoot = false)
-        {
-            if (view == null || view.Root == null)
-            {
-                yield break;
-            }
-
-            yield return new WaitForSeconds(Mathf.Max(0f, delay));
-            yield return ShatterCardVisual(view, true);
-            if (showCorpseLoot)
-            {
-                ShowCorpseLootDrop(view);
-            }
-
-            if (view != null && view.CurrentHp <= 0)
-            {
-                SetBattleCardVisible(view, false);
-            }
-        }
-
-        private IEnumerator BattleEndingSlowDeathCard(BattleUnitView view, bool showCorpseLoot)
-        {
-            battleEndingSlowDeathCount++;
-            yield return SlowEndingDeathCard(view, showCorpseLoot);
-            battleEndingSlowDeathCount = Math.Max(0, battleEndingSlowDeathCount - 1);
-        }
-
-        private void ShowCorpseLootDrop(BattleUnitView view)
-        {
-            var root = view == null ? null : view.Root;
-            var parentLayer = battleAnimationLayer != null ? battleAnimationLayer : (root == null ? null : root.parent as RectTransform);
-            if (root == null || parentLayer == null)
-            {
-                return;
-            }
-
-            var corners = new Vector3[4];
-            root.GetWorldCorners(corners);
-            var worldCenter = (corners[0] + corners[2]) * 0.5f;
-            var localCenter = (Vector2)parentLayer.InverseTransformPoint(worldCenter);
-            var parent = CreateContainer(parentLayer, "CorpseLootDrop");
-            parent.anchorMin = new Vector2(0.5f, 0.5f);
-            parent.anchorMax = new Vector2(0.5f, 0.5f);
-            parent.pivot = new Vector2(0.5f, 0.5f);
-            parent.sizeDelta = new Vector2(160f, 160f);
-            parent.anchoredPosition = localCenter + new Vector2(0f, -20f);
-            parent.SetAsLastSibling();
-            persistentCorpseLootDrops.Add(parent);
-
-            var loot = PickCorpseLootVisuals();
-            for (var i = 0; i < loot.Count; i++)
-            {
-                var item = loot[i];
-                var x = (i - (loot.Count - 1) * 0.5f) * 42f;
-                if (item.ShowBeam)
-                {
-                    CreateLootLightPillar(parent, new Vector2(x, 8f), item.Color);
-                }
-
-                var icon = CreatePanel(parent, "CorpseLootIcon", item.Color);
-                icon.anchorMin = new Vector2(0.5f, 0.5f);
-                icon.anchorMax = new Vector2(0.5f, 0.5f);
-                icon.pivot = new Vector2(0.5f, 0.5f);
-                icon.sizeDelta = new Vector2(34f, 34f);
-                icon.anchoredPosition = new Vector2(x, -8f);
-                var image = icon.GetComponent<Image>();
-                if (icons.TryGetValue(item.IconKey, out var sprite))
-                {
-                    image.sprite = sprite;
-                    image.color = Color.white;
-                    image.preserveAspect = true;
-                }
-            }
-        }
-
-        private List<LootVisualItem> PickCorpseLootVisuals()
-        {
-            var result = new List<LootVisualItem>
-            {
-                new LootVisualItem { IconKey = "gold", Color = Color.white, ShowBeam = false },
-            };
-
-            if (UnityEngine.Random.Range(0, 100) < 18)
-            {
-                result.Add(new LootVisualItem { IconKey = "diamond", Color = new Color(0.36f, 0.88f, 1f, 1f), ShowBeam = true });
-            }
-
-            if (UnityEngine.Random.Range(0, 100) < 35)
-            {
-                var qualities = new[] { "green", "blue", "purple", "orange" };
-                var quality = qualities[UnityEngine.Random.Range(0, qualities.Length)];
-                result.Add(new LootVisualItem
-                {
-                    IconKey = "weapon",
-                    Color = QualityColor(quality),
-                    ShowBeam = quality != "white",
-                });
-            }
-
-            return result;
-        }
-
-        private void CreateLootLightPillar(RectTransform parent, Vector2 position, Color color)
-        {
-            var pillar = CreatePanel(parent, "LootLightPillar", color);
-            pillar.anchorMin = new Vector2(0.5f, 0.5f);
-            pillar.anchorMax = new Vector2(0.5f, 0.5f);
-            pillar.pivot = new Vector2(0.5f, 0f);
-            pillar.sizeDelta = new Vector2(20f, 96f);
-            pillar.anchoredPosition = position + new Vector2(0f, -10f);
-            var image = pillar.GetComponent<Image>();
-            image.color = new Color(color.r, color.g, color.b, 0.42f);
-
-            var core = CreatePanel(parent, "LootLightCore", color);
-            core.anchorMin = new Vector2(0.5f, 0.5f);
-            core.anchorMax = new Vector2(0.5f, 0.5f);
-            core.pivot = new Vector2(0.5f, 0f);
-            core.sizeDelta = new Vector2(7f, 104f);
-            core.anchoredPosition = position + new Vector2(0f, -12f);
-            core.GetComponent<Image>().color = new Color(1f, 1f, 1f, 0.62f);
-        }
-
-        private IEnumerator SlowEndingDeathCard(BattleUnitView view, bool showCorpseLoot = false)
-        {
-            if (view == null || view.Root == null)
-            {
-                yield break;
-            }
-
-            yield return new WaitForSeconds(0.48f);
-            if (view == null || view.Root == null || view.CurrentHp > 0)
-            {
-                yield break;
-            }
-
-            var visual = GetBattleCardFeedbackRoot(view);
-            if (visual != null)
-            {
-                StopShakeCard(visual);
-                var startScale = visual.localScale;
-                var startRotation = visual.localEulerAngles;
-                var leanRotation = startRotation + new Vector3(0f, 0f, view.Side == BattleSide.Player ? 5f : -5f);
-                var elapsed = 0f;
-                const float anticipation = 0.72f;
-                while (elapsed < anticipation)
-                {
-                    if (visual == null || view.Root == null || view.CurrentHp > 0)
-                    {
-                        yield break;
-                    }
-
-                    elapsed += Time.deltaTime;
-                    var t = Mathf.Clamp01(elapsed / anticipation);
-                    visual.localScale = Vector3.Lerp(startScale, startScale * 1.08f, EaseOutBack(t));
-                    visual.localEulerAngles = Vector3.Lerp(startRotation, leanRotation, EaseOut(t));
-                    yield return null;
-                }
-            }
-
-            yield return ShatterCardVisual(view, true, 2.05f);
-            if (showCorpseLoot)
-            {
-                ShowCorpseLootDrop(view);
-            }
-
-            if (view != null && view.CurrentHp <= 0)
-            {
-                SetBattleCardVisible(view, false);
-            }
-        }
-
-        private IEnumerator GhostDeathCard(BattleUnitView view)
-        {
-            if (view == null || view.Root == null)
-            {
-                yield break;
-            }
-
-            yield return ShatterCardVisual(view, false);
-            SetVisualAlpha(view.AnimationRoot, 0.18f);
-        }
-
-        private IEnumerator ShatterCardVisual(BattleUnitView view, bool fadeOut, float duration = 0.68f)
-        {
-            var visual = GetBattleCardFeedbackRoot(view);
-            if (visual == null)
-            {
-                yield break;
-            }
-
-            StopShakeCard(visual);
-            var shardLayer = CreateContainer(visual.parent, fadeOut ? "DeathShatter" : "GhostShatter");
-            Stretch(shardLayer);
-            UseCenterScalePivot(shardLayer);
-            shardLayer.anchoredPosition = Vector2.zero;
-            var shards = CreateCardShatterParticles(shardLayer, fadeOut);
-            SetVisualAlpha(visual, 0f);
-            var elapsed = 0f;
-            while (elapsed < duration)
-            {
-                if (shardLayer == null)
-                {
-                    yield break;
-                }
-
-                elapsed += Time.deltaTime;
-                var t = Mathf.Clamp01(elapsed / duration);
-                foreach (var shard in shards)
-                {
-                    if (shard.Rect == null || shard.Image == null)
-                    {
-                        continue;
-                    }
-
-                    var eased = EaseOutCubic(t);
-                    shard.Rect.anchoredPosition = Vector2.Lerp(shard.Start, shard.End, eased);
-                    shard.Rect.localEulerAngles = new Vector3(0f, 0f, Mathf.Lerp(0f, shard.Rotation, eased));
-                    shard.Rect.localScale = Vector3.one * Mathf.Lerp(shard.StartScale, shard.EndScale, t);
-                    var color = shard.Color;
-                    shard.Image.color = new Color(color.r, color.g, color.b, 1f - EaseIn(t));
-                }
-
-                yield return null;
-            }
-
-            if (shardLayer != null)
-            {
-                Destroy(shardLayer.gameObject);
-            }
-
-            if (!fadeOut)
-            {
-                SetVisualAlpha(visual, 0.18f);
-            }
-        }
-
-        private List<EffectParticle> CreateCardShatterParticles(RectTransform parent, bool fadeOut)
-        {
-            var result = new List<EffectParticle>();
-            var colors = new[]
-            {
-                new Color(0.34f, 0.27f, 0.17f, 1f),
-                new Color(0.18f, 0.13f, 0.08f, 1f),
-                new Color(0.70f, 0.18f, 0.12f, 1f),
-                new Color(0.95f, 0.72f, 0.30f, 1f),
-            };
-            var ends = new[]
-            {
-                new Vector2(-96f, 72f), new Vector2(-66f, 104f), new Vector2(-24f, 118f),
-                new Vector2(28f, 114f), new Vector2(72f, 88f), new Vector2(106f, 48f),
-                new Vector2(116f, -8f), new Vector2(86f, -62f), new Vector2(44f, -102f),
-                new Vector2(-10f, -116f), new Vector2(-58f, -92f), new Vector2(-102f, -48f),
-                new Vector2(-122f, 4f), new Vector2(122f, 34f), new Vector2(4f, 132f),
-                new Vector2(18f, -132f), new Vector2(-38f, 38f), new Vector2(40f, -36f),
-            };
-
-            for (var i = 0; i < ends.Length; i++)
-            {
-                var size = i % 4 == 0 ? 30f : i % 4 == 1 ? 24f : i % 4 == 2 ? 18f : 14f;
-                var start = new Vector2((i % 5 - 2) * 10f, (i / 5 - 1) * 12f);
-                var particle = CreateEffectParticle(parent, "CardShard" + i, start, ends[i], size, colors[i % colors.Length], 0f, 1f, fadeOut ? 0.42f : 0.34f);
-                particle.Rect.sizeDelta = new Vector2(size, size * (i % 2 == 0 ? 0.58f : 0.86f));
-                particle.Rotation = i % 2 == 0 ? 180f + i * 11f : -160f - i * 9f;
-                result.Add(particle);
-            }
-
-            return result;
-        }
-
-        private IEnumerator DodgeCardReaction(BattleUnitView view)
-        {
-            var target = GetBattleCardFeedbackRoot(view);
-            if (target == null)
-            {
-                yield break;
-            }
-
-            var start = target.anchoredPosition;
-            var back = start + GetDodgeRetreatOffset(view);
-            var duration = 0.42f;
-            var elapsed = 0f;
-            while (elapsed < duration)
-            {
-                if (target == null)
-                {
-                    yield break;
-                }
-
-                elapsed += Time.deltaTime;
-                var t = Mathf.Clamp01(elapsed / duration);
-                if (t < 0.34f)
-                {
-                    var k = t / 0.34f;
-                    target.anchoredPosition = Vector2.Lerp(start, back, EaseOut(k));
-                }
-                else if (t < 0.56f)
-                {
-                    target.anchoredPosition = back;
-                }
-                else
-                {
-                    var k = (t - 0.56f) / 0.44f;
-                    target.anchoredPosition = Vector2.Lerp(back, start, EaseOutCubic(k));
-                }
-
-                yield return null;
-            }
-
-            if (target != null)
-            {
-                target.anchoredPosition = start;
-            }
-        }
-
-        private static Vector2 GetDodgeRetreatOffset(BattleUnitView view)
-        {
-            if (view == null)
-            {
-                return new Vector2(0f, -24f);
-            }
-
-            return view.Side == BattleSide.Player ? new Vector2(-34f, 0f) : new Vector2(34f, 0f);
-        }
-
-        private IEnumerator ReviveCard(BattleUnitView view)
-        {
-            if (view == null || view.Root == null)
-            {
-                yield break;
-            }
-
-            SetBattleCardVisible(view, true);
-            SetVisualAlpha(view.AnimationRoot, 1f);
-            yield return CombatFeedbackEffect(GetBattleCardFeedbackRoot(view), "Revive");
-        }
-
-        private static void SetVisualAlpha(RectTransform target, float alpha)
-        {
-            if (target == null)
-            {
-                return;
-            }
-
-            var group = target.GetComponent<CanvasGroup>();
-            if (group == null)
-            {
-                group = target.gameObject.AddComponent<CanvasGroup>();
-            }
-
-            group.alpha = alpha;
-        }
-
-        private static void SetBattleCardVisible(BattleUnitView view, bool visible)
-        {
-            if (view == null || view.Root == null)
-            {
-                return;
-            }
-
-            var group = view.Root.GetComponent<CanvasGroup>();
-            if (group == null)
-            {
-                group = view.Root.gameObject.AddComponent<CanvasGroup>();
-            }
-
-            group.alpha = visible ? 1f : 0f;
-            group.interactable = visible;
-            group.blocksRaycasts = visible;
-        }
-
-        private void UpdateBattleHpBar(BattleUnitView view, float ratio, bool isHeal)
-        {
-            if (view.HpDelayCoroutine != null)
-            {
-                StopCoroutine(view.HpDelayCoroutine);
-                view.HpDelayCoroutine = null;
-            }
-
-            view.Fill.anchorMax = new Vector2(ratio, 1f);
-            if (view.DelayFill == null)
-            {
-                return;
-            }
-
-            if (isHeal)
-            {
-                view.DelayFill.anchorMax = new Vector2(ratio, 1f);
-                return;
-            }
-
-            var currentDelayRatio = view.DelayFill.anchorMax.x;
-            if (currentDelayRatio <= ratio)
-            {
-                view.DelayFill.anchorMax = new Vector2(ratio, 1f);
-                return;
-            }
-
-            view.HpDelayCoroutine = StartCoroutine(AnimateDelayedHpFill(view, currentDelayRatio, ratio));
-        }
-
-        private IEnumerator AnimateDelayedHpFill(BattleUnitView view, float fromRatio, float toRatio)
-        {
-            yield return new WaitForSeconds(0.18f);
-            const float duration = 0.42f;
-            var elapsed = 0f;
-            while (elapsed < duration)
-            {
-                if (view == null || view.DelayFill == null)
-                {
-                    yield break;
-                }
-
-                elapsed += Time.deltaTime;
-                var t = Mathf.Clamp01(elapsed / duration);
-                view.DelayFill.anchorMax = new Vector2(Mathf.Lerp(fromRatio, toRatio, EaseOut(t)), 1f);
-                yield return null;
-            }
-
-            if (view != null && view.DelayFill != null)
-            {
-                view.DelayFill.anchorMax = new Vector2(toRatio, 1f);
-                view.HpDelayCoroutine = null;
-            }
-        }
-
-        private static string ResolveCombatFeedbackKind(BattleTargetChangeLog change, bool isHeal)
-        {
-            if (isHeal)
-            {
-                return "Heal";
-            }
-
-            if (change.DisplayKind == "Buff")
-            {
-                return "Buff";
-            }
-
-            if (change.DisplayKind == "Debuff")
-            {
-                return "Debuff";
-            }
-
-            if (change.DisplayText == "闪避" || change.DisplayEvent == "GhostTick" || change.DisplayEvent == "GhostStart")
-            {
-                return "None";
-            }
-
-            return "Hit";
-        }
-
-        private string BuildTargetFloatingLabel(BattleTargetChangeLog change, bool isHeal)
-        {
-            if (change.DisplayEvent == "GhostStart" || change.DisplayEvent == "GhostTick")
-            {
-                return string.Empty;
-            }
-
-            if (change.Value > 0)
-            {
-                if (change.DisplayEvent == "Gauge")
-                {
-                    return "行动+" + change.Value;
-                }
-
-                return (isHeal ? "+" : "-") + change.Value;
-            }
-
-            if (change.DisplayEvent == "Gauge" && change.Value < 0)
-            {
-                return "行动" + change.Value;
-            }
-
-            if (!string.IsNullOrWhiteSpace(change.DisplayTextId))
-            {
-                return runtime.Language.Get(change.DisplayTextId);
-            }
-
-            return change.DisplayText ?? string.Empty;
-        }
-
-        private static bool IsCriticalDamage(BattleTargetChangeLog change, bool isHeal, bool hasValue)
-        {
-            return !isHeal
-                && hasValue
-                && string.Equals(change.DisplayText, "暴击", StringComparison.Ordinal);
-        }
-
-        private void UpdateBattleStatusIcons(BattleUnitView view, BattleTargetChangeLog change)
-        {
-            if (view == null || view.StatusBar == null || string.IsNullOrWhiteSpace(change.DisplayEffectId))
-            {
-                return;
-            }
-
-            if (change.DisplayKind != "Buff" && change.DisplayKind != "Debuff")
-            {
-                return;
-            }
-
-            if (change.DisplayEvent == "GhostRevive")
-            {
-                view.StatusIcons.RemoveAll(icon => icon.EffectId == "ghost_revive");
-                RenderBattleStatusIcons(view);
-                return;
-            }
-
-            if (change.DisplayEvent == "Remove")
-            {
-                view.StatusIcons.RemoveAll(icon => icon.EffectId == change.DisplayEffectId);
-                RenderBattleStatusIcons(view);
-                return;
-            }
-
-            if (!string.IsNullOrWhiteSpace(change.DisplayEvent)
-                && change.DisplayEvent != "Add"
-                && change.DisplayEvent != "GhostStart"
-                && change.DisplayEvent != "GhostTick")
-            {
-                return;
-            }
-
-            var label = ResolveBattleStatusIconLabel(change);
-            var existing = view.StatusIcons.Find(icon => icon.EffectId == change.DisplayEffectId);
-            if (existing != null)
-            {
-                existing.Label = label;
-                existing.Kind = change.DisplayKind;
-                existing.Undispellable = IsUndispellableStatus(change.DisplayEffectId);
-            }
-            else
-            {
-                if (view.StatusIcons.Count >= 6)
-                {
-                    view.StatusIcons.RemoveAt(0);
-                }
-
-                view.StatusIcons.Add(new BattleStatusIcon
-                {
-                    EffectId = change.DisplayEffectId,
-                    Label = label,
-                    Kind = change.DisplayKind,
-                    Undispellable = IsUndispellableStatus(change.DisplayEffectId),
-                });
-            }
-
-            RenderBattleStatusIcons(view);
-        }
-
-        private string ResolveBattleStatusIconLabel(BattleTargetChangeLog change)
-        {
-            if (change.DisplayEffectId == "ghost_revive")
-            {
-                return Math.Max(0, change.DisplayDuration).ToString();
-            }
-
-            if (runtime.Store.SkillEffectById.TryGetValue(change.DisplayEffectId, out var stackEffect)
-                && (stackEffect.EffectType == "PoisonPercent" || stackEffect.EffectType == "BleedPercent")
-                && change.DisplayStacks > 0)
-            {
-                return Math.Min(9, change.DisplayStacks).ToString();
-            }
-
-            if (runtime.Store.SkillEffectById.TryGetValue(change.DisplayEffectId, out var mechanicEffect)
-                && mechanicEffect.IsMechanic
-                && change.DisplayDuration > 0)
-            {
-                return Math.Max(0, change.DisplayDuration).ToString();
-            }
-
-            var text = string.Empty;
-            if (!string.IsNullOrWhiteSpace(change.DisplayTextId))
-            {
-                text = runtime.Language.Get(change.DisplayTextId);
-            }
-            else if (!string.IsNullOrWhiteSpace(change.DisplayText))
-            {
-                text = change.DisplayText;
-            }
-            else if (runtime.Store.SkillEffectById.TryGetValue(change.DisplayEffectId, out var effect))
-            {
-                text = runtime.Language.Get(effect.NameTextId);
-            }
-
-            if (string.IsNullOrWhiteSpace(text))
-            {
-                text = change.DisplayKind == "Buff" ? "增" : "减";
-            }
-
-            return text.Substring(0, 1);
-        }
-
-        private void RenderBattleStatusIcons(BattleUnitView view)
-        {
-            ClearChildren(view.StatusBar);
-            var iconSize = view.IsBattlePawn ? 22f : BattleCardBodyWidth / 6f;
-            var textSize = view.IsBattlePawn ? 13 : 18;
-            for (var i = 0; i < 6; i++)
-            {
-                if (i >= view.StatusIcons.Count)
-                {
-                    BuildBattleStatusEmptyCell(view.StatusBar, iconSize);
-                    continue;
-                }
-
-                var icon = view.StatusIcons[i];
-                var cell = CreatePanel(view.StatusBar, "StatusIcon", ResolveBattleStatusIconColor(icon.Kind));
-                SetFixedLayout(cell, iconSize, iconSize);
-                cell.GetComponent<Image>().raycastTarget = false;
-                if (icon.Undispellable)
-                {
-                    var outline = cell.gameObject.AddComponent<Outline>();
-                    outline.effectColor = new Color(1f, 1f, 1f, 0.95f);
-                    outline.effectDistance = new Vector2(2f, -2f);
-                }
-
-                var text = AddCompactText(cell, icon.Label, textSize, FontStyle.Bold, TextColor, TextAnchor.MiddleCenter);
-                Stretch(text.rectTransform);
-                AddTextOutline(text);
-            }
-        }
-
-        private static Color ResolveBattleStatusIconColor(string kind)
-        {
-            return kind == "Buff"
-                ? new Color(0.12f, 0.35f, 0.92f, 0.95f)
-                : new Color(0.55f, 0.24f, 0.86f, 0.95f);
-        }
-
-        private bool IsUndispellableStatus(string effectId)
-        {
-            if (effectId == "ghost_revive")
-            {
-                return true;
-            }
-
-            return runtime != null
-                && runtime.Store.SkillEffectById.TryGetValue(effectId, out var effect)
-                && effect.DispelType == "Undispellable";
-        }
-
-        private static Color ResolveFloatingTextColor(BattleTargetChangeLog change, bool isHeal)
-        {
-            if (isHeal)
-            {
-                return new Color(0.35f, 1f, 0.42f, 1f);
-            }
-
-            if (change.DisplayEvent == "Gauge")
-            {
-                return new Color(1f, 0.82f, 0.16f, 1f);
-            }
-
-            if (change.DisplayKind == "Buff")
-            {
-                return new Color(0.25f, 0.55f, 1f, 1f);
-            }
-
-            if (change.DisplayKind == "Debuff")
-            {
-                return new Color(0.72f, 0.38f, 1f, 1f);
-            }
-
-            return new Color(1f, 0.35f, 0.25f, 1f);
-        }
-
-        private void StartNormalHitCardReaction(BattleUnitView view, bool slow = false)
-        {
-            var target = GetBattleCardFeedbackRoot(view);
-            if (target == null)
-            {
-                return;
-            }
-
-            StartShakeCard(target, slow);
-        }
-
-        private static RectTransform GetBattleCardFeedbackRoot(BattleUnitView view)
-        {
-            if (view == null)
-            {
-                return null;
-            }
-
-            return view.AnimationRoot != null ? view.AnimationRoot : view.Body != null ? view.Body : view.Root;
-        }
-
-        private Coroutine StartBattleFeedbackCoroutine(IEnumerator routine)
-        {
-            var coroutine = StartCoroutine(routine);
-            battleFeedbackCoroutines.Add(coroutine);
-            return coroutine;
-        }
-
-        private void PromoteActorToBattleAnimationLayer(RectTransform actorRoot, RectTransform cardReference)
-        {
-            activeAnimatedOriginalParent = null;
-            if (actorRoot == null || battleAnimationLayer == null || actorRoot.parent == battleAnimationLayer)
-            {
-                return;
-            }
-
-            activeAnimatedOriginalParent = actorRoot.parent as RectTransform;
-            if (activeAnimatedOriginalParent == null)
-            {
-                return;
-            }
-
-            activeAnimatedOriginalSiblingIndex = actorRoot.GetSiblingIndex();
-            activeAnimatedOriginalAnchorMin = actorRoot.anchorMin;
-            activeAnimatedOriginalAnchorMax = actorRoot.anchorMax;
-            activeAnimatedOriginalAnchoredPosition = actorRoot.anchoredPosition;
-            activeAnimatedOriginalSizeDelta = actorRoot.sizeDelta;
-            activeAnimatedOriginalOffsetMin = actorRoot.offsetMin;
-            activeAnimatedOriginalOffsetMax = actorRoot.offsetMax;
-            activeAnimatedOriginalPivot = actorRoot.pivot;
-            activeAnimatedOriginalScale = actorRoot.localScale;
-            activeAnimatedOriginalRotation = actorRoot.localEulerAngles;
-
-            var reference = cardReference != null ? cardReference : actorRoot;
-            var corners = new Vector3[4];
-            reference.GetWorldCorners(corners);
-            var localMin = (Vector2)battleAnimationLayer.InverseTransformPoint(corners[0]);
-            var localMax = (Vector2)battleAnimationLayer.InverseTransformPoint(corners[2]);
-            var localCenter = (localMin + localMax) * 0.5f;
-            var localSize = localMax - localMin;
-
-            actorRoot.SetParent(battleAnimationLayer, false);
-            actorRoot.SetAsLastSibling();
-            actorRoot.anchorMin = new Vector2(0.5f, 0.5f);
-            actorRoot.anchorMax = new Vector2(0.5f, 0.5f);
-            actorRoot.pivot = new Vector2(0.5f, 0.5f);
-            actorRoot.sizeDelta = localSize;
-            actorRoot.anchoredPosition = localCenter;
-            actorRoot.localScale = activeAnimatedOriginalScale;
-            actorRoot.localEulerAngles = activeAnimatedOriginalRotation;
-        }
-
-        private void StartShakeCard(RectTransform target, bool slow = false)
-        {
-            if (target == null || target == activeAnimatedRoot)
-            {
-                return;
-            }
-
-            if (activeShakeCoroutines.TryGetValue(target, out var running))
-            {
-                if (running != null)
-                {
-                    StopCoroutine(running);
-                }
-
-                if (shakeStartPositions.TryGetValue(target, out var start))
-                {
-                    target.anchoredPosition = start;
-                }
-            }
-            else
-            {
-                shakeStartPositions[target] = target.anchoredPosition;
-            }
-
-            activeShakeCoroutines[target] = StartCoroutine(ShakeCard(target, shakeStartPositions[target], slow));
-        }
-
-        private void StopShakeCard(RectTransform target)
-        {
-            if (target == null)
-            {
-                return;
-            }
-
-            if (activeShakeCoroutines.TryGetValue(target, out var running) && running != null)
-            {
-                StopCoroutine(running);
-            }
-
-            if (shakeStartPositions.TryGetValue(target, out var start))
-            {
-                target.anchoredPosition = start;
-            }
-
-            activeShakeCoroutines.Remove(target);
-            shakeStartPositions.Remove(target);
-        }
-
-        private IEnumerator ShakeCard(RectTransform target, Vector2 start, bool slow = false)
-        {
-            if (target == null || target == activeAnimatedRoot)
-            {
-                yield break;
-            }
-
-            var duration = slow ? 0.95f : 0.34f;
-            var elapsed = 0f;
-            while (elapsed < duration)
-            {
-                if (target == null)
-                {
-                    yield break;
-                }
-
-                if (target == activeAnimatedRoot)
-                {
-                    target.anchoredPosition = start;
-                    activeShakeCoroutines.Remove(target);
-                    shakeStartPositions.Remove(target);
-                    yield break;
-                }
-
-                elapsed += Time.deltaTime;
-                var t = Mathf.Clamp01(elapsed / duration);
-                var strength = Mathf.Lerp(slow ? 18f : 12f, 0f, EaseOut(t));
-                var phase = Mathf.FloorToInt(t * (slow ? 6f : 10f));
-                var x = phase % 2 == 0 ? strength : -strength;
-                var y = phase % 3 == 0 ? strength * 0.55f : -strength * 0.35f;
-                target.anchoredPosition = start + new Vector2(x, y);
-                yield return null;
-            }
-
-            if (target != null)
-            {
-                target.anchoredPosition = start;
-                activeShakeCoroutines.Remove(target);
-                shakeStartPositions.Remove(target);
-            }
-        }
-
-        private IEnumerator CombatFeedbackEffect(RectTransform parent, string feedbackKind, bool slow = false)
-        {
-            if (parent == null)
-            {
-                yield break;
-            }
-
-            var heal = feedbackKind == "Heal";
-            var buff = feedbackKind == "Buff";
-            var debuff = feedbackKind == "Debuff";
-            var revive = feedbackKind == "Revive";
-            var hit = feedbackKind == "Hit";
-            var effect = CreateContainer(parent, feedbackKind + "Effect");
-            effect.anchorMin = new Vector2(0.5f, 0.5f);
-            effect.anchorMax = new Vector2(0.5f, 0.5f);
-            effect.pivot = new Vector2(0.5f, 0.5f);
-            effect.sizeDelta = new Vector2(PlaneBattleFeedbackLayerSize, PlaneBattleFeedbackLayerSize);
-            UseCenterScalePivot(effect);
-            effect.anchoredPosition = Vector2.zero;
-            var feedbackScale = heal ? PlaneBattleFeedbackScale * 2f : revive ? PlaneBattleFeedbackScale * 1.10f : PlaneBattleFeedbackScale;
-            effect.localScale = Vector3.one * feedbackScale;
-            var layout = effect.gameObject.AddComponent<LayoutElement>();
-            layout.ignoreLayout = true;
-
-            var particles = heal
-                ? CreateHealEffectParticles(effect)
-                : revive
-                    ? CreateReviveEffectParticles(effect)
-                : buff
-                    ? CreateBuffEffectParticles(effect)
-                    : debuff
-                        ? CreateDebuffEffectParticles(effect)
-                : CreateHitEffectParticles(effect);
-            if (hit)
-            {
-                AddHitExplosionCircle(effect, "HitExplosionRingA", 34f, new Color(1f, 0.12f, 0.10f, 0.95f));
-                AddHitExplosionCircle(effect, "HitExplosionRingB", 20f, new Color(0.82f, 0.02f, 0.04f, 0.85f));
-            }
-
-            var duration = slow && hit ? 1.42f : heal ? 0.95f : revive ? 0.95f : hit ? 0.58f : 0.82f;
-            var elapsed = 0f;
-            while (elapsed < duration)
-            {
-                if (effect == null)
-                {
-                    yield break;
-                }
-
-                elapsed += Time.deltaTime;
-                var t = Mathf.Clamp01(elapsed / duration);
-                if (hit)
-                {
-                    UpdateHitExplosionCircles(effect, t);
-                }
-
-                foreach (var particle in particles)
-                {
-                    if (particle.Rect == null || particle.Image == null)
-                    {
-                        continue;
-                    }
-
-                    var localT = Mathf.Clamp01((t - particle.Delay) / Math.Max(0.01f, 1f - particle.Delay));
-                    var eased = hit ? EaseOut(localT) : EaseOutCubic(localT);
-                    particle.Rect.anchoredPosition = Vector2.Lerp(particle.Start, particle.End, eased);
-                    particle.Rect.localScale = Vector3.one * Mathf.Lerp(particle.StartScale, particle.EndScale, localT);
-                    var alpha = Mathf.Sin(localT * Mathf.PI);
-                    if (hit)
-                    {
-                        alpha = 1f - localT;
-                    }
-
-                    var color = particle.Color;
-                    particle.Image.color = new Color(color.r, color.g, color.b, alpha);
-                }
-
-                yield return null;
-            }
-
-            if (effect != null)
-            {
-                Destroy(effect.gameObject);
-            }
-        }
-
-        private IEnumerator CombatSpriteSequenceEffect(RectTransform parent, string prefix, float duration)
-        {
-            if (parent == null || !battleEffectFrames.TryGetValue(prefix, out var frames) || frames.Count == 0)
-            {
-                yield return new WaitForSeconds(duration);
-                yield break;
-            }
-
-            var effectObject = new GameObject(prefix + "Effect", typeof(RectTransform), typeof(Image));
-            effectObject.transform.SetParent(parent, false);
-            effectObject.transform.SetAsLastSibling();
-            var rect = effectObject.GetComponent<RectTransform>();
-            rect.anchorMin = new Vector2(0.5f, 0.5f);
-            rect.anchorMax = new Vector2(0.5f, 0.5f);
-            rect.pivot = new Vector2(0.5f, 0.5f);
-            rect.sizeDelta = new Vector2(PlaneBattleFeedbackLayerSize, PlaneBattleFeedbackLayerSize);
-            rect.anchoredPosition = Vector2.zero;
-            rect.localScale = Vector3.one * PlaneBattleFeedbackScale;
-            var layout = effectObject.AddComponent<LayoutElement>();
-            layout.ignoreLayout = true;
-
-            var image = effectObject.GetComponent<Image>();
-            image.sprite = frames[0];
-            image.color = Color.white;
-            image.preserveAspect = false;
-            image.raycastTarget = false;
-
-            var elapsed = 0f;
-            while (elapsed < duration)
-            {
-                if (image == null)
-                {
-                    yield break;
-                }
-
-                elapsed += Time.deltaTime;
-                var normalized = Mathf.Clamp01(elapsed / Mathf.Max(0.01f, duration));
-                var frameIndex = Mathf.Min(frames.Count - 1, Mathf.FloorToInt(normalized * frames.Count));
-                image.sprite = frames[frameIndex];
-
-                var alpha = normalized < 0.86f ? 1f : 1f - Mathf.Clamp01((normalized - 0.86f) / 0.14f);
-                image.color = new Color(1f, 1f, 1f, alpha);
-                yield return null;
-            }
-
-            if (effectObject != null)
-            {
-                Destroy(effectObject);
-            }
-        }
-
-        private void AddHitExplosionCircle(RectTransform parent, string name, float size, Color color)
-        {
-            var ring = CreatePanel(parent, name, color);
-            ring.anchorMin = new Vector2(0.5f, 0.5f);
-            ring.anchorMax = new Vector2(0.5f, 0.5f);
-            ring.pivot = new Vector2(0.5f, 0.5f);
-            ring.sizeDelta = new Vector2(size, size);
-            ring.anchoredPosition = Vector2.zero;
-            ring.localScale = Vector3.one * 0.12f;
-            var image = ring.GetComponent<Image>();
-            image.sprite = GetHitExplosionCircleSprite();
-            image.raycastTarget = false;
-            var layout = ring.gameObject.AddComponent<LayoutElement>();
-            layout.ignoreLayout = true;
-        }
-
-        private void UpdateHitExplosionCircles(RectTransform effect, float t)
-        {
-            UpdateHitExplosionCircle(effect.Find("HitExplosionRingA") as RectTransform, t, 2.4f, 0.00f);
-            UpdateHitExplosionCircle(effect.Find("HitExplosionRingB") as RectTransform, t, 1.9f, 0.05f);
-        }
-
-        private static void UpdateHitExplosionCircle(RectTransform ring, float t, float maxScale, float delay)
-        {
-            if (ring == null)
-            {
-                return;
-            }
-
-            var localT = Mathf.Clamp01((t - delay) / 0.42f);
-            var eased = EaseOutCubic(localT);
-            ring.localScale = Vector3.one * Mathf.LerpUnclamped(0.12f, maxScale, eased);
-            var image = ring.GetComponent<Image>();
-            if (image != null)
-            {
-                var color = image.color;
-                image.color = new Color(color.r, color.g, color.b, 1f - EaseIn(localT));
-            }
-        }
-
-        private List<EffectParticle> CreateHitEffectParticles(RectTransform parent)
-        {
-            var result = new List<EffectParticle>();
-            var center = Vector2.zero;
-            var colors = new[]
-            {
-                new Color(1f, 0.20f, 0.12f, 1f),
-                new Color(0.88f, 0.04f, 0.06f, 1f),
-                new Color(0.62f, 0.00f, 0.03f, 1f),
-            };
-            var ends = new[]
-            {
-                new Vector2(-76f, 26f), new Vector2(-54f, 58f), new Vector2(-24f, 74f),
-                new Vector2(28f, 72f), new Vector2(64f, 48f), new Vector2(82f, 12f),
-                new Vector2(70f, -38f), new Vector2(26f, -66f), new Vector2(-22f, -62f),
-                new Vector2(-68f, -28f), new Vector2(-90f, 0f), new Vector2(90f, 34f),
-                new Vector2(-34f, 8f), new Vector2(36f, -10f), new Vector2(8f, 86f),
-                new Vector2(-8f, -82f),
-            };
-
-            for (var i = 0; i < ends.Length; i++)
-            {
-                var size = i % 3 == 0 ? 16f : i % 3 == 1 ? 12f : 10f;
-                result.Add(CreateEffectParticle(parent, "HitPixel" + i, center, ends[i], size, colors[i % colors.Length], i * 0.01f, 1.1f, 0.2f));
-            }
-
-            result.Add(CreateEffectParticle(parent, "HitCenterA", new Vector2(-8f, 0f), new Vector2(0f, 0f), 20f, new Color(1f, 0.10f, 0.10f, 1f), 0f, 0.8f, 1.35f));
-            result.Add(CreateEffectParticle(parent, "HitCenterB", new Vector2(8f, 0f), new Vector2(0f, 0f), 14f, new Color(0.74f, 0.00f, 0.04f, 1f), 0.02f, 0.8f, 1.2f));
-            return result;
-        }
-
-        private List<EffectParticle> CreateHealEffectParticles(RectTransform parent)
-        {
-            var result = new List<EffectParticle>();
-            var colors = new[]
-            {
-                new Color(0.32f, 1f, 0.45f, 1f),
-                new Color(0.66f, 1f, 0.58f, 1f),
-                new Color(0.86f, 1f, 0.52f, 1f),
-            };
-            var starts = new[]
-            {
-                new Vector2(-68f, -26f), new Vector2(-44f, -44f), new Vector2(-16f, -52f),
-                new Vector2(18f, -50f), new Vector2(50f, -34f), new Vector2(72f, -12f),
-                new Vector2(-54f, 12f), new Vector2(56f, 16f), new Vector2(-28f, 34f), new Vector2(30f, 38f),
-                new Vector2(-8f, -70f), new Vector2(8f, -72f), new Vector2(-74f, -2f), new Vector2(78f, 4f),
-            };
-
-            for (var i = 0; i < starts.Length; i++)
-            {
-                var end = starts[i] * 0.18f + new Vector2(0f, 76f + i % 4 * 12f);
-                var size = i % 4 == 0 ? 24f : i % 4 == 1 ? 18f : i % 4 == 2 ? 14f : 11f;
-                var particle = CreateEffectParticle(parent, "HealCross" + i, starts[i], end, size, colors[i % colors.Length], i * 0.018f, 0.65f, 1.25f);
-                particle.Image.sprite = GetHealCrossSprite();
-                result.Add(particle);
-            }
-
-            var core = CreateEffectParticle(parent, "HealCrossCore", Vector2.zero, new Vector2(0f, 88f), 28f, new Color(0.58f, 1f, 0.62f, 1f), 0f, 0.8f, 1.35f);
-            core.Image.sprite = GetHealCrossSprite();
-            result.Add(core);
-            return result;
-        }
-
-        private List<EffectParticle> CreateBuffEffectParticles(RectTransform parent)
-        {
-            var result = new List<EffectParticle>();
-            var colors = new[]
-            {
-                new Color(0.24f, 0.56f, 1f, 1f),
-                new Color(0.48f, 0.82f, 1f, 1f),
-                new Color(0.78f, 0.94f, 1f, 1f),
-            };
-            var starts = new[]
-            {
-                new Vector2(-58f, 22f), new Vector2(-32f, -28f), new Vector2(0f, -46f),
-                new Vector2(34f, -24f), new Vector2(58f, 18f), new Vector2(32f, 46f),
-                new Vector2(-30f, 48f), new Vector2(-76f, -2f), new Vector2(76f, 0f),
-                new Vector2(-12f, 12f), new Vector2(16f, 16f), new Vector2(0f, 0f),
-            };
-
-            for (var i = 0; i < starts.Length; i++)
-            {
-                var end = starts[i] * 0.42f + new Vector2(0f, 44f + i % 3 * 10f);
-                var size = i % 3 == 0 ? 18f : i % 3 == 1 ? 13f : 10f;
-                var particle = CreateEffectParticle(parent, "BuffDiamond" + i, starts[i], end, size, colors[i % colors.Length], i * 0.02f, 0.55f, 1.25f);
-                particle.Image.sprite = GetBuffDiamondSprite();
-                result.Add(particle);
-            }
-
-            return result;
-        }
-
-        private List<EffectParticle> CreateReviveEffectParticles(RectTransform parent)
-        {
-            var result = new List<EffectParticle>();
-            var colors = new[]
-            {
-                new Color(1f, 0.08f, 0.10f, 1f),
-                new Color(1f, 0.22f, 0.28f, 1f),
-                new Color(0.78f, 0.00f, 0.08f, 1f),
-            };
-            var starts = new[]
-            {
-                new Vector2(-64f, -34f), new Vector2(-40f, -58f), new Vector2(-12f, -70f),
-                new Vector2(18f, -66f), new Vector2(48f, -48f), new Vector2(70f, -20f),
-                new Vector2(-70f, 0f), new Vector2(68f, 8f), new Vector2(-44f, 28f),
-                new Vector2(42f, 34f), new Vector2(-18f, 12f), new Vector2(18f, 8f),
-                new Vector2(0f, -28f), new Vector2(-8f, 42f), new Vector2(10f, 48f),
-            };
-
-            for (var i = 0; i < starts.Length; i++)
-            {
-                var end = starts[i] * 0.22f + new Vector2(0f, 78f + i % 4 * 11f);
-                var size = i % 4 == 0 ? 24f : i % 4 == 1 ? 18f : i % 4 == 2 ? 13f : 10f;
-                var particle = CreateEffectParticle(parent, "ReviveHeart" + i, starts[i], end, size, colors[i % colors.Length], i * 0.016f, 0.55f, 1.28f);
-                particle.Image.sprite = GetReviveHeartSprite();
-                result.Add(particle);
-            }
-
-            return result;
-        }
-
-        private List<EffectParticle> CreateDebuffEffectParticles(RectTransform parent)
-        {
-            var result = new List<EffectParticle>();
-            var colors = new[]
-            {
-                new Color(0.70f, 0.28f, 1f, 1f),
-                new Color(0.88f, 0.42f, 1f, 1f),
-                new Color(0.54f, 0.18f, 0.92f, 1f),
-            };
-            var starts = new[]
-            {
-                new Vector2(-62f, 38f), new Vector2(-32f, 54f), new Vector2(0f, 62f),
-                new Vector2(34f, 54f), new Vector2(64f, 36f), new Vector2(-46f, 8f),
-                new Vector2(48f, 10f), new Vector2(-18f, 26f), new Vector2(20f, 28f),
-                new Vector2(-72f, 0f), new Vector2(74f, 2f), new Vector2(0f, 18f),
-            };
-
-            for (var i = 0; i < starts.Length; i++)
-            {
-                var end = starts[i] * 0.78f + new Vector2(0f, -74f - i % 3 * 10f);
-                var size = i % 3 == 0 ? 20f : i % 3 == 1 ? 15f : 11f;
-                var particle = CreateEffectParticle(parent, "DebuffMark" + i, starts[i], end, size, colors[i % colors.Length], i * 0.018f, 0.85f, 0.75f);
-                particle.Image.sprite = GetDebuffMarkSprite();
-                result.Add(particle);
-            }
-
-            return result;
-        }
-
-        private EffectParticle CreateEffectParticle(
-            RectTransform parent,
-            string name,
-            Vector2 start,
-            Vector2 end,
-            float size,
-            Color color,
-            float delay,
-            float startScale,
-            float endScale)
-        {
-            var particle = CreatePanel(parent, name, color);
-            particle.anchorMin = new Vector2(0.5f, 0.5f);
-            particle.anchorMax = new Vector2(0.5f, 0.5f);
-            particle.pivot = new Vector2(0.5f, 0.5f);
-            particle.sizeDelta = new Vector2(size, size);
-            particle.anchoredPosition = start;
-            var layout = particle.gameObject.AddComponent<LayoutElement>();
-            layout.ignoreLayout = true;
-            return new EffectParticle
-            {
-                Rect = particle,
-                Image = particle.GetComponent<Image>(),
-                Start = start,
-                End = end,
-                Color = color,
-                Delay = delay,
-                StartScale = startScale,
-                EndScale = endScale,
-            };
-        }
-
-        private IEnumerator FloatingNumber(RectTransform parent, string value, Color color, int fontSize = 52, int floatingSlot = 0)
-        {
-            if (parent == null)
-            {
-                yield break;
-            }
-
-            var delay = GetFloatingSlotDelay(floatingSlot);
-            if (delay > 0f)
-            {
-                yield return new WaitForSeconds(delay);
-            }
-
-            var text = AddText(parent, value, fontSize, FontStyle.Bold, color, TextAnchor.MiddleCenter);
-            AddTextOutline(text);
-            text.horizontalOverflow = HorizontalWrapMode.Overflow;
-            text.verticalOverflow = VerticalWrapMode.Overflow;
-            var rect = text.rectTransform;
-            rect.localScale = ReadableFloatingTextScale(parent);
-            var layout = rect.GetComponent<LayoutElement>();
-            if (layout != null)
-            {
-                layout.ignoreLayout = true;
-            }
-
-            rect.anchorMin = new Vector2(0.05f, 0.45f);
-            rect.anchorMax = new Vector2(0.95f, 1f);
-            rect.offsetMin = Vector2.zero;
-            rect.offsetMax = Vector2.zero;
-
-            var slotOffset = GetFloatingSlotOffset(floatingSlot);
-            var duration = 1.2f;
-            var elapsed = 0f;
-            while (elapsed < duration)
-            {
-                if (rect == null || text == null)
-                {
-                    yield break;
-                }
-
-                elapsed += Time.deltaTime;
-                rect.anchoredPosition = slotOffset * 0.72f + new Vector2(0f, elapsed / duration * 38f);
-                text.color = new Color(color.r, color.g, color.b, 1f - elapsed / duration);
-                yield return null;
-            }
-
-            if (text != null)
-            {
-                Destroy(text.gameObject);
-            }
-        }
-
-        private static Vector3 ReadableFloatingTextScale(RectTransform parent)
-        {
-            if (parent == null || parent.lossyScale.x >= 0f)
-            {
-                return Vector3.one;
-            }
-
-            return new Vector3(-1f, 1f, 1f);
-        }
-
-        private IEnumerator DamageFloatingNumber(RectTransform parent, string value, Color color, int floatingSlot = 0)
-        {
-            if (parent == null)
-            {
-                yield break;
-            }
-
-            var delay = GetFloatingSlotDelay(floatingSlot);
-            if (delay > 0f)
-            {
-                yield return new WaitForSeconds(delay);
-            }
-
-            var text = AddText(parent, value, PlaneBattleDamageTextFontSize, FontStyle.Bold, color, TextAnchor.MiddleCenter);
-            AddTextOutline(text);
-            text.horizontalOverflow = HorizontalWrapMode.Overflow;
-            text.verticalOverflow = VerticalWrapMode.Overflow;
-            text.transform.SetAsLastSibling();
-            var rect = text.rectTransform;
-            var layout = rect.GetComponent<LayoutElement>();
-            if (layout != null)
-            {
-                layout.ignoreLayout = true;
-            }
-
-            rect.anchorMin = new Vector2(0.05f, 0.42f);
-            rect.anchorMax = new Vector2(0.95f, 0.98f);
-            rect.offsetMin = Vector2.zero;
-            rect.offsetMax = Vector2.zero;
-
-            var slotOffset = GetFloatingSlotOffset(floatingSlot);
-            var sideOffset = GetFloatingNumberSideOffset(value) + slotOffset.x;
-            var start = new Vector2(sideOffset * 0.18f, -10f);
-            var pop = new Vector2(sideOffset * 0.78f, 22f + slotOffset.y * 0.72f);
-            var drift = new Vector2(sideOffset * 0.46f, 64f + slotOffset.y * 0.72f);
-            var duration = 1.05f;
-            var elapsed = 0f;
-            while (elapsed < duration)
-            {
-                if (rect == null || text == null)
-                {
-                    yield break;
-                }
-
-                elapsed += Time.deltaTime;
-                var t = Mathf.Clamp01(elapsed / duration);
-                if (t < 0.18f)
-                {
-                    var k = EaseOutBack(t / 0.18f);
-                    rect.anchoredPosition = Vector2.LerpUnclamped(start, pop, k);
-                    rect.localScale = Vector3.one * Mathf.LerpUnclamped(0.48f, 1.26f, k);
-                    text.color = new Color(color.r, color.g, color.b, 1f);
-                }
-                else if (t < 0.38f)
-                {
-                    var k = EaseOut((t - 0.18f) / 0.20f);
-                    rect.anchoredPosition = Vector2.Lerp(pop, pop + new Vector2(0f, 7f), k);
-                    rect.localScale = Vector3.one * Mathf.Lerp(1.26f, 0.98f, k);
-                    text.color = new Color(color.r, color.g, color.b, 1f);
-                }
-                else
-                {
-                    var k = Mathf.Clamp01((t - 0.38f) / 0.62f);
-                    rect.anchoredPosition = Vector2.Lerp(pop + new Vector2(0f, 7f), drift, EaseOut(k));
-                    rect.localScale = Vector3.one * Mathf.Lerp(0.98f, 0.76f, k);
-                    var alpha = 1f - EaseIn(k);
-                    text.color = new Color(color.r, color.g, color.b, alpha);
-                }
-
-                yield return null;
-            }
-
-            if (text != null)
-            {
-                Destroy(text.gameObject);
-            }
-        }
-
-        private IEnumerator CriticalDamageFloatingNumber(RectTransform parent, string value, int floatingSlot = 0)
-        {
-            if (parent == null)
-            {
-                yield break;
-            }
-
-            var delay = GetFloatingSlotDelay(floatingSlot);
-            if (delay > 0f)
-            {
-                yield return new WaitForSeconds(delay);
-            }
-
-            var group = CreateContainer(parent, "CriticalDamageNumber");
-            var groupLayout = group.gameObject.AddComponent<LayoutElement>();
-            groupLayout.ignoreLayout = true;
-            group.anchorMin = new Vector2(0.5f, 0.62f);
-            group.anchorMax = new Vector2(0.5f, 0.62f);
-            group.pivot = new Vector2(0.5f, 0.5f);
-            group.sizeDelta = new Vector2(260f, 82f);
-
-            var iconObject = new GameObject("CriticalIcon", typeof(RectTransform), typeof(Image));
-            iconObject.transform.SetParent(group, false);
-            var iconRect = iconObject.GetComponent<RectTransform>();
-            iconRect.anchorMin = new Vector2(0.5f, 0.5f);
-            iconRect.anchorMax = new Vector2(0.5f, 0.5f);
-            iconRect.pivot = new Vector2(0.5f, 0.5f);
-            iconRect.sizeDelta = new Vector2(42f, 42f);
-            iconRect.anchoredPosition = new Vector2(42f, 0f);
-            var iconImage = iconObject.GetComponent<Image>();
-            iconImage.sprite = icons.TryGetValue("crit", out var critSprite) ? critSprite : icons["stat_atk"];
-            iconImage.color = new Color(1f, 0.86f, 0.20f, 1f);
-
-            var text = AddText(group, value, PlaneBattleCriticalTextFontSize, FontStyle.Bold, new Color(1f, 0.94f, 0.08f, 1f), TextAnchor.MiddleCenter);
-            AddTextOutline(text);
-            text.horizontalOverflow = HorizontalWrapMode.Overflow;
-            text.verticalOverflow = VerticalWrapMode.Overflow;
-            text.transform.SetAsLastSibling();
-            var textRect = text.rectTransform;
-            var textLayout = textRect.GetComponent<LayoutElement>();
-            if (textLayout != null)
-            {
-                textLayout.ignoreLayout = true;
-            }
-
-            textRect.anchorMin = new Vector2(0.5f, 0.5f);
-            textRect.anchorMax = new Vector2(0.5f, 0.5f);
-            textRect.pivot = new Vector2(0.5f, 0.5f);
-            textRect.sizeDelta = new Vector2(220f, 78f);
-            textRect.anchoredPosition = new Vector2(-30f, 0f);
-
-            group.transform.SetAsLastSibling();
-            var slotOffset = GetFloatingSlotOffset(floatingSlot);
-            var sideOffset = GetFloatingNumberSideOffset(value) * 0.92f + slotOffset.x;
-            var start = new Vector2(sideOffset * 0.16f, -18f);
-            var pop = new Vector2(sideOffset * 0.80f, 34f + slotOffset.y * 0.72f);
-            var slam = pop + new Vector2(sideOffset * 0.12f, 14f);
-            var drift = new Vector2(sideOffset * 0.30f, 82f + slotOffset.y * 0.72f);
-            var duration = 1.22f;
-            var elapsed = 0f;
-            while (elapsed < duration)
-            {
-                if (group == null || text == null || iconRect == null || iconImage == null)
-                {
-                    yield break;
-                }
-
-                elapsed += Time.deltaTime;
-                var t = Mathf.Clamp01(elapsed / duration);
-                if (t < 0.16f)
-                {
-                    var k = EaseOutBack(t / 0.16f);
-                    group.anchoredPosition = Vector2.LerpUnclamped(start, pop, k);
-                    group.localScale = Vector3.one * Mathf.LerpUnclamped(0.36f, 1.55f, k);
-                    iconRect.localRotation = Quaternion.Euler(0f, 0f, Mathf.LerpUnclamped(-22f, 10f, k));
-                    SetCriticalFloatingAlpha(text, iconImage, 1f);
-                }
-                else if (t < 0.34f)
-                {
-                    var k = EaseOut((t - 0.16f) / 0.18f);
-                    group.anchoredPosition = Vector2.Lerp(pop, slam, k);
-                    group.localScale = Vector3.one * Mathf.Lerp(1.55f, 1.08f, k);
-                    iconRect.localRotation = Quaternion.Euler(0f, 0f, Mathf.Lerp(10f, -8f, k));
-                    SetCriticalFloatingAlpha(text, iconImage, 1f);
-                }
-                else
-                {
-                    var k = Mathf.Clamp01((t - 0.34f) / 0.66f);
-                    group.anchoredPosition = Vector2.Lerp(slam, drift, EaseOut(k));
-                    group.localScale = Vector3.one * Mathf.Lerp(1.08f, 0.78f, k);
-                    iconRect.localRotation = Quaternion.Euler(0f, 0f, Mathf.Lerp(-8f, 18f, k));
-                    SetCriticalFloatingAlpha(text, iconImage, 1f - EaseIn(k));
-                }
-
-                yield return null;
-            }
-
-            if (group != null)
-            {
-                Destroy(group.gameObject);
-            }
-        }
-
-        private static void SetCriticalFloatingAlpha(Text text, Image icon, float alpha)
-        {
-            if (text != null)
-            {
-                var textColor = text.color;
-                text.color = new Color(textColor.r, textColor.g, textColor.b, alpha);
-            }
-
-            if (icon != null)
-            {
-                var iconColor = icon.color;
-                icon.color = new Color(iconColor.r, iconColor.g, iconColor.b, alpha);
-            }
-        }
-
-        private static float GetFloatingNumberSideOffset(string value)
-        {
-            var hash = string.IsNullOrEmpty(value) ? 0 : value.GetHashCode();
-            return hash % 2 == 0 ? -24f : 24f;
-        }
-
-        private static Vector2 GetFloatingSlotOffset(int floatingSlot)
-        {
-            if (floatingSlot <= 0)
-            {
-                return Vector2.zero;
-            }
-
-            var lane = (floatingSlot - 1) % 4;
-            var row = (floatingSlot - 1) / 4;
-            var x = lane == 0 ? -128f : lane == 1 ? 128f : lane == 2 ? -72f : 72f;
-            var y = 46f + row * 54f;
-            return new Vector2(x, y);
-        }
-
-        private static float GetFloatingSlotDelay(int floatingSlot)
-        {
-            return Mathf.Min(0.18f, Math.Max(0, floatingSlot) * 0.055f);
-        }
-
-        private void StopFloatingNumbers()
-        {
-            StopActorAnimation();
-            StopFloatingFeedback();
-        }
-
-        private void StopFloatingFeedback()
-        {
-            StopShakeFeedback();
-            StopBattleHpDelayFeedback();
-            ClearPersistentCorpseLootDrops();
-            foreach (var coroutine in floatingNumberCoroutines)
-            {
-                if (coroutine != null)
-                {
-                    StopCoroutine(coroutine);
-                }
-            }
-
-            floatingNumberCoroutines.Clear();
-            foreach (var coroutine in battleFeedbackCoroutines)
-            {
-                if (coroutine != null)
-                {
-                    StopCoroutine(coroutine);
-                }
-            }
-
-            battleFeedbackCoroutines.Clear();
-            battleEndingSlowDeathStarted = false;
-            battleEndingSlowDeathCount = 0;
-        }
-
-        private void ClearPersistentCorpseLootDrops()
-        {
-            foreach (var drop in persistentCorpseLootDrops)
-            {
-                if (drop != null)
-                {
-                    Destroy(drop.gameObject);
-                }
-            }
-
-            persistentCorpseLootDrops.Clear();
-        }
-
-        private void StopBattleHpDelayFeedback()
-        {
-            foreach (var pair in battleUnitViews)
-            {
-                var view = pair.Value;
-                if (view == null || view.HpDelayCoroutine == null)
-                {
-                    continue;
-                }
-
-                StopCoroutine(view.HpDelayCoroutine);
-                view.HpDelayCoroutine = null;
-            }
-        }
-
-        private void StopShakeFeedback()
-        {
-            foreach (var pair in activeShakeCoroutines)
-            {
-                if (pair.Value != null)
-                {
-                    StopCoroutine(pair.Value);
-                }
-            }
-
-            foreach (var pair in shakeStartPositions)
-            {
-                if (pair.Key != null)
-                {
-                    pair.Key.anchoredPosition = pair.Value;
-                }
-            }
-
-            activeShakeCoroutines.Clear();
-            shakeStartPositions.Clear();
-        }
 
         private void CaptureBattleHpSnapshot(BattleResult battle)
         {
@@ -11997,7 +6312,7 @@ namespace SuperTower.Runtime.UI
             }
             catch (Exception ex)
             {
-                AddLog("小怪异常：" + ex.Message);
+                AddLog("灏忔€紓甯革細" + ex.Message);
             }
         }
 
@@ -12033,15 +6348,19 @@ namespace SuperTower.Runtime.UI
             AddLog(load.Success ? "Load success" : "Load failed: " + load.Reason);
             if (load.Success)
             {
-                EnsureTowerAutomationRunning();
+                activePanel = MainPanel.Tower;
+                RefreshAll();
+                ShowLoginScreen();
             }
         }
 
         private void ResetAccount()
         {
             StopBattlePlayback();
+            StopAutomaticTowerRun();
             var delete = runtime.DeleteSave();
             runtime.StartNewGame();
+            ResetBattleTagStateForNewAccount();
             var save = runtime.SaveGame();
             if (!delete.Success)
             {
@@ -12052,14 +6371,16 @@ namespace SuperTower.Runtime.UI
                 AddLog(save.Success ? "Account reset" : "Account reset, save failed: " + save.Reason);
             }
 
-            EnsureTowerAutomationRunning();
+            activePanel = MainPanel.Tower;
+            RefreshAll();
+            ShowLoginScreen();
         }
 
         private void RunRegression()
         {
             var suite = new GameRuntimeRegressionSuite(runtime.Store);
             var result = suite.Run();
-            AddLog(result.Success ? "测试通过 " + result.Passed.Count : "测试失败 " + result.Failed.Count);
+            AddLog(result.Success ? "娴嬭瘯閫氳繃 " + result.Passed.Count : "娴嬭瘯澶辫触 " + result.Failed.Count);
             foreach (var failed in result.Failed)
             {
                 AddLog("[FAIL] " + failed);
@@ -12076,6 +6397,12 @@ namespace SuperTower.Runtime.UI
             battleTimeLimitReached = false;
             pendingMonsterTravel = false;
             activeBattle = null;
+            if (towerAdvanceCoroutine != null)
+            {
+                StopCoroutine(towerAdvanceCoroutine);
+                towerAdvanceCoroutine = null;
+            }
+
             displayRound = 0;
             battleTimerRemaining = 0f;
             battleCurrentHpByUnitId.Clear();
@@ -12083,6 +6410,17 @@ namespace SuperTower.Runtime.UI
             StopBattleActionGaugeAnimations();
             StopIdleChatterLoop();
             StopFloatingNumbers();
+            if (battleCoroutine != null)
+            {
+                StopCoroutine(battleCoroutine);
+                battleCoroutine = null;
+            }
+        }
+
+        private void StopAutomaticTowerRun()
+        {
+            autoMonsterRunning = false;
+            StopIdleChatterLoop();
             if (battleCoroutine != null)
             {
                 StopCoroutine(battleCoroutine);
@@ -12108,7 +6446,7 @@ namespace SuperTower.Runtime.UI
         {
             if (run.Battle == null)
             {
-                AddLog(title + "鏃犵粨鏋?", refresh);
+                AddLog(title + "閺冪姷绮ㄩ弸?", refresh);
                 return;
             }
 
@@ -12119,10 +6457,6 @@ namespace SuperTower.Runtime.UI
                 text.Append(" 金").Append(run.Rewards.Gold)
                     .Append(" 钻").Append(run.Rewards.Diamond)
                     .Append(" 人").Append(run.Rewards.Characters.Count);
-                if (run.Rewards.AccountLevelUp)
-                {
-                    text.Append(" 军团等级").Append(runtime.State.AccountLevel);
-                }
             }
 
             AddLog(text.ToString(), refresh);
@@ -12242,7 +6576,7 @@ namespace SuperTower.Runtime.UI
 
         private void BuildFusionMaterialPicker(RectTransform parent)
         {
-            AddSectionHeader(parent, "待命材料", "team");
+            AddSectionHeader(parent, "寰呭懡鏉愭枡", "team");
             var materials = GetFusionMaterials();
             if (materials.Count == 0)
             {
@@ -12290,8 +6624,8 @@ namespace SuperTower.Runtime.UI
             actionLayout.childControlHeight = true;
             actionLayout.childControlWidth = true;
             actionLayout.childForceExpandWidth = false;
-            CreateCompactIconButton(actions, "放入A", "fusion", 100f, selectedAsFirst ? EmptyCardColor : AccentColor, delegate { SelectFusionMaterial(character.InstanceId, true); });
-            CreateCompactIconButton(actions, "放入B", "fusion", 100f, selectedAsSecond ? EmptyCardColor : AccentColor, delegate { SelectFusionMaterial(character.InstanceId, false); });
+            CreateCompactIconButton(actions, "鏀惧叆A", "fusion", 100f, selectedAsFirst ? EmptyCardColor : AccentColor, delegate { SelectFusionMaterial(character.InstanceId, true); });
+            CreateCompactIconButton(actions, "鏀惧叆B", "fusion", 100f, selectedAsSecond ? EmptyCardColor : AccentColor, delegate { SelectFusionMaterial(character.InstanceId, false); });
             CreateCompactIconButton(actions, "详情", "team", 100f, CardColor, delegate { ShowCharacterDetail(character); });
         }
 
@@ -12321,10 +6655,10 @@ namespace SuperTower.Runtime.UI
         {
             if (materials == null || materials.Count < 2)
             {
-                return "请选择材料";
+                return "璇烽€夋嫨鏉愭枡";
             }
 
-            return IsSameHeroForUi(materials[0], materials[1]) ? "洗炼" : "融合";
+            return IsSameHeroForUi(materials[0], materials[1]) ? "娲楃偧" : "铻嶅悎";
         }
 
         private string BuildFusionModeHint(List<CharacterInstance> materials)
@@ -12470,7 +6804,7 @@ namespace SuperTower.Runtime.UI
                 return prefix;
             }
 
-            return prefix + "·" + name;
+            return prefix + "路" + name;
         }
 
         private string ShortBattleUnitName(string unitId, BattleSide side)
@@ -12823,7 +7157,7 @@ namespace SuperTower.Runtime.UI
 
         private static string RowDisplayName(string row)
         {
-            return row == "Back" ? "后排" : "前排";
+            return row == "Back" ? "鍚庢帓" : "鍓嶆帓";
         }
 
         private static string CharacterPositionText(CharacterInstance character)
@@ -12884,7 +7218,7 @@ namespace SuperTower.Runtime.UI
                 return character.EnemyType;
             }
 
-            return IsMonsterCharacter(character) ? "怪物" : "小人";
+            return IsMonsterCharacter(character) ? "鎬墿" : "灏忎汉";
         }
 
         private List<string> GetSkillIds(CharacterInstance character)
@@ -13030,11 +7364,29 @@ namespace SuperTower.Runtime.UI
             return ResolveSkillIconKey(skillId, false);
         }
 
-        private string ResolveInscriptionIconKey(string inscriptionBookId)
+        private string ResolveInscriptionIconKey(string inscriptionId)
+        {
+            if (runtime != null
+                && runtime.State != null
+                && runtime.State.Inscriptions != null)
+            {
+                foreach (var inscription in runtime.State.Inscriptions)
+                {
+                    if (inscription != null && inscription.InstanceId == inscriptionId)
+                    {
+                        return ResolveInscriptionTemplateIconKey(inscription.TemplateId);
+                    }
+                }
+            }
+
+            return ResolveInscriptionTemplateIconKey(inscriptionId);
+        }
+
+        private string ResolveInscriptionTemplateIconKey(string templateId)
         {
             if (runtime != null
                 && runtime.Store != null
-                && runtime.Store.InscriptionBookById.TryGetValue(inscriptionBookId, out var book)
+                && runtime.Store.InscriptionBookById.TryGetValue(templateId, out var book)
                 && !string.IsNullOrWhiteSpace(book.IconId)
                 && icons.ContainsKey(book.IconId))
             {
@@ -13126,21 +7478,12 @@ namespace SuperTower.Runtime.UI
                 builder.Append(name);
                 if (isLocked)
                 {
-                    builder.Append(" <color=#AFA38B>未解锁</color>");
+                    builder.Append(" <color=#AFA38B>鏈В閿?/color>");
                 }
                 else
                 {
                     builder.Append(" Lv.");
                     builder.Append(previewLevel);
-                }
-
-                if (isActive)
-                {
-                    var cooldown = ResolveSkillCooldown(skill, previewLevel);
-                    builder.AppendLine();
-                    builder.Append("<color=#66D978>");
-                    builder.Append(cooldown > 0 ? "冷却 " + cooldown + " 回合" : "无冷却");
-                    builder.Append("</color>");
                 }
 
                 if (!string.IsNullOrWhiteSpace(desc))
@@ -13209,23 +7552,8 @@ namespace SuperTower.Runtime.UI
                 var previewLevel = Mathf.Clamp(skillLevel <= 0 ? 1 : skillLevel, 1, GetSkillDisplayMaxLevel(skill, skillIndex));
                 var desc = ColorizeSkillEffectNames(BuildCurrentStructuredSkillDescription(skill, previewLevel), skill);
                 var builder = new StringBuilder();
-                var isActive = skill.SkillCategory == "Active";
-
-                if (isActive)
-                {
-                    var cooldown = ResolveSkillCooldown(skill, previewLevel);
-                    builder.Append("<color=#66D978>");
-                    builder.Append(cooldown > 0 ? "冷却 " + cooldown + " 回合" : "无冷却");
-                    builder.Append("</color>");
-                }
-
                 if (!string.IsNullOrWhiteSpace(desc))
                 {
-                    if (builder.Length > 0)
-                    {
-                        builder.AppendLine();
-                    }
-
                     builder.Append(desc);
                 }
 
@@ -13371,7 +7699,7 @@ namespace SuperTower.Runtime.UI
                 return string.Empty;
             }
 
-            // 替换占位符为实际数值
+            // 鏇挎崲鍗犱綅绗︿负瀹為檯鏁板€?
             result = ReplaceSkillDescriptionPlaceholders(result, skill, skillLevel);
 
             var clauses = result.Trim().TrimEnd('。').Split(new[] { '，', '；' }, StringSplitOptions.RemoveEmptyEntries);
@@ -13381,6 +7709,7 @@ namespace SuperTower.Runtime.UI
                 var clause = rawClause.Trim();
                 if (string.IsNullOrWhiteSpace(clause)
                     || ContainsLockedSkillEffectName(clause, skill, skillLevel)
+                    || IsDuplicateSkillBlockClause(clause, skill)
                     || IsDuplicateStructuredSkillClause(clause, skill)
                     || IsEffectApplicationClause(clause, skill))
                 {
@@ -13391,6 +7720,35 @@ namespace SuperTower.Runtime.UI
             }
 
             return kept.Count == 0 ? string.Empty : string.Join("，", kept) + "。";
+        }
+
+        private bool IsDuplicateSkillBlockClause(string clause, SkillRecord skill)
+        {
+            if (string.IsNullOrWhiteSpace(clause) || skill == null || string.IsNullOrWhiteSpace(skill.EffectIds))
+            {
+                return false;
+            }
+
+            var hasSkillBlock = false;
+            foreach (var rawEffectId in runtime.Store.SplitIds(skill.EffectIds))
+            {
+                if (NormalizeSkillEffectId(rawEffectId) == "effect_skill_block_1")
+                {
+                    hasSkillBlock = true;
+                    break;
+                }
+            }
+
+            if (!hasSkillBlock)
+            {
+                return false;
+            }
+
+            var normalized = GameUiTextRules.StripRichText(clause).Replace(" ", string.Empty);
+            return normalized.Contains("闄勫姞绂佹妧")
+                || normalized.Contains("施加禁技")
+                || normalized.Contains("閫犳垚绂佹妧")
+                || normalized == "守护";
         }
 
         private bool ContainsLockedSkillEffectName(string clause, SkillRecord skill, int skillLevel)
@@ -13453,24 +7811,24 @@ namespace SuperTower.Runtime.UI
                 return false;
             }
 
-            if (normalized.Contains("攻击") || normalized.Contains("造成"))
+            if (normalized.Contains("追加攻击") || normalized.Contains("协力攻击"))
             {
                 return false;
             }
 
-            return normalized.Contains("附加")
+            return normalized.Contains("命中")
                 || normalized.Contains("施加")
-                || normalized.Contains("获得")
-                || normalized.Contains("降低")
+                || normalized.Contains("眩晕")
+                || normalized.Contains("睡眠")
                 || normalized.Contains("减少")
                 || normalized.Contains("清除")
-                || normalized.Contains("移除")
-                || normalized.Contains("驱散")
-                || normalized.Contains("恢复")
-                || normalized.Contains("推进")
-                || normalized.Contains("击退")
-                || normalized.Contains("吸收")
-                || normalized.Contains("阻止");
+                || normalized.Contains("弱攻")
+                || normalized.Contains("破防")
+                || normalized.Contains("禁疗")
+                || normalized.Contains("阻止强化")
+                || normalized.Contains("鍑婚€€")
+                || normalized.Contains("行动条")
+                || normalized.Contains("驱散");
         }
 
         private bool IsDuplicateStructuredSkillClause(string clause, SkillRecord skill)
@@ -13512,29 +7870,29 @@ namespace SuperTower.Runtime.UI
             if (SkillHasCleanseEffect(skill)
                 && (clause.Contains("清除")
                     || clause.Contains("净化")
-                    || clause.Contains("移除")
-                    || clause.Contains("驱散"))
+                    || clause.Contains("弱攻")
+                    || clause.Contains("破防"))
                 && clause.Contains("减益"))
             {
                 return true;
             }
 
             if (SkillHasDispelBuffEffect(skill)
-                && (clause.Contains("驱散")
-                    || clause.Contains("移除")
+                && (clause.Contains("破防")
+                    || clause.Contains("弱攻")
                     || clause.Contains("清除"))
-                && (clause.Contains("增益") || clause.Contains("强化")))
+                && (clause.Contains("澧炵泭") || clause.Contains("寮哄寲")))
             {
                 return true;
             }
 
             if (SkillHasActionGaugeEffect(skill)
                 && (clause.Contains("行动条")
-                    || clause.Contains("行动提前")
-                    || clause.Contains("行动延后")
-                    || clause.Contains("推进")
-                    || clause.Contains("击退")
-                    || clause.Contains("吸收")))
+                    || clause.Contains("琛屽姩鎻愬墠")
+                    || clause.Contains("琛屽姩寤跺悗")
+                    || clause.Contains("阻止强化")
+                    || clause.Contains("鍑婚€€")
+                    || clause.Contains("驱散")))
             {
                 return true;
             }
@@ -13686,7 +8044,7 @@ namespace SuperTower.Runtime.UI
         }
 
         /// <summary>
-        /// 替换技能描述中的占位符为实际数值
+        /// 鏇挎崲鎶€鑳芥弿杩颁腑鐨勫崰浣嶇涓哄疄闄呮暟鍊?
         /// </summary>
         private string ReplaceSkillDescriptionPlaceholders(string desc, SkillRecord skill, int skillLevel)
         {
@@ -13697,21 +8055,21 @@ namespace SuperTower.Runtime.UI
 
             var result = desc;
 
-            // {Power} - 威力百分比（取 PowerLevel4 满级值）
+            // {Power} - 濞佸姏鐧惧垎姣旓紙鍙栧綋鍓嶆妧鑳芥湁鏁堟弧绾у€硷級
             if (result.Contains("{Power}"))
             {
                 var powerPercent = Mathf.Round(ResolveSkillPower(skill, skillLevel) * 100f);
                 result = result.Replace("{Power}", powerPercent.ToString("0"));
             }
 
-            // {Cooldown} - 冷却回合（取 CooldownLevel4 满级值）
+            // {Cooldown} - 鍐峰嵈鍥炲悎锛堝彇褰撳墠鎶€鑳芥湁鏁堟弧绾у€硷級
             if (result.Contains("{Cooldown}"))
             {
-                var cooldown = skill.CooldownLevel4;
+                var cooldown = ResolveSkillCooldown(skill, skillLevel);
                 result = result.Replace("{Cooldown}", cooldown.ToString("0"));
             }
 
-            // {Duration} - 持续回合
+            // {Duration} - 鎸佺画鍥炲悎
             if (result.Contains("{Duration}"))
             {
                 var duration = skill.Duration;
@@ -13814,7 +8172,7 @@ namespace SuperTower.Runtime.UI
                 if (SkillHasMechanic(skill, "SpeedScalingDamage")
                     && TryGetSkillMechanicParamFloat(skill, "speed_damage", out var speedDamageRatio))
                 {
-                    extras.Add("自身每超过100点速度1点，追加攻击力" + FormatPercent(power * speedDamageRatio) + "伤害");
+                    extras.Add("自身每超过100点速度1点，追加攻击力" + FormatPercent(speedDamageRatio) + "伤害");
                 }
 
                 if (SkillHasMechanic(skill, "LifestealDamage")
@@ -13870,10 +8228,10 @@ namespace SuperTower.Runtime.UI
                 var hitCount = skillLevel >= GetSkillMechanicParamFloat(skill, "assist_hits_unlock_level", 99f)
                     ? Mathf.Max(1, Mathf.RoundToInt(GetSkillMechanicParamFloat(skill, "assist_hits", 2f)))
                     : 1;
-                var baseText = "自己回合攻击已易伤目标后追加攻击，造成攻击力" + FormatPercent(assistPower) + "伤害";
+                var baseText = "自身回合攻击已易伤目标后追加攻击，造成攻击力" + FormatPercent(assistPower) + "伤害";
                 if (hitCount > 1)
                 {
-                    baseText = "自己回合攻击已易伤目标后追加攻击" + hitCount + "次，每击造成攻击力" + FormatPercent(assistPower) + "伤害";
+                    baseText = "自身回合攻击已易伤目标后追加攻击" + hitCount + "次，每击造成攻击力" + FormatPercent(assistPower) + "伤害";
                 }
 
                 if (TryResolveLeveledSkillMechanicParam(skill, "self_max_hp", skillLevel, out var selfMaxHpRatio)
@@ -13888,7 +8246,7 @@ namespace SuperTower.Runtime.UI
             if (skill.SkillType == "PassiveSwWindVagabondGale")
             {
                 var assistPower = GetSkillMechanicParamFloat(skill, "assist_power", Mathf.Max(0.01f, skill.Power));
-                var baseText = "自己回合攻击未易伤目标后追加攻击，造成攻击力" + FormatPercent(assistPower) + "伤害";
+                var baseText = "自身回合攻击未易伤目标后追加攻击，造成攻击力" + FormatPercent(assistPower) + "伤害";
                 if (TryResolveLeveledSkillMechanicParam(skill, "self_max_hp", skillLevel, out var selfMaxHpRatio)
                     && (!TryGetSkillMechanicParamFloat(skill, "self_max_hp_unlock_level", out var selfMaxHpUnlockLevel) || skillLevel >= selfMaxHpUnlockLevel))
                 {
@@ -13980,7 +8338,7 @@ namespace SuperTower.Runtime.UI
             {
                 builder.Append("当命中");
                 builder.Append(condition);
-                builder.Append("时，");
+                builder.Append("抵抗");
             }
 
             var chance = ResolveSkillEffectApplicationChance(skill, effectId, rawEffectId, skillLevel);
@@ -14002,7 +8360,7 @@ namespace SuperTower.Runtime.UI
                 }
                 else if (skill != null && skill.TargetType == "AllAlly")
                 {
-                    builder.Append("全体友方");
+                    builder.Append("鍏ㄤ綋鍙嬫柟");
                 }
 
                 builder.Append(Mathf.Max(1, Mathf.RoundToInt(Mathf.Abs(effect.Value))));
@@ -14027,7 +8385,7 @@ namespace SuperTower.Runtime.UI
                 }
                 else if (skill != null && skill.TargetType == "AllEnemy")
                 {
-                    builder.Append("全体敌人");
+                    builder.Append("鍏ㄤ綋鏁屼汉");
                 }
                 else
                 {
@@ -14049,6 +8407,12 @@ namespace SuperTower.Runtime.UI
                 }
 
                 var isActionGaugeSelfTarget = rawEffectId.StartsWith("self:", StringComparison.Ordinal);
+                if (isActionGaugeSelfTarget && effect.Value >= 0.995f)
+                {
+                    builder.Append("再次行动。");
+                    return builder.ToString();
+                }
+
                 if (effect.Value < 0f)
                 {
                     builder.Append(isActionGaugeSelfTarget ? "减少自身" : "减少目标");
@@ -14084,9 +8448,10 @@ namespace SuperTower.Runtime.UI
                 builder.Append("施加");
             }
 
-            if (effect != null && effect.Duration > 0)
+            var duration = skill == null ? 0 : skill.Duration;
+            if (effect != null && !IsInstantSkillEffectForDescription(effect) && duration > 0)
             {
-                builder.Append(effect.Duration);
+                builder.Append(duration);
                 builder.Append("回合的");
             }
 
@@ -14137,7 +8502,7 @@ namespace SuperTower.Runtime.UI
                 return -1;
             }
 
-            var clauses = Regex.Split(desc, "[。；;，,]");
+            var clauses = Regex.Split(desc, "[銆傦紱;锛?]");
             foreach (var rawClause in clauses)
             {
                 var clause = rawClause.Trim();
@@ -14177,7 +8542,7 @@ namespace SuperTower.Runtime.UI
                     return 50;
                 }
 
-                if (clause.Contains("命中要害"))
+                if (clause.Contains("鍛戒腑瑕佸"))
                 {
                     return 30;
                 }
@@ -14193,7 +8558,7 @@ namespace SuperTower.Runtime.UI
                 case "effect_stun_1":
                     return new[] { "眩晕", "冻结", "睡眠" };
                 case "effect_skill_block_1":
-                    return new[] { "禁技", "挑衅", "沉默" };
+                    return new[] { "眩晕", "冻结", "睡眠" };
                 case "effect_heal_block_1":
                     return new[] { "禁疗", "无法恢复" };
                 case "effect_buff_block_2":
@@ -14203,7 +8568,7 @@ namespace SuperTower.Runtime.UI
                 case "effect_spd_down_30":
                     return new[] { "降低速度", "速度减少", "减速" };
                 case "effect_vulnerable_30":
-                    return new[] { "破防", "降低防御", "烙印", "易伤" };
+                    return new[] { "鐮撮槻", "闄嶄綆闃插尽", "鐑欏嵃", "鏄撲激" };
                 case "effect_poison_10":
                     return new[] { "中毒" };
                 case "effect_gauge_down_10":
@@ -14213,7 +8578,7 @@ namespace SuperTower.Runtime.UI
                 case "effect_gauge_down_30":
                 case "effect_gauge_down_50":
                 case "effect_gauge_down_75":
-                    return new[] { "击退", "延后", "吸收" };
+                    return new[] { "鍑婚€€", "寤跺悗", "鍚告敹" };
                 case "effect_gauge_up_10":
                 case "effect_gauge_up_15":
                 case "effect_gauge_up_20":
@@ -14237,7 +8602,7 @@ namespace SuperTower.Runtime.UI
 
             if (hasCondition && (skill.TargetType == "SingleEnemy" || skill.TargetType == "RandomEnemy" || skill.TargetType == "SingleAlly"))
             {
-                return "其";
+                return "全体";
             }
 
             return SkillTargetDisplayName(skill.TargetType);
@@ -14303,7 +8668,7 @@ namespace SuperTower.Runtime.UI
         {
             if (targetType == "AllEnemy")
             {
-                return "全体敌人";
+                return "鍏ㄤ綋鏁屼汉";
             }
 
             if (targetType == "SingleEnemy")
@@ -14313,7 +8678,7 @@ namespace SuperTower.Runtime.UI
 
             if (targetType == "AllAlly")
             {
-                return "全体友方";
+                return "鍏ㄤ綋鍙嬫柟";
             }
 
             if (targetType == "SingleAlly")
@@ -14333,12 +8698,12 @@ namespace SuperTower.Runtime.UI
 
             if (targetType == "SameRowEnemy")
             {
-                return "同排敌人";
+                return "鍚屾帓鏁屼汉";
             }
 
             if (targetType == "FrontRowEnemy")
             {
-                return "前排敌人";
+                return "鍓嶆帓鏁屼汉";
             }
 
             if (targetType == "RandomEnemy")
@@ -14358,7 +8723,7 @@ namespace SuperTower.Runtime.UI
 
             return desc.Contains("{Power}", StringComparison.Ordinal)
                 || desc.Contains("造成攻击力", StringComparison.Ordinal)
-                || desc.Contains("造成{desc_param_", StringComparison.Ordinal)
+                || desc.Contains("閫犳垚{desc_param_", StringComparison.Ordinal)
                 || desc.Contains("治疗量为", StringComparison.Ordinal);
         }
 
@@ -14378,7 +8743,7 @@ namespace SuperTower.Runtime.UI
             }
 
             var builder = new StringBuilder();
-            builder.Append("<color=#F0B13A>升级效果：</color>");
+            builder.Append("<color=#F0B13A>鍗囩骇鏁堟灉锛?/color>");
             for (var level = 1; level <= maxLevel; level++)
             {
                 builder.Append("\nLv.");
@@ -14412,7 +8777,7 @@ namespace SuperTower.Runtime.UI
                     builder.AppendLine();
                 }
 
-                var line = level + "级 " + BuildSkillLevelChangeLine(skill, level);
+                var line = level + "绾?" + BuildSkillLevelChangeLine(skill, level);
                 if (level > activeLevel)
                 {
                     builder.Append("<color=#8F8268>");
@@ -14453,7 +8818,8 @@ namespace SuperTower.Runtime.UI
             var color = active ? TextColor : LockedTextColor();
             var changeLine = BuildSkillLevelChangeLine(skill, level);
             var descHeight = EstimateSkillDetailTextHeight(changeLine, 34f, maxLevel >= 4 ? 86f : 92f);
-            var blockHeight = 26f + descHeight + 22f;
+            var headerHeight = 42f;
+            var blockHeight = headerHeight + descHeight + 22f;
             var block = CreateContainer(parent, "SkillLevel" + level + "Block");
             SetFixedHeightLayout(block, blockHeight);
             var layout = block.gameObject.AddComponent<VerticalLayoutGroup>();
@@ -14464,8 +8830,8 @@ namespace SuperTower.Runtime.UI
             layout.childForceExpandWidth = true;
             layout.childForceExpandHeight = false;
 
-            var unlockText = active ? string.Empty : CharacterSkillService.GetSkillLevelRequiredCharacterLevel(skillIndex, level) + "级解锁";
-            AddSkillSplitHeaderLine(block, level + "级", active ? TextColor : LockedTextColor(), unlockText, LockedTextColor(), 26f);
+            var unlockText = active ? string.Empty : CharacterSkillService.GetSkillLevelUnlockText(skillIndex, level);
+            AddSkillSplitHeaderLine(block, level + "级", active ? TextColor : LockedTextColor(), unlockText, LockedTextColor(), headerHeight);
 
             var desc = AddText(block, ColorizeSkillAttributeKeywords(ColorizeSkillEffectNames(changeLine, skill)), 16, FontStyle.Normal, color, TextAnchor.UpperLeft);
             desc.supportRichText = true;
@@ -14480,7 +8846,7 @@ namespace SuperTower.Runtime.UI
 
             descHeight = ResolveSkillDetailTextHeight(desc, descHeight, 34f);
             SetFixedHeightLayout(desc.rectTransform, descHeight);
-            SetFixedHeightLayout(block, 26f + descHeight + 22f);
+            SetFixedHeightLayout(block, headerHeight + descHeight + 22f);
         }
 
         private string BuildSkillLevelChangeLine(SkillRecord skill, int level)
@@ -14563,7 +8929,7 @@ namespace SuperTower.Runtime.UI
             AddLeveledMechanicChangePart(parts, skill, level, "DebuffBonusDamage", "debuff_bonus", "debuff_bonus_unlock_level", "目标每有1个减益，追加本次伤害", string.Empty, 0.15f);
             AddLeveledMechanicChangePart(parts, skill, level, "TargetStunBonusDamage", "target_stun_bonus", "target_stun_bonus_unlock_level", "目标无法行动时追加本次伤害", string.Empty, 0.50f);
             AddLeveledMechanicChangePart(parts, skill, level, "ControlImmuneBonusDamage", "control_immune_bonus", "control_immune_bonus_unlock_level", "目标免疫控制时追加本次伤害", string.Empty, 0.50f);
-            AddLeveledMechanicChangePart(parts, skill, level, "SpeedScalingDamage", "speed_damage", "speed_damage_unlock_level", "自身每超过100点速度1点，追加本次伤害", string.Empty, 0.003f);
+            AddLeveledMechanicChangePart(parts, skill, level, "SpeedScalingDamage", "speed_damage", "speed_damage_unlock_level", "鑷韩姣忚秴杩?00鐐归€熷害1鐐癸紝杩藉姞鏈浼ゅ", string.Empty, 0.003f);
 
             foreach (var chancePart in BuildSkillEffectChanceChangeParts(skill, level))
             {
@@ -14760,7 +9126,7 @@ namespace SuperTower.Runtime.UI
 
         private static int GetSkillDisplayMaxLevel(SkillRecord skill, int skillIndex)
         {
-            return 4;
+            return 3;
         }
 
         private static int SkillSlotIndexFromId(string skillId)
@@ -14794,7 +9160,7 @@ namespace SuperTower.Runtime.UI
             }
             else if ((skill.SkillType == "Buff" || skill.SkillType == "Debuff") && power > 0f)
             {
-                parts.Add("强度" + FormatPercent(power));
+                parts.Add("伤害" + FormatPercent(power));
             }
             else if (skill.SkillCategory == "Passive" && power > 0f)
             {
@@ -14827,7 +9193,7 @@ namespace SuperTower.Runtime.UI
                 return skill.PowerLevel3 > 0f ? skill.PowerLevel3 : skill.PowerLevel2;
             }
 
-            return skill.PowerLevel4 > 0f ? skill.PowerLevel4 : skill.PowerLevel3 > 0f ? skill.PowerLevel3 : skill.PowerLevel2;
+            return skill.PowerLevel3 > 0f ? skill.PowerLevel3 : skill.PowerLevel2;
         }
 
         private static bool SkillHasMechanic(SkillRecord skill, string mechanic)
@@ -14906,17 +9272,12 @@ namespace SuperTower.Runtime.UI
                 return skill.CooldownLevel3 > 0 ? skill.CooldownLevel3 : skill.CooldownLevel2;
             }
 
-            return skill.CooldownLevel4 > 0 ? skill.CooldownLevel4 : skill.CooldownLevel3 > 0 ? skill.CooldownLevel3 : skill.CooldownLevel2;
+            return skill.CooldownLevel3 > 0 ? skill.CooldownLevel3 : skill.CooldownLevel2;
         }
 
         private static int SkillMaxLevel(SkillRecord skill)
         {
-            if (skill != null && (skill.PowerLevel4 > 0f || skill.CooldownLevel4 > 0))
-            {
-                return RuntimeGameRules.MaxSkillLevel;
-            }
-
-            return 2;
+            return 3;
         }
 
         private static float LerpSkillValue(float from, float to, float ratio)
@@ -15113,11 +9474,13 @@ namespace SuperTower.Runtime.UI
             public string Profession;
             public string ModelId;
             public string PortraitId;
+            public string RosterReferenceText;
             public bool Empty;
         }
 
         private sealed class BattleUnitView
         {
+            public string UnitId;
             public RectTransform Root;
             public RectTransform AnimationRoot;
             public RectTransform Body;
@@ -15156,6 +9519,70 @@ namespace SuperTower.Runtime.UI
             public Vector2 ImpactPosition;
             public Vector3 StartScale;
             public Vector3 StartRotation;
+        }
+
+        private sealed class SkillBattleVfx
+        {
+            public string MotionTag;
+            public string ThemeTag;
+            public string ImpactTag;
+            public string Element;
+        }
+
+        private sealed class BattleActionApplyState
+        {
+            public BattleActionApplyState(BattleActionLog log, bool isEndingAction, bool suppressDefaultHitFeedback)
+            {
+                Log = log;
+                IsEndingAction = isEndingAction;
+                SuppressDefaultHitFeedback = suppressDefaultHitFeedback;
+            }
+
+            public BattleActionLog Log { get; }
+            public bool IsEndingAction { get; }
+            public bool SuppressDefaultHitFeedback { get; }
+            public bool Started { get; set; }
+            public bool AnyApplied { get; set; }
+            public HashSet<string> AppliedTargetIds { get; } = new HashSet<string>(StringComparer.Ordinal);
+
+            public bool IsComplete
+            {
+                get
+                {
+                    if (Log == null || Log.TargetChanges == null)
+                    {
+                        return true;
+                    }
+
+                    foreach (var change in Log.TargetChanges)
+                    {
+                        if (change != null
+                            && !string.IsNullOrWhiteSpace(change.TargetId)
+                            && !AppliedTargetIds.Contains(change.TargetId))
+                        {
+                            return false;
+                        }
+                    }
+
+                    return true;
+                }
+            }
+
+            public void MarkAllTargetsApplied()
+            {
+                if (Log == null || Log.TargetChanges == null)
+                {
+                    return;
+                }
+
+                foreach (var change in Log.TargetChanges)
+                {
+                    if (change != null && !string.IsNullOrWhiteSpace(change.TargetId))
+                    {
+                        AppliedTargetIds.Add(change.TargetId);
+                    }
+                }
+            }
         }
 
         private sealed class BattleStatusIcon
@@ -15197,7 +9624,18 @@ namespace SuperTower.Runtime.UI
         private enum RewardFlightTarget
         {
             Gold,
-            AccountLevel
+            Diamond,
+            LegionReputation
+        }
+
+        private struct PixelButtonPalette
+        {
+            public Color Body;
+            public Color TopSheen;
+            public Color BottomShade;
+            public Color Border;
+            public Color InnerRim;
+            public Color DropShadow;
         }
 
         private sealed class RewardFlightSource

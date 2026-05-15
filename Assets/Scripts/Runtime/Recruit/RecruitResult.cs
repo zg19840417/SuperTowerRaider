@@ -22,6 +22,7 @@ namespace SuperTower.Runtime.Recruit
         public bool IsNewCharacter;
         public bool IsWishReward;
         public int FamilyPrestige;
+        public int SeasonFamilyPrestige;
         public int BonusDiamond;
     }
 }

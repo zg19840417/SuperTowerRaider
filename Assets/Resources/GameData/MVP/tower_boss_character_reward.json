@@ -1,14 +1,14 @@
 [
   {
-    "StageId": 1,
-    "CharacterModelId": "char_sw_water_howl"
+    "StageId": 2,
+    "CharacterModelId": "char_sw_wind_pixie"
   },
   {
-    "StageId": 2,
+    "StageId": 5,
     "CharacterModelId": "char_sw_fire_warbear"
   },
   {
-    "StageId": 3,
-    "CharacterModelId": "char_sw_water_viking"
+    "StageId": 10,
+    "CharacterModelId": "char_sw_wind_imp"
   }
 ]

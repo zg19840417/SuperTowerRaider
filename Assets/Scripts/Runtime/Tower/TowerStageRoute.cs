@@ -6,24 +6,26 @@ namespace SuperTower.Runtime.Tower
         public const string EncounterElite = "Elite";
         public const string EncounterBoss = "Boss";
 
+        private const int MaxMainTowerEnemyLevel = 60;
+
         public static int GetSubStageCount(int stageId)
         {
-            if (stageId <= 2)
+            if (stageId <= 0)
             {
-                return 2;
+                return 1;
             }
 
             if (stageId <= 4)
             {
-                return 3;
+                return 2;
             }
 
             if (stageId <= 9)
             {
-                return 4;
+                return 3;
             }
 
-            return 5;
+            return 4;
         }
 
         public static string GetEncounterType(int stageId, int completedSubStages)
@@ -36,7 +38,7 @@ namespace SuperTower.Runtime.Tower
             }
 
             if ((stageId >= 5 && stageId <= 9 && index == 2)
-                || (stageId >= 10 && index == 3))
+                || (stageId >= 10 && index == 2))
             {
                 return EncounterElite;
             }
@@ -46,53 +48,99 @@ namespace SuperTower.Runtime.Tower
 
         public static int GetEncounterLevel(int stageId, int completedSubStages)
         {
-            var index = ClampSubStageIndex(stageId, completedSubStages);
-            if (stageId <= 1)
+            return GetEnemyLevelForUnit(stageId, 0);
+        }
+
+        public static int GetEnemyLevelForUnit(int stageId, int unitIndex)
+        {
+            var index = unitIndex < 0 ? 0 : unitIndex > 4 ? 4 : unitIndex;
+            var earlyLevel = GetEarlyEnemyLevel(stageId, index);
+            if (earlyLevel > 0)
             {
-                return 1;
+                return earlyLevel;
             }
 
-            if (stageId == 2)
-            {
-                return index == 1 ? 1 : 2;
-            }
+            var stage = stageId < 1 ? 1 : stageId;
+            return GetProgressionEnemyLevel(stage, index);
+        }
 
-            if (stageId <= 4)
+        public static int GetEnemyUnitCount(int stageId)
+        {
+            switch (stageId)
             {
-                return index == 1 ? stageId - 2 : index == 2 ? stageId - 1 : stageId;
+                case 1:
+                    return 1;
+                case 2:
+                    return 2;
+                case 3:
+                case 4:
+                case 5:
+                    return 3;
+                default:
+                    return stageId >= 11 ? 5 : 4;
             }
+        }
 
-            if (stageId <= 9)
+        private static int GetProgressionEnemyLevel(int stageId, int unitIndex)
+        {
+            var levels = new[] { 6, 6, 5, 5, 5 };
+            var priority = new[] { 2, 3, 4, 0, 1 };
+            var increments = stageId - 11;
+            for (var i = 0; i < increments; i++)
             {
-                if (index == 1)
+                var slot = -1;
+                var minLevel = MaxMainTowerEnemyLevel + 1;
+                for (var j = 0; j < priority.Length; j++)
                 {
-                    return stageId - 3;
+                    var candidate = priority[j];
+                    var level = levels[candidate];
+                    if (level < MaxMainTowerEnemyLevel && level < minLevel)
+                    {
+                        minLevel = level;
+                        slot = candidate;
+                    }
                 }
 
-                if (index == 2)
+                if (slot < 0)
                 {
-                    return stageId - 1;
+                    break;
                 }
 
-                return index == 3 ? stageId - 2 : stageId;
+                levels[slot]++;
             }
 
-            if (index == 1)
+            return levels[unitIndex];
+        }
+
+        private static int GetEarlyEnemyLevel(int stageId, int unitIndex)
+        {
+            switch (stageId)
             {
-                return stageId - 4;
+                case 1:
+                    return unitIndex == 0 ? 1 : 0;
+                case 2:
+                    return unitIndex <= 1 ? 2 : 0;
+                case 3:
+                    return unitIndex <= 2 ? 3 : 0;
+                case 4:
+                    return unitIndex <= 2 ? 4 : 0;
+                case 5:
+                    return unitIndex <= 1 ? 4 : unitIndex == 2 ? 5 : 0;
+                case 6:
+                    return unitIndex <= 1 ? 4 : unitIndex <= 3 ? 5 : 0;
+                case 7:
+                    return unitIndex == 0 ? 4 : unitIndex <= 3 ? 5 : 0;
+                case 8:
+                    return unitIndex <= 3 ? 5 : 0;
+                case 9:
+                    return unitIndex == 0 ? 6 : unitIndex <= 3 ? 5 : 0;
+                case 10:
+                    return unitIndex <= 1 ? 6 : unitIndex <= 3 ? 5 : 0;
+                case 11:
+                    return unitIndex <= 1 ? 6 : unitIndex <= 4 ? 5 : 0;
+                default:
+                    return 0;
             }
-
-            if (index == 2)
-            {
-                return stageId - 3;
-            }
-
-            if (index == 3)
-            {
-                return stageId - 1;
-            }
-
-            return index == 4 ? stageId - 2 : stageId;
         }
 
         private static int ClampSubStageIndex(int stageId, int completedSubStages)

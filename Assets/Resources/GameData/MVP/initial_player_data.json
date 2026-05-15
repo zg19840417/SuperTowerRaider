@@ -23,7 +23,7 @@
     "Id": "init_gold",
     "DataType": "Gold",
     "RefId": "",
-    "Count": 100000,
+    "Count": 1000,
     "Level": 0,
     "TeamSlot": 0,
     "Row": "",

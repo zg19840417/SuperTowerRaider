@@ -5,7 +5,7 @@ namespace SuperTower.Runtime.Inventory
         public bool Success;
         public string Reason;
         public int GoldChanged;
-        public string AppliedInscriptionBookId;
+        public string AppliedInscriptionInstanceId;
         public int SlotIndex;
         public bool ReplacedExistingInscription;
     }

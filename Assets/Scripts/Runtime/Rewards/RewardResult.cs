@@ -9,26 +9,25 @@ namespace SuperTower.Runtime.Rewards
         public int Gold;
         public int Diamond;
         public int Exp;
-        public List<InscriptionBookReward> InscriptionBooks = new List<InscriptionBookReward>();
+        public List<InscriptionReward> Inscriptions = new List<InscriptionReward>();
         public List<CharacterInstance> Characters = new List<CharacterInstance>();
         public List<FamilyPrestigeReward> FamilyPrestiges = new List<FamilyPrestigeReward>();
         public bool CharacterBagFull;
-        public bool InscriptionBookBagFull;
+        public bool InscriptionBagFull;
         public bool StageAdvanced;
-        public bool AccountLevelUp;
-        public int AccountLevelRewardItems;
+        public bool NextStageReady;
     }
 
     public sealed class FamilyPrestigeReward
     {
         public string FamilyId;
         public int Amount;
+        public int SeasonAmount;
     }
 
-    public sealed class InscriptionBookReward
+    public sealed class InscriptionReward
     {
-        public string InscriptionBookId;
-        public int Count;
+        public InscriptionInstance Inscription;
     }
 }
 

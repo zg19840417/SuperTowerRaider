@@ -1,0 +1,795 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>世界地图玩法入口预览</title>
+  <style>
+    :root {
+      --ink: #3d2410;
+      --cream: #ffe9a6;
+      --gold: #ffc83d;
+      --red: #dd4a2c;
+      --green: #4f9441;
+      --water: #4eb9d4;
+      --shadow: rgba(42, 25, 9, .42);
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      overflow: auto;
+      display: grid;
+      place-items: center;
+      font-family: "Microsoft YaHei", "PingFang SC", "Noto Serif SC", serif;
+      color: var(--ink);
+      background:
+        radial-gradient(circle at 18% 18%, rgba(255, 238, 151, .34), transparent 24%),
+        radial-gradient(circle at 78% 72%, rgba(50, 119, 101, .28), transparent 30%),
+        linear-gradient(135deg, #6d8f54 0%, #b7a25b 42%, #5b8d77 100%);
+    }
+
+    .frame {
+      position: relative;
+      width: 1080px;
+      height: 1920px;
+      overflow: hidden;
+      background:
+        linear-gradient(rgba(80, 58, 28, .1) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(80, 58, 28, .1) 1px, transparent 1px);
+      background-size: 72px 72px;
+      isolation: isolate;
+    }
+
+    .sea {
+      position: absolute;
+      inset: 0;
+      background:
+        radial-gradient(ellipse at 25% 52%, transparent 0 30%, rgba(60, 121, 111, .3) 31% 45%, transparent 46%),
+        radial-gradient(ellipse at 70% 44%, transparent 0 28%, rgba(54, 112, 105, .24) 29% 43%, transparent 44%),
+        radial-gradient(ellipse at 50% 83%, rgba(71, 129, 117, .38), transparent 42%);
+      z-index: -3;
+    }
+
+    .grain {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      opacity: .18;
+      background-image:
+        repeating-radial-gradient(circle at 30% 40%, rgba(58, 35, 12, .28) 0 1px, transparent 1px 5px);
+      mix-blend-mode: multiply;
+      z-index: 20;
+    }
+
+    .topbar {
+      position: absolute;
+      top: 24px;
+      left: 24px;
+      right: 24px;
+      z-index: 10;
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      pointer-events: none;
+    }
+
+    .resources {
+      display: flex;
+      gap: 16px;
+      align-items: flex-start;
+    }
+
+    .resource {
+      position: relative;
+      min-width: 255px;
+      height: 70px;
+      padding: 10px 22px 4px 78px;
+      color: white;
+      text-shadow: 0 3px 0 rgba(0, 0, 0, .45);
+      font-size: 38px;
+      font-weight: 900;
+      background: linear-gradient(#4a3924, #2e2418);
+      border: 3px solid rgba(255, 232, 151, .55);
+      border-radius: 14px;
+      box-shadow: 0 7px 0 rgba(31, 18, 6, .52);
+    }
+
+    .resource small {
+      position: absolute;
+      left: 84px;
+      top: 72px;
+      color: #271807;
+      font-size: 30px;
+      text-shadow: 0 2px 0 rgba(255, 233, 160, .45);
+    }
+
+    .icon {
+      position: absolute;
+      left: 12px;
+      top: -12px;
+      width: 64px;
+      height: 64px;
+      display: grid;
+      place-items: center;
+      font-size: 42px;
+      filter: drop-shadow(0 3px 1px rgba(0, 0, 0, .38));
+    }
+
+    .pass {
+      min-width: 132px;
+      height: 58px;
+      padding: 8px 14px;
+      color: #f6e9bd;
+      font-size: 28px;
+      font-weight: 900;
+      text-align: center;
+      background: linear-gradient(#165b72, #0a344e);
+      border: 3px solid #1e1c16;
+      border-radius: 10px;
+      box-shadow: 0 4px 0 rgba(0, 0, 0, .42);
+    }
+
+    .map-title {
+      position: absolute;
+      top: 124px;
+      left: 50%;
+      z-index: 11;
+      transform: translateX(-50%);
+      padding: 10px 44px 14px;
+      color: #ffe58d;
+      font-size: 48px;
+      font-weight: 900;
+      letter-spacing: 0;
+      text-shadow: 0 3px 0 #5b2b0e, 0 0 12px rgba(255, 215, 89, .52);
+      background: linear-gradient(#68431e, #392312);
+      border: 4px solid #e6b557;
+      border-radius: 999px;
+      box-shadow: 0 6px 0 rgba(48, 28, 9, .45);
+    }
+
+    .time-tabs {
+      position: absolute;
+      left: 52px;
+      right: 52px;
+      top: 210px;
+      z-index: 15;
+      display: flex;
+      gap: 12px;
+      padding: 10px;
+      background: rgba(47, 30, 13, .58);
+      border: 4px solid rgba(255, 221, 122, .72);
+      border-radius: 18px;
+      box-shadow: 0 8px 0 rgba(40, 24, 8, .32);
+    }
+
+    .time-tab {
+      flex: 1;
+      height: 62px;
+      color: #ffe7a1;
+      font-size: 28px;
+      font-weight: 900;
+      text-shadow: 0 3px 0 rgba(54, 24, 7, .72);
+      background: linear-gradient(#8d6a38, #4a321a);
+      border: 3px solid #e4b45a;
+      border-radius: 12px;
+      box-shadow: inset 0 0 0 2px rgba(255, 244, 190, .18);
+    }
+
+    .time-tab.active {
+      color: #5c2a0d;
+      text-shadow: 0 2px 0 rgba(255, 239, 172, .82);
+      background: linear-gradient(#ffdf72, #d9902e);
+    }
+
+    .time-note {
+      position: absolute;
+      left: 70px;
+      right: 70px;
+      top: 292px;
+      z-index: 14;
+      color: #fff3c2;
+      font-size: 25px;
+      font-weight: 900;
+      text-align: center;
+      text-shadow: 0 3px 0 #523016, 0 0 10px rgba(25, 15, 6, .5);
+    }
+
+    .island {
+      position: absolute;
+      filter: drop-shadow(0 8px 0 rgba(39, 28, 10, .22));
+    }
+
+    .land {
+      position: absolute;
+      inset: 0;
+      clip-path: polygon(7% 31%, 15% 13%, 38% 7%, 59% 11%, 83% 21%, 96% 42%, 88% 67%, 69% 84%, 39% 91%, 14% 80%, 3% 58%);
+      border: 4px solid rgba(65, 42, 17, .5);
+      box-shadow: inset 0 0 0 5px rgba(255, 232, 158, .18), inset 0 -28px 42px rgba(66, 43, 14, .22);
+    }
+
+    .forest .land {
+      background:
+        radial-gradient(circle at 25% 40%, #91ca45 0 10%, transparent 11%),
+        radial-gradient(circle at 45% 35%, #4f9a36 0 12%, transparent 13%),
+        radial-gradient(circle at 66% 56%, #7fb935 0 11%, transparent 12%),
+        linear-gradient(135deg, #cfb94e, #69a63a 48%, #d1a63c);
+    }
+
+    .stone .land {
+      background:
+        radial-gradient(circle at 58% 42%, #b99265 0 10%, transparent 11%),
+        linear-gradient(135deg, #8a7960, #d8a74e 58%, #815f45);
+    }
+
+    .snow .land {
+      background:
+        radial-gradient(circle at 64% 30%, #ffffff 0 11%, transparent 12%),
+        linear-gradient(135deg, #e7e6cc, #faf6db 50%, #c5baa0);
+    }
+
+    .fire .land {
+      background:
+        radial-gradient(circle at 66% 48%, rgba(255, 80, 30, .8) 0 8%, transparent 9%),
+        linear-gradient(135deg, #6f3a24, #c77830 46%, #51342b);
+    }
+
+    .void .land {
+      background:
+        radial-gradient(circle at 70% 54%, rgba(231, 64, 255, .7) 0 8%, transparent 9%),
+        linear-gradient(135deg, #403553, #7b456b 50%, #392235);
+    }
+
+    .waterland .land {
+      background:
+        radial-gradient(circle at 58% 48%, #a8f1ff 0 11%, transparent 12%),
+        linear-gradient(135deg, #bda75f, #98d2b8 50%, #d3bd76);
+    }
+
+    .city .land {
+      background:
+        radial-gradient(circle at 46% 42%, #ffd86d 0 12%, transparent 13%),
+        radial-gradient(circle at 64% 58%, #89b75c 0 10%, transparent 11%),
+        linear-gradient(135deg, #d9b860, #7aaa50 48%, #b98b38);
+    }
+
+    .node {
+      position: absolute;
+      z-index: 4;
+      width: 360px;
+      height: 210px;
+      cursor: pointer;
+      transform-origin: center bottom;
+      transition: transform .18s ease, filter .18s ease;
+    }
+
+    .node.hidden {
+      display: none;
+    }
+
+    .node:hover {
+      transform: translateY(-10px) scale(1.025);
+      filter: brightness(1.08);
+    }
+
+    .landmark {
+      position: absolute;
+      left: 50%;
+      top: 22px;
+      width: 138px;
+      height: 112px;
+      transform: translateX(-50%);
+      filter: drop-shadow(0 7px 2px rgba(31, 19, 6, .38));
+    }
+
+    .portal .landmark {
+      width: 124px;
+      height: 150px;
+      top: 0;
+      border-radius: 52% 48% 50% 50%;
+      background:
+        radial-gradient(circle at 50% 50%, #ffd0ff 0 9%, #f04bff 10% 33%, #57135c 34% 50%, transparent 51%),
+        conic-gradient(from 20deg, #ffd2ff, #7c2cff, #1a0520, #ff78f5, #fff2ff);
+      box-shadow: 0 0 16px #ff65f2, 0 0 34px rgba(232, 47, 255, .72);
+      clip-path: polygon(50% 0, 65% 18%, 87% 21%, 78% 43%, 92% 60%, 68% 69%, 58% 100%, 42% 100%, 32% 69%, 8% 60%, 22% 43%, 13% 21%, 35% 18%);
+      animation: pulse 2s ease-in-out infinite;
+    }
+
+    .future-gate .landmark,
+    .past-gate .landmark {
+      width: 124px;
+      height: 150px;
+      top: 0;
+      clip-path: polygon(50% 0, 65% 18%, 87% 21%, 78% 43%, 92% 60%, 68% 69%, 58% 100%, 42% 100%, 32% 69%, 8% 60%, 22% 43%, 13% 21%, 35% 18%);
+      animation: pulse 2s ease-in-out infinite;
+    }
+
+    .future-gate .landmark {
+      background:
+        radial-gradient(circle at 50% 50%, #ffffff 0 8%, #63f6ff 9% 30%, #1b438a 31% 50%, transparent 51%),
+        conic-gradient(from 45deg, #ffffff, #4ef6ff, #223fd1, #0b164b, #bffcff);
+      box-shadow: 0 0 18px #6cfaff, 0 0 38px rgba(54, 178, 255, .72);
+    }
+
+    .past-gate .landmark {
+      background:
+        radial-gradient(circle at 50% 50%, #ffe6b3 0 8%, #ff9d3f 9% 31%, #673114 32% 50%, transparent 51%),
+        conic-gradient(from 15deg, #fff0b7, #ffb344, #7a2f18, #2d160d, #ffd27a);
+      box-shadow: 0 0 18px #ffb24f, 0 0 38px rgba(255, 133, 45, .72);
+    }
+
+    .tower .landmark {
+      background:
+        linear-gradient(90deg, transparent 0 20%, #7a6251 21% 34%, transparent 35% 42%, #9d8162 43% 57%, transparent 58% 65%, #695249 66% 80%, transparent 81%),
+        linear-gradient(#ded0aa, #8c7355);
+      clip-path: polygon(16% 96%, 26% 42%, 38% 10%, 50% 40%, 63% 12%, 76% 45%, 86% 96%);
+    }
+
+    .city-mark .landmark {
+      background:
+        linear-gradient(90deg, transparent 0 13%, #8b5840 14% 25%, transparent 26% 35%, #d6bd7a 36% 64%, transparent 65% 74%, #704b3c 75% 87%, transparent 88%),
+        linear-gradient(#f2d37e, #79543a);
+      clip-path: polygon(8% 96%, 8% 50%, 22% 50%, 22% 30%, 38% 30%, 50% 8%, 62% 30%, 78% 30%, 78% 50%, 92% 50%, 92% 96%);
+    }
+
+    .trial .landmark {
+      background:
+        linear-gradient(90deg, transparent 0 20%, #6b635c 21% 34%, transparent 35% 42%, #c7c2a6 43% 57%, transparent 58% 65%, #726355 66% 80%, transparent 81%),
+        linear-gradient(#f1f1dd, #85765d);
+      clip-path: polygon(12% 96%, 24% 18%, 35% 4%, 48% 30%, 61% 4%, 76% 18%, 88% 96%);
+    }
+
+    .volcano .landmark {
+      background:
+        radial-gradient(circle at 50% 24%, #ffdc57 0 8%, #ff5630 9% 19%, transparent 20%),
+        linear-gradient(#50312a, #9f5d34);
+      clip-path: polygon(7% 100%, 36% 18%, 49% 4%, 63% 20%, 94% 100%);
+      box-shadow: 0 0 28px rgba(255, 84, 35, .66);
+    }
+
+    .temple .landmark {
+      background:
+        linear-gradient(#cad3e2, #68647b);
+      clip-path: polygon(7% 95%, 7% 65%, 18% 65%, 18% 45%, 34% 45%, 34% 26%, 51% 8%, 68% 26%, 68% 45%, 84% 45%, 84% 65%, 95% 65%, 95% 95%);
+      box-shadow: inset 0 0 0 5px rgba(255, 255, 255, .18);
+    }
+
+    .crystal .landmark {
+      background:
+        linear-gradient(125deg, #ffe5ff, #d641ff 30%, #5b185f 72%, #ff8cff);
+      clip-path: polygon(13% 87%, 32% 16%, 49% 3%, 67% 18%, 89% 87%, 54% 100%);
+      box-shadow: 0 0 26px rgba(237, 57, 255, .78);
+    }
+
+    .water-tower .landmark {
+      background:
+        radial-gradient(circle at 51% 35%, #ddfbff 0 13%, transparent 14%),
+        linear-gradient(#b7fbff, #4a7f99);
+      clip-path: polygon(18% 94%, 28% 34%, 50% 4%, 72% 34%, 82% 94%);
+      box-shadow: 0 0 22px rgba(85, 220, 255, .58);
+    }
+
+    .label {
+      position: absolute;
+      left: 50%;
+      bottom: -6px;
+      width: 390px;
+      transform: translateX(-50%);
+      color: #fff3bd;
+      font-size: 42px;
+      font-weight: 900;
+      line-height: 1.05;
+      text-align: center;
+      text-shadow:
+        0 3px 0 #5b2b0e,
+        3px 0 0 #5b2b0e,
+        -3px 0 0 #5b2b0e,
+        0 -3px 0 #5b2b0e,
+        0 0 10px rgba(53, 31, 10, .62);
+      pointer-events: none;
+    }
+
+    .label.red {
+      color: #ffca36;
+      text-shadow:
+        0 3px 0 #982515,
+        3px 0 0 #982515,
+        -3px 0 0 #982515,
+        0 -3px 0 #982515,
+        0 0 10px rgba(60, 18, 10, .62);
+    }
+
+    .stars {
+      display: block;
+      margin-top: 3px;
+      color: #ffdc31;
+      font-size: 34px;
+      letter-spacing: 2px;
+      text-shadow:
+        0 2px 0 #62400d,
+        2px 0 0 #62400d,
+        -2px 0 0 #62400d,
+        0 -2px 0 #62400d;
+    }
+
+    .badge {
+      position: absolute;
+      right: 50px;
+      top: 18px;
+      z-index: 5;
+      min-width: 46px;
+      height: 46px;
+      padding: 2px 10px;
+      border-radius: 999px;
+      color: white;
+      font-size: 30px;
+      font-weight: 900;
+      text-align: center;
+      background: linear-gradient(#673e24, #1b140f);
+      border: 3px solid #f6d06a;
+      text-shadow: 0 2px 0 black;
+    }
+
+    .tag {
+      position: absolute;
+      left: 50%;
+      top: 112px;
+      z-index: 6;
+      transform: translateX(-50%);
+      padding: 3px 16px 6px;
+      color: #ffe05d;
+      font-size: 28px;
+      font-weight: 900;
+      white-space: nowrap;
+      text-shadow: 0 2px 0 #59300c;
+      background: rgba(43, 26, 12, .72);
+      border: 2px solid rgba(255, 222, 104, .8);
+      border-radius: 7px;
+    }
+
+    .route {
+      position: absolute;
+      z-index: 1;
+      height: 22px;
+      border-top: 7px dashed rgba(84, 57, 21, .42);
+      transform-origin: left center;
+      filter: drop-shadow(0 2px 0 rgba(255, 235, 156, .16));
+    }
+
+    .info-panel {
+      position: absolute;
+      left: 44px;
+      right: 44px;
+      bottom: 138px;
+      z-index: 12;
+      width: auto;
+      min-height: 174px;
+      padding: 24px 28px 24px;
+      color: #432814;
+      background: linear-gradient(#fff0b7, #d89b43);
+      border: 5px solid #74441e;
+      border-radius: 18px;
+      box-shadow: 0 10px 0 rgba(55, 31, 9, .45), inset 0 0 0 3px rgba(255, 255, 255, .25);
+    }
+
+    .info-panel h2 {
+      margin: 0 0 8px;
+      color: #7b2f14;
+      font-size: 40px;
+      line-height: 1.1;
+      text-shadow: 0 2px 0 rgba(255, 236, 165, .78);
+    }
+
+    .info-panel p {
+      margin: 0;
+      font-size: 27px;
+      line-height: 1.45;
+      font-weight: 700;
+    }
+
+    .bottom-nav {
+      position: absolute;
+      left: 44px;
+      right: 44px;
+      bottom: 36px;
+      z-index: 13;
+      display: flex;
+      gap: 16px;
+    }
+
+    .nav-button,
+    .back-button {
+      height: 78px;
+      min-width: 0;
+      padding: 8px 16px;
+      color: #4a2a11;
+      font-size: 32px;
+      font-weight: 900;
+      background: linear-gradient(#ffe89a, #d59a32);
+      border: 4px solid #6a3c19;
+      border-radius: 18px;
+      box-shadow: 0 8px 0 rgba(49, 28, 10, .46);
+    }
+
+    .nav-button {
+      flex: 1;
+    }
+
+    .back-button {
+      position: absolute;
+      right: 32px;
+      top: 112px;
+      z-index: 12;
+      min-width: 94px;
+      font-size: 42px;
+    }
+
+    .cloud {
+      position: absolute;
+      z-index: 2;
+      width: 84px;
+      height: 26px;
+      border-radius: 999px;
+      background: rgba(255, 246, 213, .65);
+      box-shadow: 28px 5px 0 rgba(255, 246, 213, .55), -18px 8px 0 rgba(255, 246, 213, .45);
+      animation: drift 16s linear infinite;
+    }
+
+    .spark {
+      position: absolute;
+      z-index: 3;
+      width: 14px;
+      height: 14px;
+      border-radius: 50%;
+      background: #ffe763;
+      box-shadow: 0 0 14px #ff7c36;
+      animation: float 2.4s ease-in-out infinite;
+    }
+
+    @keyframes pulse {
+      50% {
+        transform: translateX(-50%) scale(1.07) rotate(3deg);
+      }
+    }
+
+    @keyframes drift {
+      from {
+        transform: translateX(-80px);
+      }
+      to {
+        transform: translateX(90px);
+      }
+    }
+
+    @keyframes float {
+      50% {
+        transform: translateY(-13px);
+        opacity: .5;
+      }
+    }
+  </style>
+</head>
+<body>
+  <main class="frame" aria-label="世界地图玩法入口预览">
+    <div class="sea"></div>
+    <div class="map-title">三时空世界地图</div>
+
+    <div class="time-tabs" aria-label="时空切换">
+      <button class="time-tab active" type="button" data-time="present">当前世界</button>
+      <button class="time-tab" type="button" data-time="past">过去时空</button>
+      <button class="time-tab" type="button" data-time="future">未来时空</button>
+    </div>
+    <div class="time-note" id="time-note">玩家所处的世界：主城、试炼塔、元素塔、副本塔，以及通往过去/未来的传送门。</div>
+
+    <section class="topbar" aria-label="资源栏">
+      <div class="resources">
+        <div class="resource"><span class="icon">翼</span>100/100<small>00:00</small></div>
+        <div class="resource"><span class="icon">晶</span>3,144/500<small>00:00</small></div>
+      </div>
+      <div class="pass">通行证 60</div>
+    </section>
+
+    <div class="route" style="left: 382px; top: 388px; width: 280px; transform: rotate(17deg);"></div>
+    <div class="route" style="left: 516px; top: 560px; width: 270px; transform: rotate(-23deg);"></div>
+    <div class="route" style="left: 312px; top: 690px; width: 300px; transform: rotate(22deg);"></div>
+    <div class="route" style="left: 560px; top: 838px; width: 300px; transform: rotate(-15deg);"></div>
+    <div class="route" style="left: 286px; top: 1010px; width: 320px; transform: rotate(15deg);"></div>
+    <div class="route" style="left: 514px; top: 1180px; width: 320px; transform: rotate(-20deg);"></div>
+    <div class="route" style="left: 300px; top: 1350px; width: 320px; transform: rotate(13deg);"></div>
+
+    <div class="cloud" style="left: 54px; top: 240px;"></div>
+    <div class="cloud" style="left: 824px; top: 980px; animation-delay: -7s;"></div>
+
+    <article class="node city city-mark" data-time="present" style="left: 354px; top: 336px;" data-title="主城" data-copy="玩家当前世界的据点。养成、队伍、招募和日常整理从这里回到主界面。">
+      <div class="land"></div>
+      <div class="landmark"></div>
+      <div class="label">主城<span class="stars">★★★</span></div>
+    </article>
+
+    <article class="node stone trial" data-time="present" style="left: 92px; top: 548px;" data-title="试炼之塔" data-copy="当前世界中的训练塔，承接原主线之外的试炼入口定位。">
+      <div class="land"></div>
+      <div class="landmark"></div>
+      <div class="label">试炼之塔<span class="stars">★★★</span></div>
+    </article>
+
+    <article class="node portal past-gate" data-time="present" style="left: 610px; top: 568px;" data-title="过去时空传送门" data-copy="进入这张地图的过去。过去时空承载消耗活力点、但不会遇到其他玩家的玩法入口。">
+      <div class="land stone"></div>
+      <div class="landmark"></div>
+      <div class="label">过去时空<span class="stars">★★★</span></div>
+    </article>
+
+    <article class="node snow" data-time="present" style="left: 150px; top: 812px;" data-title="水之塔" data-copy="当前世界的元素塔之一。需要风属性角色应对水系敌阵。">
+      <div class="land"></div>
+      <div class="landmark water-tower"></div>
+      <div class="label">水之塔<span class="stars">★★★</span></div>
+    </article>
+
+    <article class="node fire" data-time="present" style="left: 590px; top: 852px;" data-title="火之塔" data-copy="当前世界的元素塔之一。需要水属性角色挑战火系敌阵。">
+      <div class="land"></div>
+      <div class="landmark volcano"></div>
+      <div class="label red">火之塔</div>
+    </article>
+
+    <article class="node forest" data-time="present" style="left: 84px; top: 1052px;" data-title="风之塔" data-copy="当前世界的元素塔之一。需要火属性角色挑战风系敌阵。">
+      <div class="land"></div>
+      <div class="landmark tower"></div>
+      <div class="label">风之塔<span class="stars">★★★</span></div>
+    </article>
+
+    <article class="node waterland" data-time="present" style="left: 590px; top: 1082px;" data-title="古岩王座" data-copy="当前世界的首领机制塔之一，主产猛攻、守护、迅速方向印记。">
+      <div class="land"></div>
+      <div class="landmark temple"></div>
+      <div class="badge">3</div>
+      <div class="tag">首领塔</div>
+      <div class="label">古岩王座<span class="stars">★★★</span></div>
+    </article>
+
+    <article class="node fire" data-time="present" style="left: 92px; top: 1282px;" data-title="赤焰深渊" data-copy="当前世界的首领机制塔之一，主产刀刃、忍耐、集中方向印记。">
+      <div class="land"></div>
+      <div class="landmark volcano"></div>
+      <div class="label red">赤焰深渊</div>
+    </article>
+
+    <article class="node void" data-time="present" style="left: 590px; top: 1322px;" data-title="冥魂圣所" data-copy="当前世界的首领机制塔之一，主产吸血、反击、绝望方向印记。">
+      <div class="land"></div>
+      <div class="landmark crystal"></div>
+      <div class="label red">冥魂圣所</div>
+    </article>
+
+    <article class="node portal future-gate" data-time="present" style="left: 302px; top: 1480px;" data-title="未来时空传送门" data-copy="进入这张地图的未来。未来时空承载消耗活力点、且会遇到其他玩家的玩法入口。">
+      <div class="land stone"></div>
+      <div class="landmark"></div>
+      <div class="label">未来时空<span class="stars">★★★</span></div>
+    </article>
+
+    <article class="node forest hidden" data-time="past" style="left: 354px; top: 336px;" data-title="旧日初始之塔" data-copy="过去时空的活力玩法入口。这里不会遇到其他玩家，适合作为单人刷取与镇守成长线。">
+      <div class="land"></div>
+      <div class="landmark tower"></div>
+      <div class="label">旧日初始塔<span class="stars">★★★</span></div>
+    </article>
+
+    <article class="node waterland hidden" data-time="past" style="left: 92px; top: 650px;" data-title="旧日古岩王座" data-copy="过去时空的古岩入口，消耗活力点挑战，不与其他玩家发生竞争。">
+      <div class="land"></div>
+      <div class="landmark temple"></div>
+      <div class="label">旧日古岩<span class="stars">★★★</span></div>
+    </article>
+
+    <article class="node fire hidden" data-time="past" style="left: 610px; top: 805px;" data-title="旧日赤焰深渊" data-copy="过去时空的赤焰入口，面向单人活力消耗和印记产出。">
+      <div class="land"></div>
+      <div class="landmark volcano"></div>
+      <div class="label red">旧日赤焰</div>
+    </article>
+
+    <article class="node void hidden" data-time="past" style="left: 200px; top: 1115px;" data-title="旧日冥魂圣所" data-copy="过去时空的冥魂入口，强调单人挑战，不出现其他玩家。">
+      <div class="land"></div>
+      <div class="landmark crystal"></div>
+      <div class="label red">旧日冥魂</div>
+    </article>
+
+    <article class="node future-gate hidden" data-time="future" style="left: 354px; top: 336px;" data-title="未来争夺门" data-copy="未来时空的总入口。这里会遇到其他玩家，承载竞争、争夺、排名相关玩法。">
+      <div class="land stone"></div>
+      <div class="landmark"></div>
+      <div class="label">未来争夺门<span class="stars">★★★</span></div>
+    </article>
+
+    <article class="node city hidden" data-time="future" style="left: 92px; top: 650px;" data-title="破碎主城遗址" data-copy="未来时空中的公共竞争据点，用于展示其他玩家、防守队伍或排行榜入口。">
+      <div class="land"></div>
+      <div class="landmark temple"></div>
+      <div class="badge">9</div>
+      <div class="tag">玩家争夺</div>
+      <div class="label">主城遗址<span class="stars">★★★</span></div>
+    </article>
+
+    <article class="node fire hidden" data-time="future" style="left: 610px; top: 805px;" data-title="未来资源裂谷" data-copy="未来时空的活力玩法入口。会遇到其他玩家，强调资源点争夺和排名压力。">
+      <div class="land"></div>
+      <div class="landmark volcano"></div>
+      <div class="label red">资源裂谷</div>
+    </article>
+
+    <article class="node void hidden" data-time="future" style="left: 200px; top: 1115px;" data-title="未来冥魂战场" data-copy="未来时空的多人接触玩法入口，承载玩家间竞争、镇守或挑战。">
+      <div class="land"></div>
+      <div class="landmark crystal"></div>
+      <div class="label red">冥魂战场</div>
+    </article>
+
+    <div class="spark" style="left: 828px; top: 1150px;"></div>
+    <div class="spark" style="left: 738px; top: 1390px; animation-delay: -.6s;"></div>
+    <div class="spark" style="left: 515px; top: 245px; animation-delay: -1s;"></div>
+
+    <button class="back-button" type="button" aria-label="返回">↩</button>
+
+    <section class="info-panel" aria-live="polite">
+      <h2 id="info-title">当前世界</h2>
+      <p id="info-copy">玩家所处的世界：主城、试炼之塔、三个元素之塔、三座首领塔，以及通往过去/未来的传送门。</p>
+    </section>
+
+    <nav class="bottom-nav" aria-label="地图操作">
+      <button class="nav-button" type="button">重置</button>
+      <button class="nav-button" type="button">收获</button>
+      <button class="nav-button" type="button">队伍</button>
+    </nav>
+
+    <div class="grain"></div>
+  </main>
+
+  <script>
+    const title = document.querySelector("#info-title");
+    const copy = document.querySelector("#info-copy");
+    const note = document.querySelector("#time-note");
+    const nodes = document.querySelectorAll(".node");
+    const tabs = document.querySelectorAll(".time-tab");
+    const timeCopy = {
+      present: {
+        title: "当前世界",
+        copy: "玩家所处的世界：主城、试炼之塔、三个元素之塔、三座首领塔，以及通往过去/未来的传送门。",
+        note: "玩家所处的世界：主城、试炼塔、元素塔、副本塔，以及通往过去/未来的传送门。"
+      },
+      past: {
+        title: "过去时空",
+        copy: "回到这张地图的过去。这里承载消耗活力点的单人玩法入口，不会遇到其他玩家。",
+        note: "过去时空：消耗活力点的玩法入口，不会遇到其他玩家。"
+      },
+      future: {
+        title: "未来时空",
+        copy: "去到这张地图的未来。这里承载消耗活力点的玩法入口，会遇到其他玩家。",
+        note: "未来时空：消耗活力点的玩法入口，会遇到其他玩家。"
+      }
+    };
+
+    function setTime(time) {
+      tabs.forEach((tab) => tab.classList.toggle("active", tab.dataset.time === time));
+      nodes.forEach((node) => node.classList.toggle("hidden", node.dataset.time !== time));
+      title.textContent = timeCopy[time].title;
+      copy.textContent = timeCopy[time].copy;
+      note.textContent = timeCopy[time].note;
+    }
+
+    tabs.forEach((tab) => {
+      tab.addEventListener("click", () => setTime(tab.dataset.time));
+    });
+
+    nodes.forEach((node) => {
+      node.addEventListener("mouseenter", () => {
+        if (node.classList.contains("hidden")) {
+          return;
+        }
+        title.textContent = node.dataset.title;
+        copy.textContent = node.dataset.copy;
+      });
+      node.addEventListener("click", () => {
+        if (node.classList.contains("hidden")) {
+          return;
+        }
+        title.textContent = node.dataset.title;
+        copy.textContent = "点击后进入该地图节点的准备界面。这里是网页原型，暂不连接正式玩法。";
+      });
+    });
+
+    setTime("present");
+  </script>
+</body>
+</html>

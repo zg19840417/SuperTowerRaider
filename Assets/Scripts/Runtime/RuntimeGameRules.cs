@@ -2,10 +2,10 @@
 {
     public static class RuntimeGameRules
     {
-        public const int MaxSkillLevel = 4;
-        public const int MaxSkillOneLevel = 4;
+        public const int MaxSkillLevel = 3;
+        public const int MaxSkillOneLevel = 3;
         public const int MaxSkillOtherLevel = 3;
-        public const int DefaultCritRatePercent = 15;
+        public const int DefaultCritRatePercent = 5;
         public const int DefaultCritDamagePercent = 130;
         public const int DefaultAccuracyPercent = 0;
         public const int DefaultResistancePercent = 15;
@@ -24,7 +24,7 @@
         public const string RowBack = "Back";
 
 
-        public const string InscriptionBookDefaultQualityId = "blue";
+        public const string InscriptionBookDefaultQualityId = "R";
 
         public static readonly string[] Elements =
         {

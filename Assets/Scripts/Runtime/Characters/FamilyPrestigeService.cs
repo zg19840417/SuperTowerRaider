@@ -70,6 +70,12 @@ namespace SuperTower.Runtime.Characters
             return entry == null ? 0 : Math.Max(0, entry.Prestige);
         }
 
+        public static int GetSeasonPrestige(PlayerRuntimeState state, string familyId)
+        {
+            var entry = FindPrestige(state, familyId);
+            return entry == null ? 0 : Math.Max(0, entry.SeasonPrestige);
+        }
+
         public static int GetLevel(PlayerRuntimeState state, string familyId)
         {
             var entry = FindPrestige(state, familyId);
@@ -96,6 +102,22 @@ namespace SuperTower.Runtime.Characters
             return GetConfiguredPrestige(store, "FamilyPrestigeDuplicate", quality, GetFallbackPrestigeGain(quality));
         }
 
+        public static void ClearSeasonPrestige(PlayerRuntimeState state)
+        {
+            if (state == null || state.FamilyPrestiges == null)
+            {
+                return;
+            }
+
+            foreach (var entry in state.FamilyPrestiges)
+            {
+                if (entry != null)
+                {
+                    entry.SeasonPrestige = 0;
+                }
+            }
+        }
+
         public static FamilyPrestigeUpgradeResult Upgrade(PlayerRuntimeState state, string familyId)
         {
             if (state == null)
@@ -113,13 +135,13 @@ namespace SuperTower.Runtime.Characters
             entry.Prestige = Math.Max(0, entry.Prestige);
             if (entry.Level >= MaxLevel)
             {
-                return Fail("家族声望已满级");
+                return Fail("家族之力已满级");
             }
 
             var cost = GetNextLevelCost(entry.Level);
             if (entry.Prestige < cost)
             {
-                return Fail("家族声望不足");
+                return Fail("家族之力不足");
             }
 
             entry.Prestige -= cost;
@@ -140,7 +162,18 @@ namespace SuperTower.Runtime.Characters
             int amount,
             out int prestigeAdded)
         {
+            return AddDuplicatePrestigeOrConvertToDiamond(state, familyId, amount, out prestigeAdded, out _);
+        }
+
+        public static int AddDuplicatePrestigeOrConvertToDiamond(
+            PlayerRuntimeState state,
+            string familyId,
+            int amount,
+            out int prestigeAdded,
+            out int seasonPrestigeAdded)
+        {
             prestigeAdded = 0;
+            seasonPrestigeAdded = 0;
             if (state == null || string.IsNullOrWhiteSpace(familyId) || amount <= 0)
             {
                 return 0;
@@ -149,10 +182,12 @@ namespace SuperTower.Runtime.Characters
             var entry = EnsurePrestige(state, familyId);
             entry.Level = Math.Max(0, Math.Min(MaxLevel, entry.Level));
             entry.Prestige = Math.Max(0, entry.Prestige);
+            entry.SeasonPrestige = Math.Max(0, entry.SeasonPrestige);
             if (entry.Level >= MaxLevel)
             {
-                state.Diamond += amount;
-                return amount;
+                entry.SeasonPrestige += amount;
+                seasonPrestigeAdded = amount;
+                return 0;
             }
 
             entry.Prestige += amount;
@@ -169,7 +204,7 @@ namespace SuperTower.Runtime.Characters
                 return entry;
             }
 
-            entry = new FamilyPrestigeState { FamilyId = familyId, Level = 0, Prestige = 0 };
+            entry = new FamilyPrestigeState { FamilyId = familyId, Level = 0, Prestige = 0, SeasonPrestige = 0 };
             state.FamilyPrestiges.Add(entry);
             return entry;
         }

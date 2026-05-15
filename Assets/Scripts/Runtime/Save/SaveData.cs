@@ -8,26 +8,36 @@ namespace SuperTower.Runtime.Save
     [Serializable]
     public sealed class SaveData
     {
-        public int Version = 15;
+        public int Version = 25;
         public int CurrentStage;
         public int StageProgress;
+        public bool TowerNextStageReady;
+        public int LegionReputation;
         public int AccountLevel;
         public int Gold;
         public int Diamond;
         public int Stamina = 100;
         public long LastStaminaRecoverUnixSeconds;
+        public long LastTerritoryGoldCollectUnixSeconds;
+        public float TerritoryGoldCollectCarry;
+        public int PendingTerritoryGold;
+        public int TerritoryGoldStoredSeconds;
         public float BattlePlaybackSpeed = 1f;
         public int RecruitWishProgress;
         public string RecruitWishCharacterModelId;
+        public int TutorialStep;
+        public bool TutorialFullyUnlocked;
         public int NextCharacterInstanceIndex;
+        public int NextInscriptionInstanceIndex;
         public List<CharacterInstance> Characters = new List<CharacterInstance>();
-        public List<InscriptionBookStack> InscriptionBookBag = new List<InscriptionBookStack>();
+        public List<InscriptionInstance> Inscriptions = new List<InscriptionInstance>();
         public List<FamilyPrestigeState> FamilyPrestiges = new List<FamilyPrestigeState>();
         public List<string> ClaimedCodexCharacterRewards = new List<string>();
         public List<FamilyPrestigeRewardClaimState> ClaimedFamilyPrestigeRewards = new List<FamilyPrestigeRewardClaimState>();
         public List<CharacterBattleCarryoverState> BattleCarryovers = new List<CharacterBattleCarryoverState>();
         public List<TeamPresetState> TeamPresets = new List<TeamPresetState>();
         public List<DungeonProgressState> DungeonProgress = new List<DungeonProgressState>();
+        public List<TerritoryState> Territories = new List<TerritoryState>();
     }
 
     [Serializable]

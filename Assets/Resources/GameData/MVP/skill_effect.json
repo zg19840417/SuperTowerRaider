@@ -5,7 +5,7 @@
     "EffectKind": "Buff",
     "EffectType": "AtkPercent",
     "Value": 0.3,
-    "Duration": 2,
+    "Duration": 1,
     "Enabled": true,
     "DispelType": "Dispellable",
     "IsMechanic": false
@@ -16,7 +16,7 @@
     "EffectKind": "Buff",
     "EffectType": "CritRate",
     "Value": 0.3,
-    "Duration": 3,
+    "Duration": 1,
     "Enabled": true,
     "DispelType": "Dispellable",
     "IsMechanic": false
@@ -27,7 +27,7 @@
     "EffectKind": "Debuff",
     "EffectType": "AtkPercent",
     "Value": -0.3,
-    "Duration": 2,
+    "Duration": 1,
     "Enabled": true,
     "DispelType": "Dispellable",
     "IsMechanic": false
@@ -38,7 +38,7 @@
     "EffectKind": "Buff",
     "EffectType": "SpdPercent",
     "Value": 0.3,
-    "Duration": 2,
+    "Duration": 1,
     "Enabled": true,
     "DispelType": "Dispellable",
     "IsMechanic": false
@@ -49,7 +49,7 @@
     "EffectKind": "Debuff",
     "EffectType": "SpdPercent",
     "Value": -0.3,
-    "Duration": 2,
+    "Duration": 1,
     "Enabled": true,
     "DispelType": "Dispellable",
     "IsMechanic": false
@@ -59,8 +59,8 @@
     "NameTextId": "TXT_EFFECT_VULNERABLE_30_NAME",
     "EffectKind": "Debuff",
     "EffectType": "FinalDamageTakenPercent",
-    "Value": 0.2,
-    "Duration": 2,
+    "Value": 0.3,
+    "Duration": 1,
     "Enabled": true,
     "DispelType": "Dispellable",
     "IsMechanic": false
@@ -70,8 +70,74 @@
     "NameTextId": "TXT_EFFECT_SHIELD_WALL_30_NAME",
     "EffectKind": "Buff",
     "EffectType": "FinalDamageTakenPercent",
-    "Value": -0.2,
-    "Duration": 2,
+    "Value": -0.3,
+    "Duration": 1,
+    "Enabled": true,
+    "DispelType": "Dispellable",
+    "IsMechanic": false
+  },
+  {
+    "Id": "effect_glancing_1",
+    "NameTextId": "TXT_EFFECT_GLANCING_1_NAME",
+    "EffectKind": "Debuff",
+    "EffectType": "NoCrit",
+    "Value": 1,
+    "Duration": 1,
+    "Enabled": true,
+    "DispelType": "Dispellable",
+    "IsMechanic": false
+  },
+  {
+    "Id": "effect_guard_15",
+    "NameTextId": "TXT_EFFECT_GUARD_15_NAME",
+    "EffectKind": "Buff",
+    "EffectType": "Guard",
+    "Value": 0.15,
+    "Duration": 1,
+    "Enabled": true,
+    "DispelType": "Dispellable",
+    "IsMechanic": false
+  },
+  {
+    "Id": "effect_brand_15",
+    "NameTextId": "TXT_EFFECT_BRAND_15_NAME",
+    "EffectKind": "Debuff",
+    "EffectType": "BrandDamageTaken",
+    "Value": 0.15,
+    "Duration": 1,
+    "Enabled": true,
+    "DispelType": "Dispellable",
+    "IsMechanic": false
+  },
+  {
+    "Id": "effect_endure_1",
+    "NameTextId": "TXT_EFFECT_ENDURE_1_NAME",
+    "EffectKind": "Buff",
+    "EffectType": "Endure",
+    "Value": 1,
+    "Duration": 1,
+    "Enabled": true,
+    "DispelType": "Dispellable",
+    "IsMechanic": false
+  },
+  {
+    "Id": "effect_shield_20",
+    "NameTextId": "TXT_EFFECT_SHIELD_20_NAME",
+    "EffectKind": "Buff",
+    "EffectType": "ShieldHp",
+    "Value": 0.2,
+    "Duration": 1,
+    "Enabled": true,
+    "DispelType": "Dispellable",
+    "IsMechanic": false
+  },
+  {
+    "Id": "effect_counter_state",
+    "NameTextId": "TXT_EFFECT_COUNTER_STATE_NAME",
+    "EffectKind": "Buff",
+    "EffectType": "CounterState",
+    "Value": 1,
+    "Duration": 1,
     "Enabled": true,
     "DispelType": "Dispellable",
     "IsMechanic": false
@@ -82,7 +148,7 @@
     "EffectKind": "Buff",
     "EffectType": "RegenPercent",
     "Value": 0.1,
-    "Duration": 2,
+    "Duration": 1,
     "Enabled": true,
     "DispelType": "Dispellable",
     "IsMechanic": false
@@ -137,7 +203,7 @@
     "EffectKind": "Debuff",
     "EffectType": "HealBlock",
     "Value": 1,
-    "Duration": 2,
+    "Duration": 1,
     "Enabled": true,
     "DispelType": "Undispellable",
     "IsMechanic": false
@@ -148,7 +214,7 @@
     "EffectKind": "Debuff",
     "EffectType": "BuffBlock",
     "Value": 1,
-    "Duration": 2,
+    "Duration": 1,
     "Enabled": true,
     "DispelType": "Dispellable",
     "IsMechanic": false
@@ -335,7 +401,7 @@
     "EffectKind": "Buff",
     "EffectType": "Immunity",
     "Value": 1,
-    "Duration": 2,
+    "Duration": 1,
     "Enabled": true,
     "DispelType": "Dispellable",
     "IsMechanic": false
@@ -347,28 +413,6 @@
     "EffectType": "Invincible",
     "Value": 1,
     "Duration": 1,
-    "Enabled": true,
-    "DispelType": "Dispellable",
-    "IsMechanic": false
-  },
-  {
-    "Id": "effect_atk_up_3",
-    "NameTextId": "TXT_EFFECT_ATK_UP_3_NAME",
-    "EffectKind": "Buff",
-    "EffectType": "AtkPercent",
-    "Value": 0.3,
-    "Duration": 3,
-    "Enabled": true,
-    "DispelType": "Dispellable",
-    "IsMechanic": false
-  },
-  {
-    "Id": "effect_shield_wall_3",
-    "NameTextId": "TXT_EFFECT_SHIELD_WALL_3_NAME",
-    "EffectKind": "Buff",
-    "EffectType": "FinalDamageTakenPercent",
-    "Value": -0.2,
-    "Duration": 3,
     "Enabled": true,
     "DispelType": "Dispellable",
     "IsMechanic": false

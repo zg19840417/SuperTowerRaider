@@ -16,17 +16,17 @@
   },
   {
     "Id": "MaxCharacterLevel",
-    "Value": "99",
+    "Value": "60",
     "ValueType": "int"
   },
   {
     "Id": "TowerMaxStage",
-    "Value": "99",
+    "Value": "300",
     "ValueType": "int"
   },
   {
     "Id": "StageProgressRequired",
-    "Value": "5",
+    "Value": "4",
     "ValueType": "int"
   },
   {
@@ -150,8 +150,8 @@
     "ValueType": "int"
   },
   {
-    "Id": "RatingLevel99Base",
-    "Value": "483734",
+    "Id": "RatingLevelMaxBase",
+    "Value": "15323813",
     "ValueType": "int"
   },
   {
@@ -170,33 +170,33 @@
     "ValueType": "float"
   },
   {
-    "Id": "HpAtkRatioLevel99",
-    "Value": "6.0",
+    "Id": "HpAtkRatioLevelMax",
+    "Value": "2.0",
     "ValueType": "float"
   },
   {
-    "Id": "RLevel99HpAtkPointMultiplier",
-    "Value": "49.18",
+    "Id": "RLevelMaxHpAtkPointMultiplier",
+    "Value": "276.8015",
     "ValueType": "float"
   },
   {
-    "Id": "SRLevel99HpAtkPointMultiplier",
-    "Value": "43.9879",
+    "Id": "SRLevelMaxHpAtkPointMultiplier",
+    "Value": "276.8015",
     "ValueType": "float"
   },
   {
-    "Id": "SSRLevel99HpAtkPointMultiplier",
-    "Value": "40.1553",
+    "Id": "SSRLevelMaxHpAtkPointMultiplier",
+    "Value": "276.8015",
     "ValueType": "float"
   },
   {
-    "Id": "URLevel99HpAtkPointMultiplier",
-    "Value": "37.1766",
+    "Id": "URLevelMaxHpAtkPointMultiplier",
+    "Value": "276.8015",
     "ValueType": "float"
   },
   {
-    "Id": "LELevel99HpAtkPointMultiplier",
-    "Value": "34.7755",
+    "Id": "LELevelMaxHpAtkPointMultiplier",
+    "Value": "276.8015",
     "ValueType": "float"
   },
   {
@@ -241,22 +241,22 @@
   },
   {
     "Id": "InscriptionTierRateCPermille",
-    "Value": "500",
+    "Value": "80",
     "ValueType": "int"
   },
   {
     "Id": "InscriptionTierRateBPermille",
-    "Value": "300",
+    "Value": "50",
     "ValueType": "int"
   },
   {
     "Id": "InscriptionTierRateAPermille",
-    "Value": "150",
+    "Value": "30",
     "ValueType": "int"
   },
   {
     "Id": "InscriptionTierRateSPermille",
-    "Value": "50",
+    "Value": "10",
     "ValueType": "int"
   },
   {

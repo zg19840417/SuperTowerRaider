@@ -24,7 +24,8 @@ namespace SuperTower.Runtime.Characters
         public int SlotIndex;
         public string SlotType;
         public bool Unlocked;
-        public string InscriptionBookId;
+        public string InscriptionInstanceId;
+        public string TemplateId;
         public string FamilyId;
         public string InscriptionType;
         public string QualityId;
@@ -34,6 +35,9 @@ namespace SuperTower.Runtime.Characters
         public float SubValue1;
         public string SubStat2;
         public float SubValue2;
+        public string ExclusiveCharacterModelId;
+        public string SpecialEffectId;
+        public float SpecialEffectValue;
     }
 
     public enum CharacterQuality
@@ -104,7 +108,7 @@ namespace SuperTower.Runtime.Characters
         public void EnsureInscriptionSlots()
         {
             InscriptionSlots = InscriptionSlots ?? new List<InscriptionSlotState>();
-            for (var i = 1; i <= 9; i++)
+            for (var i = 1; i <= 6; i++)
             {
                 if (FindInscriptionSlot(i) == null)
                 {

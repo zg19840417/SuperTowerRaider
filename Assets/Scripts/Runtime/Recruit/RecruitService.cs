@@ -190,8 +190,9 @@ namespace SuperTower.Runtime.Recruit
                 {
                     var familyId = FamilyPrestigeService.GetFamilyId(model.Id);
                     var prestige = FamilyPrestigeService.GetPrestigeGain(store, quality);
-                    var diamond = FamilyPrestigeService.AddDuplicatePrestigeOrConvertToDiamond(state, familyId, prestige, out var addedPrestige);
+                    var diamond = FamilyPrestigeService.AddDuplicatePrestigeOrConvertToDiamond(state, familyId, prestige, out var addedPrestige, out var addedSeasonPrestige);
                     reward.FamilyPrestige = addedPrestige;
+                    reward.SeasonFamilyPrestige = addedSeasonPrestige;
                     reward.BonusDiamond = diamond;
                 }
 
@@ -238,7 +239,7 @@ namespace SuperTower.Runtime.Recruit
             var candidates = new List<CharacterModelRecord>();
             foreach (var model in store.CharacterModels)
             {
-                if (!model.Enabled || model.IsMonster || ParseQuality(model.QualityId) != quality)
+                if (!model.Enabled || !model.PlayerObtainable || model.IsMonster || ParseQuality(model.QualityId) != quality)
                 {
                     continue;
                 }
@@ -265,6 +266,7 @@ namespace SuperTower.Runtime.Recruit
         {
             return model != null
                 && model.Enabled
+                && model.PlayerObtainable
                 && !model.IsMonster
                 && model.QualityId == CharacterQuality.SSR.ToString()
                 && RuntimeGameRules.IsCoreRewardElement(model.Element);

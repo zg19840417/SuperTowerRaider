@@ -18,6 +18,7 @@ namespace SuperTower.Runtime.Battle
         private BattleOptions currentOptions;
         private List<BattleUnit> currentPlayerUnits;
         private List<BattleUnit> currentEnemyUnits;
+        private bool resolvingCounterAttack;
 
         public BattleSimulator(GameDataStore store)
         {
@@ -43,6 +44,7 @@ namespace SuperTower.Runtime.Battle
             options = options ?? new BattleOptions();
             currentOptions = options;
             random = options.RandomSeed == 0 ? new Random() : new Random(options.RandomSeed);
+            resolvingCounterAttack = false;
 
             var playerUnits = CreateUnits(
                 players,
@@ -108,6 +110,9 @@ namespace SuperTower.Runtime.Battle
 
                     var allies = actor.Side == BattleSide.Player ? playerUnits : enemyUnits;
                     var opponents = actor.Side == BattleSide.Player ? enemyUnits : playerUnits;
+                    TryAddDarkMagePainLog(round, actor, opponents, result.Logs);
+                    TryAddActionStartPassiveHealLog(round, actor, allies, result.Logs);
+                    TryAddLightMermaidMistsHealLog(round, actor, allies, result.Logs);
                     if (HasAlive(opponents))
                     {
                         var chaseTriggeredThisAction = false;
@@ -661,19 +666,20 @@ namespace SuperTower.Runtime.Battle
             var elementHealSkill = RollElementMasteryHeal(actor, target);
             var displayText = string.Empty;
             var critical = false;
-            if (HasMechanic(skill, "GuaranteedCrit") || HasNaomiGuaranteedCrit(actor, target))
+            var canCrit = !HasDebuff(actor, "NoCrit");
+            if (canCrit && (HasMechanic(skill, "GuaranteedCrit") || HasNaomiGuaranteedCrit(actor, target)))
             {
                 rawDamage *= GetCriticalDamageMultiplier(actorStats) * GetCriticalDamageBonusMultiplier(actor);
                 displayText = "暴击";
                 critical = true;
             }
-            else if (RollCritical(actor, actorStats))
+            else if (canCrit && RollCritical(actor, actorStats))
             {
                 rawDamage *= GetCriticalDamageMultiplier(actorStats) * GetCriticalDamageBonusMultiplier(actor);
                 displayText = "暴击";
                 critical = true;
             }
-            else
+            else if (canCrit)
             {
                 var critSkill = RollCriticalSkill(actor, target, actorStats, targetStats);
                 if (critSkill != null)
@@ -684,11 +690,6 @@ namespace SuperTower.Runtime.Battle
                 }
             }
 
-            if (ResolveProfession(target) == RuntimeGameRules.ProfessionDefense && !HasMechanic(skill, "IgnoreDefense"))
-            {
-                rawDamage *= 0.7f;
-            }
-
             rawDamage *= GetSummonersWarDamageTakenMultiplier(actor, target);
             rawDamage *= GetPassiveDamageMultiplier(actor, target, actorStats, targetStats);
             if (!HasMechanic(skill, "IgnoreDamageReduction") && FindPassiveSkill(actor, "PassiveLivingArmorLava") == null)
@@ -697,6 +698,7 @@ namespace SuperTower.Runtime.Battle
                 rawDamage *= GetFinalDamageTakenMultiplier(target);
             }
             rawDamage *= GetLevelSuppressionDamageMultiplier(actor, target);
+            rawDamage *= RollFinalDamageVariance();
 
             var damage = Math.Max(1, Round(rawDamage));
             if (elementHealSkill != null)
@@ -717,10 +719,14 @@ namespace SuperTower.Runtime.Battle
             }
 
             var before = target.CurrentHp;
+            var blockedDamage = TryApplyProfessionBlock(target, ref damage);
             var shieldDamage = ApplyShieldDamage(target, damage);
-            target.CurrentHp = Math.Max(0, target.CurrentHp - Math.Max(0, damage - shieldDamage));
+            var hpDamage = Math.Max(0, damage - shieldDamage);
+            var endured = hpDamage > 0 && target.CurrentHp - hpDamage <= 0 && HasBuff(target, "Endure");
+            target.CurrentHp = endured ? 1 : Math.Max(0, target.CurrentHp - hpDamage);
             var actualDamage = before - target.CurrentHp;
             var scheduledGhostRevive = TryScheduleGhostRevive(actor, target, targetStats);
+            var isCounterDamage = resolvingCounterAttack;
             changes.Add(new BattleTargetChangeLog
             {
                 TargetId = GetUnitId(target),
@@ -729,11 +735,26 @@ namespace SuperTower.Runtime.Battle
                 MaxHp = targetStats.Hp,
                 Value = actualDamage,
                 DisplaySkillId = displaySkillId,
-                DisplayText = displayText,
+                DisplayText = blockedDamage > 0 ? "格挡" : !string.IsNullOrWhiteSpace(displayText) ? displayText : isCounterDamage ? "反击" : string.Empty,
             });
             if (scheduledGhostRevive)
             {
                 changes.Add(CreateGhostReviveChange(target, "GhostStart", target.GhostReviveRounds));
+            }
+            if (endured)
+            {
+                changes.Add(new BattleTargetChangeLog
+                {
+                    TargetId = GetUnitId(target),
+                    BeforeHp = target.CurrentHp,
+                    AfterHp = target.CurrentHp,
+                    MaxHp = targetStats.Hp,
+                    Value = 0,
+                    DisplaySkillId = displaySkillId,
+                    DisplayEffectId = FindActiveEffectId(target, "Endure"),
+                    DisplayKind = "Buff",
+                    DisplayText = "忍耐",
+                });
             }
 
             TryTriggerMomentum(target, actualDamage, changes);
@@ -741,9 +762,28 @@ namespace SuperTower.Runtime.Battle
             ApplySkillDamageSelfHeal(actor, displaySkillId, actualDamage, changes);
             ApplyMechanicLifesteal(actor, skill, actualDamage, changes);
             ApplyLifesteal(actor, target, actualDamage, changes);
+            ApplyMechanicCriticalConditionalEffects(actor, target, skill, critical, changes);
             ApplySummonersWarAfterHitPassives(actor, target, actualDamage, critical, changes, ref chaseTriggeredThisAction, ref hwaChaseTriggeredThisAction, false);
+            TryApplyCounterAttack(actor, target, actualDamage, critical, changes, ref chaseTriggeredThisAction, ref hwaChaseTriggeredThisAction);
             ApplyMechanicKillExtraTurn(actor, target, skill, actualDamage, changes);
             return actualDamage;
+        }
+
+        private int TryApplyProfessionBlock(BattleUnit target, ref int damage)
+        {
+            if (damage <= 0 || ResolveProfession(target) != RuntimeGameRules.ProfessionDefense)
+            {
+                return 0;
+            }
+
+            if (random.NextDouble() >= 0.30)
+            {
+                return 0;
+            }
+
+            var blocked = Math.Max(1, Round(damage * 0.5f));
+            damage = Math.Max(1, damage - blocked);
+            return blocked;
         }
 
         private float GetElementDamageMultiplier(BattleUnit attacker, BattleUnit target)
@@ -756,17 +796,17 @@ namespace SuperTower.Runtime.Battle
             if (IsElementAdvantage(attackerElement, targetElement))
             {
                 var extra = attackerMastery == null || targetFlying != null ? 0f : attackerMastery.Power;
-                return 1.2f + extra;
+                return 1.3f + extra;
             }
 
             if (IsElementAdvantage(targetElement, attackerElement))
             {
                 if (targetMastery == null)
                 {
-                    return 0.8f;
+                    return 0.7f;
                 }
 
-                return 0.8f - Math.Max(0f, targetMastery.Power);
+                return 0.7f - Math.Max(0f, targetMastery.Power);
             }
 
             return 1f;
@@ -865,8 +905,6 @@ namespace SuperTower.Runtime.Battle
             }
 
             var candidates = new List<SkillRecord>();
-            var totalChance = 0;
-            var activeChanceBonus = GetActiveChanceBonus(actor);
             foreach (var skill in GetSkills(actor))
             {
                 if (skill.SkillCategory != "Active")
@@ -880,29 +918,209 @@ namespace SuperTower.Runtime.Battle
                 }
 
                 candidates.Add(skill);
-                totalChance += Math.Max(0, Round(skill.ReleaseChance * (1f + activeChanceBonus)) + GetTagChanceBonus(actor, skill, allies, opponents));
             }
 
-            if (candidates.Count == 0 || totalChance <= 0)
+            if (candidates.Count == 0)
             {
                 return null;
             }
 
-            var rollMax = totalChance > 100 ? totalChance : 100;
-            var roll = random.Next(1, rollMax + 1);
-            var cursor = 0;
-            foreach (var skill in candidates)
+            for (var i = candidates.Count - 1; i >= 0; i--)
             {
-                cursor += Math.Max(0, skill.ReleaseChance);
-                cursor += Math.Max(0, Round(skill.ReleaseChance * activeChanceBonus));
-                cursor += Math.Max(0, GetTagChanceBonus(actor, skill, allies, opponents));
-                if (roll <= cursor)
+                if (ShouldPrioritizeActiveSkill(candidates[i], allies, opponents))
                 {
-                    return skill;
+                    return candidates[i];
                 }
             }
 
-            return null;
+            return candidates[candidates.Count - 1];
+        }
+
+        private bool ShouldPrioritizeActiveSkill(SkillRecord skill, List<BattleUnit> allies, List<BattleUnit> opponents)
+        {
+            if (skill == null)
+            {
+                return false;
+            }
+
+            if (skill.SkillType == "Heal")
+            {
+                return HasWoundedAlly(allies, skill.TargetType);
+            }
+
+            if (skill.SkillType == "Buff")
+            {
+                return HasUsefulBuffTarget(skill, allies);
+            }
+
+            if (skill.SkillType == "Debuff" || skill.SkillType == "Effect")
+            {
+                return HasUsefulDebuffTarget(skill, opponents);
+            }
+
+            if (skill.SkillType == "Damage")
+            {
+                if (HasSkillEffectKind(skill, "Debuff") || HasSkillEffectType(skill, "DispelBuff") || HasSkillEffectType(skill, "ActionGaugePercent"))
+                {
+                    return HasUsefulDebuffTarget(skill, opponents);
+                }
+
+                return true;
+            }
+
+            return true;
+        }
+
+        private bool HasWoundedAlly(List<BattleUnit> allies, string targetType)
+        {
+            foreach (var ally in AliveUnits(allies))
+            {
+                var maxHp = Math.Max(1, GetCurrentStats(ally).Hp);
+                var threshold = targetType == "AllAlly" ? 0.95f : 0.80f;
+                if (ally.CurrentHp < maxHp * threshold)
+                {
+                    return true;
+                }
+            }
+
+            return false;
+        }
+
+        private bool HasUsefulBuffTarget(SkillRecord skill, List<BattleUnit> allies)
+        {
+            foreach (var rawEffectId in store.SplitIds(skill.EffectIds))
+            {
+                var parsed = ParseSkillEffectToken(rawEffectId);
+                if (!store.SkillEffectById.TryGetValue(parsed.EffectId, out var effect) || !effect.Enabled)
+                {
+                    continue;
+                }
+
+                if (effect.EffectKind != "Buff" && effect.EffectType != "ActionGaugePercent" && effect.EffectType != "ReduceCooldown")
+                {
+                    continue;
+                }
+
+                if (effect.EffectType == "ActionGaugePercent" || effect.EffectType == "ReduceCooldown")
+                {
+                    return true;
+                }
+
+                foreach (var ally in AliveUnits(allies))
+                {
+                    if (!HasActiveEffect(ally, effect.Id))
+                    {
+                        return true;
+                    }
+                }
+            }
+
+            return false;
+        }
+
+        private bool HasUsefulDebuffTarget(SkillRecord skill, List<BattleUnit> opponents)
+        {
+            foreach (var rawEffectId in store.SplitIds(skill.EffectIds))
+            {
+                var parsed = ParseSkillEffectToken(rawEffectId);
+                if (parsed.ApplyToActor)
+                {
+                    continue;
+                }
+
+                if (!store.SkillEffectById.TryGetValue(parsed.EffectId, out var effect) || !effect.Enabled)
+                {
+                    continue;
+                }
+
+                if (effect.EffectType == "DispelBuff")
+                {
+                    return AnyAliveUnitHas(opponents, HasDispellableBuff);
+                }
+
+                if (effect.EffectType == "ActionGaugePercent" && effect.Value < 0f)
+                {
+                    return AnyAliveUnitHas(opponents, unit => unit.ActionGauge > 0f);
+                }
+
+                if (effect.EffectKind == "Debuff")
+                {
+                    foreach (var opponent in AliveUnits(opponents))
+                    {
+                        if (!HasActiveEffect(opponent, effect.Id))
+                        {
+                            return true;
+                        }
+                    }
+                }
+            }
+
+            return false;
+        }
+
+        private bool HasSkillEffectKind(SkillRecord skill, string effectKind)
+        {
+            foreach (var rawEffectId in store.SplitIds(skill.EffectIds))
+            {
+                var parsed = ParseSkillEffectToken(rawEffectId);
+                if (!parsed.ApplyToActor
+                    && store.SkillEffectById.TryGetValue(parsed.EffectId, out var effect)
+                    && effect.Enabled
+                    && effect.EffectKind == effectKind)
+                {
+                    return true;
+                }
+            }
+
+            return false;
+        }
+
+        private bool HasSkillEffectType(SkillRecord skill, string effectType)
+        {
+            foreach (var rawEffectId in store.SplitIds(skill.EffectIds))
+            {
+                var parsed = ParseSkillEffectToken(rawEffectId);
+                if (!parsed.ApplyToActor
+                    && store.SkillEffectById.TryGetValue(parsed.EffectId, out var effect)
+                    && effect.Enabled
+                    && effect.EffectType == effectType)
+                {
+                    return true;
+                }
+            }
+
+            return false;
+        }
+
+        private bool AnyAliveUnitHas(List<BattleUnit> units, Func<BattleUnit, bool> predicate)
+        {
+            foreach (var unit in AliveUnits(units))
+            {
+                if (predicate(unit))
+                {
+                    return true;
+                }
+            }
+
+            return false;
+        }
+
+        private static bool HasActiveEffect(BattleUnit unit, string effectId)
+        {
+            if (unit == null || unit.Buffs == null || string.IsNullOrWhiteSpace(effectId))
+            {
+                return false;
+            }
+
+            foreach (var buff in unit.Buffs)
+            {
+                if (buff.RemainingRounds > 0 && buff.EffectId == effectId)
+                {
+                    return true;
+                }
+            }
+
+            return false;
         }
 
         private List<BattleUnit> SelectTargets(BattleUnit actor, List<BattleUnit> units, string targetType)
@@ -999,6 +1217,7 @@ namespace SuperTower.Runtime.Battle
         private CharacterStats GetCurrentStats(BattleUnit unit)
         {
             var bonus = CharacterStats.Zero;
+            AddProfessionStatBonus(unit, bonus);
             foreach (var skill in GetSkills(unit))
             {
                 if (skill.SkillCategory != "Passive" || skill.SkillType != "PassiveStat")
@@ -1064,6 +1283,21 @@ namespace SuperTower.Runtime.Battle
             return unit.BaseFinalStats + bonus;
         }
 
+        private void AddProfessionStatBonus(BattleUnit unit, CharacterStats bonus)
+        {
+            switch (ResolveProfession(unit))
+            {
+                case RuntimeGameRules.ProfessionDefense:
+                    break;
+                case RuntimeGameRules.ProfessionAttack:
+                    bonus.CritRate += 15;
+                    break;
+                case RuntimeGameRules.ProfessionSupport:
+                    bonus.Accuracy += 15;
+                    break;
+            }
+        }
+
         private SkillRecord RollCriticalSkill(BattleUnit actor, BattleUnit target, CharacterStats actorStats, CharacterStats targetStats)
         {
             foreach (var skill in GetSkills(actor))
@@ -1091,6 +1325,13 @@ namespace SuperTower.Runtime.Battle
         private bool RollCritical(BattleUnit actor, CharacterStats actorStats)
         {
             var critRate = Math.Max(0, actorStats.CritRate + Round(GetPassivePowerSum(actor, "PassiveCritRate") * 100f));
+            var ardella = FindPassiveSkill(actor, "PassiveSwArdella");
+            if (ardella != null)
+            {
+                critRate += Round(Math.Max(0f, ardella.Power) * 100f);
+            }
+            critRate -= Round(GetOpponentTeamPassivePower(actor, "PassiveSwLightUnicornDazzle") * 100f);
+            critRate = Math.Max(0, critRate);
             return random.NextDouble() < critRate / 100f;
         }
 
@@ -1101,7 +1342,34 @@ namespace SuperTower.Runtime.Battle
 
         private float GetCriticalDamageBonusMultiplier(BattleUnit actor)
         {
-            return 1f + Math.Max(0f, GetPassivePowerSum(actor, "PassiveCritDamageBonus"));
+            var bonus = Math.Max(0f, GetPassivePowerSum(actor, "PassiveCritDamageBonus"));
+            var ardella = FindPassiveSkill(actor, "PassiveSwArdella");
+            if (ardella != null)
+            {
+                var stats = GetCurrentStats(actor);
+                var missingRatio = 1f - Math.Max(0f, Math.Min(1f, (float)actor.CurrentHp / Math.Max(1, stats.Hp)));
+                bonus += missingRatio;
+            }
+            return 1f + bonus;
+        }
+
+        private float GetOpponentTeamPassivePower(BattleUnit actor, string skillType)
+        {
+            foreach (var unit in GetOpponentsForUnit(actor))
+            {
+                if (unit == null || !unit.IsAlive)
+                {
+                    continue;
+                }
+
+                var passive = FindPassiveSkill(unit, skillType);
+                if (passive != null)
+                {
+                    return Math.Max(0f, passive.Power);
+                }
+            }
+
+            return 0f;
         }
 
         private float GetPassivePowerSum(BattleUnit unit, string skillType)
@@ -1448,7 +1716,7 @@ namespace SuperTower.Runtime.Battle
 
                     if (galeLevel >= GetMechanicParam(gale, "taunt_unlock_level", 1f))
                     {
-                        TryApplySkillEffectById(actor, target, gale.Id, "effect_skill_block_1", changes, true);
+                        TryApplySkillEffectById(actor, actor, gale.Id, "effect_guard_15", changes, true);
                     }
                 }
             }
@@ -1551,6 +1819,39 @@ namespace SuperTower.Runtime.Battle
             return null;
         }
 
+        private SkillRecord FindPassiveMechanicSkill(BattleUnit unit, string mechanic)
+        {
+            foreach (var skill in GetSkills(unit))
+            {
+                if (skill.SkillCategory == "Passive" && HasMechanic(skill, mechanic))
+                {
+                    return skill;
+                }
+            }
+
+            return null;
+        }
+
+        private static BattleBuff FindActiveBuff(BattleUnit unit, string effectType)
+        {
+            if (unit == null || string.IsNullOrWhiteSpace(effectType))
+            {
+                return null;
+            }
+
+            foreach (var buff in unit.Buffs)
+            {
+                if (buff.RemainingRounds > 0
+                    && buff.EffectKind == "Buff"
+                    && string.Equals(buff.EffectType, effectType, StringComparison.Ordinal))
+                {
+                    return buff;
+                }
+            }
+
+            return null;
+        }
+
         private IEnumerable<SkillRecord> GetSkills(BattleUnit unit)
         {
             if (unit.Character.SkillIds == null)
@@ -1630,11 +1931,9 @@ namespace SuperTower.Runtime.Battle
                 PowerLevel1 = skill.PowerLevel1,
                 PowerLevel2 = skill.PowerLevel2,
                 PowerLevel3 = skill.PowerLevel3,
-                PowerLevel4 = skill.PowerLevel4,
                 CooldownLevel1 = skill.CooldownLevel1,
                 CooldownLevel2 = skill.CooldownLevel2,
                 CooldownLevel3 = skill.CooldownLevel3,
-                CooldownLevel4 = skill.CooldownLevel4,
                 Mechanics = skill.Mechanics,
                 MechanicParams = AppendRuntimeSkillLevel(skill.MechanicParams, level),
             };
@@ -1649,7 +1948,12 @@ namespace SuperTower.Runtime.Battle
 
         private static float GetRuntimeSkillLevel(SkillRecord skill)
         {
-            return GetMechanicParam(skill, "runtime_skill_level", RuntimeGameRules.MaxSkillLevel);
+            return GetMechanicParam(skill, "runtime_skill_level", SkillSlotIndexFromId(skill == null ? string.Empty : skill.Id) == 3 ? 2 : 3);
+        }
+
+        private float RollFinalDamageVariance()
+        {
+            return 0.8f + (float)random.NextDouble() * 0.4f;
         }
 
         private static string RequireSkillPowerSource(SkillRecord skill)
@@ -1679,7 +1983,7 @@ namespace SuperTower.Runtime.Battle
                 return skill.PowerLevel3 > 0f ? skill.PowerLevel3 : skill.PowerLevel2;
             }
 
-            return skill.PowerLevel4 > 0f ? skill.PowerLevel4 : skill.PowerLevel3 > 0f ? skill.PowerLevel3 : skill.PowerLevel2;
+            return skill.PowerLevel3 > 0f ? skill.PowerLevel3 : skill.PowerLevel2;
         }
 
         private static int ResolveSkillCooldown(SkillRecord skill, int level)
@@ -1704,7 +2008,18 @@ namespace SuperTower.Runtime.Battle
                 return skill.CooldownLevel3 > 0 ? skill.CooldownLevel3 : skill.CooldownLevel2;
             }
 
-            return skill.CooldownLevel4 > 0 ? skill.CooldownLevel4 : skill.CooldownLevel3 > 0 ? skill.CooldownLevel3 : skill.CooldownLevel2;
+            return skill.CooldownLevel3 > 0 ? skill.CooldownLevel3 : skill.CooldownLevel2;
+        }
+
+        private static int SkillSlotIndexFromId(string skillId)
+        {
+            if (string.IsNullOrWhiteSpace(skillId))
+            {
+                return 0;
+            }
+
+            var match = System.Text.RegularExpressions.Regex.Match(skillId, @"_(\d+)$");
+            return match.Success && int.TryParse(match.Groups[1].Value, out var slot) ? slot : 0;
         }
 
         private static float LerpSkillValue(float from, float to, float ratio)
@@ -1850,6 +2165,21 @@ namespace SuperTower.Runtime.Battle
             return currentEnemyUnits ?? new List<BattleUnit>();
         }
 
+        private List<BattleUnit> GetOpponentsForUnit(BattleUnit unit)
+        {
+            if (unit == null)
+            {
+                return new List<BattleUnit>();
+            }
+
+            if (unit.Side == BattleSide.Player)
+            {
+                return currentEnemyUnits ?? new List<BattleUnit>();
+            }
+
+            return currentPlayerUnits ?? new List<BattleUnit>();
+        }
+
         private float GetSummonersWarDamageTakenMultiplier(BattleUnit actor, BattleUnit target)
         {
             var multiplier = 1f;
@@ -1870,6 +2200,21 @@ namespace SuperTower.Runtime.Battle
                 if (darion != null)
                 {
                     multiplier *= 1f - Math.Max(0f, darion.Power);
+                    break;
+                }
+            }
+
+            foreach (var ally in GetAlliesForUnit(target))
+            {
+                if (ally == null || !ally.IsAlive)
+                {
+                    continue;
+                }
+
+                var mermaid = FindPassiveSkill(ally, "PassiveSwLightMermaidMists");
+                if (mermaid != null)
+                {
+                    multiplier *= 1f - Math.Max(0f, mermaid.Power);
                     break;
                 }
             }
@@ -2033,6 +2378,67 @@ namespace SuperTower.Runtime.Battle
                 Value = before - actor.CurrentHp,
                 DisplaySkillId = reflect.Id,
             });
+        }
+
+        private void TryApplyCounterAttack(
+            BattleUnit attacker,
+            BattleUnit defender,
+            int damage,
+            bool incomingCritical,
+            List<BattleTargetChangeLog> changes,
+            ref bool chaseTriggeredThisAction,
+            ref bool hwaChaseTriggeredThisAction)
+        {
+            if (damage <= 0 || resolvingCounterAttack || attacker == null || defender == null || !attacker.IsAlive || !defender.IsAlive || HasSneak(attacker))
+            {
+                return;
+            }
+
+            var counter = FindPassiveMechanicSkill(defender, "CounterAttack");
+            var stateCounter = FindActiveBuff(defender, "CounterState");
+            if (counter == null)
+            {
+                if (stateCounter == null)
+                {
+                    return;
+                }
+            }
+
+            if (counter != null)
+            {
+                var unlockLevel = GetMechanicParam(counter, "counter_unlock_level", 1f);
+                if (GetRuntimeSkillLevel(counter) < unlockLevel)
+                {
+                    return;
+                }
+
+                if (GetMechanicParam(counter, "counter_requires_critical_hit", 0f) > 0f && !incomingCritical)
+                {
+                    return;
+                }
+            }
+
+            var chance = stateCounter != null && counter == null
+                ? Math.Max(0f, stateCounter.Value)
+                : Math.Max(0f, Math.Min(1f, GetLeveledMechanicParam(counter, "counter_chance", GetMechanicParam(counter, "counter_chance", 0.15f))));
+            if (random.NextDouble() >= chance)
+            {
+                return;
+            }
+
+            var power = counter == null
+                ? BasicAttackPower
+                : Math.Max(0.01f, GetLeveledMechanicParam(counter, "counter_power", GetMechanicParam(counter, "counter_power", BasicAttackPower)));
+            var displaySkillId = counter == null ? stateCounter.SourceSkillId : counter.Id;
+            resolvingCounterAttack = true;
+            try
+            {
+                ApplyDamage(defender, attacker, power, 0, displaySkillId, counter, changes, ref chaseTriggeredThisAction, ref hwaChaseTriggeredThisAction);
+            }
+            finally
+            {
+                resolvingCounterAttack = false;
+            }
         }
 
         private void ApplyLifesteal(BattleUnit actor, BattleUnit target, int damage, List<BattleTargetChangeLog> changes)
@@ -2208,6 +2614,22 @@ namespace SuperTower.Runtime.Battle
             ApplyActionGaugePercent(actor, 1f, changes, skill.Id, "effect_gauge_up_100", "TXT_EFFECT_GAUGE_UP_100_NAME", "Buff");
         }
 
+        private void ApplyMechanicCriticalConditionalEffects(BattleUnit actor, BattleUnit target, SkillRecord skill, bool critical, List<BattleTargetChangeLog> changes)
+        {
+            if (!critical || actor == null || target == null || !target.IsAlive || !HasMechanic(skill, "CritConditionalEffect"))
+            {
+                return;
+            }
+
+            var effectId = GetMechanicParamText(skill, "crit_conditional_effect", string.Empty);
+            if (string.IsNullOrWhiteSpace(effectId))
+            {
+                return;
+            }
+
+            TryApplySkillEffectById(actor, target, skill.Id, effectId, changes);
+        }
+
         private void ApplyMechanicLowestHpAllyHeal(BattleUnit actor, List<BattleUnit> allies, SkillRecord skill, int damage, List<BattleTargetChangeLog> changes)
         {
             if (!HasMechanic(skill, "HealLowestHpAllyAfterDamage") || damage <= 0 || actor == null || !actor.IsAlive)
@@ -2338,11 +2760,9 @@ namespace SuperTower.Runtime.Battle
                 PowerLevel1 = skill.PowerLevel1,
                 PowerLevel2 = skill.PowerLevel2,
                 PowerLevel3 = skill.PowerLevel3,
-                PowerLevel4 = skill.PowerLevel4,
                 CooldownLevel1 = skill.CooldownLevel1,
                 CooldownLevel2 = skill.CooldownLevel2,
                 CooldownLevel3 = skill.CooldownLevel3,
-                CooldownLevel4 = skill.CooldownLevel4,
                 Mechanics = mechanics,
                 MechanicParams = skill.MechanicParams,
                 Comment = skill.Comment,
@@ -2901,13 +3321,12 @@ namespace SuperTower.Runtime.Battle
             if (skillId == "skill_sw_darion_2") return 0.70f;
             if (skillId == "skill_sw_kro_1") return 0.80f;
             if (skillId == "skill_sw_naomi_1" && effectId == "effect_stun_1") return 0.50f;
-            if (skillId == "skill_sw_naomi_2" && effectId == "effect_vulnerable_30") return 0.50f;
+            if (skillId == "skill_sw_naomi_2" && effectId == "effect_brand_15") return 0.50f;
             if (skillId == "skill_sw_sigmarus_1" && effectId == "effect_stun_1") return 0.18f;
             if (skillId == "skill_sw_raoq_1" && effectId == "effect_vulnerable_30") return 0.70f;
             if (skillId == "skill_sw_colleen_1" && effectId == "effect_atk_down_30") return 0.70f;
-            if (skillId == "skill_sw_colleen_2" && effectId == "effect_vulnerable_30") return 0.30f;
+            if (skillId == "skill_sw_colleen_2" && effectId == "effect_brand_15") return 0.30f;
             if (skillId == "skill_sw_mav_1" && effectId == "effect_stun_1") return 0.20f;
-            if (skillId == "skill_sw_mav_2" && effectId == "effect_skill_block_1") return 0.75f;
             if (skillId == "skill_sw_tyron_1" && effectId == "effect_gauge_down_30") return 0.75f;
             if (skillId == "skill_sw_tyron_2" && effectId == "effect_atk_down_30") return 0.40f;
             if (skillId == "skill_sw_jeanne_1" && effectId == "effect_stun_1") return 0.15f;
@@ -3153,10 +3572,15 @@ namespace SuperTower.Runtime.Battle
                 return false;
             }
 
-            var duration = Math.Max(1, effect.Duration);
+            var duration = ResolveEffectDuration(sourceSkillId, effect);
             if (IsPoisonEffect(effect.EffectType))
             {
                 return ApplyPoisonEffect(target, sourceSkillId, effect);
+            }
+
+            if (effect.EffectType == "ShieldHp")
+            {
+                return ApplyShieldHpEffect(target, sourceSkillId, effect, duration);
             }
 
             for (var i = 0; i < target.Buffs.Count; i++)
@@ -3215,14 +3639,71 @@ namespace SuperTower.Runtime.Battle
                 return false;
             }
 
+            if (effect.EffectType == "ShieldHp")
+            {
+                return buff.EffectKind == effect.EffectKind && buff.EffectType == effect.EffectType;
+            }
+
             return buff.EffectKind == effect.EffectKind
                 && buff.EffectType == effect.EffectType
                 && Math.Abs(buff.Value - effect.Value) < 0.0001f;
         }
 
+        private static bool ApplyShieldHpEffect(BattleUnit target, string sourceSkillId, SkillEffectRecord effect, int duration)
+        {
+            var shieldValue = Math.Max(1, Round(target.BaseFinalStats.Hp * Math.Max(0f, effect.Value)));
+            for (var i = 0; i < target.Buffs.Count; i++)
+            {
+                var buff = target.Buffs[i];
+                if (buff == null || buff.RemainingRounds <= 0 || buff.EffectKind != effect.EffectKind || buff.EffectType != "ShieldHp")
+                {
+                    continue;
+                }
+
+                if (shieldValue > Round(buff.Value))
+                {
+                    buff.SourceSkillId = sourceSkillId;
+                    buff.EffectId = effect.Id;
+                    buff.Value = shieldValue;
+                    buff.RemainingRounds = duration;
+                }
+                else if (duration > buff.RemainingRounds)
+                {
+                    buff.RemainingRounds = duration;
+                }
+
+                return true;
+            }
+
+            target.Buffs.Add(new BattleBuff
+            {
+                SourceSkillId = sourceSkillId,
+                EffectId = effect.Id,
+                EffectKind = effect.EffectKind,
+                EffectType = effect.EffectType,
+                Value = shieldValue,
+                RemainingRounds = duration,
+                StackCount = 1,
+            });
+
+            return true;
+        }
+
         private static bool IsPoisonEffect(string effectType)
         {
             return effectType == "PoisonPercent" || effectType == "BleedPercent";
+        }
+
+        private int ResolveEffectDuration(string sourceSkillId, SkillEffectRecord effect)
+        {
+            if (!string.IsNullOrWhiteSpace(sourceSkillId)
+                && store.SkillById.TryGetValue(sourceSkillId, out var skill)
+                && skill.Duration > 0)
+            {
+                return skill.Duration;
+            }
+
+            return Math.Max(1, effect == null ? 1 : effect.Duration);
         }
 
         private static bool IsControlImmuneEnemy(BattleUnit target)
@@ -3310,6 +3791,14 @@ namespace SuperTower.Runtime.Battle
                 if (buff.RemainingRounds > 0 && buff.EffectType == "FinalDamageTakenPercent")
                 {
                     multiplier *= 1f + buff.Value;
+                }
+                else if (buff.RemainingRounds > 0 && buff.EffectType == "BrandDamageTaken")
+                {
+                    multiplier *= 1f + Math.Max(0f, buff.Value);
+                }
+                else if (buff.RemainingRounds > 0 && buff.EffectType == "Guard")
+                {
+                    multiplier *= 1f - Math.Max(0f, buff.Value);
                 }
                 else if (buff.RemainingRounds > 0 && buff.EffectType == "BossLayerGuard")
                 {
@@ -3716,6 +4205,166 @@ namespace SuperTower.Runtime.Battle
             return logs;
         }
 
+        private void TryAddActionStartPassiveHealLog(int round, BattleUnit actor, List<BattleUnit> allies, List<BattleActionLog> logs)
+        {
+            if (actor == null || !actor.IsAlive || allies == null || logs == null)
+            {
+                return;
+            }
+
+            var passive = FindPassiveSkill(actor, "PassiveHealBoost");
+            if (passive == null)
+            {
+                return;
+            }
+
+            var targets = PickLowestHpUnits(allies, 1);
+            if (targets.Count == 0 || targets[0] == null || !targets[0].IsAlive)
+            {
+                return;
+            }
+
+            var target = targets[0];
+            var changes = new List<BattleTargetChangeLog>();
+            for (var i = 0; i < 2; i++)
+            {
+                if (!RemoveOneDebuff(target, out var removedBuff))
+                {
+                    break;
+                }
+
+                changes.Add(new BattleTargetChangeLog
+                {
+                    TargetId = GetUnitId(target),
+                    BeforeHp = target.CurrentHp,
+                    AfterHp = target.CurrentHp,
+                    MaxHp = GetCurrentStats(target).Hp,
+                    Value = 0,
+                    DisplaySkillId = passive.Id,
+                    DisplayEffectId = removedBuff.EffectId,
+                    DisplayKind = removedBuff.EffectKind,
+                    DisplayEvent = "Remove",
+                    DisplayText = "净化",
+                });
+            }
+
+            var healRatio = GetLeveledMechanicParam(passive, "ally_heal", GetMechanicParam(passive, "ally_heal", 0.15f));
+            if (healRatio > 0f && !HasControlDebuff(target, "HealBlock"))
+            {
+                var maxHp = GetCurrentStats(target).Hp;
+                var before = target.CurrentHp;
+                target.CurrentHp = Math.Min(maxHp, target.CurrentHp + Math.Max(1, Round(maxHp * healRatio)));
+                var actualHeal = target.CurrentHp - before;
+                if (actualHeal > 0)
+                {
+                    changes.Add(new BattleTargetChangeLog
+                    {
+                        TargetId = GetUnitId(target),
+                        BeforeHp = before,
+                        AfterHp = target.CurrentHp,
+                        MaxHp = maxHp,
+                        Value = actualHeal,
+                        DisplaySkillId = passive.Id,
+                    });
+                }
+            }
+
+            if (changes.Count > 0)
+            {
+                logs.Add(CreateLog(round, actor, passive.Id, "Passive", new List<BattleUnit> { target }, 0, changes));
+            }
+        }
+
+        private void TryAddDarkMagePainLog(int round, BattleUnit actor, List<BattleUnit> opponents, List<BattleActionLog> logs)
+        {
+            if (actor == null || !actor.IsAlive || opponents == null || logs == null)
+            {
+                return;
+            }
+
+            var passive = FindPassiveSkill(actor, "PassiveSwDarkMagePain");
+            if (passive == null)
+            {
+                return;
+            }
+
+            var changes = new List<BattleTargetChangeLog>();
+            var affected = new List<BattleUnit>();
+            var candidateEffectIds = new[] { "effect_spd_down_30", "effect_heal_block_1", "effect_glancing_1", "effect_buff_block_2" };
+            foreach (var target in opponents)
+            {
+                if (target == null || !target.IsAlive)
+                {
+                    continue;
+                }
+
+                foreach (var effectId in candidateEffectIds)
+                {
+                    if (!store.SkillEffectById.TryGetValue(effectId, out var effect) || HasActiveEffect(target, effectId))
+                    {
+                        continue;
+                    }
+
+                    if (ApplyEffect(actor, target, passive.Id, effect))
+                    {
+                        AddEffectChange(changes, target, effect);
+                        affected.Add(target);
+                    }
+
+                    break;
+                }
+            }
+
+            if (changes.Count > 0)
+            {
+                logs.Add(CreateLog(round, actor, passive.Id, "Passive", affected, 0, changes));
+            }
+        }
+
+        private void TryAddLightMermaidMistsHealLog(int round, BattleUnit actor, List<BattleUnit> allies, List<BattleActionLog> logs)
+        {
+            if (actor == null || !actor.IsAlive || allies == null || logs == null)
+            {
+                return;
+            }
+
+            var passive = FindPassiveSkill(actor, "PassiveSwLightMermaidMists");
+            if (passive == null)
+            {
+                return;
+            }
+
+            var targets = PickLowestHpUnits(allies, 1);
+            if (targets.Count == 0 || targets[0] == null || !targets[0].IsAlive)
+            {
+                return;
+            }
+
+            var target = targets[0];
+            var maxHp = GetCurrentStats(target).Hp;
+            if (target.CurrentHp >= maxHp)
+            {
+                return;
+            }
+
+            var before = target.CurrentHp;
+            var healRatio = Math.Max(0f, passive.FlatValue) / 100f;
+            target.CurrentHp = Math.Min(maxHp, target.CurrentHp + Math.Max(1, Round(maxHp * healRatio)));
+            var changes = new List<BattleTargetChangeLog>
+            {
+                new BattleTargetChangeLog
+                {
+                    TargetId = GetUnitId(target),
+                    BeforeHp = before,
+                    AfterHp = target.CurrentHp,
+                    MaxHp = maxHp,
+                    Value = target.CurrentHp - before,
+                    DisplaySkillId = passive.Id,
+                }
+            };
+            logs.Add(CreateLog(round, actor, passive.Id, "Passive", new List<BattleUnit> { target }, 0, changes));
+        }
+
         private bool RollBossControlMarkSkip(BattleUnit unit, out BattleBuff controlMark)
         {
             controlMark = null;
@@ -3837,7 +4486,7 @@ namespace SuperTower.Runtime.Battle
                 var changes = new List<BattleTargetChangeLog>();
                 foreach (var buff in unit.Buffs)
                 {
-                    if (IsPoisonEffect(buff.EffectType))
+                    if (IsPoisonEffect(buff.EffectType) || buff.EffectType == "BrandDamageTaken")
                     {
                         continue;
                     }
@@ -3966,23 +4615,27 @@ namespace SuperTower.Runtime.Battle
 
         private BattleUnit PickDefaultEnemyTarget(BattleUnit actor, List<BattleUnit> units)
         {
-            var candidates = PickReachableFrontTargets(units);
+            var guardTargets = AliveUnits(units).FindAll(unit => HasBuff(unit, "Guard"));
+            var candidates = guardTargets.Count > 0 ? guardTargets : PickReachableFrontTargets(units);
             if (candidates.Count == 0)
             {
                 candidates = AliveUnits(units);
             }
 
-            var taunted = candidates.FindAll(HasTauntStatus);
-            if (taunted.Count > 0)
+            if (guardTargets.Count == 0)
             {
-                candidates = taunted;
-            }
-            else
-            {
-                var tanks = random.NextDouble() < DefaultTargetTankPriorityChance ? candidates.FindAll(IsTankTarget) : new List<BattleUnit>();
-                if (tanks.Count > 0)
+                var taunted = candidates.FindAll(HasTauntStatus);
+                if (taunted.Count > 0)
                 {
-                    candidates = tanks;
+                    candidates = taunted;
+                }
+                else
+                {
+                    var tanks = random.NextDouble() < DefaultTargetTankPriorityChance ? candidates.FindAll(IsTankTarget) : new List<BattleUnit>();
+                    if (tanks.Count > 0)
+                    {
+                        candidates = tanks;
+                    }
                 }
             }
 

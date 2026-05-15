@@ -130,6 +130,31 @@ namespace SuperTower.Runtime.UI
                 return "不受任何伤害，且不会被施加新的减益";
             }
 
+            if (effect.EffectType == "NoCrit")
+            {
+                return "无法暴击";
+            }
+
+            if (effect.EffectType == "Guard")
+            {
+                return "成为最高优先级攻击目标，受到直接伤害降低" + value;
+            }
+
+            if (effect.EffectType == "BrandDamageTaken")
+            {
+                return "受到伤害提升" + value + "，直到被主动清除";
+            }
+
+            if (effect.EffectType == "Endure")
+            {
+                return "受到致命伤害时保留1点生命";
+            }
+
+            if (effect.EffectType == "ShieldHp")
+            {
+                return "获得最大生命" + value + "的护盾，不叠加，高值覆盖低值";
+            }
+
             if (effect.EffectType == "PoisonPercent" || effect.EffectType == "BleedPercent")
             {
                 return "每层中毒每次行动损失最大生命" + value + "，最多9层";

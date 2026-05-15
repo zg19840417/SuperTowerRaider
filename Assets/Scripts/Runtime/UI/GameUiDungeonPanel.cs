@@ -17,16 +17,9 @@ namespace SuperTower.Runtime.UI
         private void BuildDungeonPanel(RectTransform parent)
         {
             AddSectionHeader(parent, Tr("TXT_UI_ADVENTURE"), "nav_explore");
-            if (selectedAdventureView == AdventureView.TowerChapterList)
+            if (selectedAdventureView == AdventureView.TowerChapterList || selectedAdventureView == AdventureView.TowerPrepare)
             {
-                BuildTowerChapterListPanel(parent);
-                return;
-            }
-
-            if (selectedAdventureView == AdventureView.TowerPrepare)
-            {
-                BuildTowerPreparePanel(parent);
-                return;
+                selectedAdventureView = AdventureView.Map;
             }
 
             if (selectedAdventureView == AdventureView.DungeonPrepare)
@@ -43,23 +36,171 @@ namespace SuperTower.Runtime.UI
                 }
             }
 
-            var list = CreatePanel(parent, "AdventureModeList", TransparentColor);
-            SetLayout(list, -1f, -1f, 1f, 1f);
-            var layout = list.gameObject.AddComponent<VerticalLayoutGroup>();
-            layout.spacing = 8f;
-            layout.childControlWidth = true;
-            layout.childControlHeight = false;
-
-            BuildMainTowerAdventureEntry(list);
-            foreach (var dungeon in runtime.Store.DungeonDefinitions)
+            if (selectedAdventureView == AdventureView.Territory)
             {
-                if (dungeon == null || dungeon.DungeonType == "ElementHub")
-                {
-                    continue;
-                }
-
-                BuildDungeonEntry(list, dungeon);
+                BuildTerritoryPanel(parent);
+                return;
             }
+
+            BuildPresentWorldMap(parent);
+        }
+
+        private void BuildPresentWorldMap(RectTransform parent)
+        {
+            var map = CreatePanel(parent, "PresentWorldMap", new Color(0.16f, 0.20f, 0.13f, 1f));
+            SetLayout(map, -1f, -1f, 1f, 1f);
+            map.gameObject.AddComponent<Mask>().showMaskGraphic = true;
+            AddCardButton(map, delegate { });
+
+            BuildWorldMapBackground(map);
+            BuildWorldMapRoute(map, new Vector2(0.50f, 0.84f), new Vector2(0.22f, 0.71f), 0.30f);
+            BuildWorldMapRoute(map, new Vector2(0.50f, 0.84f), new Vector2(0.76f, 0.70f), 0.30f);
+            BuildWorldMapRoute(map, new Vector2(0.22f, 0.71f), new Vector2(0.26f, 0.55f), 0.18f);
+            BuildWorldMapRoute(map, new Vector2(0.76f, 0.70f), new Vector2(0.73f, 0.55f), 0.18f);
+            BuildWorldMapRoute(map, new Vector2(0.26f, 0.55f), new Vector2(0.24f, 0.39f), 0.18f);
+            BuildWorldMapRoute(map, new Vector2(0.73f, 0.55f), new Vector2(0.75f, 0.38f), 0.18f);
+            BuildWorldMapRoute(map, new Vector2(0.24f, 0.39f), new Vector2(0.50f, 0.25f), 0.30f);
+            BuildWorldMapRoute(map, new Vector2(0.75f, 0.38f), new Vector2(0.50f, 0.25f), 0.30f);
+
+            BuildWorldMapTitle(map);
+            BuildWorldMapNode(map, "主城", "home", new Vector2(0.50f, 0.84f), new Vector2(210f, 96f), AccentColor, delegate
+            {
+                activePanel = MainPanel.Tower;
+                RefreshAll();
+            });
+            BuildWorldMapNode(map, "试炼之塔", "tower", new Vector2(0.22f, 0.71f), new Vector2(214f, 96f), CardColor, delegate
+            {
+                activePanel = MainPanel.Tower;
+                RefreshAll();
+            });
+            BuildWorldMapNode(map, "过去时空", "tower_gate", new Vector2(0.76f, 0.70f), new Vector2(214f, 96f), new Color(0.44f, 0.25f, 0.13f, 1f), delegate
+            {
+                selectedAdventureView = AdventureView.Territory;
+                RefreshAll();
+            });
+
+            BuildWorldMapDungeonNode(map, "水之塔", "role_water_defense", "dungeon_element_water_tower", new Vector2(0.26f, 0.55f), new Color(0.16f, 0.36f, 0.48f, 1f));
+            BuildWorldMapDungeonNode(map, "火之塔", "role_fire_attack", "dungeon_element_fire_tower", new Vector2(0.73f, 0.55f), new Color(0.48f, 0.18f, 0.11f, 1f));
+            BuildWorldMapDungeonNode(map, "风之塔", "role_wind_support", "dungeon_element_wind_tower", new Vector2(0.24f, 0.39f), new Color(0.20f, 0.42f, 0.20f, 1f));
+            BuildWorldMapDungeonNode(map, "古岩王座", "tower_flag", "dungeon_ancient_rock_throne", new Vector2(0.75f, 0.38f), CardColor);
+            BuildWorldMapDungeonNode(map, "赤焰深渊", "role_fire_attack", "dungeon_crimson_abyss", new Vector2(0.24f, 0.23f), new Color(0.47f, 0.15f, 0.09f, 1f));
+            BuildWorldMapDungeonNode(map, "冥魂圣所", "fusion", "dungeon_soul_sanctum", new Vector2(0.74f, 0.22f), new Color(0.27f, 0.18f, 0.34f, 1f));
+
+            BuildWorldMapNode(map, "未来时空", "tower_gate", new Vector2(0.50f, 0.10f), new Vector2(220f, 96f), new Color(0.12f, 0.30f, 0.46f, 1f), delegate
+            {
+                AddLog("未来时空入口暂未开放", false);
+            });
+        }
+
+        private void BuildWorldMapTitle(RectTransform parent)
+        {
+            var title = CreatePanel(parent, "PresentWorldMapTitle", new Color(0.09f, 0.06f, 0.035f, 0.88f));
+            title.anchorMin = new Vector2(0.5f, 1f);
+            title.anchorMax = new Vector2(0.5f, 1f);
+            title.pivot = new Vector2(0.5f, 1f);
+            title.sizeDelta = new Vector2(420f, 66f);
+            title.anchoredPosition = new Vector2(0f, -18f);
+
+            var layout = title.gameObject.AddComponent<HorizontalLayoutGroup>();
+            layout.padding = new RectOffset(18, 18, 8, 8);
+            layout.spacing = 10f;
+            layout.childControlWidth = true;
+            layout.childControlHeight = true;
+            layout.childForceExpandWidth = false;
+
+            AddIconImage(title, "nav_explore", 44f);
+            var text = AddText(title, "当前世界地图", 28, FontStyle.Bold, AccentColor, TextAnchor.MiddleLeft);
+            text.horizontalOverflow = HorizontalWrapMode.Wrap;
+            text.verticalOverflow = VerticalWrapMode.Truncate;
+            text.resizeTextForBestFit = true;
+            text.resizeTextMinSize = 20;
+            text.resizeTextMaxSize = 28;
+            SetLayout(text.rectTransform, -1f, 50f, 1f, 0f);
+        }
+
+        private void BuildWorldMapBackground(RectTransform parent)
+        {
+            BuildWorldMapLand(parent, "WorldLandNorth", new Vector2(0.50f, 0.72f), new Vector2(630f, 360f), new Color(0.34f, 0.48f, 0.21f, 1f));
+            BuildWorldMapLand(parent, "WorldLandCenter", new Vector2(0.50f, 0.45f), new Vector2(700f, 440f), new Color(0.43f, 0.36f, 0.18f, 1f));
+            BuildWorldMapLand(parent, "WorldLandSouth", new Vector2(0.50f, 0.20f), new Vector2(620f, 330f), new Color(0.30f, 0.26f, 0.25f, 1f));
+        }
+
+        private void BuildWorldMapLand(RectTransform parent, string name, Vector2 anchor, Vector2 size, Color color)
+        {
+            var land = CreatePanel(parent, name, color);
+            land.anchorMin = anchor;
+            land.anchorMax = anchor;
+            land.pivot = new Vector2(0.5f, 0.5f);
+            land.sizeDelta = size;
+            land.anchoredPosition = Vector2.zero;
+            land.localRotation = Quaternion.Euler(0f, 0f, anchor.x < 0.5f ? -7f : 7f);
+            var image = land.GetComponent<Image>();
+            image.sprite = CreateCircleSprite(color, new Color(0.12f, 0.08f, 0.04f, 1f));
+            image.type = Image.Type.Sliced;
+            image.raycastTarget = false;
+        }
+
+        private void BuildWorldMapRoute(RectTransform parent, Vector2 from, Vector2 to, float widthScale)
+        {
+            var route = CreatePanel(parent, "WorldMapRoute", new Color(0.10f, 0.07f, 0.035f, 0.62f));
+            route.anchorMin = from;
+            route.anchorMax = from;
+            route.pivot = new Vector2(0f, 0.5f);
+            var delta = new Vector2((to.x - from.x) * 720f, (to.y - from.y) * 1120f);
+            route.sizeDelta = new Vector2(Mathf.Max(80f, delta.magnitude * widthScale), 10f);
+            route.anchoredPosition = Vector2.zero;
+            route.localRotation = Quaternion.Euler(0f, 0f, Mathf.Atan2(delta.y, delta.x) * Mathf.Rad2Deg);
+            route.GetComponent<Image>().raycastTarget = false;
+        }
+
+        private void BuildWorldMapDungeonNode(RectTransform parent, string label, string iconKey, string dungeonId, Vector2 anchor, Color color)
+        {
+            BuildWorldMapNode(parent, label, iconKey, anchor, new Vector2(214f, 98f), color, delegate
+            {
+                OpenWorldMapDungeon(dungeonId);
+            });
+        }
+
+        private void BuildWorldMapNode(RectTransform parent, string label, string iconKey, Vector2 anchor, Vector2 size, Color color, UnityEngine.Events.UnityAction onClick)
+        {
+            var node = CreatePanel(parent, "WorldMapNode_" + label, color);
+            node.anchorMin = anchor;
+            node.anchorMax = anchor;
+            node.pivot = new Vector2(0.5f, 0.5f);
+            node.sizeDelta = size;
+            node.anchoredPosition = Vector2.zero;
+            AddCardButton(node, onClick);
+
+            var layout = node.gameObject.AddComponent<HorizontalLayoutGroup>();
+            layout.padding = new RectOffset(10, 10, 8, 8);
+            layout.spacing = 8f;
+            layout.childControlHeight = true;
+            layout.childControlWidth = true;
+            layout.childForceExpandWidth = false;
+            layout.childAlignment = TextAnchor.MiddleCenter;
+
+            AddIconImage(node, iconKey, 44f);
+            var text = AddText(node, label, 20, FontStyle.Bold, TextColor, TextAnchor.MiddleLeft);
+            text.horizontalOverflow = HorizontalWrapMode.Wrap;
+            text.verticalOverflow = VerticalWrapMode.Truncate;
+            text.resizeTextForBestFit = true;
+            text.resizeTextMinSize = 13;
+            text.resizeTextMaxSize = 20;
+            SetLayout(text.rectTransform, -1f, 72f, 1f, 0f);
+        }
+
+        private void OpenWorldMapDungeon(string dungeonId)
+        {
+            if (!runtime.Store.DungeonDefinitionById.ContainsKey(dungeonId))
+            {
+                AddLog("玩法入口不存在：" + dungeonId);
+                return;
+            }
+
+            selectedDungeonId = dungeonId;
+            selectedAdventureView = AdventureView.DungeonPrepare;
+            selectedDungeonStage = GetDefaultDungeonStage(dungeonId);
+            RefreshAll();
         }
 
         private void BuildMainTowerAdventureEntry(RectTransform parent)
@@ -332,7 +473,7 @@ namespace SuperTower.Runtime.UI
 
         private void BuildDungeonEntry(RectTransform parent, DungeonDefinitionRecord dungeon)
         {
-            var unlocked = runtime.State.AccountLevel >= dungeon.UnlockAccountLevel;
+            var unlocked = runtime.State.LegionReputation >= dungeon.UnlockLegionReputation;
             var row = CreatePanel(parent, "DungeonEntry", unlocked ? CardColor : EmptyCardColor);
             SetLayout(row, -1f, 58f, 1f, 0f);
             var layout = row.gameObject.AddComponent<HorizontalLayoutGroup>();
@@ -349,7 +490,7 @@ namespace SuperTower.Runtime.UI
             });
             AddIconImage(row, DungeonIconKey(dungeon), 42f);
             var name = runtime.Language.Get(dungeon.NameTextId);
-            var subtitle = unlocked ? DungeonSubtitle(dungeon) : "军团 " + dungeon.UnlockAccountLevel + " 级解锁";
+            var subtitle = unlocked ? DungeonSubtitle(dungeon) : "军团声望 " + dungeon.UnlockLegionReputation + " 解锁";
             var text = AddText(row, name + "  " + subtitle, 24, FontStyle.Bold, unlocked ? TextColor : MutedTextColor, TextAnchor.MiddleLeft);
             SetLayout(text.rectTransform, -1f, 46f, 1f, 0f);
         }
@@ -577,25 +718,19 @@ namespace SuperTower.Runtime.UI
                 items.Add(new DungeonRewardItemView("金币", "gold", AccentColor, rewards.Gold.ToString()));
             }
 
-            var bookCounts = new Dictionary<string, int>(StringComparer.Ordinal);
-            foreach (var book in rewards.InscriptionBooks)
+            foreach (var reward in rewards.Inscriptions)
             {
-                if (book == null || string.IsNullOrWhiteSpace(book.InscriptionBookId))
+                var inscription = reward == null ? null : reward.Inscription;
+                if (inscription == null)
                 {
                     continue;
                 }
 
-                bookCounts.TryGetValue(book.InscriptionBookId, out var count);
-                bookCounts[book.InscriptionBookId] = count + Math.Max(1, book.Count);
-            }
-
-            foreach (var pair in bookCounts)
-            {
                 items.Add(new DungeonRewardItemView(
-                    FormatInscriptionBookName(pair.Key),
-                    "book",
-                    QualityColor(ResolveInscriptionBookQualityId(pair.Key)),
-                    pair.Value.ToString()));
+                    FormatInscriptionName(inscription),
+                    ResolveInscriptionBookIconKey(inscription),
+                    QualityColor(inscription.QualityId),
+                    "1"));
             }
 
             return items;
@@ -611,12 +746,10 @@ namespace SuperTower.Runtime.UI
             total.Gold += add.Gold;
             total.Diamond += add.Diamond;
             total.Exp += add.Exp;
-            total.AccountLevelRewardItems += add.AccountLevelRewardItems;
-            total.AccountLevelUp = total.AccountLevelUp || add.AccountLevelUp;
             total.StageAdvanced = total.StageAdvanced || add.StageAdvanced;
             total.CharacterBagFull = total.CharacterBagFull || add.CharacterBagFull;
-            total.InscriptionBookBagFull = total.InscriptionBookBagFull || add.InscriptionBookBagFull;
-            total.InscriptionBooks.AddRange(add.InscriptionBooks);
+            total.InscriptionBagFull = total.InscriptionBagFull || add.InscriptionBagFull;
+            total.Inscriptions.AddRange(add.Inscriptions);
             total.Characters.AddRange(add.Characters);
             total.FamilyPrestiges.AddRange(add.FamilyPrestiges);
         }
@@ -642,7 +775,11 @@ namespace SuperTower.Runtime.UI
             }
 
             var text = AddText(cell, string.IsNullOrWhiteSpace(countText) ? label : label + " x" + countText, 16, FontStyle.Bold, TextColor, TextAnchor.MiddleLeft);
-            text.horizontalOverflow = HorizontalWrapMode.Overflow;
+            text.horizontalOverflow = HorizontalWrapMode.Wrap;
+            text.verticalOverflow = VerticalWrapMode.Truncate;
+            text.resizeTextForBestFit = true;
+            text.resizeTextMinSize = 11;
+            text.resizeTextMaxSize = 16;
             SetLayout(text.rectTransform, 92f, 28f, 0f, 0f);
         }
 
@@ -785,21 +922,15 @@ namespace SuperTower.Runtime.UI
                 parts.Add("金币 x" + rewards.Gold);
             }
 
-            var bookCounts = new Dictionary<string, int>(StringComparer.Ordinal);
-            foreach (var book in rewards.InscriptionBooks)
+            foreach (var reward in rewards.Inscriptions)
             {
-                if (book == null || string.IsNullOrWhiteSpace(book.InscriptionBookId))
+                var inscription = reward == null ? null : reward.Inscription;
+                if (inscription == null)
                 {
                     continue;
                 }
 
-                bookCounts.TryGetValue(book.InscriptionBookId, out var count);
-                bookCounts[book.InscriptionBookId] = count + Math.Max(1, book.Count);
-            }
-
-            foreach (var item in bookCounts)
-            {
-                parts.Add(FormatInscriptionBookName(item.Key) + " x" + item.Value);
+                parts.Add(FormatInscriptionName(inscription) + " x1");
             }
 
             return parts.Count == 0 ? "暂无奖励" : string.Join("  ", parts);
@@ -949,6 +1080,7 @@ namespace SuperTower.Runtime.UI
             StartDungeonResultCountdown();
             SaveGameSilently();
             RefreshAll();
+            EnsureTowerAutomationRunning();
         }
 
         private IEnumerator PlayTowerStageRunResult(TowerStageRunResult result)
@@ -1012,11 +1144,10 @@ namespace SuperTower.Runtime.UI
             bossBattleActive = false;
             dungeonBattlePlaying = false;
             dungeonBattleCoroutine = null;
-            activePanel = MainPanel.Dungeon;
-            selectedDungeonId = "tower_main";
-            selectedAdventureView = AdventureView.TowerPrepare;
+            activePanel = MainPanel.Tower;
             SaveGameSilently();
             RefreshAll();
+            EnsureTowerAutomationRunning();
         }
 
         private int ResolveTowerMaxStage()
@@ -1135,7 +1266,7 @@ namespace SuperTower.Runtime.UI
 
             dungeonResultCountdownActive = false;
             dungeonResultCountdownRemaining = 0f;
-            activePanel = MainPanel.Dungeon;
+            activePanel = MainPanel.Tower;
             lastDungeonRunResult = null;
             RefreshAll();
         }

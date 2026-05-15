@@ -94,8 +94,7 @@ namespace SuperTower.Runtime.Characters
 
         public int GetCharacterLevelCap(PlayerRuntimeState state)
         {
-            var accountCap = Math.Max(1, state == null ? 1 : state.AccountLevel);
-            return Math.Min(GetMaxCharacterLevel(), accountCap);
+            return Math.Min(CharacterAttributeCalculator.MaxCharacterLevel, GetMaxCharacterLevel());
         }
 
         public int GetUpgradeGoldCost(int currentLevel)

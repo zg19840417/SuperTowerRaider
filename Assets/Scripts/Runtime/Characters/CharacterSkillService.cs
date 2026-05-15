@@ -10,11 +10,6 @@ namespace SuperTower.Runtime.Characters
             var level = Math.Max(1, characterLevel);
             if (SkillIndex == 0)
             {
-                if (level >= 80)
-                {
-                    return 4;
-                }
-
                 if (level >= 50)
                 {
                     return 3;
@@ -30,11 +25,6 @@ namespace SuperTower.Runtime.Characters
 
             if (SkillIndex == 1)
             {
-                if (level >= 90)
-                {
-                    return 4;
-                }
-
                 if (level >= 60)
                 {
                     return 3;
@@ -46,16 +36,6 @@ namespace SuperTower.Runtime.Characters
                 }
 
                 return 1;
-            }
-
-            if (level >= 99)
-            {
-                return 4;
-            }
-
-            if (level >= 70)
-            {
-                return 3;
             }
 
             if (level >= 40)
@@ -90,8 +70,7 @@ namespace SuperTower.Runtime.Characters
                 {
                     case 1: return 1;
                     case 2: return 20;
-                    case 3: return 50;
-                    default: return 80;
+                    default: return 50;
                 }
             }
 
@@ -101,8 +80,7 @@ namespace SuperTower.Runtime.Characters
                 {
                     case 1: return 1;
                     case 2: return 30;
-                    case 3: return 60;
-                    default: return 90;
+                    default: return 60;
                 }
             }
 
@@ -110,17 +88,23 @@ namespace SuperTower.Runtime.Characters
             {
                 case 1: return 10;
                 case 2: return 40;
-                case 3: return 70;
-                default: return 99;
+                default: return 0;
             }
+        }
+
+        public static string GetSkillLevelUnlockText(int SkillIndex, int skillLevel)
+        {
+            if (SkillIndex == 2 && skillLevel >= 3)
+            {
+                return "暂未开放";
+            }
+
+            return GetSkillLevelRequiredCharacterLevel(SkillIndex, skillLevel) + "级解锁";
         }
 
         public static int GetUnlockedInscriptionSlots(int characterLevel)
         {
             var level = Math.Max(1, characterLevel);
-            if (level >= 85) return 9;
-            if (level >= 75) return 8;
-            if (level >= 65) return 7;
             if (level >= 55) return 6;
             if (level >= 45) return 5;
             if (level >= 35) return 4;
@@ -140,9 +124,6 @@ namespace SuperTower.Runtime.Characters
                 case 4: return 35;
                 case 5: return 45;
                 case 6: return 55;
-                case 7: return 65;
-                case 8: return 75;
-                case 9: return 85;
                 default: return 0;
             }
         }
@@ -160,11 +141,8 @@ namespace SuperTower.Runtime.Characters
                 {
                     case 1:
                     case 3:
-                    case 7:
-                    case 9:
                         return "Attack";
                     case 2:
-                    case 8:
                         return "Defense";
                     default:
                         return "Support";
@@ -177,11 +155,8 @@ namespace SuperTower.Runtime.Characters
                 {
                     case 1:
                     case 3:
-                    case 7:
-                    case 9:
                         return "Support";
                     case 2:
-                    case 8:
                         return "Attack";
                     default:
                         return "Defense";
@@ -193,10 +168,8 @@ namespace SuperTower.Runtime.Characters
                 case 1:
                 case 3:
                 case 6:
-                case 7:
                     return "Defense";
                 case 2:
-                case 8:
                     return "Support";
                 default:
                     return "Attack";

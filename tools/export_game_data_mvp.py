@@ -2,6 +2,7 @@
 import json
 import re
 import sys
+import time
 from pathlib import Path
 
 from openpyxl import load_workbook
@@ -11,6 +12,7 @@ REQUIRED_SHEETS = [
     "LanguageText",
     "GlobalConfig",
     "CharacterModel",
+    "CharacterSkillSlotOverride",
     "CharacterInitRange",
     "CharacterAptitudeRange",
     "CharacterRatingWeight",
@@ -24,7 +26,6 @@ REQUIRED_SHEETS = [
     "TowerStage",
     "TowerPowerTarget",
     "TowerSubStage",
-    "EnemyLevelStatMultiplier",
     "TowerBossCharacterReward",
     "TowerEnemyPool",
     "BossGroup",
@@ -32,6 +33,7 @@ REQUIRED_SHEETS = [
     "DungeonStage",
     "DungeonEncounter",
     "DungeonEnemyGroup",
+    "TerritoryDefinition",
     "DropTable",
     "InitialPlayerData",
 ]
@@ -42,7 +44,10 @@ DEFAULT_OUTPUT = Path("generated/game-data/mvp")
 CORE_EFFECT_KEYWORDS = [
     ("effect_spd_down_30", ("降低速度", "速度减少", "减速")),
     ("effect_atk_down_30", ("降低攻击", "攻击减少")),
-    ("effect_vulnerable_30", ("降低防御", "破防", "易伤", "烙印")),
+    ("effect_vulnerable_30", ("降低防御", "破防", "易伤")),
+    ("effect_brand_15", ("烙印",)),
+    ("effect_glancing_1", ("偏斜",)),
+    ("effect_guard_15", ("固守", "挑衅")),
     ("effect_heal_block_1", ("阻碍生命恢复", "禁疗", "无法恢复")),
     ("effect_buff_block_2", ("阻止强化", "阻止增益")),
     ("effect_stun_1", ("眩晕", "冻结", "睡眠")),
@@ -92,6 +97,13 @@ def split_effect_token(token):
 
 def skill_effect_id_set(value):
     return {split_effect_token(item) for item in split_ids(value) if split_effect_token(item)}
+
+
+SPECIAL_SKILL_TYPE_EFFECT_COVERAGE = {
+    "PassiveSwDarkMagePain": {"effect_spd_down_30", "effect_heal_block_1", "effect_glancing_1", "effect_buff_block_2"},
+    "PassiveSwLightMermaidMists": {"effect_glancing_1"},
+    "PassiveSwLightUnicornDazzle": {"effect_glancing_1"},
+}
 
 
 def read_workbook(path):
@@ -198,6 +210,7 @@ def validate_all(data):
         "LanguageText": ["Id"],
         "GlobalConfig": ["Id"],
         "CharacterModel": ["Id"],
+        "CharacterSkillSlotOverride": ["CharacterModelId"],
         "CharacterInitRange": ["Id"],
         "CharacterAptitudeRange": ["Id"],
         "CharacterRatingWeight": ["Id"],
@@ -211,7 +224,6 @@ def validate_all(data):
         "TowerStage": ["StageId"],
         "TowerPowerTarget": ["StageId"],
         "TowerSubStage": ["StageId", "SubStageIndex"],
-        "EnemyLevelStatMultiplier": ["Level"],
         "TowerBossCharacterReward": ["StageId"],
         "TowerEnemyPool": ["PoolId", "CharacterModelId"],
         "BossGroup": ["GroupId", "SlotIndex"],
@@ -219,6 +231,7 @@ def validate_all(data):
         "DungeonStage": ["DungeonId", "StageIndex"],
         "DungeonEncounter": ["DungeonId", "StageIndex", "SubStageIndex"],
         "DungeonEnemyGroup": ["GroupId", "SlotIndex"],
+        "TerritoryDefinition": ["Id"],
         "DropTable": ["DropTableId", "DropItemId"],
         "InitialPlayerData": ["Id"],
     }
@@ -257,6 +270,14 @@ def validate_all(data):
         validate_ref(errors, row, sheet, "DescTextId", language_ids, "LanguageText")
         if as_text(row.get("IsMonster")).lower() not in {"true", "false"} and not isinstance(row.get("IsMonster"), bool):
             errors.append(f"{sheet} row {row['_Row']} IsMonster must be true/false")
+        if as_text(row.get("PlayerObtainable")).lower() not in {"true", "false"} and not isinstance(row.get("PlayerObtainable"), bool):
+            errors.append(f"{sheet} row {row['_Row']} PlayerObtainable must be true/false")
+        if as_text(row.get("EnemyPoolEligible")).lower() not in {"true", "false"} and not isinstance(row.get("EnemyPoolEligible"), bool):
+            errors.append(f"{sheet} row {row['_Row']} EnemyPoolEligible must be true/false")
+        if row.get("PlayerObtainable") is True and (row.get("Enabled") is not True or row.get("IsMonster") is True):
+            errors.append(f"{sheet} row {row['_Row']} PlayerObtainable requires enabled non-monster model")
+        if row.get("EnemyPoolEligible") is True and row.get("Enabled") is not True:
+            errors.append(f"{sheet} row {row['_Row']} EnemyPoolEligible requires Enabled=true")
         if as_text(row.get("Profession")) not in {"Defense", "Attack", "Support"}:
             errors.append(f"{sheet} row {row['_Row']} invalid Profession")
         if as_text(row.get("Element")) not in {"Water", "Fire", "Wind", "Light", "Dark"}:
@@ -282,19 +303,24 @@ def validate_all(data):
                 chat_id = f"TXT_CHAT_{character_id}_{index}"
                 if chat_id not in language_ids:
                     errors.append(f"{sheet} row {row['_Row']} missing idle chat text: {chat_id}")
-        chances = split_ids(row.get("SkillRollChances"))
-        if chances and len(chances) != len(template_ids):
-            errors.append(f"{sheet} row {row['_Row']} SkillRollChances count mismatch")
-        for chance in chances:
-            try:
-                value = int(chance)
-                if value != 100:
-                    errors.append(f"{sheet} row {row['_Row']} SkillRollChances must be 100")
-            except ValueError:
-                errors.append(f"{sheet} row {row['_Row']} invalid SkillRollChance: {chance}")
         first_skill = skill_by_id.get(template_ids[0]) if template_ids else None
         if template_ids and first_skill and first_skill.get("SkillCategory") != "Active":
             errors.append(f"{sheet} row {row['_Row']} first skill should be active")
+
+    for row in data["CharacterSkillSlotOverride"]:
+        sheet = "CharacterSkillSlotOverride"
+        validate_ref(errors, row, sheet, "CharacterModelId", character_ids, "CharacterModel")
+        if as_text(row.get("Enabled")).lower() not in {"true", "false"} and not isinstance(row.get("Enabled"), bool):
+            errors.append(f"{sheet} row {row['_Row']} Enabled must be true/false")
+        skill_slots = [
+            as_text(row.get("Slot1SkillId")),
+            as_text(row.get("Slot2SkillId")),
+            as_text(row.get("Slot3SkillId")),
+        ]
+        for field in ["Slot1SkillId", "Slot2SkillId", "Slot3SkillId"]:
+            validate_ref(errors, row, sheet, field, skill_ids, "Skill")
+        if len(set(skill_slots)) != 3:
+            errors.append(f"{sheet} row {row['_Row']} skill slots must contain exactly 3 unique skills")
 
     for row in data["CharacterInitRange"]:
         for min_field, max_field in [("HpMin", "HpMax"), ("AtkMin", "AtkMax"), ("SpdMin", "SpdMax")]:
@@ -324,6 +350,12 @@ def validate_all(data):
             errors.append(f"{sheet} row {row['_Row']} invalid AcquireType")
         if as_text(row.get("PowerSource")) not in {"Attack", "TargetHp", "Effect", "Passive", "None"}:
             errors.append(f"{sheet} row {row['_Row']} invalid PowerSource")
+        if as_text(row.get("SkillVfxMotionTag")) not in {"MeleeDashSingle", "CastProjectileSingle", "CastDropSingle", "CastImpactSingle", "CastProjectileAoE", "CastDropAoE", "CastImpactAoE"}:
+            errors.append(f"{sheet} row {row['_Row']} invalid SkillVfxMotionTag")
+        if as_text(row.get("SkillVfxThemeTag")) not in {"ElementOrb", "BladeWave", "MagicBolt", "Beam", "RockFall", "IceShard", "Meteor", "AuraBurst", "ClawMark", "HeavyImpact"}:
+            errors.append(f"{sheet} row {row['_Row']} invalid SkillVfxThemeTag")
+        if as_text(row.get("SkillVfxImpactTag")) not in {"SlashHit", "ElementBurst", "MagicBurst", "HeavyHit", "HealGlow", "BuffGlow", "DebuffMark", "CleanseGlow"}:
+            errors.append(f"{sheet} row {row['_Row']} invalid SkillVfxImpactTag")
         for mechanic in split_ids(row.get("Mechanics")):
             if not re.match(r"^[A-Za-z][A-Za-z0-9_]*$", mechanic):
                 errors.append(f"{sheet} row {row['_Row']} invalid mechanic: {mechanic}")
@@ -334,6 +366,7 @@ def validate_all(data):
             desc_row = language_by_id.get(as_text(row.get("DescTextId")), {})
             desc = as_text(desc_row.get("ZhCN"))
             effects = skill_effect_id_set(row.get("EffectIds"))
+            effects.update(SPECIAL_SKILL_TYPE_EFFECT_COVERAGE.get(as_text(row.get("SkillType")), set()))
             for effect_id, keywords in CORE_EFFECT_KEYWORDS:
                 if effect_id not in effects and any(keyword in desc for keyword in keywords):
                     errors.append(f"{sheet} row {row['_Row']} imported skill desc mentions {effect_id} but EffectIds is missing it")
@@ -344,14 +377,12 @@ def validate_all(data):
         if as_text(row.get("EffectKind")) not in {"Buff", "Debuff", "Effect"}:
             errors.append(f"SkillEffect row {row['_Row']} invalid EffectKind")
 
-    for row in data["TowerStage"]:
-        validate_ref(errors, row, "TowerStage", "MonsterDropTableId", drop_table_ids, "DropTable")
-        validate_ref(errors, row, "TowerStage", "BossDropTableId", drop_table_ids, "DropTable")
-
-    for row in data["EnemyLevelStatMultiplier"]:
-        validate_positive(errors, row, "EnemyLevelStatMultiplier", "Level")
-        validate_positive(errors, row, "EnemyLevelStatMultiplier", "HpMultiplier")
-        validate_positive(errors, row, "EnemyLevelStatMultiplier", "AtkMultiplier")
+    for row in data["TowerSubStage"]:
+        if as_text(row.get("EncounterType")) not in {"Monster", "Elite", "Boss"}:
+            errors.append(f"TowerSubStage row {row['_Row']} invalid EncounterType")
+        enemy_group_id = as_text(row.get("EnemyGroupId"))
+        if enemy_group_id:
+            validate_ref(errors, row, "TowerSubStage", "EnemyGroupId", dungeon_group_ids, "DungeonEnemyGroup", allow_empty=True)
 
     for row in data["TowerBossCharacterReward"]:
         validate_positive(errors, row, "TowerBossCharacterReward", "StageId")
@@ -359,6 +390,8 @@ def validate_all(data):
         model = character_by_id.get(as_text(row.get("CharacterModelId")))
         if model is not None and model.get("IsMonster") is True:
             errors.append(f"TowerBossCharacterReward row {row['_Row']} cannot reward monster model")
+        if model is not None and model.get("PlayerObtainable") is not True:
+            errors.append(f"TowerBossCharacterReward row {row['_Row']} must reward PlayerObtainable model")
 
     pool_counts = {}
     pool_professions = {}
@@ -369,6 +402,8 @@ def validate_all(data):
         model = character_by_id.get(as_text(row.get("CharacterModelId")))
         if model is None:
             continue
+        if model.get("EnemyPoolEligible") is not True:
+            errors.append(f"TowerEnemyPool row {row['_Row']} must use EnemyPoolEligible model")
         pool_counts[pool_id] = pool_counts.get(pool_id, 0) + 1
         pool_professions.setdefault(pool_id, set()).add(as_text(model.get("Profession")))
         pool_elements.setdefault(pool_id, set()).add(as_text(model.get("Element")))
@@ -408,6 +443,14 @@ def validate_all(data):
         if as_text(row.get("RewardMode")) not in {"Repeat", "Progress", "Hub"}:
             errors.append(f"DungeonDefinition row {row['_Row']} invalid RewardMode")
 
+    for row in data["TerritoryDefinition"]:
+        validate_ref(errors, row, "TerritoryDefinition", "NameTextId", language_ids, "LanguageText")
+        if as_text(row.get("TimeSpaceType")) not in {"Past", "Future"}:
+            errors.append(f"TerritoryDefinition row {row['_Row']} invalid TimeSpaceType")
+        required_element = as_text(row.get("RequiredElement"))
+        if required_element and required_element not in {"Water", "Fire", "Wind"}:
+            errors.append(f"TerritoryDefinition row {row['_Row']} invalid RequiredElement")
+
     for row in data["DungeonStage"]:
         validate_ref(errors, row, "DungeonStage", "DungeonId", dungeon_ids, "DungeonDefinition")
         drop_table_id = as_text(row.get("DropTableId"))
@@ -438,6 +481,8 @@ def validate_all(data):
                 model = character_by_id.get(as_text(row.get("RefId")))
                 if model is not None and model.get("IsMonster") is True:
                     errors.append(f"DropTable row {row['_Row']} cannot drop monster model")
+                if model is not None and model.get("PlayerObtainable") is not True:
+                    errors.append(f"DropTable row {row['_Row']} character drop must use PlayerObtainable model")
             elif drop_type == "InscriptionBook" and as_text(row.get("RefId")) not in {"", "InscriptionBook"}:
                 validate_ref(errors, row, "DropTable", "RefId", inscription_book_ids, "InscriptionBook", allow_empty=True)
         if as_text(row.get("QualityId")):
@@ -461,22 +506,23 @@ def validate_all(data):
             model = character_by_id.get(ref_id)
             if model is not None and model.get("IsMonster") is True:
                 errors.append(f"InitialPlayerData row {row['_Row']} cannot grant monster model")
+            if model is not None and model.get("PlayerObtainable") is not True:
+                errors.append(f"InitialPlayerData row {row['_Row']} must grant PlayerObtainable model")
         if data_type == "RandomCharacter":
             for model_id in split_ids(ref_id):
                 validate_ref(errors, row, "InitialPlayerData", "RefId", character_ids, "CharacterModel")
                 model = character_by_id.get(model_id)
                 if model is not None and model.get("IsMonster") is True:
                     errors.append(f"InitialPlayerData row {row['_Row']} random grant cannot include monster model")
+                if model is not None and model.get("PlayerObtainable") is not True:
+                    errors.append(f"InitialPlayerData row {row['_Row']} random grant must use PlayerObtainable model")
 
     exp_levels = {int(row.get("Level")) for row in data["CharacterExp"] if not is_blank(row.get("Level"))}
-    enemy_multiplier_levels = {int(row.get("Level")) for row in data["EnemyLevelStatMultiplier"] if not is_blank(row.get("Level"))}
     tower_stages = {int(row.get("StageId")) for row in data["TowerStage"] if not is_blank(row.get("StageId"))}
-    if exp_levels != set(range(1, 100)):
-        errors.append("CharacterExp must cover levels 1-99")
-    if enemy_multiplier_levels != set(range(1, 100)):
-        errors.append("EnemyLevelStatMultiplier must cover levels 1-99")
-    if tower_stages != set(range(1, 100)):
-        errors.append("TowerStage must cover stages 1-99")
+    if exp_levels != set(range(1, 61)):
+        errors.append("CharacterExp must cover levels 1-60")
+    if tower_stages != set(range(1, 301)):
+        errors.append("TowerStage must cover stages 1-300")
 
     return errors
 
@@ -499,9 +545,24 @@ def export_json(data, output_dir):
             rows.append(clean)
         file_name = re.sub(r"(?<!^)([A-Z])", r"_\1", sheet_name).lower() + ".json"
         out_path = output_dir / file_name
-        out_path.write_text(json.dumps(rows, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+        write_json_with_retry(out_path, rows)
         manifest.append({"sheet": sheet_name, "file": file_name, "rows": len(rows)})
-    (output_dir / "manifest.json").write_text(json.dumps(manifest, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+    write_json_with_retry(output_dir / "manifest.json", manifest)
+
+
+def write_json_with_retry(out_path, rows):
+    content = json.dumps(rows, ensure_ascii=False, indent=2) + "\n"
+    tmp_path = out_path.with_suffix(out_path.suffix + ".tmp")
+    last_error = None
+    for attempt in range(5):
+        try:
+            tmp_path.write_text(content, encoding="utf-8")
+            tmp_path.replace(out_path)
+            return
+        except OSError as error:
+            last_error = error
+            time.sleep(0.2 * (attempt + 1))
+    raise last_error
 
 
 def get_export_rows(data, sheet_name):

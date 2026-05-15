@@ -33,7 +33,7 @@ def parse_params(skill):
 
 
 def skill_max_level(skill_id):
-    return 4
+    return 3
 
 
 def as_float(value):
@@ -48,7 +48,6 @@ def skill_powers(skill):
         as_float(skill.get("PowerLevel1")),
         as_float(skill.get("PowerLevel2")),
         as_float(skill.get("PowerLevel3")),
-        as_float(skill.get("PowerLevel4")),
     ][:skill_max_level(skill.get("Id"))]
 
 
@@ -141,7 +140,7 @@ def logic_growth_levels(skill):
             result.update(level for level in parse_chance_levels(value) if 1 < level <= max_level)
             continue
 
-        match = re.search(r"_level([2-4])$", key)
+        match = re.search(r"_level([2-3])$", key)
         if match:
             level = int(match.group(1))
             if level <= max_level:
@@ -160,7 +159,6 @@ def logic_growth_levels(skill):
         as_float(skill.get("CooldownLevel1")),
         as_float(skill.get("CooldownLevel2")),
         as_float(skill.get("CooldownLevel3")),
-        as_float(skill.get("CooldownLevel4")),
     ][:max_level]
     for index in range(1, len(cooldowns)):
         if cooldowns[index - 1] > cooldowns[index]:
@@ -175,13 +173,11 @@ def has_any_level_change(skill, level):
         as_float(skill.get("PowerLevel1")),
         as_float(skill.get("PowerLevel2")),
         as_float(skill.get("PowerLevel3")),
-        as_float(skill.get("PowerLevel4")),
     ]
     cooldowns = [
         as_float(skill.get("CooldownLevel1")),
         as_float(skill.get("CooldownLevel2")),
         as_float(skill.get("CooldownLevel3")),
-        as_float(skill.get("CooldownLevel4")),
     ]
     if abs(powers[level - 1] - powers[previous_level - 1]) >= 0.005:
         return True
@@ -335,18 +331,16 @@ def audit():
             as_float(skill.get("CooldownLevel1")),
             as_float(skill.get("CooldownLevel2")),
             as_float(skill.get("CooldownLevel3")),
-            as_float(skill.get("CooldownLevel4")),
         ]
         if skill.get("SkillCategory") == "Active" and as_float(skill.get("Cooldown")) > 0:
             expected = [
                 as_float(skill.get("Cooldown")) + 2,
                 as_float(skill.get("Cooldown")) + 1,
-                as_float(skill.get("Cooldown")) + 1,
                 as_float(skill.get("Cooldown")),
             ]
             if cooldowns[:max_level] != expected[:max_level]:
                 issues.append((
-                    "COOLDOWN_LEVELS_NOT_LV2_LV4",
+                    "COOLDOWN_LEVELS_NOT_LV2_LV3",
                     skill_id,
                     cooldowns[:max_level],
                     "expected=" + str(expected[:max_level]),
@@ -365,7 +359,7 @@ def audit():
 
         powers = skill_powers(skill)
         if skill.get("SkillCategory") == "Passive" and skill.get("SkillType") == "PassiveSwVerdehile":
-            expected = [0.12, 0.15, 0.18, 0.20]
+            expected = [0.12, 0.15, 0.18]
             if any(abs(actual - target) >= 0.005 for actual, target in zip(powers, expected)):
                 issues.append((
                     "PASSIVE_VERDEHILE_GAUGE_POWER_WRONG",

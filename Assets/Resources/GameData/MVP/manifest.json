@@ -2,7 +2,7 @@
   {
     "sheet": "LanguageText",
     "file": "language_text.json",
-    "rows": 1667
+    "rows": 10774
   },
   {
     "sheet": "GlobalConfig",
@@ -12,17 +12,22 @@
   {
     "sheet": "CharacterModel",
     "file": "character_model.json",
-    "rows": 134
+    "rows": 784
+  },
+  {
+    "sheet": "CharacterSkillSlotOverride",
+    "file": "character_skill_slot_override.json",
+    "rows": 9
   },
   {
     "sheet": "CharacterInitRange",
     "file": "character_init_range.json",
-    "rows": 134
+    "rows": 784
   },
   {
     "sheet": "CharacterAptitudeRange",
     "file": "character_aptitude_range.json",
-    "rows": 134
+    "rows": 784
   },
   {
     "sheet": "CharacterRatingWeight",
@@ -32,57 +37,52 @@
   {
     "sheet": "CharacterExp",
     "file": "character_exp.json",
-    "rows": 99
+    "rows": 60
   },
   {
     "sheet": "Skill",
     "file": "skill.json",
-    "rows": 174
+    "rows": 2421
   },
   {
     "sheet": "OriginalFinalFormReference",
     "file": "original_final_form_reference.json",
-    "rows": 0
+    "rows": 1922
   },
   {
     "sheet": "SkillEffect",
     "file": "skill_effect.json",
-    "rows": 41
+    "rows": 45
   },
   {
     "sheet": "InscriptionBookQuality",
     "file": "inscription_book_quality.json",
-    "rows": 3
+    "rows": 4
   },
   {
     "sheet": "InscriptionBook",
     "file": "inscription_book.json",
-    "rows": 27
+    "rows": 280
   },
   {
     "sheet": "InscriptionResonance",
     "file": "inscription_resonance.json",
-    "rows": 9
+    "rows": 16
   },
   {
     "sheet": "TowerStage",
     "file": "tower_stage.json",
-    "rows": 99
+    "rows": 300
   },
   {
     "sheet": "TowerPowerTarget",
     "file": "tower_power_target.json",
-    "rows": 99
+    "rows": 300
   },
   {
     "sheet": "TowerSubStage",
     "file": "tower_sub_stage.json",
-    "rows": 480
-  },
-  {
-    "sheet": "EnemyLevelStatMultiplier",
-    "file": "enemy_level_stat_multiplier.json",
-    "rows": 99
+    "rows": 1187
   },
   {
     "sheet": "TowerBossCharacterReward",
@@ -92,12 +92,12 @@
   {
     "sheet": "TowerEnemyPool",
     "file": "tower_enemy_pool.json",
-    "rows": 8118
+    "rows": 141300
   },
   {
     "sheet": "BossGroup",
     "file": "boss_group.json",
-    "rows": 99
+    "rows": 300
   },
   {
     "sheet": "DungeonDefinition",
@@ -107,22 +107,27 @@
   {
     "sheet": "DungeonStage",
     "file": "dungeon_stage.json",
-    "rows": 330
+    "rows": 213
   },
   {
     "sheet": "DungeonEncounter",
     "file": "dungeon_encounter.json",
-    "rows": 1650
+    "rows": 1065
   },
   {
     "sheet": "DungeonEnemyGroup",
     "file": "dungeon_enemy_group.json",
-    "rows": 6930
+    "rows": 4881
+  },
+  {
+    "sheet": "TerritoryDefinition",
+    "file": "territory_definition.json",
+    "rows": 7
   },
   {
     "sheet": "DropTable",
     "file": "drop_table.json",
-    "rows": 3255
+    "rows": 56903
   },
   {
     "sheet": "InitialPlayerData",

@@ -27,14 +27,10 @@ namespace SuperTower.Runtime.UI
             var standbyCharacters = new List<CharacterInstance>();
             foreach (var character in runtime.State.Characters)
             {
-                if (character.TeamSlot > 0)
-                {
-                    continue;
-                }
-
                 standbyCharacters.Add(character);
             }
 
+            standbyCharacters.Sort(CompareTeamStandbyCharacters);
             if (standbyCharacters.Count == 0)
             {
                 BuildEmptyCard(standbySection, "暂无待选角色", "", "team", 220f);
@@ -110,6 +106,13 @@ namespace SuperTower.Runtime.UI
                 new Tuple<string, string>("team_tower_water", "水塔"),
                 new Tuple<string, string>("team_tower_fire", "火塔"),
                 new Tuple<string, string>("team_tower_wind", "风塔"),
+                new Tuple<string, string>("team_territory_beginner", "初始"),
+                new Tuple<string, string>("team_territory_water", "里水"),
+                new Tuple<string, string>("team_territory_fire", "里火"),
+                new Tuple<string, string>("team_territory_wind", "里风"),
+                new Tuple<string, string>("team_territory_rock", "古岩"),
+                new Tuple<string, string>("team_territory_crimson", "赤焰"),
+                new Tuple<string, string>("team_territory_soul", "冥魂"),
             };
         }
 
@@ -193,9 +196,58 @@ namespace SuperTower.Runtime.UI
         private void BuildCharacterCard(RectTransform parent, CharacterInstance character)
         {
             var unit = BuildCharacterDisplayUnit(character);
-            var card = BuildCharacterDisplayCard(parent, unit, delegate { ShowCharacterDetail(character); }, false, CharacterCardProfile.TeamStandby);
+            var selected = character != null && character.InstanceId == selectedTeamStandbyCharacterId;
+            var card = BuildCharacterDisplayCard(parent, unit, delegate { SelectTeamStandbyCharacter(character); }, selected, CharacterCardProfile.TeamStandby);
             SetFixedLayout(card, TeamStandbyCardWidth, TeamStandbyCardHeight);
             AddTeamDragSource(card, character.InstanceId);
+        }
+
+        private void SelectTeamStandbyCharacter(CharacterInstance character)
+        {
+            if (character == null)
+            {
+                return;
+            }
+
+            selectedTeamStandbyCharacterId = character.InstanceId;
+            RefreshAll();
+            ShowCharacterDetail(character);
+        }
+
+        private int CompareTeamStandbyCharacters(CharacterInstance left, CharacterInstance right)
+        {
+            if (ReferenceEquals(left, right))
+            {
+                return 0;
+            }
+
+            if (left == null)
+            {
+                return 1;
+            }
+
+            if (right == null)
+            {
+                return -1;
+            }
+
+            var leftDeployed = left.TeamSlot > 0;
+            var rightDeployed = right.TeamSlot > 0;
+            if (leftDeployed != rightDeployed)
+            {
+                return leftDeployed ? -1 : 1;
+            }
+
+            if (leftDeployed)
+            {
+                var slot = left.TeamSlot.CompareTo(right.TeamSlot);
+                if (slot != 0)
+                {
+                    return slot;
+                }
+            }
+
+            return CompareRolePanelCharacters(left, right);
         }
 
         private void BuildTeamBattlefieldBoard(RectTransform board)

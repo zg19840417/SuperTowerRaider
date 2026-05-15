@@ -225,7 +225,6 @@ namespace SuperTower.Runtime.Dungeons
                     row.EnemyType);
                 enemy.HpStatMultiplier = Math.Max(0.01f, row.HpMultiplier);
                 enemy.AtkStatMultiplier = Math.Max(0.01f, row.AtkMultiplier);
-                ApplyEnemyLevelStatMultiplier(enemy, encounter.EnemyLevel);
                 ApplyEncounterEnemyMultiplier(enemy, encounter);
                 enemies.Add(enemy);
             }
@@ -252,16 +251,6 @@ namespace SuperTower.Runtime.Dungeons
                 SubStageIndex = substage,
                 EncounterLevel = encounter.EnemyLevel,
             };
-        }
-
-        private void ApplyEnemyLevelStatMultiplier(CharacterInstance enemy, int level)
-        {
-            if (store.EnemyLevelStatMultiplierByLevel.TryGetValue(Math.Max(1, Math.Min(99, level)), out var multiplier))
-            {
-                enemy.HpStatMultiplier *= multiplier.HpMultiplier;
-                enemy.AtkStatMultiplier *= multiplier.AtkMultiplier;
-                attributeCalculator.RefreshRating(enemy);
-            }
         }
 
         private void ApplyEncounterEnemyMultiplier(CharacterInstance enemy, DungeonEncounterRecord encounter)
@@ -339,12 +328,10 @@ namespace SuperTower.Runtime.Dungeons
             total.Gold += add.Gold;
             total.Diamond += add.Diamond;
             total.Exp += add.Exp;
-            total.AccountLevelRewardItems += add.AccountLevelRewardItems;
-            total.AccountLevelUp = total.AccountLevelUp || add.AccountLevelUp;
             total.StageAdvanced = total.StageAdvanced || add.StageAdvanced;
             total.CharacterBagFull = total.CharacterBagFull || add.CharacterBagFull;
-            total.InscriptionBookBagFull = total.InscriptionBookBagFull || add.InscriptionBookBagFull;
-            total.InscriptionBooks.AddRange(add.InscriptionBooks);
+            total.InscriptionBagFull = total.InscriptionBagFull || add.InscriptionBagFull;
+            total.Inscriptions.AddRange(add.Inscriptions);
             total.Characters.AddRange(add.Characters);
             total.FamilyPrestiges.AddRange(add.FamilyPrestiges);
         }
@@ -428,9 +415,9 @@ namespace SuperTower.Runtime.Dungeons
                 return false;
             }
 
-            if (state.AccountLevel < dungeon.UnlockAccountLevel)
+            if (state.LegionReputation < dungeon.UnlockLegionReputation)
             {
-                reason = "军团等级不足";
+                reason = "军团声望不足";
                 return false;
             }
 

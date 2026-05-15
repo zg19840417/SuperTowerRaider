@@ -1,4 +1,5 @@
 ﻿using System;
+using System.Collections;
 using System.Collections.Generic;
 using SuperTower.Runtime.Battle;
 using SuperTower.Runtime.Characters;
@@ -16,6 +17,7 @@ namespace SuperTower.Runtime.UI
             public int ReleaseOrderId = int.MaxValue;
             public int OwnedCount;
             public int Prestige;
+            public int SeasonPrestige;
             public int PrestigeLevel;
             public readonly List<CharacterModelRecord> Models = new List<CharacterModelRecord>();
         }
@@ -71,6 +73,7 @@ namespace SuperTower.Runtime.UI
                         selectedCodexMonsters = false;
                     }
 
+                    ResetCodexScrollPosition();
                     ShowCodexModal();
                 });
             if (!selectedCodexFamilyMode)
@@ -79,7 +82,7 @@ namespace SuperTower.Runtime.UI
             }
             CreateTextButton(header, "×", 58f, 58f, AccentColor, delegate
             {
-                activePanel = MainPanel.Dungeon;
+                activePanel = MainPanel.Tower;
                 RequestRefreshAll();
             });
 
@@ -95,13 +98,18 @@ namespace SuperTower.Runtime.UI
 
                 if (selectedCodexFamilyMode)
                 {
-                    if (model.IsMonster || !FamilyPrestigeService.IsPrestigeQuality(model.QualityId))
+                    if (model.IsMonster || !model.PlayerObtainable || !FamilyPrestigeService.IsPrestigeQuality(model.QualityId))
                     {
                         continue;
                     }
                 }
                 else
                 {
+                    if (!selectedCodexMonsters && !model.PlayerObtainable)
+                    {
+                        continue;
+                    }
+
                     if (model.IsMonster != selectedCodexMonsters || model.Element != selectedCodexElement)
                     {
                         continue;
@@ -236,9 +244,10 @@ namespace SuperTower.Runtime.UI
                 selectedCodexMonsters ? CardColor : AccentColor,
                 delegate
                 {
-                    selectedCodexMonsters = false;
-                    ShowCodexFilterModal();
-                });
+                        selectedCodexMonsters = false;
+                        ResetCodexScrollPosition();
+                        ShowCodexFilterModal();
+                    });
 
             CreateCompactTextButton(
                 row,
@@ -248,9 +257,10 @@ namespace SuperTower.Runtime.UI
                 selectedCodexMonsters ? AccentColor : CardColor,
                 delegate
                 {
-                    selectedCodexMonsters = true;
-                    ShowCodexFilterModal();
-                });
+                        selectedCodexMonsters = true;
+                        ResetCodexScrollPosition();
+                        ShowCodexFilterModal();
+                    });
         }
 
         private void BuildCodexElementTabs(RectTransform parent)
@@ -275,6 +285,7 @@ namespace SuperTower.Runtime.UI
                     delegate
                     {
                         selectedCodexElement = captured;
+                        ResetCodexScrollPosition();
                         ShowCodexFilterModal();
                     });
             }
@@ -302,6 +313,7 @@ namespace SuperTower.Runtime.UI
                     delegate
                     {
                         selectedCodexProfession = captured;
+                        ResetCodexScrollPosition();
                         ShowCodexFilterModal();
                     });
             }
@@ -393,6 +405,7 @@ namespace SuperTower.Runtime.UI
             foreach (var group in groups)
             {
                 group.Prestige = FamilyPrestigeService.GetPrestige(runtime.State, group.FamilyId);
+                group.SeasonPrestige = FamilyPrestigeService.GetSeasonPrestige(runtime.State, group.FamilyId);
                 group.PrestigeLevel = FamilyPrestigeService.GetLevel(runtime.State, group.FamilyId);
             }
 
@@ -499,7 +512,7 @@ namespace SuperTower.Runtime.UI
                 var button = CreateCompactTextButton(row, "升级", 88f, 50f, AccentColor, delegate
                 {
                     var result = runtime.UpgradeFamilyPrestige(group.FamilyId);
-                    AddLog(result.Success ? "家族声望 Lv." + result.NewLevel : result.Reason, false);
+                    AddLog(result.Success ? "家族之力 Lv." + result.NewLevel : result.Reason, false);
                     if (result.Success)
                     {
                         SaveGameSilently();
@@ -575,7 +588,8 @@ namespace SuperTower.Runtime.UI
 
             var label = AddOverlayText(plate, familyName, 29, FontStyle.Bold, TextColor, TextAnchor.MiddleCenter);
             SetOffset(label.rectTransform, 18f, 0f, -10f, 1f);
-            label.horizontalOverflow = HorizontalWrapMode.Overflow;
+            label.horizontalOverflow = HorizontalWrapMode.Wrap;
+            label.verticalOverflow = VerticalWrapMode.Truncate;
             label.resizeTextForBestFit = true;
             label.resizeTextMinSize = 18;
             label.resizeTextMaxSize = 29;
@@ -637,7 +651,7 @@ namespace SuperTower.Runtime.UI
             levelImage.sprite = GetBattleCardBorderSprite();
             levelImage.type = Image.Type.Sliced;
 
-            var level = AddOverlayText(levelPlate, "声望Lv." + levelText, 21, FontStyle.Bold, AccentColor, TextAnchor.MiddleCenter);
+            var level = AddOverlayText(levelPlate, "家族Lv." + levelText, 21, FontStyle.Bold, AccentColor, TextAnchor.MiddleCenter);
             level.resizeTextForBestFit = true;
             level.resizeTextMinSize = 15;
             level.resizeTextMaxSize = 21;
@@ -669,8 +683,13 @@ namespace SuperTower.Runtime.UI
 
             var progressText = group.PrestigeLevel >= FamilyPrestigeService.MaxLevel
                 ? "Max"
-                : group.Prestige + "/" + cost;
+                : group.Prestige + "/" + cost + "  赛季" + group.SeasonPrestige;
             var progress = AddOverlayText(bar, progressText, 21, FontStyle.Bold, TextColor, TextAnchor.MiddleCenter);
+            progress.horizontalOverflow = HorizontalWrapMode.Wrap;
+            progress.verticalOverflow = VerticalWrapMode.Truncate;
+            progress.resizeTextForBestFit = true;
+            progress.resizeTextMinSize = 13;
+            progress.resizeTextMaxSize = 21;
             progress.raycastTarget = false;
             AddTextOutline(progress);
 
@@ -706,7 +725,7 @@ namespace SuperTower.Runtime.UI
                 var amount = runtime.ClaimFamilyPrestigeDiamondReward(group.FamilyId);
                 if (amount > 0)
                 {
-                    AddLog("家族声望奖励 钻石+" + amount, false);
+                    AddLog("家族之力奖励 钻石+" + amount, false);
                     SaveGameSilently();
                 }
 
@@ -788,7 +807,8 @@ namespace SuperTower.Runtime.UI
                 return;
             }
 
-            var card = BuildCharacterDisplayCard(parent, unit, delegate { ShowCodexCharacterDetailModal(model); }, false, CharacterCardProfile.Codex);
+            RectTransform card = null;
+            card = BuildCharacterDisplayCard(parent, unit, delegate { HandleCodexCharacterCardClick(model, card); }, false, CharacterCardProfile.Codex);
             if (!model.IsMonster && !IsCodexModelOwned(model.Id))
             {
                 BuildCodexUnownedMask(card);
@@ -826,15 +846,64 @@ namespace SuperTower.Runtime.UI
             button.targetGraphic = image;
             AddButtonClick(button, delegate
             {
-                var amount = runtime.ClaimCodexCharacterDiamondReward(model.Id);
-                if (amount > 0)
-                {
-                    AddLog("图鉴奖励 钻石+" + amount, false);
-                    SaveGameSilently();
-                }
-
-                ShowCodexModal();
+                ClaimCodexCharacterDiamondReward(model, rect);
             });
+        }
+
+        private void HandleCodexCharacterCardClick(CharacterModelRecord model, RectTransform source)
+        {
+            if (model != null && !model.IsMonster && runtime.CanClaimCodexCharacterDiamondReward(model.Id))
+            {
+                ClaimCodexCharacterDiamondReward(model, source);
+                return;
+            }
+
+            ShowCodexCharacterDetailModal(model);
+        }
+
+        private void ClaimCodexCharacterDiamondReward(CharacterModelRecord model, RectTransform source)
+        {
+            if (model == null || runtime == null || !runtime.CanClaimCodexCharacterDiamondReward(model.Id))
+            {
+                ShowCodexCharacterDetailModal(model);
+                return;
+            }
+
+            var beforeDiamond = runtime.State == null ? 0 : runtime.State.Diamond;
+            var amount = runtime.ClaimCodexCharacterDiamondReward(model.Id);
+            if (amount <= 0)
+            {
+                ShowCodexCharacterDetailModal(model);
+                return;
+            }
+
+            AddLog("图鉴奖励 钻石+" + amount, false);
+            SaveGameSilently();
+            StartCoroutine(AnimateCodexDiamondRewardClaim(source, beforeDiamond, beforeDiamond + amount));
+        }
+
+        private IEnumerator AnimateCodexDiamondRewardClaim(RectTransform source, int beforeDiamond, int afterDiamond)
+        {
+            if (rewardFlightLayer != null && source != null)
+            {
+                ClearChildren(rewardFlightLayer);
+                rewardFlightLayer.gameObject.SetActive(true);
+                var rewardSources = new List<RewardFlightSource>();
+                rewardSources.Add(new RewardFlightSource
+                {
+                    Source = source,
+                    IconKey = "diamond",
+                    Color = new Color(0.36f, 0.88f, 1f, 1f),
+                    Target = GetRewardTarget(RewardFlightTarget.Diamond),
+                });
+
+                yield return AnimateSettlementRewards(rewardSources, rewardFlightLayer);
+                ClearChildren(rewardFlightLayer);
+                rewardFlightLayer.gameObject.SetActive(false);
+            }
+
+            AnimateDiamondHudNumber(beforeDiamond, afterDiamond);
+            ShowCodexModal();
         }
 
         private bool IsCodexModelOwned(string modelId)
@@ -956,7 +1025,35 @@ namespace SuperTower.Runtime.UI
             scrollComponent.scrollSensitivity = 42f;
             scrollComponent.inertia = true;
             scrollComponent.decelerationRate = 0.18f;
+            scrollComponent.verticalNormalizedPosition = Mathf.Clamp01(codexListScrollPosition);
+            scrollComponent.onValueChanged.AddListener(position =>
+            {
+                codexListScrollPosition = Mathf.Clamp01(position.y);
+            });
+            RestoreCodexScrollNextFrame(scrollComponent);
             return content;
+        }
+
+        private void RestoreCodexScrollNextFrame(ScrollRect scroll)
+        {
+            if (restoreCodexScrollCoroutine != null)
+            {
+                StopCoroutine(restoreCodexScrollCoroutine);
+            }
+
+            restoreCodexScrollCoroutine = StartCoroutine(RestoreCodexScrollAfterLayout(scroll));
+        }
+
+        private IEnumerator RestoreCodexScrollAfterLayout(ScrollRect scroll)
+        {
+            yield return null;
+            if (scroll != null)
+            {
+                Canvas.ForceUpdateCanvases();
+                scroll.verticalNormalizedPosition = Mathf.Clamp01(codexListScrollPosition);
+            }
+
+            restoreCodexScrollCoroutine = null;
         }
 
         private RectTransform CreateCodexSectionGrid(RectTransform parent, string name)

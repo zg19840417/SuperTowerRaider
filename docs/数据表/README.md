@@ -12,17 +12,17 @@ Excel 是主数据源，JSON 是导出产物。
 ## 当前关键表
 
 - `LanguageText`：语言文本。
-- `GlobalConfig`：全局配置；当前包含招募非保底 / 保底概率、心愿抽数、家族声望产出和属性显示上限。
+- `GlobalConfig`：全局配置；当前包含招募非保底 / 保底概率、心愿抽数、家族之力产出和属性显示上限。
 - `CharacterModel`：角色和怪物模板。
 - `CharacterInitRange`：1 级基础属性。
-- `CharacterAptitudeRange`：99 级目标属性。
+- `CharacterAptitudeRange`：60 级目标属性。
 - `CharacterExp`：升级金币消耗。
 - `Skill`：技能。
-- `InscriptionBook` / `InscriptionBookQuality`：印记书道具和品质。
+- `InscriptionBook` / `InscriptionBookQuality`：印记模板和品质；`InscriptionBook` 是内部历史表名。
 - `TowerStage`：塔层。
 - `TowerEnemyPool`：小怪池。
-- `BossGroup`：首领轮换。
-- `TowerBossCharacterReward`：首领固定角色奖励；当前只配置第 1-3 层。
+- `BossGroup`：主线每层首领组；运行时使用表内角色、等级、站位、技能覆盖和强度系数。
+- `TowerBossCharacterReward`：首领固定角色奖励；当前只配置第 2 / 5 / 10 层。
 - `DropTable`：掉落。
 - `InitialPlayerData`：初始玩家数据。
 
@@ -34,6 +34,6 @@ Excel 是主数据源，JSON 是导出产物。
 
 ## 当前示例数据
 
-- 覆盖 99 层塔、小怪池、首领组、掉落表。
-- 覆盖角色、怪物、固定 3 技能、印记书和初始玩家数据。
+- 覆盖 300 层主线塔、小怪池、首领组、掉落表。
+- 覆盖角色、怪物、固定 3 技能、印记模板和初始玩家数据。
 

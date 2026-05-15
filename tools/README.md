@@ -54,10 +54,10 @@ python tools/export_game_data_mvp.py --validate-only
 - 数值范围必须满足 `Min <= Max`。
 - 权重字段必须大于 0。
 - 小人评分权重总和必须为 1。
-- `CharacterExp` 必须覆盖 1-99 级。
-- `TowerStage` 必须覆盖 1-99 层。
+- `CharacterExp` 必须覆盖 1-60 级。
+- `TowerStage` 必须覆盖 1-300 层。
 - BOSS 阵容每组至少配置 1 个单位；首领从光 / 暗参考角色中轮换，且站位不能重复。
-- `TowerEnemyPool` 普通小怪池混用水 / 火 / 风三系专用小怪和可获得角色；光 / 暗只允许作为精英或首领出现。
+- `TowerEnemyPool` 普通小怪池混用水 / 火 / 风三系专用小怪和 `EnemyPoolEligible=true` 的角色型敌人；光 / 暗只允许作为精英或首领出现。
 
 ## 角色立绘生成
 

@@ -218,8 +218,53 @@ namespace SuperTower.Runtime.UI
             buttonLayout.childControlHeight = true;
             buttonLayout.childControlWidth = true;
             buttonLayout.childForceExpandWidth = true;
-            CreateIconButton(buttons, "单抽\n100钻", "diamond", runtime.State.Diamond >= runtime.Recruit.SingleDrawCost ? AccentColor : EmptyCardColor, delegate { RecruitDraw(false); });
-            CreateIconButton(buttons, "十连\n900钻", "diamond", runtime.State.Diamond >= runtime.Recruit.TenDrawCost ? AccentColor : EmptyCardColor, delegate { RecruitDraw(true); });
+            CreateRecruitDrawButton(buttons, "单抽", runtime.Recruit.SingleDrawCost, runtime.State.Diamond >= runtime.Recruit.SingleDrawCost, delegate { RecruitDraw(false); });
+            CreateRecruitDrawButton(buttons, "十连", runtime.Recruit.TenDrawCost, runtime.State.Diamond >= runtime.Recruit.TenDrawCost, delegate { RecruitDraw(true); });
+        }
+
+        private Button CreateRecruitDrawButton(RectTransform parent, string actionLabel, int diamondCost, bool canAfford, UnityEngine.Events.UnityAction onClick)
+        {
+            var color = canAfford ? AccentColor : EmptyCardColor;
+            var buttonObject = new GameObject(actionLabel + "RecruitDrawButton", typeof(RectTransform), typeof(Image), typeof(Button));
+            buttonObject.transform.SetParent(parent, false);
+            var buttonRect = buttonObject.GetComponent<RectTransform>();
+            SetLayout(buttonRect, -1f, 88f, 1f, 0f);
+            var image = AddImage(buttonObject, color);
+            ApplyPixelButtonSkin(buttonRect, image, ResolvePixelButtonStyle(color), PixelButtonSurface.Standard);
+            var button = buttonObject.GetComponent<Button>();
+            button.targetGraphic = image;
+            AddButtonClick(button, onClick);
+
+            var layout = buttonObject.AddComponent<VerticalLayoutGroup>();
+            layout.padding = new RectOffset(14, 14, 10, 10);
+            layout.spacing = 4f;
+            layout.childAlignment = TextAnchor.MiddleCenter;
+            layout.childControlWidth = true;
+            layout.childControlHeight = false;
+            layout.childForceExpandWidth = true;
+            layout.childForceExpandHeight = false;
+
+            var costRow = CreateContainer(buttonRect, "RecruitDrawCostRow");
+            SetLayout(costRow, -1f, 28f, 1f, 0f);
+            var costLayout = costRow.gameObject.AddComponent<HorizontalLayoutGroup>();
+            costLayout.spacing = 6f;
+            costLayout.childAlignment = TextAnchor.MiddleCenter;
+            costLayout.childControlWidth = false;
+            costLayout.childControlHeight = false;
+            costLayout.childForceExpandWidth = false;
+            AddIconImage(costRow, "diamond", 24f);
+            var costText = AddStyledText(costRow, diamondCost.ToString(), 24, FontStyle.Bold, TextColor, TextAnchor.MiddleLeft, UiTextStyle.Button, UiTextSurface.Button);
+            costText.resizeTextForBestFit = true;
+            costText.resizeTextMinSize = 18;
+            costText.resizeTextMaxSize = 24;
+            SetLayout(costText.rectTransform, 76f, 28f, 0f, 0f);
+
+            var actionText = AddStyledText(buttonRect, actionLabel, 30, FontStyle.Bold, TextColor, TextAnchor.MiddleCenter, UiTextStyle.Button, UiTextSurface.Button);
+            actionText.resizeTextForBestFit = true;
+            actionText.resizeTextMinSize = 22;
+            actionText.resizeTextMaxSize = 30;
+            SetLayout(actionText.rectTransform, -1f, 34f, 1f, 0f);
+            return button;
         }
 
         private void RecruitDraw(bool tenDraw)
@@ -305,16 +350,7 @@ namespace SuperTower.Runtime.UI
 
             var resultHost = CreatePanel(panel, "RecruitResultListHost", EmptyCardColor);
             SetLayout(resultHost, -1f, -1f, 1f, 1f);
-            var hostLayout = resultHost.gameObject.AddComponent<VerticalLayoutGroup>();
-            hostLayout.padding = new RectOffset(0, 0, 0, 0);
-            hostLayout.spacing = 0f;
-            hostLayout.childAlignment = TextAnchor.LowerCenter;
-            hostLayout.childControlWidth = true;
-            hostLayout.childControlHeight = true;
-            hostLayout.childForceExpandWidth = true;
-            hostLayout.childForceExpandHeight = false;
-
-            var content = CreateRecruitResultGrid(resultHost, "RecruitResultList");
+            var content = CreateRecruitResultLadder(resultHost, "RecruitResultList");
             foreach (var reward in lastRecruitResult.Rewards)
             {
                 BuildRecruitRewardCard(content, reward);
@@ -330,6 +366,7 @@ namespace SuperTower.Runtime.UI
 
             var newCount = 0;
             var prestige = 0;
+            var seasonPrestige = 0;
             var bonusDiamond = 0;
             var wish = 0;
             foreach (var reward in result.Rewards)
@@ -350,6 +387,7 @@ namespace SuperTower.Runtime.UI
                 }
 
                 prestige += reward.FamilyPrestige;
+                seasonPrestige += reward.SeasonFamilyPrestige;
                 bonusDiamond += reward.BonusDiamond;
             }
 
@@ -363,7 +401,12 @@ namespace SuperTower.Runtime.UI
 
             if (prestige > 0)
             {
-                text += "  家族声望 +" + prestige;
+                text += "  家族之力 +" + prestige;
+            }
+
+            if (seasonPrestige > 0)
+            {
+                text += "  赛季家族之力 +" + seasonPrestige;
             }
 
             if (bonusDiamond > 0)
@@ -391,7 +434,7 @@ namespace SuperTower.Runtime.UI
                 return;
             }
 
-            var unit = CreateCodexDisplayUnit(model);
+            var unit = CreateRecruitRewardDisplayUnit(reward, model);
             if (unit == null)
             {
                 return;
@@ -421,6 +464,33 @@ namespace SuperTower.Runtime.UI
             }
         }
 
+        private BattleDisplayUnit CreateRecruitRewardDisplayUnit(RecruitReward reward, CharacterModelRecord model)
+        {
+            if (reward == null || model == null)
+            {
+                return null;
+            }
+
+            if (reward.Character != null)
+            {
+                return BuildCharacterDisplayUnit(reward.Character);
+            }
+
+            var character = CreateRecruitRewardPreviewCharacter(model);
+            return character == null ? null : BuildCharacterDisplayUnit(character);
+        }
+
+        private CharacterInstance CreateRecruitRewardPreviewCharacter(CharacterModelRecord model)
+        {
+            if (model == null || runtime == null || runtime.Store == null)
+            {
+                return null;
+            }
+
+            var factory = new CharacterInstanceFactory(runtime.Store);
+            return factory.CreateFromModel(model.Id, 1);
+        }
+
         private static string GetRecruitRewardTag(RecruitReward reward)
         {
             if (reward == null)
@@ -438,7 +508,14 @@ namespace SuperTower.Runtime.UI
                 return "钻石+" + reward.BonusDiamond;
             }
 
-            return reward.FamilyPrestige > 0 ? "家族声望+" + reward.FamilyPrestige : "";
+            if (reward.FamilyPrestige > 0 || reward.SeasonFamilyPrestige > 0)
+            {
+                return reward.FamilyPrestige > 0
+                    ? "家族之力+" + reward.FamilyPrestige
+                    : "赛季家族之力+" + reward.SeasonFamilyPrestige;
+            }
+
+            return "";
         }
 
         private void BuildRecruitRewardTag(RectTransform parent, string text, Color color)
@@ -500,7 +577,7 @@ namespace SuperTower.Runtime.UI
             BuildRecruitHelpRow(panel, "单抽", runtime.Recruit.SingleDrawCost + " 钻石");
             BuildRecruitHelpRow(panel, "十连", runtime.Recruit.TenDrawCost + " 钻石，至少获得 1 名 SR 或以上角色");
             BuildRecruitHelpRow(panel, "心愿", "选择水 / 火 / 风 SSR，累计 " + runtime.Recruit.WishTargetDraws + " 抽额外获得当前心愿 SSR");
-            BuildRecruitHelpRow(panel, "重复角色", "转化为同家族声望，满级溢出转钻石");
+            BuildRecruitHelpRow(panel, "重复角色", "家族之力未满级时转化为家族之力，满级后转化为赛季家族之力");
             BuildRecruitHelpRow(panel, "R", "75.5%");
             BuildRecruitHelpRow(panel, "SR", "20.0%");
             BuildRecruitHelpRow(panel, "SSR", "4.0%");
@@ -628,12 +705,25 @@ namespace SuperTower.Runtime.UI
             return best.ToString();
         }
 
-        private RectTransform CreateRecruitResultGrid(RectTransform parent, string name)
+        private RectTransform CreateRecruitResultLadder(RectTransform parent, string name)
         {
             var content = CreateContainer(parent, name);
-            SetLayout(content, -1f, CalculateRecruitResultGridHeight(), 1f, 0f);
-            var grid = content.gameObject.AddComponent<GridLayoutGroup>();
-            ApplyCharacterCardGridLayout(grid, CharacterCardProfile.RecruitResult);
+            Stretch(content);
+            SetOffset(content, 8f, 8f, -8f, -8f);
+            var layout = content.gameObject.AddComponent<RecruitResultLadderLayout>();
+            layout.CardAspect = CodexRosterCardAspect;
+            layout.TagHeight = RecruitResultTagHeight;
+            layout.TagGap = RecruitResultTagGap;
+            layout.ColumnGap = 36f;
+            layout.TwoColumnCenterOffsetRatio = 0.34f;
+            layout.RowGap = 18f;
+            layout.CardWidth = CalculateCodexRosterCardWidth();
+            layout.OverlapRows = true;
+            layout.padding = new RectOffset(
+                (int)RecruitResultGridPaddingHorizontal,
+                (int)RecruitResultGridPaddingHorizontal,
+                (int)RecruitResultGridPaddingVertical,
+                (int)RecruitResultGridPaddingVertical);
             return content;
         }
 

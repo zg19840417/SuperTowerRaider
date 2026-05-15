@@ -27,9 +27,11 @@ namespace SuperTower.Runtime.Player
             }
 
             state.LastStaminaRecoverUnixSeconds = CurrentUnixSeconds();
+            state.LastTerritoryGoldCollectUnixSeconds = state.LastStaminaRecoverUnixSeconds;
             state.NextCharacterInstanceIndex = state.Characters.Count;
             state.TeamPresets = new System.Collections.Generic.List<TeamPresetState>();
             state.DungeonProgress = new System.Collections.Generic.List<DungeonProgressState>();
+            state.Territories = new System.Collections.Generic.List<TerritoryState>();
 
             foreach (var row in store.InitialPlayerData)
             {

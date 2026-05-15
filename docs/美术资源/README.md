@@ -27,3 +27,21 @@
 - `boss_ancient_rock_king.png`：古岩君王半身像。
 - `boss_crimson_tyrant.png`：赤焰暴君半身像。
 - `boss_soul_judicator.png`：冥魂裁决者半身像。
+
+## 当前战斗立绘缺口
+
+运行时已支持以下确定命名别名：`_sniper_mk_i` 使用 `_sniper_mki`，`_robo` 使用 `_robo_robo`，`_dr_plasma` 使用 `_dr_plasma_dr`。这些不再视为缺图。
+
+当前有 9 个敌方池可用模型需要重做战斗立绘。上一批生成图不符合项目像素战斗立绘规范，不能视为合格补齐资源。重做前必须先读 `战斗像素立绘生成规范.md` 和 `缺失战斗立绘参考清单.md`。
+
+- `char_sw_fire_horus`
+- `char_sw_water_horus`
+- `char_sw_wind_horus`
+- `char_sw_light_horus`
+- `char_sw_dark_horus`
+- `char_sw_dark_vampire_lord`
+- `char_sw_fire_shadow_claw`
+- `char_sw_wind_lollipop_warrior`
+- `char_sw_light_dual_blade`
+
+上一批不合格源图保存在 `generated/battle-sprites/source`，规整后的切片保存在 `generated/battle-sprites/slices`，批次预览图为 `generated/battle-sprites/preview/missing_battle_sprites_preview.png`。这些文件仅作为反例和重做前对照，不作为最终美术资源验收依据。

@@ -10,6 +10,7 @@ using SuperTower.Runtime.Recruit;
 using SuperTower.Runtime.Rewards;
 using SuperTower.Runtime.Save;
 using SuperTower.Runtime.Teams;
+using SuperTower.Runtime.Territory;
 using SuperTower.Runtime.Tower;
 
 namespace SuperTower.Runtime
@@ -28,6 +29,7 @@ namespace SuperTower.Runtime
         public TowerProgressService TowerProgress { get; private set; }
         public SaveService Save { get; private set; }
         public DungeonRunService Dungeons { get; private set; }
+        public TerritoryService Territories { get; private set; }
 
         private readonly PlayerStateFactory playerStateFactory;
         private readonly RewardSettlementService rewardSettlement;
@@ -46,6 +48,7 @@ namespace SuperTower.Runtime
             playerStateFactory = new PlayerStateFactory(Store, seed);
             rewardSettlement = new RewardSettlementService(Store, seed);
             Dungeons = new DungeonRunService(Store, rewardSettlement, seed);
+            Territories = new TerritoryService(Store, seed);
             var battleFactory = new TowerBattleFactory(Store, seed);
             TowerProgress = new TowerProgressService(battleFactory, rewardSettlement);
         }
@@ -68,7 +71,7 @@ namespace SuperTower.Runtime
             {
                 State = loadedState;
                 RefreshAllCharacterRatings();
-                RefreshStamina();
+                RefreshResources();
             }
 
             return result;
@@ -128,7 +131,7 @@ namespace SuperTower.Runtime
             {
                 character.SkillIds = templateSkillIds;
                 character.EnsureSkillLevels(0);
-                CharacterSkillService.ClampPlayerSkillLevelsToCap(character);
+                CharacterSkillService.SyncPlayerGrowthToCharacterLevel(character);
             }
 
             character.Profession = model.Profession;
@@ -236,6 +239,46 @@ namespace SuperTower.Runtime
         {
             EnsureState();
             return rewardSettlement.CanChallengeBoss(State);
+        }
+
+        public bool CanAdvanceTowerStage()
+        {
+            EnsureState();
+            return State.TowerNextStageReady && State.CurrentStage < GetMaxTowerStage();
+        }
+
+        public bool AdvanceTowerStage()
+        {
+            EnsureState();
+            if (!CanAdvanceTowerStage())
+            {
+                return false;
+            }
+
+            State.CurrentStage++;
+            State.StageProgress = 0;
+            State.TowerNextStageReady = false;
+            State.BattleCarryovers.Clear();
+            return true;
+        }
+
+        private int GetMaxTowerStage()
+        {
+            var max = 1;
+            if (Store == null || Store.TowerStages == null)
+            {
+                return max;
+            }
+
+            foreach (var stage in Store.TowerStages)
+            {
+                if (stage != null && stage.StageId > max)
+                {
+                    max = stage.StageId;
+                }
+            }
+
+            return max;
         }
 
         public CharacterTrainingResult TrainCharacter(string characterInstanceId)
@@ -379,16 +422,58 @@ namespace SuperTower.Runtime
             }
         }
 
-        public InventoryOperationResult UseInscriptionBook(string inscriptionBookId, string characterInstanceId)
+        public InventoryOperationResult UseInscription(string inscriptionInstanceId, string characterInstanceId)
         {
             EnsureState();
-            return Inventory.UseInscriptionBook(State, inscriptionBookId, characterInstanceId);
+            return Inventory.UseInscription(State, inscriptionInstanceId, characterInstanceId);
         }
 
-        public InventoryOperationResult SellInscriptionBook(string inscriptionBookId)
+        public InventoryOperationResult UseInscriptionInSlot(string inscriptionInstanceId, string characterInstanceId, int slotIndex)
         {
             EnsureState();
-            return Inventory.SellInscriptionBook(State, inscriptionBookId);
+            return Inventory.UseInscriptionInSlot(State, inscriptionInstanceId, characterInstanceId, slotIndex);
+        }
+
+        public int RefreshTerritoryGold()
+        {
+            EnsureState();
+            return Territories.AccrueGold(State, CurrentUnixSeconds());
+        }
+
+        public int ClaimTerritoryGold()
+        {
+            EnsureState();
+            return Territories.ClaimGold(State, CurrentUnixSeconds());
+        }
+
+        public void RefreshResources()
+        {
+            RefreshStamina();
+            RefreshTerritoryGold();
+        }
+
+        public int GetTerritoryGoldPerMinute()
+        {
+            EnsureState();
+            return Territories.CalculateTotalGoldPerMinute(State);
+        }
+
+        public int GetPendingTerritoryGold()
+        {
+            EnsureState();
+            return State.PendingTerritoryGold;
+        }
+
+        public float GetTerritoryGoldStorageProgress()
+        {
+            EnsureState();
+            return Math.Max(0f, Math.Min(1f, State.TerritoryGoldStoredSeconds / (float)TerritoryService.GoldStorageMaxSeconds));
+        }
+
+        public InventoryOperationResult SellInscription(string inscriptionInstanceId)
+        {
+            EnsureState();
+            return Inventory.SellInscription(State, inscriptionInstanceId);
         }
 
         public CharacterFusionResult FuseCharacters(string firstCharacterId, string secondCharacterId)
@@ -497,6 +582,91 @@ namespace SuperTower.Runtime
         {
             EnsureState();
             Dungeons.SettleRecord(State, result, record);
+        }
+
+        public TerritoryClaimResult ChallengeTerritoryFloor(string territoryId)
+        {
+            EnsureState();
+            RefreshResources();
+            if (!Store.TerritoryDefinitionById.TryGetValue(territoryId, out var territory))
+            {
+                return new TerritoryClaimResult { Success = false, TerritoryId = territoryId, Reason = "塔不存在" };
+            }
+
+            var team = Team.GetPresetTeam(State, territory.TeamPresetId);
+            var slots = new List<TeamPresetSlotState>();
+            foreach (var member in team)
+            {
+                if (member == null)
+                {
+                    continue;
+                }
+
+                slots.Add(new TeamPresetSlotState
+                {
+                    CharacterInstanceId = member.InstanceId,
+                    TeamSlot = member.TeamSlot,
+                    Row = member.Row,
+                    Column = member.Column,
+                });
+            }
+
+            return Territories.ChallengeNextFloor(State, territoryId, team, slots);
+        }
+
+        public TerritoryClaimResult RepeatTerritoryFloor(string territoryId)
+        {
+            EnsureState();
+            RefreshResources();
+            if (!Store.TerritoryDefinitionById.TryGetValue(territoryId, out var territory))
+            {
+                return new TerritoryClaimResult { Success = false, TerritoryId = territoryId, Reason = "塔不存在" };
+            }
+
+            var state = Territories.GetState(State, territoryId);
+            var floor = state == null ? 0 : state.HighestClearedFloor;
+            var team = Team.GetPresetTeam(State, territory.TeamPresetId);
+            return Territories.ChallengeClearedFloor(State, territoryId, floor, team);
+        }
+
+        public bool AcceptTerritoryPendingGuard(string territoryId)
+        {
+            EnsureState();
+            return Territories.AcceptPendingGuard(State, territoryId);
+        }
+
+        public string GetTerritoryLockReason(TerritoryDefinitionRecord territory, int floor)
+        {
+            EnsureState();
+            return Territories.GetLockReason(State, territory, floor, territory == null ? null : Team.GetPresetTeam(State, territory.TeamPresetId));
+        }
+
+        public TerritoryState GetTerritoryState(string territoryId)
+        {
+            EnsureState();
+            return Territories.GetState(State, territoryId);
+        }
+
+        public int GetTerritoryTeamPower(TerritoryDefinitionRecord territory)
+        {
+            EnsureState();
+            if (territory == null)
+            {
+                return 0;
+            }
+
+            return TerritoryService.CalculateTeamPower(Team.GetPresetTeam(State, territory.TeamPresetId));
+        }
+
+        public int GetTerritoryElementCount(TerritoryDefinitionRecord territory)
+        {
+            EnsureState();
+            if (territory == null)
+            {
+                return 0;
+            }
+
+            return TerritoryService.CountElement(Team.GetPresetTeam(State, territory.TeamPresetId), territory.RequiredElement);
         }
 
         private void EnsureState()

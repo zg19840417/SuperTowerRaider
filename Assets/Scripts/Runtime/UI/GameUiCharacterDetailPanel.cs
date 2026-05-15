@@ -1,6 +1,7 @@
 using System;
 using System.Collections;
 using System.Collections.Generic;
+using System.Linq;
 using System.Text.RegularExpressions;
 using SuperTower.Runtime.Battle;
 using SuperTower.Runtime.Characters;
@@ -86,7 +87,7 @@ namespace SuperTower.Runtime.UI
             left.offsetMax = new Vector2(-3f, 0f);
             BuildCharacterBaseInfoModule(left, character, showActions);
 
-            var right = CreatePanel(panel, "CharacterPagedModule", CardColor);
+            var right = CreatePanel(panel, "CharacterPagedModule", TransparentColor);
             right.anchorMin = new Vector2(0.5f, 0f);
             right.anchorMax = new Vector2(1f, 1f);
             right.offsetMin = new Vector2(3f, 0f);
@@ -120,7 +121,7 @@ namespace SuperTower.Runtime.UI
         {
             var quality = QualityIconColor(unit.Quality);
             var glowColor = quality;
-            glowColor.a = 0.26f;
+            glowColor.a = 0.18f;
             var glow = CreatePanel(parent, "CharacterBaseElementGlow", glowColor);
             Stretch(glow);
             SetOffset(glow, 1f, 1f, -1f, -1f);
@@ -130,22 +131,14 @@ namespace SuperTower.Runtime.UI
             glowImage.raycastTarget = false;
 
             var borderColor = quality;
-            borderColor.a = 0.92f;
+            borderColor.a = 0.42f;
             var border = CreatePanel(parent, "CharacterBaseElementBorder", borderColor);
             Stretch(border);
-            SetOffset(border, 3f, 3f, -3f, -3f);
+            SetOffset(border, 4f, 4f, -4f, -4f);
             var borderImage = border.GetComponent<Image>();
             borderImage.sprite = GetBattleCardBorderSprite();
             borderImage.type = Image.Type.Sliced;
             borderImage.raycastTarget = false;
-
-            var inner = CreatePanel(parent, "CharacterBaseInnerRim", new Color(0.02f, 0.014f, 0.01f, 0.72f));
-            Stretch(inner);
-            SetOffset(inner, 5f, 5f, -5f, -5f);
-            var innerImage = inner.GetComponent<Image>();
-            innerImage.sprite = GetBattleCardInnerBorderSprite();
-            innerImage.type = Image.Type.Sliced;
-            innerImage.raycastTarget = false;
         }
 
         private static void ApplyCharacterBaseInfoTextOutline(RectTransform parent)
@@ -217,11 +210,14 @@ namespace SuperTower.Runtime.UI
         private void BuildCharacterBaseScore(RectTransform parent, CharacterInstance character)
         {
             var score = AddStyledCompactText(parent, "评分 " + Mathf.RoundToInt(CalculateDisplayedRatingScore(character)), 30, FontStyle.Bold, AccentColor, TextAnchor.MiddleRight, UiTextStyle.EmphasisValue, UiTextSurface.ElementDark);
-            score.rectTransform.anchorMin = new Vector2(1f, 0.872f);
-            score.rectTransform.anchorMax = new Vector2(1f, 0.872f);
+            score.rectTransform.anchorMin = new Vector2(0.43f, 0.872f);
+            score.rectTransform.anchorMax = new Vector2(0.88f, 0.872f);
             score.rectTransform.pivot = new Vector2(1f, 1f);
-            score.rectTransform.sizeDelta = new Vector2(250f, 42f);
-            score.rectTransform.anchoredPosition = new Vector2(-28f, -6f);
+            score.rectTransform.offsetMin = new Vector2(0f, -48f);
+            score.rectTransform.offsetMax = new Vector2(0f, -6f);
+            score.resizeTextForBestFit = true;
+            score.resizeTextMinSize = 24;
+            score.resizeTextMaxSize = 30;
             score.transform.SetAsLastSibling();
         }
 
@@ -234,15 +230,206 @@ namespace SuperTower.Runtime.UI
             frame.offsetMax = new Vector2(-10f, 0f);
 
             var pawn = CreateContainer(frame, "CharacterBasePortraitPawn");
-            pawn.anchorMin = new Vector2(0.5f, 0.5f);
-            pawn.anchorMax = new Vector2(0.5f, 0.5f);
+            pawn.anchorMin = new Vector2(0f, 0f);
+            pawn.anchorMax = new Vector2(1f, 1f);
             pawn.pivot = new Vector2(0.5f, 0.5f);
-            pawn.sizeDelta = new Vector2(420f, 420f);
-            pawn.anchoredPosition = new Vector2(0f, -8f);
+            pawn.offsetMin = new Vector2(-34f, -42f);
+            pawn.offsetMax = new Vector2(34f, 38f);
             var unit = BuildCharacterDisplayUnit(character);
             if (!BuildSpriteBattlePawn(pawn, unit, 420f, 0f, false))
             {
                 BuildProceduralBattlePawn(pawn, unit);
+            }
+
+            TryBuildRoleLevelUpFeedback(frame, character);
+        }
+
+        private void TryBuildRoleLevelUpFeedback(RectTransform parent, CharacterInstance character)
+        {
+            if (parent == null
+                || character == null
+                || string.IsNullOrWhiteSpace(pendingRoleLevelFeedbackCharacterId)
+                || pendingRoleLevelFeedbackCharacterId != character.InstanceId)
+            {
+                return;
+            }
+
+            var level = pendingRoleLevelFeedbackLevel;
+            pendingRoleLevelFeedbackCharacterId = null;
+            pendingRoleLevelFeedbackLevel = 0;
+
+            var overlay = CreateContainer(parent, "RoleLevelUpFeedback");
+            Stretch(overlay);
+            overlay.SetAsLastSibling();
+            var group = overlay.gameObject.AddComponent<CanvasGroup>();
+            group.alpha = 1f;
+
+            var particles = BuildRoleLevelUpEffectParticles(overlay);
+
+            var text = AddStyledCompactText(
+                overlay,
+                BuildRoleLevelUpFeedbackText(level),
+                36,
+                FontStyle.Bold,
+                AccentColor,
+                TextAnchor.MiddleCenter,
+                UiTextStyle.MainTitle,
+                UiTextSurface.ElementDark);
+            text.rectTransform.anchorMin = new Vector2(0.08f, 0.5f);
+            text.rectTransform.anchorMax = new Vector2(0.92f, 0.5f);
+            text.rectTransform.pivot = new Vector2(0.5f, 0.5f);
+            text.rectTransform.sizeDelta = new Vector2(0f, 64f);
+            text.rectTransform.anchoredPosition = new Vector2(0f, 118f);
+            text.raycastTarget = false;
+            AddTextOutline(text);
+
+            StartCoroutine(AnimateRoleLevelUpFeedback(overlay, group, particles, text.rectTransform));
+        }
+
+        private string BuildRoleLevelUpFeedbackText(int level)
+        {
+            var text = Tr("TXT_UI_LEVEL_UP_SUCCESS");
+            return level > 0 ? text + "  Lv." + level : text;
+        }
+
+        private List<RoleLevelUpParticle> BuildRoleLevelUpEffectParticles(RectTransform parent)
+        {
+            var result = new List<RoleLevelUpParticle>();
+            var gold = new Color(1f, 0.78f, 0.20f, 0.92f);
+            var hot = new Color(1f, 0.96f, 0.44f, 0.95f);
+            var green = new Color(0.54f, 1f, 0.38f, 0.86f);
+            var amber = new Color(1f, 0.48f, 0.14f, 0.84f);
+            var pale = new Color(1f, 1f, 0.72f, 0.88f);
+            var colors = new[] { hot, gold, green, amber, pale };
+
+            for (var i = 0; i < 38; i++)
+            {
+                var angle = Mathf.PI * 2f * i / 38f + (i % 3) * 0.07f;
+                var startRadius = 18f + i % 4 * 3f;
+                var endRadius = 58f + i % 5 * 8f;
+                var start = new Vector2(Mathf.Cos(angle), Mathf.Sin(angle)) * startRadius + new Vector2(0f, -20f);
+                var end = new Vector2(Mathf.Cos(angle), Mathf.Sin(angle)) * endRadius + new Vector2(0f, 18f + i % 4 * 7f);
+                var sizeValue = i % 5 == 0 ? 8f : i % 5 == 1 ? 7f : i % 5 == 2 ? 6f : 5f;
+                result.Add(CreateRoleLevelUpParticle(parent, "LevelUpPixelBurst" + i, start, end, new Vector2(sizeValue, sizeValue), colors[i % colors.Length], i * 0.006f, 0.46f + i % 3 * 0.04f, i * 23f, 0.85f, 0.45f));
+            }
+
+            for (var i = 0; i < 22; i++)
+            {
+                var lane = i % 11;
+                var x = -82f + lane * 16.4f + (i >= 11 ? 8f : 0f);
+                var start = new Vector2(x, -88f + i % 3 * 6f);
+                var end = new Vector2(x + (i % 2 == 0 ? -10f : 10f), 38f + i % 4 * 12f);
+                var sizeValue = i % 4 == 0 ? 6f : 5f;
+                result.Add(CreateRoleLevelUpParticle(parent, "LevelUpRisingPixel" + i, start, end, new Vector2(sizeValue, sizeValue), colors[(i + 2) % colors.Length], 0.04f + i * 0.009f, 0.58f, i * 31f, 0.75f, 0.35f));
+            }
+
+            for (var i = 0; i < 10; i++)
+            {
+                var angle = Mathf.PI * 2f * i / 10f;
+                var start = new Vector2(Mathf.Cos(angle), Mathf.Sin(angle)) * 8f + new Vector2(0f, -18f);
+                var end = new Vector2(Mathf.Cos(angle), Mathf.Sin(angle)) * 34f + new Vector2(0f, -6f);
+                result.Add(CreateRoleLevelUpParticle(parent, "LevelUpCorePixel" + i, start, end, new Vector2(4f, 4f), colors[(i + 1) % colors.Length], i * 0.01f, 0.34f, i * 37f, 1.2f, 0.3f));
+            }
+
+            return result;
+        }
+
+        private RoleLevelUpParticle CreateRoleLevelUpParticle(
+            RectTransform parent,
+            string name,
+            Vector2 start,
+            Vector2 end,
+            Vector2 size,
+            Color color,
+            float delay,
+            float lifetime,
+            float rotation,
+            float startScale,
+            float endScale)
+        {
+            var rect = CreatePanel(parent, name, color);
+            rect.anchorMin = new Vector2(0.5f, 0.5f);
+            rect.anchorMax = new Vector2(0.5f, 0.5f);
+            rect.pivot = new Vector2(0.5f, 0.5f);
+            rect.sizeDelta = size;
+            rect.anchoredPosition = start;
+            rect.localEulerAngles = new Vector3(0f, 0f, rotation);
+            rect.localScale = Vector3.one * startScale;
+            var image = rect.GetComponent<Image>();
+            image.raycastTarget = false;
+            var layout = rect.gameObject.AddComponent<LayoutElement>();
+            layout.ignoreLayout = true;
+            return new RoleLevelUpParticle
+            {
+                Rect = rect,
+                Image = image,
+                Start = start,
+                End = end,
+                Color = color,
+                Delay = delay,
+                Lifetime = lifetime,
+                Rotation = rotation,
+                StartScale = startScale,
+                EndScale = endScale,
+            };
+        }
+
+        private IEnumerator AnimateRoleLevelUpFeedback(RectTransform overlay, CanvasGroup group, List<RoleLevelUpParticle> particles, RectTransform label)
+        {
+            const float duration = 0.92f;
+            var elapsed = 0f;
+            var labelStart = label != null ? label.anchoredPosition : Vector2.zero;
+
+            while (elapsed < duration)
+            {
+                elapsed += Time.unscaledDeltaTime;
+                var t = Mathf.Clamp01(elapsed / duration);
+                var ease = 1f - Mathf.Pow(1f - t, 3f);
+
+                if (group != null)
+                {
+                    group.alpha = t < 0.70f ? 1f : Mathf.Lerp(1f, 0f, (t - 0.70f) / 0.30f);
+                }
+
+                if (particles != null)
+                {
+                    foreach (var particle in particles)
+                    {
+                        if (particle == null || particle.Rect == null || particle.Image == null)
+                        {
+                            continue;
+                        }
+
+                        var localT = Mathf.Clamp01((elapsed - particle.Delay) / Math.Max(0.01f, particle.Lifetime));
+                        if (localT >= 1f)
+                        {
+                            particle.Rect.localScale = Vector3.zero;
+                            particle.Image.color = new Color(particle.Color.r, particle.Color.g, particle.Color.b, 0f);
+                            continue;
+                        }
+
+                        var particleEase = 1f - Mathf.Pow(1f - localT, 3f);
+                        particle.Rect.anchoredPosition = Vector2.Lerp(particle.Start, particle.End, particleEase);
+                        particle.Rect.localScale = Vector3.one * Mathf.Lerp(particle.StartScale, particle.EndScale, Mathf.Sin(localT * Mathf.PI));
+                        particle.Rect.localEulerAngles = new Vector3(0f, 0f, particle.Rotation + localT * 38f);
+                        var color = particle.Color;
+                        var alpha = Mathf.Sin(localT * Mathf.PI);
+                        particle.Image.color = new Color(color.r, color.g, color.b, color.a * alpha);
+                    }
+                }
+
+                if (label != null)
+                {
+                    label.anchoredPosition = labelStart + new Vector2(0f, Mathf.Lerp(0f, 32f, ease));
+                    label.localScale = Vector3.one * (t < 0.22f ? Mathf.Lerp(0.82f, 1.12f, t / 0.22f) : Mathf.Lerp(1.12f, 1f, (t - 0.22f) / 0.78f));
+                }
+
+                yield return null;
+            }
+
+            if (overlay != null)
+            {
+                Destroy(overlay.gameObject);
             }
         }
 
@@ -335,8 +522,11 @@ namespace SuperTower.Runtime.UI
         private Text BuildCharacterBaseStatCell(RectTransform parent, string text, float minX, float maxX, int fontSize, Color color, TextAnchor alignment, UiTextStyle style)
         {
             var cell = AddStyledCompactText(parent, text, fontSize, FontStyle.Bold, color, alignment, style, UiTextSurface.ElementDark);
-            cell.horizontalOverflow = HorizontalWrapMode.Overflow;
-            cell.verticalOverflow = VerticalWrapMode.Overflow;
+            cell.horizontalOverflow = HorizontalWrapMode.Wrap;
+            cell.verticalOverflow = VerticalWrapMode.Truncate;
+            cell.resizeTextForBestFit = true;
+            cell.resizeTextMinSize = 14;
+            cell.resizeTextMaxSize = fontSize;
             cell.rectTransform.anchorMin = new Vector2(minX, 0f);
             cell.rectTransform.anchorMax = new Vector2(maxX, 1f);
             cell.rectTransform.offsetMin = Vector2.zero;
@@ -360,7 +550,7 @@ namespace SuperTower.Runtime.UI
             var overlay = CreatePanel(parent, "CharacterDetailInfoOverlay", new Color(0.13f, 0.095f, 0.055f, 1f));
             Stretch(overlay);
 
-            var titleFontSize = selectedCharacterDetailInfoKind == "CharacterSkill" ? 26 : 22;
+            var titleFontSize = selectedCharacterDetailInfoKind == "CharacterSkill" ? 28 : 24;
             var title = AddText(overlay, ResolveSelectedCharacterDetailTitle(character), titleFontSize, FontStyle.Bold, AccentColor, TextAnchor.MiddleCenter);
             title.rectTransform.anchorMin = new Vector2(0f, 1f);
             title.rectTransform.anchorMax = new Vector2(1f, 1f);
@@ -374,10 +564,10 @@ namespace SuperTower.Runtime.UI
                 return;
             }
 
-            var desc = AddText(overlay, ResolveSelectedCharacterDetailDescription(character), 16, FontStyle.Normal, TextColor, TextAnchor.UpperLeft);
+            var desc = AddText(overlay, ResolveSelectedCharacterDetailDescription(character), 22, FontStyle.Bold, TextColor, TextAnchor.UpperLeft);
             desc.horizontalOverflow = HorizontalWrapMode.Wrap;
             desc.verticalOverflow = VerticalWrapMode.Truncate;
-            desc.lineSpacing = 1.18f;
+            desc.lineSpacing = 1.22f;
             desc.rectTransform.anchorMin = new Vector2(0f, 0f);
             desc.rectTransform.anchorMax = new Vector2(1f, 1f);
             desc.rectTransform.offsetMin = new Vector2(14f, 14f);
@@ -431,11 +621,11 @@ namespace SuperTower.Runtime.UI
 
         private Text AddSkillDetailParagraph(RectTransform parent, string text, Color color, float height)
         {
-            var label = AddText(parent, ColorizeSkillAttributeKeywords(text), 16, FontStyle.Normal, color, TextAnchor.UpperLeft);
+            var label = AddText(parent, ColorizeSkillAttributeKeywords(text), 22, FontStyle.Bold, color, TextAnchor.UpperLeft);
             label.supportRichText = true;
             label.horizontalOverflow = HorizontalWrapMode.Wrap;
             label.verticalOverflow = VerticalWrapMode.Overflow;
-            label.lineSpacing = 1.32f;
+            label.lineSpacing = 1.24f;
             SetFixedHeightLayout(label.rectTransform, height);
             return label;
         }
@@ -449,9 +639,9 @@ namespace SuperTower.Runtime.UI
             }
 
             var explicitLines = plain.Split('\n').Length;
-            var estimatedWrappedLines = Math.Max(1, Mathf.CeilToInt(plain.Length / 11f));
+            var estimatedWrappedLines = Math.Max(1, Mathf.CeilToInt(plain.Length / 9f));
             var lineCount = Math.Max(explicitLines, estimatedWrappedLines);
-            return Mathf.Clamp(12f + lineCount * 28f, minHeight, maxHeight);
+            return Mathf.Clamp(14f + lineCount * 32f, minHeight, maxHeight);
         }
 
         private void BuildSkillLevelOneInfoModule(RectTransform parent, SkillRecord skill, int level, int skillIndex)
@@ -467,8 +657,8 @@ namespace SuperTower.Runtime.UI
             var applicationText = BuildSkillEffectApplicationSummary(skill, previewLevel);
             var currentDesc = BuildOrderedSkillCurrentDescription(formulaText, semanticText, applicationText);
 
-            var descHeight = EstimateSkillDetailTextHeight(currentDesc, 48f, 96f);
-            var headerHeight = 30f;
+            var descHeight = EstimateSkillDetailTextHeight(currentDesc, 58f, 132f);
+            var headerHeight = 42f;
             var moduleSpacing = 12f;
             var moduleVerticalPadding = 8f;
             var moduleHeight = headerHeight + moduleSpacing + descHeight + moduleVerticalPadding * 2f;
@@ -483,7 +673,7 @@ namespace SuperTower.Runtime.UI
             layout.childForceExpandWidth = true;
             layout.childForceExpandHeight = false;
 
-            BuildSkillCurrentLevelHeader(module, level, skillIndex, skill.SkillCategory == "Active", ResolveSkillCooldown(skill, previewLevel));
+            BuildSkillCurrentLevelHeader(module, level, skillIndex);
             Text descLabel = null;
             if (!string.IsNullOrWhiteSpace(currentDesc))
             {
@@ -492,7 +682,7 @@ namespace SuperTower.Runtime.UI
 
             if (descLabel != null)
             {
-                descHeight = ResolveSkillDetailTextHeight(descLabel, descHeight, 48f);
+                descHeight = ResolveSkillDetailTextHeight(descLabel, descHeight, 58f);
                 SetFixedHeightLayout(descLabel.rectTransform, descHeight);
                 SetFixedHeightLayout(module, headerHeight + moduleSpacing + descHeight + moduleVerticalPadding * 2f);
             }
@@ -538,7 +728,7 @@ namespace SuperTower.Runtime.UI
                 return;
             }
 
-            var effectHeight = EstimateSkillDetailTextHeight(effectText, 42f, 104f);
+            var effectHeight = EstimateSkillDetailTextHeight(effectText, 52f, 132f);
             var module = CreateContainer(parent, "SkillEffectDescriptionModule");
             SetFixedHeightLayout(module, effectHeight + 18f);
             var layout = module.gameObject.AddComponent<VerticalLayoutGroup>();
@@ -550,7 +740,7 @@ namespace SuperTower.Runtime.UI
             layout.childForceExpandHeight = false;
 
             var effectLabel = AddSkillDetailParagraph(module, effectText, TextColor, effectHeight);
-            effectHeight = ResolveSkillDetailTextHeight(effectLabel, effectHeight, 42f);
+            effectHeight = ResolveSkillDetailTextHeight(effectLabel, effectHeight, 52f);
             SetFixedHeightLayout(effectLabel.rectTransform, effectHeight);
             SetFixedHeightLayout(module, effectHeight + 18f);
         }
@@ -585,13 +775,12 @@ namespace SuperTower.Runtime.UI
             return GameUiTextRules.StripRichText(text);
         }
 
-        private void BuildSkillCurrentLevelHeader(RectTransform parent, int level, int skillIndex, bool isActive, int cooldown)
+        private void BuildSkillCurrentLevelHeader(RectTransform parent, int level, int skillIndex)
         {
             var leftText = level <= 0
                 ? "角色" + CharacterSkillService.GetSkillUnlockLevel(skillIndex) + "级时解锁"
                 : "等级：" + level;
-            var rightText = isActive ? (cooldown > 0 ? "冷却 " + cooldown + " 回合" : "无冷却") : string.Empty;
-            AddSkillSplitHeaderLine(parent, leftText, level <= 0 ? LockedTextColor() : AccentColor, rightText, new Color(0.4f, 0.85f, 0.47f, 1f), 28f);
+            AddSkillSplitHeaderLine(parent, leftText, level <= 0 ? LockedTextColor() : AccentColor, string.Empty, new Color(0.4f, 0.85f, 0.47f, 1f), 42f);
         }
 
         private void AddSkillSplitHeaderLine(RectTransform parent, string leftText, Color leftColor, string rightText, Color rightColor, float height)
@@ -606,15 +795,17 @@ namespace SuperTower.Runtime.UI
             layout.childForceExpandWidth = false;
             layout.childForceExpandHeight = true;
 
-            var left = AddText(row, leftText ?? string.Empty, 16, FontStyle.Bold, leftColor, TextAnchor.MiddleLeft);
-            left.horizontalOverflow = HorizontalWrapMode.Overflow;
-            left.verticalOverflow = VerticalWrapMode.Overflow;
+            var left = AddText(row, leftText ?? string.Empty, MinReadableFontSize, FontStyle.Bold, leftColor, TextAnchor.MiddleLeft);
+            left.horizontalOverflow = HorizontalWrapMode.Wrap;
+            left.verticalOverflow = VerticalWrapMode.Truncate;
+            left.resizeTextForBestFit = false;
             SetLayout(left.rectTransform, -1f, height, 1f, 0f);
 
-            var right = AddText(row, rightText ?? string.Empty, 16, FontStyle.Bold, rightColor, TextAnchor.MiddleRight);
-            right.horizontalOverflow = HorizontalWrapMode.Overflow;
-            right.verticalOverflow = VerticalWrapMode.Overflow;
-            SetLayout(right.rectTransform, 112f, height, 0f, 0f);
+            var right = AddText(row, rightText ?? string.Empty, MinReadableFontSize, FontStyle.Bold, rightColor, TextAnchor.MiddleRight);
+            right.horizontalOverflow = HorizontalWrapMode.Wrap;
+            right.verticalOverflow = VerticalWrapMode.Truncate;
+            right.resizeTextForBestFit = false;
+            SetLayout(right.rectTransform, 220f, height, 0f, 0f);
         }
 
         private static Color LockedTextColor()
@@ -666,7 +857,11 @@ namespace SuperTower.Runtime.UI
             layout.childAlignment = TextAnchor.MiddleLeft;
 
             var title = AddText(header, FullCharacterName(character), 34, FontStyle.Bold, TextColor, TextAnchor.MiddleLeft);
-            title.horizontalOverflow = HorizontalWrapMode.Overflow;
+            title.horizontalOverflow = HorizontalWrapMode.Wrap;
+            title.verticalOverflow = VerticalWrapMode.Truncate;
+            title.resizeTextForBestFit = true;
+            title.resizeTextMinSize = 18;
+            title.resizeTextMaxSize = 34;
             SetLayout(title.rectTransform, -1f, 58f, 1f, 0f);
         }
 
@@ -691,7 +886,11 @@ namespace SuperTower.Runtime.UI
                 FontStyle.Bold,
                 TextColor,
                 TextAnchor.MiddleLeft);
-            text.horizontalOverflow = HorizontalWrapMode.Overflow;
+            text.horizontalOverflow = HorizontalWrapMode.Wrap;
+            text.verticalOverflow = VerticalWrapMode.Truncate;
+            text.resizeTextForBestFit = true;
+            text.resizeTextMinSize = 16;
+            text.resizeTextMaxSize = 27;
             SetLayout(text.rectTransform, -1f, 56f, 1f, 0f);
         }
 
@@ -726,7 +925,11 @@ namespace SuperTower.Runtime.UI
             layout.childAlignment = TextAnchor.MiddleLeft;
             AddIconImage(cell, iconKey, 38f);
             var text = AddText(cell, label + "  " + value, 27, FontStyle.Bold, TextColor, TextAnchor.MiddleLeft);
-            text.horizontalOverflow = HorizontalWrapMode.Overflow;
+            text.horizontalOverflow = HorizontalWrapMode.Wrap;
+            text.verticalOverflow = VerticalWrapMode.Truncate;
+            text.resizeTextForBestFit = true;
+            text.resizeTextMinSize = 15;
+            text.resizeTextMaxSize = 27;
             SetLayout(text.rectTransform, -1f, 48f, 1f, 0f);
         }
 
@@ -764,13 +967,20 @@ namespace SuperTower.Runtime.UI
         {
             var layout = parent.gameObject.AddComponent<VerticalLayoutGroup>();
             layout.padding = new RectOffset(8, 8, 8, 8);
-            layout.spacing = 0f;
+            layout.spacing = 8f;
             layout.childControlWidth = true;
             layout.childControlHeight = true;
             layout.childForceExpandWidth = true;
             layout.childForceExpandHeight = false;
 
             var content = CreatePanel(parent, "CharacterDetailGridContent", EmptyCardColor);
+            var contentImage = content.GetComponent<Image>();
+            if (contentImage != null)
+            {
+                contentImage.color = new Color(0.055f, 0.040f, 0.026f, 0.58f);
+                contentImage.raycastTarget = false;
+            }
+
             SetLayout(content, -1f, -1f, 1f, 1f);
             BuildCharacterSkillSkillPanel(content, character, showActions);
 
@@ -780,16 +990,15 @@ namespace SuperTower.Runtime.UI
         private void BuildCharacterDetailBottomBar(RectTransform parent, CharacterInstance character, bool showActions, UnityEngine.Events.UnityAction closeAction)
         {
             var actions = CreateContainer(parent, "CharacterDetailActions");
-            SetLayout(actions, -1f, 84f, 1f, 0f);
+            SetLayout(actions, -1f, 132f, 1f, 0f);
             var actionLayout = actions.gameObject.AddComponent<HorizontalLayoutGroup>();
-            actionLayout.spacing = 8f;
-            actionLayout.padding = new RectOffset(0, 0, 8, 0);
+            actionLayout.spacing = 0f;
+            actionLayout.padding = new RectOffset(0, 0, 10, 8);
             actionLayout.childControlWidth = true;
             actionLayout.childControlHeight = true;
-            actionLayout.childForceExpandWidth = true;
+            actionLayout.childForceExpandWidth = false;
             actionLayout.childAlignment = TextAnchor.MiddleCenter;
 
-            var upgradeLabel = showActions ? GetDetailLevelButtonLabel(character) : "关闭";
             var upgradeAction = showActions
                 ? new UnityEngine.Events.UnityAction(delegate { TrainRoleCharacter(character); })
                 : closeAction;
@@ -802,19 +1011,12 @@ namespace SuperTower.Runtime.UI
             {
                 var close = CreateCompactTextButton(actions, "关闭", -1f, 50f, EmptyCardColor, upgradeAction);
                 ApplyDetailActionButtonFrame(close.GetComponent<RectTransform>());
-                SetLayout(close.GetComponent<RectTransform>(), -1f, 76f, 1f, 0f);
+                SetLayout(close.GetComponent<RectTransform>(), 244f, 112f, 0f, 0f);
                 return;
             }
 
-            var learn = CreateCompactTextButton(actions, "铭刻印记", -1f, 50f, CardColor, delegate
-            {
-                ShowSkillCultivationPanel(character, -1);
-            });
-            ApplyDetailActionButtonFrame(learn.GetComponent<RectTransform>());
-            SetLayout(learn.GetComponent<RectTransform>(), -1f, 76f, 1f, 0f);
-            var upgrade = CreateCompactTextButton(actions, upgradeLabel, -1f, 50f, showActions ? AccentColor : EmptyCardColor, upgradeAction);
-            ApplyDetailActionButtonFrame(upgrade.GetComponent<RectTransform>());
-            SetLayout(upgrade.GetComponent<RectTransform>(), -1f, 76f, 1f, 0f);
+            var upgrade = CreateDetailUpgradeButton(actions, character, upgradeAction);
+            SetLayout(upgrade.GetComponent<RectTransform>(), 244f, 112f, 0f, 0f);
         }
 
         private string GetDetailLevelButtonLabel(CharacterInstance character)
@@ -826,6 +1028,85 @@ namespace SuperTower.Runtime.UI
             }
 
             return "提升等级";
+        }
+
+        private Button CreateDetailUpgradeButton(RectTransform parent, CharacterInstance character, UnityEngine.Events.UnityAction onClick)
+        {
+            var cap = runtime.Training.GetCharacterLevelCap(runtime.State);
+            var maxed = character == null || character.Level >= cap;
+            var cost = maxed ? 0 : runtime.Training.GetUpgradeGoldCost(character.Level);
+            var canAfford = !maxed && runtime.State.Gold >= cost;
+            var buttonObject = new GameObject("CharacterDetailUpgradeButton", typeof(RectTransform), typeof(Image), typeof(Button));
+            buttonObject.transform.SetParent(parent, false);
+            var buttonRect = buttonObject.GetComponent<RectTransform>();
+            SetLayout(buttonRect, 244f, 112f, 0f, 0f);
+            var buttonImage = AddImage(buttonObject, maxed || !canAfford ? EmptyCardColor : AccentColor);
+            ApplyPixelButtonSkin(buttonRect, buttonImage, ResolvePixelButtonStyle(maxed || !canAfford ? EmptyCardColor : AccentColor), PixelButtonSurface.Standard);
+            var button = buttonObject.GetComponent<Button>();
+            button.targetGraphic = buttonObject.GetComponent<Image>();
+            AddButtonClick(button, onClick);
+
+            var layout = buttonObject.AddComponent<VerticalLayoutGroup>();
+            layout.padding = new RectOffset(14, 14, 12, 9);
+            layout.spacing = 6f;
+            layout.childAlignment = TextAnchor.MiddleCenter;
+            layout.childControlWidth = true;
+            layout.childControlHeight = true;
+            layout.childForceExpandWidth = true;
+            layout.childForceExpandHeight = false;
+
+            var costRow = CreateContainer(buttonRect, "UpgradeGoldCostRow");
+            SetLayout(costRow, -1f, 42f, 1f, 0f);
+            var costRowLayout = costRow.gameObject.AddComponent<HorizontalLayoutGroup>();
+            costRowLayout.childAlignment = TextAnchor.MiddleCenter;
+            costRowLayout.childControlWidth = true;
+            costRowLayout.childControlHeight = true;
+            costRowLayout.childForceExpandWidth = false;
+
+            var ticketFrame = CreatePanel(costRow, "UpgradeGoldTicketFrame", new Color(0.43f, 0.24f, 0.07f, 1f));
+            SetLayout(ticketFrame, 168f, 38f, 0f, 0f);
+            var ticketFrameImage = ticketFrame.GetComponent<Image>();
+            ticketFrameImage.sprite = GetPixelButtonBodySprite();
+            ticketFrameImage.type = Image.Type.Sliced;
+            ticketFrameImage.raycastTarget = false;
+
+            var ticket = CreatePanel(ticketFrame, "UpgradeGoldTicket", maxed ? new Color(0.34f, 0.30f, 0.20f, 1f) : new Color(0.94f, 0.62f, 0.16f, 1f));
+            ticket.anchorMin = new Vector2(0f, 0f);
+            ticket.anchorMax = new Vector2(1f, 1f);
+            ticket.offsetMin = new Vector2(3f, 3f);
+            ticket.offsetMax = new Vector2(-3f, -3f);
+            var ticketImage = ticket.GetComponent<Image>();
+            ticketImage.sprite = GetPixelButtonBodySprite();
+            ticketImage.type = Image.Type.Sliced;
+            ticketImage.raycastTarget = false;
+
+            var costLayout = ticket.gameObject.AddComponent<HorizontalLayoutGroup>();
+            costLayout.padding = new RectOffset(10, 10, 0, 0);
+            costLayout.spacing = 5f;
+            costLayout.childAlignment = TextAnchor.MiddleCenter;
+            costLayout.childControlWidth = true;
+            costLayout.childControlHeight = true;
+            costLayout.childForceExpandWidth = false;
+            if (maxed)
+            {
+                var maxText = AddText(ticket, "等级已满", 22, FontStyle.Bold, TextColor, TextAnchor.MiddleCenter);
+                SetLayout(maxText.rectTransform, 124f, 28f, 0f, 0f);
+                AddTextOutline(maxText);
+            }
+            else
+            {
+                AddIconImage(ticket, "gold", 22f);
+                var costText = AddText(ticket, cost.ToString(), 22, FontStyle.Bold, canAfford ? TextColor : LockedTextColor(), TextAnchor.MiddleLeft);
+                costText.horizontalOverflow = HorizontalWrapMode.Overflow;
+                costText.verticalOverflow = VerticalWrapMode.Truncate;
+                SetLayout(costText.rectTransform, 108f, 28f, 0f, 0f);
+                AddTextOutline(costText);
+            }
+
+            var labelText = AddText(buttonRect, maxed ? "已达上限" : "升级", 28, FontStyle.Bold, TextColor, TextAnchor.MiddleCenter);
+            SetLayout(labelText.rectTransform, -1f, 36f, 1f, 0f);
+            AddTextOutline(labelText);
+            return button;
         }
 
         private RectTransform CreateDetailScrollContent(RectTransform parent, string name)
@@ -863,10 +1144,12 @@ namespace SuperTower.Runtime.UI
         private void BuildCharacterSkillSkillPanel(RectTransform parent, CharacterInstance character, bool allowCultivation)
         {
             var grid = parent.gameObject.AddComponent<SkillSkillGridLayout>();
-            grid.MinTitleHeight = 24f;
-            grid.CellSpacing = 5f;
-            grid.CellScale = 0.95f;
-            grid.padding = new RectOffset(0, 0, 0, 0);
+            grid.MinTitleHeight = 20f;
+            grid.MaxTitleHeight = 24f;
+            grid.CellSpacing = 6f;
+            grid.CellScale = 0.92f;
+            grid.AlignTop = true;
+            grid.padding = new RectOffset(0, 0, 6, 4);
             var showInscriptionSlots = character == null || string.IsNullOrWhiteSpace(character.EnemyType);
             grid.IncludeInscription = showInscriptionSlots;
 
@@ -886,12 +1169,23 @@ namespace SuperTower.Runtime.UI
 
         private void AddCharacterSkillSectionTitle(RectTransform parent, string label)
         {
-            var bar = CreatePanel(parent, "CharacterSkillSectionTitle", new Color(0.15f, 0.105f, 0.055f, 0.96f));
-            var title = AddCompactText(bar, label, 28, FontStyle.Bold, TextColor, TextAnchor.MiddleCenter);
+            var bar = CreatePanel(parent, "CharacterSkillSectionTitle", new Color(0.10f, 0.070f, 0.038f, 0.76f));
+            var accent = CreatePanel(bar, "CharacterSkillSectionAccent", AccentColor);
+            accent.anchorMin = new Vector2(0.08f, 0f);
+            accent.anchorMax = new Vector2(0.92f, 0f);
+            accent.pivot = new Vector2(0.5f, 0f);
+            accent.offsetMin = new Vector2(0f, 0f);
+            accent.offsetMax = new Vector2(0f, 3f);
+            accent.GetComponent<Image>().raycastTarget = false;
+
+            var title = AddCompactText(bar, label, 24, FontStyle.Bold, TextColor, TextAnchor.MiddleCenter);
             Stretch(title.rectTransform);
             title.raycastTarget = false;
-            title.horizontalOverflow = HorizontalWrapMode.Overflow;
+            title.horizontalOverflow = HorizontalWrapMode.Wrap;
             title.verticalOverflow = VerticalWrapMode.Truncate;
+            title.resizeTextForBestFit = true;
+            title.resizeTextMinSize = 18;
+            title.resizeTextMaxSize = 24;
             AddTextOutline(title);
         }
 
@@ -922,33 +1216,50 @@ namespace SuperTower.Runtime.UI
             SetLayout(cell, -1f, -1f, 1f, 1f);
         }
 
+        private void AddDetailCellSelectedState(RectTransform parent)
+        {
+            if (parent == null)
+            {
+                return;
+            }
+
+            var glow = CreatePanel(parent, "DetailCellSelectedGlow", new Color(1f, 0.78f, 0.20f, 0.26f));
+            glow.anchorMin = new Vector2(0.12f, 0f);
+            glow.anchorMax = new Vector2(0.88f, 0f);
+            glow.pivot = new Vector2(0.5f, 0f);
+            glow.offsetMin = new Vector2(0f, 3f);
+            glow.offsetMax = new Vector2(0f, 9f);
+            var glowImage = glow.GetComponent<Image>();
+            glowImage.sprite = GetPixelButtonBodySprite();
+            glowImage.type = Image.Type.Sliced;
+            glowImage.raycastTarget = false;
+            var glowLayout = glow.gameObject.AddComponent<LayoutElement>();
+            glowLayout.ignoreLayout = true;
+            glow.SetAsLastSibling();
+        }
+
         private void ApplyDetailActionButtonFrame(RectTransform buttonRect)
         {
             var image = buttonRect.GetComponent<Image>();
             if (image != null)
             {
-                image.sprite = GetBattleCardShapeSprite();
-                image.type = Image.Type.Sliced;
+                ApplyPixelButtonSkin(buttonRect, image, ResolvePixelButtonStyle(image.color), PixelButtonSurface.Standard);
             }
-
-            var outline = buttonRect.gameObject.GetComponent<Outline>();
-            if (outline == null)
-            {
-                outline = buttonRect.gameObject.AddComponent<Outline>();
-            }
-
-            outline.effectColor = new Color(0.08f, 0.055f, 0.03f, 1f);
-            outline.effectDistance = new Vector2(2f, -2f);
         }
 
         private void BuildCharacterSkillIconCell(RectTransform parent, CharacterInstance character, string skillId, int index)
         {
-            var card = CreatePanel(parent, "SkillCell", selectedCharacterDetailInfoKind == "CharacterSkill" && selectedCharacterDetailSkillIndex == index ? AccentColor : CardColor);
+            var selected = selectedCharacterDetailInfoKind == "CharacterSkill" && selectedCharacterDetailSkillIndex == index;
+            var card = CreatePanel(parent, "SkillCell", selected ? new Color(0.48f, 0.30f, 0.105f, 1f) : new Color(0.16f, 0.105f, 0.060f, 0.92f));
             ApplyDetailGridCellStyle(card);
             AddCardButton(card, delegate
             {
                 SelectCharacterSkillDetail(skillId, index);
             });
+            if (selected)
+            {
+                AddDetailCellSelectedState(card);
+            }
 
             var cap = character == null ? 0 : Math.Max(0, CharacterSkillService.GetSkillLevelCap(character.Level, index));
             var level = character == null || string.IsNullOrWhiteSpace(skillId) ? 0 : Mathf.Clamp(character.GetSkillLevel(skillId), 0, cap);
@@ -984,7 +1295,7 @@ namespace SuperTower.Runtime.UI
             var text = AddCompactText(strip, label, fontSize, FontStyle.Bold, TextColor, TextAnchor.MiddleCenter);
             Stretch(text.rectTransform);
             text.raycastTarget = false;
-            text.horizontalOverflow = HorizontalWrapMode.Overflow;
+            text.horizontalOverflow = HorizontalWrapMode.Wrap;
             text.verticalOverflow = VerticalWrapMode.Truncate;
             text.resizeTextForBestFit = true;
             text.resizeTextMinSize = 10;
@@ -995,10 +1306,9 @@ namespace SuperTower.Runtime.UI
         private void BuildCharacterInscriptionTab(RectTransform parent, CharacterInstance character, bool allowCultivation)
         {
             character.EnsureInscriptionSlots();
-            var nextLockedSlotIndex = FindNextLockedInscriptionSlotIndex(character);
-            for (var i = 1; i <= 9; i++)
+            for (var i = 1; i <= CharacterSkillService.GetUnlockedInscriptionSlots(CharacterAttributeCalculator.MaxCharacterLevel); i++)
             {
-                BuildInscriptionSlot(parent, character, i, allowCultivation, i == nextLockedSlotIndex);
+                BuildInscriptionSlot(parent, character, i, allowCultivation, true);
             }
         }
 
@@ -1006,7 +1316,7 @@ namespace SuperTower.Runtime.UI
         {
             var layout = parent.gameObject.AddComponent<DetailSquareGridLayout>();
             layout.Columns = 3;
-            layout.Rows = 3;
+            layout.Rows = 2;
             layout.Spacing = 5f;
             layout.padding = new RectOffset(0, 0, 0, 0);
         }
@@ -1018,7 +1328,7 @@ namespace SuperTower.Runtime.UI
                 return -1;
             }
 
-            for (var i = 1; i <= 9; i++)
+            for (var i = 1; i <= CharacterSkillService.GetUnlockedInscriptionSlots(CharacterAttributeCalculator.MaxCharacterLevel); i++)
             {
                 if (character.Level < CharacterSkillService.GetInscriptionSlotUnlockLevel(i))
                 {
@@ -1042,33 +1352,36 @@ namespace SuperTower.Runtime.UI
             var levelReady = character.Level >= unlockLevel;
             var activated = state != null && state.Unlocked && levelReady;
             var selected = selectedCharacterDetailInfoKind == "Inscription" && selectedCharacterDetailSkillIndex == slotIndex;
-            var hiddenLockedSlot = !levelReady && !showLockedHint;
-            var slot = CreatePanel(parent, "InscriptionSlot", hiddenLockedSlot ? TransparentColor : selected ? AccentColor : ResolveInscriptionSlotBackgroundColor(slotType, levelReady, activated));
-            ApplyDetailGridCellStyle(slot);
-            if (!hiddenLockedSlot)
+            var slot = CreatePanel(parent, "InscriptionSlot", selected ? ResolveSelectedInscriptionSlotBackgroundColor(slotType) : ResolveInscriptionSlotBackgroundColor(slotType, levelReady, activated));
+            if (allowCultivation && character != null)
             {
-                ApplyInscriptionSlotTypeFrame(slot, slotType, selected, levelReady);
+                tutorialInscriptionSlotRectByKey[TutorialInscriptionSlotKey(character.InstanceId, slotIndex)] = slot;
+            }
+
+            ApplyDetailGridCellStyle(slot);
+            ApplyInscriptionSlotTypeFrame(slot, slotType, selected, levelReady);
+            if (selected)
+            {
+                AddDetailCellSelectedState(slot);
             }
 
             var inscriptionBookId = FindInscriptionId(character, slotIndex);
-            if (!hiddenLockedSlot)
+            AddCardButton(slot, delegate
             {
-                AddCardButton(slot, delegate
+                if (allowCultivation)
                 {
-                    SelectCharacterSkillDetail(character, slotIndex, activated);
-                });
-            }
-
-            if (!levelReady)
-            {
-                if (!showLockedHint)
-                {
+                    HandleInscriptionSlotClick(character, slotIndex, activated);
                     return;
                 }
 
-                var unlockText = AddCompactText(slot, unlockLevel + "级\n解锁", 24, FontStyle.Bold, MutedTextColor, TextAnchor.MiddleCenter);
+                SelectCharacterSkillDetail(character, slotIndex, activated);
+            });
+
+            if (!levelReady)
+            {
+                var unlockText = AddCompactText(slot, unlockLevel + "级\n解锁", 22, FontStyle.Bold, MutedTextColor, TextAnchor.MiddleCenter);
                 unlockText.horizontalOverflow = HorizontalWrapMode.Wrap;
-                unlockText.verticalOverflow = VerticalWrapMode.Overflow;
+                unlockText.verticalOverflow = VerticalWrapMode.Truncate;
                 Stretch(unlockText.rectTransform);
                 unlockText.rectTransform.offsetMin = new Vector2(6f, 6f);
                 unlockText.rectTransform.offsetMax = new Vector2(-6f, -6f);
@@ -1080,7 +1393,7 @@ namespace SuperTower.Runtime.UI
             {
                 var autoText = AddCompactText(slot, "等级\n解锁", 24, FontStyle.Bold, TextColor, TextAnchor.MiddleCenter);
                 autoText.horizontalOverflow = HorizontalWrapMode.Wrap;
-                autoText.verticalOverflow = VerticalWrapMode.Overflow;
+                autoText.verticalOverflow = VerticalWrapMode.Truncate;
                 Stretch(autoText.rectTransform);
                 autoText.rectTransform.offsetMin = new Vector2(6f, 6f);
                 autoText.rectTransform.offsetMax = new Vector2(-6f, -6f);
@@ -1096,6 +1409,29 @@ namespace SuperTower.Runtime.UI
             AddDetailGridCellIcon(slot, ResolveInscriptionIconKey(inscriptionBookId));
         }
 
+        private void HandleInscriptionSlotClick(CharacterInstance character, int slotIndex, bool activated)
+        {
+            if (character == null)
+            {
+                return;
+            }
+
+            if (!activated)
+            {
+                SelectCharacterSkillDetail(character, slotIndex, false);
+                return;
+            }
+
+            var slot = FindInscriptionSlot(character, slotIndex);
+            if (slot == null || string.IsNullOrWhiteSpace(slot.InscriptionInstanceId))
+            {
+                ShowInscriptionSlotPicker(character, slotIndex, false);
+                return;
+            }
+
+            ShowEquippedInscriptionDetail(character, slotIndex);
+        }
+
         private static Color ResolveInscriptionSlotBackgroundColor(string slotType, bool levelReady, bool activated)
         {
             var color = ResolveInscriptionSlotTypeColor(slotType);
@@ -1107,17 +1443,29 @@ namespace SuperTower.Runtime.UI
                 1f);
         }
 
+        private static Color ResolveSelectedInscriptionSlotBackgroundColor(string slotType)
+        {
+            var color = ResolveInscriptionSlotTypeColor(slotType);
+            return new Color(
+                0.17f + color.r * 0.20f,
+                0.11f + color.g * 0.16f,
+                0.055f + color.b * 0.14f,
+                1f);
+        }
+
         private void ApplyInscriptionSlotTypeFrame(RectTransform slot, string slotType, bool selected, bool levelReady)
         {
-            var frame = CreatePanel(slot, "InscriptionSlotTypeFrame", TransparentColor);
-            Stretch(frame);
-            frame.offsetMin = new Vector2(3f, 3f);
-            frame.offsetMax = new Vector2(-3f, -3f);
+            var frame = CreatePanel(slot, "InscriptionSlotTypeBand", TransparentColor);
+            frame.anchorMin = new Vector2(0f, 1f);
+            frame.anchorMax = new Vector2(1f, 1f);
+            frame.pivot = new Vector2(0.5f, 1f);
+            frame.offsetMin = new Vector2(8f, -9f);
+            frame.offsetMax = new Vector2(-8f, -3f);
             var image = frame.GetComponent<Image>();
-            image.sprite = GetBattleCardBorderSprite();
+            image.sprite = GetPixelButtonBodySprite();
             image.type = Image.Type.Sliced;
             var typeColor = ResolveInscriptionSlotTypeColor(slotType);
-            image.color = selected ? AccentColor : new Color(typeColor.r, typeColor.g, typeColor.b, levelReady ? 0.92f : 0.42f);
+            image.color = selected ? new Color(1f, 0.78f, 0.24f, 0.92f) : new Color(typeColor.r, typeColor.g, typeColor.b, levelReady ? 0.70f : 0.30f);
             image.raycastTarget = false;
         }
 
@@ -1174,18 +1522,7 @@ namespace SuperTower.Runtime.UI
 
         private static int GetInscriptionUnlockLevel(int slotIndex)
         {
-            switch (slotIndex)
-            {
-                case 1: return 5;
-                case 2: return 15;
-                case 3: return 25;
-                case 4: return 35;
-                case 5: return 45;
-                case 6: return 55;
-                case 7: return 65;
-                case 8: return 75;
-                default: return 85;
-            }
+            return CharacterSkillService.GetInscriptionSlotUnlockLevel(slotIndex);
         }
 
         private static string FindInscriptionId(CharacterInstance character, int slotIndex)
@@ -1200,7 +1537,9 @@ namespace SuperTower.Runtime.UI
             {
                 if (slot != null && slot.SlotIndex == slotIndex)
                 {
-                    return slot.InscriptionBookId ?? string.Empty;
+                    return !string.IsNullOrWhiteSpace(slot.InscriptionInstanceId)
+                        ? slot.InscriptionInstanceId
+                        : string.Empty;
                 }
             }
 
@@ -1287,7 +1626,7 @@ namespace SuperTower.Runtime.UI
                     return "印记槽 " + selectedCharacterDetailSkillIndex;
                 }
 
-                return FormatInscriptionBookName(selectedCharacterDetailInfoId);
+                return FormatInscriptionName(selectedCharacterDetailInfoId);
             }
 
             return FullCharacterName(character);
@@ -1509,7 +1848,7 @@ namespace SuperTower.Runtime.UI
             layout.childControlWidth = true;
             layout.childControlHeight = false;
 
-            var header = AddText(panel, "选择印记书", 28, FontStyle.Bold, AccentColor, TextAnchor.MiddleLeft);
+            var header = AddText(panel, "选择印记", 28, FontStyle.Bold, AccentColor, TextAnchor.MiddleLeft);
             SetLayout(header.rectTransform, -1f, 34f, 1f, 0f);
 
             BuildSelectedInscriptionBookPreview(panel, character);
@@ -1523,17 +1862,17 @@ namespace SuperTower.Runtime.UI
             listLayout.childControlWidth = true;
             listLayout.childControlHeight = false;
 
-            var books = runtime.State.InscriptionBookBag ?? new List<InscriptionBookStack>();
-            if (books.Count == 0)
+            var inscriptions = runtime.State.Inscriptions ?? new List<InscriptionInstance>();
+            if (inscriptions.Count == 0)
             {
-                var empty = AddText(list, "当前没有可用印记书", 24, FontStyle.Bold, MutedTextColor, TextAnchor.MiddleCenter);
+                var empty = AddText(list, "当前没有可用印记", 24, FontStyle.Bold, MutedTextColor, TextAnchor.MiddleCenter);
                 SetLayout(empty.rectTransform, -1f, 80f, 1f, 0f);
                 return;
             }
 
-            foreach (var book in books)
+            foreach (var inscription in inscriptions)
             {
-                BuildInscriptionBookWriteRow(list, book, character);
+                BuildInscriptionBookWriteRow(list, inscription, character);
             }
         }
 
@@ -1551,20 +1890,28 @@ namespace SuperTower.Runtime.UI
 
             var selectedName = string.IsNullOrWhiteSpace(selectedSkillCultivationBookId)
                 ? "未选择"
-                : FormatInscriptionBookName(selectedSkillCultivationBookId);
+                : FormatInscriptionName(selectedSkillCultivationBookId);
             var selectedText = AddText(preview, selectedName, 24, FontStyle.Bold, TextColor, TextAnchor.MiddleLeft);
-            selectedText.horizontalOverflow = HorizontalWrapMode.Overflow;
+            selectedText.horizontalOverflow = HorizontalWrapMode.Wrap;
+            selectedText.verticalOverflow = VerticalWrapMode.Truncate;
+            selectedText.resizeTextForBestFit = true;
+            selectedText.resizeTextMinSize = 14;
+            selectedText.resizeTextMaxSize = 24;
             SetLayout(selectedText.rectTransform, -1f, 46f, 1f, 0f);
 
             var landingText = AddText(preview, FormatInscriptionLandingSlots(character, selectedSkillCultivationBookId), 22, FontStyle.Bold, MutedTextColor, TextAnchor.MiddleRight);
-            landingText.horizontalOverflow = HorizontalWrapMode.Overflow;
+            landingText.horizontalOverflow = HorizontalWrapMode.Wrap;
+            landingText.verticalOverflow = VerticalWrapMode.Truncate;
+            landingText.resizeTextForBestFit = true;
+            landingText.resizeTextMinSize = 13;
+            landingText.resizeTextMaxSize = 22;
             SetLayout(landingText.rectTransform, -1f, 46f, 1f, 0f);
         }
 
-        private void BuildInscriptionBookWriteRow(RectTransform parent, InscriptionBookStack book, CharacterInstance character)
+        private void BuildInscriptionBookWriteRow(RectTransform parent, InscriptionInstance inscription, CharacterInstance character)
         {
-            var selected = book != null && book.InscriptionBookId == selectedSkillCultivationBookId;
-            var canLand = GetInscriptionLandingSlotIndexes(character, book == null ? string.Empty : book.InscriptionBookId).Count > 0;
+            var selected = inscription != null && inscription.InstanceId == selectedSkillCultivationBookId;
+            var canLand = GetInscriptionLandingSlotIndexes(character, inscription == null ? string.Empty : inscription.InstanceId).Count > 0;
             var row = CreatePanel(parent, "InscriptionBookWriteRow", selected ? AccentColor : canLand ? CardColor : EmptyCardColor);
             SetLayout(row, -1f, 72f, 1f, 0f);
             var layout = row.gameObject.AddComponent<HorizontalLayoutGroup>();
@@ -1575,19 +1922,22 @@ namespace SuperTower.Runtime.UI
             layout.childAlignment = TextAnchor.MiddleLeft;
             AddCardButton(row, delegate
             {
-                selectedSkillCultivationBookId = book == null ? string.Empty : book.InscriptionBookId;
+                selectedSkillCultivationBookId = inscription == null ? string.Empty : inscription.InstanceId;
                 RefreshSkillCultivationPanel();
             });
 
-            var qualityId = ResolveInscriptionBookQualityId(book);
-            var icon = CreatePanel(row, "InscriptionBookIcon", book == null ? CardColor : QualityColor(qualityId));
+            var qualityId = inscription == null ? string.Empty : inscription.QualityId;
+            var icon = CreatePanel(row, "InscriptionIcon", inscription == null ? CardColor : QualityColor(qualityId));
             SetLayout(icon, 54f, 54f, 0f, 0f);
-            AddText(icon, "书", 24, FontStyle.Bold, Color.white, TextAnchor.MiddleCenter);
+            AddText(icon, "印", 24, FontStyle.Bold, Color.white, TextAnchor.MiddleCenter);
 
-            var countText = book != null && book.Count > 1 ? " x" + book.Count : string.Empty;
             var suffix = selected ? "  已选" : canLand ? string.Empty : "  无可落槽";
-            var text = AddText(row, FormatInscriptionBookName(book) + countText + "  " + FormatInscriptionBookEffect(book) + suffix, 24, FontStyle.Bold, canLand ? TextColor : MutedTextColor, TextAnchor.MiddleLeft);
-            text.horizontalOverflow = HorizontalWrapMode.Overflow;
+            var text = AddText(row, FormatInscriptionName(inscription) + "  " + FormatInscriptionEffect(inscription) + suffix, 24, FontStyle.Bold, canLand ? TextColor : MutedTextColor, TextAnchor.MiddleLeft);
+            text.horizontalOverflow = HorizontalWrapMode.Wrap;
+            text.verticalOverflow = VerticalWrapMode.Truncate;
+            text.resizeTextForBestFit = true;
+            text.resizeTextMinSize = 14;
+            text.resizeTextMaxSize = 24;
             SetLayout(text.rectTransform, -1f, 54f, 1f, 0f);
         }
 
@@ -1606,11 +1956,11 @@ namespace SuperTower.Runtime.UI
             {
                 if (string.IsNullOrWhiteSpace(selectedSkillCultivationBookId))
                 {
-                    AddLog("请先选择印记书");
+                    AddLog("请先选择印记");
                     return;
                 }
 
-                var result = runtime.UseInscriptionBook(selectedSkillCultivationBookId, selectedSkillCultivationCharacterId);
+                var result = runtime.UseInscription(selectedSkillCultivationBookId, selectedSkillCultivationCharacterId);
                 AddLog(result.Success ? "印记已铭刻" : result.Reason);
                 if (result.Success)
                 {
@@ -1674,12 +2024,12 @@ namespace SuperTower.Runtime.UI
             host.anchorMin = new Vector2(0f, 1f);
             host.anchorMax = new Vector2(0f, 1f);
             host.pivot = new Vector2(0f, 1f);
-            host.anchoredPosition = new Vector2(242f, -16f);
-            host.sizeDelta = new Vector2(292f, 292f);
+            host.anchoredPosition = new Vector2(242f, -50f);
+            host.sizeDelta = new Vector2(292f, 194f);
             ApplyInscriptionPreviewGridLayout(host);
 
             var nextLockedSlotIndex = FindNextLockedInscriptionSlotIndex(character);
-            for (var slotIndex = 1; slotIndex <= 9; slotIndex++)
+            for (var slotIndex = 1; slotIndex <= CharacterSkillService.GetUnlockedInscriptionSlots(CharacterAttributeCalculator.MaxCharacterLevel); slotIndex++)
             {
                 BuildInscriptionSlot(host, character, slotIndex, false, slotIndex == nextLockedSlotIndex);
                 if (host.childCount > 0)
@@ -1764,10 +2114,10 @@ namespace SuperTower.Runtime.UI
             layout.padding = new RectOffset(0, 0, 0, 0);
 
             var visibleCount = 0;
-            var books = runtime.State.InscriptionBookBag ?? new List<InscriptionBookStack>();
-            foreach (var stack in books)
+            var inscriptions = runtime.State.Inscriptions ?? new List<InscriptionInstance>();
+            foreach (var stack in inscriptions)
             {
-                if (stack == null || !runtime.Store.InscriptionBookById.TryGetValue(stack.InscriptionBookId, out var record) || record.InscriptionType != selectedInscriptionBookTab)
+                if (stack == null || stack.InscriptionType != selectedInscriptionBookTab)
                 {
                     continue;
                 }
@@ -1783,9 +2133,363 @@ namespace SuperTower.Runtime.UI
             }
         }
 
-        private void BuildInscriptionBookGridItem(RectTransform parent, InscriptionBookStack stack, CharacterInstance character)
+        private void ShowEquippedInscriptionDetail(CharacterInstance character, int slotIndex)
         {
-            var selected = stack != null && stack.InscriptionBookId == selectedSkillCultivationBookId;
+            if (modalLayer == null || character == null)
+            {
+                return;
+            }
+
+            var slot = FindInscriptionSlot(character, slotIndex);
+            if (slot == null || string.IsNullOrWhiteSpace(slot.InscriptionInstanceId))
+            {
+                ShowInscriptionSlotPicker(character, slotIndex, false);
+                return;
+            }
+
+            ShowInscriptionDetailModal(
+                CreateInscriptionDetailView(slot, character, true),
+                "EquippedInscriptionDetail",
+                HideDetailModal,
+                new List<InscriptionDetailAction>
+                {
+                    new InscriptionDetailAction("更换", AccentColor, delegate { ShowInscriptionSlotPicker(character, slotIndex, true); }),
+                    new InscriptionDetailAction("关闭", CardColor, HideDetailModal),
+                });
+        }
+
+        private void ShowInscriptionSlotPicker(CharacterInstance character, int slotIndex, bool replacing)
+        {
+            if (modalLayer == null || character == null)
+            {
+                return;
+            }
+
+            var slot = FindInscriptionSlot(character, slotIndex);
+            if (slot == null || !slot.Unlocked)
+            {
+                AddLog("印记槽尚未解锁");
+                return;
+            }
+
+            slot.SlotType = CharacterSkillService.GetInscriptionSlotType(character.Profession, slot.SlotIndex);
+            ClearChildren(modalLayer);
+            modalLayer.gameObject.SetActive(true);
+            var mask = CreatePanel(modalLayer, "InscriptionSlotPickerMask", new Color(0f, 0f, 0f, 0.55f));
+            Stretch(mask);
+            AddCardButton(mask, HideDetailModal);
+
+            var panel = CreatePanel(modalLayer, "InscriptionSlotPickerPanel", PanelColor);
+            panel.anchorMin = new Vector2(0.08f, 0.14f);
+            panel.anchorMax = new Vector2(0.92f, 0.86f);
+            panel.offsetMin = Vector2.zero;
+            panel.offsetMax = Vector2.zero;
+            var panelImage = panel.GetComponent<Image>();
+            panelImage.sprite = GetBattleCardShapeSprite();
+            panelImage.type = Image.Type.Sliced;
+            panelImage.color = new Color(0.13f, 0.092f, 0.055f, 0.96f);
+
+            var titleArea = CreatePanel(panel, "InscriptionSlotPickerTitle", new Color(0.060f, 0.043f, 0.028f, 0.68f));
+            titleArea.anchorMin = new Vector2(0f, 1f);
+            titleArea.anchorMax = new Vector2(1f, 1f);
+            titleArea.offsetMin = new Vector2(14f, -82f);
+            titleArea.offsetMax = new Vector2(-14f, -14f);
+            var title = AddText(titleArea, (replacing ? "更换" : "装备") + "印记  槽" + slotIndex + " " + FormatInscriptionType(slot.SlotType), 30, FontStyle.Bold, AccentColor, TextAnchor.MiddleLeft);
+            Stretch(title.rectTransform);
+
+            if (replacing)
+            {
+                var warning = AddText(titleArea, "新印记装备后，当前槽内印记会直接消失。", 22, FontStyle.Bold, MutedTextColor, TextAnchor.MiddleRight);
+                Stretch(warning.rectTransform);
+                warning.rectTransform.offsetMin = new Vector2(0f, 28f);
+            }
+
+            var listHost = CreatePanel(panel, "InscriptionSlotPickerListHost", EmptyCardColor);
+            listHost.anchorMin = new Vector2(0f, 0f);
+            listHost.anchorMax = new Vector2(1f, 1f);
+            listHost.offsetMin = new Vector2(14f, 84f);
+            listHost.offsetMax = new Vector2(-14f, -96f);
+            BuildInscriptionSlotPickerList(listHost, character, slot, replacing);
+
+            var close = CreateCompactTextButton(panel, "关闭", 180f, 54f, CardColor, HideDetailModal);
+            var closeRect = close.GetComponent<RectTransform>();
+            closeRect.anchorMin = new Vector2(0.5f, 0f);
+            closeRect.anchorMax = new Vector2(0.5f, 0f);
+            closeRect.pivot = new Vector2(0.5f, 0f);
+            closeRect.anchoredPosition = new Vector2(0f, 18f);
+            ApplyDetailActionButtonFrame(closeRect);
+        }
+
+        private void BuildInscriptionSlotPickerList(RectTransform parent, CharacterInstance character, InscriptionSlotState slot, bool replacing)
+        {
+            var grid = CreateDetailScrollContent(parent, "InscriptionSlotPickerGrid");
+            var gridImage = grid.gameObject.AddComponent<Image>();
+            gridImage.color = new Color(0.045f, 0.033f, 0.022f, 0.62f);
+            gridImage.sprite = GetBattleCardShapeSprite();
+            gridImage.type = Image.Type.Sliced;
+            var layout = grid.gameObject.AddComponent<BagSquareGridLayout>();
+            layout.Columns = InscriptionBookWriteColumns;
+            layout.Spacing = InscriptionBookBagSpacing;
+            layout.FixedCellSize = CalculateReferenceInscriptionBookBagSlotSize();
+            layout.padding = new RectOffset(0, 0, 0, 0);
+
+            var visibleCount = 0;
+            var inscriptions = runtime.State.Inscriptions ?? new List<InscriptionInstance>();
+            var candidates = new List<InscriptionInstance>();
+            foreach (var inscription in inscriptions)
+            {
+                if (!CanInscriptionEquipToSlot(inscription, slot))
+                {
+                    continue;
+                }
+
+                candidates.Add(inscription);
+            }
+
+            SortRecommendedInscriptionCandidates(candidates, character);
+            foreach (var inscription in candidates)
+            {
+                visibleCount++;
+                BuildInscriptionSlotPickerItem(grid, character, slot.SlotIndex, inscription, replacing);
+            }
+
+            if (visibleCount == 0)
+            {
+                var empty = AddText(grid, "背包内没有可装备到该槽位的印记", 24, FontStyle.Bold, MutedTextColor, TextAnchor.MiddleCenter);
+                SetLayout(empty.rectTransform, -1f, 80f, 1f, 0f);
+                return;
+            }
+
+            var slotCount = Math.Max(10, Mathf.CeilToInt(visibleCount / (float)InscriptionBookWriteColumns) * InscriptionBookWriteColumns);
+            for (var index = visibleCount; index < slotCount; index++)
+            {
+                BuildInscriptionSlotPickerItem(grid, character, slot.SlotIndex, null, replacing);
+            }
+        }
+
+        private void BuildInscriptionSlotPickerItem(RectTransform parent, CharacterInstance character, int slotIndex, InscriptionInstance inscription, bool replacing)
+        {
+            var item = CreatePanel(parent, "InscriptionSlotPickerItem", inscription != null ? new Color(0.145f, 0.102f, 0.064f, 0.94f) : new Color(0.075f, 0.054f, 0.036f, 0.45f));
+            var itemImage = item.GetComponent<Image>();
+            itemImage.sprite = GetBattleCardShapeSprite();
+            itemImage.type = Image.Type.Sliced;
+            if (inscription == null)
+            {
+                return;
+            }
+
+            if (IsTutorialInscriptionCandidate(character, slotIndex, inscription))
+            {
+                tutorialInscriptionCandidateRect = item;
+            }
+
+            AddCardButton(item, delegate { ShowBagInscriptionDetailForSlot(character, slotIndex, inscription, replacing); });
+            AddDetailGridCellIcon(item, ResolveInscriptionIconKey(inscription.InstanceId), 12f);
+            if (GetInscriptionRecommendedStatMatchCount(character, inscription) > 0)
+            {
+                AddInscriptionRecommendedBadge(item);
+            }
+        }
+
+        private void ShowBagInscriptionDetailForSlot(CharacterInstance character, int slotIndex, InscriptionInstance inscription, bool replacing)
+        {
+            if (modalLayer == null || character == null || inscription == null)
+            {
+                return;
+            }
+
+            tutorialInscriptionEquipButtonRect = null;
+            ShowInscriptionDetailModal(
+                CreateInscriptionDetailView(inscription, null, replacing),
+                "BagInscriptionDetail",
+                delegate { ShowInscriptionSlotPicker(character, slotIndex, replacing); },
+                new List<InscriptionDetailAction>
+                {
+                    new InscriptionDetailAction(replacing ? "更换" : "装备", AccentColor, delegate
+                    {
+                        EquipInscriptionToSlot(character, slotIndex, inscription.InstanceId, replacing);
+                    }),
+                    new InscriptionDetailAction("返回", CardColor, delegate { ShowInscriptionSlotPicker(character, slotIndex, replacing); }),
+                });
+        }
+
+        private void EquipInscriptionToSlot(CharacterInstance character, int slotIndex, string inscriptionInstanceId, bool replacing)
+        {
+            if (character == null || string.IsNullOrWhiteSpace(inscriptionInstanceId))
+            {
+                return;
+            }
+
+            var result = runtime.UseInscriptionInSlot(inscriptionInstanceId, character.InstanceId, slotIndex);
+            if (!result.Success)
+            {
+                AddLog(result.Reason);
+                ShowInscriptionSlotPicker(character, slotIndex, replacing);
+                return;
+            }
+
+            SaveGameSilently();
+            AddLog(result.ReplacedExistingInscription ? "印记已更换，原印记已消失" : "印记已装备", false);
+            HideDetailModal();
+            RefreshAll();
+        }
+
+        private bool IsTutorialInscriptionCandidate(CharacterInstance character, int slotIndex, InscriptionInstance inscription)
+        {
+            if (runtime == null || runtime.State == null || character == null || inscription == null)
+            {
+                return false;
+            }
+
+            var step = ResolveTutorialStep();
+            if (GetTutorialAction(step).Kind != TutorialActionKind.SelectInscriptionCandidate)
+            {
+                return false;
+            }
+
+            var tutorialCharacter = FindPlayerCharacterByModel(TutorialCharacterModelId(step));
+            var tutorialSlot = FindTutorialInscriptionSlot(tutorialCharacter, TutorialInscriptionType(step));
+            return tutorialCharacter != null
+                && tutorialSlot != null
+                && character.InstanceId == tutorialCharacter.InstanceId
+                && slotIndex == tutorialSlot.SlotIndex
+                && inscription == FindTutorialBagInscription(TutorialInscriptionType(step));
+        }
+
+        private static bool CanInscriptionEquipToSlot(InscriptionInstance inscription, InscriptionSlotState slot)
+        {
+            return inscription != null
+                && slot != null
+                && slot.Unlocked
+                && InventoryService.CanWriteToSlot(inscription.InscriptionType, slot.SlotType);
+        }
+
+        private void SortRecommendedInscriptionCandidates(List<InscriptionInstance> inscriptions, CharacterInstance character)
+        {
+            if (inscriptions == null || inscriptions.Count <= 1)
+            {
+                return;
+            }
+
+            var ordered = inscriptions
+                .Select((inscription, index) => new
+                {
+                    Inscription = inscription,
+                    Index = index,
+                    MatchCount = GetInscriptionRecommendedStatMatchCount(character, inscription),
+                })
+                .OrderByDescending(item => item.MatchCount)
+                .ThenByDescending(item => ResolveInscriptionQualitySortOrder(item.Inscription))
+                .ThenBy(item => item.Index)
+                .Select(item => item.Inscription)
+                .ToList();
+
+            inscriptions.Clear();
+            inscriptions.AddRange(ordered);
+        }
+
+        private int GetInscriptionRecommendedStatMatchCount(CharacterInstance character, InscriptionInstance inscription)
+        {
+            var recommendedStats = GetRecommendedInscriptionStats(character);
+            if (recommendedStats.Count == 0 || inscription == null)
+            {
+                return 0;
+            }
+
+            var matchedStats = new HashSet<string>(StringComparer.Ordinal);
+            AddRecommendedInscriptionStatMatch(matchedStats, recommendedStats, inscription.MainStat);
+            AddRecommendedInscriptionStatMatch(matchedStats, recommendedStats, inscription.SubStat1);
+            AddRecommendedInscriptionStatMatch(matchedStats, recommendedStats, inscription.SubStat2);
+            return matchedStats.Count;
+        }
+
+        private HashSet<string> GetRecommendedInscriptionStats(CharacterInstance character)
+        {
+            if (character == null
+                || runtime == null
+                || runtime.Store == null
+                || runtime.Store.CharacterModelById == null
+                || string.IsNullOrWhiteSpace(character.ModelId)
+                || !runtime.Store.CharacterModelById.TryGetValue(character.ModelId, out var model))
+            {
+                return new HashSet<string>(StringComparer.Ordinal);
+            }
+
+            var result = new HashSet<string>(StringComparer.Ordinal);
+            foreach (var stat in SplitCommaSeparated(model.RecommendedInscriptionStats))
+            {
+                result.Add(stat);
+            }
+
+            return result;
+        }
+
+        private static void AddRecommendedInscriptionStatMatch(HashSet<string> matchedStats, HashSet<string> recommendedStats, string stat)
+        {
+            if (string.IsNullOrWhiteSpace(stat) || !recommendedStats.Contains(stat))
+            {
+                return;
+            }
+
+            matchedStats.Add(stat);
+        }
+
+        private static IEnumerable<string> SplitCommaSeparated(string value)
+        {
+            if (string.IsNullOrWhiteSpace(value))
+            {
+                yield break;
+            }
+
+            var parts = value.Split(',');
+            foreach (var part in parts)
+            {
+                var item = part.Trim();
+                if (!string.IsNullOrWhiteSpace(item))
+                {
+                    yield return item;
+                }
+            }
+        }
+
+        private static int ResolveInscriptionQualitySortOrder(InscriptionInstance inscription)
+        {
+            switch (inscription == null ? string.Empty : inscription.QualityId)
+            {
+                case "UR": return 4;
+                case "SSR": return 3;
+                case "SR": return 2;
+                case "R": return 1;
+                default: return 0;
+            }
+        }
+
+        private void AddInscriptionRecommendedBadge(RectTransform parent)
+        {
+            var badge = CreatePanel(parent, "RecommendedBadge", new Color(0.92f, 0.55f, 0.12f, 0.96f));
+            badge.anchorMin = new Vector2(1f, 1f);
+            badge.anchorMax = new Vector2(1f, 1f);
+            badge.pivot = new Vector2(1f, 1f);
+            badge.sizeDelta = new Vector2(58f, 26f);
+            badge.anchoredPosition = new Vector2(-6f, -6f);
+            var image = badge.GetComponent<Image>();
+            image.sprite = GetPixelButtonBodySprite();
+            image.type = Image.Type.Sliced;
+            image.raycastTarget = false;
+
+            var text = AddText(badge, Tr("TXT_UI_RECOMMENDED"), 18, FontStyle.Bold, new Color(0.16f, 0.08f, 0.02f, 1f), TextAnchor.MiddleCenter);
+            text.horizontalOverflow = HorizontalWrapMode.Wrap;
+            text.verticalOverflow = VerticalWrapMode.Truncate;
+            text.resizeTextForBestFit = true;
+            text.resizeTextMinSize = 12;
+            text.resizeTextMaxSize = 18;
+            Stretch(text.rectTransform);
+            text.raycastTarget = false;
+        }
+
+        private void BuildInscriptionBookGridItem(RectTransform parent, InscriptionInstance stack, CharacterInstance character)
+        {
+            var selected = stack != null && stack.InstanceId == selectedSkillCultivationBookId;
             var item = CreatePanel(parent, "InscriptionBookGridItem", stack != null ? new Color(0.155f, 0.112f, 0.072f, 1f) : new Color(0.095f, 0.068f, 0.045f, 0.9f));
             var itemImage = item.GetComponent<Image>();
             itemImage.sprite = GetBattleCardShapeSprite();
@@ -1806,15 +2510,7 @@ namespace SuperTower.Runtime.UI
             }
 
             AddCardButton(item, delegate { ShowInscriptionBookPickDetail(character, stack); });
-            AddDetailGridCellIcon(item, ResolveInscriptionIconKey(stack.InscriptionBookId), 12f);
-            if (stack.Count > 1)
-            {
-                var count = AddCompactText(item, "x" + stack.Count, 18, FontStyle.Bold, TextColor, TextAnchor.LowerRight);
-                Stretch(count.rectTransform);
-                count.rectTransform.offsetMin = new Vector2(4f, 4f);
-                count.rectTransform.offsetMax = new Vector2(-6f, -4f);
-                AddTextOutline(count);
-            }
+            AddDetailGridCellIcon(item, ResolveInscriptionIconKey(stack.InstanceId), 12f);
         }
 
         private void BuildInscriptionWriteFooter(RectTransform parent, CharacterInstance character)
@@ -1840,7 +2536,7 @@ namespace SuperTower.Runtime.UI
             {
                 if (string.IsNullOrWhiteSpace(selectedSkillCultivationBookId))
                 {
-                    AddLog("请先放入印记书");
+                    AddLog("请先放入印记");
                     return;
                 }
 
@@ -1866,14 +2562,14 @@ namespace SuperTower.Runtime.UI
             return InscriptionBookWriteColumns * slotSize + Math.Max(0, InscriptionBookWriteColumns - 1) * InscriptionBookBagSpacing;
         }
 
-        private void ShowInscriptionBookPickDetail(CharacterInstance character, InscriptionBookStack stack)
+        private void ShowInscriptionBookPickDetail(CharacterInstance character, InscriptionInstance stack)
         {
             if (modalLayer == null || character == null || stack == null)
             {
                 return;
             }
 
-            var canLand = GetInscriptionLandingSlotIndexes(character, stack.InscriptionBookId).Count > 0;
+            var canLand = GetInscriptionLandingSlotIndexes(character, stack.InstanceId).Count > 0;
             modalLayer.gameObject.SetActive(true);
             var overlay = CreateContainer(modalLayer, "InscriptionBookPickOverlay");
             Stretch(overlay);
@@ -1892,12 +2588,12 @@ namespace SuperTower.Runtime.UI
             layout.childControlWidth = true;
             layout.childControlHeight = false;
 
-            var title = AddText(panel, FormatInscriptionBookName(stack), 30, FontStyle.Bold, AccentColor, TextAnchor.MiddleLeft);
+            var title = AddText(panel, FormatInscriptionName(stack), 30, FontStyle.Bold, AccentColor, TextAnchor.MiddleLeft);
             SetLayout(title.rectTransform, -1f, 42f, 1f, 0f);
 
-            var body = AddText(panel, "数量：" + Math.Max(1, stack.Count) + "\n" + FormatInscriptionBookEffect(stack) + "\n" + FormatInscriptionLandingSlots(character, stack.InscriptionBookId), 24, FontStyle.Bold, TextColor, TextAnchor.UpperLeft);
+            var body = AddText(panel, FormatInscriptionEffect(stack) + "\n" + FormatInscriptionLandingSlots(character, stack.InstanceId), 24, FontStyle.Bold, TextColor, TextAnchor.UpperLeft);
             body.horizontalOverflow = HorizontalWrapMode.Wrap;
-            body.verticalOverflow = VerticalWrapMode.Overflow;
+            body.verticalOverflow = VerticalWrapMode.Truncate;
             SetLayout(body.rectTransform, -1f, -1f, 1f, 1f);
 
             if (!canLand)
@@ -1918,7 +2614,7 @@ namespace SuperTower.Runtime.UI
             {
                 var put = CreateCompactTextButton(actions, "放入", -1f, 50f, AccentColor, delegate
                 {
-                    selectedSkillCultivationBookId = stack.InscriptionBookId;
+                    selectedSkillCultivationBookId = stack.InstanceId;
                     Destroy(overlay.gameObject);
                     ShowSkillCultivationPanel(character, -1);
                 });
@@ -1962,7 +2658,7 @@ namespace SuperTower.Runtime.UI
 
             var title = AddText(panel, "确认铭刻", 30, FontStyle.Bold, AccentColor, TextAnchor.MiddleCenter);
             SetLayout(title.rectTransform, -1f, 40f, 1f, 0f);
-            var body = AddText(panel, "本次操作将左侧刻印书随机替换角色已有的刻印槽且不可逆，确认么？", 24, FontStyle.Bold, TextColor, TextAnchor.MiddleCenter);
+            var body = AddText(panel, "本次操作将左侧印记随机替换角色已有的印记槽且不可逆，确认么？", 24, FontStyle.Bold, TextColor, TextAnchor.MiddleCenter);
             body.horizontalOverflow = HorizontalWrapMode.Wrap;
             SetLayout(body.rectTransform, -1f, 68f, 1f, 0f);
 
@@ -1978,7 +2674,7 @@ namespace SuperTower.Runtime.UI
 
             var ok = CreateCompactTextButton(actions, "确定", -1f, 52f, AccentColor, delegate
             {
-                var result = runtime.UseInscriptionBook(bookId, character.InstanceId);
+                var result = runtime.UseInscription(bookId, character.InstanceId);
                 if (!result.Success)
                 {
                     AddLog(result.Reason);
@@ -2026,9 +2722,9 @@ namespace SuperTower.Runtime.UI
                 var slot = CreatePanel(row, "ConfirmTargetSlot" + slotIndex, CardColor);
                 SetLayout(slot, 58f, 58f, 0f, 0f);
                 ApplyDetailGridCellStyle(slot);
-                if (slotState != null && !string.IsNullOrWhiteSpace(slotState.InscriptionBookId))
+                if (slotState != null && !string.IsNullOrWhiteSpace(slotState.InscriptionInstanceId))
                 {
-                    AddDetailGridCellIcon(slot, ResolveInscriptionIconKey(slotState.InscriptionBookId), 8f);
+                    AddDetailGridCellIcon(slot, ResolveInscriptionIconKey(slotState.InscriptionInstanceId), 8f);
                 }
                 else
                 {
@@ -2058,7 +2754,7 @@ namespace SuperTower.Runtime.UI
                 var flyer = CreatePanel(panel, "InscriptionFlyingIcon", AccentColor);
                 flyer.sizeDelta = new Vector2(64f, 64f);
                 flyer.position = source.position;
-                AddDetailGridCellIcon(flyer, ResolveInscriptionIconKey(result.AppliedInscriptionBookId), 8f);
+                AddDetailGridCellIcon(flyer, ResolveInscriptionIconKey(result.AppliedInscriptionInstanceId), 8f);
                 var startPosition = flyer.position;
                 var endPosition = target.position;
                 var elapsed = 0f;
@@ -2148,6 +2844,7 @@ namespace SuperTower.Runtime.UI
 
             SaveGameSilently();
             AddLog("升级 Lv." + result.NewLevel + " 金" + result.GoldCost, false);
+            MarkRoleLevelFeedback(character.InstanceId, result.NewLevel);
             RefreshAll();
         }
 
@@ -2173,7 +2870,18 @@ namespace SuperTower.Runtime.UI
 
         private void BuildRoleCharacterCard(RectTransform parent, CharacterInstance character, bool selected)
         {
-            BuildCharacterRosterCard(parent, BuildCharacterDisplayUnit(character), delegate { SelectRoleCharacter(character); }, selected);
+            var unit = BuildCharacterDisplayUnit(character);
+            unit.RosterReferenceText = BuildRoleRosterReferenceText(character);
+            var card = BuildCharacterRosterCard(parent, unit, delegate { SelectRoleCharacter(character); }, selected);
+            if (character != null && !string.IsNullOrWhiteSpace(character.ModelId))
+            {
+                roleRosterCardByModelId[character.ModelId] = card;
+            }
+        }
+
+        private string BuildRoleRosterReferenceText(CharacterInstance character)
+        {
+            return character == null ? "" : Mathf.RoundToInt(CalculateDisplayedRatingScore(character)).ToString();
         }
 
         private int CompareRolePanelCharacters(CharacterInstance left, CharacterInstance right)
@@ -2191,6 +2899,12 @@ namespace SuperTower.Runtime.UI
             if (right == null)
             {
                 return -1;
+            }
+
+            var rating = CalculateDisplayedRatingScore(right).CompareTo(CalculateDisplayedRatingScore(left));
+            if (rating != 0)
+            {
+                return rating;
             }
 
             var level = right.Level.CompareTo(left.Level);
@@ -2238,6 +2952,20 @@ namespace SuperTower.Runtime.UI
                 default:
                     return 5;
             }
+        }
+
+        private sealed class RoleLevelUpParticle
+        {
+            public RectTransform Rect;
+            public Image Image;
+            public Vector2 Start;
+            public Vector2 End;
+            public Color Color;
+            public float Delay;
+            public float Lifetime;
+            public float Rotation;
+            public float StartScale;
+            public float EndScale;
         }
     }
 }

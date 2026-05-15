@@ -1,13 +1,24 @@
 [
   {
+    "Id": "resonance_none",
+    "InscriptionType": "Universal",
+    "NameTextId": "TXT_RESONANCE_NONE_NAME",
+    "DescTextId": "TXT_RESONANCE_NONE_DESC",
+    "Effect2": "",
+    "Value2": 0,
+    "Effect4": "",
+    "Value4": 0,
+    "Enabled": false
+  },
+  {
     "Id": "resonance_fatal",
     "InscriptionType": "Attack",
     "NameTextId": "TXT_RESONANCE_FATAL_NAME",
     "DescTextId": "TXT_RESONANCE_FATAL_DESC",
-    "Effect3": "FinalDamageDealtPercent",
-    "Value3": 0.05,
-    "Effect6": "FinalDamageDealtPercent",
-    "Value6": 0.1,
+    "Effect2": "FinalDamageDealtPercent",
+    "Value2": 0.05,
+    "Effect4": "",
+    "Value4": 0,
     "Enabled": true
   },
   {
@@ -15,10 +26,10 @@
     "InscriptionType": "Attack",
     "NameTextId": "TXT_RESONANCE_BLADE_NAME",
     "DescTextId": "TXT_RESONANCE_BLADE_DESC",
-    "Effect3": "CritRate",
-    "Value3": 0.05,
-    "Effect6": "CritDamage",
-    "Value6": 0.15,
+    "Effect2": "CritRate",
+    "Value2": 0.05,
+    "Effect4": "",
+    "Value4": 0,
     "Enabled": true
   },
   {
@@ -26,10 +37,32 @@
     "InscriptionType": "Attack",
     "NameTextId": "TXT_RESONANCE_VAMPIRE_NAME",
     "DescTextId": "TXT_RESONANCE_VAMPIRE_DESC",
-    "Effect3": "LifestealPercent",
-    "Value3": 0.08,
-    "Effect6": "LifestealPercent",
-    "Value6": 0.16,
+    "Effect2": "",
+    "Value2": 0,
+    "Effect4": "LifestealPercent",
+    "Value4": 0.16,
+    "Enabled": true
+  },
+  {
+    "Id": "resonance_rage",
+    "InscriptionType": "Attack",
+    "NameTextId": "TXT_RESONANCE_RAGE_NAME",
+    "DescTextId": "TXT_RESONANCE_RAGE_DESC",
+    "Effect2": "",
+    "Value2": 0,
+    "Effect4": "CritDamage",
+    "Value4": 0.2,
+    "Enabled": true
+  },
+  {
+    "Id": "resonance_pierce",
+    "InscriptionType": "Attack",
+    "NameTextId": "TXT_RESONANCE_PIERCE_NAME",
+    "DescTextId": "TXT_RESONANCE_PIERCE_DESC",
+    "Effect2": "",
+    "Value2": 0,
+    "Effect4": "DefensePiercePercent",
+    "Value4": 0.1,
     "Enabled": true
   },
   {
@@ -37,10 +70,10 @@
     "InscriptionType": "Defense",
     "NameTextId": "TXT_RESONANCE_ENERGY_NAME",
     "DescTextId": "TXT_RESONANCE_ENERGY_DESC",
-    "Effect3": "FinalDamageTakenPercent",
-    "Value3": -0.04,
-    "Effect6": "FinalDamageTakenPercent",
-    "Value6": -0.08,
+    "Effect2": "HpPercent",
+    "Value2": 0.08,
+    "Effect4": "",
+    "Value4": 0,
     "Enabled": true
   },
   {
@@ -48,10 +81,10 @@
     "InscriptionType": "Defense",
     "NameTextId": "TXT_RESONANCE_ENDURE_NAME",
     "DescTextId": "TXT_RESONANCE_ENDURE_DESC",
-    "Effect3": "Resistance",
-    "Value3": 0.08,
-    "Effect6": "ResistShield",
-    "Value6": 0.08,
+    "Effect2": "Resistance",
+    "Value2": 0.08,
+    "Effect4": "",
+    "Value4": 0,
     "Enabled": true
   },
   {
@@ -59,10 +92,32 @@
     "InscriptionType": "Defense",
     "NameTextId": "TXT_RESONANCE_REVENGE_NAME",
     "DescTextId": "TXT_RESONANCE_REVENGE_DESC",
-    "Effect3": "CounterChance",
-    "Value3": 0.1,
-    "Effect6": "CounterChance",
-    "Value6": 0.18,
+    "Effect2": "",
+    "Value2": 0,
+    "Effect4": "CounterChance",
+    "Value4": 0.18,
+    "Enabled": true
+  },
+  {
+    "Id": "resonance_barrier",
+    "InscriptionType": "Defense",
+    "NameTextId": "TXT_RESONANCE_BARRIER_NAME",
+    "DescTextId": "TXT_RESONANCE_BARRIER_DESC",
+    "Effect2": "",
+    "Value2": 0,
+    "Effect4": "FinalDamageTakenPercent",
+    "Value4": -0.08,
+    "Enabled": true
+  },
+  {
+    "Id": "resonance_guard",
+    "InscriptionType": "Defense",
+    "NameTextId": "TXT_RESONANCE_GUARD_NAME",
+    "DescTextId": "TXT_RESONANCE_GUARD_DESC",
+    "Effect2": "",
+    "Value2": 0,
+    "Effect4": "ResistShield",
+    "Value4": 0.08,
     "Enabled": true
   },
   {
@@ -70,10 +125,10 @@
     "InscriptionType": "Support",
     "NameTextId": "TXT_RESONANCE_SWIFT_NAME",
     "DescTextId": "TXT_RESONANCE_SWIFT_DESC",
-    "Effect3": "SpdFlat",
-    "Value3": 5,
-    "Effect6": "OpeningActionGauge",
-    "Value6": 0.1,
+    "Effect2": "SpdFlat",
+    "Value2": 5,
+    "Effect4": "",
+    "Value4": 0,
     "Enabled": true
   },
   {
@@ -81,10 +136,10 @@
     "InscriptionType": "Support",
     "NameTextId": "TXT_RESONANCE_FOCUS_NAME",
     "DescTextId": "TXT_RESONANCE_FOCUS_DESC",
-    "Effect3": "Accuracy",
-    "Value3": 0.08,
-    "Effect6": "DebuffSuccessHeal",
-    "Value6": 0.05,
+    "Effect2": "Accuracy",
+    "Value2": 0.08,
+    "Effect4": "",
+    "Value4": 0,
     "Enabled": true
   },
   {
@@ -92,10 +147,32 @@
     "InscriptionType": "Support",
     "NameTextId": "TXT_RESONANCE_DESPAIR_NAME",
     "DescTextId": "TXT_RESONANCE_DESPAIR_DESC",
-    "Effect3": "StunChance",
-    "Value3": 0.08,
-    "Effect6": "StunChance",
-    "Value6": 0.12,
+    "Effect2": "",
+    "Value2": 0,
+    "Effect4": "StunChance",
+    "Value4": 0.12,
+    "Enabled": true
+  },
+  {
+    "Id": "resonance_renew",
+    "InscriptionType": "Support",
+    "NameTextId": "TXT_RESONANCE_RENEW_NAME",
+    "DescTextId": "TXT_RESONANCE_RENEW_DESC",
+    "Effect2": "",
+    "Value2": 0,
+    "Effect4": "DebuffSuccessHeal",
+    "Value4": 0.05,
+    "Enabled": true
+  },
+  {
+    "Id": "resonance_advance",
+    "InscriptionType": "Support",
+    "NameTextId": "TXT_RESONANCE_ADVANCE_NAME",
+    "DescTextId": "TXT_RESONANCE_ADVANCE_DESC",
+    "Effect2": "",
+    "Value2": 0,
+    "Effect4": "OpeningActionGauge",
+    "Value4": 0.1,
     "Enabled": true
   }
 ]

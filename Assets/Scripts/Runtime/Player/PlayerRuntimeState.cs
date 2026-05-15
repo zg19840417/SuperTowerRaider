@@ -10,23 +10,33 @@ namespace SuperTower.Runtime.Player
     {
         public int CurrentStage = 1;
         public int StageProgress;
-        public int AccountLevel = 1;
+        public bool TowerNextStageReady;
+        public int LegionReputation = 1;
         public int Gold;
         public int Diamond;
         public int Stamina = 100;
         public long LastStaminaRecoverUnixSeconds;
+        public long LastTerritoryGoldCollectUnixSeconds;
+        public float TerritoryGoldCollectCarry;
+        public int PendingTerritoryGold;
+        public int TerritoryGoldStoredSeconds;
         public float BattlePlaybackSpeed = 1f;
         public int RecruitWishProgress;
         public string RecruitWishCharacterModelId;
+        public int TutorialStep;
+        public bool TutorialFullyUnlocked;
         public int NextCharacterInstanceIndex;
+        public int NextInscriptionInstanceIndex;
         public List<CharacterInstance> Characters = new List<CharacterInstance>();
-        public List<InscriptionBookStack> InscriptionBookBag = new List<InscriptionBookStack>();
+        public List<InscriptionInstance> Inscriptions = new List<InscriptionInstance>();
         public List<FamilyPrestigeState> FamilyPrestiges = new List<FamilyPrestigeState>();
         public List<string> ClaimedCodexCharacterRewards = new List<string>();
         public List<FamilyPrestigeRewardClaimState> ClaimedFamilyPrestigeRewards = new List<FamilyPrestigeRewardClaimState>();
         public List<CharacterBattleCarryoverState> BattleCarryovers = new List<CharacterBattleCarryoverState>();
+        public List<TowerSubStageRewardState> TowerSubStageRewards = new List<TowerSubStageRewardState>();
         public List<TeamPresetState> TeamPresets = new List<TeamPresetState>();
         public List<DungeonProgressState> DungeonProgress = new List<DungeonProgressState>();
+        public List<TerritoryState> Territories = new List<TerritoryState>();
 
         public string CreateCharacterInstanceId(string prefix = "char")
         {
@@ -34,6 +44,11 @@ namespace SuperTower.Runtime.Player
             return prefix + "_" + NextCharacterInstanceIndex.ToString("D6");
         }
 
+        public string CreateInscriptionInstanceId(string prefix = "ins")
+        {
+            NextInscriptionInstanceIndex++;
+            return prefix + "_" + NextInscriptionInstanceIndex.ToString("D6");
+        }
     }
 
     [Serializable]
@@ -45,10 +60,18 @@ namespace SuperTower.Runtime.Player
     }
 
     [Serializable]
+    public sealed class TowerSubStageRewardState
+    {
+        public int StageId;
+        public int SubStageIndex;
+    }
+
+    [Serializable]
     public sealed class FamilyPrestigeState
     {
         public string FamilyId;
         public int Prestige;
+        public int SeasonPrestige;
         public int Level;
     }
 
@@ -60,10 +83,22 @@ namespace SuperTower.Runtime.Player
     }
 
     [Serializable]
-    public sealed class InscriptionBookStack
+    public sealed class InscriptionInstance
     {
-        public string InscriptionBookId;
-        public int Count;
+        public string InstanceId;
+        public string TemplateId;
+        public string FamilyId;
+        public string InscriptionType;
+        public string QualityId;
+        public string MainStat;
+        public float MainValue;
+        public string SubStat1;
+        public float SubValue1;
+        public string SubStat2;
+        public float SubValue2;
+        public string ExclusiveCharacterModelId;
+        public string SpecialEffectId;
+        public float SpecialEffectValue;
     }
 
     [Serializable]
@@ -87,6 +122,16 @@ namespace SuperTower.Runtime.Player
     {
         public string DungeonId;
         public int HighestClearedStage;
+    }
+
+    [Serializable]
+    public sealed class TerritoryState
+    {
+        public string TerritoryId;
+        public int HighestClearedFloor;
+        public List<TeamPresetSlotState> GuardSlots = new List<TeamPresetSlotState>();
+        public List<TeamPresetSlotState> PendingGuardSlots = new List<TeamPresetSlotState>();
+        public int PendingGuardFloor;
     }
 }
 

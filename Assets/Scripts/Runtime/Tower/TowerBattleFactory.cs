@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Collections.Generic;
 using SuperTower.Runtime;
 using SuperTower.Runtime.Battle;
@@ -48,9 +48,13 @@ namespace SuperTower.Runtime.Tower
             var encounterType = TowerStageRoute.GetEncounterType(stage.StageId, completedSubStages);
             var encounterLevel = TowerStageRoute.GetEncounterLevel(stage.StageId, completedSubStages);
             var subStage = GetSubStage(stage.StageId, completedSubStages + 1);
-            var enemies = encounterType == TowerStageRoute.EncounterElite
-                ? CreateEliteEnemies(stage.StageId, encounterLevel, pool)
-                : CreateMonsterEnemies(stage.StageId, encounterLevel, pool);
+            var enemies = CreateFixedTowerEnemies(stage.StageId, subStage);
+            if (enemies == null)
+            {
+                enemies = encounterType == TowerStageRoute.EncounterElite
+                    ? CreateEliteEnemies(stage.StageId, encounterLevel, pool)
+                    : CreateMonsterEnemies(stage.StageId, encounterLevel, pool);
+            }
             ApplySubStageEnemyMultiplier(enemies, subStage);
             return CreateSetup(stage, completedSubStages + 1, encounterLevel, players, enemies, encounterType);
         }
@@ -67,7 +71,7 @@ namespace SuperTower.Runtime.Tower
             var pool = GetEnemyPool(stage);
             var encounterLevel = TowerStageRoute.GetEncounterLevel(stage.StageId, completedSubStages);
             var subStage = GetSubStage(stage.StageId, completedSubStages + 1);
-            var enemies = CreateBossEnemies(stage.StageId, encounterLevel, group, pool);
+            var enemies = CreateFixedTowerEnemies(stage.StageId, subStage) ?? CreateBossEnemies(stage.StageId, encounterLevel, group, pool);
             ApplySubStageEnemyMultiplier(enemies, subStage);
             return CreateSetup(stage, completedSubStages + 1, encounterLevel, players, enemies, TowerStageRoute.EncounterBoss);
         }
@@ -103,11 +107,12 @@ namespace SuperTower.Runtime.Tower
 
             for (var i = 0; i < selectedRecords.Count; i++)
             {
+                var enemyLevel = TowerStageRoute.GetEnemyLevelForUnit(stageId, i);
                 var picked = selectedRecords[i];
                 var row = ResolveMonsterRow(picked, usedSlots);
                 var column = ResolveColumn(row, usedSlots);
-                var enemy = characterFactory.CreateEnemyBattleCharacter(picked.CharacterModelId, encounterLevel, row, column, 1f, null, "小怪");
-                ApplyEnemyLevelStatMultiplier(enemy, encounterLevel);
+                var enemy = characterFactory.CreateEnemyBattleCharacter(picked.CharacterModelId, enemyLevel, row, column, 1f, null, "小怪");
+                attributeCalculator.RefreshRating(enemy);
                 enemies.Add(enemy);
             }
 
@@ -116,52 +121,66 @@ namespace SuperTower.Runtime.Tower
 
         private List<CharacterInstance> CreateEliteEnemies(int stageId, int encounterLevel, List<TowerEnemyPoolRecord> pool)
         {
-            var enemies = new List<CharacterInstance>(3);
+            var enemyCount = Math.Min(3, TowerStageRoute.GetEnemyUnitCount(stageId));
+            var enemies = new List<CharacterInstance>(enemyCount);
             var eliteRecord = PickWeighted(CreateEliteMonsterPool(GetSpecialEnemyQuality(stageId)));
-            var elite = characterFactory.CreateEnemyBattleCharacter(eliteRecord.CharacterModelId, encounterLevel, RuntimeGameRules.RowBack, 2, 1f, null, "精英");
+            var eliteLevel = TowerStageRoute.GetEnemyLevelForUnit(stageId, 0);
+            var elite = characterFactory.CreateEnemyBattleCharacter(eliteRecord.CharacterModelId, eliteLevel, RuntimeGameRules.RowBack, 2, 1f, null, "精英");
             elite.HpStatMultiplier = 2.0f;
             elite.AtkStatMultiplier = 1.5f;
-            ApplyEnemyLevelStatMultiplier(elite, encounterLevel);
+            attributeCalculator.RefreshRating(elite);
             enemies.Add(elite);
 
-            AddFixedFrontMinions(enemies, encounterLevel, pool, 1f, stageId);
+            AddFixedFrontMinions(enemies, pool, 1f, stageId, enemyCount);
             return enemies;
         }
 
         private List<CharacterInstance> CreateBossEnemies(int stageId, int encounterLevel, List<BossGroupRecord> group, List<TowerEnemyPoolRecord> pool)
         {
-            var record = PickWeighted(CreateEliteMonsterPool(GetSpecialEnemyQuality(stageId)));
             var earlyMultiplier = GetEarlyBossEncounterStrengthMultiplier(stageId);
-            var enemies = new List<CharacterInstance>(3);
-            var boss = characterFactory.CreateEnemyBattleCharacter(
-                record.CharacterModelId,
-                encounterLevel,
-                RuntimeGameRules.RowBack,
-                2,
-                1f,
-                null,
-                "首领");
-            boss.HpStatMultiplier = 2.5f * earlyMultiplier;
-            boss.AtkStatMultiplier = 1.75f * earlyMultiplier;
-            ApplyEnemyLevelStatMultiplier(boss, encounterLevel);
-            enemies.Add(boss);
+            var enemyCount = Math.Min(3, TowerStageRoute.GetEnemyUnitCount(stageId));
+            var enemies = new List<CharacterInstance>(enemyCount);
+            group.Sort((left, right) => left.SlotIndex.CompareTo(right.SlotIndex));
+            foreach (var row in group)
+            {
+                if (enemies.Count >= enemyCount)
+                {
+                    break;
+                }
 
-            AddFixedFrontMinions(enemies, encounterLevel, pool, earlyMultiplier, stageId);
+                var unitIndex = Math.Max(0, row.SlotIndex - 1);
+                var level = row.Level > 0 ? row.Level : TowerStageRoute.GetEnemyLevelForUnit(stageId, unitIndex);
+                var boss = characterFactory.CreateEnemyBattleCharacter(
+                    row.CharacterModelId,
+                    level,
+                    row.Row,
+                    row.Column,
+                    1f,
+                    store.SplitIds(row.SkillOverride),
+                    "首领");
+                boss.HpStatMultiplier = 2.5f * earlyMultiplier * Math.Max(0.01f, row.StatMultiplier);
+                boss.AtkStatMultiplier = 1.75f * earlyMultiplier * Math.Max(0.01f, row.StatMultiplier);
+                attributeCalculator.RefreshRating(boss);
+                enemies.Add(boss);
+            }
+
+            AddFixedFrontMinions(enemies, pool, earlyMultiplier, stageId, enemyCount);
             return enemies;
         }
 
-        private void AddFixedFrontMinions(List<CharacterInstance> enemies, int encounterLevel, List<TowerEnemyPoolRecord> pool, float multiplier, int stageId)
+        private void AddFixedFrontMinions(List<CharacterInstance> enemies, List<TowerEnemyPoolRecord> pool, float multiplier, int stageId, int maxEnemies)
         {
             var minionRecords = SelectMonsterRecords(
                 pool,
                 new List<string> { RuntimeGameRules.ProfessionDefense, RuntimeGameRules.ProfessionAttack },
                 CreateMonsterQualityPlan(stageId, 2));
-            for (var i = 0; i < minionRecords.Count && enemies.Count < 3; i++)
+            for (var i = 0; i < minionRecords.Count && enemies.Count < maxEnemies; i++)
             {
+                var enemyLevel = TowerStageRoute.GetEnemyLevelForUnit(stageId, enemies.Count);
                 var column = enemies.Count == 1 ? 1 : 3;
                 var minion = characterFactory.CreateEnemyBattleCharacter(
                     minionRecords[i].CharacterModelId,
-                    encounterLevel,
+                    enemyLevel,
                     RuntimeGameRules.RowFront,
                     column,
                     1f,
@@ -169,21 +188,44 @@ namespace SuperTower.Runtime.Tower
                     "小怪");
                 minion.HpStatMultiplier = multiplier;
                 minion.AtkStatMultiplier = multiplier;
-                ApplyEnemyLevelStatMultiplier(minion, encounterLevel);
+                attributeCalculator.RefreshRating(minion);
                 enemies.Add(minion);
             }
         }
 
-        private void ApplyEnemyLevelStatMultiplier(CharacterInstance enemy, int encounterLevel)
+        private List<CharacterInstance> CreateFixedTowerEnemies(int stageId, TowerSubStageRecord subStage)
         {
-            if (!store.EnemyLevelStatMultiplierByLevel.TryGetValue(encounterLevel, out var multiplier))
+            if (subStage == null || string.IsNullOrEmpty(subStage.EnemyGroupId))
             {
-                throw new InvalidOperationException("Missing enemy level stat multiplier: " + encounterLevel);
+                return null;
             }
 
-            enemy.HpStatMultiplier *= multiplier.HpMultiplier;
-            enemy.AtkStatMultiplier *= multiplier.AtkMultiplier;
-            attributeCalculator.RefreshRating(enemy);
+            if (!store.DungeonEnemyGroupsByGroupId.TryGetValue(subStage.EnemyGroupId, out var group) || group.Count == 0)
+            {
+                throw new InvalidOperationException("Missing tower fixed enemy group: " + subStage.EnemyGroupId);
+            }
+
+            group.Sort((left, right) => left.SlotIndex.CompareTo(right.SlotIndex));
+            var enemies = new List<CharacterInstance>(group.Count);
+            foreach (var row in group)
+            {
+                var unitIndex = Math.Max(0, row.SlotIndex - 1);
+                var enemyLevel = TowerStageRoute.GetEnemyLevelForUnit(stageId, unitIndex);
+                var enemy = characterFactory.CreateEnemyBattleCharacter(
+                    row.CharacterModelId,
+                    enemyLevel,
+                    row.Row,
+                    row.Column,
+                    1f,
+                    store.SplitIds(row.SkillOverride),
+                    row.EnemyType);
+                enemy.HpStatMultiplier = Math.Max(0.01f, row.HpMultiplier);
+                enemy.AtkStatMultiplier = Math.Max(0.01f, row.AtkMultiplier);
+                attributeCalculator.RefreshRating(enemy);
+                enemies.Add(enemy);
+            }
+
+            return enemies;
         }
 
         private void ApplySubStageEnemyMultiplier(List<CharacterInstance> enemies, TowerSubStageRecord subStage)
@@ -246,7 +288,7 @@ namespace SuperTower.Runtime.Tower
                     PoolId = "elite_light_dark",
                     CharacterModelId = model.Id,
                     MinLevel = 1,
-                    MaxLevel = 999,
+                    MaxLevel = CharacterAttributeCalculator.MaxCharacterLevel,
                     Weight = 100,
                     MinCount = 1,
                     MaxCount = 1,
@@ -272,7 +314,7 @@ namespace SuperTower.Runtime.Tower
                     PoolId = "elite_light_dark",
                     CharacterModelId = model.Id,
                     MinLevel = 1,
-                    MaxLevel = 999,
+                    MaxLevel = CharacterAttributeCalculator.MaxCharacterLevel,
                     Weight = 100,
                     MinCount = 1,
                     MaxCount = 1,
@@ -453,7 +495,7 @@ namespace SuperTower.Runtime.Tower
                 throw new InvalidOperationException("缺少 BOSS 阵容：" + stage.BossGroupId);
             }
 
-            return group;
+            return new List<BossGroupRecord>(group);
         }
 
         private TowerSubStageRecord GetSubStage(int stageId, int subStageIndex)
@@ -496,12 +538,7 @@ namespace SuperTower.Runtime.Tower
 
         private static int GetMonsterUnitBudget(int stageId)
         {
-            if (stageId <= 4)
-            {
-                return Math.Max(1, stageId);
-            }
-
-            return 5;
+            return TowerStageRoute.GetEnemyUnitCount(stageId);
         }
 
         private static List<CharacterQuality> CreateMonsterQualityPlan(int stageId, int count)

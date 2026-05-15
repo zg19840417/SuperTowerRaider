@@ -4,6 +4,7 @@ using SuperTower.Runtime;
 using SuperTower.Runtime.Battle;
 using SuperTower.Runtime.Characters;
 using SuperTower.Runtime.Data;
+using SuperTower.Runtime.Inventory;
 using SuperTower.Runtime.Player;
 using SuperTower.Runtime.Tower;
 
@@ -14,18 +15,21 @@ namespace SuperTower.Runtime.Rewards
         private readonly GameDataStore store;
         private readonly Random random;
         private readonly CharacterInstanceFactory characterFactory;
+        private readonly InventoryService inventory;
 
         public RewardSettlementService(GameDataStore store, int seed = 0)
         {
             this.store = store ?? throw new ArgumentNullException(nameof(store));
             random = seed == 0 ? new Random() : new Random(seed);
             characterFactory = new CharacterInstanceFactory(store, seed);
+            inventory = new InventoryService(store, seed == 0 ? 0 : seed + 17);
         }
 
         public bool CanChallengeBoss(PlayerRuntimeState state)
         {
             var stage = GetStage(state.CurrentStage);
-            return state.StageProgress >= Math.Max(0, stage.ProgressRequired - 1);
+            return !state.TowerNextStageReady
+                && state.StageProgress >= Math.Max(0, stage.ProgressRequired - 1);
         }
 
         public RewardResult SettleMonsterBattle(PlayerRuntimeState state, BattleResult battleResult)
@@ -39,8 +43,17 @@ namespace SuperTower.Runtime.Rewards
 
             var stage = GetStage(state.CurrentStage);
             var subStage = GetSubStage(state.CurrentStage, state.StageProgress);
+            var firstClearReward = MarkTowerSubStageRewardClaimed(state, subStage);
             SaveBattleCarryover(state, battleResult);
-            state.StageProgress = Math.Min(Math.Max(1, stage.ProgressRequired - 1), state.StageProgress + 1);
+            var bossProgress = Math.Max(0, stage.ProgressRequired - 1);
+            if (state.TowerNextStageReady && bossProgress > 0)
+            {
+                state.StageProgress = state.StageProgress + 1 >= bossProgress ? 0 : state.StageProgress + 1;
+            }
+            else
+            {
+                state.StageProgress = Math.Min(Math.Max(1, bossProgress), state.StageProgress + 1);
+            }
             var encounterType = battleResult.EncounterType == TowerStageRoute.EncounterElite
                 ? TowerStageRoute.EncounterElite
                 : TowerStageRoute.EncounterMonster;
@@ -48,7 +61,8 @@ namespace SuperTower.Runtime.Rewards
                 state,
                 stage,
                 subStage,
-                encounterType);
+                encounterType,
+                firstClearReward);
         }
 
         public RewardResult SettleBossBattle(PlayerRuntimeState state, BattleResult battleResult)
@@ -61,20 +75,16 @@ namespace SuperTower.Runtime.Rewards
             }
 
             var stage = GetStage(state.CurrentStage);
-            var result = GrantBossRewards(state, stage, GetSubStage(state.CurrentStage, state.StageProgress));
+            var subStage = GetSubStage(state.CurrentStage, state.StageProgress);
+            var firstClearReward = MarkTowerSubStageRewardClaimed(state, subStage);
+            var result = GrantBossRewards(state, stage, subStage, firstClearReward);
 
-            result.AccountLevelRewardItems = 1;
-            result.AccountLevelUp = true;
-            result.StageAdvanced = state.CurrentStage < GetMaxStage();
+            result.StageAdvanced = false;
+            result.NextStageReady = state.CurrentStage < GetMaxStage();
 
-            state.AccountLevel++;
             state.BattleCarryovers.Clear();
-
-            if (state.CurrentStage < GetMaxStage())
-            {
-                state.CurrentStage++;
-                state.StageProgress = 0;
-            }
+            state.StageProgress = 0;
+            state.TowerNextStageReady = state.CurrentStage < GetMaxStage();
 
             return result;
         }
@@ -220,9 +230,10 @@ namespace SuperTower.Runtime.Rewards
             PlayerRuntimeState state,
             TowerStageRecord stage,
             TowerSubStageRecord subStage,
-            string encounterType)
+            string encounterType,
+            bool firstClearReward)
         {
-            var gold = RollMonsterGold(stage.StageId);
+            var gold = RollTowerGold(stage.StageId, firstClearReward);
             var result = new RewardResult
             {
                 Gold = gold,
@@ -231,22 +242,30 @@ namespace SuperTower.Runtime.Rewards
 
             state.Gold += gold;
 
-            TryGrantCurrencyDrops(state, result, subStage == null ? stage.MonsterDropTableId : subStage.DropTableId);
-            TryGrantInscriptionBookDrop(state, result, subStage == null ? stage.MonsterDropTableId : subStage.DropTableId, stage.StageId);
+            TryGrantCurrencyDrops(state, result, subStage.DropTableId);
+            if (encounterType == TowerStageRoute.EncounterElite)
+            {
+                TryGrantInscriptionDrop(state, result, subStage.DropTableId, stage.StageId, firstClearReward);
+            }
             return result;
         }
 
-        private RewardResult GrantBossRewards(PlayerRuntimeState state, TowerStageRecord stage, TowerSubStageRecord subStage)
+        private RewardResult GrantBossRewards(PlayerRuntimeState state, TowerStageRecord stage, TowerSubStageRecord subStage, bool firstClearReward)
         {
+            var gold = RollTowerGold(stage.StageId, firstClearReward);
             var result = new RewardResult
             {
-                Gold = 0,
+                Gold = gold,
                 Exp = 0,
             };
 
-            TryGrantCurrencyDrops(state, result, subStage == null ? stage.BossDropTableId : subStage.DropTableId);
-            TryGrantInscriptionBookDrop(state, result, subStage == null ? stage.BossDropTableId : subStage.DropTableId, stage.StageId);
-            TryGrantBossCharacter(state, result, stage.StageId);
+            state.Gold += gold;
+            TryGrantCurrencyDrops(state, result, subStage.DropTableId);
+            TryGrantInscriptionDrop(state, result, subStage.DropTableId, stage.StageId, firstClearReward);
+            if (firstClearReward)
+            {
+                TryGrantBossCharacter(state, result, stage.StageId);
+            }
             return result;
         }
 
@@ -287,10 +306,10 @@ namespace SuperTower.Runtime.Rewards
         public void GrantDropTable(PlayerRuntimeState state, RewardResult result, string dropTableId)
         {
             TryGrantCurrencyDrops(state, result, dropTableId);
-            TryGrantInscriptionBookDrop(state, result, dropTableId, 1);
+            TryGrantInscriptionDrop(state, result, dropTableId, 1, true);
         }
 
-        private void TryGrantInscriptionBookDrop(PlayerRuntimeState state, RewardResult result, string dropTableId, int stageId)
+        private void TryGrantInscriptionDrop(PlayerRuntimeState state, RewardResult result, string dropTableId, int stageId, bool firstClearReward)
         {
             if (state == null || result == null || string.IsNullOrWhiteSpace(dropTableId)
                 || !store.DropTablesByTableId.TryGetValue(dropTableId, out var entries))
@@ -311,7 +330,7 @@ namespace SuperTower.Runtime.Rewards
                 totalWeight += entry.Weight;
             }
 
-            if (candidates.Count == 0 || totalWeight <= 0 || random.Next(1000) >= Math.Min(1000, totalWeight))
+            if (candidates.Count == 0 || totalWeight <= 0 || !RollInscriptionDrop(stageId, firstClearReward))
             {
                 return;
             }
@@ -331,22 +350,22 @@ namespace SuperTower.Runtime.Rewards
 
             selectedDrop = selectedDrop ?? candidates[candidates.Count - 1];
             var qualityId = string.IsNullOrWhiteSpace(selectedDrop.QualityId) ? RuntimeGameRules.InscriptionBookDefaultQualityId : selectedDrop.QualityId;
-            var bookRecord = ResolveInscriptionBookDrop(selectedDrop, qualityId);
-            if (bookRecord == null || !bookRecord.Enabled)
+            var template = ResolveInscriptionDrop(selectedDrop, qualityId);
+            if (template == null || !template.Enabled)
             {
                 return;
             }
 
             var count = RollCount(selectedDrop.MinCount, selectedDrop.MaxCount);
-            AddInscriptionBookStack(state, bookRecord.Id, count);
-            result.InscriptionBooks.Add(new InscriptionBookReward
+            for (var i = 0; i < Math.Max(1, count); i++)
             {
-                InscriptionBookId = bookRecord.Id,
-                Count = count,
-            });
+                var inscription = inventory.CreateInscriptionInstance(state, template);
+                state.Inscriptions.Add(inscription);
+                result.Inscriptions.Add(new InscriptionReward { Inscription = inscription });
+            }
         }
 
-        private InscriptionBookRecord ResolveInscriptionBookDrop(DropTableRecord selectedDrop, string qualityId)
+        private InscriptionBookRecord ResolveInscriptionDrop(DropTableRecord selectedDrop, string qualityId)
         {
             if (selectedDrop != null
                 && !string.IsNullOrWhiteSpace(selectedDrop.RefId)
@@ -361,22 +380,6 @@ namespace SuperTower.Runtime.Rewards
             }
 
             return books[random.Next(books.Count)];
-        }
-
-        private static void AddInscriptionBookStack(PlayerRuntimeState state, string bookId, int count)
-        {
-            var stack = state.InscriptionBookBag.Find(item => item != null && item.InscriptionBookId == bookId);
-            if (stack == null)
-            {
-                state.InscriptionBookBag.Add(new InscriptionBookStack
-                {
-                    InscriptionBookId = bookId,
-                    Count = Math.Max(1, count),
-                });
-                return;
-            }
-
-            stack.Count += Math.Max(1, count);
         }
 
         private void TryGrantBossCharacter(PlayerRuntimeState state, RewardResult result, int stageId)
@@ -394,11 +397,11 @@ namespace SuperTower.Runtime.Rewards
                 {
                     var familyId = FamilyPrestigeService.GetFamilyId(selected.Id);
                     var prestige = FamilyPrestigeService.GetPrestigeGain(store, quality);
-                    var diamond = FamilyPrestigeService.AddDuplicatePrestigeOrConvertToDiamond(state, familyId, prestige, out var addedPrestige);
+                    var diamond = FamilyPrestigeService.AddDuplicatePrestigeOrConvertToDiamond(state, familyId, prestige, out var addedPrestige, out var addedSeasonPrestige);
                     result.Diamond += diamond;
-                    if (addedPrestige > 0)
+                    if (addedPrestige > 0 || addedSeasonPrestige > 0)
                     {
-                        result.FamilyPrestiges.Add(new FamilyPrestigeReward { FamilyId = familyId, Amount = addedPrestige });
+                        result.FamilyPrestiges.Add(new FamilyPrestigeReward { FamilyId = familyId, Amount = addedPrestige, SeasonAmount = addedSeasonPrestige });
                     }
                 }
 
@@ -456,12 +459,12 @@ namespace SuperTower.Runtime.Rewards
                 return null;
             }
 
-            if (store.CharacterModelById.TryGetValue(reward.CharacterModelId, out var model) && model.Enabled)
+            if (store.CharacterModelById.TryGetValue(reward.CharacterModelId, out var model) && model.Enabled && model.PlayerObtainable)
             {
                 return model;
             }
 
-            throw new InvalidOperationException("Missing boss character reward model: " + reward.CharacterModelId);
+            throw new InvalidOperationException("Missing player obtainable boss character reward model: " + reward.CharacterModelId);
         }
 
         private static void TryAutoDeployRewardCharacter(PlayerRuntimeState state, CharacterInstance character)
@@ -481,6 +484,11 @@ namespace SuperTower.Runtime.Rewards
 
         private static void AssignFirstOpenBattlePosition(PlayerRuntimeState state, CharacterInstance character)
         {
+            if (TryAssignFireWarbearTutorialPosition(state, character))
+            {
+                return;
+            }
+
             var positions = GetAutoDeployPositionPriority(character);
 
             foreach (var position in positions)
@@ -498,8 +506,85 @@ namespace SuperTower.Runtime.Rewards
             throw new InvalidOperationException("No available formation position for rewarded character: " + character.InstanceId);
         }
 
+        private static bool TryAssignFireWarbearTutorialPosition(PlayerRuntimeState state, CharacterInstance character)
+        {
+            if (state == null || character == null || character.ModelId != "char_sw_fire_warbear")
+            {
+                return false;
+            }
+
+            var occupant = state.Characters.Find(item =>
+                item != null
+                && item != character
+                && item.TeamSlot > 0
+                && item.Row == RuntimeGameRules.RowBack
+                && item.Column == 2);
+            if (occupant != null)
+            {
+                var replacement = FindFirstFreePosition(state, character, RuntimeGameRules.RowBack, 2);
+                if (replacement == null)
+                {
+                    return false;
+                }
+
+                occupant.Row = replacement.Item1;
+                occupant.Column = replacement.Item2;
+            }
+
+            character.Row = RuntimeGameRules.RowBack;
+            character.Column = 2;
+            return true;
+        }
+
+        private static Tuple<string, int> FindFirstFreePosition(PlayerRuntimeState state, CharacterInstance movingCharacter, string excludedRow, int excludedColumn)
+        {
+            var positions = new[]
+            {
+                Tuple.Create(RuntimeGameRules.RowBack, 1),
+                Tuple.Create(RuntimeGameRules.RowBack, 3),
+                Tuple.Create(RuntimeGameRules.RowFront, 1),
+                Tuple.Create(RuntimeGameRules.RowFront, 2),
+                Tuple.Create(RuntimeGameRules.RowFront, 3),
+            };
+
+            foreach (var position in positions)
+            {
+                if (position.Item1 == excludedRow && position.Item2 == excludedColumn)
+                {
+                    continue;
+                }
+
+                if (state.Characters.Exists(item =>
+                    item != null
+                    && item != movingCharacter
+                    && item.TeamSlot > 0
+                    && item.Row == position.Item1
+                    && item.Column == position.Item2))
+                {
+                    continue;
+                }
+
+                return position;
+            }
+
+            return null;
+        }
+
         private static Tuple<string, int>[] GetAutoDeployPositionPriority(CharacterInstance character)
         {
+            if (character != null && character.ModelId == "char_sw_fire_warbear")
+            {
+                return new[]
+                {
+                    Tuple.Create(RuntimeGameRules.RowBack, 2),
+                    Tuple.Create(RuntimeGameRules.RowFront, 1),
+                    Tuple.Create(RuntimeGameRules.RowFront, 2),
+                    Tuple.Create(RuntimeGameRules.RowFront, 3),
+                    Tuple.Create(RuntimeGameRules.RowBack, 1),
+                    Tuple.Create(RuntimeGameRules.RowBack, 3),
+                };
+            }
+
             if (character != null && character.Profession == RuntimeGameRules.ProfessionDefense)
             {
                 return new[]
@@ -524,9 +609,64 @@ namespace SuperTower.Runtime.Rewards
             };
         }
 
-        private int RollMonsterGold(int stageId)
+        private int RollTowerGold(int stageId, bool firstClearReward)
         {
-            return Math.Max(1, stageId) * 10;
+            var repeatGold = Math.Max(1, stageId) * 10;
+            return firstClearReward
+                ? Math.Max(repeatGold, (int)Math.Round(repeatGold * GetTowerFirstRepeatRewardRatio(stageId)))
+                : Math.Max(1, (int)Math.Round(repeatGold * RollRewardVariance()));
+        }
+
+        private float RollRewardVariance()
+        {
+            return 0.8f + (float)random.NextDouble() * 0.4f;
+        }
+
+        private float GetTowerFirstRepeatRewardRatio(int stageId)
+        {
+            var maxStage = Math.Max(1, GetMaxStage());
+            var progress = maxStage <= 1 ? 0f : (Math.Max(1, Math.Min(maxStage, stageId)) - 1f) / (maxStage - 1f);
+            return 5f + progress * 195f;
+        }
+
+        private bool RollInscriptionDrop(int stageId, bool firstClearReward)
+        {
+            if (firstClearReward)
+            {
+                return true;
+            }
+
+            const int precision = 1000000;
+            var threshold = precision / GetTowerFirstRepeatRewardRatio(stageId);
+            return threshold > 0f && random.Next(precision) < threshold;
+        }
+
+        private static bool MarkTowerSubStageRewardClaimed(PlayerRuntimeState state, TowerSubStageRecord subStage)
+        {
+            if (state == null || subStage == null)
+            {
+                return true;
+            }
+
+            if (state.TowerSubStageRewards == null)
+            {
+                state.TowerSubStageRewards = new List<TowerSubStageRewardState>();
+            }
+
+            foreach (var reward in state.TowerSubStageRewards)
+            {
+                if (reward != null && reward.StageId == subStage.StageId && reward.SubStageIndex == subStage.SubStageIndex)
+                {
+                    return false;
+                }
+            }
+
+            state.TowerSubStageRewards.Add(new TowerSubStageRewardState
+            {
+                StageId = subStage.StageId,
+                SubStageIndex = subStage.SubStageIndex,
+            });
+            return true;
         }
 
         private int RollCount(int minCount, int maxCount)
@@ -549,7 +689,12 @@ namespace SuperTower.Runtime.Rewards
         private TowerSubStageRecord GetSubStage(int stageId, int completedSubStages)
         {
             var key = stageId + ":" + (completedSubStages + 1);
-            return store.TowerSubStageByKey.TryGetValue(key, out var subStage) ? subStage : null;
+            if (!store.TowerSubStageByKey.TryGetValue(key, out var subStage))
+            {
+                throw new InvalidOperationException("Missing tower sub-stage config: " + key);
+            }
+
+            return subStage;
         }
 
         private int GetMaxStage()
