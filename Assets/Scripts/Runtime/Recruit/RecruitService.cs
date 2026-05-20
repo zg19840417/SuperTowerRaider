@@ -65,19 +65,19 @@ namespace SuperTower.Runtime.Recruit
         {
             if (state == null)
             {
-                return Fail("鐜╁鐘舶€佷负绌?");
+                return Fail("玩家状态为空");
             }
 
             if (state.RecruitWishProgress < WishTargetDraws)
             {
-                return Fail("蹇冩効杩涘害涓嶈冻");
+                return Fail("心愿进度不足");
             }
 
             if (string.IsNullOrWhiteSpace(state.RecruitWishCharacterModelId)
                 || !store.CharacterModelById.TryGetValue(state.RecruitWishCharacterModelId, out var model)
                 || !IsWishCandidate(model))
             {
-                return Fail("鏈€夋嫨蹇冩効瑙掕壊");
+                return Fail("未选择心愿角色");
             }
 
             if (state.Characters.Count + 1 > GetMaxCharacterBag())
@@ -85,7 +85,7 @@ namespace SuperTower.Runtime.Recruit
                 return new RecruitResult
                 {
                     Success = false,
-                    Reason = "瑙掕壊鑳屽寘绌洪棿涓嶈冻",
+                    Reason = "角色背包空间不足",
                     CharacterBagFull = true,
                     WishProgress = state.RecruitWishProgress,
                 };

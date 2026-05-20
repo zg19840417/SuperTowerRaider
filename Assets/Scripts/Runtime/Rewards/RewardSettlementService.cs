@@ -484,7 +484,7 @@ namespace SuperTower.Runtime.Rewards
 
         private static void AssignFirstOpenBattlePosition(PlayerRuntimeState state, CharacterInstance character)
         {
-            if (TryAssignFireWarbearTutorialPosition(state, character))
+            if (TryAssignWaterWarbearTutorialPosition(state, character))
             {
                 return;
             }
@@ -506,82 +506,30 @@ namespace SuperTower.Runtime.Rewards
             throw new InvalidOperationException("No available formation position for rewarded character: " + character.InstanceId);
         }
 
-        private static bool TryAssignFireWarbearTutorialPosition(PlayerRuntimeState state, CharacterInstance character)
+        private static bool TryAssignWaterWarbearTutorialPosition(PlayerRuntimeState state, CharacterInstance character)
         {
-            if (state == null || character == null || character.ModelId != "char_sw_fire_warbear")
+            if (state == null || character == null || character.ModelId != "char_sw_water_warbear")
             {
                 return false;
             }
 
-            var occupant = state.Characters.Find(item =>
-                item != null
-                && item != character
-                && item.TeamSlot > 0
-                && item.Row == RuntimeGameRules.RowBack
-                && item.Column == 2);
-            if (occupant != null)
-            {
-                var replacement = FindFirstFreePosition(state, character, RuntimeGameRules.RowBack, 2);
-                if (replacement == null)
-                {
-                    return false;
-                }
-
-                occupant.Row = replacement.Item1;
-                occupant.Column = replacement.Item2;
-            }
-
             character.Row = RuntimeGameRules.RowBack;
-            character.Column = 2;
+            character.Column = 3;
             return true;
-        }
-
-        private static Tuple<string, int> FindFirstFreePosition(PlayerRuntimeState state, CharacterInstance movingCharacter, string excludedRow, int excludedColumn)
-        {
-            var positions = new[]
-            {
-                Tuple.Create(RuntimeGameRules.RowBack, 1),
-                Tuple.Create(RuntimeGameRules.RowBack, 3),
-                Tuple.Create(RuntimeGameRules.RowFront, 1),
-                Tuple.Create(RuntimeGameRules.RowFront, 2),
-                Tuple.Create(RuntimeGameRules.RowFront, 3),
-            };
-
-            foreach (var position in positions)
-            {
-                if (position.Item1 == excludedRow && position.Item2 == excludedColumn)
-                {
-                    continue;
-                }
-
-                if (state.Characters.Exists(item =>
-                    item != null
-                    && item != movingCharacter
-                    && item.TeamSlot > 0
-                    && item.Row == position.Item1
-                    && item.Column == position.Item2))
-                {
-                    continue;
-                }
-
-                return position;
-            }
-
-            return null;
         }
 
         private static Tuple<string, int>[] GetAutoDeployPositionPriority(CharacterInstance character)
         {
-            if (character != null && character.ModelId == "char_sw_fire_warbear")
+            if (character != null && character.ModelId == "char_sw_water_warbear")
             {
                 return new[]
                 {
-                    Tuple.Create(RuntimeGameRules.RowBack, 2),
+                    Tuple.Create(RuntimeGameRules.RowBack, 3),
                     Tuple.Create(RuntimeGameRules.RowFront, 1),
                     Tuple.Create(RuntimeGameRules.RowFront, 2),
                     Tuple.Create(RuntimeGameRules.RowFront, 3),
                     Tuple.Create(RuntimeGameRules.RowBack, 1),
-                    Tuple.Create(RuntimeGameRules.RowBack, 3),
+                    Tuple.Create(RuntimeGameRules.RowBack, 2),
                 };
             }
 
@@ -611,7 +559,7 @@ namespace SuperTower.Runtime.Rewards
 
         private int RollTowerGold(int stageId, bool firstClearReward)
         {
-            var repeatGold = Math.Max(1, stageId) * 10;
+            var repeatGold = Math.Max(1, stageId) + 9;
             return firstClearReward
                 ? Math.Max(repeatGold, (int)Math.Round(repeatGold * GetTowerFirstRepeatRewardRatio(stageId)))
                 : Math.Max(1, (int)Math.Round(repeatGold * RollRewardVariance()));
@@ -626,7 +574,7 @@ namespace SuperTower.Runtime.Rewards
         {
             var maxStage = Math.Max(1, GetMaxStage());
             var progress = maxStage <= 1 ? 0f : (Math.Max(1, Math.Min(maxStage, stageId)) - 1f) / (maxStage - 1f);
-            return 5f + progress * 195f;
+            return 10f + progress * 90f;
         }
 
         private bool RollInscriptionDrop(int stageId, bool firstClearReward)

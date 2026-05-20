@@ -213,17 +213,22 @@ namespace SuperTower.Runtime.UI
 
         private static string ProfessionInnateDescription(string profession)
         {
+            if (profession == "AllRound")
+            {
+                return "拥有攻击、辅助和坦克定位规则";
+            }
+
             if (profession == "Defense")
             {
-                return "受到直接伤害时额外获得30%减伤";
+                return "坦克定位，更容易被敌人攻击";
             }
 
             if (profession == "Support")
             {
-                return "行动后有15%概率追击";
+                return "效果命中+15%";
             }
 
-            return "自带15%暴击几率";
+            return "暴击几率+15%";
         }
 
         private void HideBattleCharacterDetailPanel()

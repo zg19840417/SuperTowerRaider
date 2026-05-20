@@ -19,7 +19,9 @@ namespace SuperTower.Editor
 
         static CharacterBattleAuditTrigger()
         {
+            Debug.Log("Character battle audit trigger loaded. Request path: " + GetPath(RequestFileName));
             EditorApplication.update += CheckRequest;
+            EditorApplication.delayCall += CheckRequest;
         }
 
         private static void CheckRequest()
@@ -41,6 +43,7 @@ namespace SuperTower.Editor
                 return;
             }
 
+            Debug.Log("Character battle audit trigger found request: " + requestPath);
             running = true;
             EditorApplication.delayCall += () =>
             {

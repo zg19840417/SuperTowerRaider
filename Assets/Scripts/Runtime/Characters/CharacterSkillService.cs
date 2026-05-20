@@ -7,7 +7,7 @@ namespace SuperTower.Runtime.Characters
     {
         public static int GetSkillLevelCap(int characterLevel, int SkillIndex)
         {
-            var level = Math.Max(1, characterLevel);
+            var level = Math.Max(1, Math.Min(CharacterAttributeCalculator.MaxCharacterLevel, characterLevel));
             if (SkillIndex == 0)
             {
                 if (level >= 50)
@@ -102,6 +102,34 @@ namespace SuperTower.Runtime.Characters
             return GetSkillLevelRequiredCharacterLevel(SkillIndex, skillLevel) + "级解锁";
         }
 
+        public static int GetEffectiveSkillLevel(CharacterInstance character, string skillId)
+        {
+            if (character == null || string.IsNullOrWhiteSpace(skillId))
+            {
+                return 0;
+            }
+
+            var level = character.GetSkillLevel(skillId);
+            if (!IsThirdSkill(character, skillId) || !HasActiveSkill3InscriptionBonus(character))
+            {
+                return level;
+            }
+
+            return Math.Min(RuntimeGameRules.MaxSkillLevel, level + 1);
+        }
+
+        public static bool HasActiveSkill3InscriptionBonus(CharacterInstance character)
+        {
+            return false;
+        }
+
+        private static bool IsThirdSkill(CharacterInstance character, string skillId)
+        {
+            return character.SkillIds != null
+                && character.SkillIds.Length >= 3
+                && string.Equals(character.SkillIds[2], skillId, StringComparison.Ordinal);
+        }
+
         public static int GetUnlockedInscriptionSlots(int characterLevel)
         {
             var level = Math.Max(1, characterLevel);
@@ -130,49 +158,15 @@ namespace SuperTower.Runtime.Characters
 
         public static string GetInscriptionSlotType(string profession, int slotIndex)
         {
-            if (slotIndex == 5)
-            {
-                return "Universal";
-            }
-
-            if (profession == RuntimeGameRules.ProfessionAttack)
-            {
-                switch (slotIndex)
-                {
-                    case 1:
-                    case 3:
-                        return "Attack";
-                    case 2:
-                        return "Defense";
-                    default:
-                        return "Support";
-                }
-            }
-
-            if (profession == RuntimeGameRules.ProfessionSupport)
-            {
-                switch (slotIndex)
-                {
-                    case 1:
-                    case 3:
-                        return "Support";
-                    case 2:
-                        return "Attack";
-                    default:
-                        return "Defense";
-                }
-            }
-
             switch (slotIndex)
             {
-                case 1:
-                case 3:
-                case 6:
-                    return "Defense";
-                case 2:
-                    return "Support";
-                default:
-                    return "Attack";
+                case 1: return "Weapon";
+                case 2: return "Top";
+                case 3: return "Bottom";
+                case 4: return "Shoes";
+                case 5: return "Hands";
+                case 6: return "Accessory";
+                default: return "Weapon";
             }
         }
 

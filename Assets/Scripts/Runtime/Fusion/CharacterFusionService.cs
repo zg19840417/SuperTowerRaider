@@ -112,6 +112,7 @@ namespace SuperTower.Runtime.Fusion
                 StatMultiplier = 1f,
                 HpStatMultiplier = 1f,
                 AtkStatMultiplier = 1f,
+                DefStatMultiplier = 1f,
                 SpdStatMultiplier = 1f,
                 SkillIds = Array.Empty<string>(),
                 TeamSlot = 0,
@@ -181,6 +182,7 @@ namespace SuperTower.Runtime.Fusion
             return new CharacterAptitudes(
                 range.HpAptMax,
                 range.AtkAptMax,
+                0f,
                 range.SpdAptMax,
                 range.CritRateAptMax,
                 range.CritDamageAptMax,

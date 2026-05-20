@@ -837,6 +837,357 @@
     "FirstClearGoldFormula": "(60+9)*20"
   },
   {
+    "DungeonId": "dungeon_element_water_tower",
+    "StageIndex": 61,
+    "DisplayLevel": 61,
+    "StaminaCost": 0,
+    "DropTableId": "",
+    "FirstClearDiamond": 50,
+    "FirstClearGoldFormula": "(61+9)*20"
+  },
+  {
+    "DungeonId": "dungeon_element_water_tower",
+    "StageIndex": 62,
+    "DisplayLevel": 62,
+    "StaminaCost": 0,
+    "DropTableId": "",
+    "FirstClearDiamond": 50,
+    "FirstClearGoldFormula": "(62+9)*20"
+  },
+  {
+    "DungeonId": "dungeon_element_water_tower",
+    "StageIndex": 63,
+    "DisplayLevel": 63,
+    "StaminaCost": 0,
+    "DropTableId": "",
+    "FirstClearDiamond": 50,
+    "FirstClearGoldFormula": "(63+9)*20"
+  },
+  {
+    "DungeonId": "dungeon_element_water_tower",
+    "StageIndex": 64,
+    "DisplayLevel": 64,
+    "StaminaCost": 0,
+    "DropTableId": "",
+    "FirstClearDiamond": 50,
+    "FirstClearGoldFormula": "(64+9)*20"
+  },
+  {
+    "DungeonId": "dungeon_element_water_tower",
+    "StageIndex": 65,
+    "DisplayLevel": 65,
+    "StaminaCost": 0,
+    "DropTableId": "",
+    "FirstClearDiamond": 200,
+    "FirstClearGoldFormula": "(65+9)*20"
+  },
+  {
+    "DungeonId": "dungeon_element_water_tower",
+    "StageIndex": 66,
+    "DisplayLevel": 66,
+    "StaminaCost": 0,
+    "DropTableId": "",
+    "FirstClearDiamond": 50,
+    "FirstClearGoldFormula": "(66+9)*20"
+  },
+  {
+    "DungeonId": "dungeon_element_water_tower",
+    "StageIndex": 67,
+    "DisplayLevel": 67,
+    "StaminaCost": 0,
+    "DropTableId": "",
+    "FirstClearDiamond": 50,
+    "FirstClearGoldFormula": "(67+9)*20"
+  },
+  {
+    "DungeonId": "dungeon_element_water_tower",
+    "StageIndex": 68,
+    "DisplayLevel": 68,
+    "StaminaCost": 0,
+    "DropTableId": "",
+    "FirstClearDiamond": 50,
+    "FirstClearGoldFormula": "(68+9)*20"
+  },
+  {
+    "DungeonId": "dungeon_element_water_tower",
+    "StageIndex": 69,
+    "DisplayLevel": 69,
+    "StaminaCost": 0,
+    "DropTableId": "",
+    "FirstClearDiamond": 50,
+    "FirstClearGoldFormula": "(69+9)*20"
+  },
+  {
+    "DungeonId": "dungeon_element_water_tower",
+    "StageIndex": 70,
+    "DisplayLevel": 70,
+    "StaminaCost": 0,
+    "DropTableId": "",
+    "FirstClearDiamond": 200,
+    "FirstClearGoldFormula": "(70+9)*20"
+  },
+  {
+    "DungeonId": "dungeon_element_water_tower",
+    "StageIndex": 71,
+    "DisplayLevel": 71,
+    "StaminaCost": 0,
+    "DropTableId": "",
+    "FirstClearDiamond": 50,
+    "FirstClearGoldFormula": "(71+9)*20"
+  },
+  {
+    "DungeonId": "dungeon_element_water_tower",
+    "StageIndex": 72,
+    "DisplayLevel": 72,
+    "StaminaCost": 0,
+    "DropTableId": "",
+    "FirstClearDiamond": 50,
+    "FirstClearGoldFormula": "(72+9)*20"
+  },
+  {
+    "DungeonId": "dungeon_element_water_tower",
+    "StageIndex": 73,
+    "DisplayLevel": 73,
+    "StaminaCost": 0,
+    "DropTableId": "",
+    "FirstClearDiamond": 50,
+    "FirstClearGoldFormula": "(73+9)*20"
+  },
+  {
+    "DungeonId": "dungeon_element_water_tower",
+    "StageIndex": 74,
+    "DisplayLevel": 74,
+    "StaminaCost": 0,
+    "DropTableId": "",
+    "FirstClearDiamond": 50,
+    "FirstClearGoldFormula": "(74+9)*20"
+  },
+  {
+    "DungeonId": "dungeon_element_water_tower",
+    "StageIndex": 75,
+    "DisplayLevel": 75,
+    "StaminaCost": 0,
+    "DropTableId": "",
+    "FirstClearDiamond": 200,
+    "FirstClearGoldFormula": "(75+9)*20"
+  },
+  {
+    "DungeonId": "dungeon_element_water_tower",
+    "StageIndex": 76,
+    "DisplayLevel": 76,
+    "StaminaCost": 0,
+    "DropTableId": "",
+    "FirstClearDiamond": 50,
+    "FirstClearGoldFormula": "(76+9)*20"
+  },
+  {
+    "DungeonId": "dungeon_element_water_tower",
+    "StageIndex": 77,
+    "DisplayLevel": 77,
+    "StaminaCost": 0,
+    "DropTableId": "",
+    "FirstClearDiamond": 50,
+    "FirstClearGoldFormula": "(77+9)*20"
+  },
+  {
+    "DungeonId": "dungeon_element_water_tower",
+    "StageIndex": 78,
+    "DisplayLevel": 78,
+    "StaminaCost": 0,
+    "DropTableId": "",
+    "FirstClearDiamond": 50,
+    "FirstClearGoldFormula": "(78+9)*20"
+  },
+  {
+    "DungeonId": "dungeon_element_water_tower",
+    "StageIndex": 79,
+    "DisplayLevel": 79,
+    "StaminaCost": 0,
+    "DropTableId": "",
+    "FirstClearDiamond": 50,
+    "FirstClearGoldFormula": "(79+9)*20"
+  },
+  {
+    "DungeonId": "dungeon_element_water_tower",
+    "StageIndex": 80,
+    "DisplayLevel": 80,
+    "StaminaCost": 0,
+    "DropTableId": "",
+    "FirstClearDiamond": 200,
+    "FirstClearGoldFormula": "(80+9)*20"
+  },
+  {
+    "DungeonId": "dungeon_element_water_tower",
+    "StageIndex": 81,
+    "DisplayLevel": 81,
+    "StaminaCost": 0,
+    "DropTableId": "",
+    "FirstClearDiamond": 50,
+    "FirstClearGoldFormula": "(81+9)*20"
+  },
+  {
+    "DungeonId": "dungeon_element_water_tower",
+    "StageIndex": 82,
+    "DisplayLevel": 82,
+    "StaminaCost": 0,
+    "DropTableId": "",
+    "FirstClearDiamond": 50,
+    "FirstClearGoldFormula": "(82+9)*20"
+  },
+  {
+    "DungeonId": "dungeon_element_water_tower",
+    "StageIndex": 83,
+    "DisplayLevel": 83,
+    "StaminaCost": 0,
+    "DropTableId": "",
+    "FirstClearDiamond": 50,
+    "FirstClearGoldFormula": "(83+9)*20"
+  },
+  {
+    "DungeonId": "dungeon_element_water_tower",
+    "StageIndex": 84,
+    "DisplayLevel": 84,
+    "StaminaCost": 0,
+    "DropTableId": "",
+    "FirstClearDiamond": 50,
+    "FirstClearGoldFormula": "(84+9)*20"
+  },
+  {
+    "DungeonId": "dungeon_element_water_tower",
+    "StageIndex": 85,
+    "DisplayLevel": 85,
+    "StaminaCost": 0,
+    "DropTableId": "",
+    "FirstClearDiamond": 200,
+    "FirstClearGoldFormula": "(85+9)*20"
+  },
+  {
+    "DungeonId": "dungeon_element_water_tower",
+    "StageIndex": 86,
+    "DisplayLevel": 86,
+    "StaminaCost": 0,
+    "DropTableId": "",
+    "FirstClearDiamond": 50,
+    "FirstClearGoldFormula": "(86+9)*20"
+  },
+  {
+    "DungeonId": "dungeon_element_water_tower",
+    "StageIndex": 87,
+    "DisplayLevel": 87,
+    "StaminaCost": 0,
+    "DropTableId": "",
+    "FirstClearDiamond": 50,
+    "FirstClearGoldFormula": "(87+9)*20"
+  },
+  {
+    "DungeonId": "dungeon_element_water_tower",
+    "StageIndex": 88,
+    "DisplayLevel": 88,
+    "StaminaCost": 0,
+    "DropTableId": "",
+    "FirstClearDiamond": 50,
+    "FirstClearGoldFormula": "(88+9)*20"
+  },
+  {
+    "DungeonId": "dungeon_element_water_tower",
+    "StageIndex": 89,
+    "DisplayLevel": 89,
+    "StaminaCost": 0,
+    "DropTableId": "",
+    "FirstClearDiamond": 50,
+    "FirstClearGoldFormula": "(89+9)*20"
+  },
+  {
+    "DungeonId": "dungeon_element_water_tower",
+    "StageIndex": 90,
+    "DisplayLevel": 90,
+    "StaminaCost": 0,
+    "DropTableId": "",
+    "FirstClearDiamond": 200,
+    "FirstClearGoldFormula": "(90+9)*20"
+  },
+  {
+    "DungeonId": "dungeon_element_water_tower",
+    "StageIndex": 91,
+    "DisplayLevel": 91,
+    "StaminaCost": 0,
+    "DropTableId": "",
+    "FirstClearDiamond": 50,
+    "FirstClearGoldFormula": "(91+9)*20"
+  },
+  {
+    "DungeonId": "dungeon_element_water_tower",
+    "StageIndex": 92,
+    "DisplayLevel": 92,
+    "StaminaCost": 0,
+    "DropTableId": "",
+    "FirstClearDiamond": 50,
+    "FirstClearGoldFormula": "(92+9)*20"
+  },
+  {
+    "DungeonId": "dungeon_element_water_tower",
+    "StageIndex": 93,
+    "DisplayLevel": 93,
+    "StaminaCost": 0,
+    "DropTableId": "",
+    "FirstClearDiamond": 50,
+    "FirstClearGoldFormula": "(93+9)*20"
+  },
+  {
+    "DungeonId": "dungeon_element_water_tower",
+    "StageIndex": 94,
+    "DisplayLevel": 94,
+    "StaminaCost": 0,
+    "DropTableId": "",
+    "FirstClearDiamond": 50,
+    "FirstClearGoldFormula": "(94+9)*20"
+  },
+  {
+    "DungeonId": "dungeon_element_water_tower",
+    "StageIndex": 95,
+    "DisplayLevel": 95,
+    "StaminaCost": 0,
+    "DropTableId": "",
+    "FirstClearDiamond": 200,
+    "FirstClearGoldFormula": "(95+9)*20"
+  },
+  {
+    "DungeonId": "dungeon_element_water_tower",
+    "StageIndex": 96,
+    "DisplayLevel": 96,
+    "StaminaCost": 0,
+    "DropTableId": "",
+    "FirstClearDiamond": 50,
+    "FirstClearGoldFormula": "(96+9)*20"
+  },
+  {
+    "DungeonId": "dungeon_element_water_tower",
+    "StageIndex": 97,
+    "DisplayLevel": 97,
+    "StaminaCost": 0,
+    "DropTableId": "",
+    "FirstClearDiamond": 50,
+    "FirstClearGoldFormula": "(97+9)*20"
+  },
+  {
+    "DungeonId": "dungeon_element_water_tower",
+    "StageIndex": 98,
+    "DisplayLevel": 98,
+    "StaminaCost": 0,
+    "DropTableId": "",
+    "FirstClearDiamond": 50,
+    "FirstClearGoldFormula": "(98+9)*20"
+  },
+  {
+    "DungeonId": "dungeon_element_water_tower",
+    "StageIndex": 99,
+    "DisplayLevel": 99,
+    "StaminaCost": 0,
+    "DropTableId": "",
+    "FirstClearDiamond": 50,
+    "FirstClearGoldFormula": "(99+9)*20"
+  },
+  {
     "DungeonId": "dungeon_element_fire_tower",
     "StageIndex": 1,
     "DisplayLevel": 1,
@@ -1377,6 +1728,357 @@
     "FirstClearGoldFormula": "(60+9)*20"
   },
   {
+    "DungeonId": "dungeon_element_fire_tower",
+    "StageIndex": 61,
+    "DisplayLevel": 61,
+    "StaminaCost": 0,
+    "DropTableId": "",
+    "FirstClearDiamond": 50,
+    "FirstClearGoldFormula": "(61+9)*20"
+  },
+  {
+    "DungeonId": "dungeon_element_fire_tower",
+    "StageIndex": 62,
+    "DisplayLevel": 62,
+    "StaminaCost": 0,
+    "DropTableId": "",
+    "FirstClearDiamond": 50,
+    "FirstClearGoldFormula": "(62+9)*20"
+  },
+  {
+    "DungeonId": "dungeon_element_fire_tower",
+    "StageIndex": 63,
+    "DisplayLevel": 63,
+    "StaminaCost": 0,
+    "DropTableId": "",
+    "FirstClearDiamond": 50,
+    "FirstClearGoldFormula": "(63+9)*20"
+  },
+  {
+    "DungeonId": "dungeon_element_fire_tower",
+    "StageIndex": 64,
+    "DisplayLevel": 64,
+    "StaminaCost": 0,
+    "DropTableId": "",
+    "FirstClearDiamond": 50,
+    "FirstClearGoldFormula": "(64+9)*20"
+  },
+  {
+    "DungeonId": "dungeon_element_fire_tower",
+    "StageIndex": 65,
+    "DisplayLevel": 65,
+    "StaminaCost": 0,
+    "DropTableId": "",
+    "FirstClearDiamond": 200,
+    "FirstClearGoldFormula": "(65+9)*20"
+  },
+  {
+    "DungeonId": "dungeon_element_fire_tower",
+    "StageIndex": 66,
+    "DisplayLevel": 66,
+    "StaminaCost": 0,
+    "DropTableId": "",
+    "FirstClearDiamond": 50,
+    "FirstClearGoldFormula": "(66+9)*20"
+  },
+  {
+    "DungeonId": "dungeon_element_fire_tower",
+    "StageIndex": 67,
+    "DisplayLevel": 67,
+    "StaminaCost": 0,
+    "DropTableId": "",
+    "FirstClearDiamond": 50,
+    "FirstClearGoldFormula": "(67+9)*20"
+  },
+  {
+    "DungeonId": "dungeon_element_fire_tower",
+    "StageIndex": 68,
+    "DisplayLevel": 68,
+    "StaminaCost": 0,
+    "DropTableId": "",
+    "FirstClearDiamond": 50,
+    "FirstClearGoldFormula": "(68+9)*20"
+  },
+  {
+    "DungeonId": "dungeon_element_fire_tower",
+    "StageIndex": 69,
+    "DisplayLevel": 69,
+    "StaminaCost": 0,
+    "DropTableId": "",
+    "FirstClearDiamond": 50,
+    "FirstClearGoldFormula": "(69+9)*20"
+  },
+  {
+    "DungeonId": "dungeon_element_fire_tower",
+    "StageIndex": 70,
+    "DisplayLevel": 70,
+    "StaminaCost": 0,
+    "DropTableId": "",
+    "FirstClearDiamond": 200,
+    "FirstClearGoldFormula": "(70+9)*20"
+  },
+  {
+    "DungeonId": "dungeon_element_fire_tower",
+    "StageIndex": 71,
+    "DisplayLevel": 71,
+    "StaminaCost": 0,
+    "DropTableId": "",
+    "FirstClearDiamond": 50,
+    "FirstClearGoldFormula": "(71+9)*20"
+  },
+  {
+    "DungeonId": "dungeon_element_fire_tower",
+    "StageIndex": 72,
+    "DisplayLevel": 72,
+    "StaminaCost": 0,
+    "DropTableId": "",
+    "FirstClearDiamond": 50,
+    "FirstClearGoldFormula": "(72+9)*20"
+  },
+  {
+    "DungeonId": "dungeon_element_fire_tower",
+    "StageIndex": 73,
+    "DisplayLevel": 73,
+    "StaminaCost": 0,
+    "DropTableId": "",
+    "FirstClearDiamond": 50,
+    "FirstClearGoldFormula": "(73+9)*20"
+  },
+  {
+    "DungeonId": "dungeon_element_fire_tower",
+    "StageIndex": 74,
+    "DisplayLevel": 74,
+    "StaminaCost": 0,
+    "DropTableId": "",
+    "FirstClearDiamond": 50,
+    "FirstClearGoldFormula": "(74+9)*20"
+  },
+  {
+    "DungeonId": "dungeon_element_fire_tower",
+    "StageIndex": 75,
+    "DisplayLevel": 75,
+    "StaminaCost": 0,
+    "DropTableId": "",
+    "FirstClearDiamond": 200,
+    "FirstClearGoldFormula": "(75+9)*20"
+  },
+  {
+    "DungeonId": "dungeon_element_fire_tower",
+    "StageIndex": 76,
+    "DisplayLevel": 76,
+    "StaminaCost": 0,
+    "DropTableId": "",
+    "FirstClearDiamond": 50,
+    "FirstClearGoldFormula": "(76+9)*20"
+  },
+  {
+    "DungeonId": "dungeon_element_fire_tower",
+    "StageIndex": 77,
+    "DisplayLevel": 77,
+    "StaminaCost": 0,
+    "DropTableId": "",
+    "FirstClearDiamond": 50,
+    "FirstClearGoldFormula": "(77+9)*20"
+  },
+  {
+    "DungeonId": "dungeon_element_fire_tower",
+    "StageIndex": 78,
+    "DisplayLevel": 78,
+    "StaminaCost": 0,
+    "DropTableId": "",
+    "FirstClearDiamond": 50,
+    "FirstClearGoldFormula": "(78+9)*20"
+  },
+  {
+    "DungeonId": "dungeon_element_fire_tower",
+    "StageIndex": 79,
+    "DisplayLevel": 79,
+    "StaminaCost": 0,
+    "DropTableId": "",
+    "FirstClearDiamond": 50,
+    "FirstClearGoldFormula": "(79+9)*20"
+  },
+  {
+    "DungeonId": "dungeon_element_fire_tower",
+    "StageIndex": 80,
+    "DisplayLevel": 80,
+    "StaminaCost": 0,
+    "DropTableId": "",
+    "FirstClearDiamond": 200,
+    "FirstClearGoldFormula": "(80+9)*20"
+  },
+  {
+    "DungeonId": "dungeon_element_fire_tower",
+    "StageIndex": 81,
+    "DisplayLevel": 81,
+    "StaminaCost": 0,
+    "DropTableId": "",
+    "FirstClearDiamond": 50,
+    "FirstClearGoldFormula": "(81+9)*20"
+  },
+  {
+    "DungeonId": "dungeon_element_fire_tower",
+    "StageIndex": 82,
+    "DisplayLevel": 82,
+    "StaminaCost": 0,
+    "DropTableId": "",
+    "FirstClearDiamond": 50,
+    "FirstClearGoldFormula": "(82+9)*20"
+  },
+  {
+    "DungeonId": "dungeon_element_fire_tower",
+    "StageIndex": 83,
+    "DisplayLevel": 83,
+    "StaminaCost": 0,
+    "DropTableId": "",
+    "FirstClearDiamond": 50,
+    "FirstClearGoldFormula": "(83+9)*20"
+  },
+  {
+    "DungeonId": "dungeon_element_fire_tower",
+    "StageIndex": 84,
+    "DisplayLevel": 84,
+    "StaminaCost": 0,
+    "DropTableId": "",
+    "FirstClearDiamond": 50,
+    "FirstClearGoldFormula": "(84+9)*20"
+  },
+  {
+    "DungeonId": "dungeon_element_fire_tower",
+    "StageIndex": 85,
+    "DisplayLevel": 85,
+    "StaminaCost": 0,
+    "DropTableId": "",
+    "FirstClearDiamond": 200,
+    "FirstClearGoldFormula": "(85+9)*20"
+  },
+  {
+    "DungeonId": "dungeon_element_fire_tower",
+    "StageIndex": 86,
+    "DisplayLevel": 86,
+    "StaminaCost": 0,
+    "DropTableId": "",
+    "FirstClearDiamond": 50,
+    "FirstClearGoldFormula": "(86+9)*20"
+  },
+  {
+    "DungeonId": "dungeon_element_fire_tower",
+    "StageIndex": 87,
+    "DisplayLevel": 87,
+    "StaminaCost": 0,
+    "DropTableId": "",
+    "FirstClearDiamond": 50,
+    "FirstClearGoldFormula": "(87+9)*20"
+  },
+  {
+    "DungeonId": "dungeon_element_fire_tower",
+    "StageIndex": 88,
+    "DisplayLevel": 88,
+    "StaminaCost": 0,
+    "DropTableId": "",
+    "FirstClearDiamond": 50,
+    "FirstClearGoldFormula": "(88+9)*20"
+  },
+  {
+    "DungeonId": "dungeon_element_fire_tower",
+    "StageIndex": 89,
+    "DisplayLevel": 89,
+    "StaminaCost": 0,
+    "DropTableId": "",
+    "FirstClearDiamond": 50,
+    "FirstClearGoldFormula": "(89+9)*20"
+  },
+  {
+    "DungeonId": "dungeon_element_fire_tower",
+    "StageIndex": 90,
+    "DisplayLevel": 90,
+    "StaminaCost": 0,
+    "DropTableId": "",
+    "FirstClearDiamond": 200,
+    "FirstClearGoldFormula": "(90+9)*20"
+  },
+  {
+    "DungeonId": "dungeon_element_fire_tower",
+    "StageIndex": 91,
+    "DisplayLevel": 91,
+    "StaminaCost": 0,
+    "DropTableId": "",
+    "FirstClearDiamond": 50,
+    "FirstClearGoldFormula": "(91+9)*20"
+  },
+  {
+    "DungeonId": "dungeon_element_fire_tower",
+    "StageIndex": 92,
+    "DisplayLevel": 92,
+    "StaminaCost": 0,
+    "DropTableId": "",
+    "FirstClearDiamond": 50,
+    "FirstClearGoldFormula": "(92+9)*20"
+  },
+  {
+    "DungeonId": "dungeon_element_fire_tower",
+    "StageIndex": 93,
+    "DisplayLevel": 93,
+    "StaminaCost": 0,
+    "DropTableId": "",
+    "FirstClearDiamond": 50,
+    "FirstClearGoldFormula": "(93+9)*20"
+  },
+  {
+    "DungeonId": "dungeon_element_fire_tower",
+    "StageIndex": 94,
+    "DisplayLevel": 94,
+    "StaminaCost": 0,
+    "DropTableId": "",
+    "FirstClearDiamond": 50,
+    "FirstClearGoldFormula": "(94+9)*20"
+  },
+  {
+    "DungeonId": "dungeon_element_fire_tower",
+    "StageIndex": 95,
+    "DisplayLevel": 95,
+    "StaminaCost": 0,
+    "DropTableId": "",
+    "FirstClearDiamond": 200,
+    "FirstClearGoldFormula": "(95+9)*20"
+  },
+  {
+    "DungeonId": "dungeon_element_fire_tower",
+    "StageIndex": 96,
+    "DisplayLevel": 96,
+    "StaminaCost": 0,
+    "DropTableId": "",
+    "FirstClearDiamond": 50,
+    "FirstClearGoldFormula": "(96+9)*20"
+  },
+  {
+    "DungeonId": "dungeon_element_fire_tower",
+    "StageIndex": 97,
+    "DisplayLevel": 97,
+    "StaminaCost": 0,
+    "DropTableId": "",
+    "FirstClearDiamond": 50,
+    "FirstClearGoldFormula": "(97+9)*20"
+  },
+  {
+    "DungeonId": "dungeon_element_fire_tower",
+    "StageIndex": 98,
+    "DisplayLevel": 98,
+    "StaminaCost": 0,
+    "DropTableId": "",
+    "FirstClearDiamond": 50,
+    "FirstClearGoldFormula": "(98+9)*20"
+  },
+  {
+    "DungeonId": "dungeon_element_fire_tower",
+    "StageIndex": 99,
+    "DisplayLevel": 99,
+    "StaminaCost": 0,
+    "DropTableId": "",
+    "FirstClearDiamond": 50,
+    "FirstClearGoldFormula": "(99+9)*20"
+  },
+  {
     "DungeonId": "dungeon_element_wind_tower",
     "StageIndex": 1,
     "DisplayLevel": 1,
@@ -1915,5 +2617,356 @@
     "DropTableId": "",
     "FirstClearDiamond": 200,
     "FirstClearGoldFormula": "(60+9)*20"
+  },
+  {
+    "DungeonId": "dungeon_element_wind_tower",
+    "StageIndex": 61,
+    "DisplayLevel": 61,
+    "StaminaCost": 0,
+    "DropTableId": "",
+    "FirstClearDiamond": 50,
+    "FirstClearGoldFormula": "(61+9)*20"
+  },
+  {
+    "DungeonId": "dungeon_element_wind_tower",
+    "StageIndex": 62,
+    "DisplayLevel": 62,
+    "StaminaCost": 0,
+    "DropTableId": "",
+    "FirstClearDiamond": 50,
+    "FirstClearGoldFormula": "(62+9)*20"
+  },
+  {
+    "DungeonId": "dungeon_element_wind_tower",
+    "StageIndex": 63,
+    "DisplayLevel": 63,
+    "StaminaCost": 0,
+    "DropTableId": "",
+    "FirstClearDiamond": 50,
+    "FirstClearGoldFormula": "(63+9)*20"
+  },
+  {
+    "DungeonId": "dungeon_element_wind_tower",
+    "StageIndex": 64,
+    "DisplayLevel": 64,
+    "StaminaCost": 0,
+    "DropTableId": "",
+    "FirstClearDiamond": 50,
+    "FirstClearGoldFormula": "(64+9)*20"
+  },
+  {
+    "DungeonId": "dungeon_element_wind_tower",
+    "StageIndex": 65,
+    "DisplayLevel": 65,
+    "StaminaCost": 0,
+    "DropTableId": "",
+    "FirstClearDiamond": 200,
+    "FirstClearGoldFormula": "(65+9)*20"
+  },
+  {
+    "DungeonId": "dungeon_element_wind_tower",
+    "StageIndex": 66,
+    "DisplayLevel": 66,
+    "StaminaCost": 0,
+    "DropTableId": "",
+    "FirstClearDiamond": 50,
+    "FirstClearGoldFormula": "(66+9)*20"
+  },
+  {
+    "DungeonId": "dungeon_element_wind_tower",
+    "StageIndex": 67,
+    "DisplayLevel": 67,
+    "StaminaCost": 0,
+    "DropTableId": "",
+    "FirstClearDiamond": 50,
+    "FirstClearGoldFormula": "(67+9)*20"
+  },
+  {
+    "DungeonId": "dungeon_element_wind_tower",
+    "StageIndex": 68,
+    "DisplayLevel": 68,
+    "StaminaCost": 0,
+    "DropTableId": "",
+    "FirstClearDiamond": 50,
+    "FirstClearGoldFormula": "(68+9)*20"
+  },
+  {
+    "DungeonId": "dungeon_element_wind_tower",
+    "StageIndex": 69,
+    "DisplayLevel": 69,
+    "StaminaCost": 0,
+    "DropTableId": "",
+    "FirstClearDiamond": 50,
+    "FirstClearGoldFormula": "(69+9)*20"
+  },
+  {
+    "DungeonId": "dungeon_element_wind_tower",
+    "StageIndex": 70,
+    "DisplayLevel": 70,
+    "StaminaCost": 0,
+    "DropTableId": "",
+    "FirstClearDiamond": 200,
+    "FirstClearGoldFormula": "(70+9)*20"
+  },
+  {
+    "DungeonId": "dungeon_element_wind_tower",
+    "StageIndex": 71,
+    "DisplayLevel": 71,
+    "StaminaCost": 0,
+    "DropTableId": "",
+    "FirstClearDiamond": 50,
+    "FirstClearGoldFormula": "(71+9)*20"
+  },
+  {
+    "DungeonId": "dungeon_element_wind_tower",
+    "StageIndex": 72,
+    "DisplayLevel": 72,
+    "StaminaCost": 0,
+    "DropTableId": "",
+    "FirstClearDiamond": 50,
+    "FirstClearGoldFormula": "(72+9)*20"
+  },
+  {
+    "DungeonId": "dungeon_element_wind_tower",
+    "StageIndex": 73,
+    "DisplayLevel": 73,
+    "StaminaCost": 0,
+    "DropTableId": "",
+    "FirstClearDiamond": 50,
+    "FirstClearGoldFormula": "(73+9)*20"
+  },
+  {
+    "DungeonId": "dungeon_element_wind_tower",
+    "StageIndex": 74,
+    "DisplayLevel": 74,
+    "StaminaCost": 0,
+    "DropTableId": "",
+    "FirstClearDiamond": 50,
+    "FirstClearGoldFormula": "(74+9)*20"
+  },
+  {
+    "DungeonId": "dungeon_element_wind_tower",
+    "StageIndex": 75,
+    "DisplayLevel": 75,
+    "StaminaCost": 0,
+    "DropTableId": "",
+    "FirstClearDiamond": 200,
+    "FirstClearGoldFormula": "(75+9)*20"
+  },
+  {
+    "DungeonId": "dungeon_element_wind_tower",
+    "StageIndex": 76,
+    "DisplayLevel": 76,
+    "StaminaCost": 0,
+    "DropTableId": "",
+    "FirstClearDiamond": 50,
+    "FirstClearGoldFormula": "(76+9)*20"
+  },
+  {
+    "DungeonId": "dungeon_element_wind_tower",
+    "StageIndex": 77,
+    "DisplayLevel": 77,
+    "StaminaCost": 0,
+    "DropTableId": "",
+    "FirstClearDiamond": 50,
+    "FirstClearGoldFormula": "(77+9)*20"
+  },
+  {
+    "DungeonId": "dungeon_element_wind_tower",
+    "StageIndex": 78,
+    "DisplayLevel": 78,
+    "StaminaCost": 0,
+    "DropTableId": "",
+    "FirstClearDiamond": 50,
+    "FirstClearGoldFormula": "(78+9)*20"
+  },
+  {
+    "DungeonId": "dungeon_element_wind_tower",
+    "StageIndex": 79,
+    "DisplayLevel": 79,
+    "StaminaCost": 0,
+    "DropTableId": "",
+    "FirstClearDiamond": 50,
+    "FirstClearGoldFormula": "(79+9)*20"
+  },
+  {
+    "DungeonId": "dungeon_element_wind_tower",
+    "StageIndex": 80,
+    "DisplayLevel": 80,
+    "StaminaCost": 0,
+    "DropTableId": "",
+    "FirstClearDiamond": 200,
+    "FirstClearGoldFormula": "(80+9)*20"
+  },
+  {
+    "DungeonId": "dungeon_element_wind_tower",
+    "StageIndex": 81,
+    "DisplayLevel": 81,
+    "StaminaCost": 0,
+    "DropTableId": "",
+    "FirstClearDiamond": 50,
+    "FirstClearGoldFormula": "(81+9)*20"
+  },
+  {
+    "DungeonId": "dungeon_element_wind_tower",
+    "StageIndex": 82,
+    "DisplayLevel": 82,
+    "StaminaCost": 0,
+    "DropTableId": "",
+    "FirstClearDiamond": 50,
+    "FirstClearGoldFormula": "(82+9)*20"
+  },
+  {
+    "DungeonId": "dungeon_element_wind_tower",
+    "StageIndex": 83,
+    "DisplayLevel": 83,
+    "StaminaCost": 0,
+    "DropTableId": "",
+    "FirstClearDiamond": 50,
+    "FirstClearGoldFormula": "(83+9)*20"
+  },
+  {
+    "DungeonId": "dungeon_element_wind_tower",
+    "StageIndex": 84,
+    "DisplayLevel": 84,
+    "StaminaCost": 0,
+    "DropTableId": "",
+    "FirstClearDiamond": 50,
+    "FirstClearGoldFormula": "(84+9)*20"
+  },
+  {
+    "DungeonId": "dungeon_element_wind_tower",
+    "StageIndex": 85,
+    "DisplayLevel": 85,
+    "StaminaCost": 0,
+    "DropTableId": "",
+    "FirstClearDiamond": 200,
+    "FirstClearGoldFormula": "(85+9)*20"
+  },
+  {
+    "DungeonId": "dungeon_element_wind_tower",
+    "StageIndex": 86,
+    "DisplayLevel": 86,
+    "StaminaCost": 0,
+    "DropTableId": "",
+    "FirstClearDiamond": 50,
+    "FirstClearGoldFormula": "(86+9)*20"
+  },
+  {
+    "DungeonId": "dungeon_element_wind_tower",
+    "StageIndex": 87,
+    "DisplayLevel": 87,
+    "StaminaCost": 0,
+    "DropTableId": "",
+    "FirstClearDiamond": 50,
+    "FirstClearGoldFormula": "(87+9)*20"
+  },
+  {
+    "DungeonId": "dungeon_element_wind_tower",
+    "StageIndex": 88,
+    "DisplayLevel": 88,
+    "StaminaCost": 0,
+    "DropTableId": "",
+    "FirstClearDiamond": 50,
+    "FirstClearGoldFormula": "(88+9)*20"
+  },
+  {
+    "DungeonId": "dungeon_element_wind_tower",
+    "StageIndex": 89,
+    "DisplayLevel": 89,
+    "StaminaCost": 0,
+    "DropTableId": "",
+    "FirstClearDiamond": 50,
+    "FirstClearGoldFormula": "(89+9)*20"
+  },
+  {
+    "DungeonId": "dungeon_element_wind_tower",
+    "StageIndex": 90,
+    "DisplayLevel": 90,
+    "StaminaCost": 0,
+    "DropTableId": "",
+    "FirstClearDiamond": 200,
+    "FirstClearGoldFormula": "(90+9)*20"
+  },
+  {
+    "DungeonId": "dungeon_element_wind_tower",
+    "StageIndex": 91,
+    "DisplayLevel": 91,
+    "StaminaCost": 0,
+    "DropTableId": "",
+    "FirstClearDiamond": 50,
+    "FirstClearGoldFormula": "(91+9)*20"
+  },
+  {
+    "DungeonId": "dungeon_element_wind_tower",
+    "StageIndex": 92,
+    "DisplayLevel": 92,
+    "StaminaCost": 0,
+    "DropTableId": "",
+    "FirstClearDiamond": 50,
+    "FirstClearGoldFormula": "(92+9)*20"
+  },
+  {
+    "DungeonId": "dungeon_element_wind_tower",
+    "StageIndex": 93,
+    "DisplayLevel": 93,
+    "StaminaCost": 0,
+    "DropTableId": "",
+    "FirstClearDiamond": 50,
+    "FirstClearGoldFormula": "(93+9)*20"
+  },
+  {
+    "DungeonId": "dungeon_element_wind_tower",
+    "StageIndex": 94,
+    "DisplayLevel": 94,
+    "StaminaCost": 0,
+    "DropTableId": "",
+    "FirstClearDiamond": 50,
+    "FirstClearGoldFormula": "(94+9)*20"
+  },
+  {
+    "DungeonId": "dungeon_element_wind_tower",
+    "StageIndex": 95,
+    "DisplayLevel": 95,
+    "StaminaCost": 0,
+    "DropTableId": "",
+    "FirstClearDiamond": 200,
+    "FirstClearGoldFormula": "(95+9)*20"
+  },
+  {
+    "DungeonId": "dungeon_element_wind_tower",
+    "StageIndex": 96,
+    "DisplayLevel": 96,
+    "StaminaCost": 0,
+    "DropTableId": "",
+    "FirstClearDiamond": 50,
+    "FirstClearGoldFormula": "(96+9)*20"
+  },
+  {
+    "DungeonId": "dungeon_element_wind_tower",
+    "StageIndex": 97,
+    "DisplayLevel": 97,
+    "StaminaCost": 0,
+    "DropTableId": "",
+    "FirstClearDiamond": 50,
+    "FirstClearGoldFormula": "(97+9)*20"
+  },
+  {
+    "DungeonId": "dungeon_element_wind_tower",
+    "StageIndex": 98,
+    "DisplayLevel": 98,
+    "StaminaCost": 0,
+    "DropTableId": "",
+    "FirstClearDiamond": 50,
+    "FirstClearGoldFormula": "(98+9)*20"
+  },
+  {
+    "DungeonId": "dungeon_element_wind_tower",
+    "StageIndex": 99,
+    "DisplayLevel": 99,
+    "StaminaCost": 0,
+    "DropTableId": "",
+    "FirstClearDiamond": 50,
+    "FirstClearGoldFormula": "(99+9)*20"
   }
 ]

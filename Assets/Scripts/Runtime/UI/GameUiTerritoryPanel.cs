@@ -345,7 +345,7 @@ namespace SuperTower.Runtime.UI
                 : Tr("TXT_UI_TERRITORY_CLEAR_LOG", result.ClearedFloor, result.LegionReputationGained));
             if (!string.IsNullOrWhiteSpace(result.InscriptionInstanceId))
             {
-                AddLog((result.FirstClear ? "首次通关奖励：" : "重复挑战掉落：") + "成品印记 x1");
+                AddLog((result.FirstClear ? "首次通关奖励：" : "重复挑战掉落：") + "成品装备 x1");
             }
             if (result.PendingGuardChoice)
             {

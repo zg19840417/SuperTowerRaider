@@ -474,7 +474,7 @@ namespace SuperTower.Runtime.Territory
         private InscriptionBookRecord PickInscriptionTemplate(TerritoryDefinitionRecord definition, int floor)
         {
             var qualityId = floor >= 23 ? "UR" : floor >= 15 ? "SSR" : floor >= 5 ? "SR" : "R";
-            var preferredType = string.IsNullOrWhiteSpace(definition.RequiredElement) ? string.Empty : ElementToInscriptionType(definition.RequiredElement);
+            var preferredBias = string.IsNullOrWhiteSpace(definition.RequiredElement) ? string.Empty : ElementToInscriptionBias(definition.RequiredElement);
             var candidates = new List<InscriptionBookRecord>();
             foreach (var template in store.InscriptionBooks)
             {
@@ -483,7 +483,12 @@ namespace SuperTower.Runtime.Territory
                     continue;
                 }
 
-                if (!string.IsNullOrWhiteSpace(preferredType) && template.InscriptionType != preferredType)
+                if (!IsPastTimeSpaceEquipmentType(template.InscriptionType))
+                {
+                    continue;
+                }
+
+                if (!string.IsNullOrWhiteSpace(preferredBias) && !template.InscriptionType.EndsWith(preferredBias, StringComparison.Ordinal))
                 {
                     continue;
                 }
@@ -511,7 +516,13 @@ namespace SuperTower.Runtime.Territory
             return candidates[index];
         }
 
-        private static string ElementToInscriptionType(string element)
+        private static bool IsPastTimeSpaceEquipmentType(string inscriptionType)
+        {
+            return !string.IsNullOrWhiteSpace(inscriptionType)
+                && inscriptionType.StartsWith("Hands", StringComparison.Ordinal);
+        }
+
+        private static string ElementToInscriptionBias(string element)
         {
             switch (element)
             {

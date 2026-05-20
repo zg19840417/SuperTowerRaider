@@ -37,7 +37,10 @@ namespace SuperTower.Runtime.Smoke
             RunCase(result, "Tutorial reward characters and battle tags", TestTutorialMilestones);
             RunCase(result, "军团声望与金币培养", TestLegionReputationAndTraining);
             RunCase(result, "鍏冪礌鍏嬪埗浼ゅ", TestElementDamageMultiplier);
-            RunCase(result, "职业特效格挡", TestProfessionBlock);
+            RunCase(result, "Defense profession has no block mitigation", TestDefenseProfessionHasNoBlockMitigation);
+            RunCase(result, "职业属性加成进入最终属性", TestProfessionStatBonusInFinalStats);
+            RunCase(result, "精英和首领使用全能职业", TestProminentEnemiesUseAllRoundProfession);
+            RunCase(result, "辅助职业不自带追击", TestSupportProfessionDoesNotSecondAction);
             RunCase(result, "榛樿鐩爣閫夋嫨浼樺厛绾?", TestDefaultTargetPriority);
             RunCase(result, "Battle unit ids include side", TestBattleUnitIdsIncludeSide);
             RunCase(result, "Speed controls action frequency", TestSpeedControlsActionFrequency);
@@ -289,27 +292,49 @@ namespace SuperTower.Runtime.Smoke
             var win = new BattleResult { Status = BattleResultStatus.PlayerWin, EncounterType = "Monster" };
             var startGold = state.Gold;
             var monsterReward = runtime.SettleMonsterBattle(win);
-            Require(monsterReward.Gold == 50, "1层小怪首通金币应为重复金币 10 的 5 倍");
+            Require(monsterReward.Gold == 100, "1层小怪首通金币应为重复金币基准 10 的 10 倍");
             Require(state.Gold == startGold + monsterReward.Gold, "小怪金币应写入账号");
             state.StageProgress = 0;
             var repeatGoldBefore = state.Gold;
             var repeatMonsterReward = runtime.SettleMonsterBattle(win);
-            Require(repeatMonsterReward.Gold >= 8 && repeatMonsterReward.Gold <= 12, "1层小怪重复金币应在 10 金币基础上 0.8~1.2 浮动");
+            Require(repeatMonsterReward.Gold >= 8 && repeatMonsterReward.Gold <= 12, "1层小怪重复金币应在 9+层数的基准上 0.8~1.2 浮动");
             Require(state.Gold == repeatGoldBefore + repeatMonsterReward.Gold, "重复小怪金币应写入账号");
+            Require(runtime.CanChallengeBoss(), "打完首领前最后一个小关后应进入可挑战首领状态");
+            Require(!runtime.CanAdvanceTowerStage(), "首领胜利前不应进入下一层状态");
 
-            state.StageProgress = store.TowerStageById[state.CurrentStage].ProgressRequired;
+            state.StageProgress = Math.Max(0, TowerStageRoute.GetSubStageCount(state.CurrentStage) - 1);
             var goldBeforeBoss = state.Gold;
             var diamondBeforeBoss = state.Diamond;
             var bossReward = runtime.SettleBossBattle(new BattleResult { Status = BattleResultStatus.PlayerWin, EncounterType = "Boss" });
-            Require(bossReward.Gold == 50, "1层 BOSS 首通金币应为重复金币 10 的 5 倍");
+            Require(bossReward.Gold == 100, "1层 BOSS 首通金币应为重复金币基准 10 的 10 倍");
             Require(bossReward.Diamond == 100, "BOSS 应掉落 100 钻石");
-            Require(!bossReward.StageAdvanced, "BOSS 胜利不应自动进入下一层");
-            Require(bossReward.NextStageReady, "BOSS 胜利后应标记可以手动进入下一层");
-            Require(state.CurrentStage == 1, "BOSS 胜利后仍应停留在当前层重复刷");
-            Require(state.TowerNextStageReady, "BOSS 胜利后下一层按钮应可用");
+            Require(!bossReward.StageAdvanced, "BOSS 结算本身不直接改层，由 UI 决定自动或手动进层");
+            Require(bossReward.NextStageReady, "第1层 BOSS 胜利后应标记可以手动进入下一层");
+            Require(state.CurrentStage == 1, "第1层 BOSS 胜利后仍应停留在当前层等待教学按钮");
+            Require(state.TowerNextStageReady, "第1层 BOSS 胜利后下一层按钮应可用");
             Require(state.Gold == goldBeforeBoss + bossReward.Gold, "BOSS 金币应写入账号");
             Require(state.Diamond == diamondBeforeBoss + 100, "BOSS 钻石应写入账号");
             Require(bossReward.Characters.Count == 0, "第 1 层 BOSS 不应固定掉落角色");
+            Require(runtime.CanAdvanceTowerStage(), "第1层首领胜利后应等待玩家点击下一层");
+            runtime.AdvanceTowerStage();
+
+            state.StageProgress = Math.Max(0, TowerStageRoute.GetSubStageCount(2) - 1);
+            state.TowerNextStageReady = false;
+            runtime.SettleBossBattle(new BattleResult { Status = BattleResultStatus.PlayerWin, EncounterType = TowerStageRoute.EncounterBoss });
+            Require(state.CurrentStage == 2, "第2层首领胜利后仍应停留本层等待点击下一层");
+            Require(state.TowerNextStageReady, "第2层首领胜利后应显示下一层按钮");
+            Require(runtime.AdvanceTowerStage(), "第2层首领胜利后应允许玩家点击下一层");
+            Require(state.CurrentStage == 3, "点击下一层后应到第3层");
+
+            state.CurrentStage = 4;
+            state.StageProgress = Math.Max(0, TowerStageRoute.GetSubStageCount(4) - 1);
+            state.TowerNextStageReady = false;
+            runtime.SettleBossBattle(new BattleResult { Status = BattleResultStatus.EnemyWin, EncounterType = TowerStageRoute.EncounterBoss });
+            Require(state.StageProgress == 0, "首领挑战失败后应回到本层第1小关");
+            state.StageProgress = Math.Max(0, TowerStageRoute.GetSubStageCount(4) - 1);
+            runtime.SettleBossBattle(new BattleResult { Status = BattleResultStatus.PlayerWin, EncounterType = TowerStageRoute.EncounterBoss });
+            Require(state.TowerNextStageReady, "击败首领后应显示下一层按钮");
+            Require(state.CurrentStage == 4, "击败首领后未点击下一层前应停留本层");
 
             RequireFindEliteEncounter();
         }
@@ -329,28 +354,28 @@ namespace SuperTower.Runtime.Smoke
             runtime.AdvanceTowerStage();
 
             ClearTowerStage(runtime, 3);
-            Require(state.Inscriptions.Exists(inscription => inscription.InscriptionType == "Defense"), "第3层首通应提供防御型印记");
+            Require(state.Inscriptions.Exists(inscription => inscription.TemplateId == "book_energy_weapon_atkpercent_r" && inscription.InscriptionType == "Weapon"), "第3层首通应提供R祝福武器");
             runtime.AdvanceTowerStage();
 
             ClearTowerStage(runtime, 4);
-            Require(state.Inscriptions.Exists(inscription => inscription.InscriptionType == "Support"), "第4层首通应提供辅助型印记");
+            Require(state.Inscriptions.Exists(inscription => inscription.TemplateId == "book_swift_weapon_atkpercent_r" && inscription.InscriptionType == "Weapon"), "第4层首通应提供R迅速武器");
             runtime.AdvanceTowerStage();
 
             ClearTowerStage(runtime, 5);
-            var fireWarbear = state.Characters.Find(character => character.ModelId == "char_sw_fire_warbear");
-            Require(fireWarbear != null, "第5层首领应奖励火战熊");
-            Require(fireWarbear.Row == "Back" && fireWarbear.Column == 2, "火战熊默认应放在中路后排，供新手引导调整");
+            var waterWarbear = state.Characters.Find(character => character.ModelId == "char_sw_water_warbear");
+            Require(waterWarbear != null, "第5层首领应奖励水战熊");
+            Require(waterWarbear.Row == "Back" && waterWarbear.Column == 3, "水战熊默认应放在下路后排，供新手引导调整");
             runtime.AdvanceTowerStage();
 
             ClearTowerStage(runtime, 6);
-            Require(state.Inscriptions.Exists(inscription => inscription.InscriptionType == "Attack"), "第6层首通应提供攻击型印记");
+            Require(state.Inscriptions.Exists(inscription => inscription.TemplateId == "book_fatal_weapon_atkpercent_r" && inscription.InscriptionType == "Weapon"), "第6层首通应提供R猛攻武器");
             runtime.AdvanceTowerStage();
 
             ClearTowerStage(runtime, 7);
             runtime.AdvanceTowerStage();
 
             ClearTowerStage(runtime, 8);
-            Require(state.Inscriptions.Exists(inscription => inscription.InscriptionType == "Defense"), "第8层首通应再次提供防御型印记");
+            Require(state.Inscriptions.Exists(inscription => inscription.TemplateId == "book_energy_weapon_atkpercent_r" && inscription.InscriptionType == "Weapon"), "第8层首通应再次提供R祝福武器");
             runtime.AdvanceTowerStage();
 
             ClearTowerStage(runtime, 9);
@@ -367,7 +392,7 @@ namespace SuperTower.Runtime.Smoke
             runtime.State.TowerNextStageReady = false;
             var reward = runtime.SettleBossBattle(new BattleResult { Status = BattleResultStatus.PlayerWin, EncounterType = TowerStageRoute.EncounterBoss });
             Require(reward != null, "首领结算应返回奖励");
-            Require(runtime.State.TowerNextStageReady, "第 " + stage + " 层首领胜利后应进入可下一层状态");
+            Require(runtime.State.TowerNextStageReady, "第 " + stage + " 层首领结算后应进入可下一层状态");
         }
 
         private void RequireFindEliteEncounter()
@@ -388,6 +413,7 @@ namespace SuperTower.Runtime.Smoke
                 Require(elite.Element == "Light" || elite.Element == "Dark", "精英怪应来自光/暗元素");
                 Require(Math.Abs(elite.HpStatMultiplier - 1.8f) <= 0.001f, "精英生命修正应为 2单位强度乘等级生命系数");
                 Require(Math.Abs(elite.AtkStatMultiplier - 1.08f) <= 0.001f, "精英攻击修正应为 1.5倍乘等级攻击系数");
+                Require(Math.Abs(elite.DefStatMultiplier - 1f) <= 0.001f, "精英历史防御倍率兼容字段应保持默认值");
                 Require(Math.Abs(elite.SpdStatMultiplier - 1f) <= 0.001f, "精英速度不应额外修正");
                 foreach (var enemy in setup.Enemies)
                 {
@@ -416,6 +442,7 @@ namespace SuperTower.Runtime.Smoke
             Require(setup.Enemies[0].Element == "Light" || setup.Enemies[0].Element == "Dark", "BOSS 只能是光或暗元素");
             Require(Math.Abs(setup.Enemies[0].HpStatMultiplier - 0.82f) <= 0.001f, "第 1 层首领生命应为 2.5单位强度的 40% 乘等级生命系数");
             Require(Math.Abs(setup.Enemies[0].AtkStatMultiplier - 0.42f) <= 0.001f, "第 1 层首领攻击应为 1.75倍攻击的 40% 乘等级攻击系数");
+            Require(Math.Abs(setup.Enemies[0].DefStatMultiplier - 1f) <= 0.001f, "第 1 层首领历史防御倍率兼容字段应保持默认值");
             Require(Math.Abs(setup.Enemies[0].SpdStatMultiplier - 1f) <= 0.001f, "BOSS 速度不应额外修正");
             for (var i = 1; i < setup.Enemies.Count; i++)
             {
@@ -423,14 +450,17 @@ namespace SuperTower.Runtime.Smoke
                 Require(setup.Enemies[i].Element != "Light" && setup.Enemies[i].Element != "Dark", "BOSS 战随从不能来自光/暗元素");
                 Require(Math.Abs(setup.Enemies[i].HpStatMultiplier - 0.328f) <= 0.001f, "第 1 层 BOSS 战随从应吃 40% 早期削弱和等级生命系数");
                 Require(Math.Abs(setup.Enemies[i].AtkStatMultiplier - 0.24f) <= 0.001f, "第 1 层 BOSS 战随从应吃 40% 早期削弱和等级攻击系数");
+                Require(Math.Abs(setup.Enemies[i].DefStatMultiplier - 1f) <= 0.001f, "第 1 层 BOSS 战随从历史防御倍率兼容字段应保持默认值");
             }
 
             var stageSix = factory.CreateBossBattle(6, new System.Collections.Generic.List<CharacterInstance> { player });
             Require(stageSix.Enemies.Count == 3, "第 6 层 BOSS 战也应生成 1 个首领 + 2 个小怪");
             Require(Math.Abs(stageSix.Enemies[0].HpStatMultiplier - 2.15f) <= 0.001f, "第 6 层首领生命应使用完整 2.5单位强度乘等级生命系数");
             Require(Math.Abs(stageSix.Enemies[0].AtkStatMultiplier - 1.1375f) <= 0.001f, "第 6 层首领攻击应使用 1.75倍攻击强度乘等级攻击系数");
+            Require(Math.Abs(stageSix.Enemies[0].DefStatMultiplier - 1f) <= 0.001f, "第 6 层首领历史防御倍率兼容字段应保持默认值");
             Require(Math.Abs(stageSix.Enemies[1].HpStatMultiplier - 0.86f) <= 0.001f, "第 6 层 BOSS 战随从应为 1单位强度乘等级生命系数");
             Require(Math.Abs(stageSix.Enemies[2].AtkStatMultiplier - 0.65f) <= 0.001f, "第 6 层 BOSS 战随从应为 1单位强度乘等级攻击系数");
+            Require(Math.Abs(stageSix.Enemies[1].DefStatMultiplier - 1f) <= 0.001f, "第 6 层 BOSS 战随从历史防御倍率兼容字段应保持默认值");
         }
 
         private static int GetEnemyUnitBudget(System.Collections.Generic.List<CharacterInstance> enemies)
@@ -502,7 +532,7 @@ namespace SuperTower.Runtime.Smoke
             Require(battle.Logs[0].TargetChanges[0].Value >= 104 && battle.Logs[0].TargetChanges[0].Value <= 156, "水打火应在 130% 伤害基础上 0.8~1.2 浮动");
         }
 
-        private void TestProfessionBlock()
+        private void TestDefenseProfessionHasNoBlockMitigation()
         {
             var player = CreateBattleTestCharacter("profession_player", "Support", "Water", 100, 300, 50);
             var enemy = CreateBattleTestCharacter("profession_enemy", "Defense", "Water", 1000, 10, 1);
@@ -514,14 +544,54 @@ namespace SuperTower.Runtime.Smoke
             Require(battle.Logs.Count > 0, "鑱屼笟鎴樻枟搴斾骇鐢熻鍔ㄦ棩蹇?");
             Require(battle.Logs[0].TargetChanges.Count > 0, "鑱屼笟鎴樻枟搴斾骇鐢熶激瀹虫棩蹇?");
             var change = battle.Logs[0].TargetChanges[0];
-            if (change.DisplayText == "格挡")
-            {
-                Require(change.Value >= 40 && change.Value <= 60, "防御职业触发格挡时应降低 50% 最终伤害");
-            }
-            else
-            {
-                Require(change.Value >= 80 && change.Value <= 120, "防御职业未触发格挡时不再提供直接减伤");
-            }
+            Require(change.DisplayText != "格挡", "Defense 职业不应再触发格挡浮字");
+            Require(change.Value >= 80 && change.Value <= 120, "Defense 职业不应再提供直接减伤");
+        }
+
+        private void TestSupportProfessionDoesNotSecondAction()
+        {
+            var player = CreateBattleTestCharacter("support_no_second_action_player", "Support", "Water", 1000, 10, 100);
+            var enemy = CreateBattleTestCharacter("support_no_second_action_enemy", "Support", "Water", 1000, 10, 1);
+            var battle = new BattleSimulator(store).Simulate(
+                new[] { player },
+                new[] { enemy },
+                new BattleOptions { RoundLimit = 1, RandomSeed = 1001 });
+
+            Require(
+                CountActorActions(battle, "player:support_no_second_action_player") == 1,
+                "辅助职业只应获得效果命中+15%，不应再有职业自带追击或二次行动");
+        }
+
+        private void TestProfessionStatBonusInFinalStats()
+        {
+            var calculator = new CharacterAttributeCalculator(store);
+            var attack = CreateBattleTestCharacter("profession_attack_bonus", RuntimeGameRules.ProfessionAttack, "Fire", 100, 10, 100);
+            var support = CreateBattleTestCharacter("profession_support_bonus", RuntimeGameRules.ProfessionSupport, "Wind", 100, 10, 100);
+            var defense = CreateBattleTestCharacter("profession_defense_bonus", RuntimeGameRules.ProfessionDefense, "Water", 100, 10, 100);
+            var allRound = CreateBattleTestCharacter("profession_allround_bonus", RuntimeGameRules.ProfessionAllRound, "Light", 100, 10, 100);
+
+            var attackStats = calculator.CalculateFinalStats(attack, CharacterStats.Zero);
+            var supportStats = calculator.CalculateFinalStats(support, CharacterStats.Zero);
+            var defenseStats = calculator.CalculateFinalStats(defense, CharacterStats.Zero);
+            var allRoundStats = calculator.CalculateFinalStats(allRound, CharacterStats.Zero);
+
+            Require(attackStats.CritRate == RuntimeGameRules.DefaultCritRatePercent + 15, "攻击职业最终属性应包含暴击几率+15%");
+            Require(supportStats.Accuracy == RuntimeGameRules.DefaultAccuracyPercent + 15, "辅助职业最终属性应包含效果命中+15%");
+            Require(defenseStats.CritRate == RuntimeGameRules.DefaultCritRatePercent, "防御职业不应获得暴击几率加成");
+            Require(defenseStats.Accuracy == RuntimeGameRules.DefaultAccuracyPercent, "防御职业不应获得效果命中加成");
+            Require(allRoundStats.CritRate == RuntimeGameRules.DefaultCritRatePercent + 15, "全能职业应获得攻击职业暴击加成");
+            Require(allRoundStats.Accuracy == RuntimeGameRules.DefaultAccuracyPercent + 15, "全能职业应获得辅助职业命中加成");
+        }
+
+        private void TestProminentEnemiesUseAllRoundProfession()
+        {
+            var player = CreateBattleTestCharacter("prominent_profession_player", "Defense", "Water", 1000, 100, 100);
+            var factory = new TowerBattleFactory(store, 1001);
+            var eliteSetup = factory.CreateMonsterBattle(10, 1, new List<CharacterInstance> { player });
+            var bossSetup = factory.CreateBossBattle(10, 3, new List<CharacterInstance> { player });
+
+            Require(eliteSetup.Enemies.Exists(enemy => enemy.EnemyType == "精英" && enemy.Profession == RuntimeGameRules.ProfessionAllRound), "精英单位应被设为全能职业");
+            Require(bossSetup.Enemies.Exists(enemy => enemy.EnemyType == "首领" && enemy.Profession == RuntimeGameRules.ProfessionAllRound), "首领单位应被设为全能职业");
         }
 
         private void TestDefaultTargetPriority()
@@ -911,6 +981,10 @@ namespace SuperTower.Runtime.Smoke
                 Aptitudes = new CharacterAptitudes(1000f, 1000f, 1000f),
                 MaxAptitudes = new CharacterAptitudes(1500f, 1000f, 1000f),
                 StatMultiplier = 1f,
+                HpStatMultiplier = 1f,
+                AtkStatMultiplier = 1f,
+                DefStatMultiplier = 1f,
+                SpdStatMultiplier = 1f,
                 SkillIds = Array.Empty<string>(),
                 TeamSlot = teamSlot,
                 Row = row,
@@ -939,6 +1013,10 @@ namespace SuperTower.Runtime.Smoke
                 Aptitudes = new CharacterAptitudes(1000f, 1000f, 1000f),
                 MaxAptitudes = new CharacterAptitudes(1500f, 1000f, 1000f),
                 StatMultiplier = 1f,
+                HpStatMultiplier = 1f,
+                AtkStatMultiplier = 1f,
+                DefStatMultiplier = 1f,
+                SpdStatMultiplier = 1f,
                 SkillIds = Array.Empty<string>(),
                 TeamSlot = 1,
                 Row = row,

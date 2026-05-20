@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Collections;
 using System.Collections.Generic;
 using System.Linq;
@@ -302,6 +302,24 @@ namespace SuperTower.Runtime.UI
             var pale = new Color(1f, 1f, 0.72f, 0.88f);
             var colors = new[] { hot, gold, green, amber, pale };
 
+            for (var i = 0; i < 5; i++)
+            {
+                var delay = i * 0.055f;
+                var phase = Mathf.PI * 2f * i / 5f;
+                var radius = 64f + i % 2 * 16f;
+                var height = i % 2 == 0 ? 158f : 136f;
+                var width = i % 2 == 0 ? 12f : 9f;
+                var color = i % 2 == 0 ? hot : pale;
+                result.Add(CreateRoleLevelUpSpiralLightParticle(parent, "LevelUpSpiralLight" + i, phase, radius, height, width, color, delay));
+            }
+
+            for (var i = 0; i < 4; i++)
+            {
+                var delay = 0.04f + i * 0.065f;
+                var phase = Mathf.PI * 2f * (i + 0.45f) / 4f;
+                result.Add(CreateRoleLevelUpSpiralLightParticle(parent, "LevelUpWarmLight" + i, phase, 42f + i * 9f, 112f, 7f, gold, delay));
+            }
+
             for (var i = 0; i < 38; i++)
             {
                 var angle = Mathf.PI * 2f * i / 38f + (i % 3) * 0.07f;
@@ -309,7 +327,7 @@ namespace SuperTower.Runtime.UI
                 var endRadius = 58f + i % 5 * 8f;
                 var start = new Vector2(Mathf.Cos(angle), Mathf.Sin(angle)) * startRadius + new Vector2(0f, -20f);
                 var end = new Vector2(Mathf.Cos(angle), Mathf.Sin(angle)) * endRadius + new Vector2(0f, 18f + i % 4 * 7f);
-                var sizeValue = i % 5 == 0 ? 8f : i % 5 == 1 ? 7f : i % 5 == 2 ? 6f : 5f;
+                var sizeValue = i % 5 == 0 ? 11f : i % 5 == 1 ? 9f : i % 5 == 2 ? 8f : 6f;
                 result.Add(CreateRoleLevelUpParticle(parent, "LevelUpPixelBurst" + i, start, end, new Vector2(sizeValue, sizeValue), colors[i % colors.Length], i * 0.006f, 0.46f + i % 3 * 0.04f, i * 23f, 0.85f, 0.45f));
             }
 
@@ -317,9 +335,9 @@ namespace SuperTower.Runtime.UI
             {
                 var lane = i % 11;
                 var x = -82f + lane * 16.4f + (i >= 11 ? 8f : 0f);
-                var start = new Vector2(x, -88f + i % 3 * 6f);
-                var end = new Vector2(x + (i % 2 == 0 ? -10f : 10f), 38f + i % 4 * 12f);
-                var sizeValue = i % 4 == 0 ? 6f : 5f;
+                var start = new Vector2(x, -104f + i % 3 * 6f);
+                var end = new Vector2(x + (i % 2 == 0 ? -18f : 18f), 70f + i % 4 * 15f);
+                var sizeValue = i % 4 == 0 ? 9f : 7f;
                 result.Add(CreateRoleLevelUpParticle(parent, "LevelUpRisingPixel" + i, start, end, new Vector2(sizeValue, sizeValue), colors[(i + 2) % colors.Length], 0.04f + i * 0.009f, 0.58f, i * 31f, 0.75f, 0.35f));
             }
 
@@ -332,6 +350,46 @@ namespace SuperTower.Runtime.UI
             }
 
             return result;
+        }
+
+        private RoleLevelUpParticle CreateRoleLevelUpSpiralLightParticle(
+            RectTransform parent,
+            string name,
+            float phase,
+            float radius,
+            float height,
+            float width,
+            Color color,
+            float delay)
+        {
+            var start = new Vector2(Mathf.Sin(phase) * radius * 0.38f, -112f);
+            var rect = CreatePanel(parent, name, color);
+            rect.anchorMin = new Vector2(0.5f, 0.5f);
+            rect.anchorMax = new Vector2(0.5f, 0.5f);
+            rect.pivot = new Vector2(0.5f, 0f);
+            rect.sizeDelta = new Vector2(width, height);
+            rect.anchoredPosition = start;
+            rect.localEulerAngles = new Vector3(0f, 0f, Mathf.Sin(phase) * 18f);
+            var image = rect.GetComponent<Image>();
+            image.raycastTarget = false;
+            var layout = rect.gameObject.AddComponent<LayoutElement>();
+            layout.ignoreLayout = true;
+            return new RoleLevelUpParticle
+            {
+                Rect = rect,
+                Image = image,
+                Start = start,
+                End = new Vector2(0f, 82f),
+                Color = color,
+                Delay = delay,
+                Lifetime = 0.82f,
+                Rotation = Mathf.Sin(phase) * 18f,
+                StartScale = 0.2f,
+                EndScale = 1f,
+                SpiralPhase = phase,
+                SpiralRadius = radius,
+                IsSpiralLight = true,
+            };
         }
 
         private RoleLevelUpParticle CreateRoleLevelUpParticle(
@@ -408,13 +466,29 @@ namespace SuperTower.Runtime.UI
                             continue;
                         }
 
-                        var particleEase = 1f - Mathf.Pow(1f - localT, 3f);
-                        particle.Rect.anchoredPosition = Vector2.Lerp(particle.Start, particle.End, particleEase);
-                        particle.Rect.localScale = Vector3.one * Mathf.Lerp(particle.StartScale, particle.EndScale, Mathf.Sin(localT * Mathf.PI));
-                        particle.Rect.localEulerAngles = new Vector3(0f, 0f, particle.Rotation + localT * 38f);
                         var color = particle.Color;
                         var alpha = Mathf.Sin(localT * Mathf.PI);
-                        particle.Image.color = new Color(color.r, color.g, color.b, color.a * alpha);
+                        if (particle.IsSpiralLight)
+                        {
+                            var spiralT = 1f - Mathf.Pow(1f - localT, 2f);
+                            var angle = particle.SpiralPhase + localT * Mathf.PI * 2.35f;
+                            var radius = Mathf.Lerp(particle.SpiralRadius * 0.46f, particle.SpiralRadius, Mathf.Sin(localT * Mathf.PI));
+                            var x = Mathf.Sin(angle) * radius;
+                            var y = Mathf.Lerp(-118f, 74f, spiralT);
+                            var depth = 0.72f + Mathf.Cos(angle) * 0.28f;
+                            particle.Rect.anchoredPosition = new Vector2(x, y);
+                            particle.Rect.localScale = new Vector3(Mathf.Lerp(0.55f, 1.12f, Mathf.Sin(localT * Mathf.PI)) * depth, Mathf.Lerp(0.25f, 1f, Mathf.Min(1f, localT * 2.2f)), 1f);
+                            particle.Rect.localEulerAngles = new Vector3(0f, 0f, Mathf.Sin(angle) * 24f);
+                            particle.Image.color = new Color(color.r, color.g, color.b, color.a * alpha * depth);
+                        }
+                        else
+                        {
+                            var particleEase = 1f - Mathf.Pow(1f - localT, 3f);
+                            particle.Rect.anchoredPosition = Vector2.Lerp(particle.Start, particle.End, particleEase);
+                            particle.Rect.localScale = Vector3.one * Mathf.Lerp(particle.StartScale, particle.EndScale, Mathf.Sin(localT * Mathf.PI));
+                            particle.Rect.localEulerAngles = new Vector3(0f, 0f, particle.Rotation + localT * 38f);
+                            particle.Image.color = new Color(color.r, color.g, color.b, color.a * alpha);
+                        }
                     }
                 }
 
@@ -447,8 +521,8 @@ namespace SuperTower.Runtime.UI
             var listImage = list.GetComponent<Image>();
             listImage.sprite = GetBattleCardShapeSprite();
             listImage.type = Image.Type.Sliced;
-            BuildCharacterBaseStatLine(list, 0, "生命", baseStats.Hp.ToString(), showBonus ? FormatStatBonus(finalStats.Hp - levelOnly.Hp) : string.Empty);
-            BuildCharacterBaseStatLine(list, 1, "攻击", baseStats.Atk.ToString(), showBonus ? FormatStatBonus(finalStats.Atk - levelOnly.Atk) : string.Empty);
+            BuildCharacterBaseStatLine(list, 0, "生命", GameUiDisplayRules.FormatLargeNumber(baseStats.Hp), showBonus ? FormatStatBonus(finalStats.Hp - levelOnly.Hp) : string.Empty);
+            BuildCharacterBaseStatLine(list, 1, "攻击", GameUiDisplayRules.FormatLargeNumber(baseStats.Atk), showBonus ? FormatStatBonus(finalStats.Atk - levelOnly.Atk) : string.Empty);
             BuildCharacterBaseStatLine(list, 2, "速度", baseStats.Spd.ToString(), showBonus ? FormatStatBonus(finalStats.Spd - levelOnly.Spd) : string.Empty);
             BuildCharacterBaseDualStatLine(
                 list,
@@ -487,7 +561,7 @@ namespace SuperTower.Runtime.UI
 
         private static string FormatStatBonus(int value)
         {
-            return (value >= 0 ? "+" : "") + value;
+            return (value >= 0 ? "+" : "") + GameUiDisplayRules.FormatLargeNumber(value);
         }
 
         private void BuildCharacterBaseDualStatLine(RectTransform parent, int rowIndex, string leftLabel, string leftValue, bool leftCapped, string rightLabel, string rightValue, bool rightCapped)
@@ -602,8 +676,10 @@ namespace SuperTower.Runtime.UI
             layout.childForceExpandWidth = true;
             layout.childForceExpandHeight = false;
 
-            var cap = Math.Max(0, CharacterSkillService.GetSkillLevelCap(character.Level, selectedCharacterDetailSkillIndex));
-            var level = Mathf.Clamp(character.GetSkillLevel(selectedCharacterDetailInfoId), 0, cap);
+            var cap = selectedCharacterDetailSkillIndex == 2 && CharacterSkillService.HasActiveSkill3InscriptionBonus(character)
+                ? RuntimeGameRules.MaxSkillLevel
+                : Math.Max(0, CharacterSkillService.GetSkillLevelCap(character.Level, selectedCharacterDetailSkillIndex));
+            var level = Mathf.Clamp(CharacterSkillService.GetEffectiveSkillLevel(character, selectedCharacterDetailInfoId), 0, cap);
             if (!runtime.Store.SkillById.TryGetValue(selectedCharacterDetailInfoId, out var skill))
             {
                 return;
@@ -907,10 +983,10 @@ namespace SuperTower.Runtime.UI
             grid.cellSize = new Vector2(286f, 64f);
             grid.childAlignment = TextAnchor.MiddleCenter;
 
-            BuildRoleSummaryCell(table, "生命", finalStats.Hp.ToString(), "stat_hp");
-            BuildRoleSummaryCell(table, "攻击", finalStats.Atk.ToString(), "stat_atk");
+            BuildRoleSummaryCell(table, "生命", GameUiDisplayRules.FormatLargeNumber(finalStats.Hp), "stat_hp");
+            BuildRoleSummaryCell(table, "攻击", GameUiDisplayRules.FormatLargeNumber(finalStats.Atk), "stat_atk");
             BuildRoleSummaryCell(table, "速度", finalStats.Spd.ToString(), "stat_spd");
-            BuildRoleSummaryCell(table, "评分", Mathf.RoundToInt(character.RatingScore).ToString(), "fusion");
+            BuildRoleSummaryCell(table, "评分", GameUiDisplayRules.FormatLargeNumber(Mathf.RoundToInt(character.RatingScore)), "fusion");
         }
 
         private void BuildRoleSummaryCell(RectTransform parent, string label, string value, string iconKey)
@@ -1096,7 +1172,7 @@ namespace SuperTower.Runtime.UI
             else
             {
                 AddIconImage(ticket, "gold", 22f);
-                var costText = AddText(ticket, cost.ToString(), 22, FontStyle.Bold, canAfford ? TextColor : LockedTextColor(), TextAnchor.MiddleLeft);
+                var costText = AddText(ticket, GameUiDisplayRules.FormatLargeNumber(cost), 22, FontStyle.Bold, canAfford ? TextColor : LockedTextColor(), TextAnchor.MiddleLeft);
                 costText.horizontalOverflow = HorizontalWrapMode.Overflow;
                 costText.verticalOverflow = VerticalWrapMode.Truncate;
                 SetLayout(costText.rectTransform, 108f, 28f, 0f, 0f);
@@ -1162,7 +1238,7 @@ namespace SuperTower.Runtime.UI
 
             if (showInscriptionSlots)
             {
-                AddCharacterSkillSectionTitle(parent, "印记");
+                AddCharacterSkillSectionTitle(parent, "装备");
                 BuildCharacterInscriptionTab(parent, character, allowCultivation);
             }
         }
@@ -1261,8 +1337,10 @@ namespace SuperTower.Runtime.UI
                 AddDetailCellSelectedState(card);
             }
 
-            var cap = character == null ? 0 : Math.Max(0, CharacterSkillService.GetSkillLevelCap(character.Level, index));
-            var level = character == null || string.IsNullOrWhiteSpace(skillId) ? 0 : Mathf.Clamp(character.GetSkillLevel(skillId), 0, cap);
+            var cap = character == null ? 0 : index == 2 && CharacterSkillService.HasActiveSkill3InscriptionBonus(character)
+                ? RuntimeGameRules.MaxSkillLevel
+                : Math.Max(0, CharacterSkillService.GetSkillLevelCap(character.Level, index));
+            var level = character == null || string.IsNullOrWhiteSpace(skillId) ? 0 : Mathf.Clamp(CharacterSkillService.GetEffectiveSkillLevel(character, skillId), 0, cap);
             var icon = AddDetailGridCellIcon(card, ResolveSkillIconKey(skillId));
             if (icon != null && level <= 0)
             {
@@ -1356,6 +1434,10 @@ namespace SuperTower.Runtime.UI
             if (allowCultivation && character != null)
             {
                 tutorialInscriptionSlotRectByKey[TutorialInscriptionSlotKey(character.InstanceId, slotIndex)] = slot;
+                if (IsTutorialInscriptionSlot(character, slotIndex))
+                {
+                    slot.name = "TutorialInscriptionSlot";
+                }
             }
 
             ApplyDetailGridCellStyle(slot);
@@ -1471,6 +1553,24 @@ namespace SuperTower.Runtime.UI
 
         private static Color ResolveInscriptionSlotTypeColor(string slotType)
         {
+            if (!string.IsNullOrWhiteSpace(slotType))
+            {
+                if (slotType.EndsWith("Attack", StringComparison.Ordinal))
+                {
+                    return new Color(0.88f, 0.28f, 0.18f, 1f);
+                }
+
+                if (slotType.EndsWith("Defense", StringComparison.Ordinal))
+                {
+                    return new Color(0.22f, 0.58f, 0.95f, 1f);
+                }
+
+                if (slotType.EndsWith("Support", StringComparison.Ordinal))
+                {
+                    return new Color(0.25f, 0.82f, 0.36f, 1f);
+                }
+            }
+
             switch (slotType)
             {
                 case "Attack":
@@ -1479,6 +1579,12 @@ namespace SuperTower.Runtime.UI
                     return new Color(0.22f, 0.58f, 0.95f, 1f);
                 case "Support":
                     return new Color(0.25f, 0.82f, 0.36f, 1f);
+                case "Weapon":
+                case "Top":
+                case "Bottom":
+                case "Shoes":
+                case "Hands":
+                case "Accessory":
                 case "Universal":
                     return new Color(0.95f, 0.72f, 0.22f, 1f);
                 default:
@@ -1623,7 +1729,7 @@ namespace SuperTower.Runtime.UI
             {
                 if (string.IsNullOrWhiteSpace(selectedCharacterDetailInfoId))
                 {
-                    return "印记槽 " + selectedCharacterDetailSkillIndex;
+                    return "装备栏位 " + selectedCharacterDetailSkillIndex;
                 }
 
                 return FormatInscriptionName(selectedCharacterDetailInfoId);
@@ -1636,8 +1742,10 @@ namespace SuperTower.Runtime.UI
         {
             if (selectedCharacterDetailInfoKind == "CharacterSkill")
             {
-                var cap = Math.Max(0, CharacterSkillService.GetSkillLevelCap(character.Level, selectedCharacterDetailSkillIndex));
-                var level = Mathf.Clamp(character.GetSkillLevel(selectedCharacterDetailInfoId), 0, cap);
+                var cap = selectedCharacterDetailSkillIndex == 2 && CharacterSkillService.HasActiveSkill3InscriptionBonus(character)
+                    ? RuntimeGameRules.MaxSkillLevel
+                    : Math.Max(0, CharacterSkillService.GetSkillLevelCap(character.Level, selectedCharacterDetailSkillIndex));
+                var level = Mathf.Clamp(CharacterSkillService.GetEffectiveSkillLevel(character, selectedCharacterDetailInfoId), 0, cap);
                 if (level <= 0)
                 {
                     return "角色" + CharacterSkillService.GetSkillUnlockLevel(selectedCharacterDetailSkillIndex) + "级时解锁\n\n" + GetSkillDetailBody(selectedCharacterDetailInfoId, 0, selectedCharacterDetailSkillIndex);
@@ -1655,7 +1763,7 @@ namespace SuperTower.Runtime.UI
                     var levelReady = character.Level >= unlockLevel;
                     if (slot != null && slot.Unlocked && levelReady)
                     {
-                        return "当前槽位尚未铭刻印记。";
+                        return "当前栏位尚未穿戴装备。";
                     }
 
                     if (!levelReady)
@@ -1780,15 +1888,17 @@ namespace SuperTower.Runtime.UI
         {
             var panel = CreatePanel(parent, "AutoGrowthSection", EmptyCardColor);
             SetLayout(panel, -1f, 96f, 1f, 0f);
-            var text = AddText(panel, "技能等级与印记槽随角色等级自动提升", 26, FontStyle.Bold, TextColor, TextAnchor.MiddleCenter);
+            var text = AddText(panel, "技能等级与装备栏位随角色等级自动提升", 26, FontStyle.Bold, TextColor, TextAnchor.MiddleCenter);
             Stretch(text.rectTransform);
         }
 
         private void BuildSkillGrowthButton(RectTransform parent, CharacterInstance character, int skillIndex)
         {
             var skillId = character.SkillIds != null && skillIndex < character.SkillIds.Length ? character.SkillIds[skillIndex] : string.Empty;
-            var level = string.IsNullOrWhiteSpace(skillId) ? 0 : character.GetSkillLevel(skillId);
-            var cap = CharacterSkillService.GetSkillLevelCap(character.Level, skillIndex);
+            var level = string.IsNullOrWhiteSpace(skillId) ? 0 : CharacterSkillService.GetEffectiveSkillLevel(character, skillId);
+            var cap = skillIndex == 2 && CharacterSkillService.HasActiveSkill3InscriptionBonus(character)
+                ? RuntimeGameRules.MaxSkillLevel
+                : CharacterSkillService.GetSkillLevelCap(character.Level, skillIndex);
             var label = "技" + (skillIndex + 1) + " Lv." + level + "/" + cap + "\n自动";
             var button = CreateCompactTextButton(parent, label, -1f, 58f, EmptyCardColor, delegate { });
             ApplyDetailActionButtonFrame(button.GetComponent<RectTransform>());
@@ -1848,7 +1958,7 @@ namespace SuperTower.Runtime.UI
             layout.childControlWidth = true;
             layout.childControlHeight = false;
 
-            var header = AddText(panel, "选择印记", 28, FontStyle.Bold, AccentColor, TextAnchor.MiddleLeft);
+            var header = AddText(panel, "选择装备", 28, FontStyle.Bold, AccentColor, TextAnchor.MiddleLeft);
             SetLayout(header.rectTransform, -1f, 34f, 1f, 0f);
 
             BuildSelectedInscriptionBookPreview(panel, character);
@@ -1865,7 +1975,7 @@ namespace SuperTower.Runtime.UI
             var inscriptions = runtime.State.Inscriptions ?? new List<InscriptionInstance>();
             if (inscriptions.Count == 0)
             {
-                var empty = AddText(list, "当前没有可用印记", 24, FontStyle.Bold, MutedTextColor, TextAnchor.MiddleCenter);
+                var empty = AddText(list, "当前没有可用装备", 24, FontStyle.Bold, MutedTextColor, TextAnchor.MiddleCenter);
                 SetLayout(empty.rectTransform, -1f, 80f, 1f, 0f);
                 return;
             }
@@ -1929,7 +2039,7 @@ namespace SuperTower.Runtime.UI
             var qualityId = inscription == null ? string.Empty : inscription.QualityId;
             var icon = CreatePanel(row, "InscriptionIcon", inscription == null ? CardColor : QualityColor(qualityId));
             SetLayout(icon, 54f, 54f, 0f, 0f);
-            AddText(icon, "印", 24, FontStyle.Bold, Color.white, TextAnchor.MiddleCenter);
+            AddText(icon, "装", 24, FontStyle.Bold, Color.white, TextAnchor.MiddleCenter);
 
             var suffix = selected ? "  已选" : canLand ? string.Empty : "  无可落槽";
             var text = AddText(row, FormatInscriptionName(inscription) + "  " + FormatInscriptionEffect(inscription) + suffix, 24, FontStyle.Bold, canLand ? TextColor : MutedTextColor, TextAnchor.MiddleLeft);
@@ -1952,16 +2062,16 @@ namespace SuperTower.Runtime.UI
             layout.childControlHeight = true;
             layout.childForceExpandWidth = true;
 
-            var write = CreateCompactTextButton(actions, "铭刻选中印记", -1f, 58f, string.IsNullOrWhiteSpace(selectedSkillCultivationBookId) ? EmptyCardColor : AccentColor, delegate
+            var write = CreateCompactTextButton(actions, "穿戴选中装备", -1f, 58f, string.IsNullOrWhiteSpace(selectedSkillCultivationBookId) ? EmptyCardColor : AccentColor, delegate
             {
                 if (string.IsNullOrWhiteSpace(selectedSkillCultivationBookId))
                 {
-                    AddLog("请先选择印记");
+                    AddLog("请先选择装备");
                     return;
                 }
 
                 var result = runtime.UseInscription(selectedSkillCultivationBookId, selectedSkillCultivationCharacterId);
-                AddLog(result.Success ? "印记已铭刻" : result.Reason);
+                AddLog(result.Success ? "装备已穿戴" : result.Reason);
                 if (result.Success)
                 {
                     selectedSkillCultivationBookId = string.Empty;
@@ -1986,7 +2096,7 @@ namespace SuperTower.Runtime.UI
             plateImage.sprite = GetBattleCardShapeSprite();
             plateImage.type = Image.Type.Sliced;
 
-            var title = AddText(titlePlate, "铭刻印记", 38, FontStyle.Bold, AccentColor, TextAnchor.MiddleCenter);
+            var title = AddText(titlePlate, "穿戴装备", 38, FontStyle.Bold, AccentColor, TextAnchor.MiddleCenter);
             Stretch(title.rectTransform);
             AddTextOutline(title);
         }
@@ -2082,9 +2192,12 @@ namespace SuperTower.Runtime.UI
             layout.childControlWidth = true;
             layout.childControlHeight = true;
             layout.childForceExpandWidth = true;
-            BuildInscriptionBookTabButton(tabs, "Defense", "防御");
-            BuildInscriptionBookTabButton(tabs, "Attack", "攻击");
-            BuildInscriptionBookTabButton(tabs, "Support", "辅助");
+            BuildInscriptionBookTabButton(tabs, "Weapon", "武器");
+            BuildInscriptionBookTabButton(tabs, "Top", "上衣");
+            BuildInscriptionBookTabButton(tabs, "Bottom", "裤子");
+            BuildInscriptionBookTabButton(tabs, "Shoes", "鞋子");
+            BuildInscriptionBookTabButton(tabs, "Hands", "手部");
+            BuildInscriptionBookTabButton(tabs, "Accessory", "装饰");
         }
 
         private void BuildInscriptionBookTabButton(RectTransform parent, string type, string label)
@@ -2153,11 +2266,28 @@ namespace SuperTower.Runtime.UI
                 HideDetailModal,
                 new List<InscriptionDetailAction>
                 {
-                    new InscriptionDetailAction("更换", AccentColor, delegate { ShowInscriptionSlotPicker(character, slotIndex, true); }),
-                    new InscriptionDetailAction("关闭", CardColor, HideDetailModal),
+                    new InscriptionDetailAction(Tr("TXT_INSCRIPTION_UPGRADE_BUTTON"), AccentColor, delegate { UpgradeEquippedInscription(character, slotIndex); }),
+                    new InscriptionDetailAction(Tr("TXT_INSCRIPTION_REPLACE_BUTTON"), CardColor, delegate { ShowInscriptionSlotPicker(character, slotIndex, true); }),
                 });
+            RequestTutorialOverlayRefresh();
         }
 
+        private void UpgradeEquippedInscription(CharacterInstance character, int slotIndex)
+        {
+            if (runtime == null || character == null)
+            {
+                return;
+            }
+
+            var result = runtime.UpgradeEquippedInscription(character.InstanceId, slotIndex);
+            AddLog(result.Success ? Tr("TXT_INSCRIPTION_UPGRADE_SUCCESS") : result.Reason, !result.Success);
+            if (result.Success)
+            {
+                SaveGameSilently();
+                RefreshAll();
+                ShowEquippedInscriptionDetail(character, slotIndex);
+            }
+        }
         private void ShowInscriptionSlotPicker(CharacterInstance character, int slotIndex, bool replacing)
         {
             if (modalLayer == null || character == null)
@@ -2168,7 +2298,7 @@ namespace SuperTower.Runtime.UI
             var slot = FindInscriptionSlot(character, slotIndex);
             if (slot == null || !slot.Unlocked)
             {
-                AddLog("印记槽尚未解锁");
+                AddLog("装备栏位尚未解锁");
                 return;
             }
 
@@ -2194,12 +2324,12 @@ namespace SuperTower.Runtime.UI
             titleArea.anchorMax = new Vector2(1f, 1f);
             titleArea.offsetMin = new Vector2(14f, -82f);
             titleArea.offsetMax = new Vector2(-14f, -14f);
-            var title = AddText(titleArea, (replacing ? "更换" : "装备") + "印记  槽" + slotIndex + " " + FormatInscriptionType(slot.SlotType), 30, FontStyle.Bold, AccentColor, TextAnchor.MiddleLeft);
+            var title = AddText(titleArea, (replacing ? "更换" : "穿戴") + "装备  栏位" + slotIndex + " " + FormatInscriptionType(slot.SlotType), 30, FontStyle.Bold, AccentColor, TextAnchor.MiddleLeft);
             Stretch(title.rectTransform);
 
             if (replacing)
             {
-                var warning = AddText(titleArea, "新印记装备后，当前槽内印记会直接消失。", 22, FontStyle.Bold, MutedTextColor, TextAnchor.MiddleRight);
+                var warning = AddText(titleArea, "新装备穿戴后，当前栏位内装备会直接消失。", 22, FontStyle.Bold, MutedTextColor, TextAnchor.MiddleRight);
                 Stretch(warning.rectTransform);
                 warning.rectTransform.offsetMin = new Vector2(0f, 28f);
             }
@@ -2218,6 +2348,7 @@ namespace SuperTower.Runtime.UI
             closeRect.pivot = new Vector2(0.5f, 0f);
             closeRect.anchoredPosition = new Vector2(0f, 18f);
             ApplyDetailActionButtonFrame(closeRect);
+            RequestTutorialOverlayRefresh();
         }
 
         private void BuildInscriptionSlotPickerList(RectTransform parent, CharacterInstance character, InscriptionSlotState slot, bool replacing)
@@ -2236,14 +2367,21 @@ namespace SuperTower.Runtime.UI
             var visibleCount = 0;
             var inscriptions = runtime.State.Inscriptions ?? new List<InscriptionInstance>();
             var candidates = new List<InscriptionInstance>();
-            foreach (var inscription in inscriptions)
+            if (TryGetTutorialOnlyInscriptionCandidate(character, slot, out var tutorialOnlyInscription))
             {
-                if (!CanInscriptionEquipToSlot(inscription, slot))
+                candidates.Add(tutorialOnlyInscription);
+            }
+            else
+            {
+                foreach (var inscription in inscriptions)
                 {
-                    continue;
-                }
+                    if (!CanInscriptionEquipToSlot(inscription, slot))
+                    {
+                        continue;
+                    }
 
-                candidates.Add(inscription);
+                    candidates.Add(inscription);
+                }
             }
 
             SortRecommendedInscriptionCandidates(candidates, character);
@@ -2255,7 +2393,7 @@ namespace SuperTower.Runtime.UI
 
             if (visibleCount == 0)
             {
-                var empty = AddText(grid, "背包内没有可装备到该槽位的印记", 24, FontStyle.Bold, MutedTextColor, TextAnchor.MiddleCenter);
+                var empty = AddText(grid, "背包内没有可穿戴到该栏位的装备", 24, FontStyle.Bold, MutedTextColor, TextAnchor.MiddleCenter);
                 SetLayout(empty.rectTransform, -1f, 80f, 1f, 0f);
                 return;
             }
@@ -2280,12 +2418,13 @@ namespace SuperTower.Runtime.UI
 
             if (IsTutorialInscriptionCandidate(character, slotIndex, inscription))
             {
+                item.name = "TutorialInscriptionCandidate";
                 tutorialInscriptionCandidateRect = item;
             }
 
             AddCardButton(item, delegate { ShowBagInscriptionDetailForSlot(character, slotIndex, inscription, replacing); });
             AddDetailGridCellIcon(item, ResolveInscriptionIconKey(inscription.InstanceId), 12f);
-            if (GetInscriptionRecommendedStatMatchCount(character, inscription) > 0)
+            if (IsRecommendedInscriptionCandidate(character, inscription))
             {
                 AddInscriptionRecommendedBadge(item);
             }
@@ -2300,17 +2439,24 @@ namespace SuperTower.Runtime.UI
 
             tutorialInscriptionEquipButtonRect = null;
             ShowInscriptionDetailModal(
-                CreateInscriptionDetailView(inscription, null, replacing),
+                CreateInscriptionDetailView(inscription, null, false),
                 "BagInscriptionDetail",
                 delegate { ShowInscriptionSlotPicker(character, slotIndex, replacing); },
                 new List<InscriptionDetailAction>
                 {
-                    new InscriptionDetailAction(replacing ? "更换" : "装备", AccentColor, delegate
+                    new InscriptionDetailAction(replacing ? Tr("TXT_INSCRIPTION_OVERWRITE_BUTTON") : "装备", AccentColor, delegate
                     {
-                        EquipInscriptionToSlot(character, slotIndex, inscription.InstanceId, replacing);
+                        if (replacing)
+                        {
+                            ShowInscriptionOverwriteConfirm(character, slotIndex, inscription, true);
+                            return;
+                        }
+
+                        EquipInscriptionToSlot(character, slotIndex, inscription.InstanceId, false);
                     }),
-                    new InscriptionDetailAction("返回", CardColor, delegate { ShowInscriptionSlotPicker(character, slotIndex, replacing); }),
+                    new InscriptionDetailAction(Tr("TXT_INSCRIPTION_UPGRADE_BUTTON"), CardColor, delegate { UpgradeBagInscription(inscription.InstanceId); }),
                 });
+            RequestTutorialOverlayRefresh();
         }
 
         private void EquipInscriptionToSlot(CharacterInstance character, int slotIndex, string inscriptionInstanceId, bool replacing)
@@ -2329,7 +2475,7 @@ namespace SuperTower.Runtime.UI
             }
 
             SaveGameSilently();
-            AddLog(result.ReplacedExistingInscription ? "印记已更换，原印记已消失" : "印记已装备", false);
+            AddLog(result.ReplacedExistingInscription ? "装备已更换，原装备已消失" : "装备已穿戴", false);
             HideDetailModal();
             RefreshAll();
         }
@@ -2349,11 +2495,65 @@ namespace SuperTower.Runtime.UI
 
             var tutorialCharacter = FindPlayerCharacterByModel(TutorialCharacterModelId(step));
             var tutorialSlot = FindTutorialInscriptionSlot(tutorialCharacter, TutorialInscriptionType(step));
+            var tutorialInscription = FindTutorialBagInscriptionForSlot(TutorialInscriptionType(step), tutorialSlot);
+            return tutorialCharacter != null
+                && tutorialSlot != null
+                && tutorialInscription != null
+                && character.InstanceId == tutorialCharacter.InstanceId
+                && slotIndex == tutorialSlot.SlotIndex
+                && inscription.InstanceId == tutorialInscription.InstanceId;
+        }
+
+        private bool IsTutorialInscriptionSlot(CharacterInstance character, int slotIndex)
+        {
+            if (runtime == null || runtime.State == null || character == null)
+            {
+                return false;
+            }
+
+            var step = ResolveTutorialStep();
+            if (GetTutorialAction(step).Kind != TutorialActionKind.OpenInscriptionSlotPicker)
+            {
+                return false;
+            }
+
+            var tutorialCharacter = FindPlayerCharacterByModel(TutorialCharacterModelId(step));
+            var tutorialSlot = FindTutorialInscriptionSlot(tutorialCharacter, TutorialInscriptionType(step));
             return tutorialCharacter != null
                 && tutorialSlot != null
                 && character.InstanceId == tutorialCharacter.InstanceId
-                && slotIndex == tutorialSlot.SlotIndex
-                && inscription == FindTutorialBagInscription(TutorialInscriptionType(step));
+                && slotIndex == tutorialSlot.SlotIndex;
+        }
+
+        private bool TryGetTutorialOnlyInscriptionCandidate(CharacterInstance character, InscriptionSlotState slot, out InscriptionInstance tutorialInscription)
+        {
+            tutorialInscription = null;
+            if (runtime == null || runtime.State == null || character == null || slot == null)
+            {
+                return false;
+            }
+
+            var step = ResolveTutorialStep();
+            var actionKind = GetTutorialAction(step).Kind;
+            if (actionKind != TutorialActionKind.OpenInscriptionSlotPicker
+                && actionKind != TutorialActionKind.SelectInscriptionCandidate)
+            {
+                return false;
+            }
+
+            var inscriptionType = TutorialInscriptionType(step);
+            var tutorialCharacter = FindPlayerCharacterByModel(TutorialCharacterModelId(step));
+            var tutorialSlot = FindTutorialInscriptionSlot(tutorialCharacter, inscriptionType);
+            if (tutorialCharacter == null
+                || tutorialSlot == null
+                || character.InstanceId != tutorialCharacter.InstanceId
+                || slot.SlotIndex != tutorialSlot.SlotIndex)
+            {
+                return false;
+            }
+
+            tutorialInscription = FindTutorialBagInscriptionForSlot(inscriptionType, slot);
+            return tutorialInscription != null && CanInscriptionEquipToSlot(tutorialInscription, slot);
         }
 
         private static bool CanInscriptionEquipToSlot(InscriptionInstance inscription, InscriptionSlotState slot)
@@ -2376,9 +2576,11 @@ namespace SuperTower.Runtime.UI
                 {
                     Inscription = inscription,
                     Index = index,
+                    ConditionMatched = IsInscriptionBonusConditionMatched(character, inscription),
                     MatchCount = GetInscriptionRecommendedStatMatchCount(character, inscription),
                 })
-                .OrderByDescending(item => item.MatchCount)
+                .OrderByDescending(item => item.ConditionMatched)
+                .ThenByDescending(item => item.MatchCount)
                 .ThenByDescending(item => ResolveInscriptionQualitySortOrder(item.Inscription))
                 .ThenBy(item => item.Index)
                 .Select(item => item.Inscription)
@@ -2386,6 +2588,35 @@ namespace SuperTower.Runtime.UI
 
             inscriptions.Clear();
             inscriptions.AddRange(ordered);
+        }
+
+        private bool IsRecommendedInscriptionCandidate(CharacterInstance character, InscriptionInstance inscription)
+        {
+            return IsInscriptionBonusConditionMatched(character, inscription)
+                || GetInscriptionRecommendedStatMatchCount(character, inscription) > 0;
+        }
+
+        private static bool IsInscriptionBonusConditionMatched(CharacterInstance character, InscriptionInstance inscription)
+        {
+            if (character == null
+                || inscription == null
+                || string.IsNullOrWhiteSpace(inscription.BonusConditionType)
+                || string.IsNullOrWhiteSpace(inscription.BonusConditionValue))
+            {
+                return false;
+            }
+
+            switch (inscription.BonusConditionType)
+            {
+                case "Profession":
+                    return string.Equals(inscription.BonusConditionValue, character.Profession, StringComparison.Ordinal);
+                case "Element":
+                    return string.Equals(inscription.BonusConditionValue, character.Element, StringComparison.Ordinal);
+                case "Family":
+                    return string.Equals(inscription.BonusConditionValue, FamilyPrestigeService.GetFamilyId(character.ModelId), StringComparison.Ordinal);
+                default:
+                    return false;
+            }
         }
 
         private int GetInscriptionRecommendedStatMatchCount(CharacterInstance character, InscriptionInstance inscription)
@@ -2521,7 +2752,7 @@ namespace SuperTower.Runtime.UI
             layout.childControlWidth = true;
             layout.childControlHeight = false;
 
-            var hint = AddText(parent, "将会<color=#F0B13A>随机</color>铭刻进对应种类的印记槽内", 22, FontStyle.Bold, TextColor, TextAnchor.MiddleCenter);
+            var hint = AddText(parent, "将会<color=#F0B13A>随机</color>穿戴进对应种类的装备栏位内", 22, FontStyle.Bold, TextColor, TextAnchor.MiddleCenter);
             SetLayout(hint.rectTransform, -1f, 28f, 1f, 0f);
 
             var row = CreateContainer(parent, "InscriptionWriteActionRow");
@@ -2532,11 +2763,11 @@ namespace SuperTower.Runtime.UI
             rowLayout.childControlHeight = true;
             rowLayout.childForceExpandWidth = true;
 
-            var write = CreateCompactTextButton(row, "铭刻", -1f, 44f, string.IsNullOrWhiteSpace(selectedSkillCultivationBookId) ? EmptyCardColor : AccentColor, delegate
+            var write = CreateCompactTextButton(row, "穿戴", -1f, 44f, string.IsNullOrWhiteSpace(selectedSkillCultivationBookId) ? EmptyCardColor : AccentColor, delegate
             {
                 if (string.IsNullOrWhiteSpace(selectedSkillCultivationBookId))
                 {
-                    AddLog("请先放入印记");
+                    AddLog("请先放入装备");
                     return;
                 }
 
@@ -2598,7 +2829,7 @@ namespace SuperTower.Runtime.UI
 
             if (!canLand)
             {
-                var unavailable = AddText(panel, "该角色目前没有这种印记槽可用", 24, FontStyle.Bold, MutedTextColor, TextAnchor.MiddleCenter);
+                var unavailable = AddText(panel, "该角色目前没有这种装备栏位可用", 24, FontStyle.Bold, MutedTextColor, TextAnchor.MiddleCenter);
                 SetLayout(unavailable.rectTransform, -1f, 42f, 1f, 0f);
             }
 
@@ -2635,7 +2866,7 @@ namespace SuperTower.Runtime.UI
             var possibleSlots = GetInscriptionLandingSlotIndexes(character, selectedSkillCultivationBookId);
             if (possibleSlots.Count == 0)
             {
-                AddLog("该角色目前没有这种印记槽可用");
+                AddLog("该角色目前没有这种装备栏位可用");
                 return;
             }
 
@@ -2656,9 +2887,9 @@ namespace SuperTower.Runtime.UI
             layout.childControlWidth = true;
             layout.childControlHeight = false;
 
-            var title = AddText(panel, "确认铭刻", 30, FontStyle.Bold, AccentColor, TextAnchor.MiddleCenter);
+            var title = AddText(panel, "确认穿戴", 30, FontStyle.Bold, AccentColor, TextAnchor.MiddleCenter);
             SetLayout(title.rectTransform, -1f, 40f, 1f, 0f);
-            var body = AddText(panel, "本次操作将左侧印记随机替换角色已有的印记槽且不可逆，确认么？", 24, FontStyle.Bold, TextColor, TextAnchor.MiddleCenter);
+            var body = AddText(panel, "本次操作将左侧装备随机替换角色已有的装备栏位且不可逆，确认么？", 24, FontStyle.Bold, TextColor, TextAnchor.MiddleCenter);
             body.horizontalOverflow = HorizontalWrapMode.Wrap;
             SetLayout(body.rectTransform, -1f, 68f, 1f, 0f);
 
@@ -2788,7 +3019,7 @@ namespace SuperTower.Runtime.UI
             toast.pivot = new Vector2(0.5f, 0.5f);
             toast.anchoredPosition = Vector2.zero;
             toast.sizeDelta = new Vector2(220f, 72f);
-            var text = AddText(toast, "铭刻成功", 30, FontStyle.Bold, AccentColor, TextAnchor.MiddleCenter);
+            var text = AddText(toast, "穿戴成功", 30, FontStyle.Bold, AccentColor, TextAnchor.MiddleCenter);
             Stretch(text.rectTransform);
         }
 
@@ -2875,13 +3106,14 @@ namespace SuperTower.Runtime.UI
             var card = BuildCharacterRosterCard(parent, unit, delegate { SelectRoleCharacter(character); }, selected);
             if (character != null && !string.IsNullOrWhiteSpace(character.ModelId))
             {
+                card.name = GetRoleRosterCardRectName(character.ModelId);
                 roleRosterCardByModelId[character.ModelId] = card;
             }
         }
 
         private string BuildRoleRosterReferenceText(CharacterInstance character)
         {
-            return character == null ? "" : Mathf.RoundToInt(CalculateDisplayedRatingScore(character)).ToString();
+            return character == null ? "" : GameUiDisplayRules.FormatLargeNumber(Mathf.RoundToInt(CalculateDisplayedRatingScore(character)));
         }
 
         private int CompareRolePanelCharacters(CharacterInstance left, CharacterInstance right)
@@ -2966,6 +3198,10 @@ namespace SuperTower.Runtime.UI
             public float Rotation;
             public float StartScale;
             public float EndScale;
+            public bool IsSpiralLight;
+            public float SpiralPhase;
+            public float SpiralRadius;
         }
     }
 }
+

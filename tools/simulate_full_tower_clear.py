@@ -135,12 +135,12 @@ def encounter_type(stage_id: int, substage_index: int) -> str:
 
 def first_repeat_reward_ratio(stage_id: int, max_stage: int = 300) -> float:
     progress = 0.0 if max_stage <= 1 else (max(1, min(max_stage, stage_id)) - 1) / (max_stage - 1)
-    return 5.0 + progress * 195.0
+    return 10.0 + progress * 90.0
 
 
 def first_clear_gold(stage_id: int) -> float:
     ratio = first_repeat_reward_ratio(stage_id)
-    return stage_sub_count(stage_id) * stage_id * 10 * ratio
+    return stage_sub_count(stage_id) * (stage_id + 9) * ratio
 
 
 def first_clear_diamonds(stage_id: int) -> float:

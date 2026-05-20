@@ -140,11 +140,6 @@ namespace SuperTower.Runtime.UI
                 return "成为最高优先级攻击目标，受到直接伤害降低" + value;
             }
 
-            if (effect.EffectType == "BrandDamageTaken")
-            {
-                return "受到伤害提升" + value + "，直到被主动清除";
-            }
-
             if (effect.EffectType == "Endure")
             {
                 return "受到致命伤害时保留1点生命";

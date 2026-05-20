@@ -976,6 +976,7 @@ namespace SuperTower.Runtime.UI
                 MaxHp = Math.Max(1, finalStats.Hp),
                 CurrentHp = Math.Max(1, finalStats.Hp),
                 Atk = finalStats.Atk,
+                Def = 0,
                 Spd = finalStats.Spd,
                 Element = model.Element,
                 Profession = model.Profession,

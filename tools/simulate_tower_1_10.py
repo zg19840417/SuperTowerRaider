@@ -869,17 +869,17 @@ def expected_currency_for_stage(stage_id: int) -> tuple[float, float, int]:
     for completed in range(fights):
         typ = encounter_type(stage_id, completed)
         if typ in ("Monster", "Elite"):
-            gold += stage_id * 10 * ratio
+            gold += (stage_id + 9) * ratio
             diamond += 0.05 * 2
         elif typ == "Boss":
-            gold += stage_id * 10 * ratio
+            gold += (stage_id + 9) * ratio
             diamond += 100
     return gold, diamond, fights
 
 
 def tower_first_repeat_reward_ratio(stage_id: int, max_stage: int = 300) -> float:
     progress = 0 if max_stage <= 1 else (max(1, min(max_stage, stage_id)) - 1) / (max_stage - 1)
-    return 5 + progress * 195
+    return 10 + progress * 90
 
 
 def audit_economy(target_stage: int, seconds_per_fight: float) -> list[str]:
@@ -923,7 +923,7 @@ def audit_economy(target_stage: int, seconds_per_fight: float) -> list[str]:
             f"自然金币首次足够 5 人全 {max_character_level}；纯首通战斗时间约 {format_duration(affordable_full_max_fights * seconds_per_fight)}。"
         )
     if gap_to_max > 0:
-        avg_repeat_gold = max(1.0, target_stage * 10)
+        avg_repeat_gold = max(1.0, target_stage + 9)
         repeat_fights = math.ceil(gap_to_max / avg_repeat_gold)
         repeat_seconds = repeat_fights * seconds_per_fight
         messages.append(
@@ -950,7 +950,7 @@ def audit_economy(target_stage: int, seconds_per_fight: float) -> list[str]:
     reward_ratios = []
     for stage_id in dict.fromkeys(ratio_points):
         ratio = tower_first_repeat_reward_ratio(stage_id)
-        repeat_gold = stage_id * 10
+        repeat_gold = stage_id + 9
         first_gold = round(repeat_gold * ratio)
         repeat_inscription = 1.0 / ratio
         reward_ratios.append(

@@ -43,7 +43,7 @@ def encounter_type(stage_id: int, substage_index: int) -> str:
 
 def first_repeat_reward_ratio(stage_id: int, max_stage: int = 300) -> float:
     progress = 0.0 if max_stage <= 1 else (max(1, min(max_stage, stage_id)) - 1) / (max_stage - 1)
-    return 5.0 + progress * 195.0
+    return 10.0 + progress * 90.0
 
 
 def format_duration(seconds: float) -> str:
@@ -67,7 +67,7 @@ def first_clear_currency(stage_id: int) -> tuple[float, float, int]:
     fights = stage_sub_count(stage_id)
     for substage_index in range(1, fights + 1):
         typ = encounter_type(stage_id, substage_index)
-        gold += stage_id * 10 * ratio
+        gold += (stage_id + 9) * ratio
         if typ == "Boss":
             diamond += 100
         elif typ == "Elite":
@@ -245,7 +245,7 @@ def audit_economy(
         messages.append(f"[单队金币] 到第{core_full_60_stage}层时自然金币首次足够单队{team_size}人全{max_level}。")
     if roster_full_60_stage is None:
         gap = roster_to_max - total_gold
-        repeat_gold = max(1.0, target_stage * 10)
+        repeat_gold = max(1.0, target_stage + 9)
         repeat_fights = math.ceil(gap / repeat_gold)
         messages.append(
             f"[多队金币缺口] 到{target_stage}层首通金币{total_gold:,.0f}，"
@@ -287,7 +287,7 @@ def audit_reward_gap(target_stage: int) -> list[str]:
             continue
         seen.add(stage_id)
         ratio = first_repeat_reward_ratio(stage_id)
-        repeat_gold = stage_id * 10
+        repeat_gold = stage_id + 9
         rows.append(
             f"{stage_id}层 {ratio:.1f}:1 首通金币约{round(repeat_gold*ratio):,}/重复金币{repeat_gold:,}/重复印记掉率约{1/ratio:.2%}"
         )

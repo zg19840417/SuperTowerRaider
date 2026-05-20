@@ -5,10 +5,10 @@
         public const int MaxSkillLevel = 3;
         public const int MaxSkillOneLevel = 3;
         public const int MaxSkillOtherLevel = 3;
-        public const int DefaultCritRatePercent = 5;
+        public const int DefaultCritRatePercent = 0;
         public const int DefaultCritDamagePercent = 130;
         public const int DefaultAccuracyPercent = 0;
-        public const int DefaultResistancePercent = 15;
+        public const int DefaultResistancePercent = 0;
 
         public const string ElementWater = "Water";
         public const string ElementFire = "Fire";
@@ -19,6 +19,7 @@
         public const string ProfessionDefense = "Defense";
         public const string ProfessionAttack = "Attack";
         public const string ProfessionSupport = "Support";
+        public const string ProfessionAllRound = "AllRound";
 
         public const string RowFront = "Front";
         public const string RowBack = "Back";
@@ -48,6 +49,39 @@
             ProfessionAttack,
             ProfessionSupport,
         };
+
+        public static bool IsKnownProfession(string profession)
+        {
+            if (profession == ProfessionAllRound)
+            {
+                return true;
+            }
+
+            foreach (var known in Professions)
+            {
+                if (profession == known)
+                {
+                    return true;
+                }
+            }
+
+            return false;
+        }
+
+        public static bool HasDefenseProfessionEffect(string profession)
+        {
+            return profession == ProfessionDefense || profession == ProfessionAllRound;
+        }
+
+        public static bool HasAttackProfessionEffect(string profession)
+        {
+            return profession == ProfessionAttack || profession == ProfessionAllRound;
+        }
+
+        public static bool HasSupportProfessionEffect(string profession)
+        {
+            return profession == ProfessionSupport || profession == ProfessionAllRound;
+        }
 
         public static readonly string[] ElementIdPrefixes =
         {

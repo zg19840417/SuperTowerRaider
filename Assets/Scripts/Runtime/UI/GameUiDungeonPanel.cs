@@ -710,12 +710,12 @@ namespace SuperTower.Runtime.UI
 
             if (rewards.Diamond > 0)
             {
-                items.Add(new DungeonRewardItemView("钻石", "diamond", new Color(0.36f, 0.88f, 1f, 1f), rewards.Diamond.ToString()));
+                items.Add(new DungeonRewardItemView("钻石", "diamond", new Color(0.36f, 0.88f, 1f, 1f), GameUiDisplayRules.FormatLargeNumber(rewards.Diamond)));
             }
 
             if (rewards.Gold > 0)
             {
-                items.Add(new DungeonRewardItemView("金币", "gold", AccentColor, rewards.Gold.ToString()));
+                items.Add(new DungeonRewardItemView("金币", "gold", AccentColor, GameUiDisplayRules.FormatLargeNumber(rewards.Gold)));
             }
 
             foreach (var reward in rewards.Inscriptions)
@@ -834,7 +834,7 @@ namespace SuperTower.Runtime.UI
             }
 
             var diamond = stage.StageIndex % 5 == 0 ? 200 : 50;
-            return "首领等级 " + stage.DisplayLevel + "，不消耗体力，首次通关 " + diamond + " 钻石 + " + ((stage.StageIndex + 9) * 20) + " 金币";
+            return "首领等级 " + stage.DisplayLevel + "，不消耗体力，首次通关 " + GameUiDisplayRules.FormatLargeNumber(diamond) + " 钻石 + " + GameUiDisplayRules.FormatLargeNumber((stage.StageIndex + 9) * 20) + " 金币";
         }
 
         private void StartDungeonRun(string dungeonId, int stageIndex, int count)
@@ -914,12 +914,12 @@ namespace SuperTower.Runtime.UI
             var parts = new List<string>();
             if (rewards.Diamond > 0)
             {
-                parts.Add("钻石 x" + rewards.Diamond);
+                parts.Add("钻石 x" + GameUiDisplayRules.FormatLargeNumber(rewards.Diamond));
             }
 
             if (rewards.Gold > 0)
             {
-                parts.Add("金币 x" + rewards.Gold);
+                parts.Add("金币 x" + GameUiDisplayRules.FormatLargeNumber(rewards.Gold));
             }
 
             foreach (var reward in rewards.Inscriptions)
@@ -1251,7 +1251,7 @@ namespace SuperTower.Runtime.UI
             dungeonResultCountdownRemaining = 0f;
         }
 
-        private void Update()
+        private void UpdateDungeonResultCountdown()
         {
             if (!dungeonResultCountdownActive || dungeonBattlePlaying)
             {

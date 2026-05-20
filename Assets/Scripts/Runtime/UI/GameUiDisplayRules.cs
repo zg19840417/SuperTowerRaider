@@ -7,7 +7,7 @@ namespace SuperTower.Runtime.UI
     internal static class GameUiDisplayRules
     {
         private static readonly string[] ElementOrder = { "Water", "Fire", "Wind", "Light", "Dark" };
-        private static readonly string[] ProfessionOrder = { "All", "Defense", "Attack", "Support" };
+        private static readonly string[] ProfessionOrder = { "All", "AllRound", "Defense", "Attack", "Support" };
 
         public static Color ElementIconColor(string element)
         {
@@ -72,6 +72,11 @@ namespace SuperTower.Runtime.UI
 
         public static Color ProfessionIconColor(string profession)
         {
+            if (profession == "AllRound")
+            {
+                return new Color(1f, 0.78f, 0.22f, 1f);
+            }
+
             if (profession == "Defense")
             {
                 return new Color(0.48f, 0.78f, 1f, 1f);
@@ -151,6 +156,47 @@ namespace SuperTower.Runtime.UI
             return ProfessionOrder.Length;
         }
 
+        public static string FormatLargeNumber(int value)
+        {
+            return FormatLargeNumber((long)value);
+        }
+
+        public static string FormatLargeNumber(float value)
+        {
+            return FormatLargeNumber((double)value);
+        }
+
+        public static string FormatLargeNumber(long value)
+        {
+            return FormatLargeNumber((double)value);
+        }
+
+        private static string FormatLargeNumber(double value)
+        {
+            var absValue = Math.Abs(value);
+            if (absValue < 10000d)
+            {
+                return Math.Round(value, MidpointRounding.AwayFromZero).ToString("0");
+            }
+
+            if (absValue >= 10000000000000d)
+            {
+                return (value / 1000000000000d).ToString("0.0") + "T";
+            }
+
+            if (absValue >= 10000000000d)
+            {
+                return (value / 1000000000d).ToString("0.0") + "B";
+            }
+
+            if (absValue >= 10000000d)
+            {
+                return (value / 1000000d).ToString("0.0") + "M";
+            }
+
+            return (value / 1000d).ToString("0.0") + "K";
+        }
+
         public static string ElementIconKey(string element)
         {
             element = NormalizeElement(element);
@@ -214,6 +260,11 @@ namespace SuperTower.Runtime.UI
 
         public static string ProfessionIconKey(string profession)
         {
+            if (profession == "AllRound")
+            {
+                return "profession_allround";
+            }
+
             if (profession == "Defense")
             {
                 return "profession_defense";
@@ -260,6 +311,11 @@ namespace SuperTower.Runtime.UI
 
         public static string RoleProfessionKey(string profession)
         {
+            if (profession == "AllRound")
+            {
+                return "allround";
+            }
+
             if (profession == "Defense")
             {
                 return "defense";
@@ -306,6 +362,11 @@ namespace SuperTower.Runtime.UI
 
         public static string ProfessionDisplayName(string profession)
         {
+            if (profession == "AllRound")
+            {
+                return "全能";
+            }
+
             if (profession == "Defense")
             {
                 return "防御";
@@ -326,6 +387,11 @@ namespace SuperTower.Runtime.UI
 
         public static string ProfessionTagText(string profession)
         {
+            if (profession == "AllRound")
+            {
+                return "全";
+            }
+
             if (profession == "Defense")
             {
                 return "坦";

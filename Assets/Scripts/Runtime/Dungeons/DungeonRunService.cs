@@ -223,6 +223,11 @@ namespace SuperTower.Runtime.Dungeons
                     1f,
                     store.SplitIds(row.SkillOverride),
                     row.EnemyType);
+                if (row.EnemyType == "精英" || row.EnemyType == "首领")
+                {
+                    enemy.Profession = RuntimeGameRules.ProfessionAllRound;
+                }
+
                 enemy.HpStatMultiplier = Math.Max(0.01f, row.HpMultiplier);
                 enemy.AtkStatMultiplier = Math.Max(0.01f, row.AtkMultiplier);
                 ApplyEncounterEnemyMultiplier(enemy, encounter);
@@ -255,8 +260,10 @@ namespace SuperTower.Runtime.Dungeons
 
         private void ApplyEncounterEnemyMultiplier(CharacterInstance enemy, DungeonEncounterRecord encounter)
         {
-            enemy.HpStatMultiplier *= Math.Max(0.01f, encounter.EnemyHpMultiplier);
-            enemy.AtkStatMultiplier *= Math.Max(0.01f, encounter.EnemyAtkMultiplier);
+            var hpMultiplier = Math.Max(0.01f, encounter.EnemyHpMultiplier);
+            var atkMultiplier = Math.Max(0.01f, encounter.EnemyAtkMultiplier);
+            enemy.HpStatMultiplier *= hpMultiplier;
+            enemy.AtkStatMultiplier *= atkMultiplier;
             attributeCalculator.RefreshRating(enemy);
         }
 

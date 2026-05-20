@@ -1,6 +1,7 @@
 ﻿from pathlib import Path
 
 from collections import Counter
+import csv
 import json
 import math
 import re
@@ -12,16 +13,22 @@ from openpyxl.styles import Font, PatternFill
 
 OUT_DIR = Path("docs/数据表/templates")
 OUT_PATH = OUT_DIR / "GameData_MVP.xlsx"
+ORIGINAL_CHARACTER_ARCHIVE_PATH = Path("docs/策划/原作最终形态角色档案.csv")
 HP_ATK_GLOBAL_SCALE = 0.2
-HP_ATK_RATIO_LEVEL_1 = 2.0
-MAX_CHARACTER_LEVEL = 60
+HP_ATTRIBUTE_POINT_VALUE_LEVEL_1 = 3.0
+HP_ATTRIBUTE_POINT_VALUE_LEVEL_MAX = 6.0
+LEVEL_ONE_ATTRIBUTE_PRODUCT = 1_000_000.0
+MAX_CHARACTER_LEVEL = 99
 MAX_TOWER_ENEMY_LEVEL = 60
 MAX_TERRITORY_FLOOR = 50
 MAX_TOWER_STAGE = 300
-LEVEL_HP_ATK_GROWTH_RATE = 0.10
-HP_ATK_RATIO_LEVEL_MAX = HP_ATK_RATIO_LEVEL_1
+TOWER_MIN_ENEMY_POWER_MULTIPLIER = 0.5
+ORIGINAL_MEDIAN_LEVEL_HP_ATK_GROWTH_RATE = 0.0127
+TARGET_MEDIAN_LEVEL_HP_ATK_GROWTH_RATE = 0.02
+DECADE_LEVEL_HP_ATK_GROWTH_RATE = 0.10
+INITIAL_HP_ATK_SCALE = 0.50
 ORIGINAL_SELF_MAX_HP_DAMAGE_HP_ATK_RATIO = 15.0
-SELF_MAX_HP_DAMAGE_RATIO_SCALE = ORIGINAL_SELF_MAX_HP_DAMAGE_HP_ATK_RATIO / HP_ATK_RATIO_LEVEL_MAX
+SELF_MAX_HP_DAMAGE_RATIO_SCALE = ORIGINAL_SELF_MAX_HP_DAMAGE_HP_ATK_RATIO / HP_ATTRIBUTE_POINT_VALUE_LEVEL_MAX
 SELF_MAX_HP_DAMAGE_RATIO_2 = 0.02 * SELF_MAX_HP_DAMAGE_RATIO_SCALE
 SELF_MAX_HP_DAMAGE_RATIO_3 = 0.03 * SELF_MAX_HP_DAMAGE_RATIO_SCALE
 SELF_MAX_HP_DAMAGE_RATIO_4 = 0.04 * SELF_MAX_HP_DAMAGE_RATIO_SCALE
@@ -31,9 +38,35 @@ CARD_POWER_DISPLAY_SCALE = 0.0001
 ATK_PANEL_SCALE = 3
 ATTACK_POWER_SCALE = 1 / ATK_PANEL_SCALE
 SKILL_DAMAGE_NORMALIZATION_SCALE = 1.291
-RATING_SCORE_SCALE = 0.02
+RATING_SCORE_SCALE = 0.001
+DEFAULT_CRIT_RATE_PERCENT = 0
+DEFAULT_CRIT_DAMAGE_PERCENT = 130
+DEFAULT_ACCURACY_PERCENT = 0
+DEFAULT_RESISTANCE_PERCENT = 0
 CODEX_DISPLAY_LEVEL = MAX_CHARACTER_LEVEL
 CODEX_DISPLAY_SKILL_LEVEL = 3
+
+
+def load_original_defense_archive():
+    result = {}
+    if not ORIGINAL_CHARACTER_ARCHIVE_PATH.exists():
+        return result
+    with ORIGINAL_CHARACTER_ARCHIVE_PATH.open("r", encoding="utf-8-sig", newline="") as file:
+        for row in csv.DictReader(file):
+            model_id = str(row.get("CharacterModelId") or "").strip()
+            if not model_id:
+                continue
+            try:
+                base_def = float(row.get("OriginalBaseDef") or 0)
+                max_def = float(row.get("OriginalMaxDef") or 0)
+            except (TypeError, ValueError):
+                continue
+            if base_def > 0 and max_def > 0:
+                result[model_id] = (base_def, max_def)
+    return result
+
+
+ORIGINAL_DEFENSE_ARCHIVE = load_original_defense_archive()
 SKILL_EV_TARGETS = {
     1: {1: 100, 2: 112, 3: 124, 4: 136},
     2: {1: 125, 2: 145, 3: 165, 4: 185},
@@ -46,7 +79,7 @@ SKILL_EV_EFFECT_UNLOCK_RATES = {
     3: (0.45, 0.62, 0.82, 1.00),
 }
 ATTRIBUTE_BALANCE = {
-    "hp_atk_ratio_level_max": HP_ATK_RATIO_LEVEL_MAX,
+    "hp_attribute_point_value_level_max": HP_ATTRIBUTE_POINT_VALUE_LEVEL_MAX,
     "median_total_points": 1800,
 }
 QUALITY_BASE_RATING_TARGETS = {
@@ -56,32 +89,32 @@ QUALITY_BASE_RATING_TARGETS = {
     "UR": 350,
     "LE": 400,
 }
-R_QUALITY_LEVEL_MAX_HP_ATK_POINT_MULTIPLIER = (1 + LEVEL_HP_ATK_GROWTH_RATE) ** (MAX_CHARACTER_LEVEL - 1)
+R_QUALITY_LEVEL_MAX_HP_ATK_POINT_MULTIPLIER = (1 + TARGET_MEDIAN_LEVEL_HP_ATK_GROWTH_RATE) ** (MAX_CHARACTER_LEVEL - 1) * (1 + DECADE_LEVEL_HP_ATK_GROWTH_RATE) ** 9
 QUALITY_LEVEL_MAX_HP_ATK_POINT_MULTIPLIERS = {
     quality_id: R_QUALITY_LEVEL_MAX_HP_ATK_POINT_MULTIPLIER * math.sqrt(QUALITY_BASE_RATING_TARGETS["R"] / target)
     for quality_id, target in QUALITY_BASE_RATING_TARGETS.items()
 }
 PROFESSION_QUALITY_LEVEL_ONE_STANDARD_POINTS = {
     "Defense": {
-        "R": (220, 45),
-        "SR": (242, 52),
-        "SSR": (264, 57),
-        "UR": (286, 61),
-        "LE": (308, 66),
+        "R": (60, 40),
+        "SR": (60, 40),
+        "SSR": (60, 40),
+        "UR": (60, 40),
+        "LE": (60, 40),
     },
     "Support": {
-        "R": (165, 61),
-        "SR": (182, 69),
-        "SSR": (198, 76),
-        "UR": (215, 82),
-        "LE": (231, 90),
+        "R": (50, 50),
+        "SR": (50, 50),
+        "SSR": (50, 50),
+        "UR": (50, 50),
+        "LE": (50, 50),
     },
     "Attack": {
-        "R": (130, 77),
-        "SR": (143, 87),
-        "SSR": (156, 96),
-        "UR": (169, 104),
-        "LE": (182, 114),
+        "R": (40, 60),
+        "SR": (40, 60),
+        "SSR": (40, 60),
+        "UR": (40, 60),
+        "LE": (40, 60),
     },
 }
 FIRST_RELEASE_ORDER_MAX = 19300
@@ -92,11 +125,12 @@ ORIGINAL_EFFECT_NAME_BY_EFFECT_ID = {
     "effect_atk_down_30": "Decrease ATK",
     "effect_spd_up_30": "Increase ATK SPD",
     "effect_spd_down_30": "Decrease ATK SPD",
-    "effect_vulnerable_30": "Vulnerable",
+    "effect_def_up_40": "Guard",
+    "effect_def_down_35": "Vulnerable",
+    "effect_vulnerable_20": "Vulnerable",
     "effect_shield_wall_30": "Damage Reduction",
     "effect_glancing_1": "Glancing",
     "effect_guard_15": "Guard",
-    "effect_brand_15": "Brand",
     "effect_endure_1": "Endure",
     "effect_shield_20": "Shield",
     "effect_regen_10": "Continuous Recovery",
@@ -389,7 +423,7 @@ MANUAL_IMPORTED_SKILL_OVERRIDES = {
         "replace_params": "target_max_hp=0.04;crit_rate_bonus=0.30",
     },
     "skill_sw_auto_water_vagabond_1": {
-        "replace_params": f"self_max_hp_unlock_level=4;self_max_hp_level4=0.08;effect_unlock_effect_vulnerable_30=1;effect_unlock_effect_skill_block_1=2;effect_chance_level_effect_skill_block_1=1:10,3:20",
+        "replace_params": f"self_max_hp_unlock_level=4;self_max_hp_level4=0.08;effect_unlock_effect_def_down_35=1;effect_unlock_effect_skill_block_1=2;effect_chance_level_effect_skill_block_1=1:10,3:20",
     },
     "skill_sw_auto_water_vagabond_2": {
         "replace_params": f"self_max_hp_level1={SELF_MAX_HP_DAMAGE_RATIO_3:g};effect_unlock_effect_skill_block_1=1",
@@ -438,19 +472,22 @@ MANUAL_IMPORTED_SKILL_OVERRIDES = {
         "mechanics": "IgnoreDamageReduction",
     },
     "skill_sw_auto_water_bounty_hunter_1": {
-        "desc": "连续射击目标2次，每击有25%概率无视防御。",
-        "replace_mechanics": "MultiHitIndependent,ChanceIgnoreDefense",
-        "replace_params": "hits=2;ignore_defense_chance=0.25",
+        "desc": "连续射击目标2次，每击有25%概率造成易伤。",
+        "replace_mechanics": "MultiHitIndependent",
+        "replace_params": "hits=2",
+        "effect_ids": "effect_vulnerable_20@25",
     },
     "skill_sw_auto_fire_bounty_hunter_1": {
-        "desc": "连续射击目标2次，每击有25%概率无视防御。",
-        "replace_mechanics": "MultiHitIndependent,ChanceIgnoreDefense",
-        "replace_params": "hits=2;ignore_defense_chance=0.25",
+        "desc": "连续射击目标2次，每击有25%概率造成易伤。",
+        "replace_mechanics": "MultiHitIndependent",
+        "replace_params": "hits=2",
+        "effect_ids": "effect_vulnerable_20@25",
     },
     "skill_sw_auto_wind_bounty_hunter_1": {
-        "desc": "连续射击目标2次，每击有25%概率无视防御。",
-        "replace_mechanics": "MultiHitIndependent,ChanceIgnoreDefense",
-        "replace_params": "hits=2;ignore_defense_chance=0.25",
+        "desc": "连续射击目标2次，每击有25%概率造成易伤。",
+        "replace_mechanics": "MultiHitIndependent",
+        "replace_params": "hits=2",
+        "effect_ids": "effect_vulnerable_20@25",
     },
     "skill_sw_auto_fire_grim_reaper_1": {
         "desc": "攻击目标，击杀目标时立即获得额外回合。",
@@ -691,7 +728,8 @@ def base_effect_ev(effect_id):
     values = {
         "effect_atk_down_30": 18,
         "effect_spd_down_30": 16,
-        "effect_vulnerable_30": 24,
+        "effect_def_down_35": 24,
+        "effect_vulnerable_20": 20,
         "effect_heal_block_1": 12,
         "effect_buff_block_2": 18,
         "effect_poison_10": 14,
@@ -740,9 +778,61 @@ def condition_coverage_from_mechanics(effect_id, mechanics, mechanic_params):
     return 0.50
 
 
-def calculate_effect_ev(effect_ids, target_type, mechanics="", mechanic_params="", unlock_rate=1.0):
+def effect_unlock_level(effect_id, params):
+    return parse_required_level(params.get(f"effect_unlock_{effect_id}"))
+
+
+def effect_chance_at_level(effect_id, token_chance, params, level):
+    schedule = params.get(f"effect_chance_level_{effect_id}")
+    if schedule:
+        selected = None
+        for raw_item in str(schedule or "").split(","):
+            if ":" not in raw_item:
+                continue
+            level_text, chance_text = raw_item.split(":", 1)
+            chance_level = parse_required_level(level_text)
+            if chance_level is None or chance_level > level:
+                continue
+            try:
+                selected = float(str(chance_text).strip()) / 100
+            except ValueError:
+                continue
+        if selected is not None:
+            return max(0.0, min(1.0, selected))
+
+    return 1.0 if token_chance is None else max(0.0, min(1.0, token_chance))
+
+
+def skill_effect_duration(effect_id, skill_duration, skill_effect_duration_by_id, lasting_effect_ids):
+    if effect_id not in lasting_effect_ids:
+        return 1
+    if int(skill_duration or 0) > 0:
+        return int(skill_duration)
+    return int(skill_effect_duration_by_id.get(effect_id, 1) or 1)
+
+
+def skill_cooldown_ev_factor(skill_cooldown):
+    cooldown = max(0, int(skill_cooldown or 0))
+    return max(0.75, min(1.35, math.sqrt(4.0 / max(1, cooldown + 1))))
+
+
+def calculate_effect_ev(
+    effect_ids,
+    target_type,
+    mechanics="",
+    mechanic_params="",
+    unlock_rate=1.0,
+    level=3,
+    skill_cooldown=0,
+    skill_duration=0,
+    skill_effect_duration_by_id=None,
+    lasting_effect_ids=None,
+):
     if not effect_ids:
         return 0.0
+    params = parse_mechanic_params(mechanic_params)
+    skill_effect_duration_by_id = skill_effect_duration_by_id or {}
+    lasting_effect_ids = lasting_effect_ids or set()
     total = 0.0
     target_coverage = skill_target_coverage(target_type)
     for raw in str(effect_ids or "").split(","):
@@ -750,13 +840,16 @@ def calculate_effect_ev(effect_ids, target_type, mechanics="", mechanic_params="
         if not token:
             continue
         prefix, effect_id, chance = parse_ev_effect_token(token)
-        chance = 1.0 if chance is None else max(0.0, min(1.0, chance))
+        required_level = effect_unlock_level(effect_id, params)
+        if required_level is not None and level < required_level:
+            continue
+        chance = effect_chance_at_level(effect_id, chance, params, level)
         is_debuff = not prefix.startswith("self")
         hit_rate = 0.85 if is_debuff else 1.0
         condition = condition_coverage_from_mechanics(effect_id, mechanics, mechanic_params)
-        duration = 2 if effect_id.endswith("_2") else 1
+        duration = skill_effect_duration(effect_id, skill_duration, skill_effect_duration_by_id, lasting_effect_ids)
         total += base_effect_ev(effect_id) * chance * hit_rate * condition * target_coverage * effect_duration_factor(duration)
-    return total * max(0.0, min(1.0, unlock_rate))
+    return total * max(0.0, min(1.0, unlock_rate)) * skill_cooldown_ev_factor(skill_cooldown)
 
 
 def skill_ev_target(slot_index, level):
@@ -774,19 +867,47 @@ def infer_power_source(skill_type, original_power):
     return "Passive"
 
 
-def calculate_skill_ev_power_levels(skill_id, skill_type, target_type, power_source, effect_ids, mechanics, mechanic_params):
+def calculate_skill_ev_power_levels(
+    skill_id,
+    skill_type,
+    target_type,
+    power_source,
+    effect_ids,
+    mechanics,
+    mechanic_params,
+    original_power=0.0,
+    skill_cooldown=0,
+    skill_duration=0,
+    skill_effect_duration_by_id=None,
+    lasting_effect_ids=None,
+):
     slot_index = skill_slot_index(skill_id)
     target_coverage = skill_target_coverage(target_type)
     levels = []
     for level in range(1, 5):
         unlock_rate = SKILL_EV_EFFECT_UNLOCK_RATES.get(slot_index, SKILL_EV_EFFECT_UNLOCK_RATES[1])[level - 1]
         target_ev = skill_ev_target(slot_index, level)
-        effect_ev = calculate_effect_ev(effect_ids, target_type, mechanics, mechanic_params, unlock_rate)
+        effect_ev = calculate_effect_ev(
+            effect_ids,
+            target_type,
+            mechanics,
+            mechanic_params,
+            unlock_rate,
+            level,
+            skill_cooldown,
+            skill_duration,
+            skill_effect_duration_by_id,
+            lasting_effect_ids,
+        )
         remaining_ev = max(target_ev * 0.35, target_ev - effect_ev)
         if skill_type == "Damage":
-            power = remaining_ev * SKILL_EV_DAMAGE_SCALE / max(0.1, target_coverage)
+            anchor = max(0.0, float(original_power or 0.0))
+            ev_power = remaining_ev * SKILL_EV_DAMAGE_SCALE / max(0.1, target_coverage)
+            power = min(anchor, ev_power) if anchor > 0 else ev_power
         elif skill_type == "Heal":
-            power = remaining_ev * SKILL_EV_DAMAGE_SCALE / max(0.1, target_coverage * (0.75 if power_source == "Attack" else 1.5))
+            anchor = max(0.0, float(original_power or 0.0))
+            growth = (0.85, 0.92, 1.0, 1.0)[level - 1]
+            power = anchor * growth
         elif skill_type == "PassiveAssistAttack":
             power = remaining_ev * SKILL_EV_DAMAGE_SCALE / max(0.1, target_coverage)
         elif skill_type in {"Buff", "Debuff", "Effect"} or power_source == "Effect":
@@ -969,6 +1090,29 @@ def suppress_power_growth_on_logic_levels(skill_id, skill_category, power_levels
     return tuple(levels)
 
 
+def ensure_final_power_growth_if_needed(skill_id, skill_category, skill_type, power_levels, params, cooldown_levels):
+    levels = list(power_levels)
+    max_level = min(skill_display_max_level(skill_id), len(levels))
+    if max_level <= 1 or skill_type not in {"Damage", "PassiveAssistAttack"}:
+        return tuple(levels)
+
+    logic_levels = skill_non_power_growth_levels(skill_id, skill_category, params, cooldown_levels)
+    final_level = max_level
+    if final_level in logic_levels:
+        return tuple(levels)
+    if abs(levels[final_level - 1] - levels[final_level - 2]) >= 0.005:
+        return tuple(levels)
+
+    anchor = levels[final_level - 1]
+    if anchor <= 0:
+        return tuple(levels)
+
+    lowered = round(max(0.01, anchor * 0.92), 4)
+    for index in range(final_level - 1):
+        levels[index] = min(levels[index], lowered)
+    return tuple(levels)
+
+
 def move_active_final_level_logic_off_cooldown(skill_id, skill_category, params, cooldown_levels):
     max_level = skill_display_max_level(skill_id)
     if skill_category != "Active" or max_level <= 1:
@@ -1092,9 +1236,8 @@ def median_or_default(values, default):
 
 
 def configure_attribute_balance(original_stats, skills):
-    hp_atk_ratio = HP_ATK_RATIO_LEVEL_MAX
     total_points = 528
-    ATTRIBUTE_BALANCE["hp_atk_ratio_level_max"] = hp_atk_ratio
+    ATTRIBUTE_BALANCE["hp_attribute_point_value_level_max"] = HP_ATTRIBUTE_POINT_VALUE_LEVEL_MAX
     ATTRIBUTE_BALANCE["median_total_points"] = total_points
 
 
@@ -1105,7 +1248,7 @@ def target_attribute_rating(quality_id, level):
 
 
 def base_rating_score_from_points(hp_point, atk_point, spd):
-    return hp_point * atk_point * max(0.25, spd / 100) * RATING_SCORE_SCALE
+    return hp_point * atk_point * max(1, spd)
 
 
 def apply_original_level_one_shape_to_standard_points(
@@ -1115,25 +1258,28 @@ def apply_original_level_one_shape_to_standard_points(
         profession,
         quality_id,
         median_points_by_profession_quality):
-    standard_hp_point, standard_atk_point = PROFESSION_QUALITY_LEVEL_ONE_STANDARD_POINTS.get(
+    standard_hp_ratio, standard_atk_ratio = PROFESSION_QUALITY_LEVEL_ONE_STANDARD_POINTS.get(
         profession,
         PROFESSION_QUALITY_LEVEL_ONE_STANDARD_POINTS["Attack"]).get(
             quality_id,
             PROFESSION_QUALITY_LEVEL_ONE_STANDARD_POINTS.get(profession, PROFESSION_QUALITY_LEVEL_ONE_STANDARD_POINTS["Attack"])["R"])
     original_median_hp_point, original_median_atk_point = median_points_by_profession_quality.get(
         (profession, quality_id),
-        (standard_hp_point, standard_atk_point))
-    hp_shape = (original_base_hp / HP_ATK_RATIO_LEVEL_1) / max(1, original_median_hp_point)
+        (standard_hp_ratio, standard_atk_ratio))
+    hp_shape = (original_base_hp / HP_ATTRIBUTE_POINT_VALUE_LEVEL_1) / max(1, original_median_hp_point)
     atk_shape = original_base_atk / max(1, original_median_atk_point)
-    hp_point = standard_hp_point * hp_shape
-    atk_point = standard_atk_point * atk_shape
-    target = QUALITY_BASE_RATING_TARGETS.get(quality_id, QUALITY_BASE_RATING_TARGETS["R"])
+    target_product = LEVEL_ONE_ATTRIBUTE_PRODUCT / max(1, original_base_spd)
+    ratio_sum = max(1, standard_hp_ratio + standard_atk_ratio)
+    ratio = max(0.05, (standard_hp_ratio / ratio_sum) / max(0.05, standard_atk_ratio / ratio_sum))
+    ratio *= hp_shape / max(0.05, atk_shape)
+    hp_point = math.sqrt(target_product * ratio)
+    atk_point = target_product / max(1, hp_point)
     current = base_rating_score_from_points(hp_point, atk_point, original_base_spd)
-    point_scale = math.sqrt(target / max(0.01, current))
+    point_scale = math.sqrt(LEVEL_ONE_ATTRIBUTE_PRODUCT / max(0.01, current))
     hp_point *= point_scale
     atk_point *= point_scale
     return (
-        max(1, round(hp_point * HP_ATK_RATIO_LEVEL_1)),
+        max(1, round(hp_point * HP_ATTRIBUTE_POINT_VALUE_LEVEL_1)),
         max(1, round(atk_point)),
     )
 
@@ -1144,7 +1290,7 @@ def calculate_original_level_one_medians_by_profession_quality(original_shape_ro
         if profession not in PROFESSION_QUALITY_LEVEL_ONE_STANDARD_POINTS or quality_id not in QUALITY_BASE_RATING_TARGETS:
             continue
         grouped.setdefault((profession, quality_id), {"hp": [], "atk": []})
-        grouped[(profession, quality_id)]["hp"].append(max(1, original_base_hp) / HP_ATK_RATIO_LEVEL_1)
+        grouped[(profession, quality_id)]["hp"].append(max(1, original_base_hp) / HP_ATTRIBUTE_POINT_VALUE_LEVEL_1)
         grouped[(profession, quality_id)]["atk"].append(max(1, original_base_atk))
 
     result = {}
@@ -1166,6 +1312,53 @@ def derive_level_max_hp_atk_from_level_one(base_hp, base_atk, quality_id):
     )
 
 
+def decade_level_boost_count(level):
+    level = max(1, min(MAX_CHARACTER_LEVEL, int(level)))
+    return sum(1 for current_level in range(2, level + 1) if current_level % 10 == 0)
+
+
+def target_median_level_growth_multiplier():
+    return (1 + TARGET_MEDIAN_LEVEL_HP_ATK_GROWTH_RATE) ** (MAX_CHARACTER_LEVEL - 1) * (
+        1 + DECADE_LEVEL_HP_ATK_GROWTH_RATE) ** decade_level_boost_count(MAX_CHARACTER_LEVEL)
+
+
+def median_or_one(values):
+    values = [float(value) for value in values if value and value > 0]
+    return statistics.median(values) if values else 1.0
+
+
+def calculate_level_max_stat_scale(original_pairs):
+    median_original_base = median_or_one([base for base, _ in original_pairs])
+    median_original_max = median_or_one([max_value for _, max_value in original_pairs])
+    target_median_max = median_original_base * INITIAL_HP_ATK_SCALE * target_median_level_growth_multiplier()
+    return target_median_max / max(1.0, median_original_max)
+
+
+def calculate_new_level_max_stat(original_base, original_max, max_stat_scale):
+    scaled_base = max(1, round(max(1, float(original_base)) * INITIAL_HP_ATK_SCALE))
+    original_max = max(original_base, float(original_max))
+    return max(scaled_base, round(original_max * max_stat_scale))
+
+
+def calculate_growth_stat_for_level(base_value, max_value, level):
+    safe_base = max(1.0, float(base_value))
+    safe_max = max(safe_base, float(max_value))
+    level = max(1, min(MAX_CHARACTER_LEVEL, int(level)))
+    if level <= 1 or abs(safe_max - safe_base) < 0.001:
+        return safe_base
+    full_decade_boost_count = decade_level_boost_count(MAX_CHARACTER_LEVEL)
+    decade_boost_count = decade_level_boost_count(level)
+    regular_target = safe_max / safe_base / ((1 + DECADE_LEVEL_HP_ATK_GROWTH_RATE) ** full_decade_boost_count)
+    regular_multiplier = max(1.0, regular_target) ** (1 / max(1, MAX_CHARACTER_LEVEL - 1))
+    return safe_base * (regular_multiplier ** (level - 1)) * ((1 + DECADE_LEVEL_HP_ATK_GROWTH_RATE) ** decade_boost_count)
+
+
+def hp_attribute_point_value_for_level(level):
+    level = max(1, min(MAX_CHARACTER_LEVEL, int(level)))
+    t = (level - 1) / max(1, MAX_CHARACTER_LEVEL - 1)
+    return HP_ATTRIBUTE_POINT_VALUE_LEVEL_1 + (HP_ATTRIBUTE_POINT_VALUE_LEVEL_MAX - HP_ATTRIBUTE_POINT_VALUE_LEVEL_1) * t
+
+
 def apply_player_quality_stat_value_multiplier(base_hp, base_atk, hp_max, atk_max, quality_id):
     multiplier = PLAYER_QUALITY_STAT_VALUE_MULTIPLIER.get(quality_id, 1.0)
     if multiplier <= 0 or abs(multiplier - 1.0) <= 0.0001:
@@ -1180,6 +1373,23 @@ def apply_player_quality_stat_value_multiplier(base_hp, base_atk, hp_max, atk_ma
     )
 
 
+def enforce_profession_level_one_identity(base_hp, base_atk, profession, quality_id):
+    if profession != "Attack":
+        return base_hp, base_atk
+
+    standard_points = PROFESSION_QUALITY_LEVEL_ONE_STANDARD_POINTS["Attack"].get(
+        quality_id,
+        PROFESSION_QUALITY_LEVEL_ONE_STANDARD_POINTS["Attack"]["R"])
+    _, min_attack_point = standard_points
+    if base_atk >= min_attack_point:
+        return base_hp, base_atk
+
+    original_product = max(1, round(base_hp / HP_ATTRIBUTE_POINT_VALUE_LEVEL_1)) * max(1, base_atk)
+    base_atk = max(base_atk, min_attack_point)
+    hp_point = max(1, round(original_product / max(1, base_atk)))
+    return max(1, round(hp_point * HP_ATTRIBUTE_POINT_VALUE_LEVEL_1)), base_atk
+
+
 def scale_hp_atk_to_rating(
         hp,
         atk,
@@ -1187,10 +1397,10 @@ def scale_hp_atk_to_rating(
         level,
         target,
         skill_multiplier,
-        crit_rate=15,
-        crit_damage=130,
-        accuracy=0,
-        resistance=15):
+        crit_rate=DEFAULT_CRIT_RATE_PERCENT,
+        crit_damage=DEFAULT_CRIT_DAMAGE_PERCENT,
+        accuracy=DEFAULT_ACCURACY_PERCENT,
+        resistance=DEFAULT_RESISTANCE_PERCENT):
     current = calculate_rating_score(
         hp,
         atk,
@@ -1224,8 +1434,7 @@ def scale_hp_atk_to_rating(
 
 
 def calculate_hp_to_atk_ratio(level):
-    t = max(0, min(1, (max(1, level) - 1) / max(1, MAX_CHARACTER_LEVEL - 1)))
-    return HP_ATK_RATIO_LEVEL_1 + (HP_ATK_RATIO_LEVEL_MAX - HP_ATK_RATIO_LEVEL_1) * t
+    return hp_attribute_point_value_for_level(level)
 
 
 def calculate_rating_score(
@@ -1234,30 +1443,29 @@ def calculate_rating_score(
         spd,
         level,
         skill_multiplier=1.0,
-        crit_rate=15,
-        crit_damage=130,
-        accuracy=0,
-        resistance=15):
+        crit_rate=DEFAULT_CRIT_RATE_PERCENT,
+        crit_damage=DEFAULT_CRIT_DAMAGE_PERCENT,
+        accuracy=DEFAULT_ACCURACY_PERCENT,
+        resistance=DEFAULT_RESISTANCE_PERCENT):
     hp_value = max(1, hp) / max(0.01, calculate_hp_to_atk_ratio(level))
     atk_value = max(1, atk)
-    speed_multiplier = max(0.25, max(1, spd) / 100)
-    base_power = hp_value * atk_value * speed_multiplier
-    crit_multiplier = 1 + max(0, min(100, crit_rate)) / 100 * max(0, crit_damage / 100 - 1)
-    effect_multiplier = 1 + max(0, accuracy) * 0.0015 + max(0, resistance - 15) * 0.0015
+    speed_value = max(1, spd)
+    base_power = hp_value * atk_value * speed_value
+    crit_multiplier = 1 + max(0, min(100, crit_rate)) / 100 * max(0, crit_damage / 100)
+    effect_multiplier = 1 + max(0, accuracy) / 100 + max(0, resistance) / 100
     attribute_score = (
         base_power
         * crit_multiplier
         * effect_multiplier
-        * RATING_SCORE_SCALE
     )
     skill_score_multiplier = 1 + max(0, skill_multiplier)
     return attribute_score * skill_score_multiplier
 
 
 def level_growth_multiplier(level):
-    multiplier = 1.0
-    for _ in range(1, max(1, min(MAX_CHARACTER_LEVEL, level))):
-        multiplier *= 1 + LEVEL_HP_ATK_GROWTH_RATE
+    level = max(1, min(MAX_CHARACTER_LEVEL, int(level)))
+    multiplier = (1 + TARGET_MEDIAN_LEVEL_HP_ATK_GROWTH_RATE) ** (level - 1)
+    multiplier *= (1 + DECADE_LEVEL_HP_ATK_GROWTH_RATE) ** decade_level_boost_count(level)
     return multiplier
 
 
@@ -1388,10 +1596,12 @@ def main_tower_baseline_team_power_for_enemy_level(enemy_level):
 
 
 def main_tower_enemy_pressure_scale(stage):
+    if stage < 5:
+        return 0.60
     if stage < 10:
-        return 0.78
+        return 0.60 + (stage - 5) * (0.04 / 5)
     if stage < 30:
-        return 0.54
+        return 0.64 - (stage - 10) * (0.12 / 20)
     if stage < 70:
         return 0.24
     if stage < 100:
@@ -1408,22 +1618,27 @@ def main_tower_enemy_level(stage, unit_index):
     unit_index = max(0, min(4, int(unit_index or 0)))
     early_levels = {
         1: [1],
-        2: [2, 2],
-        3: [3, 3, 3],
-        4: [4, 4, 4],
-        5: [4, 4, 5],
-        6: [4, 4, 5, 5],
-        7: [4, 5, 5, 5],
-        8: [5, 5, 5, 5],
-        9: [6, 5, 5, 5],
-        10: [6, 6, 5, 5],
-        11: [6, 6, 5, 5, 5],
+        2: [1, 1],
+        3: [1, 1, 2],
+        4: [1, 2, 2],
+        5: [2, 2, 2],
+        6: [2, 2, 2, 2],
+        7: [3, 2, 2, 2],
+        8: [3, 3, 2, 2],
+        9: [3, 3, 3, 2],
+        10: [3, 3, 3, 3],
+        11: [3, 3, 3, 3, 3],
+        12: [4, 3, 3, 3, 3],
+        13: [4, 4, 3, 3, 3],
+        14: [4, 4, 4, 3, 3],
+        15: [4, 4, 4, 4, 3],
+        16: [4, 4, 4, 4, 4],
     }.get(stage)
     if early_levels and unit_index < len(early_levels):
         return early_levels[unit_index]
-    levels = [6, 6, 5, 5, 5]
-    priority = [2, 3, 4, 0, 1]
-    for _ in range(stage - 11):
+    levels = [4, 4, 4, 4, 4]
+    priority = [0, 1, 2, 3, 4]
+    for _ in range(stage - 16):
         candidates = [slot for slot in priority if levels[slot] < MAX_TOWER_ENEMY_LEVEL]
         if not candidates:
             break
@@ -1433,12 +1648,20 @@ def main_tower_enemy_level(stage, unit_index):
 
 
 def main_tower_max_enemy_level(stage):
-    return main_tower_enemy_level(stage, 0)
+    return max(main_tower_enemy_level(stage, i) for i in range(5))
 
 
 def overlevel_gate_multiplier(enemy_level):
     overlevel = max(0, enemy_level - (1 + MAX_PLAYER_ENEMY_LEVEL_GAP))
-    return 1 + min(TOWER_ENEMY_OVERLEVEL_GATE_CAP, overlevel * TOWER_ENEMY_OVERLEVEL_GATE_STEP)
+    if overlevel <= 0:
+        return 1
+    if enemy_level <= 10:
+        step = 0.10
+    elif enemy_level <= 20:
+        step = 0.10 + (enemy_level - 10) * 0.01
+    else:
+        step = TOWER_ENEMY_OVERLEVEL_GATE_STEP
+    return 1 + min(TOWER_ENEMY_OVERLEVEL_GATE_CAP, overlevel * step)
 
 
 def tower_target_ratio(stage, encounter_type):
@@ -1513,10 +1736,10 @@ def calibrate_player_rating_growth(
         template_skills,
         skill_rows_by_id,
         quality_id,
-        crit_rate=15,
-        crit_damage=130,
-        accuracy=0,
-        resistance=15):
+        crit_rate=DEFAULT_CRIT_RATE_PERCENT,
+        crit_damage=DEFAULT_CRIT_DAMAGE_PERCENT,
+        accuracy=DEFAULT_ACCURACY_PERCENT,
+        resistance=DEFAULT_RESISTANCE_PERCENT):
     target = PLAYER_QUALITY_LEVEL_ONE_RATING_FLOOR.get(quality_id)
     if target:
         base_hp, base_atk = scale_hp_atk_to_rating(
@@ -1973,17 +2196,27 @@ def normalize_defense_stat_terms(text_id, text):
         return value
 
     replacements = [
+        ("已破防目标", "带易伤目标"),
+        ("未破防目标", "未带易伤目标"),
         ("降低其攻击和防御", "降低其攻击并施加易伤"),
         ("降低攻击和防御", "降低攻击并施加易伤"),
         ("降低目标防御", "施加易伤"),
         ("降低防御", "施加易伤"),
         ("降低其防御", "施加易伤"),
-        ("防御减少", "易伤"),
         ("破防", "易伤"),
-        ("防御提升", "减伤"),
-        ("防御增加", "减伤"),
-        ("增加防御", "获得减伤"),
-        ("提升防御", "获得减伤"),
+        ("防御减少", "易伤"),
+        ("防御提升", "获得固守"),
+        ("防御增加", "获得固守"),
+        ("增加防御", "获得固守"),
+        ("提升防御", "获得固守"),
+        ("无视防御", "造成强力伤害"),
+        ("ignore defense", "deal heavy damage"),
+        ("ignores defense", "deals heavy damage"),
+        ("defense is ignored", "heavy damage is dealt"),
+        ("enemy's defense is ignored", "heavy damage is dealt"),
+        ("decrease its defense", "apply vulnerable"),
+        ("decrease the enemy's defense", "apply vulnerable"),
+        ("decrease def", "apply vulnerable"),
     ]
     for old, new in replacements:
         value = value.replace(old, new)
@@ -2090,12 +2323,50 @@ def original_final_cooldown(skill_record):
 
 def parse_attack_power_from_formula(skill_record):
     formula = str((skill_record or {}).get("multiplier_formula") or "")
-    coeffs = [float(item) for item in re.findall(r"([0-9]+(?:\.[0-9]+)?)\s*\*\s*\{(?:ATK|DEF|MAX HP|Target MAX HP)\}", formula)]
-    if coeffs:
-        return min(9.0, max(0.5, sum(coeffs)))
+    atk_coeffs = [float(item) for item in re.findall(r"([0-9]+(?:\.[0-9]+)?)\s*\*\s*\{ATK\}", formula)]
+    if atk_coeffs:
+        return min(9.0, max(0.5, sum(atk_coeffs)))
     if int((skill_record or {}).get("hits") or 0) > 0:
         return 3.4
     return 0
+
+
+def parse_original_formula_coefficients(skill_record):
+    formula = str((skill_record or {}).get("multiplier_formula") or "")
+    result = {}
+    token_map = {
+        "ATK": "atk",
+        "DEF": "def",
+        "MAX HP": "self_max_hp",
+        "Target MAX HP": "target_max_hp",
+        "SPD": "speed",
+    }
+    for value, token in re.findall(r"([0-9]+(?:\.[0-9]+)?)\s*\*\s*\{([^}]+)\}", formula):
+        key = token_map.get(token.strip())
+        if key:
+            result[key] = result.get(key, 0.0) + float(value)
+    return result
+
+
+def original_formula_attack_power(skill_record):
+    coeffs = parse_original_formula_coefficients(skill_record)
+    return min(9.0, max(0.5, coeffs.get("atk", 0.0))) if coeffs.get("atk", 0.0) > 0 else 0
+
+
+def original_formula_mechanic_params(skill_record):
+    coeffs = parse_original_formula_coefficients(skill_record)
+    params = {}
+    mechanics = []
+    if coeffs.get("self_max_hp", 0) > 0:
+        mechanics.append("SelfMaxHpDamage")
+        params["self_max_hp"] = f"{coeffs['self_max_hp'] * SELF_MAX_HP_DAMAGE_RATIO_SCALE:g}"
+    if coeffs.get("target_max_hp", 0) > 0:
+        mechanics.append("TargetMaxHpDamage")
+        params["target_max_hp"] = f"{coeffs['target_max_hp']:g}"
+    if coeffs.get("speed", 0) > 0:
+        mechanics.append("SpeedScalingDamage")
+        params["speed_damage"] = f"{coeffs['speed']:g}"
+    return mechanics, params
 
 
 def effect_token(effect_id, chance=None, self_target=False):
@@ -2116,7 +2387,7 @@ POSITIVE_EFFECT_IDS = {
 }
 
 ENEMY_EFFECT_IDS = {
-    "effect_atk_down_30", "effect_spd_down_30", "effect_vulnerable_30", "effect_brand_15", "effect_glancing_1", "effect_poison_10",
+    "effect_atk_down_30", "effect_spd_down_30", "effect_def_down_35", "effect_vulnerable_20", "effect_glancing_1", "effect_poison_10",
     "effect_stun_1", "effect_skill_block_1", "effect_heal_block_1", "effect_buff_block_2",
     "effect_gauge_down_10", "effect_gauge_down_15", "effect_gauge_down_20", "effect_gauge_down_25",
     "effect_gauge_down_30", "effect_gauge_down_50", "effect_gauge_down_75", "effect_dispel_buff_1",
@@ -2125,8 +2396,9 @@ ENEMY_EFFECT_IDS = {
 EFFECT_LABELS = {
     "effect_atk_up_30": "强攻", "effect_atk_down_30": "弱攻",
     "effect_spd_up_30": "加速", "effect_spd_down_30": "减速",
-    "effect_vulnerable_30": "易伤", "effect_shield_wall_30": "减伤",
-    "effect_glancing_1": "偏斜", "effect_guard_15": "固守", "effect_brand_15": "烙印",
+    "effect_def_up_40": "固守", "effect_def_down_35": "易伤",
+    "effect_vulnerable_20": "易伤", "effect_shield_wall_30": "减伤",
+    "effect_glancing_1": "偏斜", "effect_guard_15": "固守",
     "effect_endure_1": "忍耐", "effect_shield_20": "护盾",
     "effect_regen_10": "愈合", "effect_poison_10": "中毒", "effect_cleanse_1": "净化",
     "effect_stun_1": "眩晕", "effect_skill_block_1": "禁技", "effect_heal_block_1": "禁疗",
@@ -2201,8 +2473,8 @@ def normalize_auto_skill_labels(labels):
 ORIGINAL_CORE_EFFECT_KEYWORDS = [
     ("effect_spd_down_30", ("decrease its attack speed", "decrease the enemy's attack speed", "decrease atk spd", "decrease spd")),
     ("effect_atk_down_30", ("decrease its attack power", "decrease the enemy's attack power", "decrease atk", "decrease attack power")),
-    ("effect_brand_15", ("brand",)),
-    ("effect_vulnerable_30", ("decrease its defense", "decrease the enemy's defense", "decrease def", "increase damage")),
+    ("effect_vulnerable_20", ("brand", "increase damage")),
+    ("effect_vulnerable_20", ("decrease its defense", "decrease the enemy's defense", "decrease def")),
     ("effect_heal_block_1", ("disturb its hp recovery", "disturb hp recovery", "unrecoverable")),
     ("effect_buff_block_2", ("block beneficial effects", "beneficial effects block", "beneficial effects blocked")),
     ("effect_stun_1", ("stun", "freeze", "sleep")),
@@ -2305,9 +2577,11 @@ def map_original_effect(effect_row, skill_record):
     elif name in {"decrease atk spd", "decrease spd"}:
         tokens.append(effect_token("effect_spd_down_30", chance, self_target)); labels.append("速度减少")
     elif name == "brand":
-        tokens.append(effect_token("effect_brand_15", chance, self_target)); labels.append("烙印")
-    elif name in {"decrease def", "increase damage"}:
-        tokens.append(effect_token("effect_vulnerable_30", chance, self_target)); labels.append("易伤")
+        tokens.append(effect_token("effect_vulnerable_20", chance, self_target)); labels.append("易伤")
+    elif name == "decrease def":
+        tokens.append(effect_token("effect_vulnerable_20", chance, self_target)); labels.append("易伤")
+    elif name == "increase damage":
+        tokens.append(effect_token("effect_vulnerable_20", chance, self_target)); labels.append("易伤")
     elif name in {"remove beneficial effect", "remove buff", "steal beneficial effect", "steal buff", "strip"}:
         tokens.append(effect_token("effect_dispel_buff_1", chance, self_target)); labels.append("驱散")
     elif name == "increase atk":
@@ -2386,8 +2660,8 @@ def infer_effect_chance_from_desc(desc, effect_id):
         "effect_atk_down_30": ["降低攻击", "攻击减少"],
         "effect_glancing_1": ["偏斜"],
         "effect_spd_down_30": ["降低速度", "速度减少", "减速"],
-        "effect_vulnerable_30": ["破防", "降低防御", "易伤"],
-        "effect_brand_15": ["烙印"],
+        "effect_def_down_35": ["易伤"],
+        "effect_vulnerable_20": ["烙印", "易伤"],
         "effect_poison_10": ["中毒"],
         "effect_gauge_down_10": ["击退", "延后", "吸收"],
         "effect_gauge_down_15": ["击退", "延后", "吸收"],
@@ -2553,6 +2827,8 @@ def append_effect_labels_to_auto_desc(desc, effect_ids):
     labels = []
     for token in [item.strip() for item in str(effect_ids or "").split(",") if item.strip()]:
         self_target, effect_id, _ = split_effect_token(token)
+        if effect_id == "effect_team_up_1":
+            continue
         label = EFFECT_LABELS.get(effect_id)
         if label:
             display_label = f"自身获得{label}" if self_target else label
@@ -2637,7 +2913,6 @@ def prune_orphan_damage_mechanic_params(skill_type, mechanics, mechanic_params):
         "control_immune_bonus": {"ControlImmuneBonusDamage"},
         "speed_damage": {"SpeedScalingDamage"},
         "crit_rate_bonus": {"SkillCritRateBonus"},
-        "ignore_defense_chance": {"ChanceIgnoreDefense"},
     }
     kept = {}
     for key, value in params.items():
@@ -2736,7 +3011,7 @@ def infer_mechanics_from_text(text, hits=0):
         add("MultiHitIndependent")
         params["hits"] = int(min(8, max(2, hits)))
     if "ignore def" in value or "defense is ignored" in value or "enemy's defense is ignored" in value or "无视防御" in value:
-        add("IgnoreDefense")
+        params["former_ignore_defense"] = 1
     if "ignore damage reduction" in value or "ignores all damage reduction" in value or "无视减伤" in value:
         add("IgnoreDamageReduction")
     if "guaranteed critical hit" in value or "critical rate increases to 100%" in value or "必定暴击" in value or "暴击率提高至100%" in value:
@@ -2849,6 +3124,44 @@ def profession_zh(profession):
     return {"Defense": "防御", "Attack": "攻击", "Support": "辅助"}.get(profession, "通用")
 
 
+FAMILY_BATTLE_CHAT_LINE_COUNT = 6
+FAMILY_BATTLE_CHAT_LINES = {
+    "fairy": ["风会替我们指路。", "别害怕，我会守住大家。", "光点已经聚起来了。", "跟上节奏，伤口会合上。", "这阵风很温柔，也很锋利。", "下一次施法会更准。"],
+    "imp": ["小个子也能掀翻大敌。", "别眨眼，火花要炸开了。", "我先试试它的破绽。", "轮到我们捣乱了。", "再近一点，我就能打中。", "塔里回声真吵。"],
+    "pixie": ["叶片已经听见命令。", "别踩乱我的魔法阵。", "一点光尘就够了。", "我会让敌人慢下来。", "森林的法术跟上来了。", "小小的咒语也能改局。"],
+    "yeti": ["雪会压住他们的脚步。", "站稳，风暴要来了。", "我皮厚，可以往前顶。", "冷一点，脑子更清醒。", "这一下会很重。", "他们跑不出雪线。"],
+    "hellhound": ["闻到弱点了。", "撕开阵线，别让它合上。", "我会先扑过去。", "火在牙缝里响。", "别拦我，猎物就在前面。", "这一口会很疼。"],
+    "warbear": ["站到我身后。", "这条路我来挡。", "吼声会把他们压回去。", "皮肉伤，不算什么。", "越疼，反击越重。", "让它们先撞上来。"],
+    "garuda": ["风翼已经展开。", "我会把节奏抬起来。", "别掉队，我能拉住你。", "天空看得更远。", "先手在我们这边。", "羽光会护住队伍。"],
+    "inugami": ["我咬住目标了。", "破绽已经露出来。", "倒下一个，就追下一个。", "别让猎物喘气。", "我会把它拖出来。", "血味会带路。"],
+    "salamander": ["热浪会逼他们后退。", "鳞片还烫着。", "我能撑住第一轮。", "火舌会找到缝隙。", "靠近一点，就会烧起来。", "这层空气很适合燃烧。"],
+    "griffon": ["速度就是战术。", "我先把风压下来。", "抬头，机会在上面。", "阵线要跟着我的翅膀走。", "抢到先手，局面就稳。", "我会把他们的节奏吹散。"],
+    "sylph": ["风暴已经成形。", "别急，气流会聚拢。", "我会把他们卷在原地。", "天空的怒意落下来了。", "这阵风不是用来躲的。", "听，塔顶在回应。"],
+    "harpu": ["我会啄开他们的防线。", "小伤口也会变成大问题。", "别小看翅尖。", "我能让他们乱起来。", "节拍乱了，他们就慢了。", "再给我一瞬。"],
+    "howl": ["我会守着大家的血线。", "别硬撑，往我这里靠。", "这一声会把勇气叫回来。", "伤口还来得及补。", "队伍不能散。", "我看着后排。"],
+    "joker": ["猜猜哪一张会爆。", "笑一笑，压力会小点。", "机关已经藏好了。", "别踩错牌面。", "我喜欢这种混乱。", "现在该轮到惊喜了。"],
+    "phoenix": ["灰烬会再燃起来。", "火光不会在这里熄灭。", "我从高处看见胜路。", "一次坠落不代表结束。", "焰羽已经张开。", "让他们见识重生的火。"],
+    "vampire": ["他们的力气会变成我的。", "别浪费每一滴血。", "夜色站在我们这边。", "我会拖长这场战斗。", "越久，对我越有利。", "脉搏声很清楚。"],
+    "viking": ["举盾，砍进去。", "号角响了就别回头。", "这层归敢冲的人。", "先抢他们的阵脚。", "斧头会回答一切。", "跟我撞开这道门。"],
+    "vagabond": ["脚下稳，心里就不乱。", "我走过比这更难的路。", "先护住队形。", "别急，机会会自己露出来。", "风沙教过我忍耐。", "这一层也只是路过。"],
+    "rakshasa": ["舞步会割开他们。", "别让他们看清我的方向。", "节奏越快，刀越准。", "我会绕到痛处。", "这场战斗适合起舞。", "下一击会更深。"],
+    "paladin": ["盾线立起来。", "誓言会护住队伍。", "我不会让后排暴露。", "敌人会先撞上我。", "圣光不退。", "稳住，防线还在。"],
+    "ifrit": ["清掉杂音，继续向上。", "元素已经听令。", "塔里的黑暗也能被驯服。", "别让减益拖住脚步。", "我会拆掉他们的节奏。", "这一层还不够格拦路。"],
+    "fairy_queen": ["光还够用。", "别急，我会把队伍拉回来。", "每个人都要站到最后。", "希望不是装饰。", "我会照亮下一步。", "让伤口先安静下来。"],
+}
+
+
+def make_generic_family_battle_chat_lines(family_key):
+    return [
+        "队伍已经就位。",
+        "先稳住队形。",
+        "看清目标再出手。",
+        "这一层交给我们。",
+        "别让节奏断掉。",
+        "继续向上。",
+    ]
+
+
 def main():
     sheets = {
         "LanguageText": [["Id", "ZhCN", "EnUS", "Comment"]],
@@ -2857,7 +3170,7 @@ def main():
             ["MaxTeamSize", "5", "int", "出战人数上限"],
             ["MaxCharacterBag", "100", "int", "小人背包上限"],
             ["MaxInscriptionBookBag", "300", "int", "印记背包实例上限"],
-            ["MaxCharacterLevel", str(MAX_CHARACTER_LEVEL), "int", "小人等级上限"],
+            ["MaxCharacterLevel", str(MAX_CHARACTER_LEVEL), "int", "角色等级上限"],
             ["TowerMaxStage", str(MAX_TOWER_STAGE), "int", "爬塔最大层数"],
             ["StageProgressRequired", "4", "int", "每层最多 4 个连续小关"],
             ["TowerStaminaMax", "100", "int", "体力上限，爬塔不消耗"],
@@ -2887,13 +3200,13 @@ def main():
             ["RatingLevelMaxBase", str(PLAYER_LEVEL_MAX_BASE_RATING_TARGET), "int", "满级满技能裸属性统一基础评分"],
             ["RatingFullBuild", str(PLAYER_FULL_BUILD_RATING_TARGET), "int", "满级满培养参考评分"],
             ["RatingScoreScale", str(RATING_SCORE_SCALE), "float", "评分显示缩放系数"],
-            ["HpAtkRatioLevel1", str(HP_ATK_RATIO_LEVEL_1), "float", "1级血攻比目标"],
-            ["HpAtkRatioLevelMax", str(HP_ATK_RATIO_LEVEL_MAX), "float", "满级血攻比目标"],
-            ["RLevelMaxHpAtkPointMultiplier", f"{R_QUALITY_LEVEL_MAX_HP_ATK_POINT_MULTIPLIER:.4f}", "float", "1级到60级生命/攻击成长倍率"],
-            ["SRLevelMaxHpAtkPointMultiplier", f"{R_QUALITY_LEVEL_MAX_HP_ATK_POINT_MULTIPLIER:.4f}", "float", "1级到60级生命/攻击成长倍率"],
-            ["SSRLevelMaxHpAtkPointMultiplier", f"{R_QUALITY_LEVEL_MAX_HP_ATK_POINT_MULTIPLIER:.4f}", "float", "1级到60级生命/攻击成长倍率"],
-            ["URLevelMaxHpAtkPointMultiplier", f"{R_QUALITY_LEVEL_MAX_HP_ATK_POINT_MULTIPLIER:.4f}", "float", "1级到60级生命/攻击成长倍率"],
-            ["LELevelMaxHpAtkPointMultiplier", f"{R_QUALITY_LEVEL_MAX_HP_ATK_POINT_MULTIPLIER:.4f}", "float", "1级到60级生命/攻击成长倍率"],
+            ["HpAttributePointValueLevel1", str(HP_ATTRIBUTE_POINT_VALUE_LEVEL_1), "float", "1级每点生命属性点对应生命值"],
+            ["HpAttributePointValueLevel99", str(HP_ATTRIBUTE_POINT_VALUE_LEVEL_MAX), "float", "99级每点生命属性点对应生命值"],
+            ["RLevelMaxHpAtkPointMultiplier", f"{R_QUALITY_LEVEL_MAX_HP_ATK_POINT_MULTIPLIER:.4f}", "float", "1级到99级生命/攻击中位成长倍率"],
+            ["SRLevelMaxHpAtkPointMultiplier", f"{R_QUALITY_LEVEL_MAX_HP_ATK_POINT_MULTIPLIER:.4f}", "float", "1级到99级生命/攻击中位成长倍率"],
+            ["SSRLevelMaxHpAtkPointMultiplier", f"{R_QUALITY_LEVEL_MAX_HP_ATK_POINT_MULTIPLIER:.4f}", "float", "1级到99级生命/攻击中位成长倍率"],
+            ["URLevelMaxHpAtkPointMultiplier", f"{R_QUALITY_LEVEL_MAX_HP_ATK_POINT_MULTIPLIER:.4f}", "float", "1级到99级生命/攻击中位成长倍率"],
+            ["LELevelMaxHpAtkPointMultiplier", f"{R_QUALITY_LEVEL_MAX_HP_ATK_POINT_MULTIPLIER:.4f}", "float", "1级到99级生命/攻击中位成长倍率"],
             ["SkillDamageNormalizationScale", str(SKILL_DAMAGE_NORMALIZATION_SCALE), "float", "技能伤害倍率标准化系数"],
             ["LevelSuppressionDamageBonusCsv", "0,0,0,0,0,0", "csv_float", "等级压制暂时关闭"],
             ["LevelSuppressionDamageReductionCsv", "0,0,0,0,0,0", "csv_float", "等级压制暂时关闭"],
@@ -2907,14 +3220,14 @@ def main():
             ["InscriptionTierRateAPermille", "30", "int", "印记词条 A 档权重"],
             ["InscriptionTierRateSPermille", "10", "int", "印记词条 S 档权重"],
             ["CharacterStatMaxCritRate", "100", "int", "暴击几率显示上限"],
-            ["CharacterStatMaxCritDamage", "999", "int", "暴击伤害显示上限"],
+            ["CharacterStatMaxCritDamage", "230", "int", "暴击伤害显示上限"],
             ["CharacterStatMaxAccuracy", "100", "int", "效果命中显示上限"],
             ["CharacterStatMaxResistance", "100", "int", "效果抵抗显示上限"],
         ],
-        "CharacterModel": [["Id", "PrefixTextId", "NameTextId", "DescTextId", "IsMonster", "RoleType", "Profession", "Element", "QualityId", "SpriteId", "DefaultRow", "TemplateSkillIds", "GuaranteedSkillIds", "WeightId", "InitRangeId", "AptitudeRangeId", "CodexLevel", "CodexSkillLevel", "CodexMaxHp", "CodexMaxAtk", "CodexMaxSpd", "ShadowAnchorY", "ReleaseOrderId", "IsCollabFamily", "Enabled", "PlayerObtainable", "EnemyPoolEligible", "RecommendedInscriptionStats", "Comment"]],
+        "CharacterModel": [["Id", "PrefixTextId", "NameTextId", "DescTextId", "IsMonster", "RoleType", "Profession", "Element", "QualityId", "SpriteId", "DefaultRow", "TemplateSkillIds", "GuaranteedSkillIds", "WeightId", "InitRangeId", "AptitudeRangeId", "CodexLevel", "CodexSkillLevel", "CodexMaxHp", "CodexMaxAtk", "CodexMaxDef", "CodexMaxSpd", "ShadowAnchorY", "ReleaseOrderId", "IsCollabFamily", "Enabled", "PlayerObtainable", "EnemyPoolEligible", "RecommendedInscriptionStats", "Comment"]],
         "CharacterSkillSlotOverride": [["CharacterModelId", "Slot1SkillId", "Slot2SkillId", "Slot3SkillId", "Enabled", "Comment"]],
-        "CharacterInitRange": [["Id", "HpMin", "HpMax", "AtkMin", "AtkMax", "SpdMin", "SpdMax", "CritRateMin", "CritRateMax", "CritDamageMin", "CritDamageMax", "AccuracyMin", "AccuracyMax", "ResistanceMin", "ResistanceMax", "Comment"]],
-        "CharacterAptitudeRange": [["Id", "HpAptMin", "HpAptMax", "AtkAptMin", "AtkAptMax", "SpdAptMin", "SpdAptMax", "CritRateAptMin", "CritRateAptMax", "CritDamageAptMin", "CritDamageAptMax", "AccuracyAptMin", "AccuracyAptMax", "ResistanceAptMin", "ResistanceAptMax", "Comment"]],
+        "CharacterInitRange": [["Id", "HpMin", "HpMax", "AtkMin", "AtkMax", "DefMin", "DefMax", "SpdMin", "SpdMax", "CritRateMin", "CritRateMax", "CritDamageMin", "CritDamageMax", "AccuracyMin", "AccuracyMax", "ResistanceMin", "ResistanceMax", "Comment"]],
+        "CharacterAptitudeRange": [["Id", "HpAptMin", "HpAptMax", "AtkAptMin", "AtkAptMax", "DefAptMin", "DefAptMax", "SpdAptMin", "SpdAptMax", "CritRateAptMin", "CritRateAptMax", "CritDamageAptMin", "CritDamageAptMax", "AccuracyAptMin", "AccuracyAptMax", "ResistanceAptMin", "ResistanceAptMax", "Comment"]],
         "CharacterRatingWeight": [
             ["Id", "RoleType", "HpWeight", "AtkWeight", "SpdWeight", "Comment"],
             ["weight_tank", "Tank", 0.55, 0.15, 0.30, "防御评分权重"],
@@ -2927,8 +3240,8 @@ def main():
         "OriginalFinalFormReference": [["CharacterModelId", "FamilyKey", "Element", "OriginalMonsterId", "OriginalMonsterName", "OriginalBestiarySlug", "SkillSlot", "OriginalSkillId", "OriginalSkillName", "OriginalMultiplierFormula", "OriginalCooldown", "OriginalMaxLevel", "OriginalLevelProgress", "OriginalDescription", "Comment"]],
         "SkillEffect": [["Id", "NameTextId", "EffectKind", "EffectType", "Value", "Duration", "Enabled", "DispelType", "IsMechanic", "Comment"]],
         "InscriptionBookQuality": [["Id", "NameTextId", "Color", "ResonancePoint", "SellGoldBase", "SortOrder", "Comment"]],
-        "InscriptionBook": [["Id", "FamilyId", "Tier", "InscriptionType", "ResonanceId", "NameTextId", "DescTextId", "QualityId", "MainStat", "MainMin", "MainMax", "SubStatPool", "SubStatCount", "SellGold", "IconId", "Enabled", "Comment"]],
-        "InscriptionResonance": [["Id", "InscriptionType", "NameTextId", "DescTextId", "Effect2", "Value2", "Effect4", "Value4", "Enabled", "Comment"]],
+        "InscriptionBook": [["Id", "FamilyId", "Tier", "InscriptionType", "ResonanceId", "NameTextId", "DescTextId", "QualityId", "RuneRarity", "SlotNumber", "MainStat", "MainMin", "MainMax", "SubStatPool", "SubStatCount", "SellGold", "IconId", "Enabled", "Comment"]],
+        "InscriptionResonance": [["Id", "InscriptionType", "NameTextId", "DescTextId", "Effect2", "Value2", "Effect4", "Value4", "RequiredPieces", "Enabled", "Comment"]],
         "TowerStage": [["StageId", "NameTextId", "ProgressRequired", "EnemyPoolId", "BossGroupId", "RoundLimit", "Comment"]],
         "TowerPowerTarget": [[
             "StageId",
@@ -3047,11 +3360,12 @@ def main():
         ("effect_atk_down_30", "弱攻", "Debuff", "AtkPercent", -0.30, 2, "攻击-30%"),
         ("effect_spd_up_30", "加速", "Buff", "SpdPercent", 0.30, 2, "速度+30%"),
         ("effect_spd_down_30", "减速", "Debuff", "SpdPercent", -0.30, 2, "速度-30%"),
-        ("effect_vulnerable_30", "易伤", "Debuff", "FinalDamageTakenPercent", 0.30, 2, "受到最终伤害+30%"),
+        ("effect_def_up_40", "固守", "Buff", "Guard", 0.15, 2, "历史防御增益折算为固守"),
+        ("effect_def_down_35", "易伤", "Debuff", "Vulnerable", 0.20, 2, "历史破防折算为易伤"),
+        ("effect_vulnerable_20", "易伤", "Debuff", "FinalDamageTakenPercent", 0.20, 2, "受到最终伤害+20%"),
         ("effect_shield_wall_30", "减伤", "Buff", "FinalDamageTakenPercent", -0.30, 2, "受到最终伤害-30%"),
         ("effect_glancing_1", "偏斜", "Debuff", "NoCrit", 1.0, 2, "无法暴击"),
         ("effect_guard_15", "固守", "Buff", "Guard", 0.15, 2, "成为最高优先级攻击目标，受到直接伤害-15%"),
-        ("effect_brand_15", "烙印", "Debuff", "BrandDamageTaken", 0.15, 999, "受到伤害+15%，直到被主动清除"),
         ("effect_endure_1", "忍耐", "Buff", "Endure", 1.0, 2, "受到致命伤害时保留1点生命"),
         ("effect_shield_20", "护盾", "Buff", "ShieldHp", 0.20, 2, "获得最大生命20%的护盾，不叠加，高值覆盖低值"),
         ("effect_counter_state", "反击", "Buff", "CounterState", 1.0, 2, "受到直接伤害后反击"),
@@ -3123,23 +3437,23 @@ def main():
         ["skill_sw_loren_1", "交叉射击", "连续射击3次，每击有30%概率降低目标速度。", "Advanced", "Active", "Damage", "SingleEnemy", 1.34, 0, 0, 0, "None", 100, "effect_spd_down_30", "icon_skill_sw_loren_1", "fx_skill_sw_loren_1", "true", "魔灵复刻固定技能"],
         ["skill_sw_loren_2", "镀银子弹", "攻击目标2次，驱散1个增益，并有60%概率施加禁疗。", "Advanced", "Active", "Damage", "SingleEnemy", 3.00, 0, 4, 0, "None", 100, "effect_dispel_buff_1,effect_heal_block_1", "icon_skill_sw_loren_2", "fx_skill_sw_loren_2", "true", "魔灵复刻固定技能"],
         ["skill_sw_loren_3", "追击者", "被动：每次攻击击退目标20%行动条，并有75%概率破防1回合。", "Advanced", "Passive", "PassiveSwLoren", "Self", 0.75, 20, 0, 0, "None", 0, "", "icon_skill_sw_loren_3", "fx_skill_sw_loren_3", "true", "魔灵复刻固定技能"],
-        ["skill_sw_belladeon_1", "撕裂", "攻击目标，必定破防2回合。", "Advanced", "Active", "Damage", "SingleEnemy", 4.50, 0, 0, 0, "None", 100, "effect_vulnerable_30,effect_gauge_down_15", "icon_skill_sw_belladeon_1", "fx_skill_sw_belladeon_1", "true", "魔灵复刻固定技能"],
+        ["skill_sw_belladeon_1", "撕裂", "攻击目标，必定破防2回合。", "Advanced", "Active", "Damage", "SingleEnemy", 4.50, 0, 0, 0, "None", 100, "effect_def_down_35,effect_gauge_down_15", "icon_skill_sw_belladeon_1", "fx_skill_sw_belladeon_1", "true", "魔灵复刻固定技能"],
         ["skill_sw_belladeon_2", "夺取", "攻击目标并移除其所有增益。", "Advanced", "Active", "Damage", "SingleEnemy", 6.50, 0, 3, 0, "None", 100, "effect_dispel_buff_1,self:effect_gauge_up_30", "icon_skill_sw_belladeon_2", "fx_skill_sw_belladeon_2", "true", "魔灵复刻固定技能"],
         ["skill_sw_belladeon_3", "动员", "全队恢复生命。", "Advanced", "Active", "Heal", "AllAlly", 0.30, 0, 4, 0, "None", 100, "effect_gauge_up_35", "icon_skill_sw_belladeon_3", "fx_skill_sw_belladeon_3", "true", "魔灵复刻固定技能"],
         ["skill_sw_bernard_1", "掠夺", "按自身速度提高伤害攻击目标。", "Advanced", "Active", "Damage", "SingleEnemy", 3.20, 0, 0, 0, "None", 100, "effect_gauge_down_15", "icon_skill_sw_bernard_1", "fx_skill_sw_bernard_1", "true", "魔灵复刻固定技能"],
-        ["skill_sw_bernard_2", "身体冲撞", "按自身速度提高伤害攻击目标，并降低其攻击和防御2回合。", "Advanced", "Active", "Damage", "SingleEnemy", 3.80, 0, 2, 0, "None", 100, "effect_atk_down_30,effect_vulnerable_30", "icon_skill_sw_bernard_2", "fx_skill_sw_bernard_2", "true", "魔灵复刻固定技能"],
+        ["skill_sw_bernard_2", "身体冲撞", "按自身速度提高伤害攻击目标，并降低其攻击和防御2回合。", "Advanced", "Active", "Damage", "SingleEnemy", 3.80, 0, 2, 0, "None", 100, "effect_atk_down_30,effect_def_down_35", "icon_skill_sw_bernard_2", "fx_skill_sw_bernard_2", "true", "魔灵复刻固定技能"],
         ["skill_sw_bernard_3", "顺风", "全队获得速度增加2回合。", "Advanced", "Active", "Buff", "AllAlly", 0.00, 0, 3, 0, "None", 100, "effect_gauge_up_30,effect_spd_up_30", "icon_skill_sw_bernard_3", "fx_skill_sw_bernard_3", "true", "魔灵复刻固定技能"],
         ["skill_sw_shannon_1", "灵气球", "攻击目标，75%概率施加弱攻。", "Advanced", "Active", "Damage", "SingleEnemy", 4.40, 0, 0, 0, "None", 100, "effect_atk_down_30,effect_gauge_down_15,self:effect_gauge_up_15", "icon_skill_sw_shannon_1", "fx_skill_sw_shannon_1", "true", "魔灵复刻固定技能"],
         ["skill_sw_shannon_2", "减速", "攻击全体敌人并降低速度2回合。", "Advanced", "Active", "Damage", "AllEnemy", 2.50, 0, 3, 0, "None", 100, "effect_spd_down_30,effect_gauge_down_20,self:effect_gauge_up_20", "icon_skill_sw_shannon_2", "fx_skill_sw_shannon_2", "true", "魔灵复刻固定技能"],
         ["skill_sw_shannon_3", "激励", "全队获得攻击增加和减伤3回合。", "Advanced", "Active", "Buff", "AllAlly", 0.00, 0, 4, 0, "None", 100, "effect_atk_up_30,effect_shield_wall_30", "icon_skill_sw_shannon_3", "fx_skill_sw_shannon_3", "true", "魔灵复刻固定技能"],
-        ["skill_sw_darion_1", "碎岩斩", "按自身最大生命提高伤害攻击目标，并破防2回合。", "Advanced", "Active", "Damage", "SingleEnemy", 2.10, 0, 0, 0, "None", 100, "effect_vulnerable_30", "icon_skill_sw_darion_1", "fx_skill_sw_darion_1", "true", "魔灵复刻固定技能"],
+        ["skill_sw_darion_1", "碎岩斩", "按自身最大生命提高伤害攻击目标，并破防2回合。", "Advanced", "Active", "Damage", "SingleEnemy", 2.10, 0, 0, 0, "None", 100, "effect_def_down_35", "icon_skill_sw_darion_1", "fx_skill_sw_darion_1", "true", "魔灵复刻固定技能"],
         ["skill_sw_darion_2", "波浪斩", "攻击目标2次，每击70%概率降低攻击。", "Advanced", "Active", "Damage", "SingleEnemy", 1.90, 0, 3, 0, "None", 100, "effect_atk_down_30,effect_gauge_down_10,self:effect_gauge_up_10", "icon_skill_sw_darion_2", "fx_skill_sw_darion_2", "true", "魔灵复刻固定技能"],
         ["skill_sw_darion_3", "骑士精神", "被动：其他队友受到伤害降低，自身受到伤害提高。", "Advanced", "Passive", "PassiveSwDarion", "Self", 0.30, 15, 0, 0, "None", 0, "", "icon_skill_sw_darion_3", "fx_skill_sw_darion_3", "true", "魔灵复刻固定技能"],
-        ["skill_sw_kro_1", "撕裂", "攻击目标，80%概率破防2回合并附加1层中毒。", "Advanced", "Active", "Damage", "SingleEnemy", 4.50, 0, 0, 0, "None", 100, "effect_vulnerable_30,effect_poison_10", "icon_skill_sw_kro_1", "fx_skill_sw_kro_1", "true", "魔灵复刻固定技能"],
+        ["skill_sw_kro_1", "撕裂", "攻击目标，80%概率破防2回合并附加1层中毒。", "Advanced", "Active", "Damage", "SingleEnemy", 4.50, 0, 0, 0, "None", 100, "effect_def_down_35,effect_poison_10", "icon_skill_sw_kro_1", "fx_skill_sw_kro_1", "true", "魔灵复刻固定技能"],
         ["skill_sw_kro_2", "协同攻击", "与1名队友一同攻击，目标每有1个减益，双方伤害提高。", "Advanced", "Active", "Damage", "SingleEnemy", 4.50, 0, 3, 0, "None", 100, "", "icon_skill_sw_kro_2", "fx_skill_sw_kro_2", "true", "魔灵复刻固定技能"],
-        ["skill_sw_kro_3", "伤口撕裂", "攻击目标并附加烙印；目标每有1个减益，伤害大幅提高。", "Advanced", "Active", "Damage", "SingleEnemy", 7.20, 0, 3, 0, "None", 100, "effect_brand_15", "icon_skill_sw_kro_3", "fx_skill_sw_kro_3", "true", "魔灵复刻固定技能"],
+        ["skill_sw_kro_3", "伤口撕裂", "攻击目标并附加烙印；目标每有1个减益，伤害大幅提高。", "Advanced", "Active", "Damage", "SingleEnemy", 7.20, 0, 3, 0, "None", 100, "effect_vulnerable_20", "icon_skill_sw_kro_3", "fx_skill_sw_kro_3", "true", "魔灵复刻固定技能"],
         ["skill_sw_naomi_1", "能量拳", "攻击目标，50%概率眩晕1回合。", "Advanced", "Active", "Damage", "SingleEnemy", 4.45, 0, 0, 0, "None", 100, "effect_stun_1", "icon_skill_sw_naomi_1", "fx_skill_sw_naomi_1", "true", "魔灵复刻固定技能"],
-        ["skill_sw_naomi_2", "连锁攻击", "攻击目标2次，50%概率烙印2回合。", "Advanced", "Active", "Damage", "SingleEnemy", 3.90, 0, 3, 0, "None", 100, "effect_brand_15,effect_gauge_down_25", "icon_skill_sw_naomi_2", "fx_skill_sw_naomi_2", "true", "魔灵复刻固定技能"],
+        ["skill_sw_naomi_2", "连锁攻击", "攻击目标2次，50%概率烙印2回合。", "Advanced", "Active", "Damage", "SingleEnemy", 3.90, 0, 3, 0, "None", 100, "effect_vulnerable_20,effect_gauge_down_25", "icon_skill_sw_naomi_2", "fx_skill_sw_naomi_2", "true", "魔灵复刻固定技能"],
         ["skill_sw_naomi_3", "虎之姿态", "被动：攻击带减益目标时必定暴击，且目标每有1个减益，伤害提高。", "Advanced", "Passive", "PassiveSwNaomi", "Self", 0.20, 0, 0, 0, "None", 0, "", "icon_skill_sw_naomi_3", "fx_skill_sw_naomi_3", "true", "魔灵复刻固定技能"],
         ["skill_sw_dark_martialcat_1", "能量拳", "攻击目标，50%概率眩晕1回合，并恢复造成伤害20%的生命。", "Advanced", "Active", "Damage", "SingleEnemy", 4.45, 0, 0, 0, "None", 100, "effect_stun_1@50", "icon_skill_sw_dark_martialcat_1", "fx_skill_sw_dark_martialcat_1", "true", "魔灵复刻固定技能", "LifestealDamage", "lifesteal=0.20"],
         ["skill_sw_martialcat_counter_2", "反击", "自身获得暴击和反击2回合，并立即增加行动条。", "Advanced", "Active", "Buff", "Self", 0.00, 0, 3, 0, "None", 100, "effect_crit_rate_up_30,self:effect_counter_state,self:effect_gauge_up_50", "icon_skill_sw_martialcat_counter_2", "fx_skill_sw_martialcat_counter_2", "true", "魔灵复刻固定技能", "CounterState", "counter_chance=1;counter_power=0.333333"],
@@ -3155,16 +3469,16 @@ def main():
         ["skill_sw_megan_3", "强化咒文", "全队获得攻击增加和减伤2回合。", "Advanced", "Active", "Buff", "AllAlly", 0.00, 0, 4, 0, "None", 100, "effect_gauge_up_20,effect_atk_up_30,effect_shield_wall_30", "icon_skill_sw_megan_3", "fx_skill_sw_megan_3", "true", "魔灵复刻固定技能"],
         ["skill_sw_dark_mysticwitch_2", "蟾蜍毒液", "攻击全体敌人，移除1个增益，并阻止目标获得新的增益。", "Advanced", "Active", "Damage", "AllEnemy", 2.40, 0, 3, 0, "None", 100, "effect_dispel_buff_1,effect_buff_block_2", "icon_skill_sw_dark_mysticwitch_2", "fx_skill_sw_dark_mysticwitch_2", "true", "魔灵复刻固定技能"],
         ["skill_sw_dark_mysticwitch_3", "荆棘召唤", "攻击全体敌人4次，每击有60%概率附加中毒，最后一击有60%概率眩晕。", "Advanced", "Active", "Damage", "AllEnemy", 1.30, 0, 5, 0, "None", 100, "effect_poison_10@60,effect_stun_1@60", "icon_skill_sw_dark_mysticwitch_3", "fx_skill_sw_dark_mysticwitch_3", "true", "魔灵复刻固定技能", "MultiHitIndependent", "hits=4"],
-        ["skill_sw_light_mysticwitch_2", "嫉妒", "攻击全体敌人，降低防御并吸收行动条；目标有增益时效果更稳定。", "Advanced", "Active", "Damage", "AllEnemy", 3.30, 0, 3, 0, "None", 100, "effect_vulnerable_30@50,effect_gauge_down_20@50", "icon_skill_sw_light_mysticwitch_2", "fx_skill_sw_light_mysticwitch_2", "true", "魔灵复刻固定技能"],
+        ["skill_sw_light_mysticwitch_2", "嫉妒", "攻击全体敌人，降低防御并吸收行动条；目标有增益时效果更稳定。", "Advanced", "Active", "Damage", "AllEnemy", 3.30, 0, 3, 0, "None", 100, "effect_def_down_35@50,effect_gauge_down_20@50", "icon_skill_sw_light_mysticwitch_2", "fx_skill_sw_light_mysticwitch_2", "true", "魔灵复刻固定技能"],
         ["skill_sw_light_mysticwitch_3", "彗星召唤", "攻击全体敌人4次，每击附加弱攻、减速、偏斜或禁锢中的一种。", "Advanced", "Active", "Damage", "AllEnemy", 1.50, 0, 5, 0, "None", 100, "effect_atk_down_30,effect_spd_down_30,effect_glancing_1,effect_buff_block_2", "icon_skill_sw_light_mysticwitch_3", "fx_skill_sw_light_mysticwitch_3", "true", "魔灵复刻固定技能", "MultiHitIndependent", "hits=4"],
         ["skill_sw_spectra_1", "掠夺", "按自身速度提高伤害攻击目标。", "Advanced", "Active", "Damage", "SingleEnemy", 3.20, 0, 0, 0, "None", 100, "", "icon_skill_sw_spectra_1", "fx_skill_sw_spectra_1", "true", "魔灵复刻固定技能"],
         ["skill_sw_spectra_2", "特攻", "按目标最大生命提高伤害攻击目标。", "Advanced", "Active", "Damage", "SingleEnemy", 5.30, 0, 3, 0, "None", 100, "", "icon_skill_sw_spectra_2", "fx_skill_sw_spectra_2", "true", "魔灵复刻固定技能"],
         ["skill_sw_spectra_3", "逆流", "降低全体敌人攻击和速度2回合。", "Advanced", "Active", "Debuff", "AllEnemy", 0.00, 0, 3, 0, "None", 100, "effect_gauge_down_30,effect_atk_down_30,effect_spd_down_30", "icon_skill_sw_spectra_3", "fx_skill_sw_spectra_3", "true", "魔灵复刻固定技能"],
-        ["skill_sw_raoq_1", "撕裂", "攻击目标，70%概率破防2回合，并有30%概率追加攻击。", "Advanced", "Active", "Damage", "SingleEnemy", 4.50, 0, 0, 0, "None", 100, "effect_vulnerable_30", "icon_skill_sw_raoq_1", "fx_skill_sw_raoq_1", "true", "魔灵复刻固定技能"],
+        ["skill_sw_raoq_1", "撕裂", "攻击目标，70%概率破防2回合，并有30%概率追加攻击。", "Advanced", "Active", "Damage", "SingleEnemy", 4.50, 0, 0, 0, "None", 100, "effect_def_down_35", "icon_skill_sw_raoq_1", "fx_skill_sw_raoq_1", "true", "魔灵复刻固定技能"],
         ["skill_sw_raoq_2", "协同攻击", "与2名其他队友一同攻击目标。", "Advanced", "Active", "Damage", "SingleEnemy", 4.50, 0, 3, 0, "None", 100, "", "icon_skill_sw_raoq_2", "fx_skill_sw_raoq_2", "true", "魔灵复刻固定技能"],
         ["skill_sw_raoq_3", "歼灭", "被动：击杀敌人时立即获得额外回合，并使自身技能冷却减少1回合。", "Advanced", "Passive", "PassiveSwRaoq", "Self", 1.00, 1, 0, 0, "None", 0, "", "icon_skill_sw_raoq_3", "fx_skill_sw_raoq_3", "true", "魔灵复刻固定技能"],
         ["skill_sw_colleen_1", "断光踢", "攻击目标2次，每击70%概率降低攻击2回合。", "Advanced", "Active", "Damage", "SingleEnemy", 2.20, 0, 0, 0, "None", 100, "effect_atk_down_30", "icon_skill_sw_colleen_1", "fx_skill_sw_colleen_1", "true", "魔灵复刻固定技能"],
-        ["skill_sw_colleen_2", "致命飞镖", "攻击目标3次，施加禁疗，并有30%概率附加烙印。", "Advanced", "Active", "Damage", "SingleEnemy", 2.25, 0, 3, 0, "None", 100, "effect_heal_block_1,effect_brand_15", "icon_skill_sw_colleen_2", "fx_skill_sw_colleen_2", "true", "魔灵复刻固定技能"],
+        ["skill_sw_colleen_2", "致命飞镖", "攻击目标3次，施加禁疗，并有30%概率附加烙印。", "Advanced", "Active", "Damage", "SingleEnemy", 2.25, 0, 3, 0, "None", 100, "effect_heal_block_1,effect_vulnerable_20", "icon_skill_sw_colleen_2", "fx_skill_sw_colleen_2", "true", "魔灵复刻固定技能"],
         ["skill_sw_colleen_3", "火之舞", "全队恢复生命并获得攻击增加3回合。", "Advanced", "Active", "Heal", "AllAlly", 0.20, 0, 3, 0, "None", 100, "effect_atk_up_30,effect_gauge_up_15", "icon_skill_sw_colleen_3", "fx_skill_sw_colleen_3", "true", "魔灵复刻固定技能"],
         ["skill_sw_mav_1", "名誉攻击", "攻击目标，20%概率眩晕1回合。", "Advanced", "Active", "Damage", "SingleEnemy", 3.70, 0, 0, 0, "None", 100, "effect_stun_1", "icon_skill_sw_mav_1", "fx_skill_sw_mav_1", "true", "魔灵复刻固定技能"],
         ["skill_sw_mav_2", "宣战", "恢复自身生命，并使自身获得固守。", "Advanced", "Active", "Buff", "Self", 0.00, 0, 3, 0, "None", 100, "effect_guard_15,self:effect_regen_10", "icon_skill_sw_mav_2", "fx_skill_sw_mav_2", "true", "魔灵复刻固定技能"],
@@ -3178,8 +3492,8 @@ def main():
         ["skill_sw_hwa_1", "挥舞", "按自身速度提高伤害攻击目标，50%概率降低速度2回合。", "Advanced", "Active", "Damage", "SingleEnemy", 3.20, 0, 0, 0, "None", 100, "effect_spd_down_30", "icon_skill_sw_hwa_1", "fx_skill_sw_hwa_1", "true", "魔灵复刻固定技能"],
         ["skill_sw_hwa_2", "燃烧挥舞", "按自身速度提高伤害攻击目标，附加1层中毒，目标每有1个减益伤害提高。", "Advanced", "Active", "Damage", "SingleEnemy", 4.60, 0, 4, 0, "None", 100, "effect_poison_10", "icon_skill_sw_hwa_2", "fx_skill_sw_hwa_2", "true", "魔灵复刻固定技能"],
         ["skill_sw_hwa_3", "燃烧之鞭", "被动：每次攻击击退目标25%行动条，并有25%概率追加攻击；对风系必定追加，每次行动最多触发1次追击。", "Advanced", "Passive", "PassiveSwHwa", "Self", 0.25, 25, 0, 0, "None", 0, "", "icon_skill_sw_hwa_3", "fx_skill_sw_hwa_3", "true", "魔灵复刻固定技能"],
-        ["skill_sw_sabrina_1", "回旋镖回击", "攻击目标，50%概率破防1回合；队内有环刃舞女时触发协同攻击。", "Advanced", "Active", "Damage", "SingleEnemy", 3.40, 0, 0, 0, "None", 100, "effect_vulnerable_30", "icon_skill_sw_sabrina_1", "fx_skill_sw_sabrina_1", "true", "魔灵复刻固定技能"],
-        ["skill_sw_sabrina_2", "三重打击", "攻击目标3次，每击50%概率破防和降攻，并施加禁疗。", "Advanced", "Active", "Damage", "SingleEnemy", 1.80, 0, 3, 0, "None", 100, "effect_vulnerable_30,effect_atk_down_30,effect_heal_block_1", "icon_skill_sw_sabrina_2", "fx_skill_sw_sabrina_2", "true", "魔灵复刻固定技能"],
+        ["skill_sw_sabrina_1", "回旋镖回击", "攻击目标，50%概率破防1回合；队内有环刃舞女时触发协同攻击。", "Advanced", "Active", "Damage", "SingleEnemy", 3.40, 0, 0, 0, "None", 100, "effect_def_down_35", "icon_skill_sw_sabrina_1", "fx_skill_sw_sabrina_1", "true", "魔灵复刻固定技能"],
+        ["skill_sw_sabrina_2", "三重打击", "攻击目标3次，每击50%概率破防和降攻，并施加禁疗。", "Advanced", "Active", "Damage", "SingleEnemy", 1.80, 0, 3, 0, "None", 100, "effect_def_down_35,effect_atk_down_30,effect_heal_block_1", "icon_skill_sw_sabrina_2", "fx_skill_sw_sabrina_2", "true", "魔灵复刻固定技能"],
         ["skill_sw_sabrina_3", "女战士", "被动：攻击无增益敌人时伤害提高，受到有增益敌人的伤害降低，并强化双子协同。", "Advanced", "Passive", "PassiveSwSabrina", "Self", 0.20, 0, 0, 0, "None", 0, "", "icon_skill_sw_sabrina_3", "fx_skill_sw_sabrina_3", "true", "魔灵复刻固定技能"],
         ["skill_sw_talia_1", "月牙斩", "攻击目标2次，目标生命越低伤害越高；队内有回旋镖战士时触发协同攻击。", "Advanced", "Active", "Damage", "SingleEnemy", 2.40, 0, 0, 0, "None", 100, "", "icon_skill_sw_talia_1", "fx_skill_sw_talia_1", "true", "魔灵复刻固定技能"],
         ["skill_sw_talia_2", "精神集中", "自身获得攻击增加，并立即获得额外回合。", "Advanced", "Active", "Buff", "Self", 0.00, 0, 5, 0, "None", 100, "effect_cleanse_1,effect_atk_up_30,self:effect_gauge_up_100", "icon_skill_sw_talia_2", "fx_skill_sw_talia_2", "true", "魔灵复刻固定技能"],
@@ -3187,14 +3501,14 @@ def main():
         ["skill_sw_fire_chakram_2", "环刃粉碎", "攻击全体敌人2次，每击有30%概率眩晕。", "Advanced", "Active", "Damage", "AllEnemy", 1.70, 0, 4, 0, "None", 100, "effect_stun_1@30", "icon_skill_sw_fire_chakram_2", "fx_skill_sw_fire_chakram_2", "true", "魔灵复刻固定技能", "MultiHitIndependent", "hits=2"],
         ["skill_sw_fire_chakram_3", "精准", "被动：自身效果命中提高，每次攻击降低目标防御。", "Advanced", "Passive", "PassiveSwShaina", "Self", 1.00, 0, 0, 0, "None", 0, "", "icon_skill_sw_fire_chakram_3", "fx_skill_sw_fire_chakram_3", "true", "魔灵复刻固定技能"],
         ["skill_sw_light_chakram_3", "银色环刃", "被动：每次攻击有概率附加中毒，并按目标最大生命追加伤害。", "Advanced", "Passive", "PassiveEffect", "Self", 0.00, 0, 0, 0, "None", 0, "", "icon_skill_sw_light_chakram_3", "fx_skill_sw_light_chakram_3", "true", "魔灵复刻固定技能"],
-        ["skill_sw_wind_chakram_2", "双重打击", "攻击目标2次，第一击降低防御，第二击有50%概率降低攻击。", "Advanced", "Active", "Damage", "SingleEnemy", 2.70, 0, 3, 0, "None", 100, "effect_vulnerable_30,effect_atk_down_30@50", "icon_skill_sw_wind_chakram_2", "fx_skill_sw_wind_chakram_2", "true", "魔灵复刻固定技能", "MultiHitIndependent", "hits=2"],
+        ["skill_sw_wind_chakram_2", "双重打击", "攻击目标2次，第一击降低防御，第二击有50%概率降低攻击。", "Advanced", "Active", "Damage", "SingleEnemy", 2.70, 0, 3, 0, "None", 100, "effect_def_down_35,effect_atk_down_30@50", "icon_skill_sw_wind_chakram_2", "fx_skill_sw_wind_chakram_2", "true", "魔灵复刻固定技能", "MultiHitIndependent", "hits=2"],
         ["skill_sw_wind_chakram_3", "屠杀之舞", "攻击目标2次，无视目标减伤效果，目标增益和减益越多伤害越高。", "Advanced", "Active", "Damage", "SingleEnemy", 3.70, 0, 5, 0, "None", 100, "", "icon_skill_sw_wind_chakram_3", "fx_skill_sw_wind_chakram_3", "true", "魔灵复刻固定技能", "MultiHitIndependent,IgnoreDamageReduction,DebuffBonusDamage", "hits=2;debuff_bonus=0.10"],
         ["skill_sw_shaina_1", "月牙斩", "攻击目标2次，目标生命越低伤害越高；队内有回旋镖战士时触发协同攻击。", "Advanced", "Active", "Damage", "SingleEnemy", 2.40, 0, 0, 0, "None", 100, "", "icon_skill_sw_shaina_1", "fx_skill_sw_shaina_1", "true", "魔灵复刻固定技能"],
         ["skill_sw_shaina_2", "环刃粉碎", "攻击全体敌人2次，每击30%概率眩晕。", "Advanced", "Active", "Damage", "AllEnemy", 1.70, 0, 4, 0, "None", 100, "effect_stun_1", "icon_skill_sw_shaina_2", "fx_skill_sw_shaina_2", "true", "魔灵复刻固定技能"],
         ["skill_sw_shaina_3", "精准", "被动：每次攻击破防1回合，并强化双子体系命中表现。", "Advanced", "Passive", "PassiveSwShaina", "Self", 1.00, 0, 0, 0, "None", 0, "", "icon_skill_sw_shaina_3", "fx_skill_sw_shaina_3", "true", "魔灵复刻固定技能"],
         ["skill_sw_lushen_1", "飞牌", "攻击目标，75%概率施加禁疗2回合。", "Advanced", "Active", "Damage", "SingleEnemy", 3.60, 0, 0, 0, "None", 100, "effect_heal_block_1", "icon_skill_sw_lushen_1", "fx_skill_sw_lushen_1", "true", "魔灵复刻固定技能"],
         ["skill_sw_lushen_2", "惊喜盒子", "攻击全体敌人，并随机附加眩晕、弱攻或减速中的一种。", "Advanced", "Active", "Damage", "AllEnemy", 2.40, 0, 4, 0, "None", 100, "effect_stun_1,effect_atk_down_30,effect_spd_down_30", "icon_skill_sw_lushen_2", "fx_skill_sw_lushen_2", "true", "魔灵复刻固定技能"],
-        ["skill_sw_lushen_3", "切断魔法", "无视防御攻击全体敌人3次。", "Advanced", "Active", "Damage", "AllEnemy", 0.68, 0, 5, 0, "None", 100, "", "icon_skill_sw_lushen_3", "fx_skill_sw_lushen_3", "true", "魔灵复刻固定技能", "MultiHitIndependent,IgnoreDefense", "hits=3"],
+        ["skill_sw_lushen_3", "切断魔法", "强力攻击全体敌人3次。", "Advanced", "Active", "Damage", "AllEnemy", 0.68, 0, 5, 0, "None", 100, "", "icon_skill_sw_lushen_3", "fx_skill_sw_lushen_3", "true", "魔灵复刻固定技能", "MultiHitIndependent", "hits=3"],
         ["skill_sw_lindermen_1", "猛攻", "高速攻击目标，24%概率眩晕。", "Advanced", "Active", "Damage", "SingleEnemy", 3.70, -15, 0, 0, "None", 100, "effect_stun_1@24", "icon_skill_sw_lindermen_1", "fx_skill_sw_lindermen_1", "true", "魔灵复刻固定技能"],
         ["skill_sw_lindermen_2", "闪电球", "用闪电球攻击目标，并眩晕目标。", "Advanced", "Active", "Damage", "SingleEnemy", 4.80, 50, 4, 0, "None", 100, "effect_stun_1", "icon_skill_sw_lindermen_2", "fx_skill_sw_lindermen_2", "true", "魔灵复刻固定技能"],
         ["skill_sw_lindermen_3", "三重雷击", "用多重雷击连续攻击目标3次，并造成无法抵抗的眩晕。", "Advanced", "Active", "Damage", "SingleEnemy", 2.10, 17, 5, 0, "None", 100, "effect_stun_1", "icon_skill_sw_lindermen_3", "fx_skill_sw_lindermen_3", "true", "魔灵复刻固定技能", "MultiHitIndependent,IgnoreResistance", "hits=3"],
@@ -3207,16 +3521,16 @@ def main():
     scenario_monster_skills = [
         ["skill_sw_monster_jump_attack", "跳跃攻击", "跳向空中攻击目标。", "Advanced", "Active", "Damage", "SingleEnemy", 3.40, 30, 0, 0, "None", 100, "effect_gauge_down_15", "icon_skill_sw_monster_jump_attack", "fx_skill_sw_monster_jump_attack", "true", "魔灵主线怪物固定技能"],
         ["skill_sw_monster_jump_slam", "跳跃猛击", "跳起猛击目标，30%概率降低目标速度。", "Advanced", "Active", "Damage", "SingleEnemy", 3.30, 35, 0, 0, "None", 100, "effect_spd_down_30", "icon_skill_sw_monster_jump_slam", "fx_skill_sw_monster_jump_slam", "true", "魔灵主线怪物固定技能"],
-        ["skill_sw_monster_bite", "撕咬", "撕咬目标，50%概率降低目标防御1回合。", "Advanced", "Active", "Damage", "SingleEnemy", 3.60, 0, 0, 0, "None", 100, "effect_vulnerable_30", "icon_skill_sw_monster_bite", "fx_skill_sw_monster_bite", "true", "魔灵主线怪物固定技能"],
+        ["skill_sw_monster_bite", "撕咬", "撕咬目标，50%概率降低目标防御1回合。", "Advanced", "Active", "Damage", "SingleEnemy", 3.60, 0, 0, 0, "None", 100, "effect_def_down_35", "icon_skill_sw_monster_bite", "fx_skill_sw_monster_bite", "true", "魔灵主线怪物固定技能"],
         ["skill_sw_monster_gust_of_sand", "沙尘突风", "用沙尘攻击目标，30%概率使目标睡眠1回合。", "Advanced", "Active", "Damage", "SingleEnemy", 3.50, 0, 0, 0, "None", 100, "effect_stun_1", "icon_skill_sw_monster_gust_of_sand", "fx_skill_sw_monster_gust_of_sand", "true", "魔灵主线怪物固定技能"],
         ["skill_sw_monster_claw_attack", "爪击", "用利爪连续攻击目标，50%概率附加1层中毒。", "Advanced", "Active", "Damage", "SingleEnemy", 3.60, 0, 0, 0, "None", 100, "effect_poison_10", "icon_skill_sw_monster_claw_attack", "fx_skill_sw_monster_claw_attack", "true", "魔灵主线怪物固定技能"],
-        ["skill_sw_monster_body_bump", "身体冲撞", "用身体撞击目标，必定降低目标防御1回合。", "Advanced", "Active", "Damage", "SingleEnemy", 3.60, 0, 0, 0, "None", 100, "effect_vulnerable_30", "icon_skill_sw_monster_body_bump", "fx_skill_sw_monster_body_bump", "true", "魔灵主线怪物固定技能"],
+        ["skill_sw_monster_body_bump", "身体冲撞", "用身体撞击目标，必定降低目标防御1回合。", "Advanced", "Active", "Damage", "SingleEnemy", 3.60, 0, 0, 0, "None", 100, "effect_def_down_35", "icon_skill_sw_monster_body_bump", "fx_skill_sw_monster_body_bump", "true", "魔灵主线怪物固定技能"],
         ["skill_sw_monster_ultrasonic_wave", "超音波", "用超音波攻击全体敌人。", "Advanced", "Active", "Damage", "AllEnemy", 3.20, 0, 4, 0, "None", 100, "effect_gauge_down_30", "icon_skill_sw_monster_ultrasonic_wave", "fx_skill_sw_monster_ultrasonic_wave", "true", "魔灵主线怪物固定技能"],
         ["skill_sw_monster_splinter_attack", "风刺攻击", "投掷尖锐风刃攻击目标，15%概率眩晕目标。", "Advanced", "Active", "Damage", "SingleEnemy", 3.60, 0, 0, 0, "None", 100, "effect_stun_1", "icon_skill_sw_monster_splinter_attack", "fx_skill_sw_monster_splinter_attack", "true", "魔灵主线怪物固定技能"],
         ["skill_sw_monster_spore_shoot", "吸血孢子", "投掷吸血孢子攻击目标，并恢复造成伤害30%的生命。", "Advanced", "Active", "Damage", "SingleEnemy", 3.50, 0, 0, 0, "None", 100, "", "icon_skill_sw_monster_spore_shoot", "fx_skill_sw_monster_spore_shoot", "true", "魔灵主线怪物固定技能"],
         ["skill_sw_monster_spore_throw", "毒孢子", "投掷毒孢子攻击目标，并附加1层中毒。", "Advanced", "Active", "Damage", "SingleEnemy", 3.00, 0, 0, 0, "None", 100, "effect_poison_10", "icon_skill_sw_monster_spore_throw", "fx_skill_sw_monster_spore_throw", "true", "魔灵主线怪物固定技能"],
         ["skill_sw_monster_sacred_water", "元素凝云", "投掷凝聚的元素云攻击目标2次，每击20%概率降低攻击2回合。", "Advanced", "Active", "Damage", "SingleEnemy", 3.80, 0, 0, 0, "None", 100, "effect_atk_down_30", "icon_skill_sw_monster_sacred_water", "fx_skill_sw_monster_sacred_water", "true", "魔灵主线怪物固定技能"],
-        ["skill_sw_monster_crushing_rocks", "岩石粉碎", "连续4次打击目标，每击30%概率降低防御2回合。", "Advanced", "Active", "Damage", "SingleEnemy", 5.20, 0, 3, 0, "None", 100, "effect_vulnerable_30", "icon_skill_sw_monster_crushing_rocks", "fx_skill_sw_monster_crushing_rocks", "true", "魔灵主线怪物固定技能"],
+        ["skill_sw_monster_crushing_rocks", "岩石粉碎", "连续4次打击目标，每击30%概率降低防御2回合。", "Advanced", "Active", "Damage", "SingleEnemy", 5.20, 0, 3, 0, "None", 100, "effect_def_down_35", "icon_skill_sw_monster_crushing_rocks", "fx_skill_sw_monster_crushing_rocks", "true", "魔灵主线怪物固定技能"],
         ["skill_sw_monster_bully", "欺压", "附身攻击目标，50%概率施加弱攻1回合。", "Advanced", "Active", "Damage", "SingleEnemy", 3.40, 0, 0, 0, "None", 100, "effect_atk_down_30", "icon_skill_sw_monster_bully", "fx_skill_sw_monster_bully", "true", "魔灵主线怪物固定技能"],
         ["skill_sw_monster_slashing_air", "劈空斩", "用钝刃攻击目标，50%概率降低攻击2回合。", "Advanced", "Active", "Damage", "SingleEnemy", 3.80, 0, 0, 0, "None", 100, "effect_atk_down_30", "icon_skill_sw_monster_slashing_air", "fx_skill_sw_monster_slashing_air", "true", "魔灵主线怪物固定技能"],
         ["skill_sw_monster_spinning_slash", "旋转斩", "旋转攻击全体敌人，命中要害时使目标无法恢复生命。", "Advanced", "Active", "Damage", "AllEnemy", 2.40, 0, 4, 0, "None", 100, "effect_heal_block_1", "icon_skill_sw_monster_spinning_slash", "fx_skill_sw_monster_spinning_slash", "true", "魔灵主线怪物固定技能"],
@@ -3233,9 +3547,9 @@ def main():
         ["skill_sw_horned_frog_2", "湿滑撞击", "按自身最大生命提高伤害攻击目标，并降低攻击。", "Advanced", "Active", "Damage", "SingleEnemy", 2.30, 0, 3, 0, "None", 100, "effect_atk_down_30", "icon_skill_sw_horned_frog_2", "fx_skill_sw_horned_frog_2", "true", "魔灵低星复刻固定技能"],
         ["skill_sw_horned_frog_3", "厚皮", "被动：自身受到最终伤害降低。", "Advanced", "Passive", "PassiveElementMastery", "Self", 0.10, 0, 0, 0, "None", 0, "", "icon_skill_sw_horned_frog_3", "fx_skill_sw_horned_frog_3", "true", "魔灵低星复刻固定技能"],
         ["skill_sw_low_elemental_1", "元素凝云", "投掷元素云攻击目标2次，每击20%概率降低攻击。", "Advanced", "Active", "Damage", "SingleEnemy", 3.80, 0, 0, 0, "None", 100, "effect_atk_down_30", "icon_skill_sw_low_elemental_1", "fx_skill_sw_low_elemental_1", "true", "魔灵低星复刻固定技能"],
-        ["skill_sw_low_elemental_2", "岩石粉碎", "连续4次攻击目标，每击30%概率降低防御。", "Advanced", "Active", "Damage", "SingleEnemy", 5.20, 0, 3, 0, "None", 100, "effect_vulnerable_30", "icon_skill_sw_low_elemental_2", "fx_skill_sw_low_elemental_2", "true", "魔灵低星复刻固定技能"],
+        ["skill_sw_low_elemental_2", "岩石粉碎", "连续4次攻击目标，每击30%概率降低防御。", "Advanced", "Active", "Damage", "SingleEnemy", 5.20, 0, 3, 0, "None", 100, "effect_def_down_35", "icon_skill_sw_low_elemental_2", "fx_skill_sw_low_elemental_2", "true", "魔灵低星复刻固定技能"],
         ["skill_sw_low_elemental_3", "元素回流", "全队获得减伤，最低血友方恢复生命。", "Advanced", "Active", "Heal", "SingleAlly", 0.18, 0, 4, 0, "None", 100, "effect_shield_wall_30", "icon_skill_sw_low_elemental_3", "fx_skill_sw_low_elemental_3", "true", "魔灵低星复刻固定技能"],
-        ["skill_sw_mimick_1", "撕咬", "撕咬目标，50%概率降低防御。", "Advanced", "Active", "Damage", "SingleEnemy", 3.60, 0, 0, 0, "None", 100, "effect_vulnerable_30", "icon_skill_sw_mimick_1", "fx_skill_sw_mimick_1", "true", "魔灵低星复刻固定技能"],
+        ["skill_sw_mimick_1", "撕咬", "撕咬目标，50%概率降低防御。", "Advanced", "Active", "Damage", "SingleEnemy", 3.60, 0, 0, 0, "None", 100, "effect_def_down_35", "icon_skill_sw_mimick_1", "fx_skill_sw_mimick_1", "true", "魔灵低星复刻固定技能"],
         ["skill_sw_mimick_2", "宝箱伏击", "攻击目标并驱散1个增益。", "Advanced", "Active", "Damage", "SingleEnemy", 4.80, 0, 3, 0, "None", 100, "effect_dispel_buff_1", "icon_skill_sw_mimick_2", "fx_skill_sw_mimick_2", "true", "魔灵低星复刻固定技能"],
         ["skill_sw_mimick_3", "伪装", "自身获得减伤。", "Advanced", "Active", "Buff", "Self", 0.00, 0, 4, 0, "None", 100, "effect_shield_wall_30,self:effect_gauge_up_30", "icon_skill_sw_mimick_3", "fx_skill_sw_mimick_3", "true", "魔灵低星复刻固定技能"],
         ["skill_sw_mushroom_1", "毒孢子", "投掷毒孢子攻击目标，并附加中毒。", "Advanced", "Active", "Damage", "SingleEnemy", 3.00, 0, 0, 0, "None", 100, "effect_poison_10", "icon_skill_sw_mushroom_1", "fx_skill_sw_mushroom_1", "true", "魔灵低星复刻固定技能"],
@@ -3249,17 +3563,17 @@ def main():
         ["skill_sw_slime_3", "分裂再生", "恢复自身生命。", "Advanced", "Active", "Heal", "Self", 0.24, 0, 4, 0, "None", 100, "effect_gauge_up_30", "icon_skill_sw_slime_3", "fx_skill_sw_slime_3", "true", "魔灵低星复刻固定技能"],
         ["skill_sw_battle_scorpion_1", "爪击", "用利爪攻击目标，50%概率附加中毒。", "Advanced", "Active", "Damage", "SingleEnemy", 3.60, 0, 0, 0, "None", 100, "effect_poison_10", "icon_skill_sw_battle_scorpion_1", "fx_skill_sw_battle_scorpion_1", "true", "魔灵低星复刻固定技能"],
         ["skill_sw_battle_scorpion_2", "毒尾刺", "攻击目标并附加中毒和禁疗。", "Advanced", "Active", "Damage", "SingleEnemy", 4.50, 0, 3, 0, "None", 100, "effect_poison_10,effect_heal_block_1", "icon_skill_sw_battle_scorpion_2", "fx_skill_sw_battle_scorpion_2", "true", "魔灵低星复刻固定技能"],
-        ["skill_sw_battle_scorpion_3", "甲壳伏击", "按目标减益数量提高伤害攻击目标。", "Advanced", "Active", "Damage", "SingleEnemy", 5.60, 0, 4, 0, "None", 100, "effect_vulnerable_30", "icon_skill_sw_battle_scorpion_3", "fx_skill_sw_battle_scorpion_3", "true", "魔灵低星复刻固定技能"],
+        ["skill_sw_battle_scorpion_3", "甲壳伏击", "按目标减益数量提高伤害攻击目标。", "Advanced", "Active", "Damage", "SingleEnemy", 5.60, 0, 4, 0, "None", 100, "effect_def_down_35", "icon_skill_sw_battle_scorpion_3", "fx_skill_sw_battle_scorpion_3", "true", "魔灵低星复刻固定技能"],
         ["skill_sw_elemental_1", "元素冲击", "攻击目标，按自身速度提高伤害。", "Advanced", "Active", "Damage", "SingleEnemy", 3.70, 0, 0, 0, "None", 100, "", "icon_skill_sw_elemental_1", "fx_skill_sw_elemental_1", "true", "魔灵低星复刻固定技能"],
         ["skill_sw_elemental_2", "元素爆发", "攻击全体敌人，降低攻击。", "Advanced", "Active", "Damage", "AllEnemy", 2.55, 0, 3, 0, "None", 100, "effect_atk_down_30", "icon_skill_sw_elemental_2", "fx_skill_sw_elemental_2", "true", "魔灵低星复刻固定技能"],
         ["skill_sw_elemental_3", "元素专注", "自身获得攻击增加。", "Advanced", "Active", "Buff", "Self", 0.00, 0, 4, 0, "None", 100, "effect_atk_up_30,self:effect_gauge_up_30", "icon_skill_sw_elemental_3", "fx_skill_sw_elemental_3", "true", "魔灵低星复刻固定技能"],
         ["skill_sw_fairy_1", "光之柱", "攻击目标，20%概率降低攻击。", "Advanced", "Active", "Damage", "SingleEnemy", 3.60, 0, 0, 0, "None", 100, "effect_atk_down_30", "icon_skill_sw_fairy_1", "fx_skill_sw_fairy_1", "true", "魔灵低星复刻固定技能"],
         ["skill_sw_fairy_2", "净化之手", "恢复目标友方生命。", "Advanced", "Active", "Heal", "SingleAlly", 0.20, 0, 3, 0, "None", 100, "effect_cleanse_1", "icon_skill_sw_fairy_2", "fx_skill_sw_fairy_2", "true", "魔灵低星复刻固定技能"],
         ["skill_sw_fairy_3", "仙灵祝福", "全队获得免疫和攻击增加。", "Advanced", "Active", "Buff", "AllAlly", 0.00, 0, 5, 0, "None", 100, "effect_immunity_2,effect_atk_up_30", "icon_skill_sw_fairy_3", "fx_skill_sw_fairy_3", "true", "魔灵低星复刻固定技能"],
-        ["skill_sw_hellhound_1", "咬碎", "攻击目标，50%概率降低防御。", "Advanced", "Active", "Damage", "SingleEnemy", 3.80, 0, 0, 0, "None", 100, "effect_vulnerable_30", "icon_skill_sw_hellhound_1", "fx_skill_sw_hellhound_1", "true", "魔灵低星复刻固定技能"],
+        ["skill_sw_hellhound_1", "咬碎", "攻击目标，50%概率降低防御。", "Advanced", "Active", "Damage", "SingleEnemy", 3.80, 0, 0, 0, "None", 100, "effect_def_down_35", "icon_skill_sw_hellhound_1", "fx_skill_sw_hellhound_1", "true", "魔灵低星复刻固定技能"],
         ["skill_sw_hellhound_2", "二连撕咬", "连续攻击目标2次，每击有概率降低速度。", "Advanced", "Active", "Damage", "SingleEnemy", 2.70, 0, 3, 0, "None", 100, "effect_spd_down_30", "icon_skill_sw_hellhound_2", "fx_skill_sw_hellhound_2", "true", "魔灵低星复刻固定技能"],
         ["skill_sw_hellhound_3", "狩猎号令", "全队获得攻击增加。", "Advanced", "Active", "Buff", "AllAlly", 0.00, 0, 4, 0, "None", 100, "effect_atk_up_30,effect_gauge_up_20", "icon_skill_sw_hellhound_3", "fx_skill_sw_hellhound_3", "true", "魔灵低星复刻固定技能"],
-        ["skill_sw_wind_vagabond_1", "碎岩斩", "攻击目标，并降低其防御。", "Advanced", "Active", "Damage", "SingleEnemy", 2.10, 0, 0, 0, "None", 100, "effect_vulnerable_30", "icon_skill_sw_wind_vagabond_1", "fx_skill_sw_wind_vagabond_1", "true", "初始角色专项复刻", "SelfMaxHpDamage", f"self_max_hp={SELF_MAX_HP_DAMAGE_RATIO_3:g};self_max_hp_unlock_level=3;effect_chance_level_effect_vulnerable_30=1:70,2:100"],
+        ["skill_sw_wind_vagabond_1", "碎岩斩", "攻击目标，并降低其防御。", "Advanced", "Active", "Damage", "SingleEnemy", 2.10, 0, 0, 0, "None", 100, "effect_def_down_35", "icon_skill_sw_wind_vagabond_1", "fx_skill_sw_wind_vagabond_1", "true", "初始角色专项复刻", "SelfMaxHpDamage", f"self_max_hp={SELF_MAX_HP_DAMAGE_RATIO_3:g};self_max_hp_unlock_level=3;effect_chance_level_effect_def_down_35=1:70,2:100"],
         ["skill_sw_wind_vagabond_2", "波浪斩", "被动：自己回合攻击已破防目标后追加攻击；追加攻击按自身最大生命提高伤害。", "Advanced", "Passive", "PassiveSwWindVagabondWave", "Self", 0.82, 0, 0, 0, "None", 0, "", "icon_skill_sw_wind_vagabond_2", "fx_skill_sw_wind_vagabond_2", "true", "初始角色专项复刻"],
         ["skill_sw_wind_vagabond_3", "疾风斩", "被动：自己回合攻击未破防目标后追加攻击；追加攻击可清空目标行动条，并施加无法抵抗的挑衅。", "Advanced", "Passive", "PassiveSwWindVagabondGale", "Self", 0.88, 0, 0, 0, "None", 0, "", "icon_skill_sw_wind_vagabond_3", "fx_skill_sw_wind_vagabond_3", "true", "初始角色专项复刻"],
         ["skill_sw_fire_hellhound_1", "撕咬", "攻击目标，并降低其速度。", "Advanced", "Active", "Damage", "SingleEnemy", 4.50, 0, 0, 0, "None", 100, "effect_spd_down_30", "icon_skill_sw_fire_hellhound_1", "fx_skill_sw_fire_hellhound_1", "true", "初始角色专项复刻", "LifestealDamage", "lifesteal_unlock_level=3;lifesteal_level3=0.30;effect_chance_level_effect_spd_down_30=1:70,2:100"],
@@ -3269,21 +3583,21 @@ def main():
         ["skill_sw_water_fairy_2", "净化", "按自身攻击恢复目标友方生命。", "Advanced", "Active", "Heal", "SingleAlly", 2.80, 0, 2, 0, "None", 100, "effect_cleanse_1,effect_gauge_up_25", "icon_skill_sw_water_fairy_2", "fx_skill_sw_water_fairy_2", "true", "前3层奖励角色专项复刻", "", "effect_unlock_effect_gauge_up_25=2"],
         ["skill_sw_water_fairy_3", "睡眠咒语", "使目标陷入无法抵抗的睡眠。", "Advanced", "Active", "Debuff", "SingleEnemy", 0.00, 0, 3, 0, "None", 100, "effect_stun_1", "icon_skill_sw_water_fairy_3", "fx_skill_sw_water_fairy_3", "true", "前3层奖励角色专项复刻", "IgnoreResistance", "effect_chance_level_effect_stun_1=1:60,2:100"],
         ["skill_sw_fire_living_armor_1", "粉碎", "攻击目标；目标免疫控制时追加伤害；眩晕目标；按自身最大生命追加伤害；命中带减益目标时降低速度。", "Advanced", "Active", "Damage", "SingleEnemy", 2.80, 0, 0, 0, "None", 100, "effect_stun_1,effect_spd_down_30", "icon_skill_sw_fire_living_armor_1", "fx_skill_sw_fire_living_armor_1", "true", "前3层奖励角色专项复刻", "SelfMaxHpDamage,ConditionalEffect,ControlImmuneBonusDamage", f"self_max_hp={SELF_MAX_HP_DAMAGE_RATIO_3:g};self_max_hp_unlock_level=3;control_immune_bonus=0.50;effect_unlock_effect_stun_1=2;effect_chance_level_effect_stun_1=2:50;effect_condition_effect_spd_down_30=TargetHasDebuff;effect_unlock_effect_spd_down_30=4"],
-        ["skill_sw_fire_living_armor_2", "强力粉碎", "攻击目标，按自身最大生命追加伤害，并施加易伤。", "Advanced", "Active", "Damage", "SingleEnemy", 3.20, 0, 3, 0, "None", 100, "effect_vulnerable_30", "icon_skill_sw_fire_living_armor_2", "fx_skill_sw_fire_living_armor_2", "true", "前3层奖励角色专项复刻", "SelfMaxHpDamage", f"self_max_hp={SELF_MAX_HP_DAMAGE_RATIO_3:g};self_max_hp_unlock_level=2;effect_unlock_effect_vulnerable_30=1"],
+        ["skill_sw_fire_living_armor_2", "强力粉碎", "攻击目标，按自身最大生命追加伤害，并施加易伤。", "Advanced", "Active", "Damage", "SingleEnemy", 3.20, 0, 3, 0, "None", 100, "effect_def_down_35", "icon_skill_sw_fire_living_armor_2", "fx_skill_sw_fire_living_armor_2", "true", "前3层奖励角色专项复刻", "SelfMaxHpDamage", f"self_max_hp={SELF_MAX_HP_DAMAGE_RATIO_3:g};self_max_hp_unlock_level=2;effect_unlock_effect_def_down_35=1"],
         ["skill_sw_fire_living_armor_3", "熔岩铠甲", "被动：开战时按自身最大生命提高生命上限，攻击时无视所有减伤效果。", "Advanced", "Passive", "PassiveLivingArmorLava", "Self", 0.00, 0, 0, 0, "None", 0, "", "icon_skill_sw_fire_living_armor_3", "fx_skill_sw_fire_living_armor_3", "true", "前3层奖励角色专项复刻", "IgnoreDamageReduction", "max_hp_to_hp_level1=0.10;max_hp_to_hp_level2=0.20;max_hp_to_hp_level3=0.30"],
-        ["skill_sw_water_magical_archer_1", "魔法箭", "攻击目标；克制时降低防御，无克制关系时降低攻击，被克制时眩晕；目标每有1个减益时追加伤害。", "Advanced", "Active", "Damage", "SingleEnemy", 3.70, 0, 0, 0, "None", 100, "effect_vulnerable_30,effect_atk_down_30,effect_stun_1", "icon_skill_sw_water_magical_archer_1", "fx_skill_sw_water_magical_archer_1", "true", "前3层奖励角色专项复刻", "DebuffBonusDamage,ConditionalEffect", "debuff_bonus=0.15;effect_condition_effect_vulnerable_30=ElementAdvantage;effect_condition_effect_atk_down_30=ElementNeutral;effect_condition_effect_stun_1=ElementDisadvantage"],
+        ["skill_sw_water_magical_archer_1", "魔法箭", "攻击目标；克制时降低防御，无克制关系时降低攻击，被克制时眩晕；目标每有1个减益时追加伤害。", "Advanced", "Active", "Damage", "SingleEnemy", 3.70, 0, 0, 0, "None", 100, "effect_def_down_35,effect_atk_down_30,effect_stun_1", "icon_skill_sw_water_magical_archer_1", "fx_skill_sw_water_magical_archer_1", "true", "前3层奖励角色专项复刻", "DebuffBonusDamage,ConditionalEffect", "debuff_bonus=0.15;effect_condition_effect_def_down_35=ElementAdvantage;effect_condition_effect_atk_down_30=ElementNeutral;effect_condition_effect_stun_1=ElementDisadvantage"],
         ["skill_sw_water_magical_archer_2", "楔形箭", "攻击全体敌人，75%概率降低速度。", "Advanced", "Active", "Damage", "AllEnemy", 2.40, 0, 3, 0, "None", 100, "effect_spd_down_30@75", "icon_skill_sw_water_magical_archer_2", "fx_skill_sw_water_magical_archer_2", "true", "前3层奖励角色专项复刻", "", "effect_chance_level_effect_spd_down_30=1:55,2:75"],
         ["skill_sw_water_magical_archer_3", "水之箭", "连续攻击目标3次，每击有概率眩晕；目标无法行动时追加伤害。", "Advanced", "Active", "Damage", "SingleEnemy", 1.40, 0, 4, 0, "None", 100, "effect_stun_1@45", "icon_skill_sw_water_magical_archer_3", "fx_skill_sw_water_magical_archer_3", "true", "前3层奖励角色专项复刻", "MultiHitIndependent,TargetStunBonusDamage", "hits=3;target_stun_bonus=0.50;effect_chance_level_effect_stun_1=1:25,2:45"],
         ["skill_sw_howl_1", "轻咬", "攻击目标。", "Advanced", "Active", "Damage", "SingleEnemy", 3.20, 0, 0, 0, "None", 100, "", "icon_skill_sw_howl_1", "fx_skill_sw_howl_1", "true", "魔灵低星复刻固定技能", "HealLowestHpAllyAfterDamage", "ally_heal_level1=0.14"],
         ["skill_sw_howl_2", "治愈叫声", "恢复最低血友方生命。", "Advanced", "Active", "Heal", "SingleAlly", 0.22, 0, 3, 0, "None", 100, "effect_cleanse_1", "icon_skill_sw_howl_2", "fx_skill_sw_howl_2", "true", "魔灵低星复刻固定技能"],
         ["skill_sw_howl_3", "守护叫声", "全队恢复生命并获得减伤。", "Advanced", "Active", "Heal", "AllAlly", 0.16, 0, 4, 0, "None", 100, "effect_shield_wall_30", "icon_skill_sw_howl_3", "fx_skill_sw_howl_3", "true", "魔灵低星复刻固定技能"],
         ["skill_sw_imp_1", "长枪突刺", "攻击目标，30%概率眩晕。", "Advanced", "Active", "Damage", "SingleEnemy", 3.70, 0, 0, 0, "None", 100, "effect_stun_1", "icon_skill_sw_imp_1", "fx_skill_sw_imp_1", "true", "魔灵低星复刻固定技能"],
-        ["skill_sw_imp_2", "穿刺", "攻击目标并降低防御，若目标带减益则伤害提高。", "Advanced", "Active", "Damage", "SingleEnemy", 4.60, 0, 3, 0, "None", 100, "effect_vulnerable_30", "icon_skill_sw_imp_2", "fx_skill_sw_imp_2", "true", "魔灵低星复刻固定技能"],
+        ["skill_sw_imp_2", "穿刺", "攻击目标并降低防御，若目标带减益则伤害提高。", "Advanced", "Active", "Damage", "SingleEnemy", 4.60, 0, 3, 0, "None", 100, "effect_def_down_35", "icon_skill_sw_imp_2", "fx_skill_sw_imp_2", "true", "魔灵低星复刻固定技能"],
         ["skill_sw_imp_3", "突击姿态", "自身获得攻击增加。", "Advanced", "Active", "Buff", "Self", 0.00, 0, 4, 0, "None", 100, "effect_atk_up_30,self:effect_gauge_up_30", "icon_skill_sw_imp_3", "fx_skill_sw_imp_3", "true", "魔灵低星复刻固定技能"],
         ["skill_sw_maned_boar_1", "猛烈冲撞", "攻击目标，降低其攻击。", "Advanced", "Active", "Damage", "SingleEnemy", 3.50, 0, 0, 0, "None", 100, "effect_atk_down_30", "icon_skill_sw_maned_boar_1", "fx_skill_sw_maned_boar_1", "true", "魔灵低星复刻固定技能"],
         ["skill_sw_maned_boar_2", "厚鬃防御", "自身获得减伤并恢复生命。", "Advanced", "Active", "Heal", "Self", 0.22, 0, 3, 0, "None", 100, "effect_shield_wall_30", "icon_skill_sw_maned_boar_2", "fx_skill_sw_maned_boar_2", "true", "魔灵低星复刻固定技能"],
         ["skill_sw_maned_boar_3", "野性突进", "攻击目标。", "Advanced", "Active", "Damage", "SingleEnemy", 5.10, 0, 4, 0, "None", 100, "effect_gauge_down_50", "icon_skill_sw_maned_boar_3", "fx_skill_sw_maned_boar_3", "true", "魔灵低星复刻固定技能"],
-        ["skill_sw_mischievous_bat_1", "身体冲撞", "用身体撞击目标，降低防御。", "Advanced", "Active", "Damage", "SingleEnemy", 3.60, 0, 0, 0, "None", 100, "effect_vulnerable_30", "icon_skill_sw_mischievous_bat_1", "fx_skill_sw_mischievous_bat_1", "true", "魔灵低星复刻固定技能"],
+        ["skill_sw_mischievous_bat_1", "身体冲撞", "用身体撞击目标，降低防御。", "Advanced", "Active", "Damage", "SingleEnemy", 3.60, 0, 0, 0, "None", 100, "effect_def_down_35", "icon_skill_sw_mischievous_bat_1", "fx_skill_sw_mischievous_bat_1", "true", "魔灵低星复刻固定技能"],
         ["skill_sw_mischievous_bat_2", "超音波", "攻击全体敌人。", "Advanced", "Active", "Damage", "AllEnemy", 3.20, 0, 4, 0, "None", 100, "effect_gauge_down_30", "icon_skill_sw_mischievous_bat_2", "fx_skill_sw_mischievous_bat_2", "true", "魔灵低星复刻固定技能"],
         ["skill_sw_mischievous_bat_3", "暗影飞行", "自身获得速度增加。", "Advanced", "Active", "Buff", "Self", 0.00, 0, 3, 0, "None", 100, "effect_spd_up_30,self:effect_gauge_up_30", "icon_skill_sw_mischievous_bat_3", "fx_skill_sw_mischievous_bat_3", "true", "魔灵低星复刻固定技能"],
         ["skill_sw_monster_flower_1", "吸血孢子", "攻击目标，并恢复造成伤害的一部分生命。", "Advanced", "Active", "Damage", "SingleEnemy", 3.50, 0, 0, 0, "None", 100, "self:effect_regen_10", "icon_skill_sw_monster_flower_1", "fx_skill_sw_monster_flower_1", "true", "魔灵低星复刻固定技能"],
@@ -3291,19 +3605,19 @@ def main():
         ["skill_sw_monster_flower_3", "花粉爆发", "攻击全体敌人并附加中毒。", "Advanced", "Active", "Damage", "AllEnemy", 2.60, 0, 4, 0, "None", 100, "effect_poison_10", "icon_skill_sw_monster_flower_3", "fx_skill_sw_monster_flower_3", "true", "魔灵低星复刻固定技能"],
         ["skill_sw_salamander_1", "火舌", "攻击目标，附加中毒。", "Advanced", "Active", "Damage", "SingleEnemy", 3.40, 0, 0, 0, "None", 100, "effect_poison_10", "icon_skill_sw_salamander_1", "fx_skill_sw_salamander_1", "true", "魔灵低星复刻固定技能"],
         ["skill_sw_salamander_2", "岩鳞守护", "自身获得减伤。", "Advanced", "Active", "Buff", "Self", 0.00, 0, 3, 0, "None", 100, "effect_shield_wall_30,effect_cleanse_1", "icon_skill_sw_salamander_2", "fx_skill_sw_salamander_2", "true", "魔灵低星复刻固定技能"],
-        ["skill_sw_salamander_3", "元素吐息", "攻击全体敌人，降低攻击和防御。", "Advanced", "Active", "Damage", "AllEnemy", 2.45, 0, 4, 0, "None", 100, "effect_atk_down_30,effect_vulnerable_30", "icon_skill_sw_salamander_3", "fx_skill_sw_salamander_3", "true", "魔灵低星复刻固定技能"],
+        ["skill_sw_salamander_3", "元素吐息", "攻击全体敌人，降低攻击和防御。", "Advanced", "Active", "Damage", "AllEnemy", 2.45, 0, 4, 0, "None", 100, "effect_atk_down_30,effect_def_down_35", "icon_skill_sw_salamander_3", "fx_skill_sw_salamander_3", "true", "魔灵低星复刻固定技能"],
         ["skill_sw_skull_soldier_1", "劈空斩", "用钝刃攻击目标，50%概率降低攻击。", "Advanced", "Active", "Damage", "SingleEnemy", 3.80, 0, 0, 0, "None", 100, "effect_atk_down_30", "icon_skill_sw_skull_soldier_1", "fx_skill_sw_skull_soldier_1", "true", "魔灵低星复刻固定技能"],
         ["skill_sw_skull_soldier_2", "旋转斩", "旋转攻击全体敌人，并施加禁疗。", "Advanced", "Active", "Damage", "AllEnemy", 2.40, 0, 4, 0, "None", 100, "effect_heal_block_1", "icon_skill_sw_skull_soldier_2", "fx_skill_sw_skull_soldier_2", "true", "魔灵低星复刻固定技能"],
         ["skill_sw_skull_soldier_3", "亡者意志", "被动：攻击带减益目标时伤害提高。", "Advanced", "Passive", "PassiveElementMastery", "Self", 0.12, 0, 0, 0, "None", 0, "", "icon_skill_sw_skull_soldier_3", "fx_skill_sw_skull_soldier_3", "true", "魔灵低星复刻固定技能"],
         ["skill_sw_surprise_box_1", "惊吓盒子", "攻击目标，随机附加眩晕或减速。", "Advanced", "Active", "Damage", "SingleEnemy", 3.40, 0, 0, 0, "None", 100, "effect_stun_1,effect_spd_down_30", "icon_skill_sw_surprise_box_1", "fx_skill_sw_surprise_box_1", "true", "魔灵低星复刻固定技能"],
         ["skill_sw_surprise_box_2", "爆裂礼物", "攻击全体敌人，降低攻击。", "Advanced", "Active", "Damage", "AllEnemy", 2.20, 0, 3, 0, "None", 100, "effect_atk_down_30", "icon_skill_sw_surprise_box_2", "fx_skill_sw_surprise_box_2", "true", "魔灵低星复刻固定技能"],
         ["skill_sw_surprise_box_3", "诡计机关", "阻止全体敌人获得强化。", "Advanced", "Active", "Debuff", "AllEnemy", 0.00, 0, 4, 0, "None", 100, "effect_buff_block_2,effect_gauge_down_30", "icon_skill_sw_surprise_box_3", "fx_skill_sw_surprise_box_3", "true", "魔灵低星复刻固定技能"],
-        ["skill_sw_viking_1", "斧击", "攻击目标，降低防御。", "Advanced", "Active", "Damage", "SingleEnemy", 3.70, 0, 0, 0, "None", 100, "effect_vulnerable_30", "icon_skill_sw_viking_1", "fx_skill_sw_viking_1", "true", "魔灵低星复刻固定技能"],
+        ["skill_sw_viking_1", "斧击", "攻击目标，降低防御。", "Advanced", "Active", "Damage", "SingleEnemy", 3.70, 0, 0, 0, "None", 100, "effect_def_down_35", "icon_skill_sw_viking_1", "fx_skill_sw_viking_1", "true", "魔灵低星复刻固定技能"],
         ["skill_sw_viking_2", "掠夺号令", "攻击目标并驱散1个增益。", "Advanced", "Active", "Damage", "SingleEnemy", 4.70, 0, 3, 0, "None", 100, "effect_dispel_buff_1", "icon_skill_sw_viking_2", "fx_skill_sw_viking_2", "true", "魔灵低星复刻固定技能"],
         ["skill_sw_viking_3", "战吼", "全队获得攻击增加和速度增加。", "Advanced", "Active", "Buff", "AllAlly", 0.00, 0, 4, 0, "None", 100, "effect_atk_up_30,effect_spd_up_30", "icon_skill_sw_viking_3", "fx_skill_sw_viking_3", "true", "魔灵低星复刻固定技能"],
         ["skill_sw_warbear_1", "重击", "攻击目标，按自身最大生命追加伤害，恢复造成伤害的生命。", "Advanced", "Active", "Damage", "SingleEnemy", 2.40, 0, 0, 0, "None", 100, "effect_gauge_down_25@85", "icon_skill_sw_warbear_1", "fx_skill_sw_warbear_1", "true", "魔灵低星复刻固定技能", "SelfMaxHpDamage,LifestealDamage", "self_max_hp_level1=0.05625;self_max_hp_level4=0.08;lifesteal_level1=0.30;lifesteal_level3=0.45;effect_chance_level_effect_gauge_down_25=1:42,2:85"],
         ["skill_sw_warbear_2", "咆哮", "自身获得固守并恢复自身生命。", "Advanced", "Active", "Buff", "Self", 0.00, 0, 3, 0, "None", 100, "effect_guard_15,self:effect_regen_10", "icon_skill_sw_warbear_2", "fx_skill_sw_warbear_2", "true", "魔灵低星复刻固定技能"],
-        ["skill_sw_warbear_3", "会心一击", "按自身已损失生命提高伤害攻击目标。", "Advanced", "Active", "Damage", "SingleEnemy", 5.20, 0, 4, 0, "None", 100, "effect_vulnerable_30", "icon_skill_sw_warbear_3", "fx_skill_sw_warbear_3", "true", "魔灵低星复刻固定技能"],
+        ["skill_sw_warbear_3", "会心一击", "按自身已损失生命提高伤害攻击目标。", "Advanced", "Active", "Damage", "SingleEnemy", 5.20, 0, 4, 0, "None", 100, "effect_def_down_35", "icon_skill_sw_warbear_3", "fx_skill_sw_warbear_3", "true", "魔灵低星复刻固定技能"],
         ["skill_sw_yeti_1", "冰冷重击", "攻击目标，30%概率眩晕。", "Advanced", "Active", "Damage", "SingleEnemy", 3.60, 0, 0, 0, "None", 100, "effect_stun_1", "icon_skill_sw_yeti_1", "fx_skill_sw_yeti_1", "true", "魔灵低星复刻固定技能"],
         ["skill_sw_yeti_2", "雪原恢复", "恢复全队生命。", "Advanced", "Active", "Heal", "AllAlly", 0.14, 0, 3, 0, "None", 100, "", "icon_skill_sw_yeti_2", "fx_skill_sw_yeti_2", "true", "魔灵低星复刻固定技能"],
         ["skill_sw_yeti_3", "雪崩", "攻击全体敌人，降低速度。", "Advanced", "Active", "Damage", "AllEnemy", 2.40, 0, 4, 0, "None", 100, "effect_spd_down_30,effect_gauge_down_20", "icon_skill_sw_yeti_3", "fx_skill_sw_yeti_3", "true", "魔灵低星复刻固定技能"],
@@ -3491,7 +3805,7 @@ def main():
     def auto_effects_for(element, profession, slot):
         if slot == 1:
             if profession == "Attack":
-                return "effect_vulnerable_30"
+                return "effect_vulnerable_20"
             if profession == "Defense":
                 return "effect_atk_down_30"
             return "effect_gauge_down_15"
@@ -3506,13 +3820,13 @@ def main():
             "Fire": "effect_poison_10,effect_atk_down_30",
             "Wind": "effect_gauge_down_30,effect_spd_down_30",
             "Light": "effect_immunity_2,effect_atk_up_30",
-            "Dark": "effect_buff_block_2,effect_vulnerable_30",
+            "Dark": "effect_buff_block_2,effect_vulnerable_20",
         }
         if profession == "Support":
             return "effect_cleanse_1,effect_immunity_2"
         if profession == "Defense":
             return "effect_shield_wall_30,effect_atk_down_30"
-        return element_effects.get(element, "effect_vulnerable_30")
+        return element_effects.get(element, "effect_vulnerable_20")
 
     swarfarm_skill_by_id = load_swarfarm_skill_records()
     swarfarm_monster_by_id = {
@@ -3525,6 +3839,7 @@ def main():
         for row in load_swarfarm_monster_records()
         if row.get("obtainable")
     }
+    swarfarm_monster_rows = load_swarfarm_monster_records()
 
     def final_awakened_monster(monster):
         current = monster or {}
@@ -3540,6 +3855,65 @@ def main():
                 break
             current = awakened
         return current or monster or {}
+
+    def unawakened_monster(monster):
+        current = monster or {}
+        seen = set()
+        while current:
+            current_id = int(current.get("id") or 0)
+            if current_id in seen:
+                break
+            seen.add(current_id)
+            previous_id = int(current.get("awakens_from") or 0)
+            previous = swarfarm_monster_by_id.get(previous_id)
+            if not previous:
+                break
+            current = previous
+        return current or monster or {}
+
+    def original_stat_pair_for_monster(monster, fallback_hp, fallback_atk, fallback_spd):
+        base_monster = unawakened_monster(monster)
+        final_monster = final_awakened_monster(monster)
+        return (
+            max(1, round(base_monster.get("base_hp") or fallback_hp or 1)),
+            max(1, round(base_monster.get("base_attack") or fallback_atk or 1)),
+            max(1, round(base_monster.get("speed") or fallback_spd or 100)),
+            max(1, round(final_monster.get("max_lvl_hp") or base_monster.get("max_lvl_hp") or fallback_hp or 1)),
+            max(1, round(final_monster.get("max_lvl_attack") or base_monster.get("max_lvl_attack") or fallback_atk or 1)),
+            max(1, round(final_monster.get("speed") or base_monster.get("speed") or fallback_spd or 100)),
+        )
+
+    def original_defense_pair_for_monster(monster, fallback_base_def, fallback_max_def):
+        base_monster = unawakened_monster(monster)
+        final_monster = final_awakened_monster(monster)
+        return (
+            max(1, round(base_monster.get("base_defense") or fallback_base_def or 1)),
+            max(1, round(final_monster.get("max_lvl_defense") or base_monster.get("max_lvl_defense") or fallback_max_def or fallback_base_def or 1)),
+        )
+
+    def monster_from_family_element_slug(family_key, model_element):
+        slug_family = str(family_key or "").replace("_", "-")
+        slug_part = f"-{slug_family}-"
+        candidates = [
+            monster for monster in swarfarm_monster_rows
+            if monster.get("element") == model_element and slug_part in str(monster.get("bestiary_slug") or "")
+        ]
+        if not candidates:
+            return None
+        terminals = [monster for monster in candidates if not monster.get("awakens_to")]
+        return max(terminals or candidates, key=lambda item: int(item.get("awaken_level") or 0))
+
+    def original_defense_pair_for_model(model_id, family_key, model_element, fallback_base_def, fallback_max_def):
+        monster = swarfarm_monster_by_family_element.get((family_key, model_element))
+        if monster:
+            return original_defense_pair_for_monster(monster, fallback_base_def, fallback_max_def)
+        slug_monster = monster_from_family_element_slug(family_key, model_element)
+        if slug_monster:
+            return original_defense_pair_for_monster(slug_monster, fallback_base_def, fallback_max_def)
+        archived = ORIGINAL_DEFENSE_ARCHIVE.get(model_id)
+        if archived:
+            return archived
+        return fallback_base_def, fallback_max_def
 
     def raw_final_skill_ids(monster):
         final_monster = final_awakened_monster(monster)
@@ -3627,7 +4001,7 @@ def main():
             has_heal = any(name in {"heal", "recovery", "self-heal"} for name in effect_names)
             has_enemy_debuff = any(token.split(":", 1)[-1].split("@", 1)[0] in {
                 "effect_stun_1", "effect_skill_block_1", "effect_heal_block_1", "effect_buff_block_2",
-                "effect_atk_down_30", "effect_spd_down_30", "effect_vulnerable_30", "effect_brand_15", "effect_glancing_1", "effect_poison_10",
+                "effect_atk_down_30", "effect_spd_down_30", "effect_def_down_35", "effect_vulnerable_20", "effect_glancing_1", "effect_poison_10",
                 "effect_gauge_down_10", "effect_gauge_down_15", "effect_gauge_down_20", "effect_gauge_down_25",
                 "effect_gauge_down_30", "effect_gauge_down_50", "effect_gauge_down_75",
             } for token in effect_ids)
@@ -3707,6 +4081,13 @@ def main():
             name = original_skill_display_name(skill_record, build_auto_skill_name(family_zh, index, skill_type, labels))
             desc = build_auto_skill_desc(skill_type, target_type, power, cooldown, labels)
             mechanics, mechanic_params = infer_mechanics_from_original(skill_record)
+            formula_mechanics, formula_params = original_formula_mechanic_params(skill_record)
+            mechanic_items = [item for item in str(mechanics or "").split(",") if item]
+            for mechanic in formula_mechanics:
+                if mechanic not in mechanic_items:
+                    mechanic_items.append(mechanic)
+            mechanics = ",".join(mechanic_items)
+            mechanic_params = merge_mechanic_params_prefer_existing(mechanic_params, format_mechanic_params(formula_params))
             if effect_ids and "附加" not in desc and ("攻击单个敌人" in desc or "影响自身" in desc):
                 desc = append_effect_labels_to_auto_desc(desc, ",".join(effect_ids) if isinstance(effect_ids, list) else effect_ids)
             desc_conditions = infer_effect_conditions_from_desc(skill_record.get("description"), ",".join(effect_ids) if isinstance(effect_ids, list) else effect_ids)
@@ -3794,8 +4175,18 @@ def main():
             row[7] = scale_attack_power(row[7])
         elif skill_type == "PassiveAssistAttack":
             row[7] = scale_skill_damage_power(scale_attack_power(row[7]))
+        heal_power_anchor = row[7] if skill_type == "Heal" else None
         mechanics = row[18] if len(row) > 18 else ""
         mechanic_params = row[19] if len(row) > 19 else ""
+        row_effect_ids_for_ev = skill_effect_ids_in_order(row[13])
+        if row[4] == "Active" and row_effect_ids_for_ev:
+            lasting_ids = [effect_id for effect_id in row_effect_ids_for_ev if effect_id in lasting_effect_ids]
+            if lasting_ids and int(row[10] or 0) <= 0:
+                duration_match = re.search(r"(\d+)\s*回合", str(row[2] or ""))
+                if duration_match:
+                    row[10] = max(1, int(duration_match.group(1)))
+                else:
+                    row[10] = max(1, max(skill_effect_duration_by_id.get(effect_id, 1) for effect_id in lasting_ids))
         power_level1, power_level2_mid, power_level3, power_level4 = calculate_skill_ev_power_levels(
             row[0],
             skill_type,
@@ -3804,6 +4195,11 @@ def main():
             row[13],
             mechanics,
             mechanic_params,
+            row[7],
+            row[9],
+            row[10],
+            skill_effect_duration_by_id,
+            lasting_effect_ids,
         )
         row[7] = power_level4
         if power_source == "Effect":
@@ -3979,6 +4375,35 @@ def main():
             power_level1, power_level2_mid, power_level3, power_level4 = 0.10, 0.12, 0.15, 0.15
         if row[5] == "PassiveSwLightUnicornDazzle":
             power_level1, power_level2_mid, power_level3, power_level4 = 0.08, 0.12, 0.15, 0.15
+        if row[5] == "Heal" and heal_power_anchor is not None and row[0] not in SPECIAL_SKILL_POWER_LEVEL_OVERRIDES:
+            heal_levels = [power_level1, power_level2_mid, power_level3, power_level4]
+            final_index = max(0, min(skill_display_max_level(row[0]) - 1, len(heal_levels) - 1))
+            cooldown_levels = [cooldown_level1, cooldown_level2_mid, cooldown_level3, cooldown_level2]
+            anchor_index = final_index
+            if (
+                row[4] == "Active"
+                and final_index > 0
+                and cooldown_levels[final_index - 1] > cooldown_levels[final_index]
+            ):
+                anchor_index = final_index - 1
+
+            anchor_value = round(float(heal_power_anchor or 0), 4)
+            logic_levels = skill_non_power_growth_levels(row[0], row[4], params, cooldown_levels)
+            if any(2 <= level <= anchor_index + 1 for level in logic_levels):
+                anchor_index = 0
+
+            heal_levels[anchor_index] = anchor_value
+            for index in range(anchor_index + 1, len(heal_levels)):
+                heal_levels[index] = anchor_value
+            power_level1, power_level2_mid, power_level3, power_level4 = heal_levels
+        power_level1, power_level2_mid, power_level3, power_level4 = ensure_final_power_growth_if_needed(
+            row[0],
+            row[4],
+            row[5],
+            (power_level1, power_level2_mid, power_level3, power_level4),
+            params,
+            (cooldown_level1, cooldown_level2_mid, cooldown_level3, cooldown_level2),
+        )
         max_skill_level = skill_display_max_level(row[0])
         row[7] = [power_level1, power_level2_mid, power_level3, power_level4][max_skill_level - 1]
         mechanic_params = format_mechanic_params(params)
@@ -4009,88 +4434,168 @@ def main():
         "Accuracy": "命中",
         "Resistance": "抵抗",
     }
-    inscription_stat_ranges = {
-        "R": (0.072, 0.18),
-        "SR": (0.054, 0.14),
-        "SSR": (0.048, 0.12),
-        "UR": (0.048, 0.12),
+    rune_main_stat_values = {
+        1: {
+            "HpPercent": (0.01, 0.18), "AtkPercent": (0.01, 0.18),
+            "SpdFlat": (1, 18), "CritRate": (0.01, 0.18), "CritDamage": (0.02, 0.20),
+            "Accuracy": (0.01, 0.18), "Resistance": (0.01, 0.18),
+        },
+        2: {
+            "HpPercent": (0.02, 0.20), "AtkPercent": (0.02, 0.20),
+            "SpdFlat": (2, 19), "CritRate": (0.02, 0.20), "CritDamage": (0.03, 0.37),
+            "Accuracy": (0.02, 0.20), "Resistance": (0.02, 0.20),
+        },
+        3: {
+            "HpPercent": (0.04, 0.38), "AtkPercent": (0.04, 0.38),
+            "SpdFlat": (3, 25), "CritRate": (0.03, 0.37), "CritDamage": (0.04, 0.43),
+            "Accuracy": (0.04, 0.38), "Resistance": (0.04, 0.38),
+        },
+        4: {
+            "HpPercent": (0.05, 0.43), "AtkPercent": (0.05, 0.43),
+            "SpdFlat": (4, 30), "CritRate": (0.04, 0.41), "CritDamage": (0.06, 0.58),
+            "Accuracy": (0.06, 0.44), "Resistance": (0.06, 0.44),
+        },
+        5: {
+            "HpPercent": (0.08, 0.51), "AtkPercent": (0.08, 0.51),
+            "SpdFlat": (5, 39), "CritRate": (0.05, 0.47), "CritDamage": (0.08, 0.65),
+            "Accuracy": (0.09, 0.51), "Resistance": (0.09, 0.51),
+        },
+        6: {
+            "HpPercent": (0.11, 0.63), "AtkPercent": (0.11, 0.63),
+            "SpdFlat": (7, 42), "CritRate": (0.07, 0.58), "CritDamage": (0.11, 0.80),
+            "Accuracy": (0.12, 0.64), "Resistance": (0.12, 0.64),
+        },
     }
     inscription_qualities = [
-        ("R", "R", 0, 100),
-        ("SR", "SR", 1, 500),
-        ("SSR", "SSR", 2, 2000),
-        ("UR", "UR", 2, 5000),
+        ("N", "N", 0, 20),
+        ("R", "R", 0, 50),
+        ("SR", "SR", 0, 100),
+        ("SSR", "SSR", 0, 500),
+        ("UR", "UR", 0, 2000),
+        ("LE", "LE", 0, 5000),
     ]
+    rune_slots = [
+        ("Weapon", 1, "武器"),
+        ("Top", 2, "上衣"),
+        ("Bottom", 3, "裤子"),
+        ("Shoes", 4, "鞋子"),
+        ("Hands", 5, "手部"),
+        ("Accessory", 6, "装饰"),
+    ]
+    slot_name_by_type = {slot_id: slot_name for slot_id, _, slot_name in rune_slots}
     inscription_resonances = [
-        ("fatal", "猛攻", "Attack", "Effect2", "FinalDamageDealtPercent", 0.05, "", 0, "造成伤害提高"),
-        ("blade", "刀刃", "Attack", "Effect2", "CritRate", 0.05, "", 0, "暴击能力提高"),
-        ("vampire", "吸血", "Attack", "Effect4", "", 0, "LifestealPercent", 0.16, "造成伤害时恢复生命"),
-        ("rage", "激怒", "Attack", "Effect4", "", 0, "CritDamage", 0.20, "爆伤提高"),
-        ("pierce", "破甲", "Attack", "Effect4", "", 0, "DefensePiercePercent", 0.10, "攻击时穿透防御"),
-        ("energy", "守护", "Defense", "Effect2", "HpPercent", 0.08, "", 0, "生命提高"),
-        ("endure", "忍耐", "Defense", "Effect2", "Resistance", 0.08, "", 0, "效果抵抗提高"),
-        ("revenge", "反击", "Defense", "Effect4", "", 0, "CounterChance", 0.18, "受到伤害后概率反击"),
-        ("barrier", "壁垒", "Defense", "Effect4", "", 0, "FinalDamageTakenPercent", -0.08, "受到伤害降低"),
-        ("guard", "庇护", "Defense", "Effect4", "", 0, "ResistShield", 0.08, "抵抗成功时获得护盾"),
-        ("swift", "迅速", "Support", "Effect2", "SpdFlat", 5, "", 0, "速度提高"),
-        ("focus", "集中", "Support", "Effect2", "Accuracy", 0.08, "", 0, "效果命中提高"),
-        ("despair", "绝望", "Support", "Effect4", "", 0, "StunChance", 0.12, "攻击时概率附加眩晕"),
-        ("renew", "复苏", "Support", "Effect4", "", 0, "DebuffSuccessHeal", 0.05, "施加减益成功时恢复生命"),
-        ("advance", "先机", "Support", "Effect4", "", 0, "OpeningActionGauge", 0.10, "战斗开始时获得行动条"),
+        ("energy", "祝福", "HpPercent", 0.15, 2, "生命 +15%"),
+        ("fatal", "猛攻", "AtkPercent", 0.35, 4, "攻击 +35%"),
+        ("blade", "刀刃", "CritRate", 0.12, 2, "暴击率 +12%"),
+        ("swift", "迅速", "SpdPercent", 0.25, 4, "速度 +25%"),
+        ("focus", "集中", "Accuracy", 0.20, 2, "效果命中 +20%"),
+        ("guard", "守护", "HpPercent", 0.15, 2, "生命 +15%"),
+        ("endure", "忍耐", "Resistance", 0.20, 2, "效果抵抗 +20%"),
+        ("rage", "激怒", "CritDamage", 0.40, 4, "暴击伤害 +40%"),
+        ("despair", "绝望", "StunChanceOnHit", 0.25, 4, "攻击时 25% 概率眩晕"),
+        ("vampire", "吸血", "LifestealPercent", 0.35, 4, "吸血 +35%"),
+        ("violent", "暴走", "ExtraTurnChance", 0.22, 4, "回合结束时 22% 概率额外回合"),
+        ("revenge", "反击", "CounterChance", 0.15, 2, "受到攻击时 15% 概率反击"),
+        ("will", "意志", "BattleStartImmunity", 1.0, 2, "战斗开始获得免疫"),
+        ("nemesis", "应报", "DamageTakenGauge", 0.04, 2, "每损失 7% 生命行动条 +4%"),
+        ("shield", "保护", "BattleStartShieldHp", 0.15, 2, "战斗开始获得生命 15% 护盾"),
+        ("fight", "斗志", "TeamAtkPercent", 0.08, 2, "全队攻击 +8%"),
+        ("determination", "决心", "TeamHpPercent", 0.08, 2, "全队生命 +8%"),
+        ("enhance", "高扬", "TeamHpPercent", 0.08, 2, "全队生命 +8%"),
+        ("accuracy", "命中", "TeamAccuracy", 0.10, 2, "全队效果命中 +10%"),
+        ("tolerance", "根性", "TeamResistance", 0.10, 2, "全队效果抵抗 +10%"),
     ]
 
     text_rows.append(["TXT_RESONANCE_NONE_NAME", "无共鸣", "", "印记共鸣名称"])
     text_rows.append(["TXT_RESONANCE_NONE_DESC", "没有套装效果。", "", "印记共鸣描述"])
-    sheets["InscriptionResonance"].append(["resonance_none", "Universal", "TXT_RESONANCE_NONE_NAME", "TXT_RESONANCE_NONE_DESC", "", 0, "", 0, "false", "R 印记无套装效果占位"])
+    text_rows.extend([
+        ["TXT_INSCRIPTION_CONDITION_PROFESSION_DEFENSE", "防御职业", "", "印记条件"],
+        ["TXT_INSCRIPTION_CONDITION_PROFESSION_ATTACK", "攻击职业", "", "印记条件"],
+        ["TXT_INSCRIPTION_CONDITION_PROFESSION_SUPPORT", "辅助职业", "", "印记条件"],
+        ["TXT_INSCRIPTION_CONDITION_ELEMENT_WATER", "水属性", "", "印记条件"],
+        ["TXT_INSCRIPTION_CONDITION_ELEMENT_FIRE", "火属性", "", "印记条件"],
+        ["TXT_INSCRIPTION_CONDITION_ELEMENT_WIND", "风属性", "", "印记条件"],
+        ["TXT_INSCRIPTION_CONDITION_ELEMENT_LIGHT", "光属性", "", "印记条件"],
+        ["TXT_INSCRIPTION_CONDITION_ELEMENT_DARK", "暗属性", "", "印记条件"],
+        ["TXT_INSCRIPTION_CONDITION_FAMILY_SUFFIX", "家族", "", "印记条件"],
+        ["TXT_INSCRIPTION_CONDITION_FALLBACK_PROFESSION", "指定职业", "", "印记条件"],
+        ["TXT_INSCRIPTION_CONDITION_FALLBACK_ELEMENT", "指定属性", "", "印记条件"],
+        ["TXT_INSCRIPTION_CONDITION_FALLBACK_FAMILY", "指定家族", "", "印记条件"],
+        ["TXT_INSCRIPTION_CONDITION_MULTIPLY", "翻倍", "", "印记条件"],
+        ["TXT_INSCRIPTION_CONDITION_ACTIVE", "（已激活）", "", "印记条件"],
+        ["TXT_INSCRIPTION_CONDITION_INACTIVE", "（未激活）", "", "印记条件"],
+        ["TXT_INSCRIPTION_SPECIAL_LIMITED", "限定：", "", "印记特效"],
+        ["TXT_INSCRIPTION_SPECIAL_SKILL3_PLUS", "  特效：3号技能等级+1", "", "印记特效"],
+        ["TXT_INSCRIPTION_OVERWRITE_BUTTON", "覆盖", "", "装备覆盖按钮"],
+        ["TXT_INSCRIPTION_OVERWRITE_CONFIRM_TITLE", "确认覆盖", "", "装备覆盖确认标题"],
+        ["TXT_INSCRIPTION_OVERWRITE_CONFIRM_MESSAGE", "更换后，当前装备不会回到背包内，而是直接消失。", "", "装备覆盖确认提示"],
+        ["TXT_INSCRIPTION_OVERWRITE_SKIP_THIS_LOGIN", "本次登录不再提示", "", "装备覆盖确认复选框"],
+        ["TXT_INSCRIPTION_OVERWRITE_CONFIRM_OK", "覆盖", "", "装备覆盖确认按钮"],
+        ["TXT_INSCRIPTION_OVERWRITE_CONFIRM_CANCEL", "取消", "", "装备覆盖取消按钮"],
+        ["TXT_INSCRIPTION_UPGRADE_BUTTON", "强化", "", "装备强化按钮"],
+        ["TXT_INSCRIPTION_REPLACE_BUTTON", "更换", "", "装备更换按钮"],
+        ["TXT_INSCRIPTION_UPGRADE_SUCCESS", "装备强化成功", "", "装备强化成功提示"],
+        ["TXT_UI_CLOSE", "关闭", "", "通用关闭按钮"],
+    ])
+    sheets["InscriptionResonance"].append(["resonance_none", "Universal", "TXT_RESONANCE_NONE_NAME", "TXT_RESONANCE_NONE_DESC", "", 0, "", 0, 0, "false", "无套装效果占位"])
 
-    for family_id, family_name, inscription_type, effect_kind, effect3, value3, effect6, value6, desc in inscription_resonances:
+    for family_id, family_name, effect, value, required_pieces, desc in inscription_resonances:
         resonance_id = f"resonance_{family_id}"
         resonance_text_id = f"TXT_RESONANCE_{family_id.upper()}_NAME"
         resonance_desc_id = f"TXT_RESONANCE_{family_id.upper()}_DESC"
         text_rows.append([resonance_text_id, f"{family_name}共鸣", "", "印记共鸣名称"])
         text_rows.append([resonance_desc_id, desc, "", "印记共鸣描述"])
-        sheets["InscriptionResonance"].append([resonance_id, inscription_type, resonance_text_id, resonance_desc_id, effect3, value3, effect6, value6, "true", "印记共鸣"])
+        effect2, value2 = (effect, value) if required_pieces == 2 else ("", 0)
+        effect4, value4 = (effect, value) if required_pieces == 4 else ("", 0)
+        sheets["InscriptionResonance"].append([resonance_id, "Universal", resonance_text_id, resonance_desc_id, effect2, value2, effect4, value4, required_pieces, "true", "原作普通符文套装"])
 
-    inscription_resonance_effect_kind = {item[0]: item[3] for item in inscription_resonances}
+    quality_order_for_inscription = {"N": 1, "R": 2, "SR": 3, "SSR": 4, "UR": 5, "LE": 6}
+    inscription_resonance_min_quality = {item[0]: "N" for item in inscription_resonances}
+    rune_main_stats_by_slot = {
+        1: ["AtkPercent"],
+        2: ["HpPercent", "AtkPercent", "SpdFlat"],
+        3: ["HpPercent"],
+        4: ["HpPercent", "AtkPercent", "CritRate", "CritDamage"],
+        5: ["HpPercent"],
+        6: ["HpPercent", "AtkPercent", "Accuracy", "Resistance"],
+    }
+    rune_main_stat_names = {
+        "HpPercent": "生命",
+        "AtkPercent": "攻击",
+        "SpdFlat": "速度",
+        "CritRate": "暴击率",
+        "CritDamage": "暴击伤害",
+        "Accuracy": "效果命中",
+        "Resistance": "效果抵抗",
+    }
+    book_ids_by_family_quality = {}
+    book_ids_by_family_quality_present_slots = {}
 
-    def append_inscription_template(family_id, family_name, inscription_type, resonance_id, quality_id, sub_count, sell_gold, stat):
-        book_id = f"book_{family_id}_{quality_id.lower()}_{stat.lower()}"
+    def append_inscription_template(family_id, family_name, slot_id, slot_number, slot_name, main_stat, resonance_id, quality_id, sell_gold):
+        stat_key = main_stat.lower()
+        book_id = f"book_{family_id}_{slot_id.lower()}_{stat_key}_{quality_id.lower()}"
         upper = book_id.upper()
-        min_value, max_value = inscription_stat_ranges[quality_id]
-        main_min, main_max = (min_value * 100, max_value * 100) if stat == "SpdFlat" else (min_value, max_value)
+        star = quality_order_for_inscription[quality_id]
+        main_min, main_max = rune_main_stat_values[star][main_stat]
         sub_pool = ",".join(inscription_stats)
-        text_rows.append([f"TXT_{upper}_NAME", f"{quality_id}{family_name}{inscription_stat_names[stat]}印记", "", "印记名称"])
-        text_rows.append([f"TXT_{upper}_DESC", f"掉落时直接生成的{quality_id}成品印记。", "", "印记描述"])
+        stat_name = rune_main_stat_names.get(main_stat, main_stat)
+        text_rows.append([f"TXT_{upper}_NAME", f"{quality_id}{family_name}{slot_name}", "", "装备名称"])
+        text_rows.append([f"TXT_{upper}_DESC", f"可装备到{slot_name}栏位的{quality_id}装备，主属性为{stat_name}，副词条和稀有度按原作普通符文规则生成。", "", "装备描述"])
         sheets["InscriptionBook"].append([
-            book_id, family_id, quality_id, inscription_type, resonance_id, f"TXT_{upper}_NAME", f"TXT_{upper}_DESC", quality_id,
-            stat, main_min, main_max, sub_pool, sub_count, sell_gold, f"icon_{book_id}", "true", "印记模板",
+            book_id, family_id, quality_id, slot_id, resonance_id, f"TXT_{upper}_NAME", f"TXT_{upper}_DESC", quality_id,
+            "", slot_number, main_stat, main_min, main_max, sub_pool, 0, sell_gold, f"icon_{book_id}", "true", "普通符文装备模板；运行时随机稀有度和副词条",
         ])
 
-    for stat in inscription_stats:
-        append_inscription_template("plain", "通用", "Universal", "resonance_none", "R", 0, 100, stat)
+        key = (family_id, quality_id)
+        book_ids_by_family_quality.setdefault(key, []).append(book_id)
+        if slot_id in {"Weapon", "Top", "Bottom", "Shoes"}:
+            book_ids_by_family_quality_present_slots.setdefault(key, []).append(book_id)
 
-    for family_id, family_name, inscription_type in [
-        ("guard", "防御型", "Defense"),
-        ("rage", "攻击型", "Attack"),
-        ("aid", "辅助型", "Support"),
-    ]:
-        for stat in inscription_stats:
-            append_inscription_template(family_id, family_name, inscription_type, "resonance_none", "R", 0, 100, stat)
-
-    for family_id, family_name, inscription_type, effect_kind, _, _, _, _, _ in inscription_resonances:
-        for quality_id, _, sub_count, sell_gold in inscription_qualities[1:]:
-            if quality_id == "SR" and effect_kind != "Effect2":
-                continue
-            for stat in inscription_stats:
-                append_inscription_template(
-                    family_id,
-                    family_name,
-                    inscription_type,
-                    f"resonance_{family_id}",
-                    quality_id,
-                    sub_count,
-                    sell_gold,
-                    stat)
+    for family_id, family_name, _, _, _, _ in inscription_resonances:
+        for quality_id, _, sub_count, sell_gold in inscription_qualities:
+            for slot_id, slot_number, slot_name in rune_slots:
+                for main_stat in rune_main_stats_by_slot.get(slot_number, ["AtkPercent"]):
+                    append_inscription_template(family_id, family_name, slot_id, slot_number, slot_name, main_stat, f"resonance_{family_id}", quality_id, sell_gold)
     skill_category_by_id = {row[0]: row[4] for row in skills}
 
     def reorder_fixed_skill_slots(skill_list):
@@ -4234,10 +4739,11 @@ def main():
     IDX_ELEMENT = 7
     IDX_QUALITY = 8
     IDX_DEFAULT_ROW = 10
-    IDX_ENABLED = 24
-    IDX_PLAYER_OBTAINABLE = 25
-    IDX_ENEMY_POOL_ELIGIBLE = 26
-    IDX_RECOMMENDED_INSCRIPTION_STATS = 27
+    IDX_TEMPLATE_SKILL_IDS = 11
+    IDX_ENABLED = 25
+    IDX_PLAYER_OBTAINABLE = 26
+    IDX_ENEMY_POOL_ELIGIBLE = 27
+    IDX_RECOMMENDED_INSCRIPTION_STATS = 28
 
     birth_quality_by_family = {
         "ifrit": "UR",
@@ -4475,25 +4981,24 @@ def main():
         element = character_element_key(model_id)
         return infer_birth_quality_by_family_element_key(family, element)
 
-    def original_level_one_shape_stats_for_model(model_id, is_monster, base_hp, base_atk, base_spd):
+    def original_replicated_stats_for_model(model_id, is_monster, base_hp, base_atk, base_spd, hp_max, atk_max, spd_max):
         if is_monster:
-            return base_hp, base_atk, base_spd
+            return base_hp, base_atk, base_spd, hp_max, atk_max, spd_max
         family = character_family_key(model_id)
         element = character_element_key(model_id)
-        manual_model = sw_character_by_family_element.get((family, element))
-        if manual_model and manual_model[0] in sw_original_stats:
-            original_base_hp, original_base_atk, original_base_spd, *_ = sw_original_stats[manual_model[0]]
-            return original_base_hp, original_base_atk, original_base_spd
         monster = swarfarm_monster_by_family_element.get((family, element))
         if monster:
-            return (
-                monster.get("base_hp") or base_hp,
-                monster.get("base_attack") or base_atk,
-                monster.get("speed") or base_spd,
-            )
-        return base_hp, base_atk, base_spd
+            return original_stat_pair_for_monster(monster, base_hp, base_atk, base_spd)
+        slug_monster = monster_from_family_element_slug(family, element)
+        if slug_monster:
+            return original_stat_pair_for_monster(slug_monster, base_hp, base_atk, base_spd)
+        manual_model = sw_character_by_family_element.get((family, element))
+        if manual_model and manual_model[0] in sw_original_stats:
+            return sw_original_stats[manual_model[0]][:6]
+        return base_hp, base_atk, base_spd, hp_max, atk_max, spd_max
 
-    used_player_aptitudes_by_profession = {}
+    level_max_hp_scale = 1.0
+    level_max_atk_scale = 1.0
 
     def add_character_model(
         char_id,
@@ -4515,10 +5020,13 @@ def main():
         comment,
         base_hp=None,
         base_atk=None,
+        base_def=None,
         base_spd=None,
-        crit_rate=15,
-        accuracy=0,
-        resistance=15):
+        def_max=None,
+        crit_rate=DEFAULT_CRIT_RATE_PERCENT,
+        crit_damage=DEFAULT_CRIT_DAMAGE_PERCENT,
+        accuracy=DEFAULT_ACCURACY_PERCENT,
+        resistance=DEFAULT_RESISTANCE_PERCENT):
         template_skills = reorder_fixed_skill_slots(template_skills)
         guaranteed_skills = reorder_fixed_skill_slots(guaranteed_skills)
         quality_id = infer_birth_quality(char_id, is_monster, element)
@@ -4526,50 +5034,51 @@ def main():
         display_quality_id = SPECIAL_CHARACTER_QUALITY_OVERRIDES.get(char_id, quality_id)
         base_hp = hp_max if base_hp is None else base_hp
         base_atk = atk_max if base_atk is None else base_atk
+        base_def = base_atk if base_def is None else base_def
         base_spd = spd_max if base_spd is None else base_spd
+        def_max = base_def if def_max is None else def_max
 
-        original_base_hp, original_base_atk, original_base_spd = original_level_one_shape_stats_for_model(
+        base_hp, base_atk, base_spd, hp_max, atk_max, spd_max = original_replicated_stats_for_model(
             char_id,
             is_monster,
             base_hp,
             base_atk,
-            base_spd)
-        base_spd = max(1, round(original_base_spd))
-        spd_max = base_spd
+            base_spd,
+            hp_max,
+            atk_max,
+            spd_max)
+        original_growth_base_hp = max(1, round(base_hp))
+        original_growth_base_atk = max(1, round(base_atk))
+        original_growth_max_hp = max(original_growth_base_hp, round(hp_max))
+        original_growth_max_atk = max(original_growth_base_atk, round(atk_max))
+        base_spd = max(1, round(base_spd))
         base_hp, base_atk = apply_original_level_one_shape_to_standard_points(
-            original_base_hp,
-            original_base_atk,
+            original_growth_base_hp,
+            original_growth_base_atk,
             base_spd,
             profession,
             stat_quality_id,
             original_level_one_medians_by_profession_quality)
-        hp_max, atk_max = derive_level_max_hp_atk_from_level_one(base_hp, base_atk, stat_quality_id)
-        base_hp, base_atk, hp_max, atk_max = apply_player_quality_stat_value_multiplier(
-            base_hp,
-            base_atk,
-            hp_max,
-            atk_max,
-            stat_quality_id)
+        hp_max_point_multiplier = hp_attribute_point_value_for_level(MAX_CHARACTER_LEVEL) / HP_ATTRIBUTE_POINT_VALUE_LEVEL_1
+        hp_max = max(base_hp, round(base_hp * hp_max_point_multiplier))
+        atk_max = max(base_atk, round(base_atk * R_QUALITY_LEVEL_MAX_HP_ATK_POINT_MULTIPLIER))
+        base_def = 0
+        def_max = 0
+        spd_max = base_spd
         enabled = is_first_release_available(char_id, is_monster, stat_quality_id)
         if char_id in DISABLED_INCOMPLETE_PLAYER_CHARACTER_IDS:
             enabled = False
         player_obtainable = is_player_obtainable_family(char_id, is_monster, enabled)
         enemy_pool_eligible = is_enemy_pool_eligible(char_id, is_monster, enabled)
-        if not is_monster:
-            used_keys = used_player_aptitudes_by_profession.setdefault(profession, set())
-            step = 0
-            while (hp_max, atk_max, spd_max) in used_keys:
-                step += 1
-                hp_max += 1
-            used_keys.add((hp_max, atk_max, spd_max))
-        crit_rate = int(crit_rate if crit_rate is not None else 5)
-        crit_damage = 130
-        accuracy = int(accuracy if accuracy is not None else 0)
-        resistance = int(resistance if resistance is not None else 15)
-        sheets["CharacterInitRange"].append([f"init_{char_id}", base_hp, base_hp, base_atk, base_atk, base_spd, base_spd, crit_rate, crit_rate, crit_damage, crit_damage, accuracy, accuracy, resistance, resistance, "1级基础属性"])
-        sheets["CharacterAptitudeRange"].append([f"apt_{char_id}", round(hp_max * 0.6), hp_max, round(atk_max * 0.6), atk_max, round(spd_max * 0.6), spd_max, crit_rate, crit_rate, crit_damage, crit_damage, accuracy, accuracy, resistance, resistance, "满级目标属性"])
+        crit_rate = DEFAULT_CRIT_RATE_PERCENT
+        crit_damage = DEFAULT_CRIT_DAMAGE_PERCENT
+        accuracy = DEFAULT_ACCURACY_PERCENT
+        resistance = DEFAULT_RESISTANCE_PERCENT
+        sheets["CharacterInitRange"].append([f"init_{char_id}", base_hp, base_hp, base_atk, base_atk, base_def, base_def, base_spd, base_spd, crit_rate, crit_rate, crit_damage, crit_damage, accuracy, accuracy, resistance, resistance, "1级属性点换算生命/攻击，防御字段废弃填0，速度保持原作初值"])
+        sheets["CharacterAptitudeRange"].append([f"apt_{char_id}", hp_max, hp_max, atk_max, atk_max, def_max, def_max, spd_max, spd_max, crit_rate, crit_rate, crit_damage, crit_damage, accuracy, accuracy, resistance, resistance, "99级属性点目标，防御字段废弃填0，速度固定"])
         codex_max_hp = max(1, round_away_from_zero(hp_max))
         codex_max_atk = max(1, round_away_from_zero(atk_max))
+        codex_max_def = 0
         codex_max_spd = max(1, round_away_from_zero(spd_max))
         row = [
             char_id,
@@ -4592,6 +5101,7 @@ def main():
             CODEX_DISPLAY_SKILL_LEVEL,
             codex_max_hp,
             codex_max_atk,
+            codex_max_def,
             codex_max_spd,
             battle_shadow_anchor_y(char_id),
             character_release_order_id(char_id, is_monster),
@@ -4728,6 +5238,24 @@ def main():
             ))
     original_level_one_medians_by_profession_quality = calculate_original_level_one_medians_by_profession_quality(original_shape_rows)
 
+    level_max_stat_source_rows = list(sw_original_stats.values())
+    for family in auto_family_imports:
+        canonical_manual_family_key = AUTO_IMPORT_FAMILY_KEY_BY_MANUAL_FAMILY.get(sanitize_id(family.get("family_key")))
+        if canonical_manual_family_key in MANUAL_PLAYER_FAMILY_KEYS:
+            continue
+        for monster in (family.get("elements") or {}).values():
+            base_hp, base_atk, _, max_hp, max_atk, _ = original_stat_pair_for_monster(
+                monster,
+                monster.get("base_hp") or 1,
+                monster.get("base_attack") or 1,
+                monster.get("speed") or 100)
+            level_max_stat_source_rows.append((base_hp, base_atk, 100, max_hp, max_atk, 100, ""))
+    level_max_hp_scale = calculate_level_max_stat_scale([(row[0], row[3]) for row in level_max_stat_source_rows])
+    level_max_atk_scale = calculate_level_max_stat_scale([(row[1], row[4]) for row in level_max_stat_source_rows])
+    sheets["GlobalConfig"].append(["Level99OriginalMaxHpScale", f"{level_max_hp_scale:.6f}", "float", "历史兼容：当前生命改由属性点生成，不再直接使用原作满级倍率"])
+    sheets["GlobalConfig"].append(["Level99OriginalMaxAtkScale", f"{level_max_atk_scale:.6f}", "float", "历史兼容：当前攻击改由属性点生成，不再直接使用原作满级倍率"])
+    sheets["GlobalConfig"].append(["LevelOneAttributeProduct", f"{LEVEL_ONE_ATTRIBUTE_PRODUCT:.4f}", "float", "1级生命属性点*攻击属性点*速度统一目标"])
+
     sw_family_order = []
     seen_sw_families = set()
     for character in sw_characters:
@@ -4749,16 +5277,27 @@ def main():
             if (auto_family_key, model_element) in complete_auto_skill_keys:
                 template_skills = ",".join(auto_imported_skill_ids_for(auto_family_key, element_key))
             original_base_hp, original_base_atk, original_base_spd, original_hp_max, original_atk_max, original_spd_max, profession = sw_original_stats[char_id]
-            base_hp = calculate_player_level_one_stat(original_hp_max)
-            base_atk = calculate_player_level_one_stat(original_atk_max)
+            variant_id = make_element_variant_id(char_id, element_key)
+            archived_base_def, archived_def_max = ORIGINAL_DEFENSE_ARCHIVE.get(
+                variant_id,
+                ORIGINAL_DEFENSE_ARCHIVE.get(char_id, (original_base_atk, original_atk_max)))
+            original_base_def, original_def_max = original_defense_pair_for_model(
+                variant_id,
+                auto_family_key,
+                model_element,
+                archived_base_def,
+                archived_def_max)
+            base_hp = original_base_hp
+            base_atk = original_base_atk
+            base_def = original_base_def
             base_spd = original_spd_max
             hp_max = original_hp_max
             atk_max = original_atk_max
+            def_max = original_def_max
             spd_max = original_spd_max
             role = "Tank" if profession == "Defense" else ("Damage" if profession == "Attack" else "Support")
             default_row = "Front" if profession == "Defense" else "Back"
             weight = "weight_tank" if profession == "Defense" else ("weight_damage" if profession == "Attack" else "weight_support")
-            variant_id = make_element_variant_id(char_id, element_key)
             if (auto_family_key, model_element) in complete_auto_skill_keys:
                 skill_base_id = f"skill_sw_auto_{element_key}_{auto_family_key}"
                 template_skills = f"{skill_base_id}_1,{skill_base_id}_2,{skill_base_id}_3"
@@ -4799,9 +5338,11 @@ def main():
                 atk_max,
                 spd_max,
                 f"魔灵复刻五属性固定三常规技能：{comment}",
-                base_hp,
-                base_atk,
-                base_spd))
+                base_hp=base_hp,
+                base_atk=base_atk,
+                base_def=base_def,
+                base_spd=base_spd,
+                def_max=def_max))
 
     def add_auto_imported_characters():
         auto_rows = []
@@ -4831,11 +5372,14 @@ def main():
                 add_original_final_form_reference(variant_id, family_key, model_element, monster, "原作最终形态参考")
                 birth_quality_by_family_element.setdefault(family_key, {})[model_element] = imported_quality_from_natural_stars(monster.get("natural_stars"))
                 original_id = int(monster.get("id") or 0)
-                hp_max = (monster.get("max_lvl_hp") or monster.get("base_hp") or 1) + original_id % 97
-                atk_max = (monster.get("max_lvl_attack") or monster.get("base_attack") or 1) + original_id % 29
-                spd_max = (monster.get("speed") or 100) + original_id % 7
-                base_hp = calculate_player_level_one_stat(hp_max)
-                base_atk = calculate_player_level_one_stat(atk_max)
+                base_hp, base_atk, base_spd, hp_max, atk_max, spd_max = original_stat_pair_for_monster(
+                    monster,
+                    monster.get("base_hp") or 1,
+                    monster.get("base_attack") or 1,
+                    monster.get("speed") or 100)
+                final_monster_for_def = final_awakened_monster(monster)
+                base_def = float(monster.get("base_defense") or base_atk)
+                def_max = float((final_monster_for_def or monster).get("max_lvl_defense") or base_def)
                 base_spd = spd_max
                 skill_base_id = f"skill_sw_auto_{element_key}_{family_key}"
                 template_skills = reorder_fixed_skill_slots(f"{skill_base_id}_1,{skill_base_id}_2,{skill_base_id}_3")
@@ -4862,12 +5406,14 @@ def main():
                     atk_max,
                     spd_max,
                     f"魔灵自动导入：family_id={family.get('family_id')}，最终形态={final_monster.get('id') or original_id}，技能={original_skill_ids or '未知'}",
-                    base_hp,
-                    base_atk,
-                    base_spd,
-                    monster.get("crit_rate", 15),
-                    monster.get("accuracy", 0),
-                    monster.get("resistance", 15)))
+                    base_hp=base_hp,
+                    base_atk=base_atk,
+                    base_def=base_def,
+                    base_spd=base_spd,
+                    def_max=def_max,
+                    crit_rate=DEFAULT_CRIT_RATE_PERCENT,
+                    accuracy=DEFAULT_ACCURACY_PERCENT,
+                    resistance=DEFAULT_RESISTANCE_PERCENT))
         return auto_rows
 
     sw_character_rows.extend(add_auto_imported_characters())
@@ -4965,8 +5511,7 @@ def main():
     scenario_monster_rows = []
     for monster_id, name, en_name, element, profession, role, default_row, weight, template_skills, hp_max, atk_max, spd_max, comment in scenario_monsters:
         base_hp, base_atk, base_spd, hp_max, atk_max, spd_max, profession = scenario_monster_original_stats[monster_id]
-        base_hp = calculate_player_level_one_stat(hp_max)
-        base_atk = calculate_player_level_one_stat(atk_max)
+        base_def, def_max = ORIGINAL_DEFENSE_ARCHIVE.get(monster_id, (base_atk, atk_max))
         base_spd = spd_max
         role = "Tank" if profession == "Defense" else ("Damage" if profession == "Attack" else "Support")
         default_row = "Front" if profession == "Defense" else "Back"
@@ -4995,9 +5540,11 @@ def main():
             atk_max,
             spd_max,
             comment,
-            base_hp,
-            base_atk,
-            base_spd))
+            base_hp=base_hp,
+            base_atk=base_atk,
+            base_def=base_def,
+            base_spd=base_spd,
+            def_max=def_max))
 
     characters = sw_character_rows + scenario_monster_rows
 
@@ -5360,6 +5907,57 @@ def main():
         ardella_skill[22] = 0.20
         ardella_skill[23] = 0.25
 
+    def apply_original_multiplier_anchors_to_local_skills():
+        skill_rows = {row[0]: row for row in sheets["Skill"][1:]}
+        formulas_by_skill_id = {}
+        refs_by_character = {}
+        for row in sheets["OriginalFinalFormReference"][1:]:
+            refs_by_character.setdefault(str(row[0]), {})[int(row[6] or 0)] = str(row[9] or "")
+
+        for character in characters:
+            refs = refs_by_character.get(character[IDX_ID])
+            if not refs:
+                continue
+            skill_ids = split_ids(character[IDX_TEMPLATE_SKILL_IDS])
+            for slot, skill_id in enumerate(skill_ids[:3], start=1):
+                formula = refs.get(slot)
+                if formula:
+                    formulas_by_skill_id.setdefault(skill_id, formula)
+
+        for skill_id, formula in formulas_by_skill_id.items():
+            row = skill_rows.get(skill_id)
+            if not row or row[5] != "Damage":
+                continue
+            attack_anchor = original_formula_attack_power({"multiplier_formula": formula})
+            if attack_anchor <= 0:
+                continue
+            final_anchor = scale_skill_damage_power(scale_attack_power(attack_anchor))
+            max_level = skill_display_max_level(skill_id)
+            old_final = float(row[20 + max_level] or 0)
+            if old_final <= 0:
+                power_levels = [final_anchor, final_anchor, final_anchor]
+            else:
+                scale = final_anchor / old_final
+                power_levels = [
+                    round(float(row[21] or 0) * scale, 4),
+                    round(float(row[22] or 0) * scale, 4),
+                    round(float(row[23] or 0) * scale, 4),
+                ]
+                power_levels[max_level - 1] = final_anchor
+            row[21], row[22], row[23] = power_levels[:3]
+            row[7] = row[20 + max_level]
+
+            formula_mechanics, formula_params = original_formula_mechanic_params({"multiplier_formula": formula})
+            if formula_mechanics:
+                mechanics = split_ids(row[27])
+                for mechanic in formula_mechanics:
+                    if mechanic not in mechanics:
+                        mechanics.append(mechanic)
+                row[27] = ",".join(mechanics)
+                row[28] = merge_mechanic_params_prefer_existing(row[28], format_mechanic_params(formula_params))
+
+    apply_original_multiplier_anchors_to_local_skills()
+
     chat_lines = {
         "char_sw_dark_ifrit_veromos": ["清掉减益，再往上走。", "塔里的黑暗也会被驯服。"],
         "char_sw_light_fairy_queen_fran": ["别急，我会把队伍拉回来。", "光还够用。"],
@@ -5376,13 +5974,38 @@ def main():
         for index, line in enumerate(lines, start=1):
             text_rows.append([f"TXT_CHAT_{char_id.upper()}_{index}", line, "", "角色闲聊"])
 
+    family_battle_chat_keys = sorted({
+        character_family_key(character[IDX_ID])
+        for character in characters
+        if character[IDX_ENABLED] == "true"
+    })
+    for family_key in family_battle_chat_keys:
+        lines = FAMILY_BATTLE_CHAT_LINES.get(family_key, make_generic_family_battle_chat_lines(family_key))
+        if len(lines) != FAMILY_BATTLE_CHAT_LINE_COUNT:
+            raise ValueError(f"Family battle chat must have {FAMILY_BATTLE_CHAT_LINE_COUNT} lines: {family_key}")
+        family_text_key = str(family_key).upper()
+        for index, line in enumerate(lines, start=1):
+            text_rows.append([
+                f"TXT_FAMILY_BATTLE_CHAT_{family_text_key}_{index}",
+                line,
+                "",
+                "家族战斗开场泡泡",
+            ])
+
     total_exp = 0
     for level in range(1, MAX_CHARACTER_LEVEL + 1):
         exp_to_next = 0 if level == MAX_CHARACTER_LEVEL else 10 * level * min(level, 10)
         sheets["CharacterExp"].append([level, exp_to_next, total_exp, "满级" if level == MAX_CHARACTER_LEVEL else "升级金币"])
         total_exp += exp_to_next
 
-    qualities = [("R", "R", "#72DB84", 0, 100), ("SR", "SR", "#4BA3FF", 1, 500), ("SSR", "SSR", "#B26DFF", 2, 2000), ("UR", "UR", "#FF9F2E", 3, 5000)]
+    qualities = [
+        ("N", "N", "#A8A8A8", 0, 20),
+        ("R", "R", "#72DB84", 0, 50),
+        ("SR", "SR", "#4BA3FF", 0, 100),
+        ("SSR", "SSR", "#B26DFF", 0, 500),
+        ("UR", "UR", "#FF9F2E", 0, 2000),
+        ("LE", "LE", "#FF5FD2", 0, 5000),
+    ]
     for i, (quality_id, name, color, resonance_point, gold) in enumerate(qualities, start=1):
         text_id = f"TXT_inscription_book_QUALITY_{quality_id.upper()}_NAME"
         text_rows.append([text_id, name, "", "印记品质"])
@@ -5455,16 +6078,21 @@ def main():
 
     early_tower_stage_plan = {
         1: {"count": 2, "levels": [1]},
-        2: {"count": 2, "levels": [2, 2]},
-        3: {"count": 2, "levels": [3, 3, 3]},
-        4: {"count": 2, "levels": [4, 4, 4]},
-        5: {"count": 3, "levels": [4, 4, 5]},
-        6: {"count": 3, "levels": [4, 4, 5, 5]},
-        7: {"count": 3, "levels": [4, 5, 5, 5]},
-        8: {"count": 3, "levels": [5, 5, 5, 5]},
-        9: {"count": 3, "levels": [6, 5, 5, 5]},
-        10: {"count": 4, "levels": [6, 6, 5, 5]},
-        11: {"count": 4, "levels": [6, 6, 5, 5, 5]},
+        2: {"count": 2, "levels": [1, 1]},
+        3: {"count": 2, "levels": [1, 1, 2]},
+        4: {"count": 2, "levels": [1, 2, 2]},
+        5: {"count": 3, "levels": [2, 2, 2]},
+        6: {"count": 3, "levels": [2, 2, 2, 2]},
+        7: {"count": 3, "levels": [3, 2, 2, 2]},
+        8: {"count": 3, "levels": [3, 3, 2, 2]},
+        9: {"count": 3, "levels": [3, 3, 3, 2]},
+        10: {"count": 4, "levels": [3, 3, 3, 3]},
+        11: {"count": 4, "levels": [3, 3, 3, 3, 3]},
+        12: {"count": 4, "levels": [4, 3, 3, 3, 3]},
+        13: {"count": 4, "levels": [4, 4, 3, 3, 3]},
+        14: {"count": 4, "levels": [4, 4, 4, 3, 3]},
+        15: {"count": 4, "levels": [4, 4, 4, 4, 3]},
+        16: {"count": 4, "levels": [4, 4, 4, 4, 4]},
     }
 
     def tower_substage_count(stage):
@@ -5678,7 +6306,9 @@ def main():
         base_hp, base_atk = continuity_multipliers(tower_substage_count(stage), substage, "Tower")
         pressure = tower_encounter_pressure_multiplier(stage, encounter_type, enemy_level)
         gate = overlevel_gate_multiplier(enemy_level)
-        return round(base_hp * pressure * gate, 4), round(base_atk * pressure * gate, 4)
+        hp_multiplier = max(TOWER_MIN_ENEMY_POWER_MULTIPLIER, base_hp * pressure * gate)
+        atk_multiplier = max(TOWER_MIN_ENEMY_POWER_MULTIPLIER, base_atk * pressure * gate)
+        return round(hp_multiplier, 4), round(atk_multiplier, 4)
 
     for stage in range(1, MAX_TOWER_STAGE + 1):
         text_rows.append([f"TXT_STAGE_{stage}_NAME", f"第{stage}层", f"Stage {stage}", "塔层名称"])
@@ -5737,8 +6367,8 @@ def main():
 
     sheets["TowerBossCharacterReward"].extend([
         [2, "char_sw_wind_pixie", "第3人：风小仙子，新手引导补充辅助"],
-        [5, "char_sw_fire_warbear", "第4人：火战熊，新手引导补充前排"],
-        [10, "char_sw_wind_imp", "第5人：风小恶魔，新手引导补充输出"],
+        [5, "char_sw_water_warbear", "第4人：水战熊，新手引导补充前排"],
+        [10, "char_sw_water_imp", "第5人：水小恶魔，新手引导补充水系输出"],
     ])
 
     dungeon_texts = {
@@ -5855,6 +6485,9 @@ def main():
         offsets = {1: -4, 2: -3, 3: -1, 4: -2, 5: 0}
         return max(1, min(MAX_CHARACTER_LEVEL, base_level + offsets.get(substage, 0)))
 
+    def current_timespace_equipment_books_for_family(family, quality_id):
+        return list(book_ids_by_family_quality_present_slots.get((family, quality_id), []))
+
     def append_dungeon_group(dungeon_id, stage_index, substage, encounter_type, model_ids, mechanic_icons=""):
         group_id = f"group_{dungeon_id}_{stage_index}_{substage}"
         positions = [("Back", 1), ("Back", 2), ("Back", 3)] if encounter_type in {"Elite", "Boss"} else [
@@ -5887,24 +6520,32 @@ def main():
             sheets["DungeonStage"].append([dungeon_id, stage_index, base_level, dungeon_stamina_cost(stage_index), drop_table_id, 0, "", "印记副本层配置"])
             basic_weight, middle_weight, advanced_weight = dungeon_quality_chances[stage_index - 1]
             for family in families:
+                equipment_books = current_timespace_equipment_books_for_family(family, "SR")
+                if not equipment_books:
+                    continue
                 for quality_id, weight in [("SR", basic_weight), ("SSR", middle_weight), ("UR", advanced_weight)]:
                     if weight <= 0:
                         continue
-                    drop_quality_id = "SSR" if quality_id == "SR" and inscription_resonance_effect_kind.get(family) == "Effect4" else quality_id
-                    for stat in inscription_stats:
-                        book_id = f"book_{family}_{drop_quality_id.lower()}_{stat.lower()}"
+                    if quality_order_for_inscription[quality_id] < quality_order_for_inscription[inscription_resonance_min_quality.get(family, "R")]:
+                        continue
+                    drop_quality_id = quality_id
+                    books = current_timespace_equipment_books_for_family(family, drop_quality_id)
+                    if not books:
+                        continue
+                    per_type_weight = max(1, weight // len(books))
+                    for book_id in books:
                         sheets["DropTable"].append([
                             drop_table_id,
                             f"{dungeon_id}_{stage_index}_{quality_id.lower()}_{book_id}",
                             "InscriptionBook",
                             book_id,
-                            weight,
+                            per_type_weight,
                             1,
                             1,
                             drop_quality_id,
                             stage_index,
                             stage_index,
-                            "印记副本胜利固定掉落 1 枚成品印记，品质、家族和词条按权重",
+                            "装备副本胜利固定掉落 1 件成品装备，品质、套装和部位按权重，词条实例化随机生成",
                         ])
             for substage in range(1, 6):
                 encounter_type = "Boss" if substage == 5 else "Elite" if substage == 3 else "Monster"
@@ -5976,29 +6617,27 @@ def main():
         return ["fatal", "blade", "vampire", "energy", "endure", "revenge", "swift", "focus", "despair"]
 
     def main_tower_inscription_books(stage, quality_id):
-        if quality_id == "R":
-            return [f"book_plain_r_{stat.lower()}" for stat in inscription_stats]
         families = main_tower_inscription_families(stage)
         result = []
         for family in families:
-            if quality_id == "SR" and inscription_resonance_effect_kind.get(family) != "Effect2":
+            if quality_order_for_inscription[quality_id] < quality_order_for_inscription[inscription_resonance_min_quality.get(family, "R")]:
                 continue
-            for stat in inscription_stats:
-                result.append(f"book_{family}_{quality_id.lower()}_{stat.lower()}")
+            result.extend(current_timespace_equipment_books_for_family(family, quality_id))
         return result
 
     def main_tower_forced_reward_books(stage):
-        family_by_stage = {
-            3: "guard",
-            4: "aid",
-            6: "rage",
-            8: "guard",
-            11: "rage",
+        forced_by_stage = {
+            3: ("energy", "weapon", "atkpercent"),
+            4: ("swift", "weapon", "atkpercent"),
+            6: ("fatal", "weapon", "atkpercent"),
+            8: ("energy", "weapon", "atkpercent"),
+            11: ("fatal", "weapon", "atkpercent"),
         }
-        family = family_by_stage.get(stage)
-        if not family:
+        forced = forced_by_stage.get(stage)
+        if not forced:
             return []
-        return [f"book_{family}_r_{stat.lower()}" for stat in inscription_stats]
+        family, slot_id, main_stat = forced
+        return [f"book_{family}_{slot_id}_{main_stat}_r"]
 
     def append_fixed_book_drops(table_id, drop_item_prefix, stage, books, total_weight, comment):
         if not books:
@@ -6055,7 +6694,7 @@ def main():
                 ])
 
     for stage in range(1, MAX_TOWER_STAGE + 1):
-        repeat_ratio = 5 + (stage - 1) * 195 / max(1, MAX_TOWER_STAGE - 1)
+        repeat_ratio = 10 + (stage - 1) * 90 / max(1, MAX_TOWER_STAGE - 1)
         repeat_comment = f"重复刷精英关和首领关金币和印记按首通约 {repeat_ratio:.1f}:1 衰减"
         sheets["DropTable"].append([f"drop_boss_stage_{stage}", f"boss_stage_{stage}_diamond", "Currency", "Diamond", 1000, 100, 100, "R", stage, stage, "首领固定掉落钻石"])
         for substage in range(1, tower_substage_count(stage) + 1):
@@ -6107,59 +6746,62 @@ def main():
         ["TXT_TUTORIAL_EMPTY", "", "", "强制新手引导空文本"],
         ["TXT_TUTORIAL_STEP_001", "我是风小仙子，会陪你熟悉训练塔。先看完这场战斗，点小手后继续。", "", "强制新手引导第 1 步"],
         ["TXT_TUTORIAL_STEP_002", "一层训练塔里会有多个小关。刚才只是第 1 小关，继续打完本层首领才算真正通关这一层。", "", "强制新手引导第 2 步"],
-        ["TXT_TUTORIAL_STEP_003", "第一层首领已经击败。进入下一层前，先把前排伙伴强化一下。", "", "强制新手引导第 3 步"],
+        ["TXT_TUTORIAL_STEP_003", "第一层首领已经击败。击败首领后不会自动进入下一层，必须点击下一层按钮。进入前，先把前排伙伴强化一下。", "", "强制新手引导第 3 步"],
         ["TXT_TUTORIAL_STEP_004", "打得不错！现在点这里打开角色页，我带你强化前排。", "", "强制新手引导第 4 步"],
         ["TXT_TUTORIAL_STEP_005", "选中风流浪者。他是现在最可靠的前排伙伴。", "", "强制新手引导第 5 步"],
         ["TXT_TUTORIAL_STEP_006", "点升级，把风流浪者升到 3 级。前排站稳，我们才能继续爬塔。", "", "强制新手引导第 6 步"],
         ["TXT_TUTORIAL_STEP_007", "准备好了，再次点击底部角色按钮就会回到主界面。我会继续提醒你下一步该做什么。", "", "强制新手引导第 7 步"],
-        ["TXT_TUTORIAL_STEP_008", "击败本层首领后，主线才会出现下一层按钮。现在风流浪者已经强化好了，点它进入第 2 层。", "", "强制新手引导第 8 步"],
+        ["TXT_TUTORIAL_STEP_008", "击败本层首领后，主线会出现下一层按钮。现在风流浪者已经强化好了，点它进入第2层。", "", "强制新手引导第 8 步"],
         ["TXT_TUTORIAL_STEP_009", "风小仙子加入队伍啦。点角色页，我带你给她升到3级。", "", "强制新手引导第 9 步"],
         ["TXT_TUTORIAL_STEP_010", "选中风小仙子。她能给队伍提供辅助和保护。", "", "强制新手引导第 10 步"],
         ["TXT_TUTORIAL_STEP_011", "点升级，把风小仙子升到3级。辅助站稳，队伍会更安全。", "", "强制新手引导第 11 步"],
         ["TXT_TUTORIAL_STEP_012", "风小仙子已经准备好了，回到主界面继续推进训练塔。", "", "强制新手引导第 12 步"],
-        ["TXT_TUTORIAL_STEP_013", "点下一层，进入第3层。后面会开始教你使用印记。", "", "强制新手引导第 13 步"],
-        ["TXT_TUTORIAL_STEP_014", "第3层拿到了防御型印记。点角色页，把风流浪者强化到5级后穿上它。", "", "强制新手引导第 14 步"],
-        ["TXT_TUTORIAL_STEP_015", "选中风流浪者。他到5级后会开启第1个印记槽。", "", "强制新手引导第 15 步"],
-        ["TXT_TUTORIAL_STEP_016", "点升级，把风流浪者升到5级，打开第1个印记槽。", "", "强制新手引导第 16 步"],
-        ["TXT_TUTORIAL_STEP_017", "现在教你真正镶嵌印记。先点风流浪者已解锁的防御印记槽。", "", "强制新手引导第 17 步"],
-        ["TXT_TUTORIAL_STEP_017_SELECT", "背包里会列出能放进这个槽位的印记。选择这枚防御型印记，先看看它的词条。", "", "强制新手引导第 17 步：选择印记"],
-        ["TXT_TUTORIAL_STEP_017_CONFIRM", "确认词条后，点装备把这枚印记镶嵌到槽位里。", "", "强制新手引导第 17 步：确认装备"],
-        ["TXT_TUTORIAL_STEP_018", "防御印记已经生效，回到主界面继续进入第4层。", "", "强制新手引导第 18 步"],
-        ["TXT_TUTORIAL_STEP_019", "点下一层，进入第4层。这一层会给风小仙子准备辅助型印记。", "", "强制新手引导第 19 步"],
-        ["TXT_TUTORIAL_STEP_020", "第4层拿到了辅助型印记。打开角色页，把风小仙子升到5级并穿上它。", "", "强制新手引导第 20 步"],
-        ["TXT_TUTORIAL_STEP_021", "选中风小仙子。她的辅助型印记会提高队伍稳定性。", "", "强制新手引导第 21 步"],
-        ["TXT_TUTORIAL_STEP_022", "点升级，把风小仙子升到5级，打开第1个印记槽。", "", "强制新手引导第 22 步"],
-        ["TXT_TUTORIAL_STEP_023", "现在给风小仙子穿上辅助型印记。", "", "强制新手引导第 23 步"],
-        ["TXT_TUTORIAL_STEP_024", "辅助印记已经生效，回到主界面，准备迎接第5层的火战熊。", "", "强制新手引导第 24 步"],
-        ["TXT_TUTORIAL_STEP_025", "点下一层进入第5层。击败首领后，火战熊会加入队伍。", "", "强制新手引导第 25 步"],
-        ["TXT_TUTORIAL_STEP_026", "火战熊加入啦。点角色页，我带你把他调整到中路前排。", "", "强制新手引导第 26 步"],
-        ["TXT_TUTORIAL_STEP_027", "点小手，把火战熊放到中路前排。双前排会让队伍更稳。", "", "强制新手引导第 27 步"],
+        ["TXT_TUTORIAL_STEP_013", "点下一层，进入第3层。后面会开始教你使用装备。", "", "强制新手引导第 13 步"],
+        ["TXT_TUTORIAL_STEP_014", "第3层拿到了祝福武器。点角色页，把风流浪者强化到5级后穿上它。", "", "强制新手引导第 14 步"],
+        ["TXT_TUTORIAL_STEP_015", "选中风流浪者。他到5级后会开启第1个装备栏位。", "", "强制新手引导第 15 步"],
+        ["TXT_TUTORIAL_STEP_016", "点升级，把风流浪者升到5级，打开第1个装备栏位。", "", "强制新手引导第 16 步"],
+        ["TXT_TUTORIAL_STEP_017", "现在教你真正穿戴装备。先点风流浪者已解锁的装备栏位。", "", "强制新手引导第 17 步"],
+        ["TXT_TUTORIAL_STEP_017_SELECT", "背包里会列出能穿戴到这个栏位的装备。选择这件祝福武器，先看看它的词条。", "", "强制新手引导第 17 步：选择装备"],
+        ["TXT_TUTORIAL_STEP_017_CONFIRM", "确认词条后，点穿戴把这件装备放到栏位里。", "", "强制新手引导第 17 步：确认穿戴"],
+        ["TXT_TUTORIAL_STEP_018", "祝福武器已经生效，回到主界面继续进入第4层。", "", "强制新手引导第 18 步"],
+        ["TXT_TUTORIAL_STEP_019", "继续推进到第4层。这一层会给风小仙子准备迅速武器。", "", "强制新手引导第 19 步"],
+        ["TXT_TUTORIAL_STEP_020", "第4层拿到了迅速武器。打开角色页，把风小仙子升到5级并穿上它。", "", "强制新手引导第 20 步"],
+        ["TXT_TUTORIAL_STEP_021", "选中风小仙子。迅速武器会让她更早行动。", "", "强制新手引导第 21 步"],
+        ["TXT_TUTORIAL_STEP_022", "点升级，把风小仙子升到5级，打开第1个装备栏位。", "", "强制新手引导第 22 步"],
+        ["TXT_TUTORIAL_STEP_023", "现在给风小仙子穿上迅速武器。", "", "强制新手引导第 23 步"],
+        ["TXT_TUTORIAL_STEP_024", "迅速武器已经生效，回到主界面，准备迎接第5层的水战熊。", "", "强制新手引导第 24 步"],
+        ["TXT_TUTORIAL_STEP_025", "继续进入第5层。击败首领后，水战熊会加入队伍。", "", "强制新手引导第 25 步"],
+        ["TXT_TUTORIAL_STEP_026", "水战熊加入啦。点队伍页，我带你调整他的站位。", "", "强制新手引导第 26 步"],
+        ["TXT_TUTORIAL_STEP_027", "点小手，把水战熊放到中路前排。双前排会让队伍更稳。", "", "强制新手引导第 27 步"],
         ["TXT_TUTORIAL_STEP_028", "阵型调整好了，回到主界面继续推进第6层。", "", "强制新手引导第 28 步"],
-        ["TXT_TUTORIAL_STEP_029", "点下一层进入第6层。接下来会给火地狱犬准备攻击型印记。", "", "强制新手引导第 29 步"],
-        ["TXT_TUTORIAL_STEP_030", "第6层拿到了攻击型印记。打开角色页，把火地狱犬升到5级并穿上它。", "", "强制新手引导第 30 步"],
+        ["TXT_TUTORIAL_STEP_029", "继续进入第6层。接下来会给火地狱犬准备猛攻武器。", "", "强制新手引导第 29 步"],
+        ["TXT_TUTORIAL_STEP_030", "第6层拿到了猛攻武器。打开角色页，把火地狱犬升到5级并穿上它。", "", "强制新手引导第 30 步"],
         ["TXT_TUTORIAL_STEP_031", "选中火地狱犬。他是前期重要输出。", "", "强制新手引导第 31 步"],
-        ["TXT_TUTORIAL_STEP_032", "点升级，把火地狱犬升到5级，打开第1个印记槽。", "", "强制新手引导第 32 步"],
-        ["TXT_TUTORIAL_STEP_033", "现在给火地狱犬穿上攻击型印记，让输出更足。", "", "强制新手引导第 33 步"],
+        ["TXT_TUTORIAL_STEP_032", "点升级，把火地狱犬升到5级，打开第1个装备栏位。", "", "强制新手引导第 32 步"],
+        ["TXT_TUTORIAL_STEP_033", "现在给火地狱犬穿上猛攻武器，让输出更足。", "", "强制新手引导第 33 步"],
         ["TXT_TUTORIAL_STEP_034", "火地狱犬已经强化好了，回到主界面继续进入第7层。", "", "强制新手引导第 34 步"],
-        ["TXT_TUTORIAL_STEP_035", "点下一层进入第7层。这一层会解锁战斗统计。", "", "强制新手引导第 35 步"],
+        ["TXT_TUTORIAL_STEP_035", "继续进入第7层。这一层会解锁战斗统计。", "", "强制新手引导第 35 步"],
         ["TXT_TUTORIAL_STEP_036", "这里是战斗统计。点开它，看看谁在输出、承伤和治疗。", "", "强制新手引导第 36 步"],
         ["TXT_TUTORIAL_STEP_037", "看完统计后继续前进，进入第8层。", "", "强制新手引导第 37 步"],
-        ["TXT_TUTORIAL_STEP_038", "第8层又拿到了防御型印记。打开角色页，把火战熊升到5级并穿上它。", "", "强制新手引导第 38 步"],
-        ["TXT_TUTORIAL_STEP_039", "选中火战熊。他会成为队伍的第二个前排。", "", "强制新手引导第 39 步"],
-        ["TXT_TUTORIAL_STEP_040", "点升级，把火战熊升到5级，打开第1个印记槽。", "", "强制新手引导第 40 步"],
-        ["TXT_TUTORIAL_STEP_041", "现在给火战熊穿上防御型印记，让前排更厚。", "", "强制新手引导第 41 步"],
-        ["TXT_TUTORIAL_STEP_042", "火战熊也准备好了，回到主界面继续进入第9层。", "", "强制新手引导第 42 步"],
-        ["TXT_TUTORIAL_STEP_043", "点下一层进入第9层。这一层会开放2倍速。", "", "强制新手引导第 43 步"],
+        ["TXT_TUTORIAL_STEP_038", "第8层又拿到了祝福武器。打开角色页，把水战熊升到5级并穿上它。", "", "强制新手引导第 38 步"],
+        ["TXT_TUTORIAL_STEP_039", "选中水战熊。他会成为队伍的第二个前排。", "", "强制新手引导第 39 步"],
+        ["TXT_TUTORIAL_STEP_040", "点升级，把水战熊升到5级，打开第1个装备栏位。", "", "强制新手引导第 40 步"],
+        ["TXT_TUTORIAL_STEP_041", "现在给水战熊穿上祝福武器，让前排更厚。", "", "强制新手引导第 41 步"],
+        ["TXT_TUTORIAL_STEP_042", "水战熊也准备好了，回到主界面继续进入第9层。", "", "强制新手引导第 42 步"],
+        ["TXT_TUTORIAL_STEP_043", "继续进入第9层。这一层会开放2倍速。", "", "强制新手引导第 43 步"],
         ["TXT_TUTORIAL_STEP_044", "现在可以使用 2 倍速了。点这里加快战斗节奏。", "", "强制新手引导第 44 步"],
-        ["TXT_TUTORIAL_STEP_045", "点下一层进入第10层。击败首领后，第5名伙伴风小恶魔会加入。", "", "强制新手引导第 45 步"],
-        ["TXT_TUTORIAL_STEP_046", "风小恶魔加入啦。点角色页，我带他先升到5级。", "", "强制新手引导第 46 步"],
-        ["TXT_TUTORIAL_STEP_047", "选中风小恶魔。他会补足队伍输出。", "", "强制新手引导第 47 步"],
-        ["TXT_TUTORIAL_STEP_048", "点升级，把风小恶魔升到5级，打开第1个印记槽。", "", "强制新手引导第 48 步"],
-        ["TXT_TUTORIAL_STEP_049", "风小恶魔已经强化好了，回到主界面继续进入第11层。", "", "强制新手引导第 49 步"],
-        ["TXT_TUTORIAL_STEP_050", "点下一层进入第11层。最后一步，给风小恶魔穿攻击型印记。", "", "强制新手引导第 50 步"],
-        ["TXT_TUTORIAL_STEP_051", "第11层拿到了攻击型印记。打开角色页，完成风小恶魔的输出养成。", "", "强制新手引导第 51 步"],
-        ["TXT_TUTORIAL_STEP_052", "选中风小恶魔，给他穿上攻击型印记。", "", "强制新手引导第 52 步"],
-        ["TXT_TUTORIAL_STEP_053", "给风小恶魔穿上攻击型印记，5人队伍就完成基础养成了。", "", "强制新手引导第 53 步"],
+        ["TXT_TUTORIAL_STEP_045", "继续进入第10层。击败首领后，第5名伙伴水小恶魔会加入。", "", "强制新手引导第 45 步"],
+        ["TXT_TUTORIAL_STEP_046", "水小恶魔加入啦。点角色页，我带他先升到5级。", "", "强制新手引导第 46 步"],
+        ["TXT_TUTORIAL_STEP_047", "选中水小恶魔。他是水系输出，会补足队伍打火系敌人的能力。", "", "强制新手引导第 47 步"],
+        ["TXT_TUTORIAL_STEP_048", "点升级，把水小恶魔升到5级，打开第1个装备栏位。", "", "强制新手引导第 48 步"],
+        ["TXT_TUTORIAL_STEP_049", "水小恶魔已经强化好了，回到主界面继续进入第11层。", "", "强制新手引导第 49 步"],
+        ["TXT_TUTORIAL_STEP_050", "继续进入第11层。最后一步，给水小恶魔穿猛攻武器。", "", "强制新手引导第 50 步"],
+        ["TXT_TUTORIAL_STEP_051", "第11层拿到了猛攻武器。打开角色页，完成水小恶魔的输出养成。", "", "强制新手引导第 51 步"],
+        ["TXT_TUTORIAL_STEP_052", "选中水小恶魔，给他穿上猛攻武器。", "", "强制新手引导第 52 步"],
+        ["TXT_TUTORIAL_STEP_053", "给水小恶魔穿上猛攻武器，5人队伍就完成基础养成了。", "", "强制新手引导第 53 步"],
+        ["TXT_BATTLE_SPEED_1", "1倍", "1x", "战斗倍速按钮：1倍"],
+        ["TXT_BATTLE_SPEED_2", "2倍", "2x", "战斗倍速按钮：2倍"],
+        ["TXT_BATTLE_STATS", "统计", "Stats", "战斗统计按钮"],
         ["TXT_UI_TOWER_ARCHIVE", "塔志", "Tower Log", "塔志入口"],
         ["TXT_UI_BOSS_ECHO", "守门回响", "Gatekeeper Echo", "BOSS 前剧情标题"],
         ["TXT_UI_SKIP", "跳过", "Skip", "跳过按钮"],

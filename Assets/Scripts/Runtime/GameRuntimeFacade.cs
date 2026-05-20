@@ -117,6 +117,7 @@ namespace SuperTower.Runtime
                 var aptitudes = new CharacterAptitudes(
                     aptitudeRange.HpAptMax,
                     aptitudeRange.AtkAptMax,
+                    0f,
                     aptitudeRange.SpdAptMax,
                     aptitudeRange.CritRateAptMax,
                     aptitudeRange.CritDamageAptMax,
@@ -432,6 +433,18 @@ namespace SuperTower.Runtime
         {
             EnsureState();
             return Inventory.UseInscriptionInSlot(State, inscriptionInstanceId, characterInstanceId, slotIndex);
+        }
+
+        public InventoryOperationResult UpgradeInscription(string inscriptionInstanceId)
+        {
+            EnsureState();
+            return Inventory.UpgradeInscription(State, inscriptionInstanceId);
+        }
+
+        public InventoryOperationResult UpgradeEquippedInscription(string characterInstanceId, int slotIndex)
+        {
+            EnsureState();
+            return Inventory.UpgradeInscription(State, string.Empty, characterInstanceId, slotIndex);
         }
 
         public int RefreshTerritoryGold()

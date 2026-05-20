@@ -249,6 +249,17 @@ namespace SuperTower.Runtime.UI
             var border = new Color(0.08f, 0.05f, 0.03f, 1f);
             return CreatePixelIconSprite(delegate(int x, int y)
             {
+                if (profession == "AllRound")
+                {
+                    var center = new Vector2(15.5f, 15.5f);
+                    var distance = Vector2.Distance(new Vector2(x, y), center);
+                    var ring = distance >= 10f && distance <= 14f;
+                    var shield = y >= 10 && y <= 24 && x >= 8 && x <= 15 && Math.Abs(x - 12) <= 5 - Math.Max(0, y - 15) / 3;
+                    var blade = x >= 19 && x <= 25 && y >= 8 && y <= 24 && Math.Abs(x - 22) + Math.Abs(y - 13) <= 8;
+                    var cross = (x >= 14 && x <= 18 && y >= 17 && y <= 26) || (y >= 20 && y <= 23 && x >= 11 && x <= 21);
+                    return ring || shield || blade || cross;
+                }
+
                 if (profession == "Defense")
                 {
                     var shield = y >= 4 && y <= 28 && x >= 7 && x <= 25 && Math.Abs(x - 16) <= 11 - Math.Max(0, y - 12) / 2;
@@ -404,6 +415,44 @@ namespace SuperTower.Runtime.UI
             return Sprite.Create(texture, new Rect(0, 0, size, size), new Vector2(0.5f, 0.5f), 100f);
         }
 
+        internal static Sprite CreateDownArrowSprite(Color fill, Color border, Color shine)
+        {
+            const int size = 40;
+            var texture = new Texture2D(size, size, TextureFormat.RGBA32, false);
+
+            bool IsArrowPixel(int x, int y)
+            {
+                var stem = x >= 16 && x <= 23 && y >= 17 && y <= 34;
+                var head = y >= 4 && y <= 21 && Math.Abs(x - 19.5f) <= 1.5f + (y - 4) * 0.75f;
+                return stem || head;
+            }
+
+            for (var y = 0; y < size; y++)
+            {
+                for (var x = 0; x < size; x++)
+                {
+                    var draw = IsArrowPixel(x, y);
+                    if (!draw)
+                    {
+                        texture.SetPixel(x, y, Color.clear);
+                        continue;
+                    }
+
+                    var edge = !IsArrowPixel(x - 1, y)
+                        || !IsArrowPixel(x + 1, y)
+                        || !IsArrowPixel(x, y - 1)
+                        || !IsArrowPixel(x, y + 1);
+                    var highlight = !edge && x >= 18 && x <= 20 && y >= 18 && y <= 31;
+                    texture.SetPixel(x, y, edge ? border : highlight ? shine : fill);
+                }
+            }
+
+            texture.wrapMode = TextureWrapMode.Clamp;
+            texture.filterMode = FilterMode.Point;
+            texture.Apply();
+            return Sprite.Create(texture, new Rect(0, 0, size, size), new Vector2(0.5f, 0.5f), 100f);
+        }
+
         internal static Sprite CreateGearSprite()
         {
             const int size = 32;
@@ -493,6 +542,12 @@ namespace SuperTower.Runtime.UI
             {
                 var nx = (x + 0.5f - size * 0.5f) / (size * 0.5f);
                 var ny = (y + 0.5f - size * 0.5f) / (size * 0.5f);
+                if (profession == "AllRound")
+                {
+                    var distance = Mathf.Sqrt(nx * nx + ny * ny);
+                    return distance <= 0.94f && distance >= 0.08f;
+                }
+
                 if (profession == "Defense")
                 {
                     if (ny < -0.88f || ny > 0.82f)

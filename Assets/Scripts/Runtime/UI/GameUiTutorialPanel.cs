@@ -7,6 +7,7 @@ using SuperTower.Runtime.Characters;
 using SuperTower.Runtime.Inventory;
 using SuperTower.Runtime.Player;
 using UnityEngine;
+using UnityEngine.EventSystems;
 using UnityEngine.UI;
 
 namespace SuperTower.Runtime.UI
@@ -58,7 +59,7 @@ namespace SuperTower.Runtime.UI
             }
 
             var action = GetTutorialAction(step);
-            var displayText = WrapTutorialText(Tr(action.TextId));
+            var displayText = HighlightTutorialText(WrapTutorialText(Tr(action.TextId)));
             var tapAnchorMin = TutorialTapAnchorMin(action);
             var tapAnchorMax = TutorialTapAnchorMax(action);
             ResolveTutorialDynamicTapAnchors(step, ref tapAnchorMin, ref tapAnchorMax);
@@ -66,6 +67,12 @@ namespace SuperTower.Runtime.UI
             Stretch(overlay);
             var button = overlay.gameObject.AddComponent<Button>();
             button.targetGraphic = overlay.GetComponent<Image>();
+
+            if (action.Kind == TutorialActionKind.MoveCharacterToFrontMiddle)
+            {
+                BuildTutorialDragOverlay(step, action, overlay, tapAnchorMin, tapAnchorMax, displayText);
+                return;
+            }
 
             var target = CreatePanel(overlay, "TutorialTarget", TransparentColor);
             target.anchorMin = tapAnchorMin;
@@ -87,37 +94,128 @@ namespace SuperTower.Runtime.UI
             var pointer = BuildTutorialPointerImage(handHost);
             StartTutorialPointerAnimation(pointer, ripple, pulse);
 
+            var bubbleSize = new Vector2(TutorialBubbleWidth, EstimateTutorialBubbleHeight(displayText));
+            var panelAnchor = ResolveTutorialPanelAnchor(action.Kind, step, tapAnchorMin, tapAnchorMax, bubbleSize);
+            var mirrorBubble = ShouldMirrorTutorialBubble(tapAnchorMin, tapAnchorMax);
             var panelHost = CreateContainer(overlay, "TutorialTipHost");
-            panelHost.anchorMin = TutorialPanelAnchor(step);
-            panelHost.anchorMax = TutorialPanelAnchor(step);
+            panelHost.anchorMin = panelAnchor;
+            panelHost.anchorMax = panelAnchor;
             panelHost.pivot = new Vector2(0.5f, 0.5f);
-            panelHost.sizeDelta = new Vector2(TutorialBubbleWidth, EstimateTutorialBubbleHeight(displayText));
+            panelHost.sizeDelta = bubbleSize;
             panelHost.anchoredPosition = Vector2.zero;
             StartTutorialBubbleFloat(panelHost);
 
-            var panel = CreatePanel(panelHost, "TutorialTipPanel", new Color(0f, 0f, 0f, 0.70f));
+            var panel = CreatePanel(panelHost, "TutorialTipPanel", new Color(0.055f, 0.040f, 0.026f, 0.97f));
             Stretch(panel);
             var panelImage = panel.GetComponent<Image>();
-            panelImage.sprite = GetBattleCardShapeSprite();
+            panelImage.sprite = GameUiSpriteFactory.CreateRoundedRectSprite(64, 8);
             panelImage.type = Image.Type.Sliced;
+            panelImage.color = new Color(0.055f, 0.040f, 0.026f, 0.97f);
             BuildTutorialBubbleFrame(panel);
-            BuildTutorialSpeechTail(panel);
+            BuildTutorialSpeechTail(panel, mirrorBubble);
 
-            BuildTutorialNpcPortrait(overlay, step);
+            BuildTutorialNpcPortrait(overlay, panelAnchor, bubbleSize, mirrorBubble);
             target.SetAsLastSibling();
             handHost.SetAsLastSibling();
 
-            var text = AddText(panel, displayText, 28, FontStyle.Bold, TextColor, TextAnchor.MiddleLeft);
+            var text = AddText(panel, displayText, 28, FontStyle.Bold, new Color(1f, 0.92f, 0.74f, 1f), TextAnchor.UpperLeft);
             text.rectTransform.anchorMin = Vector2.zero;
             text.rectTransform.anchorMax = Vector2.one;
-            text.rectTransform.offsetMin = new Vector2(TutorialBubbleHorizontalPadding, TutorialBubbleVerticalPadding);
-            text.rectTransform.offsetMax = new Vector2(-TutorialBubbleHorizontalPadding, -TutorialBubbleVerticalPadding);
+            text.rectTransform.offsetMin = new Vector2(TutorialBubbleHorizontalPadding, TutorialBubbleBottomPadding);
+            text.rectTransform.offsetMax = new Vector2(-TutorialBubbleHorizontalPadding, -TutorialBubbleTopPadding);
             text.horizontalOverflow = HorizontalWrapMode.Wrap;
             text.verticalOverflow = VerticalWrapMode.Overflow;
             text.lineSpacing = TutorialTipTextLineSpacing;
+            text.supportRichText = true;
             text.resizeTextForBestFit = false;
             text.raycastTarget = false;
             AddTextOutline(text);
+        }
+
+        private void BuildTutorialDragOverlay(int step, TutorialAction action, RectTransform overlay, Vector2 tapAnchorMin, Vector2 tapAnchorMax, string displayText)
+        {
+            var target = CreatePanel(overlay, "TutorialDragTarget", TransparentColor);
+            target.anchorMin = tapAnchorMin;
+            target.anchorMax = tapAnchorMax;
+            target.offsetMin = Vector2.zero;
+            target.offsetMax = Vector2.zero;
+            var targetImage = target.GetComponent<Image>();
+            targetImage.color = TransparentColor;
+            targetImage.raycastTarget = true;
+            BuildTutorialTeamDragFeedback(target);
+
+            var handHost = BuildTutorialHandAnimationHost(overlay, tapAnchorMin, tapAnchorMax);
+            var ripple = BuildTutorialTapRipple(handHost, "TutorialDragRipple", 0.62f, 7);
+            var pulse = BuildTutorialTapRipple(handHost, "TutorialDragPulse", 0.80f, 5);
+            var pointer = BuildTutorialPointerImage(handHost);
+            StartTutorialDragPathAnimation(pointer, ripple, pulse, tapAnchorMin, tapAnchorMax);
+
+            var trigger = target.gameObject.AddComponent<EventTrigger>();
+            var begin = new EventTrigger.Entry { eventID = EventTriggerType.BeginDrag };
+            begin.callback.AddListener(data => BeginTutorialTeamDrag(data as PointerEventData));
+            trigger.triggers.Add(begin);
+
+            var drag = new EventTrigger.Entry { eventID = EventTriggerType.Drag };
+            drag.callback.AddListener(data => UpdateTutorialTeamDrag(data as PointerEventData));
+            trigger.triggers.Add(drag);
+
+            var end = new EventTrigger.Entry { eventID = EventTriggerType.EndDrag };
+            end.callback.AddListener(data => EndTutorialTeamDrag(step, action, data as PointerEventData));
+            trigger.triggers.Add(end);
+
+            var bubbleSize = new Vector2(TutorialBubbleWidth, EstimateTutorialBubbleHeight(displayText));
+            var panelAnchor = ResolveTutorialPanelAnchor(action.Kind, step, tapAnchorMin, tapAnchorMax, bubbleSize);
+            var mirrorBubble = ShouldMirrorTutorialBubble(tapAnchorMin, tapAnchorMax);
+            var panelHost = CreateContainer(overlay, "TutorialTipHost");
+            panelHost.anchorMin = panelAnchor;
+            panelHost.anchorMax = panelAnchor;
+            panelHost.pivot = new Vector2(0.5f, 0.5f);
+            panelHost.sizeDelta = bubbleSize;
+            panelHost.anchoredPosition = Vector2.zero;
+            StartTutorialBubbleFloat(panelHost);
+
+            var panel = CreatePanel(panelHost, "TutorialTipPanel", new Color(0.055f, 0.040f, 0.026f, 0.97f));
+            Stretch(panel);
+            var panelImage = panel.GetComponent<Image>();
+            panelImage.sprite = GameUiSpriteFactory.CreateRoundedRectSprite(64, 8);
+            panelImage.type = Image.Type.Sliced;
+            panelImage.color = new Color(0.055f, 0.040f, 0.026f, 0.97f);
+            BuildTutorialBubbleFrame(panel);
+            BuildTutorialSpeechTail(panel, mirrorBubble);
+
+            BuildTutorialNpcPortrait(overlay, panelAnchor, bubbleSize, mirrorBubble);
+            target.SetAsLastSibling();
+            handHost.SetAsLastSibling();
+
+            var text = AddText(panel, displayText, 28, FontStyle.Bold, new Color(1f, 0.92f, 0.74f, 1f), TextAnchor.UpperLeft);
+            text.rectTransform.anchorMin = Vector2.zero;
+            text.rectTransform.anchorMax = Vector2.one;
+            text.rectTransform.offsetMin = new Vector2(TutorialBubbleHorizontalPadding, TutorialBubbleBottomPadding);
+            text.rectTransform.offsetMax = new Vector2(-TutorialBubbleHorizontalPadding, -TutorialBubbleTopPadding);
+            text.horizontalOverflow = HorizontalWrapMode.Wrap;
+            text.verticalOverflow = VerticalWrapMode.Overflow;
+            text.lineSpacing = TutorialTipTextLineSpacing;
+            text.supportRichText = true;
+            text.resizeTextForBestFit = false;
+            text.raycastTarget = false;
+            AddTextOutline(text);
+        }
+
+        private void RequestTutorialOverlayRefresh()
+        {
+            if (deferredTutorialOverlayRefreshCoroutine != null)
+            {
+                StopCoroutine(deferredTutorialOverlayRefreshCoroutine);
+            }
+
+            deferredTutorialOverlayRefreshCoroutine = StartCoroutine(RefreshTutorialOverlayNextFrame());
+        }
+
+        private IEnumerator RefreshTutorialOverlayNextFrame()
+        {
+            yield return null;
+            deferredTutorialOverlayRefreshCoroutine = null;
+            BuildTutorialOverlay();
         }
 
         private IEnumerator PerformTutorialActionAfterFeedback(int step, TutorialAction action, Button targetButton, RectTransform target)
@@ -202,6 +300,136 @@ namespace SuperTower.Runtime.UI
             topSpark.GetComponent<Image>().raycastTarget = false;
         }
 
+        private void BuildTutorialTeamDragFeedback(RectTransform target)
+        {
+            // The drag hot zone must stay invisible; large blocks here cover the formation and cards.
+        }
+
+        private void BeginTutorialTeamDrag(PointerEventData eventData)
+        {
+            tutorialTeamDragStarted = true;
+            tutorialTeamDragStartedFromSource = IsPointerPressInsideRect(eventData, tutorialTeamDragSourceRect);
+            tutorialTeamDragMoved = false;
+            if (!tutorialTeamDragStartedFromSource)
+            {
+                DestroyTutorialTeamDragGhost();
+                return;
+            }
+
+            CreateTutorialTeamDragGhost(eventData);
+        }
+
+        private void UpdateTutorialTeamDrag(PointerEventData eventData)
+        {
+            if (!tutorialTeamDragStarted)
+            {
+                BeginTutorialTeamDrag(eventData);
+            }
+
+            tutorialTeamDragMoved = true;
+            MoveTutorialTeamDragGhost(eventData);
+        }
+
+        private void EndTutorialTeamDrag(int step, TutorialAction action, PointerEventData eventData)
+        {
+            var hitTarget = tutorialTeamDragStartedFromSource
+                && tutorialTeamDragMoved
+                && IsPointerInsideRect(eventData, tutorialTeamFrontMiddleTargetRect);
+            DestroyTutorialTeamDragGhost();
+            tutorialTeamDragStarted = false;
+            tutorialTeamDragStartedFromSource = false;
+            tutorialTeamDragMoved = false;
+            if (!hitTarget)
+            {
+                return;
+            }
+
+            CompleteTutorialTeamDragToFrontMiddle(step, action);
+        }
+
+        private void CreateTutorialTeamDragGhost(PointerEventData eventData)
+        {
+            DestroyTutorialTeamDragGhost();
+            if (tutorialLayer == null)
+            {
+                return;
+            }
+
+            tutorialTeamDragGhost = CreateContainer(tutorialLayer, "TutorialTeamDragGhost");
+            tutorialTeamDragGhost.anchorMin = new Vector2(0.5f, 0.5f);
+            tutorialTeamDragGhost.anchorMax = new Vector2(0.5f, 0.5f);
+            tutorialTeamDragGhost.pivot = new Vector2(0.5f, 0.5f);
+            tutorialTeamDragGhost.sizeDelta = new Vector2(PlaneBattleUnitWidth, PlaneBattleUnitHeight);
+            tutorialTeamDragGhost.gameObject.AddComponent<CanvasGroup>().blocksRaycasts = false;
+
+            var character = FindPlayerCharacterByModel(TutorialCharacterModelId(ResolveTutorialStep()));
+            if (character != null)
+            {
+                var unit = BuildCharacterDisplayUnit(character);
+                var pawn = CreateContainer(tutorialTeamDragGhost, "Pawn");
+                pawn.anchorMin = new Vector2(0.05f, 0.02f);
+                pawn.anchorMax = new Vector2(0.95f, 0.92f);
+                pawn.offsetMin = Vector2.zero;
+                pawn.offsetMax = Vector2.zero;
+                if (!BuildSpriteBattlePawn(pawn, unit, PlaneBattleSpriteSize, CharacterRosterPawnBottomAnchorY, true))
+                {
+                    BuildPlanePawnShadow(pawn, unit);
+                    BuildProceduralBattlePawn(pawn, unit);
+                }
+            }
+            else
+            {
+                var fallback = CreatePanel(tutorialTeamDragGhost, "FallbackGrip", new Color(1f, 0.86f, 0.30f, 0.70f));
+                fallback.anchorMin = new Vector2(0.34f, 0.34f);
+                fallback.anchorMax = new Vector2(0.66f, 0.66f);
+                fallback.offsetMin = Vector2.zero;
+                fallback.offsetMax = Vector2.zero;
+                var fallbackImage = fallback.GetComponent<Image>();
+                fallbackImage.sprite = CreateCircleBorderSprite(72, 8);
+                fallbackImage.raycastTarget = false;
+            }
+
+            tutorialTeamDragGhost.localScale = Vector3.one * 1.08f;
+            MoveTutorialTeamDragGhost(eventData);
+            tutorialTeamDragGhost.SetAsLastSibling();
+        }
+
+        private void MoveTutorialTeamDragGhost(PointerEventData eventData)
+        {
+            if (tutorialTeamDragGhost == null || tutorialLayer == null || eventData == null)
+            {
+                return;
+            }
+
+            if (RectTransformUtility.ScreenPointToLocalPointInRectangle(tutorialLayer, eventData.position, eventData.pressEventCamera, out var localPoint))
+            {
+                tutorialTeamDragGhost.anchoredPosition = localPoint + new Vector2(0f, 28f);
+            }
+        }
+
+        private void DestroyTutorialTeamDragGhost()
+        {
+            if (tutorialTeamDragGhost != null)
+            {
+                Destroy(tutorialTeamDragGhost.gameObject);
+                tutorialTeamDragGhost = null;
+            }
+        }
+
+        private static bool IsPointerInsideRect(PointerEventData eventData, RectTransform rectTransform)
+        {
+            return eventData != null
+                && rectTransform != null
+                && RectTransformUtility.RectangleContainsScreenPoint(rectTransform, eventData.position, eventData.pressEventCamera);
+        }
+
+        private static bool IsPointerPressInsideRect(PointerEventData eventData, RectTransform rectTransform)
+        {
+            return eventData != null
+                && rectTransform != null
+                && RectTransformUtility.RectangleContainsScreenPoint(rectTransform, eventData.pressPosition, eventData.pressEventCamera);
+        }
+
         private void ReconnectTutorialAfterInterruption()
         {
             if (runtime == null || runtime.State == null || IsTutorialFullyUnlocked())
@@ -257,6 +485,7 @@ namespace SuperTower.Runtime.UI
             switch (GetTutorialAction(step).Kind)
             {
                 case TutorialActionKind.OpenRolePanel:
+                case TutorialActionKind.OpenTeamPanel:
                 case TutorialActionKind.AdvanceNextStage:
                 case TutorialActionKind.OpenBattleStats:
                 case TutorialActionKind.UseBattleSpeed:
@@ -267,12 +496,19 @@ namespace SuperTower.Runtime.UI
                 case TutorialActionKind.OpenInscriptionSlotPicker:
                 case TutorialActionKind.SelectInscriptionCandidate:
                 case TutorialActionKind.ConfirmInscriptionEquip:
-                case TutorialActionKind.MoveCharacterToFrontMiddle:
-                case TutorialActionKind.ReturnTower:
                     return MainPanel.Role;
+                case TutorialActionKind.ReturnTower:
+                    return TutorialReturnTowerSourcePanel(step);
+                case TutorialActionKind.MoveCharacterToFrontMiddle:
+                    return MainPanel.Team;
                 default:
                     return null;
             }
+        }
+
+        private static MainPanel TutorialReturnTowerSourcePanel(int step)
+        {
+            return step == 28 ? MainPanel.Team : MainPanel.Role;
         }
 
         private void RestoreTutorialStepSelection(int step)
@@ -285,33 +521,36 @@ namespace SuperTower.Runtime.UI
                 case TutorialActionKind.OpenInscriptionSlotPicker:
                 case TutorialActionKind.SelectInscriptionCandidate:
                 case TutorialActionKind.ConfirmInscriptionEquip:
-                case TutorialActionKind.MoveCharacterToFrontMiddle:
                     SelectTutorialCharacter(TutorialCharacterModelId(step), false);
+                    break;
+                case TutorialActionKind.MoveCharacterToFrontMiddle:
+                    SelectTutorialTeamCharacter(TutorialCharacterModelId(step));
                     break;
             }
         }
 
-        private void BuildUnlockAllButtonOverlay()
+        private void BuildUnlockAllButton(RectTransform parent)
         {
-            if (unlockAllButtonRoot == null)
+            if (parent == null)
             {
                 return;
             }
 
-            ClearChildren(unlockAllButtonRoot);
-            if (runtime == null || runtime.State == null || runtime.State.TutorialFullyUnlocked || loginScreenVisible)
+            if (runtime == null || runtime.State == null || loginScreenVisible)
             {
                 return;
             }
 
-            unlockAllButtonRoot.SetAsLastSibling();
-            var button = CreateCompactTextButton(unlockAllButtonRoot, "全解锁", TopStatusUnlockButtonWidth, 58f, AccentColor, UnlockAllTutorialFeatures);
+            var unlocked = runtime.State.TutorialFullyUnlocked;
+            var button = CreateCompactTextButton(parent, "全解锁", TopStatusUnlockButtonWidth, TopStatusSettingsButtonSize, unlocked ? EmptyCardColor : AccentColor, unlocked ? null : UnlockAllTutorialFeatures);
+            button.interactable = !unlocked;
             var rect = button.GetComponent<RectTransform>();
-            rect.anchorMin = new Vector2(1f, 1f);
-            rect.anchorMax = new Vector2(1f, 1f);
-            rect.pivot = new Vector2(1f, 1f);
-            rect.anchoredPosition = new Vector2(-84f, -18f);
-            rect.sizeDelta = new Vector2(TopStatusUnlockButtonWidth, 58f);
+            rect.anchorMin = new Vector2(1f, 0.5f);
+            rect.anchorMax = new Vector2(1f, 0.5f);
+            rect.pivot = new Vector2(1f, 0.5f);
+            rect.sizeDelta = new Vector2(TopStatusUnlockButtonWidth, TopStatusSettingsButtonSize);
+            rect.anchoredPosition = new Vector2(-10f - TopStatusSettingsButtonSize - TopStatusButtonSpacing, 0f);
+            rect.gameObject.AddComponent<LayoutElement>().ignoreLayout = true;
         }
 
         private bool IsTutorialFullyUnlocked()
@@ -490,64 +729,67 @@ namespace SuperTower.Runtime.UI
                 return;
             }
 
-            var panelImage = panel.GetComponent<Image>();
-            var bubbleSprite = GetTutorialBubbleFrameSprite();
-            if (panelImage != null && bubbleSprite != null)
-            {
-                panelImage.sprite = bubbleSprite;
-                panelImage.type = Image.Type.Sliced;
-                panelImage.color = Color.white;
-                return;
-            }
-
-            var border = CreatePanel(panel, "TutorialTipBorder", new Color(0.86f, 0.62f, 0.22f, 0.95f));
+            var border = CreatePanel(panel, "TutorialTipBorder", new Color(0.96f, 0.68f, 0.22f, 1f));
             Stretch(border);
             var borderImage = border.GetComponent<Image>();
             borderImage.sprite = GetBattleCardBorderSprite();
             borderImage.type = Image.Type.Sliced;
             borderImage.raycastTarget = false;
 
-            var warmEdge = CreatePanel(panel, "TutorialTipWarmInnerEdge", new Color(1f, 0.80f, 0.36f, 0.10f));
+            var warmEdge = CreatePanel(panel, "TutorialTipWarmInnerEdge", new Color(1f, 0.86f, 0.42f, 0.22f));
             Stretch(warmEdge);
-            SetOffset(warmEdge, 4f, 4f, -4f, -4f);
+            SetOffset(warmEdge, 5f, 5f, -5f, -5f);
             var warmImage = warmEdge.GetComponent<Image>();
             warmImage.sprite = GetBattleCardInnerBorderSprite();
             warmImage.type = Image.Type.Sliced;
             warmImage.raycastTarget = false;
+
+            var darkEdge = CreatePanel(panel, "TutorialTipDarkOuterEdge", new Color(0.018f, 0.013f, 0.010f, 0.92f));
+            Stretch(darkEdge);
+            SetOffset(darkEdge, -3f, -3f, 3f, 3f);
+            var darkImage = darkEdge.GetComponent<Image>();
+            darkImage.sprite = GetBattleCardBorderSprite();
+            darkImage.type = Image.Type.Sliced;
+            darkImage.raycastTarget = false;
+            darkEdge.SetAsFirstSibling();
         }
 
-        private void BuildTutorialSpeechTail(RectTransform panel)
+        private void BuildTutorialSpeechTail(RectTransform panel, bool mirror)
         {
             if (panel == null)
             {
                 return;
             }
 
-            var border = CreatePanel(panel, "TutorialTipTail", new Color(0.86f, 0.62f, 0.22f, 0.95f));
-            border.anchorMin = new Vector2(0f, 0.5f);
-            border.anchorMax = new Vector2(0f, 0.5f);
+            var border = CreatePanel(panel, "TutorialTipTail", new Color(0.96f, 0.68f, 0.22f, 1f));
+            var tailX = mirror ? 1f : 0f;
+            var borderOffsetX = mirror ? 3f : -3f;
+            var fillOffsetX = mirror ? 2f : -2f;
+            border.anchorMin = new Vector2(tailX, 0.5f);
+            border.anchorMax = new Vector2(tailX, 0.5f);
             border.pivot = new Vector2(0.5f, 0.5f);
             border.sizeDelta = new Vector2(32f, 32f);
-            border.anchoredPosition = new Vector2(-3f, 0f);
+            border.anchoredPosition = new Vector2(borderOffsetX, 0f);
             border.localRotation = Quaternion.Euler(0f, 0f, 45f);
             border.SetAsFirstSibling();
 
-            var fill = CreatePanel(panel, "TutorialTipTailFill", new Color(0f, 0f, 0f, 0.70f));
-            fill.anchorMin = new Vector2(0f, 0.5f);
-            fill.anchorMax = new Vector2(0f, 0.5f);
+            var fill = CreatePanel(panel, "TutorialTipTailFill", new Color(0.055f, 0.040f, 0.026f, 0.97f));
+            fill.anchorMin = new Vector2(tailX, 0.5f);
+            fill.anchorMax = new Vector2(tailX, 0.5f);
             fill.pivot = new Vector2(0.5f, 0.5f);
             fill.sizeDelta = new Vector2(26f, 26f);
-            fill.anchoredPosition = new Vector2(-2f, 0f);
+            fill.anchoredPosition = new Vector2(fillOffsetX, 0f);
             fill.localRotation = Quaternion.Euler(0f, 0f, 45f);
             fill.SetSiblingIndex(1);
 
             var image = border.GetComponent<Image>();
             image.raycastTarget = false;
             image = fill.GetComponent<Image>();
+            image.color = new Color(0.055f, 0.040f, 0.026f, 0.97f);
             image.raycastTarget = false;
         }
 
-        private void BuildTutorialNpcPortrait(RectTransform overlay, int step)
+        private void BuildTutorialNpcPortrait(RectTransform overlay, Vector2 panelAnchor, Vector2 bubbleSize, bool mirror)
         {
             if (overlay == null)
             {
@@ -555,9 +797,10 @@ namespace SuperTower.Runtime.UI
             }
 
             var frame = CreateContainer(overlay, "TutorialNpcPortrait");
-            frame.anchorMin = TutorialNpcAnchor(step);
-            frame.anchorMax = TutorialNpcAnchor(step);
-            frame.pivot = new Vector2(0f, 0.5f);
+            var npcAnchor = ResolveTutorialNpcAnchor(panelAnchor, bubbleSize, mirror);
+            frame.anchorMin = npcAnchor;
+            frame.anchorMax = npcAnchor;
+            frame.pivot = new Vector2(mirror ? 1f : 0f, 0.5f);
             frame.sizeDelta = new Vector2(TutorialNpcSpriteSize, TutorialNpcSpriteSize);
             frame.anchoredPosition = Vector2.zero;
             frame.SetAsLastSibling();
@@ -576,6 +819,7 @@ namespace SuperTower.Runtime.UI
                 image.sprite = sprite;
                 image.preserveAspect = true;
                 image.raycastTarget = false;
+                imageRect.localScale = new Vector3(mirror ? -1f : 1f, 1f, 1f);
             }
             else
             {
@@ -642,7 +886,7 @@ namespace SuperTower.Runtime.UI
                 return 14;
             }
 
-            if (current == 17 && IsTutorialCharacterEquippedWithInscriptionType("char_sw_wind_vagabond", "Defense"))
+            if (current == 17 && IsTutorialCharacterEquippedWithInscriptionType("char_sw_wind_vagabond", TutorialInscriptionType(current)))
             {
                 return 18;
             }
@@ -733,6 +977,13 @@ namespace SuperTower.Runtime.UI
                     SaveGameSilently();
                     RequestRefreshAll();
                     return;
+                case TutorialActionKind.OpenTeamPanel:
+                    activePanel = MainPanel.Team;
+                    SelectTutorialTeamCharacter(TutorialCharacterModelId(step));
+                    runtime.State.TutorialStep = step + 1;
+                    SaveGameSilently();
+                    RequestRefreshAll();
+                    return;
                 case TutorialActionKind.SelectCharacter:
                     activePanel = MainPanel.Role;
                     SelectTutorialCharacter(TutorialCharacterModelId(step));
@@ -775,12 +1026,8 @@ namespace SuperTower.Runtime.UI
                     ConfirmTutorialInscriptionEquip(step);
                     return;
                 case TutorialActionKind.MoveCharacterToFrontMiddle:
-                    activePanel = MainPanel.Role;
-                    MoveTutorialCharacterToFrontMiddle(TutorialCharacterModelId(step));
-                    if (IsTutorialCharacterAtPosition(TutorialCharacterModelId(step), RuntimeGameRules.RowFront, 2))
-                    {
-                        runtime.State.TutorialStep = step + 1;
-                    }
+                    activePanel = MainPanel.Team;
+                    SelectTutorialTeamCharacter(TutorialCharacterModelId(step));
                     SaveGameSilently();
                     RequestRefreshAll();
                     return;
@@ -972,6 +1219,77 @@ namespace SuperTower.Runtime.UI
             AddLog(result.Success ? FullCharacterName(character) + " 已移动到中路前排" : "调整阵型失败：" + result.Reason, false);
         }
 
+        private void CompleteTutorialTeamDragToFrontMiddle(int step, TutorialAction action)
+        {
+            if (runtime == null || runtime.State == null || action.Kind != TutorialActionKind.MoveCharacterToFrontMiddle)
+            {
+                return;
+            }
+
+            activePanel = MainPanel.Team;
+            SelectTutorialTeamCharacter(TutorialCharacterModelId(step));
+            MoveTutorialCharacterToFrontMiddle(TutorialCharacterModelId(step));
+            if (IsTutorialCharacterAtPosition(TutorialCharacterModelId(step), RuntimeGameRules.RowFront, 2))
+            {
+                runtime.State.TutorialStep = step + 1;
+            }
+
+            SaveGameSilently();
+            RequestRefreshAll();
+        }
+
+        private bool TryResolveTutorialTeamDragAnchors(int step, ref Vector2 anchorMin, ref Vector2 anchorMax)
+        {
+            var resolved = false;
+            var sourceMin = anchorMin;
+            var sourceMax = anchorMax;
+            if (tutorialTeamDragSourceRect != null)
+            {
+                resolved = TryResolveRectTransformAnchors(tutorialTeamDragSourceRect, ref sourceMin, ref sourceMax, 12f, 12f);
+            }
+            else
+            {
+                var character = FindPlayerCharacterByModel(TutorialCharacterModelId(step));
+                if (character != null)
+                {
+                    resolved = TryResolveNamedRectAnchors("TutorialTeamDragSource", ref sourceMin, ref sourceMax, 12f, 12f);
+                }
+            }
+
+            var targetMin = anchorMin;
+            var targetMax = anchorMax;
+            var targetResolved = tutorialTeamFrontMiddleTargetRect != null
+                ? TryResolveRectTransformAnchors(tutorialTeamFrontMiddleTargetRect, ref targetMin, ref targetMax, 12f, 12f)
+                : TryResolveNamedRectAnchors("TutorialTeamFrontMiddleTarget", ref targetMin, ref targetMax, 12f, 12f);
+
+            if (!resolved && !targetResolved)
+            {
+                return false;
+            }
+
+            if (!resolved)
+            {
+                sourceMin = targetMin;
+                sourceMax = targetMax;
+            }
+
+            if (!targetResolved)
+            {
+                targetMin = sourceMin;
+                targetMax = sourceMax;
+            }
+
+            anchorMin = new Vector2(Mathf.Min(sourceMin.x, targetMin.x), Mathf.Min(sourceMin.y, targetMin.y));
+            anchorMax = new Vector2(Mathf.Max(sourceMax.x, targetMax.x), Mathf.Max(sourceMax.y, targetMax.y));
+            return anchorMax.x > anchorMin.x && anchorMax.y > anchorMin.y;
+        }
+
+        private void SelectTutorialTeamCharacter(string modelId)
+        {
+            var character = FindPlayerCharacterByModel(modelId);
+            selectedTeamStandbyCharacterId = character == null ? string.Empty : character.InstanceId;
+        }
+
         private void EquipTutorialInscriptionToCharacter(string modelId, string inscriptionType)
         {
             var character = FindPlayerCharacterByModel(modelId);
@@ -989,12 +1307,12 @@ namespace SuperTower.Runtime.UI
             var inscription = FindTutorialBagInscription(inscriptionType);
             if (slot == null || inscription == null)
             {
-                AddLog("引导印记穿戴条件不足", false);
+                AddLog("引导装备穿戴条件不足", false);
                 return;
             }
 
             var result = runtime.UseInscriptionInSlot(inscription.InstanceId, character.InstanceId, slot.SlotIndex);
-            AddLog(result.Success ? FullCharacterName(character) + " 已穿戴" + FormatInscriptionType(inscriptionType) + "型印记" : "印记穿戴失败：" + result.Reason, false);
+            AddLog(result.Success ? FullCharacterName(character) + " 已穿戴" + FormatInscriptionType(inscriptionType) + "装备" : "装备穿戴失败：" + result.Reason, false);
         }
 
         private static InscriptionSlotState FindTutorialInscriptionSlot(CharacterInstance character, string inscriptionType)
@@ -1040,35 +1358,72 @@ namespace SuperTower.Runtime.UI
             return null;
         }
 
+        private bool TryFindTutorialInscriptionTarget(int step, out CharacterInstance character, out InscriptionSlotState slot, out InscriptionInstance inscription)
+        {
+            inscription = null;
+            if (!TryFindTutorialInscriptionSlotTarget(step, out character, out slot))
+            {
+                return false;
+            }
+
+            var inscriptionType = TutorialInscriptionType(step);
+            inscription = FindTutorialBagInscriptionForSlot(inscriptionType, slot);
+            return inscription != null;
+        }
+
+        private bool TryFindTutorialInscriptionSlotTarget(int step, out CharacterInstance character, out InscriptionSlotState slot)
+        {
+            character = FindPlayerCharacterByModel(TutorialCharacterModelId(step));
+            slot = null;
+            if (character == null)
+            {
+                return false;
+            }
+
+            selectedRoleCharacterId = character.InstanceId;
+            character.EnsureInscriptionSlots();
+            CharacterSkillService.RefreshInscriptionSlotStates(character);
+
+            slot = FindTutorialInscriptionSlot(character, TutorialInscriptionType(step));
+            return slot != null;
+        }
+
+        private InscriptionInstance FindTutorialBagInscriptionForSlot(string inscriptionType, InscriptionSlotState slot)
+        {
+            if (runtime == null || runtime.State == null || runtime.State.Inscriptions == null || slot == null)
+            {
+                return null;
+            }
+
+            foreach (var inscription in runtime.State.Inscriptions)
+            {
+                if (inscription != null
+                    && InventoryService.CanWriteToSlot(inscription.InscriptionType, inscriptionType)
+                    && InventoryService.CanWriteToSlot(inscription.InscriptionType, slot.SlotType))
+                {
+                    return inscription;
+                }
+            }
+
+            return null;
+        }
+
         private void OpenTutorialInscriptionSlotPicker(int step)
         {
-            var character = FindPlayerCharacterByModel(TutorialCharacterModelId(step));
-            if (character == null)
+            if (!TryFindTutorialInscriptionSlotTarget(step, out var character, out var slot))
             {
                 RequestRefreshAll();
                 return;
             }
 
             selectedRoleCharacterId = character.InstanceId;
-            character.EnsureInscriptionSlots();
-            CharacterSkillService.RefreshInscriptionSlotStates(character);
-            var slot = FindTutorialInscriptionSlot(character, TutorialInscriptionType(step));
-            if (slot == null)
-            {
-                RequestRefreshAll();
-                return;
-            }
-
             SaveGameSilently();
             ShowInscriptionSlotPicker(character, slot.SlotIndex, false);
         }
 
         private void SelectTutorialInscriptionCandidate(int step)
         {
-            var character = FindPlayerCharacterByModel(TutorialCharacterModelId(step));
-            var inscription = FindTutorialBagInscription(TutorialInscriptionType(step));
-            var slot = FindTutorialInscriptionSlot(character, TutorialInscriptionType(step));
-            if (character == null || inscription == null || slot == null)
+            if (!TryFindTutorialInscriptionTarget(step, out var character, out var slot, out var inscription))
             {
                 RequestRefreshAll();
                 return;
@@ -1080,10 +1435,7 @@ namespace SuperTower.Runtime.UI
 
         private void ConfirmTutorialInscriptionEquip(int step)
         {
-            var character = FindPlayerCharacterByModel(TutorialCharacterModelId(step));
-            var inscription = FindTutorialBagInscription(TutorialInscriptionType(step));
-            var slot = FindTutorialInscriptionSlot(character, TutorialInscriptionType(step));
-            if (character == null || inscription == null || slot == null)
+            if (!TryFindTutorialInscriptionTarget(step, out var character, out var slot, out var inscription))
             {
                 RequestRefreshAll();
                 return;
@@ -1250,7 +1602,7 @@ namespace SuperTower.Runtime.UI
                         false,
                         true);
                 case 17:
-                    return GetWindVagabondInscriptionTutorialAction();
+                    return GetInscriptionTutorialAction(step);
                 case 18:
                     return new TutorialAction(
                         TutorialActionKind.ReturnTower,
@@ -1292,13 +1644,7 @@ namespace SuperTower.Runtime.UI
                         false,
                         true);
                 case 23:
-                    return new TutorialAction(
-                        TutorialActionKind.EquipInscription,
-                        TutorialFreeTapAnchorMin,
-                        TutorialFreeTapAnchorMax,
-                        "TXT_TUTORIAL_STEP_023",
-                        false,
-                        false);
+                    return GetInscriptionTutorialAction(step);
                 case 24:
                     return new TutorialAction(
                         TutorialActionKind.ReturnTower,
@@ -1317,25 +1663,25 @@ namespace SuperTower.Runtime.UI
                         true);
                 case 26:
                     return new TutorialAction(
-                        TutorialActionKind.OpenRolePanel,
-                        TutorialRoleNavAnchorMin,
-                        TutorialRoleNavAnchorMax,
+                        TutorialActionKind.OpenTeamPanel,
+                        TutorialTeamNavAnchorMin,
+                        TutorialTeamNavAnchorMax,
                         "TXT_TUTORIAL_STEP_026",
                         false,
                         true);
                 case 27:
                     return new TutorialAction(
                         TutorialActionKind.MoveCharacterToFrontMiddle,
-                        TutorialFreeTapAnchorMin,
-                        TutorialFreeTapAnchorMax,
+                        TutorialTeamFrontMiddleAnchorMin,
+                        TutorialTeamFrontMiddleAnchorMax,
                         "TXT_TUTORIAL_STEP_027",
                         false,
-                        false);
+                        true);
                 case 28:
                     return new TutorialAction(
                         TutorialActionKind.ReturnTower,
-                        TutorialRoleNavAnchorMin,
-                        TutorialRoleNavAnchorMax,
+                        TutorialTowerNavAnchorMin,
+                        TutorialTowerNavAnchorMax,
                         "TXT_TUTORIAL_STEP_028",
                         false,
                         true);
@@ -1372,13 +1718,7 @@ namespace SuperTower.Runtime.UI
                         false,
                         true);
                 case 33:
-                    return new TutorialAction(
-                        TutorialActionKind.EquipInscription,
-                        TutorialFreeTapAnchorMin,
-                        TutorialFreeTapAnchorMax,
-                        "TXT_TUTORIAL_STEP_033",
-                        false,
-                        false);
+                    return GetInscriptionTutorialAction(step);
                 case 34:
                     return new TutorialAction(
                         TutorialActionKind.ReturnTower,
@@ -1436,13 +1776,7 @@ namespace SuperTower.Runtime.UI
                         false,
                         true);
                 case 41:
-                    return new TutorialAction(
-                        TutorialActionKind.EquipInscription,
-                        TutorialFreeTapAnchorMin,
-                        TutorialFreeTapAnchorMax,
-                        "TXT_TUTORIAL_STEP_041",
-                        false,
-                        false);
+                    return GetInscriptionTutorialAction(step);
                 case 42:
                     return new TutorialAction(
                         TutorialActionKind.ReturnTower,
@@ -1532,13 +1866,7 @@ namespace SuperTower.Runtime.UI
                         false,
                         true);
                 case 53:
-                    return new TutorialAction(
-                        TutorialActionKind.EquipInscription,
-                        TutorialFreeTapAnchorMin,
-                        TutorialFreeTapAnchorMax,
-                        "TXT_TUTORIAL_STEP_053",
-                        false,
-                        false);
+                    return GetInscriptionTutorialAction(step);
                 default:
                     return new TutorialAction(
                         TutorialActionKind.ContinueBattle,
@@ -1550,9 +1878,9 @@ namespace SuperTower.Runtime.UI
             }
         }
 
-        private TutorialAction GetWindVagabondInscriptionTutorialAction()
+        private TutorialAction GetInscriptionTutorialAction(int step)
         {
-            var kind = ResolveWindVagabondInscriptionTutorialActionKind();
+            var kind = ResolveInscriptionTutorialActionKind();
             switch (kind)
             {
                 case TutorialActionKind.SelectInscriptionCandidate:
@@ -1560,7 +1888,7 @@ namespace SuperTower.Runtime.UI
                         TutorialActionKind.SelectInscriptionCandidate,
                         TutorialInscriptionCandidateAnchorMin,
                         TutorialInscriptionCandidateAnchorMax,
-                        "TXT_TUTORIAL_STEP_017_SELECT",
+                        TutorialInscriptionSelectTextId(step),
                         false,
                         true);
                 case TutorialActionKind.ConfirmInscriptionEquip:
@@ -1568,7 +1896,7 @@ namespace SuperTower.Runtime.UI
                         TutorialActionKind.ConfirmInscriptionEquip,
                         TutorialInscriptionEquipButtonAnchorMin,
                         TutorialInscriptionEquipButtonAnchorMax,
-                        "TXT_TUTORIAL_STEP_017_CONFIRM",
+                        TutorialInscriptionConfirmTextId(step),
                         false,
                         true);
                 default:
@@ -1576,13 +1904,13 @@ namespace SuperTower.Runtime.UI
                         TutorialActionKind.OpenInscriptionSlotPicker,
                         TutorialInscriptionSlotAnchorMin,
                         TutorialInscriptionSlotAnchorMax,
-                        "TXT_TUTORIAL_STEP_017",
+                        TutorialStepTextId(step),
                         false,
                         true);
             }
         }
 
-        private TutorialActionKind ResolveWindVagabondInscriptionTutorialActionKind()
+        private TutorialActionKind ResolveInscriptionTutorialActionKind()
         {
             if (FindChildRect(modalLayer, "BagInscriptionDetailPanel") != null)
             {
@@ -1595,6 +1923,21 @@ namespace SuperTower.Runtime.UI
             }
 
             return TutorialActionKind.OpenInscriptionSlotPicker;
+        }
+
+        private static string TutorialInscriptionSelectTextId(int step)
+        {
+            return step == 17 ? "TXT_TUTORIAL_STEP_017_SELECT" : TutorialStepTextId(step);
+        }
+
+        private static string TutorialInscriptionConfirmTextId(int step)
+        {
+            return step == 17 ? "TXT_TUTORIAL_STEP_017_CONFIRM" : TutorialStepTextId(step);
+        }
+
+        private static string TutorialStepTextId(int step)
+        {
+            return "TXT_TUTORIAL_STEP_" + step.ToString("D3");
         }
 
         private static string TutorialCharacterModelId(int step)
@@ -1617,7 +1960,7 @@ namespace SuperTower.Runtime.UI
                 case 39:
                 case 40:
                 case 41:
-                    return "char_sw_fire_warbear";
+                    return "char_sw_water_warbear";
                 case 31:
                 case 32:
                 case 33:
@@ -1626,7 +1969,7 @@ namespace SuperTower.Runtime.UI
                 case 48:
                 case 52:
                 case 53:
-                    return "char_sw_wind_imp";
+                    return "char_sw_water_imp";
                 default:
                     return string.Empty;
             }
@@ -1656,12 +1999,12 @@ namespace SuperTower.Runtime.UI
             {
                 case 17:
                 case 41:
-                    return "Defense";
+                    return "Weapon";
                 case 23:
-                    return "Support";
+                    return "Weapon";
                 case 33:
                 case 53:
-                    return "Attack";
+                    return "Weapon";
                 default:
                     return string.Empty;
             }
@@ -1698,26 +2041,26 @@ namespace SuperTower.Runtime.UI
                 case 17:
                     return !IsStageBossCleared(3);
                 case 19:
-                    return !IsStageBossCleared(3) || !IsTutorialCharacterAtLeastLevel("char_sw_wind_vagabond", 5) || !IsTutorialCharacterEquippedWithInscriptionType("char_sw_wind_vagabond", "Defense");
+                    return !IsStageBossCleared(3) || !IsTutorialCharacterAtLeastLevel("char_sw_wind_vagabond", 5) || !IsTutorialCharacterEquippedWithInscriptionType("char_sw_wind_vagabond", TutorialInscriptionType(17));
                 case 20:
                 case 21:
                 case 22:
                 case 23:
                     return !IsStageBossCleared(4);
                 case 25:
-                    return !IsStageBossCleared(4) || !IsTutorialCharacterAtLeastLevel("char_sw_wind_pixie", 5) || !IsTutorialCharacterEquippedWithInscriptionType("char_sw_wind_pixie", "Support");
+                    return !IsStageBossCleared(4) || !IsTutorialCharacterAtLeastLevel("char_sw_wind_pixie", 5) || !IsTutorialCharacterEquippedWithInscriptionType("char_sw_wind_pixie", TutorialInscriptionType(23));
                 case 26:
                 case 27:
-                    return !IsStageBossCleared(5) || FindPlayerCharacterByModel("char_sw_fire_warbear") == null;
+                    return !IsStageBossCleared(5) || FindPlayerCharacterByModel("char_sw_water_warbear") == null;
                 case 29:
-                    return !IsStageBossCleared(5) || !IsTutorialCharacterAtPosition("char_sw_fire_warbear", RuntimeGameRules.RowFront, 2);
+                    return !IsStageBossCleared(5) || !IsTutorialCharacterAtPosition("char_sw_water_warbear", RuntimeGameRules.RowFront, 2);
                 case 30:
                 case 31:
                 case 32:
                 case 33:
                     return !IsStageBossCleared(6);
                 case 35:
-                    return !IsStageBossCleared(6) || !IsTutorialCharacterAtLeastLevel("char_sw_fire_hellhound", 5) || !IsTutorialCharacterEquippedWithInscriptionType("char_sw_fire_hellhound", "Attack");
+                    return !IsStageBossCleared(6) || !IsTutorialCharacterAtLeastLevel("char_sw_fire_hellhound", 5) || !IsTutorialCharacterEquippedWithInscriptionType("char_sw_fire_hellhound", TutorialInscriptionType(33));
                 case 36:
                     return !IsStageBossCleared(7);
                 case 37:
@@ -1728,7 +2071,7 @@ namespace SuperTower.Runtime.UI
                 case 41:
                     return !IsStageBossCleared(8);
                 case 43:
-                    return !IsStageBossCleared(8) || !IsTutorialCharacterAtLeastLevel("char_sw_fire_warbear", 5) || !IsTutorialCharacterEquippedWithInscriptionType("char_sw_fire_warbear", "Defense");
+                    return !IsStageBossCleared(8) || !IsTutorialCharacterAtLeastLevel("char_sw_water_warbear", 5) || !IsTutorialCharacterEquippedWithInscriptionType("char_sw_water_warbear", TutorialInscriptionType(41));
                 case 44:
                     return !IsStageBossCleared(9);
                 case 45:
@@ -1736,9 +2079,9 @@ namespace SuperTower.Runtime.UI
                 case 46:
                 case 47:
                 case 48:
-                    return !IsStageBossCleared(10) || FindPlayerCharacterByModel("char_sw_wind_imp") == null;
+                    return !IsStageBossCleared(10) || FindPlayerCharacterByModel("char_sw_water_imp") == null;
                 case 50:
-                    return !IsStageBossCleared(10) || !IsTutorialCharacterAtLeastLevel("char_sw_wind_imp", 5);
+                    return !IsStageBossCleared(10) || !IsTutorialCharacterAtLeastLevel("char_sw_water_imp", 5);
                 case 51:
                 case 52:
                 case 53:
@@ -1757,8 +2100,8 @@ namespace SuperTower.Runtime.UI
         {
             return runtime != null
                 && runtime.State != null
-                && runtime.State.CurrentStage == stage
-                && runtime.State.TowerNextStageReady;
+                && (runtime.State.CurrentStage > stage
+                    || runtime.State.CurrentStage == stage && runtime.State.TowerNextStageReady);
         }
 
         private bool IsTutorialStepTemporarilyHidden(int step)
@@ -1805,13 +2148,43 @@ namespace SuperTower.Runtime.UI
             var actionKind = GetTutorialAction(step).Kind;
             if (actionKind == TutorialActionKind.AdvanceNextStage)
             {
-                if (nextTowerStageButtonRect != null)
-                {
-                    TryResolveRectTransformAnchors(nextTowerStageButtonRect, ref anchorMin, ref anchorMax, 8f, 8f);
-                    return;
-                }
+                TryResolveNextStageButtonAnchors(ref anchorMin, ref anchorMax);
+                return;
+            }
 
-                TryResolveNamedRectAnchors("NextTowerStageButton", ref anchorMin, ref anchorMax, 8f, 8f);
+            if (actionKind == TutorialActionKind.OpenRolePanel)
+            {
+                TryResolveBottomNavButtonAnchors(MainPanel.Role, ref anchorMin, ref anchorMax);
+                return;
+            }
+
+            if (actionKind == TutorialActionKind.OpenTeamPanel)
+            {
+                TryResolveBottomNavButtonAnchors(MainPanel.Team, ref anchorMin, ref anchorMax);
+                return;
+            }
+
+            if (actionKind == TutorialActionKind.ReturnTower)
+            {
+                TryResolveBottomNavButtonAnchors(MainPanel.Tower, ref anchorMin, ref anchorMax);
+                return;
+            }
+
+            if (actionKind == TutorialActionKind.OpenBattleStats)
+            {
+                TryResolveNamedRectAnchors("BattleStatsButton", ref anchorMin, ref anchorMax, 8f, 8f);
+                return;
+            }
+
+            if (actionKind == TutorialActionKind.UseBattleSpeed)
+            {
+                TryResolveNamedRectAnchors("BattleSpeedButton", ref anchorMin, ref anchorMax, 8f, 8f);
+                return;
+            }
+
+            if (actionKind == TutorialActionKind.UpgradeCharacter)
+            {
+                TryResolveNamedRectAnchors("CharacterDetailUpgradeButton", ref anchorMin, ref anchorMax, 8f, 8f);
                 return;
             }
 
@@ -1823,11 +2196,13 @@ namespace SuperTower.Runtime.UI
 
             if (actionKind == TutorialActionKind.SelectInscriptionCandidate)
             {
-                if (tutorialInscriptionCandidateRect != null)
+                if (tutorialInscriptionCandidateRect != null
+                    && TryResolveRectTransformAnchors(tutorialInscriptionCandidateRect, ref anchorMin, ref anchorMax, 10f, 10f))
                 {
-                    TryResolveRectTransformAnchors(tutorialInscriptionCandidateRect, ref anchorMin, ref anchorMax, 10f, 10f);
+                    return;
                 }
 
+                TryResolveNamedRectAnchors("TutorialInscriptionCandidate", ref anchorMin, ref anchorMax, 10f, 10f);
                 return;
             }
 
@@ -1841,6 +2216,12 @@ namespace SuperTower.Runtime.UI
                 return;
             }
 
+            if (actionKind == TutorialActionKind.MoveCharacterToFrontMiddle)
+            {
+                TryResolveTutorialTeamDragAnchors(step, ref anchorMin, ref anchorMax);
+                return;
+            }
+
             if (actionKind != TutorialActionKind.SelectCharacter)
             {
                 return;
@@ -1849,18 +2230,37 @@ namespace SuperTower.Runtime.UI
             TryResolveRoleRosterCardAnchors(TutorialCharacterModelId(step), ref anchorMin, ref anchorMax);
         }
 
+        private bool TryResolveBottomNavButtonAnchors(MainPanel panel, ref Vector2 anchorMin, ref Vector2 anchorMax)
+        {
+            return TryResolveNamedRectAnchors(GetBottomNavButtonRectName(panel), ref anchorMin, ref anchorMax, 8f, 8f);
+        }
+
+        private bool TryResolveNextStageButtonAnchors(ref Vector2 anchorMin, ref Vector2 anchorMax)
+        {
+            if (nextTowerStageButtonRect != null
+                && TryResolveRectTransformAnchors(nextTowerStageButtonRect, ref anchorMin, ref anchorMax, 8f, 8f))
+            {
+                return true;
+            }
+
+            return TryResolveNamedRectAnchors("NextTowerStageButton", ref anchorMin, ref anchorMax, 8f, 8f);
+        }
+
         private bool TryResolveTutorialInscriptionSlotAnchors(int step, ref Vector2 anchorMin, ref Vector2 anchorMax)
         {
-            var character = FindPlayerCharacterByModel(TutorialCharacterModelId(step));
-            var slot = FindTutorialInscriptionSlot(character, TutorialInscriptionType(step));
-            if (character == null || slot == null)
+            if (!TryFindTutorialInscriptionSlotTarget(step, out var character, out var slot))
             {
                 return false;
             }
 
             var key = TutorialInscriptionSlotKey(character.InstanceId, slot.SlotIndex);
-            return tutorialInscriptionSlotRectByKey.TryGetValue(key, out var rect)
-                && TryResolveRectTransformAnchors(rect, ref anchorMin, ref anchorMax, 8f, 8f);
+            if (tutorialInscriptionSlotRectByKey.TryGetValue(key, out var rect)
+                && TryResolveRectTransformAnchors(rect, ref anchorMin, ref anchorMax, 8f, 8f))
+            {
+                return true;
+            }
+
+            return TryResolveNamedRectAnchors("TutorialInscriptionSlot", ref anchorMin, ref anchorMax, 8f, 8f);
         }
 
         private static string TutorialInscriptionSlotKey(string characterInstanceId, int slotIndex)
@@ -1872,18 +2272,46 @@ namespace SuperTower.Runtime.UI
 
         private bool TryResolveNamedRectAnchors(string rectName, ref Vector2 anchorMin, ref Vector2 anchorMax, float horizontalPaddingPixels, float verticalPaddingPixels)
         {
-            if (string.IsNullOrWhiteSpace(rectName) || contentRoot == null)
+            if (string.IsNullOrWhiteSpace(rectName))
             {
                 return false;
             }
 
-            var rect = FindChildRect(contentRoot, rectName);
+            var rect = FindTutorialAnchorRect(rectName);
             if (rect == null)
             {
                 return false;
             }
 
             return TryResolveRectTransformAnchors(rect, ref anchorMin, ref anchorMax, horizontalPaddingPixels, verticalPaddingPixels);
+        }
+
+        private RectTransform FindTutorialAnchorRect(string rectName)
+        {
+            if (string.IsNullOrWhiteSpace(rectName))
+            {
+                return null;
+            }
+
+            var roots = new[]
+            {
+                contentRoot,
+                navRoot,
+                statusRoot,
+                modalLayer,
+                tutorialLayer,
+            };
+
+            for (var i = 0; i < roots.Length; i++)
+            {
+                var rect = FindChildRect(roots[i], rectName);
+                if (rect != null)
+                {
+                    return rect;
+                }
+            }
+
+            return null;
         }
 
         private bool TryResolveRoleRosterCardAnchors(string modelId, ref Vector2 anchorMin, ref Vector2 anchorMax)
@@ -1893,10 +2321,33 @@ namespace SuperTower.Runtime.UI
                 || !roleRosterCardByModelId.TryGetValue(modelId, out var card)
                 || card == null)
             {
-                return false;
+                return TryResolveNamedRectAnchors(GetRoleRosterCardRectName(modelId), ref anchorMin, ref anchorMax, 10f, 10f);
             }
 
-            return TryResolveRectTransformAnchors(card, ref anchorMin, ref anchorMax, 10f, 10f);
+            return TryResolveRectTransformAnchors(card, ref anchorMin, ref anchorMax, 10f, 10f)
+                || TryResolveNamedRectAnchors(GetRoleRosterCardRectName(modelId), ref anchorMin, ref anchorMax, 10f, 10f);
+        }
+
+        private static string GetRoleRosterCardRectName(string modelId)
+        {
+            return "RoleRosterCard_" + SanitizeRectName(modelId);
+        }
+
+        private static string SanitizeRectName(string value)
+        {
+            if (string.IsNullOrWhiteSpace(value))
+            {
+                return string.Empty;
+            }
+
+            var builder = new StringBuilder(value.Length);
+            for (var i = 0; i < value.Length; i++)
+            {
+                var c = value[i];
+                builder.Append(char.IsLetterOrDigit(c) ? c : '_');
+            }
+
+            return builder.ToString();
         }
 
         private bool TryResolveRectTransformAnchors(RectTransform rectTransform, ref Vector2 anchorMin, ref Vector2 anchorMax, float horizontalPaddingPixels, float verticalPaddingPixels)
@@ -1963,6 +2414,18 @@ namespace SuperTower.Runtime.UI
 
             tutorialHandTransform = pointer;
             tutorialHandAnimationCoroutine = StartCoroutine(AnimateTutorialPointer(pointer, ripple, pulse));
+        }
+
+        private void StartTutorialDragPathAnimation(RectTransform pointer, RectTransform ripple, RectTransform pulse, Vector2 anchorMin, Vector2 anchorMax)
+        {
+            StopTutorialHandAnimation();
+            if (pointer == null)
+            {
+                return;
+            }
+
+            tutorialHandTransform = pointer;
+            tutorialHandAnimationCoroutine = StartCoroutine(AnimateTutorialDragPath(pointer, ripple, pulse, anchorMin, anchorMax));
         }
 
         private void StopTutorialHandAnimation()
@@ -2066,6 +2529,53 @@ namespace SuperTower.Runtime.UI
             }
         }
 
+        private IEnumerator AnimateTutorialDragPath(RectTransform pointer, RectTransform ripple, RectTransform pulse, Vector2 anchorMin, Vector2 anchorMax)
+        {
+            var frame = 0;
+            const int dragLoopFrames = 20;
+            const int dragRippleFrames = 10;
+            while (pointer != null && pointer.gameObject != null)
+            {
+                var phase = (frame % dragLoopFrames) / (float)dragLoopFrames;
+                var movePhase = Mathf.Clamp01(phase / 0.75f);
+                var eased = Mathf.SmoothStep(0f, 1f, movePhase);
+                var start = new Vector2(0.18f, 0.18f);
+                var end = new Vector2(0.82f, 0.68f);
+                var normalized = Vector2.Lerp(start, end, eased);
+                pointer.anchorMin = normalized;
+                pointer.anchorMax = normalized;
+                pointer.anchoredPosition = new Vector2(28f, -31f);
+                pointer.localScale = phase < 0.10f ? new Vector3(0.94f, 0.94f, 1f) : Vector3.one;
+                pointer.localRotation = Quaternion.Euler(0f, 0f, -26f);
+
+                var cycle = frame % dragRippleFrames;
+                if (ripple != null)
+                {
+                    ripple.anchorMin = normalized;
+                    ripple.anchorMax = normalized;
+                    ripple.anchoredPosition = Vector2.zero;
+                }
+
+                if (pulse != null)
+                {
+                    pulse.anchorMin = normalized;
+                    pulse.anchorMax = normalized;
+                    pulse.anchoredPosition = Vector2.zero;
+                }
+
+                ApplyTutorialDragRippleFrame(ripple, cycle);
+                ApplyTutorialDragPulseFrame(pulse, cycle);
+                frame = (frame + 1) % dragLoopFrames;
+                yield return new WaitForSeconds(TutorialHandAnimationFrameSeconds);
+            }
+
+            tutorialHandAnimationCoroutine = null;
+            if (tutorialHandTransform == pointer)
+            {
+                tutorialHandTransform = null;
+            }
+        }
+
         private static void ApplyTutorialTapRippleFrame(RectTransform ripple, int frame)
         {
             if (ripple == null)
@@ -2122,6 +2632,38 @@ namespace SuperTower.Runtime.UI
             }
         }
 
+        private static void ApplyTutorialDragRippleFrame(RectTransform ripple, int frame)
+        {
+            if (ripple == null)
+            {
+                return;
+            }
+
+            var image = ripple.GetComponent<Image>();
+            var t = (frame % 10) / 9f;
+            ripple.sizeDelta = new Vector2(Mathf.Lerp(52f, 96f, t), Mathf.Lerp(52f, 96f, t));
+            if (image != null)
+            {
+                image.color = new Color(1f, 0.86f, 0.25f, Mathf.Lerp(0.86f, 0.16f, t));
+            }
+        }
+
+        private static void ApplyTutorialDragPulseFrame(RectTransform pulse, int frame)
+        {
+            if (pulse == null)
+            {
+                return;
+            }
+
+            var image = pulse.GetComponent<Image>();
+            var t = (frame % 10) / 9f;
+            pulse.sizeDelta = new Vector2(Mathf.Lerp(30f, 58f, t), Mathf.Lerp(30f, 58f, t));
+            if (image != null)
+            {
+                image.color = new Color(1f, 0.98f, 0.68f, Mathf.Lerp(0.92f, 0.08f, t));
+            }
+        }
+
         private static Vector2 TutorialPanelAnchorMin(int step)
         {
             switch (step)
@@ -2161,6 +2703,152 @@ namespace SuperTower.Runtime.UI
             return new Vector2((min.x + max.x) * 0.5f, (min.y + max.y) * 0.5f);
         }
 
+        private static Vector2 ResolveTutorialPanelAnchor(TutorialActionKind actionKind, int step, Vector2 targetMin, Vector2 targetMax, Vector2 bubbleSize)
+        {
+            var targetCenter = new Vector2((targetMin.x + targetMax.x) * 0.5f, (targetMin.y + targetMax.y) * 0.5f);
+            var targetWidth = Math.Max(0.01f, targetMax.x - targetMin.x);
+            var targetHeight = Math.Max(0.01f, targetMax.y - targetMin.y);
+            var halfWidth = TutorialBubbleAnchorWidth(bubbleSize) * 0.5f;
+            var halfHeight = TutorialBubbleAnchorHeight(bubbleSize) * 0.5f;
+            var gapX = Math.Max(0.08f, targetWidth * 0.5f + 0.06f);
+            var gapY = Math.Max(0.08f, targetHeight * 0.5f + 0.055f);
+
+            if (actionKind == TutorialActionKind.ConfirmInscriptionEquip)
+            {
+                var detailSafeCandidates = new[]
+                {
+                    new Vector2(targetMax.x + halfWidth + gapX, targetCenter.y),
+                    new Vector2(targetMin.x - halfWidth - gapX, targetCenter.y),
+                    new Vector2(targetCenter.x, targetMin.y - halfHeight - gapY),
+                };
+
+                for (var i = 0; i < detailSafeCandidates.Length; i++)
+                {
+                    var detailSafeAnchor = ReserveTutorialNpcSpace(detailSafeCandidates[i], targetMin, targetMax, halfWidth);
+                    if (!TutorialBubbleOverlapsTarget(detailSafeAnchor, halfWidth, halfHeight, targetMin, targetMax))
+                    {
+                        return ClampTutorialBubbleAnchor(detailSafeAnchor, halfWidth, halfHeight);
+                    }
+                }
+            }
+
+            var anchor = TutorialPanelAnchor(step);
+            if (targetCenter.y < 0.22f)
+            {
+                anchor = new Vector2(targetCenter.x, targetMax.y + halfHeight + gapY);
+            }
+            else if (targetCenter.y > 0.76f)
+            {
+                anchor = new Vector2(targetCenter.x, targetMin.y - halfHeight - gapY);
+            }
+            else if (targetCenter.x > 0.64f)
+            {
+                anchor = new Vector2(targetMin.x - halfWidth - gapX, targetCenter.y);
+            }
+            else if (targetCenter.x < 0.36f)
+            {
+                anchor = new Vector2(targetMax.x + halfWidth + gapX, targetCenter.y);
+            }
+            else
+            {
+                anchor = new Vector2(targetCenter.x, targetMax.y + halfHeight + gapY);
+            }
+
+            var preferredAnchor = ReserveTutorialNpcSpace(anchor, targetMin, targetMax, halfWidth);
+            if (!TutorialBubbleOverlapsTarget(preferredAnchor, halfWidth, halfHeight, targetMin, targetMax))
+            {
+                return ClampTutorialBubbleAnchor(preferredAnchor, halfWidth, halfHeight);
+            }
+
+            var candidates = new[]
+            {
+                new Vector2(targetCenter.x, targetMax.y + halfHeight + gapY),
+                new Vector2(targetCenter.x, targetMin.y - halfHeight - gapY),
+                new Vector2(targetMax.x + halfWidth + gapX, targetCenter.y),
+                new Vector2(targetMin.x - halfWidth - gapX, targetCenter.y),
+                TutorialPanelAnchor(step),
+            };
+
+            for (var i = 0; i < candidates.Length; i++)
+            {
+                var candidate = ReserveTutorialNpcSpace(candidates[i], targetMin, targetMax, halfWidth);
+                if (!TutorialBubbleOverlapsTarget(candidate, halfWidth, halfHeight, targetMin, targetMax))
+                {
+                    return ClampTutorialBubbleAnchor(candidate, halfWidth, halfHeight);
+                }
+            }
+
+            return ClampTutorialBubbleAnchor(ReserveTutorialNpcSpace(candidates[0], targetMin, targetMax, halfWidth), halfWidth, halfHeight);
+        }
+
+        private static bool ShouldMirrorTutorialBubble(Vector2 targetMin, Vector2 targetMax)
+        {
+            return (targetMin.x + targetMax.x) * 0.5f < 0.5f;
+        }
+
+        private static Vector2 ResolveTutorialNpcAnchor(Vector2 panelAnchor, Vector2 bubbleSize, bool mirror)
+        {
+            var halfWidth = TutorialBubbleAnchorWidth(bubbleSize) * 0.5f;
+            var npcWidth = TutorialNpcSpriteSize / TutorialReferenceScreenWidth;
+            var npcHalfHeight = TutorialNpcSpriteSize / TutorialReferenceScreenHeight * 0.5f;
+            var anchor = mirror
+                ? new Vector2(panelAnchor.x + halfWidth + npcWidth * 0.86f, panelAnchor.y)
+                : new Vector2(panelAnchor.x - halfWidth - npcWidth * 0.86f, panelAnchor.y);
+
+            anchor.x = mirror
+                ? Mathf.Clamp(anchor.x, npcWidth + 0.02f, 0.98f)
+                : Mathf.Clamp(anchor.x, 0.02f, 1f - npcWidth - 0.02f);
+            anchor.y = Mathf.Clamp(anchor.y, npcHalfHeight + 0.02f, 1f - npcHalfHeight - 0.02f);
+            return anchor;
+        }
+
+        private static Vector2 ReserveTutorialNpcSpace(Vector2 anchor, Vector2 targetMin, Vector2 targetMax, float halfWidth)
+        {
+            var mirror = ShouldMirrorTutorialBubble(targetMin, targetMax);
+            var npcWidth = TutorialNpcSpriteSize / TutorialReferenceScreenWidth;
+            if (mirror)
+            {
+                anchor.x = Mathf.Min(anchor.x, 1f - halfWidth - npcWidth - 0.02f);
+            }
+            else
+            {
+                anchor.x = Mathf.Max(anchor.x, halfWidth + npcWidth + 0.02f);
+            }
+
+            return anchor;
+        }
+
+        private static bool TutorialBubbleOverlapsTarget(Vector2 anchor, float halfWidth, float halfHeight, Vector2 targetMin, Vector2 targetMax)
+        {
+            var clamped = ClampTutorialBubbleAnchor(anchor, halfWidth, halfHeight);
+            const float safety = 0.012f;
+            var bubbleMin = new Vector2(clamped.x - halfWidth - safety, clamped.y - halfHeight - safety);
+            var bubbleMax = new Vector2(clamped.x + halfWidth + safety, clamped.y + halfHeight + safety);
+            var expandedTargetMin = new Vector2(targetMin.x - safety, targetMin.y - safety);
+            var expandedTargetMax = new Vector2(targetMax.x + safety, targetMax.y + safety);
+            return bubbleMin.x < expandedTargetMax.x
+                && bubbleMax.x > expandedTargetMin.x
+                && bubbleMin.y < expandedTargetMax.y
+                && bubbleMax.y > expandedTargetMin.y;
+        }
+
+        private static Vector2 ClampTutorialBubbleAnchor(Vector2 anchor, float halfWidth, float halfHeight)
+        {
+            return new Vector2(
+                Mathf.Clamp(anchor.x, halfWidth + 0.02f, 1f - halfWidth - 0.02f),
+                Mathf.Clamp(anchor.y, halfHeight + 0.02f, 1f - halfHeight - 0.02f));
+        }
+
+        private static float TutorialBubbleAnchorWidth(Vector2 bubbleSize)
+        {
+            return Math.Max(0.01f, bubbleSize.x / TutorialReferenceScreenWidth);
+        }
+
+        private static float TutorialBubbleAnchorHeight(Vector2 bubbleSize)
+        {
+            return Math.Max(0.01f, bubbleSize.y / TutorialReferenceScreenHeight);
+        }
+
         private static float EstimateTutorialBubbleHeight(string text)
         {
             var content = string.IsNullOrWhiteSpace(text) ? string.Empty : text;
@@ -2173,7 +2861,7 @@ namespace SuperTower.Runtime.UI
 
             lineCount = Math.Max(2, lineCount);
             var lineSpacingPadding = Math.Max(0, lineCount - 1) * TutorialBubbleTextLineHeight * (TutorialTipTextLineSpacing - 1f);
-            return Math.Max(TutorialBubbleMinHeight, TutorialBubbleVerticalPadding * 2f + lineCount * TutorialBubbleTextLineHeight + lineSpacingPadding);
+            return Math.Max(TutorialBubbleMinHeight, TutorialBubbleTopPadding + TutorialBubbleBottomPadding + lineCount * TutorialBubbleTextLineHeight + lineSpacingPadding);
         }
 
         private static string WrapTutorialText(string text)
@@ -2201,6 +2889,40 @@ namespace SuperTower.Runtime.UI
             }
 
             return builder.ToString();
+        }
+
+        private static string HighlightTutorialText(string text)
+        {
+            if (string.IsNullOrWhiteSpace(text))
+            {
+                return string.Empty;
+            }
+
+            var highlighted = text;
+            var terms = new[]
+            {
+                "升级",
+                "下一层",
+                "装备",
+                "装备",
+                "返回主界面",
+                "角色",
+                "技能",
+                "战斗统计",
+                "2倍速",
+                "3级",
+                "5级",
+                "首领",
+                "金币",
+                "钻石"
+            };
+
+            for (var i = 0; i < terms.Length; i++)
+            {
+                highlighted = highlighted.Replace(terms[i], "<color=#F4B23A>" + terms[i] + "</color>");
+            }
+
+            return highlighted;
         }
 
         private static void AppendWrappedTutorialLine(StringBuilder builder, string line, float maxLineUnits)
@@ -2265,21 +2987,6 @@ namespace SuperTower.Runtime.UI
                     return new Vector2(0.72f, 0.50f);
                 default:
                     return new Vector2(0.71f, 0.72f);
-            }
-        }
-
-        private static Vector2 TutorialNpcAnchor(int step)
-        {
-            switch (step)
-            {
-                case 1:
-                case 2:
-                case 3:
-                    return new Vector2(0.02f, 0.235f);
-                case 4:
-                    return new Vector2(0.02f, 0.155f);
-                default:
-                    return new Vector2(0.02f, 0.65f);
             }
         }
 

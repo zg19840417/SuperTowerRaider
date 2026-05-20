@@ -1450,9 +1450,11 @@ namespace SuperTower.Runtime.UI
                 StartNormalHitCardReaction(view, isEndingFatalDeath);
             }
 
-            floatingNumberCoroutines.Add(StartCoroutine(isCritical || !isHeal && hasValue && !isGaugeChange
-                ? DamageFloatingNumber(view.Root, label, color, floatingSlot)
-                : FloatingNumber(view.Root, label, color, PlaneBattleFloatingTextFontSize, floatingSlot)));
+            floatingNumberCoroutines.Add(StartCoroutine(isCritical
+                ? CriticalDamageFloatingNumber(view.Root, label, floatingSlot)
+                : !isHeal && hasValue && !isGaugeChange
+                    ? DamageFloatingNumber(view.Root, label, color, floatingSlot)
+                    : FloatingNumber(view.Root, label, color, PlaneBattleFloatingTextFontSize, floatingSlot)));
             if (change.DisplayEvent == "GhostStart")
             {
                 StartBattleFeedbackCoroutine(GhostDeathCard(view));
@@ -2029,7 +2031,7 @@ namespace SuperTower.Runtime.UI
                 return "DebuffSpeed";
             }
 
-            if (IsEffectType(effect, "FinalDamageTakenPercent") && effect.Value > 0f || IsEffectType(effect, "BrandDamageTaken"))
+            if (IsEffectType(effect, "FinalDamageTakenPercent") && effect.Value > 0f)
             {
                 return "DebuffVulnerable";
             }
@@ -2065,12 +2067,7 @@ namespace SuperTower.Runtime.UI
             {
                 if (change.DisplayEvent == "Gauge")
                 {
-                    return "琛屽姩+" + change.Value;
-                }
-
-                if (string.Equals(change.DisplayText, "格挡", StringComparison.Ordinal))
-                {
-                    return "鏍兼尅-" + change.Value;
+                    return "行动+" + change.Value;
                 }
 
                 return (isHeal ? "+" : "-") + change.Value;
@@ -2078,7 +2075,7 @@ namespace SuperTower.Runtime.UI
 
             if (change.DisplayEvent == "Gauge" && change.Value < 0)
             {
-                return "治疗" + change.Value;
+                return "行动" + change.Value;
             }
 
             if (!string.IsNullOrWhiteSpace(change.DisplayTextId))
@@ -2093,7 +2090,7 @@ namespace SuperTower.Runtime.UI
         {
             return !isHeal
                 && hasValue
-                && string.Equals(change.DisplayText, "复活", StringComparison.Ordinal);
+                && string.Equals(change.DisplayText, "暴击", StringComparison.Ordinal);
         }
 
         private void UpdateBattleStatusIcons(BattleUnitView view, BattleTargetChangeLog change)
@@ -2261,11 +2258,6 @@ namespace SuperTower.Runtime.UI
                 return new Color(1f, 0.82f, 0.16f, 1f);
             }
 
-            if (string.Equals(change.DisplayText, "格挡", StringComparison.Ordinal))
-            {
-                return new Color(0.42f, 0.78f, 1f, 1f);
-            }
-
             if (change.DisplayKind == "Buff")
             {
                 return new Color(0.25f, 0.55f, 1f, 1f);
@@ -2333,12 +2325,17 @@ namespace SuperTower.Runtime.UI
             activeAnimatedOriginalRotation = actorRoot.localEulerAngles;
 
             var reference = cardReference != null ? cardReference : actorRoot;
-            var corners = new Vector3[4];
-            reference.GetWorldCorners(corners);
-            var localMin = (Vector2)battleAnimationLayer.InverseTransformPoint(corners[0]);
-            var localMax = (Vector2)battleAnimationLayer.InverseTransformPoint(corners[2]);
-            var localCenter = (localMin + localMax) * 0.5f;
-            var localSize = localMax - localMin;
+            var referenceCorners = new Vector3[4];
+            reference.GetWorldCorners(referenceCorners);
+            var referenceLocalMin = (Vector2)battleAnimationLayer.InverseTransformPoint(referenceCorners[0]);
+            var referenceLocalMax = (Vector2)battleAnimationLayer.InverseTransformPoint(referenceCorners[2]);
+            var localSize = referenceLocalMax - referenceLocalMin;
+
+            var actorCorners = new Vector3[4];
+            actorRoot.GetWorldCorners(actorCorners);
+            var actorLocalMin = (Vector2)battleAnimationLayer.InverseTransformPoint(actorCorners[0]);
+            var actorLocalMax = (Vector2)battleAnimationLayer.InverseTransformPoint(actorCorners[2]);
+            var localCenter = (actorLocalMin + actorLocalMax) * 0.5f;
 
             actorRoot.SetParent(battleAnimationLayer, false);
             actorRoot.SetAsLastSibling();
@@ -2574,7 +2571,7 @@ namespace SuperTower.Runtime.UI
                 var t = Mathf.Clamp01(elapsed / duration);
                 var local = Vector2.Lerp(start, end, t);
                 root.anchoredPosition = local;
-                root.localScale = Vector3.one;
+                root.localScale = Vector3.one * 0.85f;
                 var alpha = 1f;
                 UpdateSkillVfxParticles(pixels, t, alpha);
                 yield return null;
@@ -2621,7 +2618,7 @@ namespace SuperTower.Runtime.UI
                 var t = Mathf.Clamp01(elapsed / BattleVfxDropSeconds);
                 var slamT = EaseInCubic(Mathf.Clamp01(t / 0.74f));
                 root.anchoredPosition = Vector2.Lerp(start, target, slamT);
-                root.localScale = Vector3.one * Mathf.Lerp(1.28f, 1.52f, Mathf.Sin(Mathf.Clamp01(t) * Mathf.PI));
+                root.localScale = Vector3.one * Mathf.Lerp(1.08f, 1.28f, Mathf.Sin(Mathf.Clamp01(t) * Mathf.PI));
                 var alpha = t < 0.84f ? 1f : 1f - (t - 0.84f) / 0.16f;
                 UpdateSkillVfxParticles(pixels, t, alpha);
                 yield return null;

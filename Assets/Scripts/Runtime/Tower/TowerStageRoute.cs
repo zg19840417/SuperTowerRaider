@@ -83,9 +83,9 @@ namespace SuperTower.Runtime.Tower
 
         private static int GetProgressionEnemyLevel(int stageId, int unitIndex)
         {
-            var levels = new[] { 6, 6, 5, 5, 5 };
-            var priority = new[] { 2, 3, 4, 0, 1 };
-            var increments = stageId - 11;
+            var levels = new[] { 4, 4, 4, 4, 4 };
+            var priority = new[] { 0, 1, 2, 3, 4 };
+            var increments = stageId - 16;
             for (var i = 0; i < increments; i++)
             {
                 var slot = -1;
@@ -119,25 +119,35 @@ namespace SuperTower.Runtime.Tower
                 case 1:
                     return unitIndex == 0 ? 1 : 0;
                 case 2:
-                    return unitIndex <= 1 ? 2 : 0;
+                    return unitIndex <= 1 ? 1 : 0;
                 case 3:
-                    return unitIndex <= 2 ? 3 : 0;
+                    return unitIndex <= 1 ? 1 : unitIndex == 2 ? 2 : 0;
                 case 4:
-                    return unitIndex <= 2 ? 4 : 0;
+                    return unitIndex == 0 ? 1 : unitIndex <= 2 ? 2 : 0;
                 case 5:
-                    return unitIndex <= 1 ? 4 : unitIndex == 2 ? 5 : 0;
+                    return unitIndex <= 2 ? 2 : 0;
                 case 6:
-                    return unitIndex <= 1 ? 4 : unitIndex <= 3 ? 5 : 0;
+                    return unitIndex <= 3 ? 2 : 0;
                 case 7:
-                    return unitIndex == 0 ? 4 : unitIndex <= 3 ? 5 : 0;
+                    return unitIndex == 0 ? 3 : unitIndex <= 3 ? 2 : 0;
                 case 8:
-                    return unitIndex <= 3 ? 5 : 0;
+                    return unitIndex <= 1 ? 3 : unitIndex <= 3 ? 2 : 0;
                 case 9:
-                    return unitIndex == 0 ? 6 : unitIndex <= 3 ? 5 : 0;
+                    return unitIndex <= 2 ? 3 : unitIndex == 3 ? 2 : 0;
                 case 10:
-                    return unitIndex <= 1 ? 6 : unitIndex <= 3 ? 5 : 0;
+                    return unitIndex <= 3 ? 3 : 0;
                 case 11:
-                    return unitIndex <= 1 ? 6 : unitIndex <= 4 ? 5 : 0;
+                    return unitIndex <= 4 ? 3 : 0;
+                case 12:
+                    return unitIndex == 0 ? 4 : unitIndex <= 4 ? 3 : 0;
+                case 13:
+                    return unitIndex <= 1 ? 4 : unitIndex <= 4 ? 3 : 0;
+                case 14:
+                    return unitIndex <= 2 ? 4 : unitIndex <= 4 ? 3 : 0;
+                case 15:
+                    return unitIndex <= 3 ? 4 : unitIndex == 4 ? 3 : 0;
+                case 16:
+                    return unitIndex <= 4 ? 4 : 0;
                 default:
                     return 0;
             }

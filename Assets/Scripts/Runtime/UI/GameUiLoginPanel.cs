@@ -40,7 +40,6 @@ namespace SuperTower.Runtime.UI
             }
 
             RefreshAll();
-            BuildUnlockAllButtonOverlay();
             EnsureTowerAutomationRunning();
         }
 
@@ -54,11 +53,6 @@ namespace SuperTower.Runtime.UI
             ClearChildren(loginLayer);
             loginLayer.gameObject.SetActive(true);
             loginLayer.SetAsLastSibling();
-            if (unlockAllButtonRoot != null)
-            {
-                unlockAllButtonRoot.SetAsLastSibling();
-                loginLayer.SetAsLastSibling();
-            }
 
             var background = CreatePanel(loginLayer, "LoginBackground", new Color(0.055f, 0.072f, 0.078f, 1f));
             Stretch(background);

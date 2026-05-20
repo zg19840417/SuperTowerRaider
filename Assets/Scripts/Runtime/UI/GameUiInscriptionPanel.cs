@@ -93,7 +93,11 @@ namespace SuperTower.Runtime.UI
                 CreateInscriptionDetailView(book, null, false),
                 "InscriptionBookDetail",
                 HideDetailModal,
-                null);
+                book == null ? null : new List<InscriptionDetailAction>
+                {
+                    new InscriptionDetailAction(Tr("TXT_INSCRIPTION_UPGRADE_BUTTON"), AccentColor, delegate { UpgradeBagInscription(book.InstanceId); }),
+                    new InscriptionDetailAction(Tr("TXT_UI_CLOSE"), CardColor, HideDetailModal),
+                });
         }
 
         private void ShowInscriptionDetailModal(
@@ -120,10 +124,13 @@ namespace SuperTower.Runtime.UI
             var hasActions = actions != null && actions.Count > 0;
             var displayQualityId = GetInscriptionDisplayQualityId(inscription);
             var panel = CreatePanel(modalLayer, namePrefix + "Panel", PanelColor);
-            panel.anchorMin = hasActions ? new Vector2(0.06f, 0.08f) : new Vector2(0.06f, 0.14f);
-            panel.anchorMax = hasActions ? new Vector2(0.94f, 0.92f) : new Vector2(0.94f, 0.88f);
-            panel.offsetMin = Vector2.zero;
-            panel.offsetMax = Vector2.zero;
+            panel.anchorMin = new Vector2(0.5f, 0.5f);
+            panel.anchorMax = new Vector2(0.5f, 0.5f);
+            panel.pivot = new Vector2(0.5f, 0.5f);
+            var panelWidth = 720f;
+            var panelHeight = hasActions ? 700f : 580f;
+            panel.sizeDelta = new Vector2(panelWidth, panelHeight);
+            panel.anchoredPosition = hasActions ? new Vector2(0f, 0f) : new Vector2(0f, 52f);
 
             var panelImage = panel.GetComponent<Image>();
             panelImage.sprite = GetBattleCardShapeSprite();
@@ -170,7 +177,7 @@ namespace SuperTower.Runtime.UI
 
             var title = AddText(titleStack, FormatInscriptionTitle(inscription), 34, FontStyle.Bold, TextColor, TextAnchor.MiddleLeft);
             SetFixedHeightLayout(title.rectTransform, 42f);
-            var subtitle = AddText(titleStack, FormatInscriptionType(inscription.InscriptionType) + "印记", 30, FontStyle.Bold, MutedTextColor, TextAnchor.MiddleLeft);
+            var subtitle = AddText(titleStack, FormatInscriptionType(inscription.InscriptionType) + "装备", 30, FontStyle.Bold, MutedTextColor, TextAnchor.MiddleLeft);
             SetFixedHeightLayout(subtitle.rectTransform, 34f);
 
             var closeHotZone = CreateContainer(header, "InscriptionDetailCloseHotZone");
@@ -184,19 +191,19 @@ namespace SuperTower.Runtime.UI
             AddTextOutline(closeText);
 
             var body = CreatePanel(panel, "InscriptionDetailBody", new Color(0.055f, 0.040f, 0.026f, 0.58f));
-            body.anchorMin = new Vector2(0f, 0f);
-            body.anchorMax = new Vector2(1f, 1f);
-            body.offsetMin = new Vector2(22f, hasActions ? 118f : 22f);
-            body.offsetMax = new Vector2(-22f, -126f);
+            body.anchorMin = Vector2.zero;
+            body.anchorMax = Vector2.one;
+            body.offsetMin = new Vector2(22f, hasActions ? 124f : 22f);
+            body.offsetMax = new Vector2(-22f, -132f);
             var bodyLayout = body.gameObject.AddComponent<VerticalLayoutGroup>();
             bodyLayout.padding = new RectOffset(10, 10, 10, 10);
-            bodyLayout.spacing = 10f;
+            bodyLayout.spacing = 14f;
             bodyLayout.childControlWidth = true;
             bodyLayout.childControlHeight = true;
             bodyLayout.childForceExpandHeight = false;
 
             var statLines = BuildInscriptionStatLines(inscription);
-            AddInscriptionDetailSection(body, "词条", statLines);
+            AddInscriptionDetailSection(body, "属性", statLines);
 
             var resonanceLines = BuildInscriptionResonanceLines(inscription);
             if (resonanceLines.Count > 0)
@@ -210,27 +217,23 @@ namespace SuperTower.Runtime.UI
                 AddInscriptionDetailSection(body, "限定特效", new[] { specialEffect });
             }
 
-            if (inscription.ShowReplaceWarning)
-            {
-                AddInscriptionDetailSection(body, "提示", new[] { "更换后，当前印记不会回到背包内，而是直接消失。" });
-            }
-
             if (!hasActions)
             {
                 return;
             }
 
             var actionRow = CreateContainer(panel, "InscriptionDetailActions");
-            actionRow.anchorMin = new Vector2(0f, 0f);
-            actionRow.anchorMax = new Vector2(1f, 0f);
+            actionRow.anchorMin = new Vector2(0.5f, 0f);
+            actionRow.anchorMax = new Vector2(0.5f, 0f);
             actionRow.pivot = new Vector2(0.5f, 0f);
-            actionRow.offsetMin = new Vector2(22f, 24f);
-            actionRow.offsetMax = new Vector2(-22f, 94f);
+            actionRow.sizeDelta = new Vector2(374f, 82f);
+            actionRow.anchoredPosition = new Vector2(0f, 22f);
             var actionLayout = actionRow.gameObject.AddComponent<HorizontalLayoutGroup>();
-            actionLayout.spacing = 12f;
+            actionLayout.spacing = 18f;
             actionLayout.childControlWidth = true;
             actionLayout.childControlHeight = true;
-            actionLayout.childForceExpandWidth = true;
+            actionLayout.childForceExpandWidth = false;
+            actionLayout.childAlignment = TextAnchor.MiddleCenter;
 
             foreach (var action in actions)
             {
@@ -239,7 +242,7 @@ namespace SuperTower.Runtime.UI
                     continue;
                 }
 
-                var button = CreateCompactTextButton(actionRow, action.Label, -1f, 70f, action.Color, action.OnClick);
+                var button = CreateInscriptionDetailActionButton(actionRow, action.Label, 178f, 82f, action.Color, action.OnClick);
                 if (IsTutorialInscriptionEquipAction(action))
                 {
                     tutorialInscriptionEquipButtonRect = button.GetComponent<RectTransform>();
@@ -261,6 +264,26 @@ namespace SuperTower.Runtime.UI
                 && action.Color == AccentColor;
         }
 
+        private Button CreateInscriptionDetailActionButton(RectTransform parent, string label, float width, float height, Color color, UnityEngine.Events.UnityAction onClick)
+        {
+            var buttonObject = new GameObject(label + "Button", typeof(RectTransform), typeof(Image), typeof(Button));
+            buttonObject.transform.SetParent(parent, false);
+            var buttonRect = buttonObject.GetComponent<RectTransform>();
+            SetLayout(buttonRect, width, height, 0f, 0f);
+            var image = AddImage(buttonObject, color);
+            ApplyPixelButtonSkin(buttonRect, image, ResolvePixelButtonStyle(color), PixelButtonSurface.Standard);
+            var button = buttonObject.GetComponent<Button>();
+            button.targetGraphic = image;
+            AddButtonClick(button, onClick);
+
+            var text = AddStyledText(buttonRect, label, 28, FontStyle.Bold, TextColor, TextAnchor.MiddleCenter, UiTextStyle.Button, UiTextSurface.Button);
+            Stretch(text.rectTransform);
+            text.rectTransform.offsetMin = new Vector2(12f, 8f);
+            text.rectTransform.offsetMax = new Vector2(-12f, -8f);
+            ApplyButtonTextFit(text, 28, 22);
+            return button;
+        }
+
         private sealed class InscriptionDetailView
         {
             public string InstanceId;
@@ -270,10 +293,24 @@ namespace SuperTower.Runtime.UI
             public string QualityId;
             public string MainStat;
             public float MainValue;
+            public string MainTier;
             public string SubStat1;
             public float SubValue1;
+            public string SubTier1;
             public string SubStat2;
             public float SubValue2;
+            public string SubTier2;
+            public string SubStat3;
+            public float SubValue3;
+            public string SubTier3;
+            public string SubStat4;
+            public float SubValue4;
+            public string SubTier4;
+            public string RuneRarity;
+            public int UpgradeLevel;
+            public int SlotNumber;
+            public string BonusConditionType;
+            public string BonusConditionValue;
             public string ExclusiveCharacterModelId;
             public string SpecialEffectId;
             public float SpecialEffectValue;
@@ -295,6 +332,135 @@ namespace SuperTower.Runtime.UI
             }
         }
 
+        private void UpgradeBagInscription(string inscriptionInstanceId)
+        {
+            if (runtime == null || string.IsNullOrWhiteSpace(inscriptionInstanceId))
+            {
+                return;
+            }
+
+            var result = runtime.UpgradeInscription(inscriptionInstanceId);
+            AddLog(result.Success ? Tr("TXT_INSCRIPTION_UPGRADE_SUCCESS") : result.Reason, !result.Success);
+            if (result.Success)
+            {
+                SaveGameSilently();
+                RefreshAll();
+                var inscription = FindBagInscription(inscriptionInstanceId);
+                if (inscription != null)
+                {
+                    ShowInscriptionBookDetail(inscription);
+                }
+            }
+        }
+
+        private void ShowInscriptionOverwriteConfirm(
+            CharacterInstance character,
+            int slotIndex,
+            InscriptionInstance inscription,
+            bool replacing)
+        {
+            if (modalLayer == null || character == null || inscription == null)
+            {
+                return;
+            }
+
+            if (suppressInscriptionOverwriteWarningThisLogin)
+            {
+                EquipInscriptionToSlot(character, slotIndex, inscription.InstanceId, replacing);
+                return;
+            }
+
+            ClearChildren(modalLayer);
+            modalLayer.gameObject.SetActive(true);
+            var skipWarning = false;
+
+            var mask = CreatePanel(modalLayer, "InscriptionOverwriteConfirmMask", new Color(0f, 0f, 0f, 0.64f));
+            Stretch(mask);
+            AddCardButton(mask, delegate { ShowBagInscriptionDetailForSlot(character, slotIndex, inscription, replacing); });
+
+            var panel = CreatePanel(modalLayer, "InscriptionOverwriteConfirmPanel", PanelColor);
+            panel.anchorMin = new Vector2(0.5f, 0.5f);
+            panel.anchorMax = new Vector2(0.5f, 0.5f);
+            panel.pivot = new Vector2(0.5f, 0.5f);
+            panel.sizeDelta = new Vector2(680f, 360f);
+            panel.anchoredPosition = Vector2.zero;
+            var panelImage = panel.GetComponent<Image>();
+            panelImage.sprite = GetBattleCardShapeSprite();
+            panelImage.type = Image.Type.Sliced;
+
+            var title = AddStyledText(panel, Tr("TXT_INSCRIPTION_OVERWRITE_CONFIRM_TITLE"), 34, FontStyle.Bold, AccentColor, TextAnchor.MiddleCenter, UiTextStyle.MainTitle, UiTextSurface.Dark);
+            title.rectTransform.anchorMin = new Vector2(0f, 1f);
+            title.rectTransform.anchorMax = new Vector2(1f, 1f);
+            title.rectTransform.offsetMin = new Vector2(28f, -80f);
+            title.rectTransform.offsetMax = new Vector2(-28f, -18f);
+
+            var message = AddStyledText(panel, Tr("TXT_INSCRIPTION_OVERWRITE_CONFIRM_MESSAGE"), 28, FontStyle.Bold, TextColor, TextAnchor.UpperLeft, UiTextStyle.Body, UiTextSurface.Dark);
+            message.horizontalOverflow = HorizontalWrapMode.Wrap;
+            message.verticalOverflow = VerticalWrapMode.Overflow;
+            message.lineSpacing = 1.32f;
+            message.rectTransform.anchorMin = new Vector2(0f, 1f);
+            message.rectTransform.anchorMax = new Vector2(1f, 1f);
+            message.rectTransform.offsetMin = new Vector2(42f, -184f);
+            message.rectTransform.offsetMax = new Vector2(-42f, -94f);
+
+            var toggleRow = CreateContainer(panel, "InscriptionOverwriteSkipToggle");
+            toggleRow.anchorMin = new Vector2(0f, 0f);
+            toggleRow.anchorMax = new Vector2(1f, 0f);
+            toggleRow.pivot = new Vector2(0.5f, 0f);
+            toggleRow.offsetMin = new Vector2(42f, 108f);
+            toggleRow.offsetMax = new Vector2(-42f, 158f);
+            var toggleHit = toggleRow.gameObject.AddComponent<Image>();
+            toggleHit.color = TransparentColor;
+            toggleHit.raycastTarget = true;
+            var toggleButton = toggleRow.gameObject.AddComponent<Button>();
+            toggleButton.targetGraphic = toggleHit;
+            var toggleBox = CreatePanel(toggleRow, "InscriptionOverwriteSkipBox", CardColor);
+            toggleBox.anchorMin = new Vector2(0f, 0.5f);
+            toggleBox.anchorMax = new Vector2(0f, 0.5f);
+            toggleBox.pivot = new Vector2(0f, 0.5f);
+            toggleBox.sizeDelta = new Vector2(42f, 42f);
+            toggleBox.anchoredPosition = Vector2.zero;
+            var toggleMark = AddStyledText(toggleBox, "", 28, FontStyle.Bold, AccentColor, TextAnchor.MiddleCenter, UiTextStyle.Button, UiTextSurface.Dark);
+            Stretch(toggleMark.rectTransform);
+            var toggleText = AddStyledText(toggleRow, Tr("TXT_INSCRIPTION_OVERWRITE_SKIP_THIS_LOGIN"), 25, FontStyle.Bold, TextColor, TextAnchor.MiddleLeft, UiTextStyle.Body, UiTextSurface.Dark);
+            toggleText.rectTransform.anchorMin = new Vector2(0f, 0f);
+            toggleText.rectTransform.anchorMax = new Vector2(1f, 1f);
+            toggleText.rectTransform.offsetMin = new Vector2(54f, 0f);
+            toggleText.rectTransform.offsetMax = Vector2.zero;
+            toggleButton.onClick.AddListener(delegate
+            {
+                skipWarning = !skipWarning;
+                toggleMark.text = skipWarning ? "✓" : string.Empty;
+            });
+
+            var actions = CreateContainer(panel, "InscriptionOverwriteConfirmActions");
+            actions.anchorMin = new Vector2(0.5f, 0f);
+            actions.anchorMax = new Vector2(0.5f, 0f);
+            actions.pivot = new Vector2(0.5f, 0f);
+            actions.sizeDelta = new Vector2(376f, 72f);
+            actions.anchoredPosition = new Vector2(0f, 24f);
+            var actionsLayout = actions.gameObject.AddComponent<HorizontalLayoutGroup>();
+            actionsLayout.spacing = 18f;
+            actionsLayout.childControlWidth = true;
+            actionsLayout.childControlHeight = true;
+            actionsLayout.childForceExpandWidth = false;
+            actionsLayout.childAlignment = TextAnchor.MiddleCenter;
+
+            CreateInscriptionDetailActionButton(actions, Tr("TXT_INSCRIPTION_OVERWRITE_CONFIRM_OK"), 178f, 72f, AccentColor, delegate
+            {
+                if (skipWarning)
+                {
+                    suppressInscriptionOverwriteWarningThisLogin = true;
+                }
+
+                EquipInscriptionToSlot(character, slotIndex, inscription.InstanceId, replacing);
+            });
+            CreateInscriptionDetailActionButton(actions, Tr("TXT_INSCRIPTION_OVERWRITE_CONFIRM_CANCEL"), 178f, 72f, CardColor, delegate
+            {
+                ShowBagInscriptionDetailForSlot(character, slotIndex, inscription, replacing);
+            });
+        }
+
         private static InscriptionDetailView CreateInscriptionDetailView(InscriptionInstance inscription, CharacterInstance equippedCharacter, bool showReplaceWarning)
         {
             if (inscription == null)
@@ -311,10 +477,24 @@ namespace SuperTower.Runtime.UI
                 QualityId = inscription.QualityId,
                 MainStat = inscription.MainStat,
                 MainValue = inscription.MainValue,
+                MainTier = inscription.MainTier,
                 SubStat1 = inscription.SubStat1,
                 SubValue1 = inscription.SubValue1,
+                SubTier1 = inscription.SubTier1,
                 SubStat2 = inscription.SubStat2,
                 SubValue2 = inscription.SubValue2,
+                SubTier2 = inscription.SubTier2,
+                SubStat3 = inscription.SubStat3,
+                SubValue3 = inscription.SubValue3,
+                SubTier3 = inscription.SubTier3,
+                SubStat4 = inscription.SubStat4,
+                SubValue4 = inscription.SubValue4,
+                SubTier4 = inscription.SubTier4,
+                RuneRarity = inscription.RuneRarity,
+                UpgradeLevel = inscription.UpgradeLevel,
+                SlotNumber = inscription.SlotNumber,
+                BonusConditionType = inscription.BonusConditionType,
+                BonusConditionValue = inscription.BonusConditionValue,
                 ExclusiveCharacterModelId = inscription.ExclusiveCharacterModelId,
                 SpecialEffectId = inscription.SpecialEffectId,
                 SpecialEffectValue = inscription.SpecialEffectValue,
@@ -339,10 +519,24 @@ namespace SuperTower.Runtime.UI
                 QualityId = slot.QualityId,
                 MainStat = slot.MainStat,
                 MainValue = slot.MainValue,
+                MainTier = slot.MainTier,
                 SubStat1 = slot.SubStat1,
                 SubValue1 = slot.SubValue1,
+                SubTier1 = slot.SubTier1,
                 SubStat2 = slot.SubStat2,
                 SubValue2 = slot.SubValue2,
+                SubTier2 = slot.SubTier2,
+                SubStat3 = slot.SubStat3,
+                SubValue3 = slot.SubValue3,
+                SubTier3 = slot.SubTier3,
+                SubStat4 = slot.SubStat4,
+                SubValue4 = slot.SubValue4,
+                SubTier4 = slot.SubTier4,
+                RuneRarity = slot.RuneRarity,
+                UpgradeLevel = slot.UpgradeLevel,
+                SlotNumber = slot.SlotNumber,
+                BonusConditionType = slot.BonusConditionType,
+                BonusConditionValue = slot.BonusConditionValue,
                 ExclusiveCharacterModelId = slot.ExclusiveCharacterModelId,
                 SpecialEffectId = slot.SpecialEffectId,
                 SpecialEffectValue = slot.SpecialEffectValue,
@@ -358,7 +552,7 @@ namespace SuperTower.Runtime.UI
                 return inscription.QualityId + " " + runtime.Language.Get(record.NameTextId);
             }
 
-            return inscription == null ? "印记" : ShortId(inscription.InstanceId);
+            return inscription == null ? "装备" : ShortId(inscription.InstanceId);
         }
 
         private string FormatInscriptionTitle(InscriptionInstance inscription)
@@ -384,7 +578,7 @@ namespace SuperTower.Runtime.UI
                         : name;
             }
 
-            return inscription == null ? "印记" : ShortId(inscription.InstanceId);
+            return inscription == null ? "装备" : ShortId(inscription.InstanceId);
         }
 
         private string FormatInscriptionEffect(InscriptionInstance inscription)
@@ -397,16 +591,30 @@ namespace SuperTower.Runtime.UI
             var parts = new List<string>
             {
                 FormatInscriptionType(inscription.InscriptionType),
-                FormatInscriptionStat(inscription.MainStat, inscription.MainValue),
             };
+            if (!string.IsNullOrWhiteSpace(inscription.MainStat))
+            {
+                parts.Add(FormatInscriptionStatWithTier(inscription.MainStat, inscription.MainValue, inscription.MainTier));
+            }
+
             if (!string.IsNullOrWhiteSpace(inscription.SubStat1))
             {
-                parts.Add(FormatInscriptionStat(inscription.SubStat1, inscription.SubValue1));
+                parts.Add(FormatInscriptionStatWithTier(inscription.SubStat1, inscription.SubValue1, inscription.SubTier1) + FormatInscriptionConditionSuffix(inscription, 1));
             }
 
             if (!string.IsNullOrWhiteSpace(inscription.SubStat2))
             {
-                parts.Add(FormatInscriptionStat(inscription.SubStat2, inscription.SubValue2));
+                parts.Add(FormatInscriptionStatWithTier(inscription.SubStat2, inscription.SubValue2, inscription.SubTier2) + FormatInscriptionConditionSuffix(inscription, 2));
+            }
+
+            if (!string.IsNullOrWhiteSpace(inscription.SubStat3))
+            {
+                parts.Add(FormatInscriptionStatWithTier(inscription.SubStat3, inscription.SubValue3, inscription.SubTier3));
+            }
+
+            if (!string.IsNullOrWhiteSpace(inscription.SubStat4))
+            {
+                parts.Add(FormatInscriptionStatWithTier(inscription.SubStat4, inscription.SubValue4, inscription.SubTier4));
             }
 
             var specialEffect = FormatInscriptionSpecialEffect(inscription);
@@ -435,32 +643,32 @@ namespace SuperTower.Runtime.UI
             }
 
             var lineCount = Math.Max(1, visibleLines.Count);
-            var height = 58f + lineCount * 44f;
-            var section = CreatePanel(parent, "InscriptionDetail" + title, new Color(0.10f, 0.075f, 0.045f, 0.96f));
+            var lineHeight = 42f;
+            var height = 54f + lineCount * lineHeight + 12f;
+            var section = CreatePanel(parent, "InscriptionDetail" + title, new Color(0.13f, 0.095f, 0.058f, 0.98f));
             SetFixedHeightLayout(section, height);
             var sectionImage = section.GetComponent<Image>();
             sectionImage.sprite = GetBattleCardShapeSprite();
             sectionImage.type = Image.Type.Sliced;
 
-            var titleText = AddText(section, title, 30, FontStyle.Bold, AccentColor, TextAnchor.MiddleLeft);
+            var titleText = AddText(section, title, 24, FontStyle.Bold, AccentColor, TextAnchor.MiddleLeft);
             titleText.rectTransform.anchorMin = new Vector2(0f, 1f);
             titleText.rectTransform.anchorMax = new Vector2(1f, 1f);
             titleText.rectTransform.pivot = new Vector2(0.5f, 1f);
-            titleText.rectTransform.offsetMin = new Vector2(14f, -44f);
-            titleText.rectTransform.offsetMax = new Vector2(-14f, -10f);
+            titleText.rectTransform.offsetMin = new Vector2(16f, -40f);
+            titleText.rectTransform.offsetMax = new Vector2(-16f, -8f);
+            AddTextOutline(titleText);
 
-            for (var index = 0; index < visibleLines.Count; index++)
-            {
-                var text = AddText(section, visibleLines[index], 30, FontStyle.Bold, TextColor, TextAnchor.MiddleLeft);
-                text.horizontalOverflow = HorizontalWrapMode.Wrap;
-                text.verticalOverflow = VerticalWrapMode.Truncate;
-                text.rectTransform.anchorMin = new Vector2(0f, 1f);
-                text.rectTransform.anchorMax = new Vector2(1f, 1f);
-                text.rectTransform.pivot = new Vector2(0.5f, 1f);
-                var top = 52f + index * 44f;
-                text.rectTransform.offsetMin = new Vector2(14f, -top - 38f);
-                text.rectTransform.offsetMax = new Vector2(-14f, -top);
-            }
+            var bodyText = AddText(section, string.Join("\n", visibleLines), 25, FontStyle.Bold, TextColor, TextAnchor.UpperLeft);
+            bodyText.supportRichText = true;
+            bodyText.horizontalOverflow = HorizontalWrapMode.Wrap;
+            bodyText.verticalOverflow = VerticalWrapMode.Overflow;
+            bodyText.lineSpacing = 1.36f;
+            bodyText.rectTransform.anchorMin = Vector2.zero;
+            bodyText.rectTransform.anchorMax = Vector2.one;
+            bodyText.rectTransform.offsetMin = new Vector2(16f, 12f);
+            bodyText.rectTransform.offsetMax = new Vector2(-16f, -48f);
+            AddTextOutline(bodyText);
         }
 
         private List<string> BuildInscriptionStatLines(InscriptionInstance inscription)
@@ -476,21 +684,47 @@ namespace SuperTower.Runtime.UI
                 return lines;
             }
 
-            var statCount = CountInscriptionStatLines(inscription);
-            var displayQualityId = GetInscriptionDisplayQualityId(inscription);
-            lines.Add("词条数量：" + statCount + "条（" + displayQualityId + "）");
-            lines.Add("主词条：" + FormatInscriptionStat(inscription.MainStat, inscription.MainValue));
+            lines.Add("+" + Math.Max(0, inscription.UpgradeLevel) + "  " + FormatRuneRarity(inscription.RuneRarity));
+
+            if (!string.IsNullOrWhiteSpace(inscription.MainStat))
+            {
+                lines.Add(FormatInscriptionStatWithTier(inscription.MainStat, inscription.MainValue, inscription.MainTier));
+            }
+
             if (!string.IsNullOrWhiteSpace(inscription.SubStat1))
             {
-                lines.Add("副词条：" + FormatInscriptionStat(inscription.SubStat1, inscription.SubValue1));
+                lines.Add(FormatInscriptionStatWithTier(inscription.SubStat1, inscription.SubValue1, inscription.SubTier1) + FormatInscriptionConditionSuffix(inscription, 1));
             }
 
             if (!string.IsNullOrWhiteSpace(inscription.SubStat2))
             {
-                lines.Add("副词条：" + FormatInscriptionStat(inscription.SubStat2, inscription.SubValue2));
+                lines.Add(FormatInscriptionStatWithTier(inscription.SubStat2, inscription.SubValue2, inscription.SubTier2) + FormatInscriptionConditionSuffix(inscription, 2));
+            }
+
+            if (!string.IsNullOrWhiteSpace(inscription.SubStat3))
+            {
+                lines.Add(FormatInscriptionStatWithTier(inscription.SubStat3, inscription.SubValue3, inscription.SubTier3));
+            }
+
+            if (!string.IsNullOrWhiteSpace(inscription.SubStat4))
+            {
+                lines.Add(FormatInscriptionStatWithTier(inscription.SubStat4, inscription.SubValue4, inscription.SubTier4));
             }
 
             return lines;
+        }
+
+        private static string FormatRuneRarity(string rarity)
+        {
+            switch (rarity)
+            {
+                case "Legend": return "传说";
+                case "Hero": return "英雄";
+                case "Rare": return "稀有";
+                case "Magic": return "魔法";
+                case "Normal": return "普通";
+                default: return "普通";
+            }
         }
 
         private List<string> BuildInscriptionResonanceLines(InscriptionInstance inscription)
@@ -519,32 +753,22 @@ namespace SuperTower.Runtime.UI
                 name = ShortId(resonance.Id);
             }
 
-            var displayQualityId = GetInscriptionDisplayQualityId(inscription);
-            if (string.Equals(displayQualityId, "R", StringComparison.Ordinal))
-            {
-                return lines;
-            }
-
             var twoPiece = FormatInscriptionResonanceEffect("2件", resonance.Effect2, resonance.Value2);
             if (!string.IsNullOrWhiteSpace(twoPiece))
             {
-                lines.Add(name + "（2件套）");
+                lines.Add(name);
                 lines.Add(twoPiece);
             }
 
-            if (string.Equals(displayQualityId, "SSR", StringComparison.Ordinal)
-                || string.Equals(displayQualityId, "UR", StringComparison.Ordinal))
+            var fourPiece = FormatInscriptionResonanceEffect("4件", resonance.Effect4, resonance.Value4);
+            if (!string.IsNullOrWhiteSpace(fourPiece))
             {
-                var fourPiece = FormatInscriptionResonanceEffect("4件", resonance.Effect4, resonance.Value4);
-                if (!string.IsNullOrWhiteSpace(fourPiece))
+                if (lines.Count == 0)
                 {
-                    if (lines.Count == 0)
-                    {
-                        lines.Add(name + "（4件套）");
-                    }
-
-                    lines.Add(fourPiece);
+                    lines.Add(name);
                 }
+
+                lines.Add(fourPiece);
             }
 
             return lines.Count > 1 ? lines : new List<string>();
@@ -608,7 +832,7 @@ namespace SuperTower.Runtime.UI
             {
                 case "FinalDamageDealtPercent": return "造成伤害";
                 case "LifestealPercent": return "吸血";
-                case "DefensePiercePercent": return "穿透防御";
+                case "DefensePiercePercent": return "易伤";
                 case "CounterChance": return "反击概率";
                 case "FinalDamageTakenPercent": return "受到伤害";
                 case "ResistShield": return "抵抗护盾";
@@ -628,17 +852,18 @@ namespace SuperTower.Runtime.UI
         {
             if (inscription == null
                 || !string.Equals(inscription.QualityId, "UR", StringComparison.Ordinal)
-                || !string.Equals(inscription.SpecialEffectId, "HpAtkPercent", StringComparison.Ordinal)
+                || !string.Equals(inscription.SpecialEffectId, "Skill3LevelPlus", StringComparison.Ordinal)
                 || inscription.SpecialEffectValue <= 0f)
             {
                 return string.Empty;
             }
 
             var active = inscription.EquippedCharacter != null
-                && string.Equals(inscription.ExclusiveCharacterModelId, inscription.EquippedCharacter.ModelId, StringComparison.Ordinal);
-            return "限定：" + FormatCharacterModelName(inscription.ExclusiveCharacterModelId)
-                + "  特效：生命/攻击+" + FormatInscriptionStatValue("HpPercent", inscription.SpecialEffectValue)
-                + (inscription.EquippedCharacter == null ? string.Empty : active ? "（已激活）" : "（未激活）");
+                && string.Equals(inscription.BonusConditionType, "Family", StringComparison.Ordinal)
+                && string.Equals(inscription.BonusConditionValue, FamilyPrestigeService.GetFamilyId(inscription.EquippedCharacter.ModelId), StringComparison.Ordinal);
+            return Lang("TXT_INSCRIPTION_SPECIAL_LIMITED", "限定：") + FormatFamilyName(inscription.BonusConditionValue)
+                + Lang("TXT_INSCRIPTION_SPECIAL_SKILL3_PLUS", "  特效：3号技能等级+1")
+                + (inscription.EquippedCharacter == null ? string.Empty : active ? Lang("TXT_INSCRIPTION_CONDITION_ACTIVE", "（已激活）") : Lang("TXT_INSCRIPTION_CONDITION_INACTIVE", "（未激活）"));
         }
 
         private string FormatInscriptionLandingSlots(CharacterInstance character, string inscriptionInstanceId)
@@ -646,7 +871,7 @@ namespace SuperTower.Runtime.UI
             var slots = GetInscriptionLandingSlotIndexes(character, inscriptionInstanceId);
             if (string.IsNullOrWhiteSpace(inscriptionInstanceId))
             {
-                return "先选一个印记";
+                return "先选一件装备";
             }
 
             if (slots.Count == 0)
@@ -712,7 +937,7 @@ namespace SuperTower.Runtime.UI
                 return runtime.Language.Get(record.NameTextId);
             }
 
-            return string.IsNullOrWhiteSpace(inscriptionInstanceId) ? "印记" : ShortId(inscriptionInstanceId);
+            return string.IsNullOrWhiteSpace(inscriptionInstanceId) ? "装备" : ShortId(inscriptionInstanceId);
         }
 
         private InscriptionInstance FindBagInscription(string inscriptionInstanceId)
@@ -752,18 +977,28 @@ namespace SuperTower.Runtime.UI
                 lines.Add("槽位：" + FormatInscriptionType(slot.SlotType));
                 if (!string.IsNullOrWhiteSpace(slot.InscriptionInstanceId))
                 {
-                    lines.Add("印记：" + FormatInscriptionName(slot.InscriptionInstanceId));
+                    lines.Add("装备：" + FormatInscriptionName(slot.InscriptionInstanceId));
                 }
 
-                lines.Add(FormatInscriptionStat(slot.MainStat, slot.MainValue));
+                lines.Add(FormatInscriptionStatWithTier(slot.MainStat, slot.MainValue, slot.MainTier));
                 if (!string.IsNullOrWhiteSpace(slot.SubStat1))
                 {
-                    lines.Add(FormatInscriptionStat(slot.SubStat1, slot.SubValue1));
+                    lines.Add(FormatInscriptionStatWithTier(slot.SubStat1, slot.SubValue1, slot.SubTier1) + FormatInscriptionConditionSuffix(character, slot, 1));
                 }
 
                 if (!string.IsNullOrWhiteSpace(slot.SubStat2))
                 {
-                    lines.Add(FormatInscriptionStat(slot.SubStat2, slot.SubValue2));
+                    lines.Add(FormatInscriptionStatWithTier(slot.SubStat2, slot.SubValue2, slot.SubTier2) + FormatInscriptionConditionSuffix(character, slot, 2));
+                }
+
+                if (!string.IsNullOrWhiteSpace(slot.SubStat3))
+                {
+                    lines.Add(FormatInscriptionStatWithTier(slot.SubStat3, slot.SubValue3, slot.SubTier3));
+                }
+
+                if (!string.IsNullOrWhiteSpace(slot.SubStat4))
+                {
+                    lines.Add(FormatInscriptionStatWithTier(slot.SubStat4, slot.SubValue4, slot.SubTier4));
                 }
 
                 var specialEffect = FormatInscriptionSpecialEffect(slot, character);
@@ -772,7 +1007,7 @@ namespace SuperTower.Runtime.UI
                     lines.Add(specialEffect);
                 }
 
-                lines.Add("铭刻后无法取下，只能被新印记覆盖。");
+                lines.Add("穿戴后无法取下，只能被新装备覆盖。");
                 return string.Join("\n", lines);
             }
 
@@ -787,6 +1022,30 @@ namespace SuperTower.Runtime.UI
                 case "Defense": return "防御";
                 case "Support": return "辅助";
                 case "Universal": return "通用";
+                case "Weapon": return "武器";
+                case "Top": return "上衣";
+                case "Bottom": return "裤子";
+                case "Shoes": return "鞋子";
+                case "Hands": return "手部";
+                case "Accessory": return "装饰";
+                case "WeaponAttack": return "刀剑";
+                case "WeaponDefense": return "盾牌";
+                case "WeaponSupport": return "法杖";
+                case "TopAttack": return "战衣";
+                case "TopDefense": return "重甲";
+                case "TopSupport": return "法袍";
+                case "BottomAttack": return "战裤";
+                case "BottomDefense": return "护腿";
+                case "BottomSupport": return "长裙";
+                case "ShoesAttack": return "战靴";
+                case "ShoesDefense": return "护胫";
+                case "ShoesSupport": return "轻履";
+                case "HandsAttack": return "手套";
+                case "HandsDefense": return "护腕";
+                case "HandsSupport": return "手镯";
+                case "AccessoryAttack": return "戒指";
+                case "AccessoryDefense": return "项链";
+                case "AccessorySupport": return "饰品";
                 default: return "通用";
             }
         }
@@ -796,12 +1055,63 @@ namespace SuperTower.Runtime.UI
             return FormatInscriptionStatName(stat) + " +" + FormatInscriptionStatValue(stat, value);
         }
 
+        private string FormatInscriptionStatWithTier(string stat, float value, string tier)
+        {
+            var text = FormatInscriptionStat(stat, value);
+            var tag = FormatInscriptionTierTag(tier);
+            return string.IsNullOrWhiteSpace(tag) ? text : tag + " " + text;
+        }
+
+        private static string FormatInscriptionTierTag(string tier)
+        {
+            var normalized = NormalizeInscriptionTier(tier);
+            if (string.IsNullOrWhiteSpace(normalized))
+            {
+                return string.Empty;
+            }
+
+            return "<color=#" + ColorUtility.ToHtmlStringRGB(InscriptionTierTagColor(normalized)) + ">[" + normalized + "]</color>";
+        }
+
+        private static string NormalizeInscriptionTier(string tier)
+        {
+            if (string.IsNullOrWhiteSpace(tier))
+            {
+                return string.Empty;
+            }
+
+            var normalized = tier.Trim().ToUpperInvariant();
+            switch (normalized)
+            {
+                case "S":
+                case "A":
+                case "B":
+                case "C":
+                    return normalized;
+                default:
+                    return string.Empty;
+            }
+        }
+
+        private static Color InscriptionTierTagColor(string tier)
+        {
+            switch (tier)
+            {
+                case "S": return new Color(1f, 0.84f, 0.28f, 1f);
+                case "A": return new Color(0.76f, 0.42f, 1f, 1f);
+                case "B": return new Color(0.28f, 0.72f, 1f, 1f);
+                case "C": return new Color(0.66f, 0.82f, 0.54f, 1f);
+                default: return Color.white;
+            }
+        }
+
         private string FormatInscriptionStatName(string stat)
         {
             switch (stat)
             {
                 case "HpPercent": return "生命";
                 case "AtkPercent": return "攻击";
+                case "SpdPercent": return "速度";
                 case "SpdFlat": return "速度";
                 case "CritRate": return "暴击";
                 case "CritDamage": return "爆伤";
@@ -813,24 +1123,167 @@ namespace SuperTower.Runtime.UI
 
         private string FormatInscriptionStatValue(string stat, float value)
         {
-            return stat == "SpdFlat" ? Mathf.RoundToInt(value).ToString("F1") : FormatPercentOneDecimal(value);
+            return stat == "SpdFlat" ? value.ToString("F1") : FormatPercentOneDecimal(value);
         }
 
         private string FormatInscriptionSpecialEffect(InscriptionSlotState slot, CharacterInstance character)
         {
             if (slot == null
                 || !string.Equals(slot.QualityId, "UR", StringComparison.Ordinal)
-                || !string.Equals(slot.SpecialEffectId, "HpAtkPercent", StringComparison.Ordinal)
+                || !string.Equals(slot.SpecialEffectId, "Skill3LevelPlus", StringComparison.Ordinal)
                 || slot.SpecialEffectValue <= 0f)
             {
                 return string.Empty;
             }
 
             var active = character != null
-                && string.Equals(slot.ExclusiveCharacterModelId, character.ModelId, StringComparison.Ordinal);
-            return "限定：" + FormatCharacterModelName(slot.ExclusiveCharacterModelId)
-                + "  特效：生命/攻击+" + FormatInscriptionStatValue("HpPercent", slot.SpecialEffectValue)
-                + (active ? "（已激活）" : "（未激活）");
+                && string.Equals(slot.BonusConditionType, "Family", StringComparison.Ordinal)
+                && string.Equals(slot.BonusConditionValue, FamilyPrestigeService.GetFamilyId(character.ModelId), StringComparison.Ordinal);
+            return Lang("TXT_INSCRIPTION_SPECIAL_LIMITED", "限定：") + FormatFamilyName(slot.BonusConditionValue)
+                + Lang("TXT_INSCRIPTION_SPECIAL_SKILL3_PLUS", "  特效：3号技能等级+1")
+                + (active ? Lang("TXT_INSCRIPTION_CONDITION_ACTIVE", "（已激活）") : Lang("TXT_INSCRIPTION_CONDITION_INACTIVE", "（未激活）"));
+        }
+
+        private string FormatInscriptionConditionSuffix(CharacterInstance character, InscriptionSlotState slot, int affixIndex)
+        {
+            if (slot == null || !IsConditionalInscriptionAffix(slot, affixIndex))
+            {
+                return string.Empty;
+            }
+
+            var active = IsInscriptionConditionMatched(character, slot);
+            return "  " + FormatConditionLabel(slot.BonusConditionType, slot.BonusConditionValue)
+                + Lang("TXT_INSCRIPTION_CONDITION_MULTIPLY", "翻倍")
+                + (active ? Lang("TXT_INSCRIPTION_CONDITION_ACTIVE", "（已激活）") : character == null ? string.Empty : Lang("TXT_INSCRIPTION_CONDITION_INACTIVE", "（未激活）"));
+        }
+
+        private string FormatInscriptionConditionSuffix(InscriptionInstance inscription, int affixIndex)
+        {
+            return FormatInscriptionConditionSuffix(CreateInscriptionDetailView(inscription, null, false), affixIndex);
+        }
+
+        private string FormatInscriptionConditionSuffix(InscriptionDetailView inscription, int affixIndex)
+        {
+            if (inscription == null || !IsConditionalInscriptionAffix(inscription, affixIndex))
+            {
+                return string.Empty;
+            }
+
+            var active = IsInscriptionConditionMatched(inscription.EquippedCharacter, inscription.BonusConditionType, inscription.BonusConditionValue);
+            return "  " + FormatConditionLabel(inscription.BonusConditionType, inscription.BonusConditionValue)
+                + Lang("TXT_INSCRIPTION_CONDITION_MULTIPLY", "翻倍")
+                + (active ? Lang("TXT_INSCRIPTION_CONDITION_ACTIVE", "（已激活）") : inscription.EquippedCharacter == null ? string.Empty : Lang("TXT_INSCRIPTION_CONDITION_INACTIVE", "（未激活）"));
+        }
+
+        private static bool IsConditionalInscriptionAffix(InscriptionSlotState slot, int affixIndex)
+        {
+            return false;
+        }
+
+        private static bool IsConditionalInscriptionAffix(InscriptionDetailView inscription, int affixIndex)
+        {
+            return false;
+        }
+
+        private static bool IsInscriptionConditionMatched(CharacterInstance character, InscriptionSlotState slot)
+        {
+            if (character == null || slot == null)
+            {
+                return false;
+            }
+
+            return IsInscriptionConditionMatched(character, slot.BonusConditionType, slot.BonusConditionValue);
+        }
+
+        private static bool IsInscriptionConditionMatched(CharacterInstance character, string conditionType, string conditionValue)
+        {
+            if (character == null)
+            {
+                return false;
+            }
+
+            switch (conditionType)
+            {
+                case "Profession":
+                    return string.Equals(conditionValue, character.Profession, StringComparison.Ordinal);
+                case "Element":
+                    return string.Equals(conditionValue, character.Element, StringComparison.Ordinal);
+                case "Family":
+                    return string.Equals(conditionValue, FamilyPrestigeService.GetFamilyId(character.ModelId), StringComparison.Ordinal);
+                default:
+                    return false;
+            }
+        }
+
+        private string FormatConditionLabel(string conditionType, string conditionValue)
+        {
+            switch (conditionType)
+            {
+                case "Profession":
+                    return FormatProfession(conditionValue);
+                case "Element":
+                    return FormatElement(conditionValue);
+                case "Family":
+                    return FormatFamilyName(conditionValue);
+                default:
+                    return string.IsNullOrWhiteSpace(conditionValue) ? "条件" : ShortId(conditionValue);
+            }
+        }
+
+        private string FormatFamilyName(string familyId)
+        {
+            if (string.IsNullOrWhiteSpace(familyId) || runtime == null || runtime.Store == null)
+            {
+                return string.IsNullOrWhiteSpace(familyId) ? Lang("TXT_INSCRIPTION_CONDITION_FALLBACK_FAMILY", "指定家族") : ShortId(familyId);
+            }
+
+            foreach (var model in runtime.Store.CharacterModels)
+            {
+                if (model == null || model.IsMonster || FamilyPrestigeService.GetFamilyId(model.Id) != familyId)
+                {
+                    continue;
+                }
+
+                var prefix = runtime.Language.Get(model.PrefixTextId);
+                return string.IsNullOrWhiteSpace(prefix) ? ShortId(familyId) : StripElementPrefix(prefix) + Lang("TXT_INSCRIPTION_CONDITION_FAMILY_SUFFIX", "家族");
+            }
+
+            return ShortId(familyId);
+        }
+
+        private string FormatProfession(string profession)
+        {
+            switch (profession)
+            {
+                case RuntimeGameRules.ProfessionDefense: return Lang("TXT_INSCRIPTION_CONDITION_PROFESSION_DEFENSE", "防御职业");
+                case RuntimeGameRules.ProfessionAttack: return Lang("TXT_INSCRIPTION_CONDITION_PROFESSION_ATTACK", "攻击职业");
+                case RuntimeGameRules.ProfessionSupport: return Lang("TXT_INSCRIPTION_CONDITION_PROFESSION_SUPPORT", "辅助职业");
+                default: return Lang("TXT_INSCRIPTION_CONDITION_FALLBACK_PROFESSION", "指定职业");
+            }
+        }
+
+        private string FormatElement(string element)
+        {
+            switch (element)
+            {
+                case RuntimeGameRules.ElementWater: return Lang("TXT_INSCRIPTION_CONDITION_ELEMENT_WATER", "水属性");
+                case RuntimeGameRules.ElementFire: return Lang("TXT_INSCRIPTION_CONDITION_ELEMENT_FIRE", "火属性");
+                case RuntimeGameRules.ElementWind: return Lang("TXT_INSCRIPTION_CONDITION_ELEMENT_WIND", "风属性");
+                case RuntimeGameRules.ElementLight: return Lang("TXT_INSCRIPTION_CONDITION_ELEMENT_LIGHT", "光属性");
+                case RuntimeGameRules.ElementDark: return Lang("TXT_INSCRIPTION_CONDITION_ELEMENT_DARK", "暗属性");
+                default: return Lang("TXT_INSCRIPTION_CONDITION_FALLBACK_ELEMENT", "指定属性");
+            }
+        }
+
+        private string Lang(string textId, string fallback)
+        {
+            if (runtime == null || runtime.Language == null || string.IsNullOrWhiteSpace(textId))
+            {
+                return fallback;
+            }
+
+            var value = runtime.Language.Get(textId);
+            return string.IsNullOrWhiteSpace(value) ? fallback : value;
         }
 
         private string FormatCharacterModelName(string modelId)
@@ -1531,17 +1984,6 @@ namespace SuperTower.Runtime.UI
                         20,
                         15,
                         new RectOffset(6, 6, 6, 6));
-                case CharacterCardProfile.TeamStandby:
-                    return new CharacterCardSpec(
-                        TeamStandbyCardWidth,
-                        TeamStandbyCardHeight,
-                        TeamStandbyCardGap,
-                        CharacterRosterCardTopHeight,
-                        CharacterRosterSpriteSize,
-                        CharacterRosterPawnBottomAnchorY,
-                        20,
-                        15,
-                        new RectOffset(10, 10, 14, 14));
                 default:
                     return new CharacterCardSpec(
                         CalculateRosterCardWidth(),
@@ -1661,6 +2103,7 @@ namespace SuperTower.Runtime.UI
             return new CharacterStats(
                 Math.Max(1, RoundStat(aptitudes.Hp)),
                 Math.Max(1, RoundStat(aptitudes.Atk)),
+                0,
                 Math.Max(1, RoundStat(aptitudes.Spd)),
                 ResolvePercentStat(RoundStat(aptitudes.CritRate), RuntimeGameRules.DefaultCritRatePercent),
                 ResolvePercentStat(RoundStat(aptitudes.CritDamage), RuntimeGameRules.DefaultCritDamagePercent),
@@ -1675,6 +2118,7 @@ namespace SuperTower.Runtime.UI
                 stats = new CharacterStats(
                     model.CodexMaxHp,
                     model.CodexMaxAtk,
+                    0,
                     model.CodexMaxSpd,
                     RuntimeGameRules.DefaultCritRatePercent,
                     RuntimeGameRules.DefaultCritDamagePercent,
@@ -1721,6 +2165,7 @@ namespace SuperTower.Runtime.UI
             var maxAptitudes = new CharacterAptitudes(
                 aptitudeRange.HpAptMax,
                 aptitudeRange.AtkAptMax,
+                0f,
                 aptitudeRange.SpdAptMax,
                 aptitudeRange.CritRateAptMax,
                 aptitudeRange.CritDamageAptMax,
@@ -1744,6 +2189,7 @@ namespace SuperTower.Runtime.UI
                 StatMultiplier = 1f,
                 HpStatMultiplier = 1f,
                 AtkStatMultiplier = 1f,
+                DefStatMultiplier = 1f,
                 SpdStatMultiplier = 1f,
                 SkillIds = GetTemplateSkillIds(model).ToArray(),
                 RatingScore = 0f,

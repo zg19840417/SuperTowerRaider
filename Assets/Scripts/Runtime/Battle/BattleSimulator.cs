@@ -52,8 +52,12 @@ namespace SuperTower.Runtime.Battle
                 options.InitialPlayerHpByCharacterId,
                 options.InitialPlayerBuffsByCharacterId);
             var enemyUnits = CreateUnits(enemies, BattleSide.Enemy, null);
+            ApplyTeamInscriptionResonanceBonuses(playerUnits);
+            ApplyTeamInscriptionResonanceBonuses(enemyUnits);
             ApplyBattleStartPassiveSkills(playerUnits);
             ApplyBattleStartPassiveSkills(enemyUnits);
+            ApplyBattleStartInscriptionResonance(playerUnits);
+            ApplyBattleStartInscriptionResonance(enemyUnits);
             currentPlayerUnits = playerUnits;
             currentEnemyUnits = enemyUnits;
             var result = new BattleResult();
@@ -118,13 +122,10 @@ namespace SuperTower.Runtime.Battle
                         var chaseTriggeredThisAction = false;
                         var hwaChaseTriggeredThisAction = false;
                         AppendActionLogs(result.Logs, Act(round, actor, allies, opponents, ref chaseTriggeredThisAction, ref hwaChaseTriggeredThisAction), allUnits);
-                        if (actor.IsAlive && HasAlive(opponents) && RollProfessionSecondAction(actor))
-                        {
-                            TickGhostRevivesForAction(round, allUnits, result.Logs);
-                            AppendActionLogs(result.Logs, Act(round, actor, allies, opponents, ref chaseTriggeredThisAction, ref hwaChaseTriggeredThisAction), allUnits);
-                        }
                     }
                 }
+
+                TryTriggerInscriptionViolent(actor);
 
                 actedThisRound.Add(GetUnitId(actor));
 
@@ -203,6 +204,7 @@ namespace SuperTower.Runtime.Battle
                     BaseLevelStats = baseLevelStats,
                     CurrentHp = currentHp,
                 };
+                AddInscriptionResonanceBonuses(unit, character);
                 if (side == BattleSide.Player
                     && initialBuffsByCharacterId != null
                     && initialBuffsByCharacterId.TryGetValue(character.InstanceId, out var savedBuffs))
@@ -215,6 +217,70 @@ namespace SuperTower.Runtime.Battle
             }
 
             return result;
+        }
+
+        private void AddInscriptionResonanceBonuses(BattleUnit unit, CharacterInstance character)
+        {
+            if (unit == null || character == null)
+            {
+                return;
+            }
+
+            foreach (var bonus in attributeCalculator.GetActiveInscriptionResonanceBonuses(character))
+            {
+                if (bonus == null || string.IsNullOrWhiteSpace(bonus.Effect))
+                {
+                    continue;
+                }
+
+                unit.InscriptionResonanceBonuses.TryGetValue(bonus.Effect, out var value);
+                unit.InscriptionResonanceBonuses[bonus.Effect] = value + bonus.Value;
+            }
+        }
+
+        private static void ApplyTeamInscriptionResonanceBonuses(List<BattleUnit> units)
+        {
+            if (units == null)
+            {
+                return;
+            }
+
+            var teamBonuses = new Dictionary<string, float>(StringComparer.Ordinal);
+            foreach (var unit in units)
+            {
+                if (unit == null || unit.InscriptionResonanceBonuses == null)
+                {
+                    continue;
+                }
+
+                AddTeamBonus(unit, teamBonuses, "TeamAtkPercent", "AtkPercent");
+                AddTeamBonus(unit, teamBonuses, "TeamHpPercent", "HpPercent");
+                AddTeamBonus(unit, teamBonuses, "TeamAccuracy", "Accuracy");
+                AddTeamBonus(unit, teamBonuses, "TeamResistance", "Resistance");
+            }
+
+            foreach (var unit in units)
+            {
+                if (unit == null || unit.InscriptionResonanceBonuses == null)
+                {
+                    continue;
+                }
+
+                foreach (var bonus in teamBonuses)
+                {
+                    unit.InscriptionResonanceBonuses.TryGetValue(bonus.Key, out var value);
+                    unit.InscriptionResonanceBonuses[bonus.Key] = value + bonus.Value;
+                }
+            }
+        }
+
+        private static void AddTeamBonus(BattleUnit unit, Dictionary<string, float> teamBonuses, string teamEffect, string personalEffect)
+        {
+            if (unit.InscriptionResonanceBonuses.TryGetValue(teamEffect, out var value) && Math.Abs(value) > 0.0001f)
+            {
+                teamBonuses.TryGetValue(personalEffect, out var current);
+                teamBonuses[personalEffect] = current + value;
+            }
         }
 
         private static void LoadInitialBuffs(BattleUnit unit, List<BattleBuffState> savedBuffs)
@@ -659,10 +725,11 @@ namespace SuperTower.Runtime.Battle
                 return 0;
             }
 
-            var rawDamage = actorStats.Atk * power + flatValue;
+            var rawDamage = CalculateBaseDirectDamage(actorStats, targetStats, power, flatValue, skill);
             rawDamage += GetMechanicBonusDamage(actor, target, actorStats, targetStats, skill);
             rawDamage *= GetElementDamageMultiplier(actor, target);
             rawDamage *= GetSkillDamageMultiplier(actor, target);
+            rawDamage *= 1f + Math.Max(0f, GetInscriptionResonanceBonus(actor, "FinalDamageDealtPercent"));
             var elementHealSkill = RollElementMasteryHeal(actor, target);
             var displayText = string.Empty;
             var critical = false;
@@ -696,6 +763,7 @@ namespace SuperTower.Runtime.Battle
             {
                 rawDamage *= GetBlockDamageMultiplier(actor, target);
                 rawDamage *= GetFinalDamageTakenMultiplier(target);
+                rawDamage *= 1f + GetInscriptionResonanceBonus(target, "FinalDamageTakenPercent");
             }
             rawDamage *= GetLevelSuppressionDamageMultiplier(actor, target);
             rawDamage *= RollFinalDamageVariance();
@@ -719,7 +787,6 @@ namespace SuperTower.Runtime.Battle
             }
 
             var before = target.CurrentHp;
-            var blockedDamage = TryApplyProfessionBlock(target, ref damage);
             var shieldDamage = ApplyShieldDamage(target, damage);
             var hpDamage = Math.Max(0, damage - shieldDamage);
             var endured = hpDamage > 0 && target.CurrentHp - hpDamage <= 0 && HasBuff(target, "Endure");
@@ -735,7 +802,7 @@ namespace SuperTower.Runtime.Battle
                 MaxHp = targetStats.Hp,
                 Value = actualDamage,
                 DisplaySkillId = displaySkillId,
-                DisplayText = blockedDamage > 0 ? "格挡" : !string.IsNullOrWhiteSpace(displayText) ? displayText : isCounterDamage ? "反击" : string.Empty,
+                DisplayText = !string.IsNullOrWhiteSpace(displayText) ? displayText : isCounterDamage ? "反击" : string.Empty,
             });
             if (scheduledGhostRevive)
             {
@@ -758,32 +825,58 @@ namespace SuperTower.Runtime.Battle
             }
 
             TryTriggerMomentum(target, actualDamage, changes);
+            TryTriggerInscriptionNemesis(target, actualDamage, shieldDamage, targetStats, changes);
             ApplyReflect(actor, target, actualDamage, changes);
             ApplySkillDamageSelfHeal(actor, displaySkillId, actualDamage, changes);
             ApplyMechanicLifesteal(actor, skill, actualDamage, changes);
             ApplyLifesteal(actor, target, actualDamage, changes);
+            ApplyInscriptionLifesteal(actor, actualDamage, changes);
             ApplyMechanicCriticalConditionalEffects(actor, target, skill, critical, changes);
+            TryApplyInscriptionDespair(actor, target, skill, actualDamage, changes);
             ApplySummonersWarAfterHitPassives(actor, target, actualDamage, critical, changes, ref chaseTriggeredThisAction, ref hwaChaseTriggeredThisAction, false);
             TryApplyCounterAttack(actor, target, actualDamage, critical, changes, ref chaseTriggeredThisAction, ref hwaChaseTriggeredThisAction);
             ApplyMechanicKillExtraTurn(actor, target, skill, actualDamage, changes);
             return actualDamage;
         }
 
-        private int TryApplyProfessionBlock(BattleUnit target, ref int damage)
+        private void TryApplyInscriptionDespair(BattleUnit actor, BattleUnit target, SkillRecord skill, int damage, List<BattleTargetChangeLog> changes)
         {
-            if (damage <= 0 || ResolveProfession(target) != RuntimeGameRules.ProfessionDefense)
+            if (damage <= 0 || actor == null || target == null || !actor.IsAlive || !target.IsAlive || skill == null || resolvingCounterAttack)
             {
-                return 0;
+                return;
             }
 
-            if (random.NextDouble() >= 0.30)
+            var chance = Math.Max(0f, Math.Min(1f, GetInscriptionResonanceBonus(actor, "StunChanceOnHit")));
+            if (chance <= 0f || random.NextDouble() >= chance)
             {
-                return 0;
+                return;
             }
 
-            var blocked = Math.Max(1, Round(damage * 0.5f));
-            damage = Math.Max(1, damage - blocked);
-            return blocked;
+            TryApplySkillEffectById(actor, target, skill.Id, "effect_stun_1", changes, true);
+        }
+
+        private void TryTriggerInscriptionNemesis(BattleUnit target, int actualDamage, int shieldDamage, CharacterStats targetStats, List<BattleTargetChangeLog> changes)
+        {
+            if (target == null || targetStats.Hp <= 0)
+            {
+                return;
+            }
+
+            var gaugePerSevenPercent = Math.Max(0f, GetInscriptionResonanceBonus(target, "DamageTakenGauge"));
+            if (gaugePerSevenPercent <= 0f)
+            {
+                return;
+            }
+
+            var totalDamageTaken = Math.Max(0, actualDamage) + Math.Max(0, shieldDamage);
+            var lostHpRatio = Math.Max(0f, Math.Min(1f, totalDamageTaken / Math.Max(1f, targetStats.Hp)));
+            var gaugeRatio = gaugePerSevenPercent * (lostHpRatio / 0.07f);
+            if (gaugeRatio <= 0f)
+            {
+                return;
+            }
+
+            ApplyActionGaugePercent(target, gaugeRatio, changes, "inscription_nemesis", "effect_gauge_up_20", "TXT_EFFECT_GAUGE_UP_20_NAME", "Buff");
         }
 
         private float GetElementDamageMultiplier(BattleUnit attacker, BattleUnit target)
@@ -1217,7 +1310,6 @@ namespace SuperTower.Runtime.Battle
         private CharacterStats GetCurrentStats(BattleUnit unit)
         {
             var bonus = CharacterStats.Zero;
-            AddProfessionStatBonus(unit, bonus);
             foreach (var skill in GetSkills(unit))
             {
                 if (skill.SkillCategory != "Passive" || skill.SkillType != "PassiveStat")
@@ -1283,19 +1375,89 @@ namespace SuperTower.Runtime.Battle
             return unit.BaseFinalStats + bonus;
         }
 
-        private void AddProfessionStatBonus(BattleUnit unit, CharacterStats bonus)
+        private void ApplyBattleStartInscriptionResonance(List<BattleUnit> units)
         {
-            switch (ResolveProfession(unit))
+            if (units == null)
             {
-                case RuntimeGameRules.ProfessionDefense:
-                    break;
-                case RuntimeGameRules.ProfessionAttack:
-                    bonus.CritRate += 15;
-                    break;
-                case RuntimeGameRules.ProfessionSupport:
-                    bonus.Accuracy += 15;
-                    break;
+                return;
             }
+
+            foreach (var unit in units)
+            {
+                if (unit == null || !unit.IsAlive)
+                {
+                    continue;
+                }
+
+                var gauge = Math.Max(0f, GetInscriptionResonanceBonus(unit, "OpeningActionGauge"));
+                if (gauge > 0f)
+                {
+                    unit.ActionGauge = Math.Min(ActionGaugeThreshold, unit.ActionGauge + ActionGaugeThreshold * gauge);
+                }
+
+                var shieldRatio = Math.Max(0f, GetInscriptionResonanceBonus(unit, "BattleStartShieldHp"));
+                if (shieldRatio > 0f)
+                {
+                    ApplyOpeningInscriptionBuff(unit, "effect_inscription_shield", "ShieldHp", shieldRatio, 3);
+                }
+
+                if (GetInscriptionResonanceBonus(unit, "BattleStartImmunity") > 0f)
+                {
+                    ApplyOpeningInscriptionBuff(unit, "effect_inscription_immunity", "Immunity", 1f, 1);
+                }
+            }
+        }
+
+        private static void ApplyOpeningInscriptionBuff(BattleUnit unit, string effectId, string effectType, float value, int duration)
+        {
+            if (unit == null)
+            {
+                return;
+            }
+
+            unit.Buffs.Add(new BattleBuff
+            {
+                SourceSkillId = "inscription_resonance",
+                EffectId = effectId,
+                EffectKind = "Buff",
+                EffectType = effectType,
+                Value = value,
+                RemainingRounds = Math.Max(1, duration),
+                StackCount = 1,
+            });
+        }
+
+        private static float GetInscriptionResonanceBonus(BattleUnit unit, string effect)
+        {
+            if (unit == null || unit.InscriptionResonanceBonuses == null || string.IsNullOrWhiteSpace(effect))
+            {
+                return 0f;
+            }
+
+            return unit.InscriptionResonanceBonuses.TryGetValue(effect, out var value) ? value : 0f;
+        }
+
+        private static float CalculateBaseDirectDamage(CharacterStats actorStats, CharacterStats targetStats, float power, int flatValue, SkillRecord skill)
+        {
+            var attackPoints = ResolveAttackPoints(actorStats, targetStats, skill);
+            return Math.Max(1f, attackPoints * Math.Max(0f, power) + flatValue);
+        }
+
+        private static float ResolveAttackPoints(CharacterStats actorStats, CharacterStats targetStats, SkillRecord skill)
+        {
+            if (skill != null)
+            {
+                switch (skill.PowerSource)
+                {
+                    case "SelfHp":
+                    case "Hp":
+                        return Math.Max(1f, actorStats.Hp / 30f);
+                    case "TargetHp":
+                        return Math.Max(1f, targetStats.Hp / 30f);
+                }
+            }
+
+            return Math.Max(1f, actorStats.Atk);
         }
 
         private SkillRecord RollCriticalSkill(BattleUnit actor, BattleUnit target, CharacterStats actorStats, CharacterStats targetStats)
@@ -1384,11 +1546,6 @@ namespace SuperTower.Runtime.Battle
             }
 
             return total;
-        }
-
-        private bool RollProfessionSecondAction(BattleUnit actor)
-        {
-            return ResolveProfession(actor) == RuntimeGameRules.ProfessionSupport && random.NextDouble() < 0.15;
         }
 
         private void TryAddChaseLog(
@@ -1616,7 +1773,7 @@ namespace SuperTower.Runtime.Battle
                 ApplyActionGaugePercent(target, -Math.Max(0f, loren.FlatValue) / 100f, changes, loren.Id, "effect_gauge_down_20", "TXT_EFFECT_GAUGE_DOWN_20_NAME", "Debuff");
                 if (random.NextDouble() < Math.Max(0f, loren.Power))
                 {
-                    TryApplySkillEffectById(actor, target, loren.Id, "effect_vulnerable_30", changes);
+                    TryApplySkillEffectById(actor, target, loren.Id, "effect_def_down_35", changes);
                 }
             }
 
@@ -1636,7 +1793,7 @@ namespace SuperTower.Runtime.Battle
             {
                 if (random.NextDouble() < Math.Max(0f, shaina.Power))
                 {
-                    TryApplySkillEffectById(actor, target, shaina.Id, "effect_vulnerable_30", changes);
+                    TryApplySkillEffectById(actor, target, shaina.Id, "effect_def_down_35", changes);
                 }
             }
 
@@ -1862,7 +2019,7 @@ namespace SuperTower.Runtime.Battle
             var skills = new List<SkillRecord>();
             foreach (var skillId in unit.Character.SkillIds)
             {
-                if (unit.Character.GetSkillLevel(skillId) <= 0)
+                if (CharacterSkillService.GetEffectiveSkillLevel(unit.Character, skillId) <= 0)
                 {
                     continue;
                 }
@@ -1897,7 +2054,7 @@ namespace SuperTower.Runtime.Battle
 
         private static SkillRecord BuildLeveledSkill(BattleUnit unit, SkillRecord skill)
         {
-            var level = unit.Character.GetSkillLevel(skill.Id);
+            var level = CharacterSkillService.GetEffectiveSkillLevel(unit.Character, skill.Id);
             var power = ResolveSkillPower(skill, level);
             var cooldown = ResolveSkillCooldown(skill, level);
             return CloneLeveledSkill(skill, power, skill.FlatValue, skill.Duration, cooldown, level);
@@ -2421,6 +2578,7 @@ namespace SuperTower.Runtime.Battle
             var chance = stateCounter != null && counter == null
                 ? Math.Max(0f, stateCounter.Value)
                 : Math.Max(0f, Math.Min(1f, GetLeveledMechanicParam(counter, "counter_chance", GetMechanicParam(counter, "counter_chance", 0.15f))));
+            chance = Math.Max(0f, Math.Min(1f, chance + GetInscriptionResonanceBonus(defender, "CounterChance")));
             if (random.NextDouble() >= chance)
             {
                 return;
@@ -2439,6 +2597,33 @@ namespace SuperTower.Runtime.Battle
             {
                 resolvingCounterAttack = false;
             }
+        }
+
+        private void ApplyInscriptionLifesteal(BattleUnit actor, int damage, List<BattleTargetChangeLog> changes)
+        {
+            if (damage <= 0 || actor == null || !actor.IsAlive)
+            {
+                return;
+            }
+
+            var ratio = Math.Max(0f, GetInscriptionResonanceBonus(actor, "LifestealPercent"));
+            if (ratio <= 0f)
+            {
+                return;
+            }
+
+            var maxHp = GetCurrentStats(actor).Hp;
+            var before = actor.CurrentHp;
+            actor.CurrentHp = Math.Min(maxHp, actor.CurrentHp + Math.Max(1, Round(damage * ratio)));
+            changes.Add(new BattleTargetChangeLog
+            {
+                TargetId = GetUnitId(actor),
+                BeforeHp = before,
+                AfterHp = actor.CurrentHp,
+                MaxHp = maxHp,
+                Value = actor.CurrentHp - before,
+                DisplayText = "吸血",
+            });
         }
 
         private void ApplyLifesteal(BattleUnit actor, BattleUnit target, int damage, List<BattleTargetChangeLog> changes)
@@ -2720,53 +2905,7 @@ namespace SuperTower.Runtime.Battle
 
         private SkillRecord ResolveHitSkillRuntimeMechanics(SkillRecord skill)
         {
-            if (skill == null || !HasMechanic(skill, "ChanceIgnoreDefense"))
-            {
-                return skill;
-            }
-
-            var chance = Math.Max(0f, Math.Min(1f, GetMechanicParam(skill, "ignore_defense_chance", 0.25f)));
-            if (random.NextDouble() >= chance)
-            {
-                return skill;
-            }
-
-            var mechanics = string.IsNullOrWhiteSpace(skill.Mechanics)
-                ? "IgnoreDefense"
-                : skill.Mechanics + ",IgnoreDefense";
-            return new SkillRecord
-            {
-                Id = skill.Id,
-                NameTextId = skill.NameTextId,
-                DescTextId = skill.DescTextId,
-                SkillTier = skill.SkillTier,
-                SkillCategory = skill.SkillCategory,
-                SkillType = skill.SkillType,
-                TargetType = skill.TargetType,
-                Power = skill.Power,
-                FlatValue = skill.FlatValue,
-                Cooldown = skill.Cooldown,
-                Duration = skill.Duration,
-                BuffStat = skill.BuffStat,
-                ReleaseChance = skill.ReleaseChance,
-                EffectIds = skill.EffectIds,
-                IconId = skill.IconId,
-                EffectId = skill.EffectId,
-                Enabled = skill.Enabled,
-                Tags = skill.Tags,
-                ExclusiveGroup = skill.ExclusiveGroup,
-                AcquireType = skill.AcquireType,
-                PowerSource = skill.PowerSource,
-                PowerLevel1 = skill.PowerLevel1,
-                PowerLevel2 = skill.PowerLevel2,
-                PowerLevel3 = skill.PowerLevel3,
-                CooldownLevel1 = skill.CooldownLevel1,
-                CooldownLevel2 = skill.CooldownLevel2,
-                CooldownLevel3 = skill.CooldownLevel3,
-                Mechanics = mechanics,
-                MechanicParams = skill.MechanicParams,
-                Comment = skill.Comment,
-            };
+            return skill;
         }
 
         private int RollCriticalRateExtraHitCount(SkillRecord skill, CharacterStats actorStats)
@@ -3321,30 +3460,30 @@ namespace SuperTower.Runtime.Battle
             if (skillId == "skill_sw_darion_2") return 0.70f;
             if (skillId == "skill_sw_kro_1") return 0.80f;
             if (skillId == "skill_sw_naomi_1" && effectId == "effect_stun_1") return 0.50f;
-            if (skillId == "skill_sw_naomi_2" && effectId == "effect_brand_15") return 0.50f;
+            if (skillId == "skill_sw_naomi_2" && effectId == "effect_vulnerable_20") return 0.50f;
             if (skillId == "skill_sw_sigmarus_1" && effectId == "effect_stun_1") return 0.18f;
-            if (skillId == "skill_sw_raoq_1" && effectId == "effect_vulnerable_30") return 0.70f;
+            if (skillId == "skill_sw_raoq_1" && effectId == "effect_def_down_35") return 0.70f;
             if (skillId == "skill_sw_colleen_1" && effectId == "effect_atk_down_30") return 0.70f;
-            if (skillId == "skill_sw_colleen_2" && effectId == "effect_brand_15") return 0.30f;
+            if (skillId == "skill_sw_colleen_2" && effectId == "effect_vulnerable_20") return 0.30f;
             if (skillId == "skill_sw_mav_1" && effectId == "effect_stun_1") return 0.20f;
             if (skillId == "skill_sw_tyron_1" && effectId == "effect_gauge_down_30") return 0.75f;
             if (skillId == "skill_sw_tyron_2" && effectId == "effect_atk_down_30") return 0.40f;
             if (skillId == "skill_sw_jeanne_1" && effectId == "effect_stun_1") return 0.15f;
             if (skillId == "skill_sw_hwa_1" && effectId == "effect_spd_down_30") return 0.50f;
-            if (skillId == "skill_sw_sabrina_1" && effectId == "effect_vulnerable_30") return 0.50f;
-            if (skillId == "skill_sw_sabrina_2" && (effectId == "effect_vulnerable_30" || effectId == "effect_atk_down_30")) return 0.50f;
+            if (skillId == "skill_sw_sabrina_1" && effectId == "effect_def_down_35") return 0.50f;
+            if (skillId == "skill_sw_sabrina_2" && (effectId == "effect_def_down_35" || effectId == "effect_atk_down_30")) return 0.50f;
             if (skillId == "skill_sw_shaina_2" && effectId == "effect_stun_1") return 0.30f;
             if (skillId == "skill_sw_lushen_1" && effectId == "effect_heal_block_1") return 0.75f;
             if (skillId == "skill_sw_konamiya_1" && effectId == "effect_stun_1") return 0.24f;
             if (skillId == "skill_sw_monster_jump_attack" && effectId == "effect_gauge_down_15") return 0.50f;
             if (skillId == "skill_sw_monster_jump_slam" && effectId == "effect_spd_down_30") return 0.30f;
-            if (skillId == "skill_sw_monster_bite" && effectId == "effect_vulnerable_30") return 0.50f;
+            if (skillId == "skill_sw_monster_bite" && effectId == "effect_def_down_35") return 0.50f;
             if (skillId == "skill_sw_monster_gust_of_sand" && effectId == "effect_stun_1") return 0.30f;
             if (skillId == "skill_sw_monster_claw_attack" && effectId == "effect_poison_10") return 0.50f;
             if (skillId == "skill_sw_monster_ultrasonic_wave" && effectId == "effect_gauge_down_30") return 0.75f;
             if (skillId == "skill_sw_monster_splinter_attack" && effectId == "effect_stun_1") return 0.15f;
             if (skillId == "skill_sw_monster_sacred_water" && effectId == "effect_atk_down_30") return 0.20f;
-            if (skillId == "skill_sw_monster_crushing_rocks" && effectId == "effect_vulnerable_30") return 0.30f;
+            if (skillId == "skill_sw_monster_crushing_rocks" && effectId == "effect_def_down_35") return 0.30f;
             if (skillId == "skill_sw_monster_bully" && effectId == "effect_atk_down_30") return 0.50f;
             if (skillId == "skill_sw_monster_slashing_air" && effectId == "effect_atk_down_30") return 0.50f;
             if (skillId == "skill_sw_monster_spinning_slash" && effectId == "effect_heal_block_1") return 0.50f;
@@ -3791,10 +3930,6 @@ namespace SuperTower.Runtime.Battle
                 if (buff.RemainingRounds > 0 && buff.EffectType == "FinalDamageTakenPercent")
                 {
                     multiplier *= 1f + buff.Value;
-                }
-                else if (buff.RemainingRounds > 0 && buff.EffectType == "BrandDamageTaken")
-                {
-                    multiplier *= 1f + Math.Max(0f, buff.Value);
                 }
                 else if (buff.RemainingRounds > 0 && buff.EffectType == "Guard")
                 {
@@ -4438,6 +4573,22 @@ namespace SuperTower.Runtime.Battle
             return null;
         }
 
+        private void TryTriggerInscriptionViolent(BattleUnit actor)
+        {
+            if (actor == null || !actor.IsAlive)
+            {
+                return;
+            }
+
+            var chance = Math.Max(0f, Math.Min(1f, GetInscriptionResonanceBonus(actor, "ExtraTurnChance")));
+            if (chance <= 0f || random.NextDouble() >= chance)
+            {
+                return;
+            }
+
+            actor.ActionGauge = Math.Max(actor.ActionGauge, ActionGaugeThreshold);
+        }
+
         private int CompareTimelinePriority(BattleUnit left, BattleUnit right)
         {
             var gaugeCompare = right.ActionGauge.CompareTo(left.ActionGauge);
@@ -4486,7 +4637,7 @@ namespace SuperTower.Runtime.Battle
                 var changes = new List<BattleTargetChangeLog>();
                 foreach (var buff in unit.Buffs)
                 {
-                    if (IsPoisonEffect(buff.EffectType) || buff.EffectType == "BrandDamageTaken")
+                    if (IsPoisonEffect(buff.EffectType))
                     {
                         continue;
                     }
@@ -4697,7 +4848,7 @@ namespace SuperTower.Runtime.Battle
 
         private bool IsTankTarget(BattleUnit unit)
         {
-            if (ResolveProfession(unit) == RuntimeGameRules.ProfessionDefense)
+            if (RuntimeGameRules.HasDefenseProfessionEffect(ResolveProfession(unit)))
             {
                 return true;
             }
@@ -4931,6 +5082,7 @@ namespace SuperTower.Runtime.Battle
                     MaxHp = unit.BaseFinalStats.Hp,
                     CurrentHp = unit.CurrentHp,
                     Atk = unit.BaseFinalStats.Atk,
+                    Def = unit.BaseFinalStats.Def,
                     Spd = unit.BaseFinalStats.Spd,
                     ActionGaugeRatio = Clamp01(unit.ActionGauge / ActionGaugeThreshold),
                     Buffs = CaptureBuffStates(unit),
@@ -4952,6 +5104,7 @@ namespace SuperTower.Runtime.Battle
                     MaxHp = unit.BaseFinalStats.Hp,
                     CurrentHp = unit.CurrentHp,
                     Atk = unit.BaseFinalStats.Atk,
+                    Def = unit.BaseFinalStats.Def,
                     Spd = unit.BaseFinalStats.Spd,
                     ActionGaugeRatio = Clamp01(unit.ActionGauge / ActionGaugeThreshold),
                     Buffs = CaptureBuffStates(unit),

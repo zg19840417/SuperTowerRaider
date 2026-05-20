@@ -322,6 +322,7 @@ namespace SuperTower.Runtime.Teams
                 StatMultiplier = source.StatMultiplier,
                 HpStatMultiplier = source.HpStatMultiplier,
                 AtkStatMultiplier = source.AtkStatMultiplier,
+                DefStatMultiplier = source.DefStatMultiplier,
                 SpdStatMultiplier = source.SpdStatMultiplier,
                 SkillIds = source.SkillIds == null ? null : (string[])source.SkillIds.Clone(),
                 SkillLevels = source.SkillLevels == null ? new List<SkillLevelState>() : new List<SkillLevelState>(source.SkillLevels),

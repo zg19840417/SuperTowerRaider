@@ -42,6 +42,7 @@ namespace SuperTower.Runtime.Data
         public int CodexSkillLevel;
         public int CodexMaxHp;
         public int CodexMaxAtk;
+        public int CodexMaxDef;
         public int CodexMaxSpd;
         public float ShadowAnchorY;
         public int ReleaseOrderId;
@@ -60,6 +61,8 @@ namespace SuperTower.Runtime.Data
         public int HpMax;
         public int AtkMin;
         public int AtkMax;
+        public int DefMin;
+        public int DefMax;
         public int SpdMin;
         public int SpdMax;
         public int CritRateMin;
@@ -80,6 +83,8 @@ namespace SuperTower.Runtime.Data
         public float HpAptMax;
         public float AtkAptMin;
         public float AtkAptMax;
+        public float DefAptMin;
+        public float DefAptMax;
         public float SpdAptMin;
         public float SpdAptMax;
         public float CritRateAptMin;
@@ -184,6 +189,8 @@ namespace SuperTower.Runtime.Data
         public string NameTextId;
         public string DescTextId;
         public string QualityId;
+        public string RuneRarity;
+        public int SlotNumber;
         public string MainStat;
         public float MainMin;
         public float MainMax;
@@ -205,6 +212,7 @@ namespace SuperTower.Runtime.Data
         public float Value2;
         public string Effect4;
         public float Value4;
+        public int RequiredPieces;
         public bool Enabled;
     }
 

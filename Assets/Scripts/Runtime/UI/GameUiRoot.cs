@@ -85,14 +85,14 @@ namespace SuperTower.Runtime.UI
             Codex,
             Preview,
             RecruitResult,
-            RecruitReveal,
-            TeamStandby
+            RecruitReveal
         }
 
         private enum TutorialActionKind
         {
             WaitForBattle,
             OpenRolePanel,
+            OpenTeamPanel,
             SelectCharacter,
             UpgradeCharacter,
             EquipInscription,
@@ -215,13 +215,16 @@ namespace SuperTower.Runtime.UI
         private const float BattleAttackWindupPullDistance = 7f;
         private const float BattleEndingDeathMaxWaitSeconds = 4.2f;
         private const float BattleBaseAnimationSpeed = 1.3f;
+        private const int FamilyBattleChatterLineCount = 6;
         private const float TowerTravelSeconds = 3f;
         private const float BottomNavHeight = 112f;
         private const float TopStatusHeight = 96f;
         private const float TopStatusLeftWidth = 260f;
-        private const float TopStatusRightWidth = 220f;
-        private const float TopStatusUnlockButtonWidth = 136f;
-        private const float TopStatusSettingsButtonSize = 60f;
+        private const float TopStatusRightWidth = 0f;
+        private const float TopStatusContentHeight = TopStatusHeight - 12f;
+        private const float TopStatusUnlockButtonWidth = 164f;
+        private const float TopStatusSettingsButtonSize = TopStatusContentHeight;
+        private const float TopStatusButtonSpacing = 8f;
         private const float TopStatusResourceSpacing = 14f;
         private const float TopStatusStaminaWidth = 202f;
         private const float TopStatusDiamondWidth = 142f;
@@ -269,17 +272,7 @@ namespace SuperTower.Runtime.UI
         private const int BattleStatsHeaderFontSize = 28;
         private const int BattleStatsNameFontSize = 30;
         private const int BattleStatsValueFontSize = 23;
-        private const float TeamFormationSectionHeight = 610f;
-        private const float TeamStandbySectionHeight = 310f;
-        private const float TeamBattlefieldPawnWidth = 176f;
-        private const float TeamBattlefieldPawnHeight = 228f;
-        private const float TeamBattlefieldPawnVerticalOffset = 16f;
-        private const float TeamBattlefieldSpriteSize = 216f;
-        private const float TeamBattlefieldBackRowAnchorX = 0.34f;
-        private const float TeamBattlefieldFrontRowAnchorX = 0.66f;
-        private const float TeamStandbyCardWidth = 176f;
-        private const float TeamStandbyCardHeight = 232f;
-        private const float TeamStandbyCardGap = 18f;
+        private const float TeamPresetTabsHeight = 54f;
         private const float TeamSectionHeaderHeight = 34f;
         private const float CastInPlaceLiftHeight = 24f;
         private const float BattleCardBadgeHeight = 50f;
@@ -328,6 +321,8 @@ namespace SuperTower.Runtime.UI
         private const float BattleHudRightInset = 18f;
         private const float BattleHudCornerReservedWidth = BattleHudTagButtonSize * 2f + BattleHudTagSpacing * 2f + BattleHudNextStageButtonWidth;
         private const float BattleHudRouteLabelWidth = 246f;
+        private const float NextTowerStageHintDelaySeconds = 10f;
+        private const float NextTowerStageHintArrowSize = 42f;
         private const float ProminentEnemyPawnScale = 1.5f;
         private const float ProminentEnemyPawnVisualCenterLift = 42f;
         private const float ProminentEnemyBarAnchorMinY = 0.86f;
@@ -387,14 +382,17 @@ namespace SuperTower.Runtime.UI
         private const float TutorialTapRippleEndSize = 168f;
         private const float TutorialTapPulseStartSize = 36f;
         private const float TutorialTapPulseEndSize = 82f;
-        private const float TutorialTipTextLineSpacing = 1.22f;
+        private const float TutorialTipTextLineSpacing = 1.36f;
         private const float TutorialBubbleFloatFrameSeconds = 0.12f;
         private const float TutorialBubbleFloatAmplitude = 4f;
         private const float TutorialBubbleWidth = 640f;
-        private const float TutorialBubbleMinHeight = 124f;
-        private const float TutorialBubbleHorizontalPadding = 44f;
-        private const float TutorialBubbleVerticalPadding = 22f;
-        private const float TutorialBubbleTextLineHeight = 34f;
+        private const float TutorialBubbleMinHeight = 144f;
+        private const float TutorialBubbleHorizontalPadding = 48f;
+        private const float TutorialBubbleTopPadding = 34f;
+        private const float TutorialBubbleBottomPadding = 40f;
+        private const float TutorialBubbleTextLineHeight = 36f;
+        private const float TutorialReferenceScreenWidth = 1080f;
+        private const float TutorialReferenceScreenHeight = 1920f;
         private const int TutorialCompletionStep = 54;
         private const float RoleDetailPanelHeight = 645f;
         private const float CharacterSummaryLeftWeight = 50f;
@@ -407,6 +405,12 @@ namespace SuperTower.Runtime.UI
         private static readonly string[] CodexProfessions = { "All", "Defense", "Attack", "Support" };
         private static readonly Vector2 TutorialRoleNavAnchorMin = new Vector2(0.00f, 0.00f);
         private static readonly Vector2 TutorialRoleNavAnchorMax = new Vector2(0.16f, 0.10f);
+        private static readonly Vector2 TutorialTowerNavAnchorMin = new Vector2(0.00f, 0.00f);
+        private static readonly Vector2 TutorialTowerNavAnchorMax = new Vector2(0.16f, 0.10f);
+        private static readonly Vector2 TutorialTeamNavAnchorMin = new Vector2(0.16f, 0.00f);
+        private static readonly Vector2 TutorialTeamNavAnchorMax = new Vector2(0.33f, 0.10f);
+        private static readonly Vector2 TutorialTeamFrontMiddleAnchorMin = new Vector2(0.56f, 0.53f);
+        private static readonly Vector2 TutorialTeamFrontMiddleAnchorMax = new Vector2(0.76f, 0.69f);
         private static readonly Vector2 TutorialWindVagabondCardAnchorMin = new Vector2(0.03f, 0.40f);
         private static readonly Vector2 TutorialWindVagabondCardAnchorMax = new Vector2(0.20f, 0.49f);
         private static readonly Vector2 TutorialRoleUpgradeButtonAnchorMin = new Vector2(0.62f, 0.47f);
@@ -436,7 +440,6 @@ namespace SuperTower.Runtime.UI
         private RectTransform narrativeLayer;
         private RectTransform tutorialLayer;
         private RectTransform loginLayer;
-        private RectTransform unlockAllButtonRoot;
         private RectTransform towerPerspectiveArea;
         private Text statusText;
         private Text resourceText;
@@ -493,6 +496,9 @@ namespace SuperTower.Runtime.UI
         private RectTransform planeBattleHudRoot;
         private Text planeBattleHudText;
         private string planeBattleHudDefaultText = string.Empty;
+        private float nextTowerStageHintVisibleSeconds;
+        private Coroutine nextTowerStageHintCoroutine;
+        private RectTransform nextTowerStageHintArrow;
         private Coroutine activeUnitAnimation;
         private RectTransform activeAnimatedRoot;
         private RectTransform activeAnimatedOriginalParent;
@@ -545,6 +551,13 @@ namespace SuperTower.Runtime.UI
         private RectTransform tutorialHandTransform;
         private Coroutine tutorialBubbleFloatCoroutine;
         private RectTransform tutorialBubbleTransform;
+        private Coroutine deferredTutorialOverlayRefreshCoroutine;
+        private RectTransform tutorialTeamDragSourceRect;
+        private RectTransform tutorialTeamFrontMiddleTargetRect;
+        private RectTransform tutorialTeamDragGhost;
+        private bool tutorialTeamDragStarted;
+        private bool tutorialTeamDragStartedFromSource;
+        private bool tutorialTeamDragMoved;
         private string pendingRoleLevelFeedbackCharacterId;
         private int pendingRoleLevelFeedbackLevel;
         private Coroutine narrativeBannerCoroutine;
@@ -572,9 +585,11 @@ namespace SuperTower.Runtime.UI
         private string selectedSkillCultivationCharacterId = string.Empty;
         private int selectedSkillCultivationSlotIndex = -1;
         private string selectedSkillCultivationBookId = string.Empty;
-        private string selectedInscriptionBookTab = "Defense";
+        private string selectedInscriptionBookTab = "Weapon";
         private InventoryOperationResult pendingInscriptionAnimationResult;
+        private bool suppressInscriptionOverwriteWarningThisLogin;
         private string draggingTeamCharacterId;
+        private RectTransform teamDragGhost;
         private string pendingDeployCharacterId;
         private string firstFusionMaterialId;
         private string secondFusionMaterialId;
@@ -726,6 +741,7 @@ namespace SuperTower.Runtime.UI
             icons["profession_defense"] = GameUiSpriteFactory.CreateProfessionIconSprite("Defense");
             icons["profession_attack"] = GameUiSpriteFactory.CreateProfessionIconSprite("Attack");
             icons["profession_support"] = GameUiSpriteFactory.CreateProfessionIconSprite("Support");
+            icons["profession_allround"] = GameUiSpriteFactory.CreateProfessionIconSprite("AllRound");
             AddRoleIcons();
             AddRoleLevelBadgeSprites();
             AddSkillIcons();
@@ -788,13 +804,17 @@ namespace SuperTower.Runtime.UI
                 {
                     AddIcon("role_" + element + "_" + profession, "icon_role_" + element + "_" + profession);
                 }
+
+                icons["role_" + element + "_allround"] = GameUiSpriteFactory.CreateRoleLevelBadgeSprite(
+                    element == "fire" ? "Fire" : element == "wind" ? "Wind" : element == "light" ? "Light" : element == "dark" ? "Dark" : "Water",
+                    "AllRound");
             }
         }
 
         private void AddRoleLevelBadgeSprites()
         {
             var elements = new[] { "Water", "Fire", "Wind", "Light", "Dark" };
-            var professions = new[] { "Attack", "Defense", "Support" };
+            var professions = new[] { "Attack", "Defense", "Support", "AllRound" };
             foreach (var element in elements)
             {
                 foreach (var profession in professions)
@@ -1926,9 +1946,6 @@ namespace SuperTower.Runtime.UI
             tutorialLayer = CreateContainer(root, "TutorialLayer");
             Stretch(tutorialLayer);
 
-            unlockAllButtonRoot = CreateContainer(root, "UnlockAllButtonLayer");
-            Stretch(unlockAllButtonRoot);
-
             loginLayer = CreateContainer(root, "LoginLayer");
             Stretch(loginLayer);
         }
@@ -1944,7 +1961,7 @@ namespace SuperTower.Runtime.UI
             layout.childAlignment = TextAnchor.MiddleLeft;
 
             var left = CreateContainer(parent, "StatusLeft");
-            SetLayout(left, TopStatusLeftWidth, 60f, 0f, 0f);
+            SetLayout(left, TopStatusLeftWidth, TopStatusContentHeight, 0f, 0f);
             var leftLayout = left.gameObject.AddComponent<HorizontalLayoutGroup>();
             leftLayout.childAlignment = TextAnchor.MiddleLeft;
             leftLayout.childControlHeight = true;
@@ -1959,7 +1976,7 @@ namespace SuperTower.Runtime.UI
             SetLayout(statusText.rectTransform, -1f, 48f, 1f, 0f);
 
             var center = CreateContainer(parent, "StatusCenter");
-            SetLayout(center, -1f, 60f, 1f, 0f);
+            SetLayout(center, -1f, TopStatusContentHeight, 1f, 0f);
             var centerLayout = center.gameObject.AddComponent<HorizontalLayoutGroup>();
             centerLayout.spacing = TopStatusResourceSpacing;
             centerLayout.childAlignment = TextAnchor.MiddleLeft;
@@ -1970,19 +1987,24 @@ namespace SuperTower.Runtime.UI
             diamondText = BuildStatusResource(center, "diamond", TopStatusDiamondWidth, 88f);
             resourceText = BuildStatusResource(center, "gold", TopStatusGoldWidth, 88f);
 
-            var right = CreateContainer(parent, "StatusRight");
-            SetLayout(right, TopStatusRightWidth, 60f, 0f, 0f);
-            var rightLayout = right.gameObject.AddComponent<HorizontalLayoutGroup>();
-            rightLayout.spacing = 8f;
-            rightLayout.childControlWidth = true;
-            rightLayout.childControlHeight = true;
-            rightLayout.childForceExpandWidth = false;
-            rightLayout.childAlignment = TextAnchor.MiddleRight;
-            var settingsButton = CreateSquareIconButton(right, "settings", activePanel == MainPanel.Settings ? AccentColor : CardColor, delegate
+            BuildTopStatusOverlayButtons(parent);
+        }
+
+        private void BuildTopStatusOverlayButtons(RectTransform parent)
+        {
+            var settingsButton = CreateSquareIconButton(parent, "settings", activePanel == MainPanel.Settings ? AccentColor : CardColor, delegate
             {
                 ToggleDrawerPanel(MainPanel.Settings);
             });
-            SetLayout(settingsButton.GetComponent<RectTransform>(), TopStatusSettingsButtonSize, TopStatusSettingsButtonSize, 0f, 0f);
+            var settingsRect = settingsButton.GetComponent<RectTransform>();
+            settingsRect.anchorMin = new Vector2(1f, 0.5f);
+            settingsRect.anchorMax = new Vector2(1f, 0.5f);
+            settingsRect.pivot = new Vector2(1f, 0.5f);
+            settingsRect.sizeDelta = new Vector2(TopStatusSettingsButtonSize, TopStatusSettingsButtonSize);
+            settingsRect.anchoredPosition = new Vector2(-10f, 0f);
+            settingsRect.gameObject.AddComponent<LayoutElement>().ignoreLayout = true;
+
+            BuildUnlockAllButton(parent);
         }
 
         private void BuildTerritoryGoldClaimFloatingButton(RectTransform parent)
@@ -2067,7 +2089,14 @@ namespace SuperTower.Runtime.UI
             {
                 ToggleDrawerPanel(panel);
             });
-            SetLayout(button.GetComponent<RectTransform>(), -1f, -1f, 1f, 1f);
+            var rect = button.GetComponent<RectTransform>();
+            rect.name = GetBottomNavButtonRectName(panel);
+            SetLayout(rect, -1f, -1f, 1f, 1f);
+        }
+
+        private static string GetBottomNavButtonRectName(MainPanel panel)
+        {
+            return "BottomNav" + panel + "Button";
         }
 
         private void ToggleDrawerPanel(MainPanel panel)
@@ -2135,6 +2164,7 @@ namespace SuperTower.Runtime.UI
                 case MainPanel.Role:
                     return step >= 4;
                 case MainPanel.Team:
+                    return step >= 26;
                 case MainPanel.Dungeon:
                 case MainPanel.Quest:
                 case MainPanel.Bag:
@@ -2189,6 +2219,7 @@ namespace SuperTower.Runtime.UI
             battleSpeedText = null;
             battleStatsTagImage = null;
             nextTowerStageButtonRect = null;
+            nextTowerStageHintArrow = null;
             towerPerspectiveArea = null;
             battleAnimationLayer = null;
             battleStatsPanelHost = null;
@@ -2247,7 +2278,6 @@ namespace SuperTower.Runtime.UI
 
             UpdateIdleChatterLoop();
             BuildTutorialOverlay();
-            BuildUnlockAllButtonOverlay();
             UpdateLoginScreenVisibility();
         }
 
@@ -2257,16 +2287,16 @@ namespace SuperTower.Runtime.UI
             runtime.RefreshResources();
             statusText.text = string.Format(Tr("TXT_UI_LEGION_REPUTATION_VALUE"), state.LegionReputation);
             staminaText.text = state.Stamina + "/" + runtime.GetTowerStaminaMax();
-            resourceText.text = state.Gold.ToString();
+            resourceText.text = GameUiDisplayRules.FormatLargeNumber(state.Gold);
             if (diamondCountAnimationCoroutine == null)
             {
-                diamondText.text = state.Diamond.ToString();
+                diamondText.text = GameUiDisplayRules.FormatLargeNumber(state.Diamond);
             }
 
             if (territoryGoldClaimText != null)
             {
                 var pendingGold = runtime.GetPendingTerritoryGold();
-                territoryGoldClaimText.text = pendingGold > 0 ? "鏀惰幏 " + pendingGold : "鏀惰幏";
+                territoryGoldClaimText.text = pendingGold > 0 ? "鏀惰幏 " + GameUiDisplayRules.FormatLargeNumber(pendingGold) : "鏀惰幏";
             }
 
             if (territoryGoldProgressFill != null)
@@ -2331,13 +2361,13 @@ namespace SuperTower.Runtime.UI
                 elapsed += Time.deltaTime;
                 var t = Mathf.Clamp01(elapsed / duration);
                 var value = Mathf.RoundToInt(Mathf.Lerp(from, to, EaseOut(t)));
-                diamondText.text = value.ToString();
+                diamondText.text = GameUiDisplayRules.FormatLargeNumber(value);
                 var pulse = Mathf.Sin(t * Mathf.PI) * 0.14f;
                 diamondText.rectTransform.localScale = startScale * (1f + pulse);
                 yield return null;
             }
 
-            diamondText.text = to.ToString();
+            diamondText.text = GameUiDisplayRules.FormatLargeNumber(to);
             diamondText.rectTransform.localScale = startScale;
             diamondCountAnimationCoroutine = null;
         }
@@ -2587,34 +2617,53 @@ namespace SuperTower.Runtime.UI
 
         private string GetBattleSpeedLabel()
         {
-            if (battlePlaybackSpeed >= 5f)
-            {
-                return "脳5";
-            }
-
-            return battlePlaybackSpeed >= 2f ? "脳2" : "脳1";
+            return battlePlaybackSpeed >= 2f ? Tr("TXT_BATTLE_SPEED_2") : Tr("TXT_BATTLE_SPEED_1");
         }
 
         private bool IsBattleStatsUnlocked()
         {
-            return IsTutorialFeatureUnlocked(36, 7);
+            return IsTutorialActionUnlocked(TutorialActionKind.OpenBattleStats);
         }
 
         private bool IsBattleSpeedUnlocked()
         {
-            return IsTutorialFeatureUnlocked(44, 9);
+            return IsTutorialActionUnlocked(TutorialActionKind.UseBattleSpeed);
         }
 
-        private bool IsTutorialFeatureUnlocked(int tutorialStep, int fallbackStage)
+        private bool IsTutorialActionUnlocked(TutorialActionKind actionKind)
         {
             if (runtime == null || runtime.State == null)
             {
                 return false;
             }
 
-            return runtime.State.TutorialFullyUnlocked
-                || runtime.State.TutorialStep >= tutorialStep
-                || runtime.State.CurrentStage >= fallbackStage;
+            if (runtime.State.TutorialFullyUnlocked)
+            {
+                return true;
+            }
+
+            var firstActionStep = FirstTutorialActionStep(actionKind);
+            var currentTutorialStep = Math.Max(runtime.State.TutorialStep, ResolveTutorialStep());
+            if (currentTutorialStep < firstActionStep)
+            {
+                return false;
+            }
+
+            return currentTutorialStep > firstActionStep
+                || !ShouldWaitForTutorialGate(firstActionStep);
+        }
+
+        private int FirstTutorialActionStep(TutorialActionKind actionKind)
+        {
+            for (var step = 1; step < TutorialCompletionStep; step++)
+            {
+                if (GetTutorialAction(step).Kind == actionKind)
+                {
+                    return step;
+                }
+            }
+
+            return TutorialCompletionStep;
         }
 
         private void ApplyBattleTagUnlockState()
@@ -2736,11 +2785,6 @@ namespace SuperTower.Runtime.UI
 
         private static float NormalizeBattlePlaybackSpeed(float value)
         {
-            if (value >= 5f)
-            {
-                return 5f;
-            }
-
             return value >= 2f ? 2f : 1f;
         }
 
@@ -2763,9 +2807,7 @@ namespace SuperTower.Runtime.UI
                 return;
             }
 
-            battlePlaybackSpeed = battlePlaybackSpeed >= 5f
-                ? 1f
-                : battlePlaybackSpeed >= 2f ? 5f : 2f;
+            battlePlaybackSpeed = battlePlaybackSpeed >= 2f ? 1f : 2f;
             SaveBattleSpeedTagPreference(battlePlaybackSpeed);
             if (runtime != null && runtime.State != null)
             {
@@ -2862,6 +2904,7 @@ namespace SuperTower.Runtime.UI
                 MaxHp = Math.Max(1, finalStats.Hp),
                 CurrentHp = Math.Max(1, finalStats.Hp),
                 Atk = finalStats.Atk,
+                Def = 0,
                 Spd = finalStats.Spd,
                 Element = ResolveCharacterElement(character),
                 Profession = ResolveCharacterProfession(character),
@@ -3148,7 +3191,7 @@ namespace SuperTower.Runtime.UI
 
             var skillIds = GetSkillIds(character);
             var innateSkillIds = GetInnateSkillIds(character);
-            var defaultDescription = skillIds.Count > 0 ? GetSkillDescription(skillIds[0], innateSkillIds.Contains(skillIds[0]), character.GetSkillLevel(skillIds[0])) : "暂无技能";
+            var defaultDescription = skillIds.Count > 0 ? GetSkillDescription(skillIds[0], innateSkillIds.Contains(skillIds[0]), CharacterSkillService.GetEffectiveSkillLevel(character, skillIds[0])) : "暂无技能";
 
             var content = CreateContainer(section, "SkillContent");
             SetLayout(content, -1f, skillHeight - CharacterDetailSkillPaddingVertical, 1f, 0f);
@@ -3187,7 +3230,7 @@ namespace SuperTower.Runtime.UI
             {
                 if (index < skillIds.Count)
                 {
-                    BuildSkillIconCard(grid, skillIds[index], description, innateSkillIds.Contains(skillIds[index]), character.GetSkillLevel(skillIds[index]));
+                    BuildSkillIconCard(grid, skillIds[index], description, innateSkillIds.Contains(skillIds[index]), CharacterSkillService.GetEffectiveSkillLevel(character, skillIds[index]));
                 }
                 else
                 {
@@ -3307,7 +3350,7 @@ namespace SuperTower.Runtime.UI
 
             BuildCharacterStatsHeader(table, hideAptitudes);
             BuildCharacterStatTableRow(table, "生命", FormatFinalStatWithBonus(finalStats.Hp, levelStats.Hp), maxAptitudes.Hp, minAptitudes.Hp, maxAptitudes.Hp, hideAptitudes);
-            BuildCharacterStatTableRow(table, "鏀诲嚮", FormatFinalStatWithBonus(finalStats.Atk, levelStats.Atk), maxAptitudes.Atk, minAptitudes.Atk, maxAptitudes.Atk, hideAptitudes);
+            BuildCharacterStatTableRow(table, "攻击", FormatFinalStatWithBonus(finalStats.Atk, levelStats.Atk), maxAptitudes.Atk, minAptitudes.Atk, maxAptitudes.Atk, hideAptitudes);
             BuildCharacterStatTableRow(table, "速度", FormatFinalStatWithBonus(finalStats.Spd, levelStats.Spd), maxAptitudes.Spd, minAptitudes.Spd, maxAptitudes.Spd, hideAptitudes);
         }
 
@@ -3315,8 +3358,8 @@ namespace SuperTower.Runtime.UI
         {
             var bonus = finalValue - levelValue;
             return bonus > 0
-                ? finalValue + " <color=#66E36A>+" + bonus + "</color>"
-                : finalValue.ToString();
+                ? GameUiDisplayRules.FormatLargeNumber(finalValue) + " <color=#66E36A>+" + GameUiDisplayRules.FormatLargeNumber(bonus) + "</color>"
+                : GameUiDisplayRules.FormatLargeNumber(finalValue);
         }
 
         private void BuildCharacterStatsHeader(RectTransform parent, bool hideAptitudes)
@@ -4792,16 +4835,11 @@ namespace SuperTower.Runtime.UI
 
         private float GetBattlePlaybackSpeed()
         {
-            return Mathf.Clamp(battlePlaybackSpeed, 1f, 5f);
+            return battlePlaybackSpeed >= 2f ? 1.5f : 1f;
         }
 
         private float GetNonBattlePlaybackSpeed()
         {
-            if (battlePlaybackSpeed >= 5f)
-            {
-                return 5f;
-            }
-
             return battlePlaybackSpeed >= 2f ? 1.5f : 1f;
         }
 
@@ -5015,6 +5053,12 @@ namespace SuperTower.Runtime.UI
             }
         }
 
+        private void Update()
+        {
+            UpdateNextTowerStageHintTimer();
+            UpdateDungeonResultCountdown();
+        }
+
         private IEnumerator ShowBattleHudNotice(string message, RewardResult rewards, float seconds)
         {
             var noticeParent = planeBattleHudRoot != null ? planeBattleHudRoot : statusRoot;
@@ -5176,12 +5220,12 @@ namespace SuperTower.Runtime.UI
 
             if (rewards.Gold > 0)
             {
-                BuildHudRewardIcon(parent, "gold", AccentColor, rewards.Gold.ToString());
+                BuildHudRewardIcon(parent, "gold", AccentColor, GameUiDisplayRules.FormatLargeNumber(rewards.Gold));
             }
 
             if (rewards.Diamond > 0)
             {
-                BuildHudRewardIcon(parent, "diamond", new Color(0.36f, 0.88f, 1f, 1f), rewards.Diamond.ToString());
+                BuildHudRewardIcon(parent, "diamond", new Color(0.36f, 0.88f, 1f, 1f), GameUiDisplayRules.FormatLargeNumber(rewards.Diamond));
             }
 
             foreach (var character in rewards.Characters)
@@ -5253,12 +5297,12 @@ namespace SuperTower.Runtime.UI
             var routines = new List<Coroutine>();
             if (player != null && player.Root != null)
             {
-                routines.Add(StartCoroutine(ShowTemporaryChatterBubble(player.Root, PickBattleChatterLine(true), 2f)));
+                routines.Add(StartCoroutine(ShowTemporaryChatterBubble(player.Root, PickBattleChatterLine(player), 2f)));
             }
 
             if (enemy != null && enemy.Root != null)
             {
-                routines.Add(StartCoroutine(ShowTemporaryChatterBubble(enemy.Root, PickBattleChatterLine(false), 2f)));
+                routines.Add(StartCoroutine(ShowTemporaryChatterBubble(enemy.Root, PickBattleChatterLine(enemy), 2f)));
             }
 
             if (routines.Count == 0)
@@ -5394,7 +5438,7 @@ namespace SuperTower.Runtime.UI
             Coroutine chatter = null;
             if (player != null && player.Root != null)
             {
-                chatter = StartCoroutine(ShowTemporaryChatterBubble(player.Root, PickBattleChatterLine(true), duration));
+                chatter = StartCoroutine(ShowTemporaryChatterBubble(player.Root, PickBattleChatterLine(player), duration));
             }
 
             yield return AnimateTowerForwardStep(duration);
@@ -5463,12 +5507,58 @@ namespace SuperTower.Runtime.UI
             return row == RuntimeGameRules.RowFront ? RuntimeGameRules.RowBack : RuntimeGameRules.RowFront;
         }
 
-        private string PickBattleChatterLine(bool playerSide)
+        private string PickBattleChatterLine(BattleUnitView speaker)
         {
-            var playerLines = new[] { "TXT_UI_BATTLE_CHAT_PLAYER_1", "TXT_UI_BATTLE_CHAT_PLAYER_2", "TXT_UI_BATTLE_CHAT_PLAYER_3" };
-            var enemyLines = new[] { "TXT_UI_BATTLE_CHAT_ENEMY_1", "TXT_UI_BATTLE_CHAT_ENEMY_2", "TXT_UI_BATTLE_CHAT_ENEMY_3" };
-            var lines = playerSide ? playerLines : enemyLines;
-            return Tr(lines[UnityEngine.Random.Range(0, lines.Length)]);
+            var character = speaker == null ? null : FindBattleUnit(speaker.UnitId, speaker.Side);
+            var familyKey = BattleChatterFamilyKey(character == null ? string.Empty : character.ModelId);
+            if (string.IsNullOrWhiteSpace(familyKey))
+            {
+                return string.Empty;
+            }
+
+            var index = UnityEngine.Random.Range(1, FamilyBattleChatterLineCount + 1);
+            return Tr("TXT_FAMILY_BATTLE_CHAT_" + familyKey.ToUpperInvariant() + "_" + index);
+        }
+
+        private static string BattleChatterFamilyKey(string modelId)
+        {
+            var value = string.IsNullOrWhiteSpace(modelId) ? string.Empty : modelId.Trim();
+            const string prefix = "char_sw_";
+            if (value.StartsWith(prefix, StringComparison.Ordinal))
+            {
+                value = value.Substring(prefix.Length);
+            }
+
+            foreach (var elementPrefix in new[] { "water_", "fire_", "wind_", "light_", "dark_" })
+            {
+                if (value.StartsWith(elementPrefix, StringComparison.Ordinal))
+                {
+                    value = value.Substring(elementPrefix.Length);
+                    break;
+                }
+            }
+
+            if (value == "boomerang_sabrina" || value == "boomerang_shaina")
+            {
+                return "boomerang";
+            }
+
+            if (value == "chakram_talia")
+            {
+                return "chakram";
+            }
+
+            if (value == "martialcat_naomi")
+            {
+                return "martialcat";
+            }
+
+            if (value == "mysticwitch_megan")
+            {
+                return "mysticwitch";
+            }
+
+            return value;
         }
 
         private IEnumerator ShowTemporaryChatterBubble(RectTransform target, string text, float seconds)
@@ -6312,7 +6402,7 @@ namespace SuperTower.Runtime.UI
             }
             catch (Exception ex)
             {
-                AddLog("灏忔€紓甯革細" + ex.Message);
+                AddLog("小怪异常：" + ex.Message);
             }
         }
 
@@ -6380,7 +6470,7 @@ namespace SuperTower.Runtime.UI
         {
             var suite = new GameRuntimeRegressionSuite(runtime.Store);
             var result = suite.Run();
-            AddLog(result.Success ? "娴嬭瘯閫氳繃 " + result.Passed.Count : "娴嬭瘯澶辫触 " + result.Failed.Count);
+            AddLog(result.Success ? "测试通过 " + result.Passed.Count : "测试失败 " + result.Failed.Count);
             foreach (var failed in result.Failed)
             {
                 AddLog("[FAIL] " + failed);
@@ -6576,7 +6666,7 @@ namespace SuperTower.Runtime.UI
 
         private void BuildFusionMaterialPicker(RectTransform parent)
         {
-            AddSectionHeader(parent, "寰呭懡鏉愭枡", "team");
+            AddSectionHeader(parent, "待命材料", "team");
             var materials = GetFusionMaterials();
             if (materials.Count == 0)
             {
@@ -6624,8 +6714,8 @@ namespace SuperTower.Runtime.UI
             actionLayout.childControlHeight = true;
             actionLayout.childControlWidth = true;
             actionLayout.childForceExpandWidth = false;
-            CreateCompactIconButton(actions, "鏀惧叆A", "fusion", 100f, selectedAsFirst ? EmptyCardColor : AccentColor, delegate { SelectFusionMaterial(character.InstanceId, true); });
-            CreateCompactIconButton(actions, "鏀惧叆B", "fusion", 100f, selectedAsSecond ? EmptyCardColor : AccentColor, delegate { SelectFusionMaterial(character.InstanceId, false); });
+            CreateCompactIconButton(actions, "放入A", "fusion", 100f, selectedAsFirst ? EmptyCardColor : AccentColor, delegate { SelectFusionMaterial(character.InstanceId, true); });
+            CreateCompactIconButton(actions, "放入B", "fusion", 100f, selectedAsSecond ? EmptyCardColor : AccentColor, delegate { SelectFusionMaterial(character.InstanceId, false); });
             CreateCompactIconButton(actions, "详情", "team", 100f, CardColor, delegate { ShowCharacterDetail(character); });
         }
 
@@ -6655,10 +6745,10 @@ namespace SuperTower.Runtime.UI
         {
             if (materials == null || materials.Count < 2)
             {
-                return "璇烽€夋嫨鏉愭枡";
+                return "请选择材料";
             }
 
-            return IsSameHeroForUi(materials[0], materials[1]) ? "娲楃偧" : "铻嶅悎";
+            return IsSameHeroForUi(materials[0], materials[1]) ? "洗炼" : "融合";
         }
 
         private string BuildFusionModeHint(List<CharacterInstance> materials)
@@ -6946,7 +7036,7 @@ namespace SuperTower.Runtime.UI
 
                 if (runtime.Store.SkillById.TryGetValue(skillId, out var skill)
                     && skill.Enabled
-                    && character.GetSkillLevel(skillId) > 0
+                    && CharacterSkillService.GetEffectiveSkillLevel(character, skillId) > 0
                     && skill.SkillType == skillType)
                 {
                     return true;
@@ -7011,6 +7101,7 @@ namespace SuperTower.Runtime.UI
                 return new CharacterAptitudes(
                     range.HpAptMax,
                     range.AtkAptMax,
+                    0f,
                     range.SpdAptMax,
                     range.CritRateAptMax,
                     range.CritDamageAptMax,
@@ -7030,6 +7121,7 @@ namespace SuperTower.Runtime.UI
                 return new CharacterAptitudes(
                     ResolveMinAptitude(range.HpAptMin, maxAptitudes.Hp),
                     ResolveMinAptitude(range.AtkAptMin, maxAptitudes.Atk),
+                    0f,
                     ResolveMinAptitude(range.SpdAptMin, maxAptitudes.Spd),
                     ResolveMinAptitude(range.CritRateAptMin, maxAptitudes.CritRate),
                     ResolveMinAptitude(range.CritDamageAptMin, maxAptitudes.CritDamage),
@@ -7104,12 +7196,9 @@ namespace SuperTower.Runtime.UI
 
         private static string ValidateProfession(string profession)
         {
-            foreach (var known in RuntimeGameRules.Professions)
+            if (RuntimeGameRules.IsKnownProfession(profession))
             {
-                if (profession == known)
-                {
-                    return profession;
-                }
+                return profession;
             }
 
             throw new InvalidOperationException("Invalid profession: " + profession);
@@ -7157,7 +7246,7 @@ namespace SuperTower.Runtime.UI
 
         private static string RowDisplayName(string row)
         {
-            return row == "Back" ? "鍚庢帓" : "鍓嶆帓";
+            return row == "Back" ? "后排" : "前排";
         }
 
         private static string CharacterPositionText(CharacterInstance character)
@@ -7699,7 +7788,7 @@ namespace SuperTower.Runtime.UI
                 return string.Empty;
             }
 
-            // 鏇挎崲鍗犱綅绗︿负瀹為檯鏁板€?
+            // 替换占位符为当前等级的实际数值。
             result = ReplaceSkillDescriptionPlaceholders(result, skill, skillLevel);
 
             var clauses = result.Trim().TrimEnd('。').Split(new[] { '，', '；' }, StringSplitOptions.RemoveEmptyEntries);
@@ -7745,9 +7834,9 @@ namespace SuperTower.Runtime.UI
             }
 
             var normalized = GameUiTextRules.StripRichText(clause).Replace(" ", string.Empty);
-            return normalized.Contains("闄勫姞绂佹妧")
+            return normalized.Contains("附加禁技")
                 || normalized.Contains("施加禁技")
-                || normalized.Contains("閫犳垚绂佹妧")
+                || normalized.Contains("造成禁技")
                 || normalized == "守护";
         }
 
@@ -7823,10 +7912,10 @@ namespace SuperTower.Runtime.UI
                 || normalized.Contains("减少")
                 || normalized.Contains("清除")
                 || normalized.Contains("弱攻")
-                || normalized.Contains("破防")
+                || normalized.Contains("易伤")
                 || normalized.Contains("禁疗")
                 || normalized.Contains("阻止强化")
-                || normalized.Contains("鍑婚€€")
+                || normalized.Contains("击退")
                 || normalized.Contains("行动条")
                 || normalized.Contains("驱散");
         }
@@ -7871,14 +7960,14 @@ namespace SuperTower.Runtime.UI
                 && (clause.Contains("清除")
                     || clause.Contains("净化")
                     || clause.Contains("弱攻")
-                    || clause.Contains("破防"))
+                    || clause.Contains("易伤"))
                 && clause.Contains("减益"))
             {
                 return true;
             }
 
             if (SkillHasDispelBuffEffect(skill)
-                && (clause.Contains("破防")
+                && (clause.Contains("易伤")
                     || clause.Contains("弱攻")
                     || clause.Contains("清除"))
                 && (clause.Contains("澧炵泭") || clause.Contains("寮哄寲")))
@@ -7889,9 +7978,9 @@ namespace SuperTower.Runtime.UI
             if (SkillHasActionGaugeEffect(skill)
                 && (clause.Contains("行动条")
                     || clause.Contains("琛屽姩鎻愬墠")
-                    || clause.Contains("琛屽姩寤跺悗")
+                    || clause.Contains("行动延后")
                     || clause.Contains("阻止强化")
-                    || clause.Contains("鍑婚€€")
+                    || clause.Contains("击退")
                     || clause.Contains("驱散")))
             {
                 return true;
@@ -8044,7 +8133,7 @@ namespace SuperTower.Runtime.UI
         }
 
         /// <summary>
-        /// 鏇挎崲鎶€鑳芥弿杩颁腑鐨勫崰浣嶇涓哄疄闄呮暟鍊?
+        /// 替换技能描述中的占位符为实际数值。
         /// </summary>
         private string ReplaceSkillDescriptionPlaceholders(string desc, SkillRecord skill, int skillLevel)
         {
@@ -8055,21 +8144,21 @@ namespace SuperTower.Runtime.UI
 
             var result = desc;
 
-            // {Power} - 濞佸姏鐧惧垎姣旓紙鍙栧綋鍓嶆妧鑳芥湁鏁堟弧绾у€硷級
+            // {Power} - 威力百分比，取当前技能等级的有效数值。
             if (result.Contains("{Power}"))
             {
                 var powerPercent = Mathf.Round(ResolveSkillPower(skill, skillLevel) * 100f);
                 result = result.Replace("{Power}", powerPercent.ToString("0"));
             }
 
-            // {Cooldown} - 鍐峰嵈鍥炲悎锛堝彇褰撳墠鎶€鑳芥湁鏁堟弧绾у€硷級
+            // {Cooldown} - 冷却回合，取当前技能等级的有效数值。
             if (result.Contains("{Cooldown}"))
             {
                 var cooldown = ResolveSkillCooldown(skill, skillLevel);
                 result = result.Replace("{Cooldown}", cooldown.ToString("0"));
             }
 
-            // {Duration} - 鎸佺画鍥炲悎
+            // {Duration} - 持续回合。
             if (result.Contains("{Duration}"))
             {
                 var duration = skill.Duration;
@@ -8202,12 +8291,6 @@ namespace SuperTower.Runtime.UI
                     baseText += "，无视减伤";
                 }
 
-                if (SkillHasMechanic(skill, "ChanceIgnoreDefense")
-                    && TryGetSkillMechanicParamFloat(skill, "ignore_defense_chance", out var ignoreDefenseChance))
-                {
-                    baseText += "，每击有" + FormatPercent(ignoreDefenseChance) + "概率无视防御";
-                }
-
                 if (SkillHasMechanic(skill, "SkillCritRateBonus")
                     && TryGetSkillMechanicParamFloat(skill, "crit_rate_bonus", out var skillCritRateBonus))
                 {
@@ -8288,6 +8371,7 @@ namespace SuperTower.Runtime.UI
             }
 
             var lines = new List<string>();
+            var currentDescription = GameUiTextRules.StripRichText(CleanStructuredSkillDescription(runtime.Language.Get(skill.DescTextId), skill, skillLevel));
             foreach (var rawEffectId in runtime.Store.SplitIds(skill.EffectIds))
             {
                 var effectId = NormalizeSkillEffectId(rawEffectId);
@@ -8305,6 +8389,11 @@ namespace SuperTower.Runtime.UI
                 if (string.IsNullOrWhiteSpace(name))
                 {
                     name = ShortId(effect.Id);
+                }
+
+                if (effect.EffectType == "TeamUp" && currentDescription.Contains("协同攻击", StringComparison.Ordinal))
+                {
+                    continue;
                 }
 
                 var sentence = BuildSkillEffectApplicationSentence(skill, skillLevel, rawEffectId, effect, ColorizeEffectName(name, effect));
@@ -8343,6 +8432,21 @@ namespace SuperTower.Runtime.UI
 
             var chance = ResolveSkillEffectApplicationChance(skill, effectId, rawEffectId, skillLevel);
 
+            if (effect != null && effect.EffectType == "TeamUp")
+            {
+                if (chance < 100)
+                {
+                    builder.Append("有");
+                    builder.Append(chance);
+                    builder.Append("%概率");
+                }
+
+                builder.Append("触发");
+                builder.Append(Mathf.Max(1, Mathf.RoundToInt(Mathf.Abs(effect.Value))));
+                builder.Append("名友方协同攻击。");
+                return builder.ToString();
+            }
+
             if (effect != null && effect.EffectType == "Cleanse")
             {
                 if (chance < 100)
@@ -8360,7 +8464,7 @@ namespace SuperTower.Runtime.UI
                 }
                 else if (skill != null && skill.TargetType == "AllAlly")
                 {
-                    builder.Append("鍏ㄤ綋鍙嬫柟");
+                    builder.Append("全体友方");
                 }
 
                 builder.Append(Mathf.Max(1, Mathf.RoundToInt(Mathf.Abs(effect.Value))));
@@ -8385,7 +8489,7 @@ namespace SuperTower.Runtime.UI
                 }
                 else if (skill != null && skill.TargetType == "AllEnemy")
                 {
-                    builder.Append("鍏ㄤ綋鏁屼汉");
+                    builder.Append("全体敌人");
                 }
                 else
                 {
@@ -8542,7 +8646,7 @@ namespace SuperTower.Runtime.UI
                     return 50;
                 }
 
-                if (clause.Contains("鍛戒腑瑕佸"))
+                if (clause.Contains("命中要害"))
                 {
                     return 30;
                 }
@@ -8567,8 +8671,10 @@ namespace SuperTower.Runtime.UI
                     return new[] { "降低攻击", "攻击减少", "偏斜", "弱攻" };
                 case "effect_spd_down_30":
                     return new[] { "降低速度", "速度减少", "减速" };
-                case "effect_vulnerable_30":
-                    return new[] { "鐮撮槻", "闄嶄綆闃插尽", "鐑欏嵃", "鏄撲激" };
+                case "effect_def_down_35":
+                    return new[] { "易伤", "受到伤害增加" };
+                case "effect_vulnerable_20":
+                    return new[] { "烙印", "易伤" };
                 case "effect_poison_10":
                     return new[] { "中毒" };
                 case "effect_gauge_down_10":
@@ -8578,7 +8684,7 @@ namespace SuperTower.Runtime.UI
                 case "effect_gauge_down_30":
                 case "effect_gauge_down_50":
                 case "effect_gauge_down_75":
-                    return new[] { "鍑婚€€", "寤跺悗", "鍚告敹" };
+                    return new[] { "击退", "延后", "吸收" };
                 case "effect_gauge_up_10":
                 case "effect_gauge_up_15":
                 case "effect_gauge_up_20":
@@ -8668,7 +8774,7 @@ namespace SuperTower.Runtime.UI
         {
             if (targetType == "AllEnemy")
             {
-                return "鍏ㄤ綋鏁屼汉";
+                return "全体敌人";
             }
 
             if (targetType == "SingleEnemy")
@@ -8678,7 +8784,7 @@ namespace SuperTower.Runtime.UI
 
             if (targetType == "AllAlly")
             {
-                return "鍏ㄤ綋鍙嬫柟";
+                return "全体友方";
             }
 
             if (targetType == "SingleAlly")
@@ -8698,12 +8804,12 @@ namespace SuperTower.Runtime.UI
 
             if (targetType == "SameRowEnemy")
             {
-                return "鍚屾帓鏁屼汉";
+                return "同排敌人";
             }
 
             if (targetType == "FrontRowEnemy")
             {
-                return "鍓嶆帓鏁屼汉";
+                return "前排敌人";
             }
 
             if (targetType == "RandomEnemy")
@@ -8723,7 +8829,7 @@ namespace SuperTower.Runtime.UI
 
             return desc.Contains("{Power}", StringComparison.Ordinal)
                 || desc.Contains("造成攻击力", StringComparison.Ordinal)
-                || desc.Contains("閫犳垚{desc_param_", StringComparison.Ordinal)
+                || desc.Contains("造成{desc_param_", StringComparison.Ordinal)
                 || desc.Contains("治疗量为", StringComparison.Ordinal);
         }
 
@@ -8743,7 +8849,7 @@ namespace SuperTower.Runtime.UI
             }
 
             var builder = new StringBuilder();
-            builder.Append("<color=#F0B13A>鍗囩骇鏁堟灉锛?/color>");
+            builder.Append("<color=#F0B13A>升级效果：</color>");
             for (var level = 1; level <= maxLevel; level++)
             {
                 builder.Append("\nLv.");
@@ -8777,7 +8883,7 @@ namespace SuperTower.Runtime.UI
                     builder.AppendLine();
                 }
 
-                var line = level + "绾?" + BuildSkillLevelChangeLine(skill, level);
+                var line = level + "级：" + BuildSkillLevelChangeLine(skill, level);
                 if (level > activeLevel)
                 {
                     builder.Append("<color=#8F8268>");
@@ -8929,7 +9035,7 @@ namespace SuperTower.Runtime.UI
             AddLeveledMechanicChangePart(parts, skill, level, "DebuffBonusDamage", "debuff_bonus", "debuff_bonus_unlock_level", "目标每有1个减益，追加本次伤害", string.Empty, 0.15f);
             AddLeveledMechanicChangePart(parts, skill, level, "TargetStunBonusDamage", "target_stun_bonus", "target_stun_bonus_unlock_level", "目标无法行动时追加本次伤害", string.Empty, 0.50f);
             AddLeveledMechanicChangePart(parts, skill, level, "ControlImmuneBonusDamage", "control_immune_bonus", "control_immune_bonus_unlock_level", "目标免疫控制时追加本次伤害", string.Empty, 0.50f);
-            AddLeveledMechanicChangePart(parts, skill, level, "SpeedScalingDamage", "speed_damage", "speed_damage_unlock_level", "鑷韩姣忚秴杩?00鐐归€熷害1鐐癸紝杩藉姞鏈浼ゅ", string.Empty, 0.003f);
+            AddLeveledMechanicChangePart(parts, skill, level, "SpeedScalingDamage", "speed_damage", "speed_damage_unlock_level", "自身每超过100点速度1点，追加本次伤害", string.Empty, 0.003f);
 
             foreach (var chancePart in BuildSkillEffectChanceChangeParts(skill, level))
             {
@@ -9469,6 +9575,7 @@ namespace SuperTower.Runtime.UI
             public int CurrentHp;
             public float ActionGaugeRatio;
             public int Atk;
+            public int Def;
             public int Spd;
             public string Element;
             public string Profession;

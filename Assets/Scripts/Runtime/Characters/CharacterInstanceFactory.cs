@@ -206,6 +206,7 @@ namespace SuperTower.Runtime.Characters
                 StatMultiplier = statMultiplier <= 0f ? 1f : statMultiplier,
                 HpStatMultiplier = 1f,
                 AtkStatMultiplier = 1f,
+                DefStatMultiplier = 1f,
                 SpdStatMultiplier = 1f,
                 SkillIds = skillIds,
                 RatingScore = 0f,
@@ -240,6 +241,7 @@ namespace SuperTower.Runtime.Characters
             return new CharacterAptitudes(
                 range.HpAptMax,
                 range.AtkAptMax,
+                0f,
                 range.SpdAptMax,
                 range.CritRateAptMax,
                 range.CritDamageAptMax,

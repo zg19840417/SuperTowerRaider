@@ -350,7 +350,7 @@ namespace SuperTower.Runtime.UI
             fill.anchorMax = new Vector2(previousRatio, 1f);
             fill.offsetMin = Vector2.zero;
             fill.offsetMax = Vector2.zero;
-            var text = AddCompactText(cell, value > 0 ? value.ToString() : "", BattleStatsValueFontSize, FontStyle.Bold, TextColor, TextAnchor.MiddleCenter);
+            var text = AddCompactText(cell, value > 0 ? GameUiDisplayRules.FormatLargeNumber(value) : "", BattleStatsValueFontSize, FontStyle.Bold, TextColor, TextAnchor.MiddleCenter);
             AddTextOutline(text);
             Stretch(text.rectTransform);
             battleStatsMetricRatios[metricKey] = targetRatio;

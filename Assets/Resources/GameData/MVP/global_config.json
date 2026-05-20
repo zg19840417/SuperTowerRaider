@@ -16,7 +16,7 @@
   },
   {
     "Id": "MaxCharacterLevel",
-    "Value": "60",
+    "Value": "99",
     "ValueType": "int"
   },
   {
@@ -151,7 +151,7 @@
   },
   {
     "Id": "RatingLevelMaxBase",
-    "Value": "15323813",
+    "Value": "53918",
     "ValueType": "int"
   },
   {
@@ -161,42 +161,42 @@
   },
   {
     "Id": "RatingScoreScale",
-    "Value": "0.02",
+    "Value": "0.001",
     "ValueType": "float"
   },
   {
-    "Id": "HpAtkRatioLevel1",
-    "Value": "2.0",
+    "Id": "HpAttributePointValueLevel1",
+    "Value": "3.0",
     "ValueType": "float"
   },
   {
-    "Id": "HpAtkRatioLevelMax",
-    "Value": "2.0",
+    "Id": "HpAttributePointValueLevel99",
+    "Value": "6.0",
     "ValueType": "float"
   },
   {
     "Id": "RLevelMaxHpAtkPointMultiplier",
-    "Value": "276.8015",
+    "Value": "16.4192",
     "ValueType": "float"
   },
   {
     "Id": "SRLevelMaxHpAtkPointMultiplier",
-    "Value": "276.8015",
+    "Value": "16.4192",
     "ValueType": "float"
   },
   {
     "Id": "SSRLevelMaxHpAtkPointMultiplier",
-    "Value": "276.8015",
+    "Value": "16.4192",
     "ValueType": "float"
   },
   {
     "Id": "URLevelMaxHpAtkPointMultiplier",
-    "Value": "276.8015",
+    "Value": "16.4192",
     "ValueType": "float"
   },
   {
     "Id": "LELevelMaxHpAtkPointMultiplier",
-    "Value": "276.8015",
+    "Value": "16.4192",
     "ValueType": "float"
   },
   {
@@ -266,7 +266,7 @@
   },
   {
     "Id": "CharacterStatMaxCritDamage",
-    "Value": "999",
+    "Value": "230",
     "ValueType": "int"
   },
   {
@@ -278,5 +278,20 @@
     "Id": "CharacterStatMaxResistance",
     "Value": "100",
     "ValueType": "int"
+  },
+  {
+    "Id": "Level99OriginalMaxHpScale",
+    "Value": "4.291646",
+    "ValueType": "float"
+  },
+  {
+    "Id": "Level99OriginalMaxAtkScale",
+    "Value": "4.369245",
+    "ValueType": "float"
+  },
+  {
+    "Id": "LevelOneAttributeProduct",
+    "Value": "1000000.0000",
+    "ValueType": "float"
   }
 ]

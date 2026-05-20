@@ -5,10 +5,10 @@
   },
   {
     "StageId": 5,
-    "CharacterModelId": "char_sw_fire_warbear"
+    "CharacterModelId": "char_sw_water_warbear"
   },
   {
     "StageId": 10,
-    "CharacterModelId": "char_sw_wind_imp"
+    "CharacterModelId": "char_sw_water_imp"
   }
 ]

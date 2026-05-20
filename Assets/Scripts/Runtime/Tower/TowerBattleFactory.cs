@@ -126,6 +126,7 @@ namespace SuperTower.Runtime.Tower
             var eliteRecord = PickWeighted(CreateEliteMonsterPool(GetSpecialEnemyQuality(stageId)));
             var eliteLevel = TowerStageRoute.GetEnemyLevelForUnit(stageId, 0);
             var elite = characterFactory.CreateEnemyBattleCharacter(eliteRecord.CharacterModelId, eliteLevel, RuntimeGameRules.RowBack, 2, 1f, null, "精英");
+            elite.Profession = RuntimeGameRules.ProfessionAllRound;
             elite.HpStatMultiplier = 2.0f;
             elite.AtkStatMultiplier = 1.5f;
             attributeCalculator.RefreshRating(elite);
@@ -160,6 +161,7 @@ namespace SuperTower.Runtime.Tower
                     "首领");
                 boss.HpStatMultiplier = 2.5f * earlyMultiplier * Math.Max(0.01f, row.StatMultiplier);
                 boss.AtkStatMultiplier = 1.75f * earlyMultiplier * Math.Max(0.01f, row.StatMultiplier);
+                boss.Profession = RuntimeGameRules.ProfessionAllRound;
                 attributeCalculator.RefreshRating(boss);
                 enemies.Add(boss);
             }
@@ -219,6 +221,11 @@ namespace SuperTower.Runtime.Tower
                     1f,
                     store.SplitIds(row.SkillOverride),
                     row.EnemyType);
+                if (row.EnemyType == "精英" || row.EnemyType == "首领")
+                {
+                    enemy.Profession = RuntimeGameRules.ProfessionAllRound;
+                }
+
                 enemy.HpStatMultiplier = Math.Max(0.01f, row.HpMultiplier);
                 enemy.AtkStatMultiplier = Math.Max(0.01f, row.AtkMultiplier);
                 attributeCalculator.RefreshRating(enemy);

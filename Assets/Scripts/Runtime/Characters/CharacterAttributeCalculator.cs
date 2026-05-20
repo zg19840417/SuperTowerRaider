@@ -1,19 +1,27 @@
 using System;
+using System.Collections.Generic;
 using SuperTower.Runtime;
 using SuperTower.Runtime.Data;
 using SuperTower.Runtime.Player;
 
 namespace SuperTower.Runtime.Characters
 {
+    public sealed class InscriptionResonanceBonus
+    {
+        public string ResonanceId;
+        public int PieceCount;
+        public string Effect;
+        public float Value;
+    }
+
     public sealed class CharacterAttributeCalculator
     {
-        public const int MaxCharacterLevel = 60;
-        public const float HpToAttributePointRatioLevel1 = 2.0f;
-        public const float HpToAttributePointRatioMax = HpToAttributePointRatioLevel1;
-        public const float RatingScoreScale = 0.02f;
-        private const float RatingSpeedBaseline = 100f;
+        public const int MaxCharacterLevel = 99;
+        private const float DecadeLevelHpAtkGrowthRate = 0.10f;
+        public const float HpToAttributePointRatioLevel1 = 3.0f;
+        public const float HpToAttributePointRatioMax = 6.0f;
+        public const float RatingScoreScale = 0.001f;
         private const float RatingFullSkillEv = 551f;
-        private static readonly float[] LevelGrowthMultipliers = BuildLevelGrowthMultipliers();
         private readonly GameDataStore store;
 
         public CharacterAttributeCalculator(GameDataStore store)
@@ -51,16 +59,37 @@ namespace SuperTower.Runtime.Characters
             var baseFinal = new CharacterStats(
                 RoundStat(scaledBase.Hp * statMultiplier * hpMultiplier * familyMultiplier),
                 RoundStat(scaledBase.Atk * statMultiplier * atkMultiplier * familyMultiplier),
+                0,
                 RoundStat(scaledBase.Spd * spdMultiplier),
                 ResolvePercentStat(scaledBase.CritRate, RuntimeGameRules.DefaultCritRatePercent),
                 ResolvePercentStat(scaledBase.CritDamage, RuntimeGameRules.DefaultCritDamagePercent),
                 ResolvePercentStat(scaledBase.Accuracy, RuntimeGameRules.DefaultAccuracyPercent),
                 ResolvePercentStat(scaledBase.Resistance, RuntimeGameRules.DefaultResistancePercent));
 
-            return ApplyInscriptionStats(instance, baseFinal) + buffBonus;
+            return ApplyProfessionStatBonus(instance, ApplyInscriptionStats(instance, baseFinal)) + buffBonus;
         }
 
-        private static CharacterStats ApplyInscriptionStats(CharacterInstance instance, CharacterStats stats)
+        private static CharacterStats ApplyProfessionStatBonus(CharacterInstance instance, CharacterStats stats)
+        {
+            if (instance == null)
+            {
+                return stats;
+            }
+
+            if (RuntimeGameRules.HasAttackProfessionEffect(instance.Profession))
+            {
+                stats.CritRate = Math.Min(100, stats.CritRate + 15);
+            }
+
+            if (RuntimeGameRules.HasSupportProfessionEffect(instance.Profession))
+            {
+                stats.Accuracy = Math.Min(100, stats.Accuracy + 15);
+            }
+
+            return stats;
+        }
+
+        private CharacterStats ApplyInscriptionStats(CharacterInstance instance, CharacterStats stats)
         {
             if (instance.InscriptionSlots == null)
             {
@@ -69,6 +98,7 @@ namespace SuperTower.Runtime.Characters
 
             var hpPercent = 0f;
             var atkPercent = 0f;
+            var spdPercent = 0f;
             var spdFlat = 0f;
             var critRate = 0f;
             var critDamage = 0f;
@@ -82,24 +112,76 @@ namespace SuperTower.Runtime.Characters
                     continue;
                 }
 
-                AddInscriptionStat(slot.MainStat, slot.MainValue, ref hpPercent, ref atkPercent, ref spdFlat, ref critRate, ref critDamage, ref accuracy, ref resistance);
-                AddInscriptionStat(slot.SubStat1, slot.SubValue1, ref hpPercent, ref atkPercent, ref spdFlat, ref critRate, ref critDamage, ref accuracy, ref resistance);
-                AddInscriptionStat(slot.SubStat2, slot.SubValue2, ref hpPercent, ref atkPercent, ref spdFlat, ref critRate, ref critDamage, ref accuracy, ref resistance);
-                if (IsActiveExclusiveSpecialEffect(instance, slot))
-                {
-                    hpPercent += slot.SpecialEffectValue;
-                    atkPercent += slot.SpecialEffectValue;
-                }
+                AddInscriptionStat(slot.MainStat, slot.MainValue, ref hpPercent, ref atkPercent, ref spdPercent, ref spdFlat, ref critRate, ref critDamage, ref accuracy, ref resistance);
+                AddInscriptionStat(slot.SubStat1, ResolveConditionalAffixValue(instance, slot, 1), ref hpPercent, ref atkPercent, ref spdPercent, ref spdFlat, ref critRate, ref critDamage, ref accuracy, ref resistance);
+                AddInscriptionStat(slot.SubStat2, ResolveConditionalAffixValue(instance, slot, 2), ref hpPercent, ref atkPercent, ref spdPercent, ref spdFlat, ref critRate, ref critDamage, ref accuracy, ref resistance);
+                AddInscriptionStat(slot.SubStat3, ResolveConditionalAffixValue(instance, slot, 3), ref hpPercent, ref atkPercent, ref spdPercent, ref spdFlat, ref critRate, ref critDamage, ref accuracy, ref resistance);
+                AddInscriptionStat(slot.SubStat4, ResolveConditionalAffixValue(instance, slot, 4), ref hpPercent, ref atkPercent, ref spdPercent, ref spdFlat, ref critRate, ref critDamage, ref accuracy, ref resistance);
+            }
+
+            foreach (var resonanceBonus in GetActiveInscriptionResonanceBonuses(instance))
+            {
+                AddInscriptionStat(resonanceBonus.Effect, resonanceBonus.Value, ref hpPercent, ref atkPercent, ref spdPercent, ref spdFlat, ref critRate, ref critDamage, ref accuracy, ref resistance);
             }
 
             return new CharacterStats(
                 RoundStat(stats.Hp * (1f + hpPercent)),
                 RoundStat(stats.Atk * (1f + atkPercent)),
-                stats.Spd + RoundStat(spdFlat),
-                stats.CritRate + RoundStat(critRate * 100f),
-                stats.CritDamage + RoundStat(critDamage * 100f),
-                stats.Accuracy + RoundStat(accuracy * 100f),
-                stats.Resistance + RoundStat(resistance * 100f));
+                0,
+                RoundStat(stats.Spd * (1f + spdPercent) + spdFlat),
+                Math.Min(100, stats.CritRate + RoundStat(critRate * 100f)),
+                Math.Min(230, stats.CritDamage + RoundStat(critDamage * 100f)),
+                Math.Min(100, stats.Accuracy + RoundStat(accuracy * 100f)),
+                Math.Min(100, stats.Resistance + RoundStat(resistance * 100f)));
+        }
+
+        public List<InscriptionResonanceBonus> GetActiveInscriptionResonanceBonuses(CharacterInstance instance)
+        {
+            var result = new List<InscriptionResonanceBonus>();
+            if (instance == null || instance.InscriptionSlots == null)
+            {
+                return result;
+            }
+
+            var countsByResonanceId = new Dictionary<string, int>(StringComparer.Ordinal);
+            foreach (var slot in instance.InscriptionSlots)
+            {
+                if (slot == null || string.IsNullOrWhiteSpace(slot.InscriptionInstanceId) || string.IsNullOrWhiteSpace(slot.TemplateId))
+                {
+                    continue;
+                }
+
+                if (!store.InscriptionBookById.TryGetValue(slot.TemplateId, out var book)
+                    || book == null
+                    || string.IsNullOrWhiteSpace(book.ResonanceId)
+                    || !store.InscriptionResonanceById.TryGetValue(book.ResonanceId, out var resonance)
+                    || resonance == null
+                    || !resonance.Enabled)
+                {
+                    continue;
+                }
+
+                countsByResonanceId.TryGetValue(book.ResonanceId, out var count);
+                countsByResonanceId[book.ResonanceId] = count + 1;
+            }
+
+            foreach (var pair in countsByResonanceId)
+            {
+                if (!store.InscriptionResonanceById.TryGetValue(pair.Key, out var resonance) || resonance == null || !resonance.Enabled)
+                {
+                    continue;
+                }
+
+                var requiredPieces = resonance.RequiredPieces > 0 ? resonance.RequiredPieces : 2;
+                var effect = requiredPieces >= 4 ? resonance.Effect4 : resonance.Effect2;
+                var value = requiredPieces >= 4 ? resonance.Value4 : resonance.Value2;
+                if (pair.Value >= requiredPieces && !string.IsNullOrWhiteSpace(effect))
+                {
+                    result.Add(new InscriptionResonanceBonus { ResonanceId = resonance.Id, PieceCount = requiredPieces, Effect = effect, Value = value });
+                }
+            }
+
+            return result;
         }
 
         private static void AddInscriptionStat(
@@ -107,6 +189,7 @@ namespace SuperTower.Runtime.Characters
             float value,
             ref float hpPercent,
             ref float atkPercent,
+            ref float spdPercent,
             ref float spdFlat,
             ref float critRate,
             ref float critDamage,
@@ -121,10 +204,15 @@ namespace SuperTower.Runtime.Characters
             switch (stat)
             {
                 case "HpPercent":
+                case "TeamHpPercent":
                     hpPercent += value;
                     break;
                 case "AtkPercent":
+                case "TeamAtkPercent":
                     atkPercent += value;
+                    break;
+                case "SpdPercent":
+                    spdPercent += value;
                     break;
                 case "SpdFlat":
                     spdFlat += value;
@@ -136,9 +224,11 @@ namespace SuperTower.Runtime.Characters
                     critDamage += value;
                     break;
                 case "Accuracy":
+                case "TeamAccuracy":
                     accuracy += value;
                     break;
                 case "Resistance":
+                case "TeamResistance":
                     resistance += value;
                     break;
             }
@@ -243,6 +333,7 @@ namespace SuperTower.Runtime.Characters
             var stats = new CharacterStats(
                 RoundStat(aptitudes.Hp),
                 RoundStat(aptitudes.Atk),
+                0,
                 RoundStat(aptitudes.Spd),
                 RoundStat(aptitudes.CritRate),
                 RoundStat(aptitudes.CritDamage),
@@ -270,12 +361,12 @@ namespace SuperTower.Runtime.Characters
         {
             var hpValue = Math.Max(1f, stats.Hp) / Math.Max(0.01f, CalculateHpToAtkRatio(level));
             var atkValue = Math.Max(1f, stats.Atk);
-            var speedMultiplier = Math.Max(0.25f, stats.Spd / RatingSpeedBaseline);
-            var basePower = hpValue * atkValue * speedMultiplier;
-            var critMultiplier = 1f + Clamp01(stats.CritRate / 100f) * Math.Max(0f, stats.CritDamage / 100f - 1f);
+            var speedValue = Math.Max(1f, stats.Spd);
+            var basePower = hpValue * atkValue * speedValue;
+            var critMultiplier = 1f + Clamp01(stats.CritRate / 100f) * Math.Max(0f, stats.CritDamage / 100f);
             var effectMultiplier = 1f
-                + Math.Max(0f, stats.Accuracy - RuntimeGameRules.DefaultAccuracyPercent) * 0.0015f
-                + Math.Max(0f, stats.Resistance - RuntimeGameRules.DefaultResistancePercent) * 0.0015f;
+                + Math.Max(0f, stats.Accuracy) / 100f
+                + Math.Max(0f, stats.Resistance) / 100f;
             var attributeScore = basePower
                 * critMultiplier
                 * effectMultiplier
@@ -301,6 +392,7 @@ namespace SuperTower.Runtime.Characters
             return new CharacterStats(
                 Math.Max(1, initRange.HpMax),
                 Math.Max(1, initRange.AtkMax),
+                0,
                 Math.Max(1, initRange.SpdMax),
                 ResolvePercentStat(initRange.CritRateMax, RuntimeGameRules.DefaultCritRatePercent),
                 ResolvePercentStat(initRange.CritDamageMax, RuntimeGameRules.DefaultCritDamagePercent),
@@ -310,10 +402,11 @@ namespace SuperTower.Runtime.Characters
 
         public static CharacterStats CalculateStatsAtLevel(CharacterStats baseStats, CharacterAptitudes maxStats, int level)
         {
-            var hpAtkMultiplier = GetHpAtkLevelMultiplier(level);
+            var clampedLevel = Math.Max(1, Math.Min(MaxCharacterLevel, level));
             return new CharacterStats(
-                RoundStat(baseStats.Hp * hpAtkMultiplier),
-                RoundStat(baseStats.Atk * hpAtkMultiplier),
+                RoundStat(CalculateGrowthStat(baseStats.Hp, maxStats.Hp, clampedLevel)),
+                RoundStat(CalculateGrowthStat(baseStats.Atk, maxStats.Atk, clampedLevel)),
+                0,
                 RoundStat(baseStats.Spd),
                 ResolvePercentStat(baseStats.CritRate, RuntimeGameRules.DefaultCritRatePercent),
                 ResolvePercentStat(baseStats.CritDamage, RuntimeGameRules.DefaultCritDamagePercent),
@@ -337,14 +430,19 @@ namespace SuperTower.Runtime.Characters
             bool maximum)
         {
             var maxStats = maximum
-                ? new CharacterAptitudes(aptitudeRange.HpAptMax, aptitudeRange.AtkAptMax, aptitudeRange.SpdAptMax)
-                : new CharacterAptitudes(aptitudeRange.HpAptMin, aptitudeRange.AtkAptMin, aptitudeRange.SpdAptMin);
+                ? new CharacterAptitudes(aptitudeRange.HpAptMax, aptitudeRange.AtkAptMax, 0f, aptitudeRange.SpdAptMax, 0f, 0f, 0f, 0f)
+                : new CharacterAptitudes(aptitudeRange.HpAptMin, aptitudeRange.AtkAptMin, 0f, aptitudeRange.SpdAptMin, 0f, 0f, 0f, 0f);
 
             return CalculateAttributePoints(
                 new CharacterStats(
                     RoundStat(maxStats.Hp),
                     RoundStat(maxStats.Atk),
-                    RoundStat(maxStats.Spd)),
+                    0,
+                    RoundStat(maxStats.Spd),
+                    0,
+                    0,
+                    0,
+                    0),
                 MaxCharacterLevel);
         }
 
@@ -358,35 +456,82 @@ namespace SuperTower.Runtime.Characters
             return Math.Max(0f, Math.Min(1f, (Math.Max(1f, level) - 1f) / (MaxCharacterLevel - 1f)));
         }
 
-        private static bool IsActiveExclusiveSpecialEffect(CharacterInstance instance, InscriptionSlotState slot)
+        private static float ResolveConditionalAffixValue(CharacterInstance instance, InscriptionSlotState slot, int affixIndex)
         {
-            return instance != null
-                && slot != null
-                && string.Equals(slot.QualityId, "UR", StringComparison.Ordinal)
-                && string.Equals(slot.SpecialEffectId, "HpAtkPercent", StringComparison.Ordinal)
-                && slot.SpecialEffectValue > 0f
-                && !string.IsNullOrWhiteSpace(slot.ExclusiveCharacterModelId)
-                && string.Equals(slot.ExclusiveCharacterModelId, instance.ModelId, StringComparison.Ordinal);
-        }
-
-        private static float GetHpAtkLevelMultiplier(int level)
-        {
-            var clamped = Math.Max(1, Math.Min(MaxCharacterLevel, level));
-            return LevelGrowthMultipliers[clamped - 1];
-        }
-
-        private static float[] BuildLevelGrowthMultipliers()
-        {
-            var values = new float[MaxCharacterLevel];
-            var multiplier = 1f;
-            values[0] = multiplier;
-            for (var level = 2; level <= MaxCharacterLevel; level++)
+            if (slot == null)
             {
-                multiplier *= 1.1f;
-                values[level - 1] = multiplier;
+                return 0f;
             }
 
-            return values;
+            var value = affixIndex == 1 ? slot.SubValue1 : affixIndex == 2 ? slot.SubValue2 : affixIndex == 3 ? slot.SubValue3 : slot.SubValue4;
+            if (!IsConditionalAffix(slot, affixIndex) || !IsAffixConditionMatched(instance, slot))
+            {
+                return value;
+            }
+
+            return value * 2f;
+        }
+
+        private static bool IsConditionalAffix(InscriptionSlotState slot, int affixIndex)
+        {
+            if (slot == null)
+            {
+                return false;
+            }
+
+            return false;
+        }
+
+        private static bool IsAffixConditionMatched(CharacterInstance instance, InscriptionSlotState slot)
+        {
+            if (instance == null || slot == null || string.IsNullOrWhiteSpace(slot.BonusConditionType))
+            {
+                return false;
+            }
+
+            switch (slot.BonusConditionType)
+            {
+                case "Profession":
+                    return string.Equals(slot.BonusConditionValue, instance.Profession, StringComparison.Ordinal);
+                case "Element":
+                    return string.Equals(slot.BonusConditionValue, instance.Element, StringComparison.Ordinal);
+                case "Family":
+                    return string.Equals(slot.BonusConditionValue, FamilyPrestigeService.GetFamilyId(instance.ModelId), StringComparison.Ordinal);
+                default:
+                    return false;
+            }
+        }
+
+        private static float CalculateGrowthStat(float baseValue, float maxValue, int level)
+        {
+            var safeBase = Math.Max(1f, baseValue);
+            var safeMax = Math.Max(safeBase, maxValue);
+            if (level <= 1 || Math.Abs(safeMax - safeBase) < 0.001f)
+            {
+                return safeBase;
+            }
+
+            var fullDecadeBoostCount = CountDecadeBoosts(MaxCharacterLevel);
+            var decadeBoostCount = CountDecadeBoosts(level);
+            var regularTarget = safeMax / safeBase / Math.Pow(1f + DecadeLevelHpAtkGrowthRate, fullDecadeBoostCount);
+            var regularMultiplier = Math.Pow(Math.Max(1.0, regularTarget), 1f / (MaxCharacterLevel - 1f));
+            var growth = Math.Pow(regularMultiplier, level - 1f) * Math.Pow(1f + DecadeLevelHpAtkGrowthRate, decadeBoostCount);
+            return (float)(safeBase * growth);
+        }
+
+        private static int CountDecadeBoosts(int level)
+        {
+            var clampedLevel = Math.Max(1, Math.Min(MaxCharacterLevel, level));
+            var count = 0;
+            for (var currentLevel = 2; currentLevel <= clampedLevel; currentLevel++)
+            {
+                if (currentLevel % 10 == 0)
+                {
+                    count++;
+                }
+            }
+
+            return count;
         }
 
         private float CalculateSkillRatingMultiplier(CharacterInstance instance)

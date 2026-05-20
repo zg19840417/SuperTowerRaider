@@ -56,6 +56,38 @@ namespace SuperTower.Runtime.UI
             BuildBattleCornerTags(parent);
         }
 
+        private void UpdateNextTowerStageHintTimer()
+        {
+            if (ShouldCountNextTowerStageHintTime())
+            {
+                nextTowerStageHintVisibleSeconds += Time.deltaTime;
+                TryBuildNextTowerStageHintArrow(nextTowerStageButtonRect);
+                return;
+            }
+
+            ResetNextTowerStageHint();
+        }
+
+        private bool ShouldCountNextTowerStageHintTime()
+        {
+            return activePanel == MainPanel.Tower
+                && runtime != null
+                && runtime.State != null
+                && runtime.CanAdvanceTowerStage()
+                && activeBattle == null
+                && !battlePlaying
+                && !autoMonsterRunning
+                && towerAdvanceCoroutine == null
+                && !loginScreenVisible
+                && (modalLayer == null || !modalLayer.gameObject.activeSelf);
+        }
+
+        private void ResetNextTowerStageHint()
+        {
+            nextTowerStageHintVisibleSeconds = 0f;
+            StopNextTowerStageHintAnimation();
+        }
+
         private void BuildBattleRouteLabel(RectTransform parent, TowerStageRecord stage)
         {
             var state = runtime.State;
@@ -203,12 +235,14 @@ namespace SuperTower.Runtime.UI
             if (IsBattleSpeedUnlocked())
             {
                 var speedButton = CreateBattleTagButton(tagRoot, GetBattleSpeedLabel(), CardColor, ToggleBattlePlaybackSpeed);
+                speedButton.GetComponent<RectTransform>().name = "BattleSpeedButton";
                 battleSpeedText = speedButton.GetComponentInChildren<Text>();
             }
 
             if (IsBattleStatsUnlocked())
             {
-                var statsButton = CreateBattleTagButton(tagRoot, "统计", battleStatsPanelVisible ? AccentColor : CardColor, ToggleBattleStatsPanel);
+                var statsButton = CreateBattleTagButton(tagRoot, Tr("TXT_BATTLE_STATS"), battleStatsPanelVisible ? AccentColor : CardColor, ToggleBattleStatsPanel);
+                statsButton.GetComponent<RectTransform>().name = "BattleStatsButton";
                 battleStatsTagImage = statsButton.GetComponent<Image>();
             }
 
@@ -240,6 +274,80 @@ namespace SuperTower.Runtime.UI
             var text = AddCompactText(buttonRect, "下一层", 19, FontStyle.Bold, TextColor, TextAnchor.MiddleCenter);
             Stretch(text.rectTransform);
             ApplyUiTextStyle(text, UiTextStyle.Button, UiTextSurface.Button);
+            TryBuildNextTowerStageHintArrow(buttonRect);
+        }
+
+        private void TryBuildNextTowerStageHintArrow(RectTransform buttonRect)
+        {
+            if (buttonRect == null
+                || nextTowerStageHintArrow != null
+                || nextTowerStageHintCoroutine != null
+                || nextTowerStageHintVisibleSeconds < NextTowerStageHintDelaySeconds)
+            {
+                return;
+            }
+
+            var arrow = CreateNextTowerStageHintArrow(buttonRect);
+            nextTowerStageHintArrow = arrow;
+            nextTowerStageHintCoroutine = StartCoroutine(AnimateNextTowerStageHintArrow(arrow));
+        }
+
+        private RectTransform CreateNextTowerStageHintArrow(RectTransform parent)
+        {
+            var arrow = CreateContainer(parent, "NextTowerStageHintArrow");
+            arrow.anchorMin = new Vector2(0.5f, 1f);
+            arrow.anchorMax = new Vector2(0.5f, 1f);
+            arrow.pivot = new Vector2(0.5f, 0f);
+            arrow.sizeDelta = new Vector2(NextTowerStageHintArrowSize, NextTowerStageHintArrowSize);
+            arrow.anchoredPosition = new Vector2(0f, 7f);
+            arrow.SetAsLastSibling();
+            arrow.gameObject.AddComponent<CanvasGroup>().blocksRaycasts = false;
+
+            var image = arrow.gameObject.AddComponent<Image>();
+            image.sprite = GameUiSpriteFactory.CreateDownArrowSprite(
+                new Color(1f, 0.73f, 0.18f, 1f),
+                new Color(0.10f, 0.055f, 0.02f, 1f),
+                new Color(1f, 0.96f, 0.58f, 1f));
+            image.type = Image.Type.Simple;
+            image.preserveAspect = true;
+            image.raycastTarget = false;
+            return arrow;
+        }
+
+        private IEnumerator AnimateNextTowerStageHintArrow(RectTransform arrow)
+        {
+            var basePosition = arrow == null ? Vector2.zero : arrow.anchoredPosition;
+            var elapsed = 0f;
+            while (arrow != null
+                && ShouldCountNextTowerStageHintTime())
+            {
+                elapsed += Time.deltaTime;
+                var bob = Mathf.Sin(elapsed * Mathf.PI * 2.4f) * 7f;
+                arrow.anchoredPosition = basePosition + new Vector2(0f, bob);
+                yield return null;
+            }
+
+            nextTowerStageHintCoroutine = null;
+            if (nextTowerStageHintArrow == arrow)
+            {
+                Destroy(arrow.gameObject);
+                nextTowerStageHintArrow = null;
+            }
+        }
+
+        private void StopNextTowerStageHintAnimation()
+        {
+            if (nextTowerStageHintCoroutine != null)
+            {
+                StopCoroutine(nextTowerStageHintCoroutine);
+                nextTowerStageHintCoroutine = null;
+            }
+
+            if (nextTowerStageHintArrow != null)
+            {
+                Destroy(nextTowerStageHintArrow.gameObject);
+                nextTowerStageHintArrow = null;
+            }
         }
 
         private void CreateNextTowerStagePlaceholder(RectTransform parent)
@@ -256,6 +364,7 @@ namespace SuperTower.Runtime.UI
             }
 
             StopBattlePlayback();
+            ResetNextTowerStageHint();
             towerAdvanceCoroutine = StartCoroutine(AdvanceTowerStageWithSearchAnimation());
         }
 
@@ -501,13 +610,14 @@ namespace SuperTower.Runtime.UI
             }
 
             BuildBattleDefeatFadeOverlay(field);
+            if (prominentEnemyBarRoot != null)
+            {
+                prominentEnemyBarRoot.SetAsLastSibling();
+            }
+
             if (planeBattleHudRoot != null)
             {
                 planeBattleHudRoot.SetAsLastSibling();
-            }
-            else if (prominentEnemyBarRoot != null)
-            {
-                prominentEnemyBarRoot.SetAsLastSibling();
             }
         }
 
@@ -598,14 +708,6 @@ namespace SuperTower.Runtime.UI
             var hpOutline = hpBack.gameObject.AddComponent<Outline>();
             hpOutline.effectColor = new Color(0f, 0f, 0f, 0.9f);
             hpOutline.effectDistance = new Vector2(2f, -2f);
-            var hpBackImage = hpBack.GetComponent<Image>();
-            var hpTrackSprite = GetUiBarTrackSprite("ui_bar_hp_track");
-            if (hpBackImage != null && hpTrackSprite != null)
-            {
-                hpBackImage.sprite = hpTrackSprite;
-                hpBackImage.type = Image.Type.Sliced;
-                hpBackImage.color = Color.white;
-            }
 
             var fillColor = new Color(0.58f, 0.16f, 0.13f, 1f);
             var delayFill = CreatePanel(hpBack, "ProminentHpDelay", fillColor);
@@ -615,19 +717,16 @@ namespace SuperTower.Runtime.UI
             var fill = CreatePanel(hpBack, "ProminentHpFill", fillColor);
             Stretch(fill);
             fill.anchorMax = new Vector2(Mathf.Clamp01(unit.CurrentHp / (float)Math.Max(1, unit.MaxHp)), 1f);
-            ApplyBarFillSprite(fill, "ui_bar_hp_fill");
 
             var gaugeBack = CreatePanel(segment, "ProminentGaugeBack", new Color(0.02f, 0.018f, 0.014f, 0.88f));
             gaugeBack.anchorMin = new Vector2(0.18f, 0.40f);
             gaugeBack.anchorMax = new Vector2(0.96f, 0.47f);
             gaugeBack.offsetMin = Vector2.zero;
             gaugeBack.offsetMax = Vector2.zero;
-            ApplyBarTrackSprite(gaugeBack, "ui_bar_action_track");
 
             var gaugeFill = CreatePanel(gaugeBack, "ProminentGaugeFill", new Color(1f, 0.78f, 0.18f, 1f));
             Stretch(gaugeFill);
             gaugeFill.anchorMax = new Vector2(Mathf.Clamp01(unit.ActionGaugeRatio), 1f);
-            ApplyBarFillSprite(gaugeFill, "ui_bar_action_fill");
 
             var badgeHost = CreateContainer(segment, "ProminentBadgeHost");
             badgeHost.anchorMin = new Vector2(0.18f, 0.55f);
@@ -845,13 +944,20 @@ namespace SuperTower.Runtime.UI
 
         private static Vector2 PlaneBattleUnitAnchor(BattleDisplayUnit unit)
         {
-            var laneIndex = Mathf.Clamp(unit.Column, 1, 3) - 1;
-            var front = unit.Row == "Front";
-            var sideMin = unit.Side == BattleSide.Player ? PlaneBattlePlayerSideMinX : PlaneBattleEnemySideMinX;
-            var sideMax = unit.Side == BattleSide.Player ? PlaneBattlePlayerSideMaxX : PlaneBattleEnemySideMaxX;
+            return unit == null
+                ? new Vector2((PlaneBattlePlayerSideMinX + PlaneBattlePlayerSideMaxX) * 0.5f, PlaneBattleMiddleLaneAnchorY)
+                : PlaneBattleUnitAnchor(unit.Side, unit.Row, unit.Column);
+        }
+
+        private static Vector2 PlaneBattleUnitAnchor(BattleSide side, string row, int column)
+        {
+            var laneIndex = Mathf.Clamp(column, 1, 3) - 1;
+            var front = row == RuntimeGameRules.RowFront || row == "Front";
+            var sideMin = side == BattleSide.Player ? PlaneBattlePlayerSideMinX : PlaneBattleEnemySideMinX;
+            var sideMax = side == BattleSide.Player ? PlaneBattlePlayerSideMaxX : PlaneBattleEnemySideMaxX;
             var sideCenter = (sideMin + sideMax) * 0.5f;
             var rowOffset = (sideMax - sideMin) * 0.24f;
-            if (unit.Side == BattleSide.Player)
+            if (side == BattleSide.Player)
             {
                 return new Vector2(sideCenter + (front ? rowOffset : -rowOffset), PlaneBattleLaneY(laneIndex));
             }
@@ -868,12 +974,12 @@ namespace SuperTower.Runtime.UI
         {
             return unit != null
                 && unit.Side == BattleSide.Enemy
-                && (unit.EnemyType == "棣栭" || unit.EnemyType == "绮捐嫳");
+                && (unit.EnemyType == "首领" || unit.EnemyType == "精英");
         }
 
         private static int ProminentEnemyTypeRank(BattleDisplayUnit unit)
         {
-            return unit != null && unit.EnemyType == "棣栭" ? 2 : unit != null && unit.EnemyType == "绮捐嫳" ? 1 : 0;
+            return unit != null && unit.EnemyType == "首领" ? 2 : unit != null && unit.EnemyType == "精英" ? 1 : 0;
         }
 
         private void BuildProceduralBattlePawn(RectTransform parent, BattleDisplayUnit unit)
@@ -1279,7 +1385,6 @@ namespace SuperTower.Runtime.UI
             hpOutline.effectColor = new Color(0f, 0f, 0f, 0.9f);
             hpOutline.effectDistance = new Vector2(2f, -2f);
             hpBack.anchoredPosition = Vector2.zero;
-            ApplyBarTrackSprite(hpBack, "ui_bar_hp_track");
 
             delayFill = CreatePanel(hpBack, "PlaneHpDelay", new Color(0.9f, 0.62f, 0.20f, 1f));
             Stretch(delayFill);
@@ -1288,9 +1393,8 @@ namespace SuperTower.Runtime.UI
             fill = CreatePanel(hpBack, "PlaneHpFill", new Color(0.24f, 0.88f, 0.30f, 1f));
             Stretch(fill);
             fill.anchorMax = new Vector2(Mathf.Clamp01(unit.CurrentHp / (float)Math.Max(1, unit.MaxHp)), 1f);
-            ApplyBarFillSprite(fill, "ui_bar_hp_fill");
 
-            hpText = AddText(hpBack, unit.CurrentHp + "/" + unit.MaxHp, 14, FontStyle.Bold, Color.white, TextAnchor.MiddleCenter);
+            hpText = AddText(hpBack, GameUiDisplayRules.FormatLargeNumber(unit.CurrentHp) + "/" + GameUiDisplayRules.FormatLargeNumber(unit.MaxHp), 14, FontStyle.Bold, Color.white, TextAnchor.MiddleCenter);
             Stretch(hpText.rectTransform);
 
             var gaugeBack = CreatePanel(parent, "PlaneGaugeBack", new Color(0.02f, 0.018f, 0.014f, 0.9f));
@@ -1299,40 +1403,10 @@ namespace SuperTower.Runtime.UI
             gaugeBack.offsetMin = Vector2.zero;
             gaugeBack.offsetMax = Vector2.zero;
             gaugeBack.anchoredPosition = Vector2.zero;
-            ApplyBarTrackSprite(gaugeBack, "ui_bar_action_track");
 
             actionGaugeFill = CreatePanel(gaugeBack, "PlaneGaugeFill", new Color(1f, 0.78f, 0.18f, 1f));
             Stretch(actionGaugeFill);
             actionGaugeFill.anchorMax = new Vector2(Mathf.Clamp01(unit.ActionGaugeRatio), 1f);
-            ApplyBarFillSprite(actionGaugeFill, "ui_bar_action_fill");
-        }
-
-        private void ApplyBarTrackSprite(RectTransform target, string resourceName)
-        {
-            var image = target != null ? target.GetComponent<Image>() : null;
-            var sprite = GetUiBarTrackSprite(resourceName);
-            if (image == null || sprite == null)
-            {
-                return;
-            }
-
-            image.sprite = sprite;
-            image.type = Image.Type.Sliced;
-            image.color = Color.white;
-        }
-
-        private void ApplyBarFillSprite(RectTransform target, string resourceName)
-        {
-            var image = target != null ? target.GetComponent<Image>() : null;
-            var sprite = GetUiBarFillSprite(resourceName);
-            if (image == null || sprite == null)
-            {
-                return;
-            }
-
-            image.sprite = sprite;
-            image.type = Image.Type.Sliced;
-            image.color = Color.white;
         }
 
         private void BuildBattleSide(RectTransform parent, BattleSide side)
@@ -1401,6 +1475,7 @@ namespace SuperTower.Runtime.UI
                         CurrentHp = battleCurrentHpByUnitId.TryGetValue(snapshot.UnitId, out var currentHp) ? currentHp : snapshot.CurrentHp,
                         ActionGaugeRatio = battleActionGaugeByUnitId.TryGetValue(snapshot.UnitId, out var gaugeRatio) ? gaugeRatio : snapshot.ActionGaugeRatio,
                         Atk = snapshot.Atk,
+                        Def = 0,
                         Spd = snapshot.Spd,
                         Element = ResolveBattleUnitElement(snapshot.UnitId, side),
                         Profession = ResolveBattleUnitProfession(snapshot.UnitId, side),
@@ -1433,6 +1508,7 @@ namespace SuperTower.Runtime.UI
                         CurrentHp = currentHp,
                         ActionGaugeRatio = 0f,
                         Atk = finalStats.Atk,
+                        Def = 0,
                         Spd = finalStats.Spd,
                         Element = ResolveCharacterElement(character),
                         Profession = ResolveCharacterProfession(character),
@@ -1690,21 +1766,6 @@ namespace SuperTower.Runtime.UI
                 default:
                     return LoadUiSkinSprite("ui_button_secondary", new Vector4(34f, 34f, 28f, 28f)) ?? GetPixelButtonBodySprite();
             }
-        }
-
-        private Sprite GetUiBarTrackSprite(string resourceName)
-        {
-            return LoadUiSkinSprite(resourceName, new Vector4(20f, 20f, 12f, 12f));
-        }
-
-        private Sprite GetUiBarFillSprite(string resourceName)
-        {
-            return LoadUiSkinSprite(resourceName, new Vector4(20f, 20f, 10f, 10f));
-        }
-
-        private Sprite GetTutorialBubbleFrameSprite()
-        {
-            return LoadUiSkinSprite("ui_tutorial_bubble_frame", new Vector4(36f, 36f, 36f, 42f));
         }
 
         private Sprite GetPixelButtonBorderSprite()
@@ -2126,7 +2187,7 @@ namespace SuperTower.Runtime.UI
             layout.childForceExpandHeight = false;
             layout.childForceExpandWidth = false;
 
-            BuildBattleUnitStatBadge(row, "stat_atk", unit.Atk.ToString());
+            BuildBattleUnitStatBadge(row, "stat_atk", GameUiDisplayRules.FormatLargeNumber(unit.Atk));
             BuildBattleUnitStatBadge(row, "stat_spd", unit.Spd.ToString());
         }
 

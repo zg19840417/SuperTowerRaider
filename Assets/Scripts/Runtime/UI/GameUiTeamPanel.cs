@@ -14,15 +14,27 @@ namespace SuperTower.Runtime.UI
     {
         private void BuildTeamPanel(RectTransform parent)
         {
-            BuildTeamPresetPanel(parent);
+            tutorialTeamDragSourceRect = null;
+            tutorialTeamFrontMiddleTargetRect = null;
 
-            var formationSection = CreateTeamSection(parent, "FormationSection", TeamFormationSectionHeight, 0f);
-            AddPlainSectionHeader(formationSection, "阵型");
+            var splitRoot = CreatePanel(parent, "TeamSplitRoot", PanelColor);
+            SetLayout(splitRoot, -1f, -1f, 1f, 1f);
+
+            var formationSection = CreateTeamSection(splitRoot, "FormationSection");
+            formationSection.anchorMin = new Vector2(0f, 0.5f);
+            formationSection.anchorMax = new Vector2(1f, 1f);
+            formationSection.offsetMin = new Vector2(0f, 1f);
+            formationSection.offsetMax = Vector2.zero;
+            BuildTeamPresetTabs(formationSection);
             var board = CreatePanel(formationSection, "FormationBattlefield", new Color(0.075f, 0.052f, 0.034f, 0.96f));
             SetLayout(board, -1f, -1f, 1f, 1f);
             BuildTeamBattlefieldBoard(board);
 
-            var standbySection = CreateTeamSection(parent, "StandbySection", TeamStandbySectionHeight, 0f);
+            var standbySection = CreateTeamSection(splitRoot, "StandbySection");
+            standbySection.anchorMin = Vector2.zero;
+            standbySection.anchorMax = new Vector2(1f, 0.5f);
+            standbySection.offsetMin = Vector2.zero;
+            standbySection.offsetMax = new Vector2(0f, -1f);
             AddPlainSectionHeader(standbySection, "待选角色");
             var standbyCharacters = new List<CharacterInstance>();
             foreach (var character in runtime.State.Characters)
@@ -37,62 +49,59 @@ namespace SuperTower.Runtime.UI
                 return;
             }
 
-            var standbyBoard = CreateTeamStandbyScroll(standbySection, "StandbyCharacterRow", standbyCharacters.Count);
+            var standbyBoard = CreateCharacterRosterGrid(standbySection, "TeamStandbyCharacterList");
             foreach (var character in standbyCharacters)
             {
-                BuildCharacterCard(standbyBoard, character);
+                BuildTeamStandbyCharacterCard(standbyBoard, character);
             }
         }
 
-        private void BuildTeamPresetPanel(RectTransform parent)
+        private void BuildTeamPresetTabs(RectTransform parent)
         {
-            var panel = CreatePanel(parent, "TeamPresetPanel", PanelColor);
-            SetLayout(panel, -1f, 164f, 1f, 0f);
-            var layout = panel.gameObject.AddComponent<VerticalLayoutGroup>();
-            layout.padding = new RectOffset(12, 12, 10, 10);
-            layout.spacing = 8f;
-            layout.childControlWidth = true;
-            layout.childControlHeight = false;
+            var scroll = new GameObject("TeamPresetTabs", typeof(RectTransform), typeof(Image), typeof(ScrollRect));
+            scroll.transform.SetParent(parent, false);
+            var scrollRect = scroll.GetComponent<RectTransform>();
+            SetLayout(scrollRect, -1f, TeamPresetTabsHeight, 1f, 0f);
+            AddImage(scroll, new Color(0.12f, 0.085f, 0.052f, 0.94f));
 
-            AddText(panel, "玩法队伍", 26, FontStyle.Bold, AccentColor, TextAnchor.MiddleLeft);
+            var viewport = CreatePanel(scrollRect, "Viewport", TransparentColor);
+            Stretch(viewport);
+            viewport.gameObject.AddComponent<Mask>().showMaskGraphic = false;
 
-            var tabs = CreateContainer(panel, "TeamPresetTabs");
-            SetLayout(tabs, -1f, 48f, 1f, 0f);
+            var options = GetTeamPresetOptions();
+            var tabs = CreateContainer(viewport, "Content");
+            tabs.anchorMin = new Vector2(0f, 0.5f);
+            tabs.anchorMax = new Vector2(0f, 0.5f);
+            tabs.pivot = new Vector2(0f, 0.5f);
+            tabs.anchoredPosition = Vector2.zero;
+            tabs.sizeDelta = new Vector2(options.Count * 92f + Math.Max(0, options.Count - 1) * 6f + 16f, TeamPresetTabsHeight);
             var tabLayout = tabs.gameObject.AddComponent<HorizontalLayoutGroup>();
             tabLayout.spacing = 6f;
+            tabLayout.padding = new RectOffset(8, 8, 5, 5);
             tabLayout.childControlHeight = true;
-            tabLayout.childControlWidth = true;
-            tabLayout.childForceExpandWidth = true;
+            tabLayout.childControlWidth = false;
+            tabLayout.childForceExpandWidth = false;
 
-            foreach (var option in GetTeamPresetOptions())
+            var scrollComponent = scroll.GetComponent<ScrollRect>();
+            scrollComponent.viewport = viewport;
+            scrollComponent.content = tabs;
+            scrollComponent.horizontal = true;
+            scrollComponent.vertical = false;
+            scrollComponent.movementType = ScrollRect.MovementType.Clamped;
+            scrollComponent.scrollSensitivity = 28f;
+            scrollComponent.inertia = true;
+            scrollComponent.decelerationRate = 0.18f;
+
+            foreach (var option in options)
             {
                 var presetId = option.Item1;
                 var selected = selectedTeamPresetId == presetId;
-                CreateCompactTextButton(tabs, option.Item2, -1f, 46f, selected ? AccentColor : CardColor, delegate
+                CreateCompactTextButton(tabs, option.Item2, 92f, 46f, selected ? AccentColor : CardColor, delegate
                 {
                     selectedTeamPresetId = presetId;
                     RefreshAll();
                 });
             }
-
-            var actions = CreateContainer(panel, "TeamPresetActions");
-            SetLayout(actions, -1f, 52f, 1f, 0f);
-            var actionLayout = actions.gameObject.AddComponent<HorizontalLayoutGroup>();
-            actionLayout.spacing = 8f;
-            actionLayout.childControlHeight = true;
-            actionLayout.childControlWidth = true;
-            actionLayout.childForceExpandWidth = true;
-
-            if (selectedTeamPresetId == "team_main")
-            {
-                AddText(actions, "主线使用当前阵型；副本和属性塔可保存独立队伍。", 21, FontStyle.Bold, TextColor, TextAnchor.MiddleLeft);
-                return;
-            }
-
-            var presetTeam = runtime.GetTeamPreset(selectedTeamPresetId);
-            AddText(actions, "当前预设 " + presetTeam.Count + "/5", 21, FontStyle.Bold, TextColor, TextAnchor.MiddleLeft);
-            CreateCompactTextButton(actions, "保存当前阵型", -1f, 50f, AccentColor, SaveSelectedTeamPreset);
-            CreateCompactTextButton(actions, "解除队伍", -1f, 50f, CardColor, ClearSelectedTeamPreset);
         }
 
         private List<Tuple<string, string>> GetTeamPresetOptions()
@@ -157,10 +166,10 @@ namespace SuperTower.Runtime.UI
             RefreshAll();
         }
 
-        private RectTransform CreateTeamSection(RectTransform parent, string name, float preferredHeight, float flexibleHeight)
+        private RectTransform CreateTeamSection(RectTransform parent, string name)
         {
             var section = CreatePanel(parent, name, TransparentColor);
-            SetLayout(section, -1f, preferredHeight, 1f, flexibleHeight);
+            Stretch(section);
             var layout = section.gameObject.AddComponent<VerticalLayoutGroup>();
             layout.padding = new RectOffset(0, 0, 0, 0);
             layout.spacing = 6f;
@@ -173,13 +182,21 @@ namespace SuperTower.Runtime.UI
 
         private void BuildCharacterSlot(RectTransform parent, string row, int column, CharacterInstance character)
         {
-            var slot = CreatePanel(parent, "FormationSlot", TransparentColor);
+            var slot = CreatePanel(
+                parent,
+                row == RuntimeGameRules.RowFront && column == 2 ? "TutorialTeamFrontMiddleTarget" : "FormationSlot",
+                TransparentColor);
+            if (row == RuntimeGameRules.RowFront && column == 2)
+            {
+                tutorialTeamFrontMiddleTargetRect = slot;
+            }
+
             var anchor = TeamBattlefieldSlotAnchor(row, column);
             slot.anchorMin = anchor;
             slot.anchorMax = anchor;
             slot.pivot = new Vector2(0.5f, 0.5f);
-            slot.sizeDelta = new Vector2(TeamBattlefieldPawnWidth, TeamBattlefieldPawnHeight);
-            slot.anchoredPosition = new Vector2(0f, TeamBattlefieldPawnVerticalOffset);
+            slot.sizeDelta = new Vector2(PlaneBattleUnitWidth, PlaneBattleUnitHeight);
+            slot.anchoredPosition = new Vector2(0f, PlaneBattleUnitVerticalOffset);
             AddTeamSlotDropTarget(slot, row, column);
 
             BuildTeamFormationSlotPad(slot, row, column, character == null);
@@ -193,13 +210,32 @@ namespace SuperTower.Runtime.UI
             BuildTeamFormationPawn(slot, unit, character, row, column);
         }
 
-        private void BuildCharacterCard(RectTransform parent, CharacterInstance character)
+        private void BuildTeamStandbyCharacterCard(RectTransform parent, CharacterInstance character)
         {
             var unit = BuildCharacterDisplayUnit(character);
+            unit.RosterReferenceText = BuildRoleRosterReferenceText(character);
             var selected = character != null && character.InstanceId == selectedTeamStandbyCharacterId;
-            var card = BuildCharacterDisplayCard(parent, unit, delegate { SelectTeamStandbyCharacter(character); }, selected, CharacterCardProfile.TeamStandby);
-            SetFixedLayout(card, TeamStandbyCardWidth, TeamStandbyCardHeight);
+            var card = BuildCharacterRosterCard(parent, unit, delegate { SelectTeamStandbyCharacter(character); }, selected);
+            if (character.TeamSlot <= 0 && IsCurrentTutorialTeamDragSource(character))
+            {
+                card.name = "TutorialTeamDragSource";
+                tutorialTeamDragSourceRect = card;
+            }
+
             AddTeamDragSource(card, character.InstanceId);
+        }
+
+        private bool IsCurrentTutorialTeamDragSource(CharacterInstance character)
+        {
+            if (character == null || runtime == null || runtime.State == null || activePanel != MainPanel.Team)
+            {
+                return false;
+            }
+
+            var step = ResolveTutorialStep();
+            return step > 0
+                && GetTutorialAction(step).Kind == TutorialActionKind.MoveCharacterToFrontMiddle
+                && character.ModelId == TutorialCharacterModelId(step);
         }
 
         private void SelectTeamStandbyCharacter(CharacterInstance character)
@@ -264,31 +300,26 @@ namespace SuperTower.Runtime.UI
 
         private void BuildTeamBattlefieldBackdrop(RectTransform parent)
         {
-            BuildTeamBattlefieldBand(parent, "BackRowBand", TeamBattlefieldBackRowAnchorX, new Color(0.18f, 0.13f, 0.08f, 0.54f));
-            BuildTeamBattlefieldBand(parent, "FrontRowBand", TeamBattlefieldFrontRowAnchorX, new Color(0.24f, 0.17f, 0.09f, 0.64f));
+            var backRowAnchor = PlaneBattleUnitAnchor(BattleSide.Player, RuntimeGameRules.RowBack, 2);
+            var frontRowAnchor = PlaneBattleUnitAnchor(BattleSide.Player, RuntimeGameRules.RowFront, 2);
+            BuildTeamBattlefieldBand(parent, "BackRowBand", backRowAnchor.x, new Color(0.18f, 0.13f, 0.08f, 0.54f));
+            BuildTeamBattlefieldBand(parent, "FrontRowBand", frontRowAnchor.x, new Color(0.24f, 0.17f, 0.09f, 0.64f));
             for (var column = 1; column <= 3; column++)
             {
                 var lane = CreatePanel(parent, "BattlefieldLane", new Color(1f, 0.84f, 0.42f, 0.08f));
-                lane.anchorMin = new Vector2(0.07f, TeamBattlefieldLaneAnchorY(column) - 0.01f);
-                lane.anchorMax = new Vector2(0.93f, TeamBattlefieldLaneAnchorY(column) + 0.01f);
+                lane.anchorMin = new Vector2(PlaneBattlePlayerSideMinX, TeamBattlefieldLaneAnchorY(column) - 0.01f);
+                lane.anchorMax = new Vector2(PlaneBattlePlayerSideMaxX, TeamBattlefieldLaneAnchorY(column) + 0.01f);
                 lane.offsetMin = Vector2.zero;
                 lane.offsetMax = Vector2.zero;
                 lane.GetComponent<Image>().raycastTarget = false;
             }
-
-            var label = AddText(parent, "后排          前排", 24, FontStyle.Bold, MutedTextColor, TextAnchor.UpperCenter);
-            label.raycastTarget = false;
-            label.rectTransform.anchorMin = new Vector2(0.08f, 0.93f);
-            label.rectTransform.anchorMax = new Vector2(0.92f, 0.99f);
-            label.rectTransform.offsetMin = Vector2.zero;
-            label.rectTransform.offsetMax = Vector2.zero;
         }
 
         private void BuildTeamBattlefieldBand(RectTransform parent, string name, float anchorX, Color color)
         {
             var band = CreatePanel(parent, name, color);
-            band.anchorMin = new Vector2(anchorX - 0.18f, 0.06f);
-            band.anchorMax = new Vector2(anchorX + 0.18f, 0.91f);
+            band.anchorMin = new Vector2(anchorX - 0.16f, 0.06f);
+            band.anchorMax = new Vector2(anchorX + 0.16f, 0.86f);
             band.offsetMin = Vector2.zero;
             band.offsetMax = Vector2.zero;
             band.GetComponent<Image>().raycastTarget = false;
@@ -296,12 +327,12 @@ namespace SuperTower.Runtime.UI
 
         private static Vector2 TeamBattlefieldSlotAnchor(string row, int column)
         {
-            return new Vector2(row == "Front" ? TeamBattlefieldFrontRowAnchorX : TeamBattlefieldBackRowAnchorX, TeamBattlefieldLaneAnchorY(column));
+            return PlaneBattleUnitAnchor(BattleSide.Player, row, column);
         }
 
         private static float TeamBattlefieldLaneAnchorY(int column)
         {
-            return column == 1 ? 0.76f : column == 2 ? 0.50f : 0.24f;
+            return PlaneBattleLaneY(Mathf.Clamp(column, 1, 3) - 1);
         }
 
         private void BuildTeamFormationSlotPad(RectTransform parent, string row, int column, bool empty)
@@ -343,6 +374,12 @@ namespace SuperTower.Runtime.UI
 
                 ShowCharacterDetail(character);
             });
+            if (IsCurrentTutorialTeamDragSource(character))
+            {
+                pawnRoot.name = "TutorialTeamDragSource";
+                tutorialTeamDragSourceRect = pawnRoot;
+            }
+
             AddTeamDragSource(pawnRoot, character.InstanceId);
             AddTeamSlotDropTarget(pawnRoot, row, column);
 
@@ -351,7 +388,7 @@ namespace SuperTower.Runtime.UI
             pawn.anchorMax = new Vector2(0.95f, 0.90f);
             pawn.offsetMin = Vector2.zero;
             pawn.offsetMax = Vector2.zero;
-            if (!BuildSpriteBattlePawn(pawn, unit, TeamBattlefieldSpriteSize, CharacterRosterPawnBottomAnchorY, true))
+            if (!BuildSpriteBattlePawn(pawn, unit, PlaneBattleSpriteSize, CharacterRosterPawnBottomAnchorY, true))
             {
                 BuildPlanePawnShadow(pawn, unit);
                 BuildProceduralBattlePawn(pawn, unit);
@@ -375,49 +412,6 @@ namespace SuperTower.Runtime.UI
                 AddTeamSlotDropTarget(overlay, row, column);
             }
         }
-
-        private RectTransform CreateTeamStandbyScroll(RectTransform parent, string name, int itemCount)
-        {
-            var scroll = new GameObject(name, typeof(RectTransform), typeof(Image), typeof(ScrollRect));
-            scroll.transform.SetParent(parent, false);
-            var scrollRect = scroll.GetComponent<RectTransform>();
-            SetLayout(scrollRect, -1f, -1f, 1f, 1f);
-            AddImage(scroll, TransparentColor);
-
-            var viewport = CreatePanel(scrollRect, "Viewport", EmptyCardColor);
-            Stretch(viewport);
-            viewport.gameObject.AddComponent<Mask>().showMaskGraphic = false;
-
-            var content = CreateContainer(viewport, "Content");
-            content.anchorMin = new Vector2(0f, 0.5f);
-            content.anchorMax = new Vector2(0f, 0.5f);
-            content.pivot = new Vector2(0f, 0.5f);
-            content.anchoredPosition = Vector2.zero;
-            content.sizeDelta = new Vector2(
-                TeamStandbyCardWidth * itemCount + TeamStandbyCardGap * Math.Max(0, itemCount - 1) + 20f,
-                TeamStandbyCardHeight + 28f);
-
-            var layout = content.gameObject.AddComponent<HorizontalLayoutGroup>();
-            layout.padding = new RectOffset(10, 10, 14, 14);
-            layout.spacing = TeamStandbyCardGap;
-            layout.childControlWidth = false;
-            layout.childControlHeight = false;
-            layout.childForceExpandWidth = false;
-            layout.childForceExpandHeight = false;
-            layout.childAlignment = TextAnchor.MiddleLeft;
-
-            var scrollComponent = scroll.GetComponent<ScrollRect>();
-            scrollComponent.viewport = viewport;
-            scrollComponent.content = content;
-            scrollComponent.horizontal = true;
-            scrollComponent.vertical = false;
-            scrollComponent.movementType = ScrollRect.MovementType.Clamped;
-            scrollComponent.scrollSensitivity = 34f;
-            scrollComponent.inertia = true;
-            scrollComponent.decelerationRate = 0.18f;
-            return content;
-        }
-
         private void AddTeamDragSource(RectTransform target, string characterInstanceId)
         {
             if (target == null || string.IsNullOrWhiteSpace(characterInstanceId))
@@ -432,16 +426,94 @@ namespace SuperTower.Runtime.UI
             }
 
             var begin = new EventTrigger.Entry { eventID = EventTriggerType.BeginDrag };
-            begin.callback.AddListener(delegate(BaseEventData _) { draggingTeamCharacterId = characterInstanceId; });
+            begin.callback.AddListener(delegate(BaseEventData data) { BeginTeamCharacterDrag(characterInstanceId, data as PointerEventData); });
             trigger.triggers.Add(begin);
 
             var drag = new EventTrigger.Entry { eventID = EventTriggerType.Drag };
-            drag.callback.AddListener(delegate(BaseEventData _) { draggingTeamCharacterId = characterInstanceId; });
+            drag.callback.AddListener(delegate(BaseEventData data) { UpdateTeamCharacterDrag(characterInstanceId, data as PointerEventData); });
             trigger.triggers.Add(drag);
 
             var end = new EventTrigger.Entry { eventID = EventTriggerType.EndDrag };
-            end.callback.AddListener(delegate(BaseEventData _) { draggingTeamCharacterId = null; });
+            end.callback.AddListener(delegate(BaseEventData _) { EndTeamCharacterDrag(); });
             trigger.triggers.Add(end);
+        }
+
+        private void BeginTeamCharacterDrag(string characterInstanceId, PointerEventData eventData)
+        {
+            draggingTeamCharacterId = characterInstanceId;
+            CreateTeamDragGhost(characterInstanceId, eventData);
+        }
+
+        private void UpdateTeamCharacterDrag(string characterInstanceId, PointerEventData eventData)
+        {
+            if (string.IsNullOrWhiteSpace(draggingTeamCharacterId))
+            {
+                CreateTeamDragGhost(characterInstanceId, eventData);
+            }
+
+            draggingTeamCharacterId = characterInstanceId;
+            MoveTeamDragGhost(eventData);
+        }
+
+        private void EndTeamCharacterDrag()
+        {
+            draggingTeamCharacterId = null;
+            DestroyTeamDragGhost();
+        }
+
+        private void CreateTeamDragGhost(string characterInstanceId, PointerEventData eventData)
+        {
+            DestroyTeamDragGhost();
+            var character = FindCharacterByInstanceId(characterInstanceId);
+            if (character == null || contentRoot == null)
+            {
+                return;
+            }
+
+            teamDragGhost = CreateContainer(contentRoot, "TeamDragGhost");
+            teamDragGhost.anchorMin = new Vector2(0.5f, 0.5f);
+            teamDragGhost.anchorMax = new Vector2(0.5f, 0.5f);
+            teamDragGhost.pivot = new Vector2(0.5f, 0.5f);
+            teamDragGhost.sizeDelta = new Vector2(PlaneBattleUnitWidth, PlaneBattleUnitHeight);
+            teamDragGhost.gameObject.AddComponent<CanvasGroup>().blocksRaycasts = false;
+
+            var unit = BuildCharacterDisplayUnit(character);
+            var pawn = CreateContainer(teamDragGhost, "Pawn");
+            pawn.anchorMin = new Vector2(0.05f, 0.02f);
+            pawn.anchorMax = new Vector2(0.95f, 0.92f);
+            pawn.offsetMin = Vector2.zero;
+            pawn.offsetMax = Vector2.zero;
+            if (!BuildSpriteBattlePawn(pawn, unit, PlaneBattleSpriteSize, CharacterRosterPawnBottomAnchorY, true))
+            {
+                BuildPlanePawnShadow(pawn, unit);
+                BuildProceduralBattlePawn(pawn, unit);
+            }
+
+            teamDragGhost.localScale = Vector3.one * 1.08f;
+            MoveTeamDragGhost(eventData);
+            teamDragGhost.SetAsLastSibling();
+        }
+
+        private void MoveTeamDragGhost(PointerEventData eventData)
+        {
+            if (teamDragGhost == null || contentRoot == null || eventData == null)
+            {
+                return;
+            }
+
+            if (RectTransformUtility.ScreenPointToLocalPointInRectangle(contentRoot, eventData.position, eventData.pressEventCamera, out var localPoint))
+            {
+                teamDragGhost.anchoredPosition = localPoint + new Vector2(0f, 28f);
+            }
+        }
+
+        private void DestroyTeamDragGhost()
+        {
+            if (teamDragGhost != null)
+            {
+                Destroy(teamDragGhost.gameObject);
+                teamDragGhost = null;
+            }
         }
 
         private void AddTeamSlotDropTarget(RectTransform target, string row, int column)
@@ -473,6 +545,7 @@ namespace SuperTower.Runtime.UI
             if (dragging == null)
             {
                 draggingTeamCharacterId = null;
+                DestroyTeamDragGhost();
                 return;
             }
 
@@ -487,6 +560,7 @@ namespace SuperTower.Runtime.UI
             else if (target.InstanceId == dragging.InstanceId)
             {
                 draggingTeamCharacterId = null;
+                DestroyTeamDragGhost();
                 return;
             }
             else
@@ -497,6 +571,7 @@ namespace SuperTower.Runtime.UI
             }
 
             draggingTeamCharacterId = null;
+            DestroyTeamDragGhost();
             HandleTeamOperationResult(result);
         }
 

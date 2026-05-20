@@ -44,8 +44,7 @@ DEFAULT_OUTPUT = Path("generated/game-data/mvp")
 CORE_EFFECT_KEYWORDS = [
     ("effect_spd_down_30", ("降低速度", "速度减少", "减速")),
     ("effect_atk_down_30", ("降低攻击", "攻击减少")),
-    ("effect_vulnerable_30", ("降低防御", "破防", "易伤")),
-    ("effect_brand_15", ("烙印",)),
+    ("effect_vulnerable_20", ("烙印", "易伤")),
     ("effect_glancing_1", ("偏斜",)),
     ("effect_guard_15", ("固守", "挑衅")),
     ("effect_heal_block_1", ("阻碍生命恢复", "禁疗", "无法恢复")),
@@ -348,7 +347,7 @@ def validate_all(data):
             errors.append(f"{sheet} row {row['_Row']} invalid SkillCategory")
         if as_text(row.get("AcquireType")) not in {"Common", "Exclusive", "BossOnly", "InscriptionBook"}:
             errors.append(f"{sheet} row {row['_Row']} invalid AcquireType")
-        if as_text(row.get("PowerSource")) not in {"Attack", "TargetHp", "Effect", "Passive", "None"}:
+        if as_text(row.get("PowerSource")) not in {"Attack", "TargetHp", "SelfHp", "Effect", "Passive", "None"}:
             errors.append(f"{sheet} row {row['_Row']} invalid PowerSource")
         if as_text(row.get("SkillVfxMotionTag")) not in {"MeleeDashSingle", "CastProjectileSingle", "CastDropSingle", "CastImpactSingle", "CastProjectileAoE", "CastDropAoE", "CastImpactAoE"}:
             errors.append(f"{sheet} row {row['_Row']} invalid SkillVfxMotionTag")
@@ -519,8 +518,13 @@ def validate_all(data):
 
     exp_levels = {int(row.get("Level")) for row in data["CharacterExp"] if not is_blank(row.get("Level"))}
     tower_stages = {int(row.get("StageId")) for row in data["TowerStage"] if not is_blank(row.get("StageId"))}
-    if exp_levels != set(range(1, 61)):
-        errors.append("CharacterExp must cover levels 1-60")
+    max_character_level = 60
+    for row in data["GlobalConfig"]:
+        if as_text(row.get("Id")) == "MaxCharacterLevel" and not is_blank(row.get("Value")):
+            max_character_level = int(row.get("Value"))
+            break
+    if exp_levels != set(range(1, max_character_level + 1)):
+        errors.append(f"CharacterExp must cover levels 1-{max_character_level}")
     if tower_stages != set(range(1, 301)):
         errors.append("TowerStage must cover stages 1-300")
 

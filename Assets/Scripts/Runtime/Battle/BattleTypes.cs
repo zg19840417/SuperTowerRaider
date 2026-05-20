@@ -55,6 +55,7 @@ namespace SuperTower.Runtime.Battle
         public int MaxHp;
         public int CurrentHp;
         public int Atk;
+        public int Def;
         public int Spd;
         public float ActionGaugeRatio;
         public List<BattleBuffState> Buffs = new List<BattleBuffState>();

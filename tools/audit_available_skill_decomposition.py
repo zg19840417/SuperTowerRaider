@@ -169,6 +169,34 @@ def mechanic_set(skill):
     return set(split_ids(skill.get("Mechanics")))
 
 
+def mechanic_param_float(params, key, default=0.0):
+    try:
+        return float(params.get(key, default))
+    except (TypeError, ValueError):
+        return default
+
+
+def hit_count(skill, params):
+    if "MultiHitIndependent" not in mechanic_set(skill):
+        return 1
+    return max(1, round(mechanic_param_float(params, "hits", 1)))
+
+
+def final_cooldown(skill, max_level):
+    cooldown_values = cooldowns(skill)
+    value = cooldown_values[max_level - 1] if 0 <= max_level - 1 < len(cooldown_values) else 0
+    return value if value > 0 else as_float(skill.get("Cooldown"))
+
+
+def per_hit_power_limit(skill, max_level):
+    cooldown = final_cooldown(skill, max_level)
+    if cooldown >= 4:
+        return 2.35
+    if cooldown >= 2:
+        return 1.9
+    return 1.6
+
+
 def text_for(language, text_id, fallback=""):
     return language.get(text_id) or fallback or text_id or ""
 
@@ -352,6 +380,28 @@ def audit():
                         lv1_logic_count += 1
                 if lv1_logic_count == 0:
                     add_issue(issues, "DAMAGE_SLOT1_LV1_NO_EXTRA_LOGIC", owner_id, owner_name, skill, skill_name, "")
+
+            if skill.get("SkillType") == "Heal":
+                final_power = skill_powers[max_level - 1]
+                power_source = skill.get("PowerSource")
+                if power_source == "TargetHp" and final_power > 0.35:
+                    add_issue(issues, "HEAL_TARGET_HP_POWER_TOO_HIGH", owner_id, owner_name, skill, skill_name, f"PowerLevel{max_level}={final_power}")
+                if power_source == "Attack" and final_power > 2.0:
+                    add_issue(issues, "HEAL_ATTACK_POWER_TOO_HIGH", owner_id, owner_name, skill, skill_name, f"PowerLevel{max_level}={final_power}")
+
+            if skill.get("SkillType") == "Damage":
+                final_power = skill_powers[max_level - 1]
+                hits = hit_count(skill, params)
+                per_hit = final_power / max(1, hits)
+                if final_power > 3.0:
+                    add_issue(issues, "DAMAGE_TOTAL_POWER_TOO_HIGH", owner_id, owner_name, skill, skill_name, f"PowerLevel{max_level}={final_power}, hits={hits}")
+                limit = per_hit_power_limit(skill, max_level)
+                if per_hit > limit:
+                    add_issue(issues, "DAMAGE_PER_HIT_POWER_TOO_HIGH", owner_id, owner_name, skill, skill_name, f"PowerLevel{max_level}={final_power}, hits={hits}, perHit={per_hit:.4f}, limit={limit:.2f}")
+                if skill.get("TargetType") == "AllEnemy" and final_power > 0.9:
+                    add_issue(issues, "DAMAGE_AOE_POWER_TOO_HIGH", owner_id, owner_name, skill, skill_name, f"PowerLevel{max_level}={final_power}")
+                if final_power > 0 and final_power < 0.12:
+                    add_issue(issues, "DAMAGE_POWER_TOO_LOW", owner_id, owner_name, skill, skill_name, f"PowerLevel{max_level}={final_power}")
 
             desc = text_for(language, skill.get("DescTextId"), "")
             if not desc.strip():
