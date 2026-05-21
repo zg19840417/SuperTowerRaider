@@ -201,6 +201,8 @@ namespace SuperTower.Runtime.UI
         private static readonly Color CardColor = new Color(0.34f, 0.27f, 0.17f, 1f);
         private static readonly Color EmptyCardColor = new Color(0.20f, 0.18f, 0.14f, 1f);
         private static readonly Color TransparentColor = new Color(0f, 0f, 0f, 0f);
+        private static readonly Color HudTrayColor = new Color(0.15f, 0.11f, 0.07f, 0.74f);
+        private static readonly Color NavTrayColor = new Color(0.12f, 0.09f, 0.06f, 0.70f);
         private static readonly Color AccentColor = new Color(0.91f, 0.67f, 0.25f, 1f);
         private static readonly Color MainSectionBorderColor = new Color(0.56f, 0.42f, 0.18f, 1f);
         private static readonly Color MainSectionInnerBorderColor = new Color(0.08f, 0.055f, 0.035f, 1f);
@@ -225,8 +227,8 @@ namespace SuperTower.Runtime.UI
         private const float TopStatusLeftWidth = 260f;
         private const float TopStatusRightWidth = 0f;
         private const float TopStatusContentHeight = TopStatusHeight - 12f;
-        private const float TopStatusUnlockButtonWidth = 164f;
-        private const float TopStatusSettingsButtonSize = TopStatusContentHeight;
+        private const float TopStatusUnlockButtonWidth = 146f;
+        private const float TopStatusSettingsButtonSize = 72f;
         private const float TopStatusButtonSpacing = 8f;
         private const float TopStatusResourceSpacing = 14f;
         private const float TopStatusStaminaWidth = 202f;
@@ -1909,10 +1911,9 @@ namespace SuperTower.Runtime.UI
             safeLayout.childForceExpandWidth = true;
             safeLayout.childForceExpandHeight = false;
 
-            statusRoot = CreatePanel(safe, "TopStatus", PanelColor);
+            statusRoot = CreatePanel(safe, "TopStatus", HudTrayColor);
             SetLayout(statusRoot, -1f, TopStatusHeight, 1f, 0f);
             BuildStatusBar(statusRoot);
-            AddMainSectionFrame(statusRoot);
 
             contentRoot = CreatePanel(safe, "Content", PanelColor);
             SetLayout(contentRoot, -1f, -1f, 1f, 1f);
@@ -1924,15 +1925,15 @@ namespace SuperTower.Runtime.UI
             contentLayout.childForceExpandWidth = true;
             contentLayout.childForceExpandHeight = false;
 
-            navRoot = CreatePanel(root, "BottomNav", PanelColor);
+            navRoot = CreatePanel(root, "BottomNav", NavTrayColor);
             navRoot.anchorMin = new Vector2(0f, 0f);
             navRoot.anchorMax = new Vector2(1f, 0f);
             navRoot.pivot = new Vector2(0.5f, 0f);
             navRoot.offsetMin = new Vector2(ShellHorizontalInset, ShellVerticalInset);
             navRoot.offsetMax = new Vector2(-ShellHorizontalInset, ShellVerticalInset + BottomNavHeight);
             var navLayout = navRoot.gameObject.AddComponent<HorizontalLayoutGroup>();
-            navLayout.padding = new RectOffset(6, 6, 6, 6);
-            navLayout.spacing = 4f;
+            navLayout.padding = new RectOffset(12, 12, 10, 12);
+            navLayout.spacing = 8f;
             navLayout.childControlHeight = true;
             navLayout.childControlWidth = true;
             navLayout.childForceExpandHeight = true;
@@ -2010,7 +2011,7 @@ namespace SuperTower.Runtime.UI
 
         private void BuildTopStatusOverlayButtons(RectTransform parent)
         {
-            var settingsButton = CreateSquareIconButton(parent, "settings", activePanel == MainPanel.Settings ? AccentColor : CardColor, delegate
+            var settingsButton = CreateSquareIconButton(parent, "settings", activePanel == MainPanel.Settings ? AccentColor : EmptyCardColor, delegate
             {
                 ToggleDrawerPanel(MainPanel.Settings);
             });
@@ -2103,7 +2104,8 @@ namespace SuperTower.Runtime.UI
 
         private void AddNavButton(MainPanel panel, string label, string iconKey)
         {
-            var button = CreateNavButton(navRoot, label, iconKey, activePanel == panel ? AccentColor : CardColor, delegate
+            var isActive = activePanel == panel;
+            var button = CreateNavButton(navRoot, label, iconKey, isActive, delegate
             {
                 ToggleDrawerPanel(panel);
             });
@@ -4062,31 +4064,57 @@ namespace SuperTower.Runtime.UI
             return button;
         }
 
-        private Button CreateNavButton(RectTransform parent, string label, string iconKey, Color color, UnityEngine.Events.UnityAction onClick)
+        private Button CreateNavButton(RectTransform parent, string label, string iconKey, bool isActive, UnityEngine.Events.UnityAction onClick)
         {
             var buttonObject = new GameObject(label + "NavButton", typeof(RectTransform), typeof(Image), typeof(Button));
             buttonObject.transform.SetParent(parent, false);
             var buttonRect = buttonObject.GetComponent<RectTransform>();
             SetLayout(buttonRect, -1f, -1f, 1f, 1f);
-            var image = AddImage(buttonObject, color);
-            ApplyPixelButtonSkin(buttonRect, image, ResolvePixelButtonStyle(color), PixelButtonSurface.Standard);
+            var image = AddImage(buttonObject, isActive ? AccentColor : CardColor);
+            ApplyPixelButtonSkin(buttonRect, image, isActive ? PixelButtonStyle.Primary : PixelButtonStyle.Secondary, PixelButtonSurface.Navigation);
             var button = buttonObject.GetComponent<Button>();
             button.targetGraphic = buttonObject.GetComponent<Image>();
             AddButtonClick(button, onClick);
 
             var layout = buttonObject.AddComponent<VerticalLayoutGroup>();
-            layout.padding = new RectOffset(2, 2, 4, 4);
+            layout.padding = new RectOffset(6, 6, 8, 8);
             layout.spacing = 0f;
             layout.childAlignment = TextAnchor.MiddleCenter;
             layout.childControlWidth = true;
             layout.childControlHeight = false;
 
-            var icon = AddIconImage(buttonRect, iconKey, 96f, 96f);
+            var icon = AddIconImage(buttonRect, iconKey, 72f, 72f);
             if (icon != null)
             {
                 icon.preserveAspect = true;
             }
+
+            if (isActive)
+            {
+                AddNavSelectionLight(buttonRect);
+            }
+
             return button;
+        }
+
+        private void AddNavSelectionLight(RectTransform buttonRect)
+        {
+            var light = CreatePanel(buttonRect, "NavSelectionLight", TransparentColor);
+            light.anchorMin = new Vector2(0.18f, 0f);
+            light.anchorMax = new Vector2(0.82f, 0f);
+            light.pivot = new Vector2(0.5f, 0f);
+            light.anchoredPosition = new Vector2(0f, 8f);
+            light.sizeDelta = new Vector2(0f, 8f);
+            var layout = light.gameObject.AddComponent<LayoutElement>();
+            layout.ignoreLayout = true;
+
+            var image = light.GetComponent<Image>();
+            image.sprite = LoadUiSkinSprite("ui_selection_bottom_light", new Vector4(16f, 6f, 16f, 6f))
+                ?? GetPixelButtonBodySprite(PixelButtonStyle.Primary);
+            image.type = Image.Type.Sliced;
+            image.color = new Color(1f, 0.91f, 0.54f, 0.86f);
+            image.raycastTarget = false;
+            light.SetAsFirstSibling();
         }
 
         private Button CreateSquareIconButton(RectTransform parent, string iconKey, Color color, UnityEngine.Events.UnityAction onClick)
@@ -4106,7 +4134,7 @@ namespace SuperTower.Runtime.UI
             layout.childAlignment = TextAnchor.MiddleCenter;
             layout.childControlWidth = false;
             layout.childControlHeight = false;
-            AddIconImage(buttonRect, iconKey, 42f);
+            AddIconImage(buttonRect, iconKey, 36f);
             return button;
         }
 
