@@ -2434,15 +2434,7 @@ namespace SuperTower.Runtime.UI
             bottomArea.offsetMin = Vector2.zero;
             bottomArea.offsetMax = new Vector2(0f, -1f);
 
-            if (!EnableMainWorldMap || activeBattle != null || battlePlaying)
-            {
-                BuildBattleModule(battleArea, stage);
-            }
-            else
-            {
-                BuildWorldMapModule(battleArea, stage);
-            }
-
+            BuildBattleModule(battleArea, stage);
             BuildTowerBottomModule(bottomArea);
             TryShowEntryStory(stage);
         }
@@ -2461,6 +2453,11 @@ namespace SuperTower.Runtime.UI
             else if (!TryBuildBattleCharacterDetailPanel(battleStatsPanelHost) && lastDungeonRunResult != null)
             {
                 BuildDungeonLootPanel(battleStatsPanelHost, lastDungeonRunResult);
+            }
+            else if (EnableMainWorldMap && activeBattle == null && !battlePlaying)
+            {
+                var stage = runtime.Store.TowerStageById[runtime.State.CurrentStage];
+                BuildWorldMapModule(battleStatsPanelHost, stage);
             }
 
             AddMainSectionFrame(module);

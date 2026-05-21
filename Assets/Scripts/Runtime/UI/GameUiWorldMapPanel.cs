@@ -19,7 +19,6 @@ namespace SuperTower.Runtime.UI
             BuildAutoTowerWorldMapBackground(module);
             BuildAutoTowerWorldMapTowerNodes(module);
             BuildAutoTowerWorldMapHud(module);
-            AddMainSectionFrame(module);
         }
 
         private void BuildAutoTowerWorldMapBackground(RectTransform parent)
