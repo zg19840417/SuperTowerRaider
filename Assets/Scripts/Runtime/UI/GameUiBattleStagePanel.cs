@@ -701,6 +701,7 @@ namespace SuperTower.Runtime.UI
             SetLayout(segment, -1f, -1f, 1f, 1f);
 
             var hpBack = CreatePanel(segment, "ProminentHpBack", new Color(0.035f, 0.025f, 0.018f, 0.94f));
+            hpBack.GetComponent<Image>().raycastTarget = false;
             hpBack.anchorMin = new Vector2(0.18f, 0.50f);
             hpBack.anchorMax = new Vector2(0.96f, 0.72f);
             hpBack.offsetMin = Vector2.zero;
@@ -711,20 +712,24 @@ namespace SuperTower.Runtime.UI
 
             var fillColor = new Color(0.58f, 0.16f, 0.13f, 1f);
             var delayFill = CreatePanel(hpBack, "ProminentHpDelay", fillColor);
+            delayFill.GetComponent<Image>().raycastTarget = false;
             Stretch(delayFill);
             delayFill.anchorMax = new Vector2(Mathf.Clamp01(unit.CurrentHp / (float)Math.Max(1, unit.MaxHp)), 1f);
 
             var fill = CreatePanel(hpBack, "ProminentHpFill", fillColor);
+            fill.GetComponent<Image>().raycastTarget = false;
             Stretch(fill);
             fill.anchorMax = new Vector2(Mathf.Clamp01(unit.CurrentHp / (float)Math.Max(1, unit.MaxHp)), 1f);
 
             var gaugeBack = CreatePanel(segment, "ProminentGaugeBack", new Color(0.02f, 0.018f, 0.014f, 0.88f));
+            gaugeBack.GetComponent<Image>().raycastTarget = false;
             gaugeBack.anchorMin = new Vector2(0.18f, 0.40f);
             gaugeBack.anchorMax = new Vector2(0.96f, 0.47f);
             gaugeBack.offsetMin = Vector2.zero;
             gaugeBack.offsetMax = Vector2.zero;
 
             var gaugeFill = CreatePanel(gaugeBack, "ProminentGaugeFill", new Color(1f, 0.78f, 0.18f, 1f));
+            gaugeFill.GetComponent<Image>().raycastTarget = false;
             Stretch(gaugeFill);
             gaugeFill.anchorMax = new Vector2(Mathf.Clamp01(unit.ActionGaugeRatio), 1f);
 
@@ -1377,6 +1382,7 @@ namespace SuperTower.Runtime.UI
             out RectTransform actionGaugeFill)
         {
             var hpBack = CreatePanel(parent, "PlaneHpBack", new Color(0.035f, 0.025f, 0.018f, 0.92f));
+            hpBack.GetComponent<Image>().raycastTarget = false;
             hpBack.anchorMin = new Vector2(0.23f, 0.35f);
             hpBack.anchorMax = new Vector2(0.96f, 0.53f);
             hpBack.offsetMin = Vector2.zero;
@@ -1387,10 +1393,12 @@ namespace SuperTower.Runtime.UI
             hpBack.anchoredPosition = Vector2.zero;
 
             delayFill = CreatePanel(hpBack, "PlaneHpDelay", new Color(0.9f, 0.62f, 0.20f, 1f));
+            delayFill.GetComponent<Image>().raycastTarget = false;
             Stretch(delayFill);
             delayFill.anchorMax = new Vector2(Mathf.Clamp01(unit.CurrentHp / (float)Math.Max(1, unit.MaxHp)), 1f);
 
             fill = CreatePanel(hpBack, "PlaneHpFill", new Color(0.24f, 0.88f, 0.30f, 1f));
+            fill.GetComponent<Image>().raycastTarget = false;
             Stretch(fill);
             fill.anchorMax = new Vector2(Mathf.Clamp01(unit.CurrentHp / (float)Math.Max(1, unit.MaxHp)), 1f);
 
@@ -1398,6 +1406,7 @@ namespace SuperTower.Runtime.UI
             Stretch(hpText.rectTransform);
 
             var gaugeBack = CreatePanel(parent, "PlaneGaugeBack", new Color(0.02f, 0.018f, 0.014f, 0.9f));
+            gaugeBack.GetComponent<Image>().raycastTarget = false;
             gaugeBack.anchorMin = new Vector2(0.23f, 0.21f);
             gaugeBack.anchorMax = new Vector2(0.96f, 0.31f);
             gaugeBack.offsetMin = Vector2.zero;
@@ -1405,6 +1414,7 @@ namespace SuperTower.Runtime.UI
             gaugeBack.anchoredPosition = Vector2.zero;
 
             actionGaugeFill = CreatePanel(gaugeBack, "PlaneGaugeFill", new Color(1f, 0.78f, 0.18f, 1f));
+            actionGaugeFill.GetComponent<Image>().raycastTarget = false;
             Stretch(actionGaugeFill);
             actionGaugeFill.anchorMax = new Vector2(Mathf.Clamp01(unit.ActionGaugeRatio), 1f);
         }
