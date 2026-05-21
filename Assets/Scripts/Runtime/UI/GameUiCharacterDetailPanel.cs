@@ -53,6 +53,31 @@ namespace SuperTower.Runtime.UI
                 RoleNotebookPaperBaseColor.a);
         }
 
+        private static Color RoleDetailStoragePanelColor()
+        {
+            return new Color(0.38f, 0.270f, 0.145f, 0.74f);
+        }
+
+        private static Color RoleDetailSectionTitleColor()
+        {
+            return new Color(0.50f, 0.34f, 0.145f, 0.88f);
+        }
+
+        private static Color RoleDetailStorageCellColor()
+        {
+            return new Color(0.275f, 0.190f, 0.095f, 0.96f);
+        }
+
+        private static Color RoleDetailSelectedCellColor()
+        {
+            return new Color(0.56f, 0.38f, 0.145f, 1f);
+        }
+
+        private static Color RoleDetailLockedCellColor()
+        {
+            return new Color(0.20f, 0.165f, 0.115f, 0.82f);
+        }
+
         private void SelectRoleCharacter(CharacterInstance character)
         {
             if (character == null)
@@ -1102,11 +1127,13 @@ namespace SuperTower.Runtime.UI
             layout.childForceExpandWidth = true;
             layout.childForceExpandHeight = false;
 
-            var content = CreatePanel(parent, "CharacterDetailGridContent", EmptyCardColor);
+            var content = CreatePanel(parent, "CharacterDetailGridContent", RoleDetailStoragePanelColor());
             var contentImage = content.GetComponent<Image>();
             if (contentImage != null)
             {
-                contentImage.color = new Color(0.055f, 0.040f, 0.026f, 0.58f);
+                contentImage.sprite = GetBattleCardShapeSprite();
+                contentImage.type = Image.Type.Sliced;
+                contentImage.color = RoleDetailStoragePanelColor();
                 contentImage.raycastTarget = false;
             }
 
@@ -1301,14 +1328,15 @@ namespace SuperTower.Runtime.UI
 
         private void AddCharacterSkillSectionTitle(RectTransform parent, string label)
         {
-            var bar = CreatePanel(parent, "CharacterSkillSectionTitle", new Color(0.10f, 0.070f, 0.038f, 0.76f));
+            var bar = CreatePanel(parent, "CharacterSkillSectionTitle", RoleDetailSectionTitleColor());
+            ApplyBattleCardShape(bar, RoleDetailSectionTitleColor());
             bar.GetComponent<Image>().raycastTarget = false;
             var accent = CreatePanel(bar, "CharacterSkillSectionAccent", AccentColor);
-            accent.anchorMin = new Vector2(0.08f, 0f);
-            accent.anchorMax = new Vector2(0.92f, 0f);
+            accent.anchorMin = new Vector2(0.18f, 0f);
+            accent.anchorMax = new Vector2(0.82f, 0f);
             accent.pivot = new Vector2(0.5f, 0f);
             accent.offsetMin = new Vector2(0f, 0f);
-            accent.offsetMax = new Vector2(0f, 3f);
+            accent.offsetMax = new Vector2(0f, 2f);
             accent.GetComponent<Image>().raycastTarget = false;
 
             var title = AddCompactText(bar, label, 24, FontStyle.Bold, TextColor, TextAnchor.MiddleCenter);
@@ -1371,6 +1399,55 @@ namespace SuperTower.Runtime.UI
             glow.SetAsLastSibling();
         }
 
+        private void AddRoleDetailCellInset(RectTransform parent, Color color)
+        {
+            if (parent == null)
+            {
+                return;
+            }
+
+            var inset = CreatePanel(parent, "RoleDetailCellInset", color);
+            inset.anchorMin = Vector2.zero;
+            inset.anchorMax = Vector2.one;
+            inset.offsetMin = new Vector2(5f, 5f);
+            inset.offsetMax = new Vector2(-5f, -5f);
+            var image = inset.GetComponent<Image>();
+            image.sprite = GetPixelButtonBodySprite();
+            image.type = Image.Type.Sliced;
+            image.raycastTarget = false;
+            var layout = inset.gameObject.AddComponent<LayoutElement>();
+            layout.ignoreLayout = true;
+            inset.SetAsFirstSibling();
+        }
+
+        private static Color ResolveSkillStorageInsetColor(string skillId, bool selected)
+        {
+            if (selected)
+            {
+                return new Color(0.74f, 0.52f, 0.21f, 0.34f);
+            }
+
+            return string.IsNullOrWhiteSpace(skillId)
+                ? new Color(0.18f, 0.145f, 0.095f, 0.32f)
+                : new Color(0.58f, 0.42f, 0.205f, 0.26f);
+        }
+
+        private static Color ResolveInscriptionSlotInsetColor(string slotType, bool selected, bool levelReady, bool activated)
+        {
+            if (!levelReady)
+            {
+                return new Color(0.16f, 0.14f, 0.105f, 0.28f);
+            }
+
+            var color = ResolveInscriptionSlotTypeColor(slotType);
+            var alpha = selected ? 0.28f : activated ? 0.20f : 0.12f;
+            return new Color(
+                0.44f + color.r * 0.18f,
+                0.32f + color.g * 0.14f,
+                0.16f + color.b * 0.10f,
+                alpha);
+        }
+
         private void ApplyDetailActionButtonFrame(RectTransform buttonRect)
         {
             var image = buttonRect.GetComponent<Image>();
@@ -1383,8 +1460,9 @@ namespace SuperTower.Runtime.UI
         private void BuildCharacterSkillIconCell(RectTransform parent, CharacterInstance character, string skillId, int index)
         {
             var selected = selectedCharacterDetailInfoKind == "CharacterSkill" && selectedCharacterDetailSkillIndex == index;
-            var card = CreatePanel(parent, "SkillCell", selected ? new Color(0.48f, 0.30f, 0.105f, 1f) : new Color(0.16f, 0.105f, 0.060f, 0.92f));
+            var card = CreatePanel(parent, "SkillCell", selected ? RoleDetailSelectedCellColor() : RoleDetailStorageCellColor());
             ApplyDetailGridCellStyle(card);
+            AddRoleDetailCellInset(card, ResolveSkillStorageInsetColor(skillId, selected));
             AddCardButton(card, delegate
             {
                 SelectCharacterSkillDetail(skillId, index);
@@ -1417,13 +1495,16 @@ namespace SuperTower.Runtime.UI
                 return;
             }
 
-            var strip = CreatePanel(parent, "SkillNameLevelStrip", new Color(0.035f, 0.025f, 0.018f, 0.76f));
+            var strip = CreatePanel(parent, "SkillNameLevelStrip", new Color(0.10f, 0.065f, 0.035f, 0.72f));
             strip.anchorMin = new Vector2(0f, 0f);
             strip.anchorMax = new Vector2(1f, 0f);
             strip.pivot = new Vector2(0.5f, 0f);
-            strip.offsetMin = new Vector2(5f, 5f);
-            strip.offsetMax = new Vector2(-5f, 31f);
-            strip.GetComponent<Image>().raycastTarget = false;
+            strip.offsetMin = new Vector2(9f, 8f);
+            strip.offsetMax = new Vector2(-9f, 32f);
+            var stripImage = strip.GetComponent<Image>();
+            stripImage.sprite = GetPixelButtonBodySprite();
+            stripImage.type = Image.Type.Sliced;
+            stripImage.raycastTarget = false;
 
             var label = BuildSkillNameLevelLabel(skillId, level);
             var fontSize = ResolveSkillNameLevelFontSize(label);
@@ -1498,6 +1579,7 @@ namespace SuperTower.Runtime.UI
             }
 
             ApplyDetailGridCellStyle(slot);
+            AddRoleDetailCellInset(slot, ResolveInscriptionSlotInsetColor(slotType, selected, levelReady, activated));
             ApplyInscriptionSlotTypeFrame(slot, slotType, selected, levelReady);
             if (selected)
             {
@@ -1574,11 +1656,16 @@ namespace SuperTower.Runtime.UI
         private static Color ResolveInscriptionSlotBackgroundColor(string slotType, bool levelReady, bool activated)
         {
             var color = ResolveInscriptionSlotTypeColor(slotType);
-            var alpha = activated ? 0.30f : levelReady ? 0.22f : 0.10f;
+            if (!levelReady)
+            {
+                return RoleDetailLockedCellColor();
+            }
+
+            var alpha = activated ? 0.18f : 0.12f;
             return new Color(
-                0.055f + color.r * alpha,
-                0.043f + color.g * alpha,
-                0.032f + color.b * alpha,
+                0.28f + color.r * alpha,
+                0.20f + color.g * alpha,
+                0.108f + color.b * alpha,
                 1f);
         }
 
@@ -1586,9 +1673,9 @@ namespace SuperTower.Runtime.UI
         {
             var color = ResolveInscriptionSlotTypeColor(slotType);
             return new Color(
-                0.17f + color.r * 0.20f,
-                0.11f + color.g * 0.16f,
-                0.055f + color.b * 0.14f,
+                0.46f + color.r * 0.15f,
+                0.31f + color.g * 0.12f,
+                0.13f + color.b * 0.10f,
                 1f);
         }
 
@@ -1598,13 +1685,13 @@ namespace SuperTower.Runtime.UI
             frame.anchorMin = new Vector2(0f, 1f);
             frame.anchorMax = new Vector2(1f, 1f);
             frame.pivot = new Vector2(0.5f, 1f);
-            frame.offsetMin = new Vector2(8f, -9f);
-            frame.offsetMax = new Vector2(-8f, -3f);
+            frame.offsetMin = new Vector2(12f, -8f);
+            frame.offsetMax = new Vector2(-12f, -3f);
             var image = frame.GetComponent<Image>();
             image.sprite = GetPixelButtonBodySprite();
             image.type = Image.Type.Sliced;
             var typeColor = ResolveInscriptionSlotTypeColor(slotType);
-            image.color = selected ? new Color(1f, 0.78f, 0.24f, 0.92f) : new Color(typeColor.r, typeColor.g, typeColor.b, levelReady ? 0.70f : 0.30f);
+            image.color = selected ? new Color(1f, 0.78f, 0.24f, 0.82f) : new Color(typeColor.r, typeColor.g, typeColor.b, levelReady ? 0.56f : 0.24f);
             image.raycastTarget = false;
         }
 
@@ -1651,12 +1738,12 @@ namespace SuperTower.Runtime.UI
 
         private Image AddDetailGridCellIcon(RectTransform parent, string iconKey)
         {
-            return AddDetailGridCellIcon(parent, iconKey, 8f);
+            return AddDetailGridCellIcon(parent, iconKey, 10f);
         }
 
         private Image AddDetailSkillGridCellIcon(RectTransform parent, string iconKey)
         {
-            var image = AddDetailGridCellIcon(parent, iconKey, 0f);
+            var image = AddDetailGridCellIcon(parent, iconKey, 10f);
             if (image != null)
             {
                 image.preserveAspect = false;
