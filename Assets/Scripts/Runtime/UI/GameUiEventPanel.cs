@@ -24,15 +24,15 @@ namespace SuperTower.Runtime.UI
         private const float EventTabButtonHeight = 70f;
         private const float EventRefreshRowHeight = 44f;
         private const float EventExplorationRowHeight = 46f;
-        private const float EventRowHeight = 132f;
-        private const float EventRowIconSize = 42f;
-        private const float EventInfoBadgeWidth = 72f;
-        private const float EventInfoBadgeHeight = 38f;
-        private static readonly Color EventBoardColor = new Color(0.145f, 0.105f, 0.066f, 0.96f);
-        private static readonly Color EventPaperColor = new Color(0.245f, 0.178f, 0.105f, 0.94f);
-        private static readonly Color EventPaperMutedColor = new Color(0.120f, 0.086f, 0.056f, 0.62f);
-        private static readonly Color EventBadgeColor = new Color(0.076f, 0.056f, 0.038f, 0.86f);
-        private static readonly Color EventStorageTrackColor = new Color(0.076f, 0.056f, 0.038f, 0.82f);
+        private const float EventRowHeight = 146f;
+        private const float EventRowIconSize = 38f;
+        private const float EventInfoBadgeWidth = 84f;
+        private const float EventInfoBadgeHeight = 42f;
+        private static readonly Color EventBoardColor = new Color(0.245f, 0.168f, 0.090f, 0.98f);
+        private static readonly Color EventPaperColor = new Color(0.390f, 0.275f, 0.145f, 0.96f);
+        private static readonly Color EventPaperMutedColor = new Color(0.205f, 0.140f, 0.075f, 0.78f);
+        private static readonly Color EventBadgeColor = new Color(0.145f, 0.095f, 0.052f, 0.90f);
+        private static readonly Color EventStorageTrackColor = new Color(0.145f, 0.095f, 0.052f, 0.88f);
 
         private void BuildEventPanel(RectTransform parent)
         {
@@ -43,8 +43,8 @@ namespace SuperTower.Runtime.UI
             ApplyBattleCardShape(panel, EventBoardColor);
             SetLayout(panel, -1f, -1f, 1f, 1f);
             var layout = panel.gameObject.AddComponent<VerticalLayoutGroup>();
-            layout.padding = new RectOffset(16, 16, 14, 14);
-            layout.spacing = 8f;
+            layout.padding = new RectOffset(18, 18, 14, 14);
+            layout.spacing = 10f;
             layout.childControlWidth = true;
             layout.childControlHeight = true;
             layout.childForceExpandHeight = false;
@@ -52,7 +52,7 @@ namespace SuperTower.Runtime.UI
             var content = CreateContainer(panel, "EventContent");
             SetLayout(content, -1f, -1f, 1f, 1f);
             var contentLayout = content.gameObject.AddComponent<VerticalLayoutGroup>();
-            contentLayout.spacing = 8f;
+            contentLayout.spacing = 10f;
             contentLayout.childControlWidth = true;
             contentLayout.childControlHeight = true;
             contentLayout.childForceExpandHeight = false;
@@ -123,16 +123,16 @@ namespace SuperTower.Runtime.UI
             AddCardButton(row, delegate { OpenEventPreview(evt.EventId); });
 
             var layout = row.gameObject.AddComponent<VerticalLayoutGroup>();
-            layout.padding = new RectOffset(14, 14, 8, 8);
-            layout.spacing = 6f;
+            layout.padding = new RectOffset(16, 16, 10, 10);
+            layout.spacing = 8f;
             layout.childControlHeight = true;
             layout.childControlWidth = true;
             layout.childForceExpandHeight = false;
 
             var header = CreateContainer(row, "EventRowHeader");
-            SetLayout(header, -1f, 48f, 1f, 0f);
+            SetLayout(header, -1f, 52f, 1f, 0f);
             var headerLayout = header.gameObject.AddComponent<HorizontalLayoutGroup>();
-            headerLayout.spacing = 8f;
+            headerLayout.spacing = 10f;
             headerLayout.childAlignment = TextAnchor.MiddleLeft;
             headerLayout.childControlHeight = true;
             headerLayout.childControlWidth = true;
@@ -143,12 +143,12 @@ namespace SuperTower.Runtime.UI
             var title = AddText(header, EventText(evt.NameTextId, evt.Name), EventTitleFontSize, FontStyle.Bold, AccentColor, TextAnchor.MiddleLeft);
             title.horizontalOverflow = HorizontalWrapMode.Wrap;
             title.verticalOverflow = VerticalWrapMode.Truncate;
-            SetLayout(title.rectTransform, -1f, 46f, 1f, 0f);
+            SetLayout(title.rectTransform, -1f, 50f, 1f, 0f);
 
             var badges = CreateContainer(header, "EventBadges");
-            SetLayout(badges, 250f, EventInfoBadgeHeight, 0f, 0f);
+            SetLayout(badges, 292f, EventInfoBadgeHeight, 0f, 0f);
             var badgeLayout = badges.gameObject.AddComponent<HorizontalLayoutGroup>();
-            badgeLayout.spacing = 5f;
+            badgeLayout.spacing = 8f;
             badgeLayout.childAlignment = TextAnchor.MiddleRight;
             badgeLayout.childControlWidth = false;
             badgeLayout.childControlHeight = true;
@@ -156,12 +156,12 @@ namespace SuperTower.Runtime.UI
             badgeLayout.childForceExpandHeight = false;
             BuildEventInfoBadge(badges, "tower", evt.Level.ToString(), AccentColor);
             BuildEventInfoBadge(badges, "team", evt.RequiredMembers.ToString(), TextColor);
-            BuildEventInfoBadge(badges, QualityIconKey(evt.Difficulty), evt.Difficulty, QualityColor(evt.Difficulty), 90f);
+            BuildEventInfoBadge(badges, QualityIconKey(evt.Difficulty), evt.Difficulty, QualityColor(evt.Difficulty), 108f);
 
             var desc = AddText(row, EventText(evt.ShortDescriptionTextId, evt.ShortDescription), 26, FontStyle.Bold, TextColor, TextAnchor.MiddleLeft);
             desc.horizontalOverflow = HorizontalWrapMode.Wrap;
             desc.verticalOverflow = VerticalWrapMode.Truncate;
-            SetLayout(desc.rectTransform, -1f, 52f, 1f, 0f);
+            SetLayout(desc.rectTransform, -1f, 58f, 1f, 0f);
         }
 
         private void BuildEventInfoBadge(RectTransform parent, string iconKey, string value, Color valueColor, float width = EventInfoBadgeWidth)
@@ -179,10 +179,10 @@ namespace SuperTower.Runtime.UI
             layout.childForceExpandWidth = false;
             layout.childForceExpandHeight = false;
 
-            AddIconImage(badge, iconKey, 25f);
-            var text = AddText(badge, value, 24, FontStyle.Bold, valueColor, TextAnchor.MiddleCenter);
+            AddIconImage(badge, iconKey, 27f);
+            var text = AddText(badge, value, 25, FontStyle.Bold, valueColor, TextAnchor.MiddleCenter);
             text.horizontalOverflow = HorizontalWrapMode.Overflow;
-            SetLayout(text.rectTransform, width - 40f, 30f, 0f, 0f);
+            SetLayout(text.rectTransform, width - 44f, 32f, 0f, 0f);
         }
 
         private void OpenEventPreview(string eventId)
@@ -906,8 +906,8 @@ namespace SuperTower.Runtime.UI
             content.sizeDelta = Vector2.zero;
 
             var layout = content.gameObject.AddComponent<VerticalLayoutGroup>();
-            layout.padding = new RectOffset(12, 12, 12, 12);
-            layout.spacing = 10f;
+            layout.padding = new RectOffset(14, 14, 14, 14);
+            layout.spacing = 12f;
             layout.childControlWidth = true;
             layout.childControlHeight = true;
             layout.childForceExpandHeight = false;
