@@ -5142,7 +5142,7 @@ namespace SuperTower.Runtime.UI
                         break;
                     }
 
-                    if (runtime.CanChallengeBoss())
+                    if (ShouldAutoChallengeBoss())
                     {
                         pendingMonsterTravel = false;
                         AddLog("进度已满，自动挑战首领", false);
@@ -5173,6 +5173,27 @@ namespace SuperTower.Runtime.UI
             {
                 battleCoroutine = StartCoroutine(BattleDriver());
             }
+        }
+
+        private bool ShouldAutoChallengeBoss()
+        {
+            if (runtime == null || runtime.State == null)
+            {
+                return false;
+            }
+
+            if (runtime.CanChallengeBoss())
+            {
+                return true;
+            }
+
+            if (runtime.State.TowerNextStageReady)
+            {
+                return false;
+            }
+
+            var subStageCount = TowerStageRoute.GetSubStageCount(runtime.State.CurrentStage);
+            return runtime.State.StageProgress >= Math.Max(0, subStageCount - 1);
         }
 
         private IEnumerator PlayBattle(bool boss)

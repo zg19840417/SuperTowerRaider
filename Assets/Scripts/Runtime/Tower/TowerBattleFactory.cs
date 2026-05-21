@@ -46,6 +46,11 @@ namespace SuperTower.Runtime.Tower
             var stage = GetStage(stageId);
             var pool = GetEnemyPool(stage);
             var encounterType = TowerStageRoute.GetEncounterType(stage.StageId, completedSubStages);
+            if (encounterType == TowerStageRoute.EncounterBoss)
+            {
+                return CreateBossBattle(stageId, completedSubStages, players);
+            }
+
             var encounterLevel = TowerStageRoute.GetEncounterLevel(stage.StageId, completedSubStages);
             var subStage = GetSubStage(stage.StageId, completedSubStages + 1);
             var enemies = CreateFixedTowerEnemies(stage.StageId, subStage);

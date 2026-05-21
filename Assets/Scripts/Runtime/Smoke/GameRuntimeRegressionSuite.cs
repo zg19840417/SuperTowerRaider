@@ -329,6 +329,10 @@ namespace SuperTower.Runtime.Smoke
             Require(state.StageProgress == 1, "第1层第1小关结算后应推进到已完成1个小关");
             Require(runtime.CanChallengeBoss(), "第1层第1小关胜利后应允许挑战首领");
 
+            var guardedMonsterRoute = runtime.CreateMonsterBattle();
+            Require(guardedMonsterRoute.Setup != null && guardedMonsterRoute.Setup.SubStageIndex == 2, "第1层已完成第1小关后，即使误走小怪创建路径也应落到第2小关");
+            Require(guardedMonsterRoute.Setup.EncounterType == TowerStageRoute.EncounterBoss, "第1层已完成第1小关后，小怪创建路径不应再次生成小怪战");
+
             var second = runtime.CreateBossBattle();
             Require(!second.BossLocked, "第1层第2小关首领不应被锁定");
             Require(second.Setup != null && second.Setup.SubStageIndex == 2, "第1层下一场应创建第2小关");
