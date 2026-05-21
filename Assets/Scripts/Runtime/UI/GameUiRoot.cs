@@ -2473,9 +2473,7 @@ namespace SuperTower.Runtime.UI
         private bool ShouldShowTowerBottomWorldMap()
         {
             return EnableMainWorldMap
-                && towerBottomDefaultContent == TowerBottomDefaultContent.WorldMap
-                && activeBattle == null
-                && !battlePlaying;
+                && towerBottomDefaultContent == TowerBottomDefaultContent.WorldMap;
         }
 
         private void BuildRolePanel(RectTransform parent)
@@ -5202,7 +5200,9 @@ namespace SuperTower.Runtime.UI
             }
 
             activeBattle = run;
-            towerBottomDefaultContent = TowerBottomDefaultContent.Empty;
+            towerBottomDefaultContent = EnableMainWorldMap
+                ? TowerBottomDefaultContent.WorldMap
+                : TowerBottomDefaultContent.Empty;
             ClearPersistentCorpseLootDrops();
             CaptureBattleHpSnapshot(run.Battle);
             ResetBattleRuntimeStats(run.Battle);
