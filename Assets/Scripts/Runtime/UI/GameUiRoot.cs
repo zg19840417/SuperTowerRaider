@@ -791,7 +791,8 @@ namespace SuperTower.Runtime.UI
                 return cached;
             }
 
-            var texture = Resources.Load<Texture2D>("UI/Pixel/" + resourceName);
+            var texture = Resources.Load<Texture2D>("UI/PixelTown/" + resourceName)
+                ?? Resources.Load<Texture2D>("UI/Pixel/" + resourceName);
             if (texture == null)
             {
                 return null;

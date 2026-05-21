@@ -104,7 +104,9 @@ namespace SuperTower.Editor
                 yield return new WaitForSecondsRealtime(0.8f);
                 Canvas.ForceUpdateCanvases();
                 yield return new WaitForEndOfFrame();
-                ScreenCapture.CaptureScreenshot(Path.Combine(OutputDirectory, target.FileName + ".png"));
+                var screenshot = ScreenCapture.CaptureScreenshotAsTexture();
+                File.WriteAllBytes(Path.Combine(OutputDirectory, target.FileName + ".png"), screenshot.EncodeToPNG());
+                Object.Destroy(screenshot);
                 yield return new WaitForSecondsRealtime(0.8f);
             }
 
