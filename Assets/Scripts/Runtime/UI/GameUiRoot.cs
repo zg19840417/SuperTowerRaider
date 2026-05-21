@@ -4432,6 +4432,11 @@ namespace SuperTower.Runtime.UI
                 }
             }
 
+            if (image != null)
+            {
+                image.raycastTarget = false;
+            }
+
             return image;
         }
 
@@ -4448,6 +4453,7 @@ namespace SuperTower.Runtime.UI
             text.alignment = anchor;
             text.horizontalOverflow = HorizontalWrapMode.Wrap;
             text.verticalOverflow = VerticalWrapMode.Truncate;
+            text.raycastTarget = false;
             SetLayout(text.rectTransform, -1f, text.fontSize + 10f, 1f, 0f);
             ApplyUiTextStyle(text, ResolveDefaultUiTextStyle(style), UiTextSurface.Dark);
             return text;
@@ -4473,6 +4479,7 @@ namespace SuperTower.Runtime.UI
             text.alignment = anchor;
             text.horizontalOverflow = HorizontalWrapMode.Wrap;
             text.verticalOverflow = VerticalWrapMode.Truncate;
+            text.raycastTarget = false;
             SetLayout(text.rectTransform, -1f, size + 8f, 1f, 0f);
             ApplyUiTextStyle(text, ResolveDefaultUiTextStyle(style), UiTextSurface.Dark);
             return text;
@@ -4508,6 +4515,7 @@ namespace SuperTower.Runtime.UI
             text.alignment = anchor;
             text.horizontalOverflow = HorizontalWrapMode.Overflow;
             text.verticalOverflow = VerticalWrapMode.Overflow;
+            text.raycastTarget = false;
             ApplyUiTextStyle(text, ResolveDefaultUiTextStyle(style), UiTextSurface.Dark);
             return text;
         }
