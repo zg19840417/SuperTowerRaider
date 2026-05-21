@@ -200,6 +200,7 @@ namespace SuperTower.Runtime.UI
             AddTeamSlotDropTarget(slot, row, column);
 
             BuildTeamFormationSlotPad(slot, row, column, character == null);
+            BuildTeamFormationDropFeedback(slot, row, column, character == null);
             if (character == null)
             {
                 BuildTeamEmptyFormationHint(slot, row, column);
@@ -346,6 +347,57 @@ namespace SuperTower.Runtime.UI
             var image = pad.GetComponent<Image>();
             image.sprite = CreateCircleSprite(image.color, new Color(0.36f, 0.24f, 0.11f, empty ? 0.62f : 0.86f));
             image.raycastTarget = true;
+        }
+
+        private void BuildTeamFormationDropFeedback(RectTransform parent, string row, int column, bool empty)
+        {
+            var tutorialTarget = IsCurrentTutorialFrontMiddleTarget(row, column);
+            var groundLight = CreatePanel(parent, "FormationDropGroundLight", tutorialTarget
+                ? new Color(1f, 0.78f, 0.20f, 0.32f)
+                : new Color(1f, 0.78f, 0.20f, empty ? 0.18f : 0.10f));
+            groundLight.anchorMin = new Vector2(0.20f, 0.06f);
+            groundLight.anchorMax = new Vector2(0.80f, 0.20f);
+            groundLight.offsetMin = Vector2.zero;
+            groundLight.offsetMax = Vector2.zero;
+            var groundImage = groundLight.GetComponent<Image>();
+            groundImage.sprite = CreateCircleSprite(groundImage.color, new Color(1f, 0.90f, 0.48f, tutorialTarget ? 0.54f : 0.24f));
+            groundImage.raycastTarget = false;
+
+            if (!tutorialTarget)
+            {
+                return;
+            }
+
+            var targetGlow = CreatePanel(parent, "TutorialFormationTargetGlow", new Color(1f, 0.86f, 0.30f, 0.14f));
+            targetGlow.anchorMin = new Vector2(0.10f, 0.02f);
+            targetGlow.anchorMax = new Vector2(0.90f, 0.86f);
+            targetGlow.offsetMin = Vector2.zero;
+            targetGlow.offsetMax = Vector2.zero;
+            var glowImage = targetGlow.GetComponent<Image>();
+            glowImage.sprite = CreateCircleBorderSprite(96, 8);
+            glowImage.raycastTarget = false;
+
+            var bottomLight = CreatePanel(parent, "TutorialFormationBottomLight", new Color(1f, 0.78f, 0.22f, 0.58f));
+            bottomLight.anchorMin = new Vector2(0.18f, 0.02f);
+            bottomLight.anchorMax = new Vector2(0.82f, 0.02f);
+            bottomLight.pivot = new Vector2(0.5f, 0f);
+            bottomLight.offsetMin = new Vector2(0f, 0f);
+            bottomLight.offsetMax = new Vector2(0f, 8f);
+            bottomLight.GetComponent<Image>().raycastTarget = false;
+        }
+
+        private bool IsCurrentTutorialFrontMiddleTarget(string row, int column)
+        {
+            if (runtime == null || runtime.State == null || activePanel != MainPanel.Team)
+            {
+                return false;
+            }
+
+            var step = ResolveTutorialStep();
+            return step > 0
+                && GetTutorialAction(step).Kind == TutorialActionKind.MoveCharacterToFrontMiddle
+                && row == RuntimeGameRules.RowFront
+                && column == 2;
         }
 
         private void BuildTeamEmptyFormationHint(RectTransform parent, string row, int column)
