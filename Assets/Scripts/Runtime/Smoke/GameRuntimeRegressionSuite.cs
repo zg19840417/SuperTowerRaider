@@ -30,6 +30,7 @@ namespace SuperTower.Runtime.Smoke
             RunCase(result, "瀛樻。鍚庡疄渚?ID 涓嶉噸澶?", TestPersistentInstanceIndexes);
             RunCase(result, "灏忔€垬閾捐矾鍙墽琛?", TestMonsterBattle);
             RunCase(result, "Early monster count ramp", TestEarlyMonsterCountRamp);
+            RunCase(result, "New account first three tower stages", TestNewAccountFirstThreeTowerStages);
             RunCase(result, "Defense monsters stay front row", TestDefenseMonstersStayFrontRow);
             RunCase(result, "Enemy unit scaling", TestEnemyUnitScaling);
             RunCase(result, "Encounter generation and rewards", TestEncounterGenerationAndRewards);
@@ -263,6 +264,54 @@ namespace SuperTower.Runtime.Smoke
 
             var stageSix = factory.CreateMonsterBattle(6, players);
             Require(GetEnemyUnitBudget(stageSix.Enemies) == 5, "第 6 层开始小怪战应固定 5 单位预算");
+        }
+
+        private void TestNewAccountFirstThreeTowerStages()
+        {
+            var runtime = CreateRuntime();
+            var state = runtime.StartNewGame();
+            Require(state.CurrentStage == 1 && state.StageProgress == 0 && !state.TowerNextStageReady, "新账号应从第1层第1小关开始");
+
+            ClearCurrentTowerStageByBattles(runtime, 1);
+            Require(state.CurrentStage == 1, "第1层首领胜利后应停在第1层等待下一层");
+            Require(state.StageProgress == 0, "第1层首领胜利后本层进度应重置");
+            Require(state.TowerNextStageReady, "第1层首领胜利后下一层按钮应可用");
+            Require(!state.Characters.Exists(character => character.ModelId == "char_sw_wind_pixie"), "第1层不应奖励风小仙子");
+            Require(runtime.AdvanceTowerStage(), "第1层应能手动进入第2层");
+            Require(state.CurrentStage == 2 && state.StageProgress == 0 && !state.TowerNextStageReady, "进入第2层后应从第1小关重新开始");
+
+            ClearCurrentTowerStageByBattles(runtime, 2);
+            Require(state.CurrentStage == 2, "第2层首领胜利后应停在第2层等待下一层");
+            Require(state.TowerNextStageReady, "第2层首领胜利后下一层按钮应可用");
+            Require(state.Characters.Exists(character => character.ModelId == "char_sw_wind_pixie"), "第2层首领应奖励风小仙子");
+            Require(runtime.AdvanceTowerStage(), "第2层应能手动进入第3层");
+            Require(state.CurrentStage == 3 && state.StageProgress == 0 && !state.TowerNextStageReady, "进入第3层后应从第1小关重新开始");
+
+            ClearCurrentTowerStageByBattles(runtime, 3);
+            Require(state.CurrentStage == 3, "第3层首领胜利后应停在第3层等待下一层");
+            Require(state.TowerNextStageReady, "第3层首领胜利后下一层按钮应可用");
+            Require(state.Inscriptions.Exists(inscription => inscription.TemplateId == "book_energy_weapon_atkpercent_r" && inscription.InscriptionType == "Weapon"), "第3层首通应提供R祝福武器");
+        }
+
+        private static void ClearCurrentTowerStageByBattles(GameRuntimeFacade runtime, int expectedStage)
+        {
+            Require(runtime.State.CurrentStage == expectedStage, "当前应处于第 " + expectedStage + " 层");
+            var monsterRounds = Math.Max(0, TowerStageRoute.GetSubStageCount(expectedStage) - 1);
+            for (var i = 0; i < monsterRounds; i++)
+            {
+                Require(!runtime.CanChallengeBoss(), "第 " + expectedStage + " 层第 " + (i + 1) + " 小关前不应直接挑战首领");
+                var run = runtime.RunMonsterBattle();
+                Require(run.Battle != null, "第 " + expectedStage + " 层小怪战应生成战斗结果");
+                Require(run.Battle.Status == BattleResultStatus.PlayerWin, "第 " + expectedStage + " 层小怪战应能胜利推进");
+                Require(runtime.State.StageProgress == i + 1, "第 " + expectedStage + " 层小关胜利后进度应推进");
+            }
+
+            Require(runtime.CanChallengeBoss(), "第 " + expectedStage + " 层小关完成后应可挑战首领");
+            var boss = runtime.RunBossBattle();
+            Require(!boss.BossLocked, "第 " + expectedStage + " 层首领不应被锁定");
+            Require(boss.Battle != null, "第 " + expectedStage + " 层首领战应生成战斗结果");
+            Require(boss.Battle.Status == BattleResultStatus.PlayerWin, "第 " + expectedStage + " 层首领战应胜利");
+            Require(runtime.CanAdvanceTowerStage(), "第 " + expectedStage + " 层首领胜利后应可进入下一层");
         }
 
         private void TestDefenseMonstersStayFrontRow()
