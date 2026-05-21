@@ -19,7 +19,7 @@ namespace SuperTower.Runtime.Tower
 
         public AutoTowerDefinitionRecord GetCurrentTower(PlayerRuntimeState state)
         {
-            EnsureCurrentTower(state);
+            EnsureCurrentTowerId(state);
             return store.AutoTowerDefinitionById[state.CurrentAutoTowerId];
         }
 
@@ -86,13 +86,22 @@ namespace SuperTower.Runtime.Tower
                 return;
             }
 
+            EnsureCurrentTowerId(state);
+            var progress = GetOrCreateProgress(state, state.CurrentAutoTowerId);
+            LoadMirrorProgress(state, progress, store.AutoTowerDefinitionById[state.CurrentAutoTowerId]);
+        }
+
+        private void EnsureCurrentTowerId(PlayerRuntimeState state)
+        {
+            if (state == null)
+            {
+                return;
+            }
+
             if (string.IsNullOrWhiteSpace(state.CurrentAutoTowerId) || !store.AutoTowerDefinitionById.ContainsKey(state.CurrentAutoTowerId))
             {
                 state.CurrentAutoTowerId = DefaultTowerId;
             }
-
-            var progress = GetOrCreateProgress(state, state.CurrentAutoTowerId);
-            LoadMirrorProgress(state, progress, store.AutoTowerDefinitionById[state.CurrentAutoTowerId]);
         }
 
         public void SaveMirrorProgress(PlayerRuntimeState state)
