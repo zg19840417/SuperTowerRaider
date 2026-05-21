@@ -555,12 +555,6 @@ namespace SuperTower.Runtime.Events
                     return false;
                 }
 
-                if (character.TeamSlot > 0)
-                {
-                    reason = "TXT_EVENT_ERROR_MAIN_CHARACTER";
-                    return false;
-                }
-
                 if (IsEventGarrisoned(state, id))
                 {
                     reason = "TXT_EVENT_ERROR_GARRISON_CHARACTER";
@@ -583,11 +577,6 @@ namespace SuperTower.Runtime.Events
             foreach (var id in ids)
             {
                 var character = state.Characters.Find(item => item != null && item.InstanceId == id);
-                if (character != null && character.TeamSlot > 0)
-                {
-                    return id;
-                }
-
                 if (IsEventGarrisoned(state, id))
                 {
                     return id;

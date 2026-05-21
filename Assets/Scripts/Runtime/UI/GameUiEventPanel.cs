@@ -753,11 +753,6 @@ namespace SuperTower.Runtime.UI
                 return "Free";
             }
 
-            if (character.TeamSlot > 0)
-            {
-                return "Main";
-            }
-
             return runtime.IsEventGarrisoned(character.InstanceId) ? "Garrison" : "Free";
         }
 
@@ -765,7 +760,6 @@ namespace SuperTower.Runtime.UI
         {
             switch (GetEventCharacterStatus(character))
             {
-                case "Main": return Tr("TXT_UI_EVENT_STATUS_MAIN");
                 case "Garrison": return Tr("TXT_UI_EVENT_STATUS_GARRISON");
                 default: return Tr("TXT_UI_EVENT_STATUS_FREE");
             }
