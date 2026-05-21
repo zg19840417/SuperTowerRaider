@@ -3084,6 +3084,7 @@ namespace SuperTower.Runtime.UI
         private EffectParticle CreateSkillPixel(RectTransform parent, string name, Vector2 start, Vector2 end, Vector2 size, Color color, float delay, float rotation)
         {
             var particle = CreatePanel(parent, name, color);
+            particle.GetComponent<Image>().raycastTarget = false;
             particle.anchorMin = new Vector2(0.5f, 0.5f);
             particle.anchorMax = new Vector2(0.5f, 0.5f);
             particle.pivot = new Vector2(0.5f, 0.5f);
@@ -3494,6 +3495,7 @@ namespace SuperTower.Runtime.UI
             float endScale)
         {
             var particle = CreatePanel(parent, name, color);
+            particle.GetComponent<Image>().raycastTarget = false;
             particle.anchorMin = new Vector2(0.5f, 0.5f);
             particle.anchorMax = new Vector2(0.5f, 0.5f);
             particle.pivot = new Vector2(0.5f, 0.5f);
