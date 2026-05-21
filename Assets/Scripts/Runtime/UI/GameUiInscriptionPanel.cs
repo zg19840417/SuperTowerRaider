@@ -15,6 +15,7 @@ namespace SuperTower.Runtime.UI
         private void BuildInscriptionBookBagPanel(RectTransform parent)
         {
             var panel = CreatePanel(parent, "InscriptionBookBagPanel", TransparentColor);
+            panel.GetComponent<Image>().raycastTarget = false;
             SetLayout(panel, -1f, -1f, 1f, 1f);
             var layout = panel.gameObject.AddComponent<VerticalLayoutGroup>();
             layout.padding = new RectOffset(12, 12, 8, 8);
@@ -32,6 +33,7 @@ namespace SuperTower.Runtime.UI
             var gridImage = grid.GetComponent<Image>();
             gridImage.sprite = GetBattleCardShapeSprite();
             gridImage.type = Image.Type.Sliced;
+            gridImage.raycastTarget = false;
             var gridLayout = grid.gameObject.AddComponent<BagSquareGridLayout>();
             gridLayout.Columns = InscriptionBookBagColumns;
             gridLayout.Spacing = InscriptionBookBagSpacing;
@@ -57,6 +59,7 @@ namespace SuperTower.Runtime.UI
             var slotImage = slot.GetComponent<Image>();
             slotImage.sprite = GetBattleCardShapeSprite();
             slotImage.type = Image.Type.Sliced;
+            slotImage.raycastTarget = hasBook;
             if (hasBook)
             {
                 AddCardButton(slot, delegate { ShowInscriptionBookDetail(book); });
@@ -136,6 +139,7 @@ namespace SuperTower.Runtime.UI
             panelImage.type = Image.Type.Sliced;
 
             var header = CreatePanel(panel, "InscriptionDetailHeader", new Color(0.085f, 0.058f, 0.032f, 0.78f));
+            header.GetComponent<Image>().raycastTarget = false;
             header.anchorMin = new Vector2(0f, 1f);
             header.anchorMax = new Vector2(1f, 1f);
             header.pivot = new Vector2(0.5f, 1f);
@@ -155,6 +159,7 @@ namespace SuperTower.Runtime.UI
             var iconImage = iconFrame.GetComponent<Image>();
             iconImage.sprite = GetBattleCardShapeSprite();
             iconImage.type = Image.Type.Sliced;
+            iconImage.raycastTarget = false;
             var iconLayout = iconFrame.gameObject.AddComponent<VerticalLayoutGroup>();
             iconLayout.padding = new RectOffset(6, 6, 6, 6);
             iconLayout.childAlignment = TextAnchor.MiddleCenter;
@@ -163,6 +168,7 @@ namespace SuperTower.Runtime.UI
             AddIconImage(iconFrame, ResolveInscriptionTemplateIconKey(inscription.TemplateId), 62f);
 
             var qualityBadge = CreatePanel(header, "InscriptionDetailQuality", new Color(0.035f, 0.026f, 0.018f, 0.62f));
+            qualityBadge.GetComponent<Image>().raycastTarget = false;
             SetFixedLayout(qualityBadge, 66f, 76f);
             var qualityText = AddText(qualityBadge, displayQualityId, 30, FontStyle.Bold, QualityColor(displayQualityId), TextAnchor.MiddleCenter);
             Stretch(qualityText.rectTransform);
@@ -190,6 +196,7 @@ namespace SuperTower.Runtime.UI
             AddTextOutline(closeText);
 
             var body = CreatePanel(panel, "InscriptionDetailBody", new Color(0.055f, 0.040f, 0.026f, 0.58f));
+            body.GetComponent<Image>().raycastTarget = false;
             body.anchorMin = Vector2.zero;
             body.anchorMax = Vector2.one;
             body.offsetMin = new Vector2(22f, hasActions ? 124f : 22f);
@@ -648,6 +655,7 @@ namespace SuperTower.Runtime.UI
             var sectionImage = section.GetComponent<Image>();
             sectionImage.sprite = GetBattleCardShapeSprite();
             sectionImage.type = Image.Type.Sliced;
+            sectionImage.raycastTarget = false;
 
             var titleText = AddText(section, title, 24, FontStyle.Bold, AccentColor, TextAnchor.MiddleLeft);
             titleText.rectTransform.anchorMin = new Vector2(0f, 1f);
