@@ -937,7 +937,12 @@ namespace SuperTower.Runtime.UI
                 return;
             }
 
-            var mask = CreatePanel(parent, "CodexUnownedMask", new Color(0f, 0f, 0f, 0.38f));
+            var grayWash = CreatePanel(parent, "CodexUnownedGrayWash", new Color(0.42f, 0.42f, 0.42f, 0.46f));
+            Stretch(grayWash);
+            SetOffset(grayWash, 0f, 0f, 0f, 0f);
+            grayWash.GetComponent<Image>().raycastTarget = false;
+
+            var mask = CreatePanel(parent, "CodexUnownedMask", new Color(0f, 0f, 0f, 0.18f));
             Stretch(mask);
             SetOffset(mask, 0f, 0f, 0f, 0f);
             mask.GetComponent<Image>().raycastTarget = false;
