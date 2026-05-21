@@ -36,6 +36,9 @@ namespace SuperTower.Runtime.Events
         public RewardResult Rewards = new RewardResult();
         public List<TowerStageRunRecord> Records = new List<TowerStageRunRecord>();
         public List<string> TeamCharacterIds = new List<string>();
+        public int ExplorationExperienceGained;
+        public int ExplorationLevelBefore;
+        public int ExplorationLevelAfter;
     }
 
     public sealed class EventClaimResult
@@ -59,6 +62,7 @@ namespace SuperTower.Runtime.Events
     {
         public long NextRefreshUnixSeconds;
         public int RefreshIndex;
+        public int ExplorationLevelAtRefresh;
         public List<EventInstanceState> Events = new List<EventInstanceState>();
     }
 

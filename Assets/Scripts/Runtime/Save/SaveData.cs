@@ -9,13 +9,15 @@ namespace SuperTower.Runtime.Save
     [Serializable]
     public sealed class SaveData
     {
-        public int Version = 25;
+        public int Version = 26;
         public int CurrentStage;
         public int StageProgress;
         public bool TowerNextStageReady;
         public int LegionReputation;
         public int SeasonReputation;
         public int AccountLevel;
+        public int ExplorationLevel = 1;
+        public int ExplorationExperience;
         public int Gold;
         public int Diamond;
         public int Stamina = 100;

@@ -14,6 +14,8 @@ namespace SuperTower.Runtime.Player
         public bool TowerNextStageReady;
         public int LegionReputation = 1;
         public int SeasonReputation;
+        public int ExplorationLevel = 1;
+        public int ExplorationExperience;
         public int Gold;
         public int Diamond;
         public int Stamina = 100;

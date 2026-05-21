@@ -16,6 +16,9 @@ namespace SuperTower.Runtime.Events
         public const int RefreshIntervalSeconds = 4 * 60 * 60;
         public const int StorageMaxSeconds = 8 * 60 * 60;
         public const int MaxGarrisonCount = 3;
+        public const int MinExplorationLevel = 1;
+        public const int MaxExplorationLevel = 60;
+        public const int EventLevelVariance = 2;
 
         private static readonly string[] Difficulties = { "N", "R", "SR", "SSR" };
         private static readonly string[] ThemeIds = { "SNAKE_CAVE", "BANDIT_CAMP", "MIST_FOREST", "RUIN_FIRE" };
@@ -60,13 +63,15 @@ namespace SuperTower.Runtime.Events
             }
 
             state.EventList = state.EventList ?? new EventListState();
+            NormalizeExplorationProgress(state);
             state.EventList.Events = state.EventList.Events ?? new List<EventInstanceState>();
-            if (state.EventList.Events.Count > 0 && nowUnixSeconds < state.EventList.NextRefreshUnixSeconds)
+            if (state.EventList.Events.Count > 0 && state.EventList.ExplorationLevelAtRefresh > 0 && nowUnixSeconds < state.EventList.NextRefreshUnixSeconds)
             {
                 return;
             }
 
             state.EventList.RefreshIndex++;
+            state.EventList.ExplorationLevelAtRefresh = state.ExplorationLevel;
             state.EventList.NextRefreshUnixSeconds = nowUnixSeconds + RefreshIntervalSeconds;
             state.EventList.Events.Clear();
             for (var i = 0; i < EventListSize; i++)
@@ -144,6 +149,7 @@ namespace SuperTower.Runtime.Events
             }
 
             var rewards = GrantVictoryRewards(state, result.Event);
+            GrantExplorationExperience(state, result);
             result.Rewards = rewards;
             RemoveEvent(state, result.EventId);
             return rewards;
@@ -278,13 +284,14 @@ namespace SuperTower.Runtime.Events
 
         private EventInstanceState CreateEventState(PlayerRuntimeState state, int refreshIndex, int index)
         {
-            var stage = Math.Max(1, state == null ? 1 : state.CurrentStage);
-            var level = Math.Max(1, Math.Min(60, TowerStageRoute.GetEncounterLevel(stage, index % 4) + random.Next(-2, 3)));
+            NormalizeExplorationProgress(state);
+            var explorationLevel = Math.Max(MinExplorationLevel, state == null ? MinExplorationLevel : state.ExplorationLevel);
+            var level = Math.Max(MinExplorationLevel, Math.Min(MaxExplorationLevel, explorationLevel + random.Next(-EventLevelVariance, EventLevelVariance + 1)));
             var difficulty = Difficulties[Math.Min(Difficulties.Length - 1, Math.Abs(refreshIndex + index) % Difficulties.Length)];
             var requiredMembers = 1 + Math.Abs(refreshIndex * 17 + index * 7) % 5;
             var themeId = PickThemeId(refreshIndex, index);
             var rewardQuality = PickRewardQuality(difficulty);
-            var boss = PickBossModel(stage);
+            var boss = PickBossModel(level);
             var goldPerMinute = Math.Max(1, (level + 9) * requiredMembers * DifficultyValue(difficulty));
             return new EventInstanceState
             {
@@ -302,6 +309,57 @@ namespace SuperTower.Runtime.Events
                 BossModelId = boss,
                 ConditionTextId = DifficultyValue(difficulty) <= 1 ? "TXT_EVENT_CONDITION_NONE" : "TXT_EVENT_CONDITION_ENEMY_HP",
             };
+        }
+
+        private static void NormalizeExplorationProgress(PlayerRuntimeState state)
+        {
+            if (state == null)
+            {
+                return;
+            }
+
+            state.ExplorationLevel = Math.Max(MinExplorationLevel, Math.Min(MaxExplorationLevel, state.ExplorationLevel));
+            state.ExplorationExperience = Math.Max(0, state.ExplorationExperience);
+            while (state.ExplorationLevel < MaxExplorationLevel && state.ExplorationExperience >= GetExplorationExperienceToNextLevel(state.ExplorationLevel))
+            {
+                state.ExplorationExperience -= GetExplorationExperienceToNextLevel(state.ExplorationLevel);
+                state.ExplorationLevel++;
+            }
+
+            if (state.ExplorationLevel >= MaxExplorationLevel)
+            {
+                state.ExplorationExperience = 0;
+            }
+        }
+
+        private static void GrantExplorationExperience(PlayerRuntimeState state, EventRunResult result)
+        {
+            if (state == null || result == null || result.Event == null)
+            {
+                return;
+            }
+
+            NormalizeExplorationProgress(state);
+            result.ExplorationLevelBefore = state.ExplorationLevel;
+            result.ExplorationExperienceGained = CalculateExplorationExperienceReward(result.Event);
+            state.ExplorationExperience += result.ExplorationExperienceGained;
+            NormalizeExplorationProgress(state);
+            result.ExplorationLevelAfter = state.ExplorationLevel;
+        }
+
+        public static int CalculateExplorationExperienceReward(EventInstance evt)
+        {
+            if (evt == null)
+            {
+                return 0;
+            }
+
+            return Math.Max(1, (Math.Max(1, evt.Level) + 9) * DifficultyValue(evt.Difficulty) * Math.Max(1, evt.RequiredMembers));
+        }
+
+        public static int GetExplorationExperienceToNextLevel(int explorationLevel)
+        {
+            return Math.Max(100, Math.Max(1, explorationLevel) * 100);
         }
 
         private TowerBattleSetup CreateBattleSetup(
