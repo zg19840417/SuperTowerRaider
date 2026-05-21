@@ -25,14 +25,16 @@ namespace SuperTower.Runtime.UI
         private const float EventRefreshRowHeight = 44f;
         private const float EventExplorationRowHeight = 46f;
         private const float EventRowHeight = 146f;
-        private const float EventRowIconSize = 38f;
-        private const float EventInfoBadgeWidth = 84f;
-        private const float EventInfoBadgeHeight = 42f;
-        private static readonly Color EventBoardColor = new Color(0.245f, 0.168f, 0.090f, 0.98f);
-        private static readonly Color EventPaperColor = new Color(0.390f, 0.275f, 0.145f, 0.96f);
-        private static readonly Color EventPaperMutedColor = new Color(0.205f, 0.140f, 0.075f, 0.78f);
-        private static readonly Color EventBadgeColor = new Color(0.145f, 0.095f, 0.052f, 0.90f);
-        private static readonly Color EventStorageTrackColor = new Color(0.145f, 0.095f, 0.052f, 0.88f);
+        private const float EventRowIconSize = 36f;
+        private const float EventInfoBadgeWidth = 88f;
+        private const float EventInfoBadgeHeight = 40f;
+        private static readonly Color EventBoardColor = new Color(0.255f, 0.175f, 0.092f, 0.98f);
+        private static readonly Color EventPaperColor = new Color(0.555f, 0.405f, 0.215f, 0.96f);
+        private static readonly Color EventPaperMutedColor = new Color(0.300f, 0.205f, 0.108f, 0.84f);
+        private static readonly Color EventPaperEdgeColor = new Color(0.420f, 0.285f, 0.135f, 0.62f);
+        private static readonly Color EventPinColor = new Color(0.900f, 0.630f, 0.205f, 0.95f);
+        private static readonly Color EventBadgeColor = new Color(0.235f, 0.155f, 0.078f, 0.90f);
+        private static readonly Color EventStorageTrackColor = new Color(0.165f, 0.108f, 0.056f, 0.88f);
 
         private void BuildEventPanel(RectTransform parent)
         {
@@ -121,9 +123,10 @@ namespace SuperTower.Runtime.UI
             ApplyBattleCardShape(row, EventPaperColor);
             SetLayout(row, -1f, EventRowHeight, 1f, 0f);
             AddCardButton(row, delegate { OpenEventPreview(evt.EventId); });
+            AddEventPaperDecoration(row);
 
             var layout = row.gameObject.AddComponent<VerticalLayoutGroup>();
-            layout.padding = new RectOffset(16, 16, 10, 10);
+            layout.padding = new RectOffset(18, 18, 12, 12);
             layout.spacing = 8f;
             layout.childControlHeight = true;
             layout.childControlWidth = true;
@@ -132,12 +135,17 @@ namespace SuperTower.Runtime.UI
             var header = CreateContainer(row, "EventRowHeader");
             SetLayout(header, -1f, 52f, 1f, 0f);
             var headerLayout = header.gameObject.AddComponent<HorizontalLayoutGroup>();
-            headerLayout.spacing = 10f;
+            headerLayout.spacing = 9f;
             headerLayout.childAlignment = TextAnchor.MiddleLeft;
             headerLayout.childControlHeight = true;
             headerLayout.childControlWidth = true;
             headerLayout.childForceExpandHeight = false;
             headerLayout.childForceExpandWidth = false;
+
+            var pin = CreatePanel(header, "EventPinMark", EventPinColor);
+            pin.GetComponent<Image>().raycastTarget = false;
+            ApplyBattleCardShape(pin, EventPinColor);
+            SetLayout(pin, 18f, 34f, 0f, 0f);
 
             AddIconImage(header, "tower_gate", EventRowIconSize);
             var title = AddText(header, EventText(evt.NameTextId, evt.Name), EventTitleFontSize, FontStyle.Bold, AccentColor, TextAnchor.MiddleLeft);
@@ -146,9 +154,9 @@ namespace SuperTower.Runtime.UI
             SetLayout(title.rectTransform, -1f, 50f, 1f, 0f);
 
             var badges = CreateContainer(header, "EventBadges");
-            SetLayout(badges, 292f, EventInfoBadgeHeight, 0f, 0f);
+            SetLayout(badges, 314f, EventInfoBadgeHeight, 0f, 0f);
             var badgeLayout = badges.gameObject.AddComponent<HorizontalLayoutGroup>();
-            badgeLayout.spacing = 8f;
+            badgeLayout.spacing = 7f;
             badgeLayout.childAlignment = TextAnchor.MiddleRight;
             badgeLayout.childControlWidth = false;
             badgeLayout.childControlHeight = true;
@@ -156,7 +164,7 @@ namespace SuperTower.Runtime.UI
             badgeLayout.childForceExpandHeight = false;
             BuildEventInfoBadge(badges, "tower", evt.Level.ToString(), AccentColor);
             BuildEventInfoBadge(badges, "team", evt.RequiredMembers.ToString(), TextColor);
-            BuildEventInfoBadge(badges, QualityIconKey(evt.Difficulty), evt.Difficulty, QualityColor(evt.Difficulty), 108f);
+            BuildEventInfoBadge(badges, QualityIconKey(evt.Difficulty), evt.Difficulty, QualityColor(evt.Difficulty), 112f);
 
             var desc = AddText(row, EventText(evt.ShortDescriptionTextId, evt.ShortDescription), 26, FontStyle.Bold, TextColor, TextAnchor.MiddleLeft);
             desc.horizontalOverflow = HorizontalWrapMode.Wrap;
@@ -183,6 +191,29 @@ namespace SuperTower.Runtime.UI
             var text = AddText(badge, value, 25, FontStyle.Bold, valueColor, TextAnchor.MiddleCenter);
             text.horizontalOverflow = HorizontalWrapMode.Overflow;
             SetLayout(text.rectTransform, width - 44f, 32f, 0f, 0f);
+        }
+
+        private void AddEventPaperDecoration(RectTransform row)
+        {
+            var topTape = CreatePanel(row, "EventPaperTopTape", EventPaperEdgeColor);
+            topTape.GetComponent<Image>().raycastTarget = false;
+            var topTapeLayout = topTape.gameObject.AddComponent<LayoutElement>();
+            topTapeLayout.ignoreLayout = true;
+            topTape.anchorMin = new Vector2(0.08f, 1f);
+            topTape.anchorMax = new Vector2(0.32f, 1f);
+            topTape.pivot = new Vector2(0.5f, 1f);
+            topTape.offsetMin = new Vector2(0f, -10f);
+            topTape.offsetMax = new Vector2(0f, -2f);
+
+            var corner = CreatePanel(row, "EventPaperCornerFold", EventPaperEdgeColor);
+            corner.GetComponent<Image>().raycastTarget = false;
+            var cornerLayout = corner.gameObject.AddComponent<LayoutElement>();
+            cornerLayout.ignoreLayout = true;
+            corner.anchorMin = new Vector2(1f, 1f);
+            corner.anchorMax = new Vector2(1f, 1f);
+            corner.pivot = new Vector2(1f, 1f);
+            corner.sizeDelta = new Vector2(34f, 22f);
+            corner.anchoredPosition = new Vector2(-10f, -10f);
         }
 
         private void OpenEventPreview(string eventId)
