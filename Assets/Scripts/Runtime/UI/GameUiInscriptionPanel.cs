@@ -1507,49 +1507,44 @@ namespace SuperTower.Runtime.UI
 
         private void BuildSettingsAccountPlate(RectTransform parent)
         {
-            var plate = CreatePanel(parent, "SettingsAccountPlate", new Color(0.30f, 0.22f, 0.12f, 0.96f));
-            SetFixedHeightLayout(plate, 112f);
+            var plate = CreatePanel(parent, "SettingsAccountPlate", new Color(0.24f, 0.17f, 0.095f, 0.96f));
+            SetFixedHeightLayout(plate, 104f);
             var image = plate.GetComponent<Image>();
             image.sprite = null;
             image.type = Image.Type.Simple;
             image.raycastTarget = false;
 
-            var topSheen = CreatePanel(plate, "SettingsAccountPlateSheen", new Color(1f, 0.74f, 0.28f, 0.12f));
-            var sheenLayout = topSheen.gameObject.AddComponent<LayoutElement>();
-            sheenLayout.ignoreLayout = true;
-            topSheen.anchorMin = new Vector2(0f, 1f);
-            topSheen.anchorMax = new Vector2(1f, 1f);
-            topSheen.pivot = new Vector2(0.5f, 1f);
-            topSheen.offsetMin = new Vector2(8f, -32f);
-            topSheen.offsetMax = new Vector2(-8f, -8f);
-            topSheen.GetComponent<Image>().raycastTarget = false;
-
-            var layout = plate.gameObject.AddComponent<HorizontalLayoutGroup>();
-            layout.padding = new RectOffset(28, 28, 14, 14);
-            layout.spacing = 0f;
-            layout.childAlignment = TextAnchor.MiddleLeft;
+            var layout = plate.gameObject.AddComponent<VerticalLayoutGroup>();
+            layout.padding = new RectOffset(22, 22, 10, 12);
+            layout.spacing = 8f;
+            layout.childAlignment = TextAnchor.UpperLeft;
             layout.childControlWidth = true;
-            layout.childControlHeight = true;
-            layout.childForceExpandWidth = false;
-            layout.childForceExpandHeight = true;
+            layout.childControlHeight = false;
+            layout.childForceExpandWidth = true;
+            layout.childForceExpandHeight = false;
 
-            var textBox = CreateContainer(plate, "SettingsAccountText");
-            SetLayout(textBox, -1f, 78f, 1f, 0f);
-            var textLayout = textBox.gameObject.AddComponent<VerticalLayoutGroup>();
-            textLayout.spacing = 4f;
-            textLayout.childControlWidth = true;
-            textLayout.childControlHeight = false;
-            textLayout.childForceExpandWidth = true;
-            textLayout.childForceExpandHeight = false;
-
-            var title = AddText(textBox, Tr("TXT_UI_SETTINGS_ACCOUNT_STATUS"), 28, FontStyle.Bold, TextColor, TextAnchor.MiddleLeft);
-            SetLayout(title.rectTransform, -1f, 34f, 1f, 0f);
+            var title = AddText(plate, Tr("TXT_UI_SETTINGS_ACCOUNT_STATUS"), 28, FontStyle.Bold, TextColor, TextAnchor.MiddleLeft);
+            SetLayout(title.rectTransform, -1f, 30f, 1f, 0f);
             AddTextOutline(title);
 
-            var reputation = AddText(textBox, string.Format(Tr("TXT_UI_REPUTATION_VALUE"), runtime.State.LegionReputation + runtime.State.SeasonReputation), 34, FontStyle.Bold, AccentColor, TextAnchor.MiddleLeft);
+            var row = CreatePanel(plate, "SettingsAccountStatusRow", new Color(0.16f, 0.115f, 0.065f, 0.94f));
+            SetLayout(row, -1f, 42f, 1f, 0f);
+            var rowImage = row.GetComponent<Image>();
+            rowImage.sprite = GetPixelButtonBodySprite(PixelButtonStyle.Disabled);
+            rowImage.type = Image.Type.Sliced;
+            rowImage.raycastTarget = false;
+            var rowLayout = row.gameObject.AddComponent<HorizontalLayoutGroup>();
+            rowLayout.padding = new RectOffset(18, 18, 3, 3);
+            rowLayout.childAlignment = TextAnchor.MiddleLeft;
+            rowLayout.childControlWidth = true;
+            rowLayout.childControlHeight = true;
+            rowLayout.childForceExpandWidth = true;
+            rowLayout.childForceExpandHeight = true;
+
+            var reputation = AddText(row, string.Format(Tr("TXT_UI_REPUTATION_VALUE"), runtime.State.LegionReputation + runtime.State.SeasonReputation), 30, FontStyle.Bold, AccentColor, TextAnchor.MiddleLeft);
             reputation.horizontalOverflow = HorizontalWrapMode.Wrap;
             reputation.verticalOverflow = VerticalWrapMode.Truncate;
-            SetLayout(reputation.rectTransform, -1f, 46f, 1f, 0f);
+            SetLayout(reputation.rectTransform, -1f, 36f, 1f, 0f);
             AddTextOutline(reputation);
         }
 
