@@ -58,6 +58,11 @@ namespace SuperTower.Editor
             }
 
             Directory.CreateDirectory(OutputDirectory);
+            foreach (var file in Directory.GetFiles(OutputDirectory, "*.png"))
+            {
+                File.Delete(file);
+            }
+
             running = true;
             File.WriteAllText(DonePath, "starting");
             if (EditorApplication.isPlaying)
