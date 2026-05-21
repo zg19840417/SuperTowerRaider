@@ -69,14 +69,14 @@ namespace SuperTower.Runtime.UI
             Stretch(overlay);
             var button = overlay.gameObject.AddComponent<Button>();
             button.targetGraphic = overlay.GetComponent<Image>();
-            var unlockAllButton = BuildTutorialUnlockAllButton(overlay);
+            var unlockAllHotZone = BuildTutorialUnlockAllHotZone(overlay);
 
             if (action.Kind == TutorialActionKind.MoveCharacterToFrontMiddle)
             {
                 BuildTutorialDragOverlay(step, action, overlay, tapAnchorMin, tapAnchorMax, displayText);
-                if (unlockAllButton != null)
+                if (unlockAllHotZone != null)
                 {
-                    unlockAllButton.transform.SetAsLastSibling();
+                    unlockAllHotZone.transform.SetAsLastSibling();
                 }
                 return;
             }
@@ -125,9 +125,9 @@ namespace SuperTower.Runtime.UI
             BuildTutorialNpcPortrait(overlay, panelAnchor, bubbleSize, mirrorBubble);
             target.SetAsLastSibling();
             handHost.SetAsLastSibling();
-            if (unlockAllButton != null)
+            if (unlockAllHotZone != null)
             {
-                unlockAllButton.transform.SetAsLastSibling();
+                unlockAllHotZone.transform.SetAsLastSibling();
             }
 
             var text = AddText(panel, displayText, 28, FontStyle.Bold, new Color(1f, 0.92f, 0.74f, 1f), TextAnchor.UpperLeft);
@@ -566,15 +566,22 @@ namespace SuperTower.Runtime.UI
             rect.gameObject.AddComponent<LayoutElement>().ignoreLayout = true;
         }
 
-        private Button BuildTutorialUnlockAllButton(RectTransform overlay)
+        private Button BuildTutorialUnlockAllHotZone(RectTransform overlay)
         {
             if (overlay == null || runtime == null || runtime.State == null || runtime.State.TutorialFullyUnlocked)
             {
                 return null;
             }
 
-            var button = CreateCompactTextButton(overlay, "全解锁", TopStatusUnlockButtonWidth, TopStatusSettingsButtonSize, AccentColor, UnlockAllTutorialFeatures);
-            var rect = button.GetComponent<RectTransform>();
+            var hotZone = CreatePanel(overlay, "TutorialUnlockAllHotZone", TransparentColor);
+            var image = hotZone.GetComponent<Image>();
+            image.color = TransparentColor;
+            image.raycastTarget = true;
+            var button = hotZone.gameObject.AddComponent<Button>();
+            button.targetGraphic = image;
+            button.transition = Selectable.Transition.None;
+            button.onClick.AddListener(UnlockAllTutorialFeatures);
+            var rect = hotZone.GetComponent<RectTransform>();
             rect.anchorMin = new Vector2(1f, 1f);
             rect.anchorMax = new Vector2(1f, 1f);
             rect.pivot = new Vector2(1f, 1f);
@@ -582,7 +589,7 @@ namespace SuperTower.Runtime.UI
             rect.anchoredPosition = new Vector2(
                 -ShellHorizontalInset - 10f - TopStatusSettingsButtonSize - TopStatusButtonSpacing,
                 -ShellVerticalInset - 6f);
-            button.transform.SetAsLastSibling();
+            hotZone.SetAsLastSibling();
             return button;
         }
 
