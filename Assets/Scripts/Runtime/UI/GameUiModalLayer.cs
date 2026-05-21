@@ -48,7 +48,8 @@ namespace SuperTower.Runtime.UI
 
             foreach (var line in lines)
             {
-                AddText(panel, line, 30, FontStyle.Bold, TextColor, TextAnchor.MiddleLeft);
+                var lineText = AddText(panel, line, 30, FontStyle.Bold, TextColor, TextAnchor.MiddleLeft);
+                lineText.raycastTarget = false;
             }
         }
 
@@ -91,6 +92,7 @@ namespace SuperTower.Runtime.UI
             CreateTextButton(header, "×", 58f, 58f, AccentColor, HideDetailModal);
 
             var bodyText = AddText(panel, body, 25, FontStyle.Bold, TextColor, TextAnchor.UpperLeft);
+            bodyText.raycastTarget = false;
             SetLayout(bodyText.rectTransform, -1f, -1f, 1f, 1f);
         }
 

@@ -147,6 +147,7 @@ namespace SuperTower.Runtime.UI
             AddCardButton(mask, HideDetailModal);
 
             var tip = CreatePanel(modalLayer, "TriTagTip", new Color(0.105f, 0.075f, 0.045f, 0.97f));
+            tip.GetComponent<Image>().raycastTarget = false;
             tip.anchorMin = new Vector2(0.5f, 0.5f);
             tip.anchorMax = new Vector2(0.5f, 0.5f);
             tip.pivot = new Vector2(0.5f, 1f);
@@ -174,17 +175,22 @@ namespace SuperTower.Runtime.UI
             layout.childForceExpandHeight = false;
 
             var level = AddText(tip, "等级：" + character.Level, 22, FontStyle.Bold, TextColor, TextAnchor.MiddleLeft);
+            level.raycastTarget = false;
             SetLayout(level.rectTransform, -1f, rowHeight, 1f, 0f);
             var element = AddText(tip, "元素：" + ElementDisplayName(elementId), 22, FontStyle.Bold, TextColor, TextAnchor.MiddleLeft);
+            element.raycastTarget = false;
             SetLayout(element.rectTransform, -1f, rowHeight, 1f, 0f);
             var elementDesc = AddText(tip, elementDescText, 17, FontStyle.Normal, MutedTextColor, TextAnchor.UpperLeft);
+            elementDesc.raycastTarget = false;
             elementDesc.horizontalOverflow = HorizontalWrapMode.Wrap;
             elementDesc.verticalOverflow = VerticalWrapMode.Overflow;
             elementDesc.lineSpacing = 1.18f;
             SetLayout(elementDesc.rectTransform, -1f, elementDescHeight, 1f, 0f);
             var profession = AddText(tip, "职业：" + ProfessionDisplayName(professionId), 22, FontStyle.Bold, TextColor, TextAnchor.MiddleLeft);
+            profession.raycastTarget = false;
             SetLayout(profession.rectTransform, -1f, rowHeight, 1f, 0f);
             var professionDesc = AddText(tip, professionDescText, 17, FontStyle.Normal, MutedTextColor, TextAnchor.UpperLeft);
+            professionDesc.raycastTarget = false;
             professionDesc.horizontalOverflow = HorizontalWrapMode.Wrap;
             professionDesc.verticalOverflow = VerticalWrapMode.Overflow;
             professionDesc.lineSpacing = 1.18f;

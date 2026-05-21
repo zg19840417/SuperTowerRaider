@@ -584,6 +584,7 @@ namespace SuperTower.Runtime.UI
             headerLayout.childControlWidth = true;
             headerLayout.childForceExpandWidth = false;
             var title = AddText(header, "招募说明", 34, FontStyle.Bold, AccentColor, TextAnchor.MiddleLeft);
+            title.raycastTarget = false;
             SetLayout(title.rectTransform, -1f, 54f, 1f, 0f);
             CreateTextButton(header, "×", 58f, 58f, AccentColor, HideDetailModal);
 
@@ -608,8 +609,10 @@ namespace SuperTower.Runtime.UI
             layout.childControlHeight = true;
             layout.childControlWidth = true;
             var labelText = AddText(row, label, 22, FontStyle.Bold, AccentColor, TextAnchor.MiddleLeft);
+            labelText.raycastTarget = false;
             SetLayout(labelText.rectTransform, 150f, 32f, 0f, 0f);
             var valueText = AddText(row, value, 22, FontStyle.Bold, TextColor, TextAnchor.MiddleRight);
+            valueText.raycastTarget = false;
             SetLayout(valueText.rectTransform, -1f, 32f, 1f, 0f);
         }
 
@@ -650,6 +653,7 @@ namespace SuperTower.Runtime.UI
             headerLayout.childForceExpandWidth = false;
             AddIconImage(header, "team", 50f);
             var title = AddText(header, "选择心愿 SSR", 34, FontStyle.Bold, TextColor, TextAnchor.MiddleLeft);
+            title.raycastTarget = false;
             SetLayout(title.rectTransform, -1f, 60f, 1f, 0f);
             CreateTextButton(header, "×", 58f, 58f, AccentColor, HideDetailModal);
 

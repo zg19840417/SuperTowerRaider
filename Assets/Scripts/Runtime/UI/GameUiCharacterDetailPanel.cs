@@ -2336,16 +2336,19 @@ namespace SuperTower.Runtime.UI
             panelImage.color = new Color(0.13f, 0.092f, 0.055f, 0.96f);
 
             var titleArea = CreatePanel(panel, "InscriptionSlotPickerTitle", new Color(0.060f, 0.043f, 0.028f, 0.68f));
+            titleArea.GetComponent<Image>().raycastTarget = false;
             titleArea.anchorMin = new Vector2(0f, 1f);
             titleArea.anchorMax = new Vector2(1f, 1f);
             titleArea.offsetMin = new Vector2(14f, -82f);
             titleArea.offsetMax = new Vector2(-14f, -14f);
             var title = AddText(titleArea, (replacing ? "更换" : "穿戴") + "装备  栏位" + slotIndex + " " + FormatInscriptionType(slot.SlotType), 30, FontStyle.Bold, AccentColor, TextAnchor.MiddleLeft);
+            title.raycastTarget = false;
             Stretch(title.rectTransform);
 
             if (replacing)
             {
                 var warning = AddText(titleArea, "新装备穿戴后，当前栏位内装备会直接消失。", 22, FontStyle.Bold, MutedTextColor, TextAnchor.MiddleRight);
+                warning.raycastTarget = false;
                 Stretch(warning.rectTransform);
                 warning.rectTransform.offsetMin = new Vector2(0f, 28f);
             }
@@ -2410,6 +2413,7 @@ namespace SuperTower.Runtime.UI
             if (visibleCount == 0)
             {
                 var empty = AddText(grid, "背包内没有可穿戴到该栏位的装备", 24, FontStyle.Bold, MutedTextColor, TextAnchor.MiddleCenter);
+                empty.raycastTarget = false;
                 SetLayout(empty.rectTransform, -1f, 80f, 1f, 0f);
                 return;
             }
@@ -2903,8 +2907,10 @@ namespace SuperTower.Runtime.UI
             layout.childControlHeight = false;
 
             var title = AddText(panel, "确认穿戴", 30, FontStyle.Bold, AccentColor, TextAnchor.MiddleCenter);
+            title.raycastTarget = false;
             SetLayout(title.rectTransform, -1f, 40f, 1f, 0f);
             var body = AddText(panel, "本次操作将左侧装备随机替换角色已有的装备栏位且不可逆，确认么？", 24, FontStyle.Bold, TextColor, TextAnchor.MiddleCenter);
+            body.raycastTarget = false;
             body.horizontalOverflow = HorizontalWrapMode.Wrap;
             SetLayout(body.rectTransform, -1f, 68f, 1f, 0f);
 
@@ -2950,11 +2956,13 @@ namespace SuperTower.Runtime.UI
             layout.childControlHeight = false;
 
             var source = CreatePanel(row, "ConfirmSourceBook", AccentColor);
+            source.GetComponent<Image>().raycastTarget = false;
             SetLayout(source, 76f, 76f, 0f, 0f);
             ApplyDetailGridCellStyle(source);
             AddDetailGridCellIcon(source, ResolveInscriptionIconKey(bookId), 10f);
 
             var arrow = AddText(row, ">", 34, FontStyle.Bold, AccentColor, TextAnchor.MiddleCenter);
+            arrow.raycastTarget = false;
             SetLayout(arrow.rectTransform, 34f, 76f, 0f, 0f);
 
             foreach (var slotIndexText in GetInscriptionLandingSlotIndexes(character, bookId))
@@ -2966,6 +2974,7 @@ namespace SuperTower.Runtime.UI
 
                 var slotState = FindInscriptionSlot(character, slotIndex);
                 var slot = CreatePanel(row, "ConfirmTargetSlot" + slotIndex, CardColor);
+                slot.GetComponent<Image>().raycastTarget = false;
                 SetLayout(slot, 58f, 58f, 0f, 0f);
                 ApplyDetailGridCellStyle(slot);
                 if (slotState != null && !string.IsNullOrWhiteSpace(slotState.InscriptionInstanceId))
