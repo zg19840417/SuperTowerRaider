@@ -19,7 +19,7 @@ namespace SuperTower.Runtime.UI
             Stretch(mapContent);
             mapContent.GetComponent<Image>().raycastTarget = false;
             var mapFitter = mapContent.gameObject.AddComponent<AspectRatioFitter>();
-            mapFitter.aspectMode = AspectRatioFitter.AspectMode.EnvelopeParent;
+            mapFitter.aspectMode = AspectRatioFitter.AspectMode.FitInParent;
             mapFitter.aspectRatio = GetAutoTowerWorldMapAspectRatio();
 
             BuildAutoTowerWorldMapBackground(mapContent);
@@ -80,7 +80,7 @@ namespace SuperTower.Runtime.UI
                 return sprite.rect.width / sprite.rect.height;
             }
 
-            return 1672f / 941f;
+            return 940f / 728f;
         }
 
         private void AddAutoTowerWorldMapRegion(RectTransform parent, string name, Vector2 min, Vector2 max, Color color)
@@ -163,7 +163,7 @@ namespace SuperTower.Runtime.UI
 
             if (tower.Id == "tower_water")
             {
-                return new Vector2(0.16f, 0.37f);
+                return new Vector2(0.12f, 0.46f);
             }
 
             if (tower.Id == "tower_fire")
@@ -183,12 +183,12 @@ namespace SuperTower.Runtime.UI
 
             if (tower.Id == "tower_dark")
             {
-                return new Vector2(0.67f, 0.24f);
+                return new Vector2(0.66f, 0.25f);
             }
 
             if (tower.Id == "tower_water_giant")
             {
-                return new Vector2(0.33f, 0.21f);
+                return new Vector2(0.28f, 0.22f);
             }
 
             if (tower.Id == "tower_fire_dragon")
@@ -203,12 +203,12 @@ namespace SuperTower.Runtime.UI
 
             if (tower.Id == "tower_light_fortress")
             {
-                return new Vector2(0.66f, 0.40f);
+                return new Vector2(0.72f, 0.43f);
             }
 
             if (tower.Id == "tower_dark_necropolis")
             {
-                return new Vector2(0.85f, 0.31f);
+                return new Vector2(0.88f, 0.28f);
             }
 
             return new Vector2(Mathf.Clamp01(tower.MapNodeX / 100f), Mathf.Clamp01(tower.MapNodeY / 100f));
