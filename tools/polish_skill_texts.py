@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import re
+import time
 import zipfile
 from pathlib import Path
 from tempfile import NamedTemporaryFile
@@ -126,7 +127,14 @@ def save_workbook_safely(workbook, output_path):
             bad_member = archive.testzip()
             if bad_member:
                 raise RuntimeError(f"Saved workbook has a corrupt member: {bad_member}")
-        temp_path.replace(output_path)
+        for attempt in range(6):
+            try:
+                temp_path.replace(output_path)
+                break
+            except PermissionError:
+                if attempt == 5:
+                    raise
+                time.sleep(0.5 * (attempt + 1))
     finally:
         if temp_path.exists():
             temp_path.unlink()
@@ -172,7 +180,12 @@ def main():
             "",
         )
         legacy_owner = rules.LEGACY_SKILL_OWNER_BY_KEY.get(rules.family_key_from_skill_id(skill_id))
-        if skill_id.startswith("skill_sw_") and not skill_id.startswith("skill_sw_auto_") and legacy_owner:
+        if (
+            skill_id.startswith("skill_sw_")
+            and not skill_id.startswith("skill_sw_auto_")
+            and not rules.element_from_skill_id(skill_id)
+            and legacy_owner
+        ):
             owner = SkillOwner(*legacy_owner)
         family_zh = owner.family_name
         new_name = rules.build_evocative_skill_name(

@@ -46,10 +46,17 @@ namespace SuperTower.Runtime.UI
                 return text;
             }
 
-            return Regex.Replace(text, "攻击力|最大生命|目标生命|自身生命|生命|速度", match =>
+            text = Regex.Replace(text, @"(?<![#\w])\d+(?:\.\d+)?%(?=ATK)", "<color=#FF5A4A>$0</color>");
+            text = Regex.Replace(text, @"(?<![#\w])\d+(?:\.\d+)?%(?=MaxHP)", "<color=#55D86A>$0</color>");
+
+            return Regex.Replace(text, "ATK|MaxHP|攻击力|最大生命|目标生命|自身生命|生命|速度", match =>
             {
                 switch (match.Value)
                 {
+                    case "ATK":
+                        return "<color=#FF5A4A>ATK</color>";
+                    case "MaxHP":
+                        return "<color=#55D86A>MaxHP</color>";
                     case "攻击力":
                         return "<color=#FF5A4A>攻击力</color>";
                     case "最大生命":

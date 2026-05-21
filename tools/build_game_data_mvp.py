@@ -79,6 +79,14 @@ SKILL_EV_EFFECT_UNLOCK_RATES = {
     2: (0.35, 0.55, 0.78, 1.00),
     3: (0.45, 0.62, 0.82, 1.00),
 }
+SKILL_BUDGET_AUDIT_LEVELS = (1, 3, 5, 10, 99)
+SKILL_BUDGET_STARTER_CORE_IDS = {
+    "char_sw_wind_vagabond",
+    "char_sw_fire_hellhound",
+    "char_sw_wind_pixie",
+    "char_sw_water_warbear",
+    "char_sw_water_imp",
+}
 ATTRIBUTE_BALANCE = {
     "hp_attribute_point_value_level_max": HP_ATTRIBUTE_POINT_VALUE_LEVEL_MAX,
     "median_total_points": 1800,
@@ -919,6 +927,141 @@ def calculate_skill_ev_power_levels(
             power = remaining_ev * SKILL_EV_DAMAGE_SCALE / max(0.1, target_coverage)
         levels.append(round(power, 4))
     return levels[0], levels[1], levels[2], levels[3]
+
+
+def skill_budget_level_value(skill_row, prefix, level):
+    if level <= 0 or not skill_row:
+        return 0
+    index_by_prefix = {
+        "Power": (21, 22, 23, 7),
+        "Cooldown": (24, 25, 26, 9),
+    }
+    level_indices = index_by_prefix[prefix]
+    index = level_indices[min(max(level, 1), 3) - 1]
+    fallback_index = level_indices[3]
+    try:
+        value = float(skill_row[index] or 0)
+    except (TypeError, ValueError):
+        value = 0
+    if value > 0:
+        return value
+    try:
+        return float(skill_row[fallback_index] or 0)
+    except (TypeError, ValueError):
+        return 0
+
+
+def skill_budget_param_value(params, base_key, level, default=0.0):
+    selected = None
+    for candidate_level in range(1, min(max(level, 1), 3) + 1):
+        key = f"{base_key}_level{candidate_level}"
+        if key in params:
+            selected = params[key]
+    if selected is None:
+        selected = params.get(base_key)
+    try:
+        return float(selected)
+    except (TypeError, ValueError):
+        return default
+
+
+def skill_budget_param_unlocked(params, key, level):
+    required_level = parse_required_level(params.get(key))
+    return required_level is None or level >= required_level
+
+
+def skill_budget_mechanic_trigger_factor(params, base_key, default=1.0):
+    try:
+        return max(0.0, min(1.0, float(params.get(f"{base_key}_trigger", default))))
+    except (TypeError, ValueError):
+        return default
+
+
+def calculate_skill_budget_ev(
+    skill_row,
+    level,
+    skill_effect_duration_by_id=None,
+    lasting_effect_ids=None,
+):
+    if not skill_row or level <= 0:
+        return 0.0
+    skill_type = str(skill_row[5] or "")
+    target_type = skill_row[6]
+    power_source = skill_row[20]
+    power = skill_budget_level_value(skill_row, "Power", level)
+    cooldown = skill_budget_level_value(skill_row, "Cooldown", level)
+    mechanics = str(skill_row[27] or "")
+    mechanic_items = {item.strip() for item in mechanics.split(",") if item.strip()}
+    params = parse_mechanic_params(skill_row[28])
+    target_coverage = skill_target_coverage(target_type)
+
+    if skill_type == "Heal":
+        heal_scale = 100.0 if power_source == "Attack" else 520.0
+        base_ev = power * heal_scale * target_coverage * 0.85
+    elif skill_type == "Buff" or skill_type == "Debuff" or skill_type == "Effect" or power_source == "Effect":
+        base_ev = max(0.0, power) * 20.0 * target_coverage
+    elif skill_type.startswith("Passive") or power_source == "Passive":
+        base_ev = max(0.0, power) * 60.0 * target_coverage
+    else:
+        base_ev = max(0.0, power) * 100.0 * target_coverage
+
+    effect_ev = calculate_effect_ev(
+        skill_row[13],
+        target_type,
+        mechanics,
+        skill_row[28],
+        1.0,
+        level,
+        cooldown,
+        skill_row[10],
+        skill_effect_duration_by_id,
+        lasting_effect_ids,
+    )
+
+    mechanic_ev = 0.0
+    if "SelfMaxHpDamage" in mechanic_items and skill_budget_param_unlocked(params, "self_max_hp_unlock_level", level):
+        ratio = skill_budget_param_value(params, "self_max_hp", level, 0.0)
+        mechanic_ev += ratio * 100.0 * HP_ATTRIBUTE_POINT_VALUE_LEVEL_MAX * target_coverage
+    if "TargetMaxHpDamage" in mechanic_items and skill_budget_param_unlocked(params, "target_max_hp_unlock_level", level):
+        ratio = skill_budget_param_value(params, "target_max_hp", level, 0.0)
+        mechanic_ev += ratio * 100.0 * HP_ATTRIBUTE_POINT_VALUE_LEVEL_MAX * target_coverage * 0.75
+    if "HealLowestHpAllyAfterDamage" in mechanic_items and skill_budget_param_unlocked(params, "ally_heal_unlock_level", level):
+        ratio = skill_budget_param_value(params, "ally_heal", level, 0.0)
+        mechanic_ev += ratio * 100.0 * 0.85
+    if "LifestealDamage" in mechanic_items and skill_budget_param_unlocked(params, "lifesteal_unlock_level", level):
+        ratio = skill_budget_param_value(params, "lifesteal", level, 0.30)
+        mechanic_ev += base_ev * ratio * 0.45
+    if "IgnoreDamageReduction" in mechanic_items:
+        mechanic_ev += base_ev * 0.15
+    if "GuaranteedCrit" in mechanic_items:
+        mechanic_ev += base_ev * 0.20
+    if "DebuffBonusDamage" in mechanic_items and skill_budget_param_unlocked(params, "debuff_bonus_unlock_level", level):
+        ratio = skill_budget_param_value(params, "debuff_bonus", level, 0.20)
+        mechanic_ev += base_ev * ratio * 0.60
+    if "TargetStunBonusDamage" in mechanic_items and skill_budget_param_unlocked(params, "target_stun_bonus_unlock_level", level):
+        ratio = skill_budget_param_value(params, "target_stun_bonus", level, 0.50)
+        mechanic_ev += base_ev * ratio * 0.35
+    if "SpeedScalingDamage" in mechanic_items and skill_budget_param_unlocked(params, "speed_damage_unlock_level", level):
+        ratio = skill_budget_param_value(params, "speed_damage", level, 0.20)
+        mechanic_ev += base_ev * ratio * 0.50
+    if "PassiveLivingArmorLava" in mechanic_items:
+        hp_bonus = skill_budget_param_value(params, "max_hp_to_hp", level, 0.0)
+        mechanic_ev += hp_bonus * 120.0
+    if skill_type == "PassiveSwWindVagabondWave":
+        assist_power = skill_budget_param_value(params, "assist_power", level, power)
+        assist_hits = skill_budget_param_value(params, "assist_hits", level, 1.0) if skill_budget_param_unlocked(params, "assist_hits_unlock_level", level) else 1.0
+        trigger = skill_budget_mechanic_trigger_factor(params, "assist", 0.60)
+        mechanic_ev += assist_power * 100.0 * max(1.0, assist_hits) * trigger
+    if skill_type == "PassiveSwWindVagabondGale":
+        assist_power = skill_budget_param_value(params, "assist_power", level, power)
+        trigger = skill_budget_mechanic_trigger_factor(params, "assist", 0.70)
+        mechanic_ev += assist_power * 100.0 * trigger
+        if skill_budget_param_unlocked(params, "gauge_zero_unlock_level", level):
+            mechanic_ev += 32.0 * trigger
+        if skill_budget_param_unlocked(params, "taunt_unlock_level", level):
+            mechanic_ev += 24.0 * trigger
+
+    return round((base_ev + effect_ev + mechanic_ev) * skill_cooldown_ev_factor(cooldown), 2)
 
 
 def build_cooldown_levels(skill_category, max_level_cooldown):
@@ -2151,6 +2294,88 @@ SKILL_NAME_EFFECT_SUFFIX = {
     "effect_reduce_cooldown_1": "重整", "effect_team_up_1": "协击",
 }
 
+SKILL_NAME_ROLE_PREFIX_ALIASES = {
+    "amazon": ("亚马逊",),
+    "anubis": ("阿努比斯",),
+    "archangel": ("天界", "大天使"),
+    "battle_mammoth": ("战斗", "猛犸"),
+    "bearman": ("熊人", "熊掌"),
+    "beast_hunter": ("猎兽", "兽猎"),
+    "beast_monk": ("兽僧",),
+    "beast_rider": ("兽骑",),
+    "brownie_magician": ("布朗尼",),
+    "cannon_girl": ("炮击女郎", "炮火"),
+    "centaur_knight": ("人马",),
+    "charger_shark": ("鲨浪", "冲锋手鲨鱼"),
+    "cow_girl": ("牛仔",),
+    "death_knight": ("死骑", "死亡骑士"),
+    "demon": ("恶魔",),
+    "desert_queen": ("沙后", "沙漠女王"),
+    "dice_magician": ("骰子",),
+    "dragon": ("龙",),
+    "dragon_knight": ("龙骑",),
+    "elemental": ("元素",),
+    "elven_ranger": ("精灵",),
+    "epikion_priest": ("祭司", "艾匹基恩祭"),
+    "fairy": ("仙灵", "仙女"),
+    "fairy_king": ("仙王", "仙灵王"),
+    "frankenstein": ("科学怪",),
+    "gargoyle": ("石像",),
+    "garuda": ("迦楼", "迦楼罗"),
+    "giant_warrior": ("巨人",),
+    "golem": ("魔像",),
+    "grim_reaper": ("死神",),
+    "griffon": ("格里芬",),
+    "harg": ("哈格",),
+    "harp_magician": ("竖琴",),
+    "harpu": ("哈勒普",),
+    "harpy": ("哈比",),
+    "hellhound": ("地狱犬",),
+    "high_elemental": ("高等元素",),
+    "horus": ("荷鲁斯",),
+    "howl": ("霍尔",),
+    "imp": ("小恶魔",),
+    "inugami": ("犬神",),
+    "joker": ("小丑",),
+    "lizardman": ("蜥蜴", "蜥蜴人"),
+    "magic_knight": ("魔法骑士",),
+    "magical_archer": ("魔法", "魔法弓手"),
+    "martial_artist": ("武术家",),
+    "martial_cat": ("武斗猫",),
+    "martialcat": ("武斗猫",),
+    "mermaid": ("人鱼",),
+    "minotauros": ("牛头人",),
+    "mummy": ("木乃伊",),
+    "mystic_witch": ("女巫",),
+    "mysticwitch": ("女巫",),
+    "ninja": ("忍者",),
+    "nine_tailed_fox": ("九尾狐",),
+    "panda_warrior": ("熊猫战士",),
+    "penguin_knight": ("企鹅骑士",),
+    "phoenix": ("凤凰",),
+    "pixie": ("灵气", "小仙子"),
+    "polar_queen": ("极地女王",),
+    "rakshasa": ("罗刹",),
+    "salamander": ("火蜥", "蜥蜴"),
+    "samurai": ("武士",),
+    "sea_emperor": ("海皇", "海帝王"),
+    "serpent": ("蛇妖",),
+    "sniper_mk_i": ("狙击手异", "狙击手一型", "狙击手"),
+    "string_master": ("琴弦大师",),
+    "sylph": ("希尔芙",),
+    "sylphid": ("希尔菲德",),
+    "taoist": ("道士",),
+    "undine": ("水精灵",),
+    "unicorn": ("独角兽",),
+    "vagabond": ("流浪者", "流浪"),
+    "valkyrja": ("女武神",),
+    "vampire": ("吸血鬼", "吸血"),
+    "viking": ("维京",),
+    "warbear": ("战熊",),
+    "werewolf": ("狼人",),
+    "yeti": ("雪人",),
+}
+
 LEGACY_SKILL_OWNER_BY_KEY = {
     "battle_scorpion": ("战斗蝎", "Attack", "Dark"),
     "belladeon": ("犬神", "Support", "Light"),
@@ -2176,6 +2401,7 @@ LEGACY_SKILL_OWNER_BY_KEY = {
     "mimick": ("宝箱怪", "Defense", "Dark"),
     "mischievous_bat": ("恶作剧蝙蝠", "Attack", "Dark"),
     "monster_bite": ("怪物", "Attack", "Water"),
+    "monster_body_bump": ("怪物", "Defense", "Water"),
     "monster_bully": ("怪物", "Attack", "Water"),
     "monster_claw_attack": ("怪物", "Attack", "Water"),
     "monster_crushing_rocks": ("岩石怪", "Attack", "Light"),
@@ -2183,6 +2409,10 @@ LEGACY_SKILL_OWNER_BY_KEY = {
     "monster_gust_of_sand": ("沙尘怪", "Attack", "Water"),
     "monster_sacred_water": ("元素怪", "Support", "Water"),
     "monster_slashing_air": ("风刃怪", "Attack", "Wind"),
+    "monster_splinter_attack": ("森林守卫", "Attack", "Wind"),
+    "monster_spore_shoot": ("怪物花", "Attack", "Wind"),
+    "monster_spore_throw": ("蘑菇", "Attack", "Wind"),
+    "monster_ultrasonic_wave": ("蝙蝠", "Attack", "Dark"),
     "mushroom": ("蘑菇", "Attack", "Water"),
     "raoq": ("犬神", "Attack", "Fire"),
     "salamander": ("火蜥蜴", "Attack", "Fire"),
@@ -2244,29 +2474,103 @@ def primary_effect_id(effect_ids):
     return ""
 
 
+def strip_role_prefix_from_skill_name(name, family_key="", family_zh=""):
+    value = str(name or "").strip()
+    if not value:
+        return value
+    passive_suffix = "（被动）" if "（被动）" in value else ""
+    core = re.sub(r"[（(]\s*被.*$", "", value.replace("（被动）", "").replace("(被动)", "")).strip()
+    if not core:
+        return value
+    prefixes = set(SKILL_NAME_ROLE_PREFIX_ALIASES.get(str(family_key or ""), ()))
+    translated = translate_family_key_zh(family_key)
+    if translated and translated not in {"复刻角色", "异界"}:
+        prefixes.add(translated)
+        prefixes.add(normalize_short_hanzi_name(translated, max_len=4, filler=""))
+    if family_zh:
+        prefixes.add(str(family_zh).strip())
+        prefixes.add(normalize_short_hanzi_name(family_zh, max_len=4, filler=""))
+    for prefix in sorted((item for item in prefixes if item), key=len, reverse=True):
+        if len(prefix) < 2 or not core.startswith(prefix):
+            continue
+        candidate = core[len(prefix):].strip("之· ")
+        if is_valid_skill_name_without_role(candidate):
+            return candidate + passive_suffix
+    return value
+
+
+def is_valid_skill_name_without_role(name):
+    value = str(name or "").strip()
+    if len(value) < 2 or len(value) > 6:
+        return False
+    if value in GENERIC_SKILL_NAMES:
+        return False
+    if value in {"爆发", "突袭", "连击", "击", "技", "术"}:
+        return False
+    if value.startswith("之") or value.endswith("之"):
+        return False
+    return True
+
+
+def skill_name_is_role_only(name, family_key="", family_zh=""):
+    core = re.sub(r"[（(]\s*被.*$", "", str(name or "").replace("（被动）", "").replace("(被动)", "")).strip()
+    if not core:
+        return True
+    prefixes = set(SKILL_NAME_ROLE_PREFIX_ALIASES.get(str(family_key or ""), ()))
+    translated = translate_family_key_zh(family_key)
+    if translated and translated not in {"复刻角色", "异界"}:
+        prefixes.add(translated)
+        prefixes.add(normalize_short_hanzi_name(translated, max_len=4, filler=""))
+    if family_zh:
+        prefixes.add(str(family_zh).strip())
+        prefixes.add(normalize_short_hanzi_name(family_zh, max_len=4, filler=""))
+    return any(core == prefix for prefix in prefixes if prefix)
+
+
+def passive_skill_display_name(base):
+    value = re.sub(r"[（(]\s*被.*$", "", str(base or "").replace("（被动）", "").replace("(被动)", "")).strip()
+    value = normalize_generated_skill_name_zh(value)
+    value = normalize_short_hanzi_name(value, max_len=4, filler="技")
+    return f"{value}（被动）"
+
+
 def build_evocative_skill_name(skill_id, fallback_name, family_zh, slot_index, skill_category, skill_type, target_type, effect_ids, labels):
-    if fallback_name and not is_generic_skill_name(fallback_name) and not has_latin(fallback_name):
-        return normalize_generated_skill_name_zh(fallback_name)
     family_key = family_key_from_skill_id(skill_id)
+    fallback_plain = re.sub(r"[（(]\s*被.*$", "", str(fallback_name or "").replace("（被动）", "").replace("(被动)", "")).strip()
+    family_plain = normalize_short_hanzi_name(family_zh, max_len=4, filler="")
+    fallback_is_bad_passive = (
+        skill_category == "Passive"
+        and (
+            not fallback_plain
+            or "异" in fallback_plain
+            or fallback_plain == family_plain
+            or skill_name_is_role_only(fallback_plain, family_key, family_zh)
+            or fallback_plain in {"爆发", "突袭", "连击"}
+        )
+    )
+    if skill_category == "Passive" and fallback_name and not has_latin(fallback_name) and not fallback_is_bad_passive:
+        return passive_skill_display_name(strip_role_prefix_from_skill_name(fallback_name, family_key, family_zh))
+    if fallback_name and not fallback_is_bad_passive and not is_generic_skill_name(fallback_name) and not has_latin(fallback_name):
+        return normalize_generated_skill_name_zh(strip_role_prefix_from_skill_name(fallback_name, family_key, family_zh))
     base = SKILL_NAME_ACTION_BY_FAMILY.get(family_key)
     if not base:
         base = build_auto_skill_name(family_zh, slot_index, skill_type, labels)
+    base = strip_role_prefix_from_skill_name(base, family_key, family_zh)
     if skill_category == "Passive":
-        passive_base = base
-        if "（被动）" not in passive_base:
-            passive_base = f"{passive_base}（被动）"
-        return normalize_generated_skill_name_zh(normalize_short_hanzi_name(passive_base, max_len=8, filler="技"))
+        return passive_skill_display_name(base)
     if skill_type == "Heal":
         suffix = "疗愈" if target_type != "AllAlly" else "祝福"
     elif skill_type == "Buff":
         suffix = "战吼" if "effect_atk_up_30" in str(effect_ids or "") else "庇护"
     elif skill_type == "Debuff":
         suffix = "压制"
+    elif skill_type == "Effect":
+        suffix = "守护" if target_type == "Self" else "灵印"
     else:
         suffix = SKILL_NAME_EFFECT_SUFFIX.get(primary_effect_id(effect_ids), "")
     if suffix and suffix not in base and len(base) <= 4:
         base = f"{base}{suffix}"
-    return normalize_generated_skill_name_zh(normalize_short_hanzi_name(base, max_len=6, filler="技"))
+    return normalize_generated_skill_name_zh(normalize_short_hanzi_name(strip_role_prefix_from_skill_name(base, family_key, family_zh), max_len=6, filler="技"))
 
 
 def has_hanzi(value):
@@ -2967,8 +3271,7 @@ def build_auto_skill_name(family_zh, slot_index, skill_type, labels):
         suffix = "连击"
     else:
         suffix = "爆发"
-    family_part = normalize_short_hanzi_name(family_zh, max_len=max(1, 6 - len(suffix)), filler="术")
-    return normalize_generated_skill_name_zh(normalize_short_hanzi_name(f"{family_part}{suffix}", max_len=6, filler="技"))
+    return normalize_generated_skill_name_zh(normalize_short_hanzi_name(suffix, max_len=6, filler="技"))
 
 
 def build_auto_skill_desc(skill_type, target_type, power, cooldown, labels):
@@ -3153,52 +3456,155 @@ def profession_key(profession):
     return value if value in {"Defense", "Attack", "Support"} else ""
 
 
+def actor_is_elemental_body(family_key, actor):
+    return family_key in {"elemental", "low_elemental", "high_elemental", "inferno"} or any(
+        token in str(actor or "") for token in ("元素", "火精灵"))
+
+
 def actor_is_caster(actor, family_key, profession):
     return family_key in CASTER_WAND_FAMILIES or is_fairy_like_actor(actor, family_key)
 
 
 def actor_is_defender(family_key, profession):
-    return profession_key(profession) == "Defense" or family_key in COMMANDER_BUFF_FAMILIES or family_key in {"golem", "living_armor", "frankenstein", "warbear"}
+    return family_key in COMMANDER_BUFF_FAMILIES or family_key in {"golem", "living_armor", "frankenstein", "warbear"}
 
 
 def actor_is_attacker(family_key, profession):
     return profession_key(profession) == "Attack" or family_key in BEAST_BUFF_FAMILIES
 
 
+def actor_has_shield(family_key, actor):
+    return family_key in {"paladin", "archangel", "vagabond", "living_armor", "golem", "choco_knight", "centaur_knight"} or any(
+        token in str(actor or "") for token in ("骑士", "铠甲", "魔像", "圣骑士", "流浪者"))
+
+
+def actor_is_blade_user(family_key, actor):
+    return family_key in {
+        "vagabond", "death_knight", "samurai", "ninja", "assassin", "blade_dancer", "weapon_master",
+        "magic_knight", "paladin", "living_armor", "drakan_warrior", "desert_warrior",
+    } or any(token in str(actor or "") for token in ("骑士", "武士", "忍者", "刺客", "剑", "刃", "铠甲", "流浪者"))
+
+
+def actor_is_ranged_weapon_user(family_key, actor):
+    return family_key in {
+        "magical_archer", "amazon", "bounty_hunter", "elven_ranger", "sniper_mk_i",
+        "beast_hunter", "cow_girl", "cannon_girl",
+    } or any(token in str(actor or "") for token in ("弓", "枪", "狙击", "猎人", "牛仔", "炮"))
+
+
+def actor_is_beast_body(family_key, actor):
+    return family_key in {
+        "warbear", "hellhound", "griffon", "harpy", "yeti", "inugami", "chimera", "dragon",
+        "charger_shark", "serpent", "battle_mammoth", "manticore", "battle_scorpion",
+    } or any(token in str(actor or "") for token in ("犬", "熊", "格里芬", "哈比", "雪人", "龙", "鲨", "蛇", "蝎", "猛犸"))
+
+
+def action_theme_name(skill_name, actor="", family_key=""):
+    value = str(skill_name or "").strip()
+    value = value.replace("（被动）", "").replace("(被动)", "").replace("被动", "")
+    value = re.sub(r"[（(]\s*被.*$", "", value).strip()
+    value = value.strip("（）()")
+    actor_text = str(actor or "").strip()
+    family_text = translate_family_key_zh(family_key)
+    for token in sorted({actor_text, family_text}, key=len, reverse=True):
+        token = str(token or "").strip()
+        if len(token) >= 2:
+            value = value.replace(token, "")
+            short = normalize_short_hanzi_name(token, max_len=4, filler="")
+            if len(short) >= 2:
+                value = value.replace(short, "")
+    for suffix in sorted(set(SKILL_NAME_EFFECT_SUFFIX.values()) | {"爆发", "突袭", "连击", "击", "术", "技"}, key=len, reverse=True):
+        if len(value) > 2 and value.endswith(suffix):
+            value = value[: -len(suffix)]
+            break
+    value = value.strip("（）()之 ")
+    if not value:
+        value = str(skill_name or "").replace("（被动）", "").strip("（）()")
+    return value
+
+
+def action_theme_is_actor_echo(theme, actor, family_key):
+    value = str(theme or "").strip()
+    actor_text = str(actor or "").strip()
+    family_text = translate_family_key_zh(family_key)
+    candidates = {actor_text, family_text}
+    for token in list(candidates):
+        token = str(token or "").strip()
+        if len(token) >= 3:
+            candidates.add(normalize_short_hanzi_name(token, max_len=4, filler=""))
+    for token in candidates:
+        token = str(token or "").strip()
+        if len(token) >= 3 and value and len(value) >= 3 and (value in token or token in value):
+            return True
+        if len(token) >= 3:
+            for length in range(min(len(token), len(value)), 2, -1):
+                if token[:length] and value.startswith(token[:length]):
+                    return True
+    return False
+
+
 def passive_action_sentence(actor, family_key, skill_name, mechanics_text, profession="", element=""):
     words = element_action_words(element)
-    name = str(skill_name or "").strip() or "本能"
+    name = action_theme_name(skill_name, actor, family_key) or "本能"
+    named_sentence = named_attack_action_sentence(actor, family_key, skill_name, words, profession)
+    if named_sentence:
+        return named_sentence
+    echo_theme = action_theme_is_actor_echo(name, actor, family_key)
+    if name in {"睡眠", "冻结", "眩晕", "爆发", "突袭", "连击"} or echo_theme:
+        name = "战斗本能"
     if "Counter" in mechanics_text or "反击" in mechanics_text:
-        return f"{actor}把{name}融入守势，等待受击瞬间反扑。"
+        return f"{actor}压低身形摆出{name}架势，准备在受击瞬间反扑。"
     if "Lifesteal" in mechanics_text:
-        return f"{actor}让{name}牵动战斗本能，在攻势中汲取生命。"
+        if actor_is_caster(actor, family_key, profession):
+            return f"{actor}身周浮起暗红法阵，法术命中后会汲取生命。"
+        return f"{actor}身周浮起暗红气息，近身攻势会汲取生命。"
     if "IgnoreDamageReduction" in mechanics_text:
-        return f"{actor}以{name}强化攻势，穿透目标的防护节奏。"
+        return f"{actor}亮出{name}的锋芒，攻势直刺目标护甲缝隙。"
     if "SelfMaxHpDamage" in mechanics_text:
-        return f"{actor}凭{name}稳住身形，把体魄化作攻势。"
+        return f"{actor}绷紧身躯，让{name}化作沉重冲撞。"
     if "SpeedScalingDamage" in mechanics_text:
-        return f"{actor}借{name}提起步伐，让速度转为杀伤。"
+        return f"{actor}踏出{name}的疾步，拖出一串{words['trail']}残影。"
     if actor_is_caster(actor, family_key, profession):
-        return f"{actor}让{name}在法术回路中流转，随时回应战局。"
+        return f"{actor}让{words['aura']}法阵环绕身旁，随时回应战局。"
+    if actor_is_ranged_weapon_user(family_key, actor):
+        return f"{actor}稳住准星，武器旁浮起{words['trail']}弹道。"
     if actor_is_defender(family_key, profession):
-        return f"{actor}以{name}压住阵脚，把防线守得更稳。"
+        return f"{actor}架起{name}的守势，身前浮现厚重护光。"
+    if actor_is_elemental_body(family_key, actor):
+        return f"{actor}让{words['aura']}流光环绕身体，随时化作反击。"
     if actor_is_attacker(family_key, profession):
-        return f"{actor}让{name}牵动杀意，寻找爆发的时机。"
-    return f"{actor}把{name}融入自身节奏，等待战机出现。"
+        if actor_is_blade_user(family_key, actor):
+            return f"{actor}压低重心，手中兵刃泛起{words['trail']}。"
+        if actor_is_beast_body(family_key, actor):
+            return f"{actor}绷紧身躯，爪牙间泛起{words['trail']}。"
+        return f"{actor}蓄起攻势，身旁浮现淡淡{words['aura']}。"
+    return f"{actor}调整姿态，身旁浮现淡淡{words['aura']}。"
+
+
+def poison_attack_sentence(actor, family_key, words, profession):
+    if family_key in {"monster_flower", "dryad"}:
+        return f"{actor}抖动花冠，洒出带毒花粉卷向目标。"
+    if family_key in {"battle_scorpion", "manticore"}:
+        return f"{actor}扬起尾刺，把毒意扎入目标。"
+    if actor_is_caster(actor, family_key, profession):
+        return f"{actor}挥动法器，放出混着毒雾的{words['burst']}。"
+    if family_key in {"inugami", "hellhound", "warbear", "harpy", "griffon"}:
+        return f"{actor}扑咬目标，把毒意带进爪牙攻势。"
+    return f"{actor}让毒雾缠上{words['trail']}攻势，逼近目标。"
 
 
 def weakening_attack_sentence(actor, family_key, target_type, words, profession):
     if skill_targets_all_ally(target_type):
-        return f"{actor}卷起{words['trail']}扫过敌阵，压低敌人的攻势。"
+        return f"{actor}卷起{words['trail']}扫过敌阵，吹散敌人的攻势。"
     if actor_is_caster(actor, family_key, profession):
-        return f"{actor}挥动法器，引出{words['burst']}扰乱目标节奏。"
-    if actor_is_defender(family_key, profession):
-        return f"{actor}顶住前线逼近目标，用守势压垮对方节奏。"
+        return f"{actor}挥动法器，引出{words['burst']}缠住目标手脚。"
+    if actor_has_shield(family_key, actor):
+        return f"{actor}举起盾势逼近目标，用沉重身形撞开敌人。"
     if family_key in {"griffon", "harpy", "garuda"}:
         return f"{actor}振翼掠过目标，用{words['trail']}搅乱敌人的动作。"
     if family_key in {"inugami", "hellhound", "warbear", "yeti"}:
         return f"{actor}贴身扑咬目标，用凶猛冲势削弱敌人。"
-    return f"{actor}切入目标身侧，用{words['trail']}打乱敌人的节奏。"
+    return f"{actor}切入目标身侧，用{words['trail']}扫乱敌人的姿态。"
 
 
 def vulnerability_attack_sentence(actor, family_key, target_type, words, profession):
@@ -3207,20 +3613,123 @@ def vulnerability_attack_sentence(actor, family_key, target_type, words, profess
     if family_key in {"magical_archer", "amazon", "bounty_hunter", "elven_ranger", "sniper_mk_i"}:
         return f"{actor}稳住准星，射出贯穿防线的{words['trail']}。"
     if actor_is_defender(family_key, profession):
-        return f"{actor}压上前线，以沉重攻势撞开目标防线。"
+        return f"{actor}压上前线，以沉重身躯撞开目标防护。"
     if family_key in {"inugami", "hellhound", "warbear", "harpy", "griffon"}:
         return f"{actor}扑向目标要害，用爪牙撕开防护。"
-    return f"{actor}看准目标空门，借{words['trail']}打穿防线。"
+    return f"{actor}贴近目标空门，借{words['trail']}撕开防护。"
 
 
 def multihit_attack_sentence(actor, family_key, words, profession):
     if actor_is_caster(actor, family_key, profession):
-        return f"{actor}连缀法术节拍，让{words['aura']}接连落向目标。"
+        return f"{actor}连续挥动法器，让{words['aura']}法球接连落向目标。"
     if family_key in {"vampire", "rakshasa", "martial_cat", "martialcat", "kung_fu_girl"}:
-        return f"{actor}展开连环身法，让攻势一波接一波压上。"
+        return f"{actor}展开连环身法，拳脚和武器残影接连压上。"
     if family_key in {"magical_archer", "amazon", "bounty_hunter", "elven_ranger", "sniper_mk_i"}:
         return f"{actor}快速连发，射出数道裹着{words['trail']}的弹道。"
-    return f"{actor}踏步追击，让裹着{words['trail']}的攻势层层推进。"
+    return f"{actor}踏步追击，让裹着{words['trail']}的连击层层推进。"
+
+
+def named_attack_action_sentence(actor, family_key, action_name, words, profession):
+    name = action_theme_name(action_name, actor, family_key)
+    if not name:
+        return ""
+    if "召唤" in name:
+        if "乌鸦" in name:
+            if actor_is_caster(actor, family_key, profession):
+                return f"{actor}挥动法器召来乌鸦，黑羽裹着{words['trail']}扑向目标。"
+            return f"{actor}抬手放出乌鸦群，黑羽裹着{words['trail']}扑向目标。"
+        if "荆棘" in name:
+            return f"{actor}挥动法器召出荆棘藤蔓，从地面刺向敌阵。"
+        if "彗星" in name:
+            return f"{actor}举起法器召下彗星，拖着{words['trail']}坠向敌阵。"
+        return f"{actor}抬手展开召唤法阵，让{words['aura']}从阵中涌向目标。"
+    if "碎岩" in name:
+        if actor_is_blade_user(family_key, actor):
+            return f"{actor}挥舞手中剑刃劈断岩石，碎石裹着{words['trail']}飞向目标。"
+        if actor_is_elemental_body(family_key, actor):
+            return f"{actor}凝聚岩块并引爆{words['burst']}，碎石飞溅砸向目标。"
+        if actor_is_caster(actor, family_key, profession):
+            return f"{actor}举起法器召出岩块，再以{words['burst']}将岩石震碎砸向目标。"
+        if actor_is_beast_body(family_key, actor):
+            return f"{actor}挥动爪牙砸碎岩石，碎块随着{words['trail']}扑向目标。"
+        return f"{actor}猛击地面震碎岩石，让碎石伴随{words['trail']}砸向目标。"
+    if "斩击岩石" in name or "岩石粉碎" in name or "粉碎岩石" in name:
+        if actor_is_blade_user(family_key, actor):
+            return f"{actor}挥剑斩开岩石，岩片随着{words['trail']}轰向目标。"
+        if actor_is_elemental_body(family_key, actor):
+            return f"{actor}凝聚岩块并引爆{words['burst']}，碎岩飞溅砸向目标。"
+        if actor_is_caster(actor, family_key, profession):
+            return f"{actor}凝出岩块并引爆{words['burst']}，碎岩飞溅砸向目标。"
+        if actor_is_beast_body(family_key, actor):
+            return f"{actor}用爪牙击碎岩块，碎石飞溅压向目标。"
+        return f"{actor}抬起重击砸碎岩石，碎块飞散压向目标。"
+    if "劈空" in name:
+        if actor_is_blade_user(family_key, actor):
+            return f"{actor}扬起武器劈开空气，弧形{words['trail']}斩向目标。"
+        return f"{actor}挥动前肢劈开空气，弧形{words['trail']}扫向目标。"
+    if "波浪斩" in name or "斩击波浪" in name:
+        if actor_is_blade_user(family_key, actor):
+            return f"{actor}挥舞手中剑刃，将斩击化作巨型波浪涌向敌人。"
+        return f"{actor}挥出弧形斩击，将{words['trail']}化作巨型波浪涌向敌人。"
+    if "撕裂" in name or "伤口" in name:
+        if actor_is_blade_user(family_key, actor):
+            return f"{actor}贴近目标挥出利刃，在目标身上撕开伤口。"
+        return f"{actor}扑向目标，用爪牙撕开伤口。"
+    if "夺取" in name:
+        if actor_is_caster(actor, family_key, profession):
+            return f"{actor}挥动法器牵走目标身上的护光。"
+        return f"{actor}扑向目标，利爪撕下敌人身上的护光。"
+    if "穿刺" in name or "突刺" in name:
+        if actor_is_blade_user(family_key, actor):
+            return f"{actor}压低身体向前突刺，尖锐武器贯向目标。"
+        return f"{actor}凝出尖锐{words['trail']}，像长枪一样刺向目标。"
+    if "飞牌" in name or "卡牌" in name:
+        return f"{actor}甩出飞舞卡牌，牌影裹着{words['trail']}切向目标。"
+    if "飞镖" in name:
+        return f"{actor}抬手掷出飞镖，细小弹道刺向目标。"
+    if "鞭" in name or "挥舞" in name:
+        return f"{actor}挥开长鞭，鞭影卷着{words['trail']}抽向目标。"
+    if "箭" in name or "弓" in name:
+        if actor_is_ranged_weapon_user(family_key, actor):
+            return f"{actor}拉开弓弦，射出裹着{words['trail']}的箭矢。"
+        return f"{actor}凝出箭形{words['trail']}，让魔法箭射向目标。"
+    if "射击" in name or "子弹" in name:
+        if actor_is_ranged_weapon_user(family_key, actor):
+            return f"{actor}稳住武器瞄准，射出裹着{words['trail']}的弹道。"
+        if actor_is_beast_body(family_key, actor):
+            return f"{actor}甩出爪风般的{words['trail']}，像弹道一样扑向目标。"
+        return f"{actor}凝出弹丸般的{words['trail']}，向目标疾射。"
+    if "闪电球" in name:
+        return f"{actor}凝聚跳动的雷电球，让电光拖着{words['trail']}砸向目标。"
+    if "三重雷击" in name:
+        return f"{actor}抬手召下三道雷光，接连劈向目标。"
+    if "乌鸦召唤" in name:
+        return f"{actor}挥动法器召来乌鸦，黑羽裹着{words['trail']}扑向目标。"
+    if "毒孢子" in name:
+        return f"{actor}抛出鼓胀的毒孢子，孢粉在目标身前炸开。"
+    if "吸血孢子" in name:
+        return f"{actor}射出吸血孢子，孢丝扎入目标后把生命气息拉回。"
+    if "风刺" in name:
+        return f"{actor}抬手甩出尖锐风刺，细长弹道刺向目标。"
+    if "超音波" in name:
+        return f"{actor}张口放出扩散音波，透明波纹震向敌阵。"
+    if "身体冲撞" in name:
+        if actor_is_beast_body(family_key, actor) or actor_has_shield(family_key, actor):
+            return f"{actor}压低身体猛冲，用肩背撞向目标。"
+        return f"{actor}裹着{words['trail']}向前撞去，身体正面冲向目标。"
+    if "黏液喷射" in name:
+        return f"{actor}喷出黏稠液团，水亮弹道糊向目标。"
+    if "冲锋" in name:
+        if actor_is_beast_body(family_key, actor):
+            return f"{actor}四肢发力向前冲锋，身后拖出{words['trail']}残影。"
+        return f"{actor}压低身体向前冲锋，身后拖出{words['trail']}残影。"
+    if "重锤" in name or "猛击" in name or "粉碎" in name:
+        if actor_is_blade_user(family_key, actor):
+            return f"{actor}高举武器重重砸下，让{words['trail']}在命中处炸开。"
+        if actor_is_beast_body(family_key, actor):
+            return f"{actor}抬起爪掌猛砸目标，让{words['trail']}在命中处炸开。"
+        return f"{actor}凝出沉重的{words['trail']}冲击，砸向目标。"
+    return ""
 
 
 def skill_all_ally_buff_action_sentence(actor, family_key, profession="", element=""):
@@ -3237,7 +3746,7 @@ def skill_all_ally_buff_action_sentence(actor, family_key, profession="", elemen
         return f"{actor}架起守势，用{words['trail']}护住全队阵线。"
     if actor_is_attacker(family_key, profession):
         return f"{actor}发出振奋的咆哮，卷起{words['trail']}带动全队进攻。"
-    return f"{actor}展开{words['blessing']}，支援全队进入战斗节奏。"
+    return f"{actor}展开{words['blessing']}，让光纹铺到全队脚下。"
 
 
 def skill_self_buff_action_sentence(actor, family_key, profession="", element=""):
@@ -3250,7 +3759,7 @@ def skill_self_buff_action_sentence(actor, family_key, profession="", element=""
         return f"{actor}稳住守势，用{words['trail']}加固自身防线。"
     if actor_is_attacker(family_key, profession):
         return f"{actor}压低身形，唤起裹着{words['trail']}的战意。"
-    return f"{actor}调整姿态，让{words['aura']}强化自身状态。"
+    return f"{actor}收紧姿态，让{words['aura']}沿身体轮廓亮起。"
 
 
 def skill_single_ally_buff_action_sentence(actor, family_key, profession="", element=""):
@@ -3263,7 +3772,7 @@ def skill_single_ally_buff_action_sentence(actor, family_key, profession="", ele
         return f"{actor}抬起盾势，用{words['trail']}护住目标友方。"
     if actor_is_attacker(family_key, profession):
         return f"{actor}低吼一声，以{words['trail']}激起目标友方的斗志。"
-    return f"{actor}把{words['blessing']}引向目标友方。"
+    return f"{actor}抬手牵出{words['blessing']}，让光束落到目标友方身上。"
 
 
 def skill_heal_action_sentence(actor, family_key, target_type, effect_ids, profession="", element=""):
@@ -3285,8 +3794,10 @@ def skill_heal_action_sentence(actor, family_key, target_type, effect_ids, profe
     if skill_targets_single_ally(target_type):
         if actor_is_caster(actor, family_key, profession):
             return f"{actor}引出{words['aura']}，送向受伤的伙伴。"
-        return f"{actor}将治愈之力送向受伤的伙伴。"
-    return f"{actor}将治愈之力送向受伤的伙伴。"
+        if actor_is_defender(family_key, profession):
+            return f"{actor}稳住阵线，把护持之力交给伤势最重的友方。"
+        return f"{actor}靠近受伤友方，把恢复气息送入伤口。"
+    return f"{actor}靠近受伤友方，把恢复气息送入伤口。"
 
 
 def skill_debuff_action_sentence(actor, family_key, target_type, profession="", element=""):
@@ -3294,26 +3805,30 @@ def skill_debuff_action_sentence(actor, family_key, target_type, profession="", 
     if skill_targets_enemy(target_type):
         if actor_is_caster(actor, family_key, profession):
             return f"{actor}挥动法器，放出扰乱敌人的{words['burst']}。"
-        if actor_is_defender(family_key, profession):
-            return f"{actor}踏稳前线，以压迫守势逼乱敌人的节奏。"
-        return f"{actor}卷起{words['trail']}压向敌阵，扰乱敌人的行动。"
-    return f"{actor}凝出{words['trail']}气息，干扰目标的节奏。"
+        if actor_has_shield(family_key, actor):
+            return f"{actor}踏稳前线，举盾逼近并压乱敌阵。"
+        return f"{actor}卷起{words['trail']}压向敌阵，吹乱敌人的动作。"
+    return f"{actor}凝出{words['trail']}气息，缠住目标动作。"
 
 
 def skill_attack_action_sentence(actor, family_key, skill_name, target_type, effect_text, mechanics_text, profession="", element=""):
     words = element_action_words(element)
     action_name = str(skill_name or "").strip()
+    theme_name = action_theme_name(action_name, actor, family_key)
     generic_action_name = (
-        action_name in {"力量", "黑暗力量", "魔法", "攻击", "打击", "射击", "斩击"}
-        or len(action_name) <= 1
-        or action_name.endswith(("打击", "奥义", "忍耐"))
+        theme_name in {"力量", "黑暗力量", "魔法", "攻击", "打击", "射击", "斩击", "爆发", "突袭", "连击", "击"}
+        or len(theme_name) <= 1
+        or theme_name.endswith(("打击", "奥义", "忍耐"))
     )
+    named_sentence = named_attack_action_sentence(actor, family_key, action_name, words, profession)
+    if named_sentence and skill_targets_enemy(target_type):
+        return named_sentence
     if "effect_team_up_1" in effect_text and skill_targets_enemy(target_type):
         return f"{actor}率先冲向目标，引导友方一同夹击。"
     if "effect_poison_10" in effect_text and skill_targets_enemy(target_type):
-        return f"{actor}将毒性与{words['trail']}缠上攻势，逼近目标。"
+        return poison_attack_sentence(actor, family_key, words, profession)
     if "effect_stun_1" in effect_text and skill_targets_enemy(target_type):
-        return f"{actor}蓄起{words['burst']}猛击目标，试图震乱敌人的动作。"
+        return f"{actor}蓄起{words['burst']}猛击目标，打乱敌人的动作。"
     if "effect_dispel_buff_1" in effect_text and skill_targets_enemy(target_type):
         return f"{actor}挥出裹着{words['trail']}的破魔一击，撕开目标防护。"
     if ("effect_vulnerable_20" in effect_text or "effect_def_down_35" in effect_text) and skill_targets_enemy(target_type):
@@ -3321,7 +3836,9 @@ def skill_attack_action_sentence(actor, family_key, skill_name, target_type, eff
     if ("effect_atk_down_30" in effect_text or "effect_spd_down_30" in effect_text) and skill_targets_enemy(target_type):
         return weakening_attack_sentence(actor, family_key, target_type, words, profession)
     if "LifestealDamage" in mechanics_text and skill_targets_enemy(target_type):
-        return f"{actor}扑向目标，在撕咬间汲取生命。"
+        if actor_is_caster(actor, family_key, profession):
+            return f"{actor}放出吸血法球，让{words['aura']}从目标身上回流。"
+        return f"{actor}扑向目标，在利爪和尖牙间汲取生命。"
     if "MultiHitIndependent" in mechanics_text:
         return multihit_attack_sentence(actor, family_key, words, profession)
     if family_key in {"warbear"}:
@@ -3353,7 +3870,17 @@ def skill_attack_action_sentence(actor, family_key, skill_name, target_type, eff
             return f"{actor}踏稳阵线，借{words['trail']}向目标压上。"
         if actor_is_attacker(family_key, profession):
             return f"{actor}抓住破绽，借{words['trail']}向目标突袭。"
-    return f"{actor}带出{action_name}的动作，借{words['trail']}向目标发起攻击。"
+    if actor_is_caster(actor, family_key, profession):
+        return f"{actor}借{words['aura']}催动术式，向目标放出法术。"
+    if actor_has_shield(family_key, actor):
+        return f"{actor}稳步压上，举起盾势撞向目标。"
+    if actor_is_attacker(family_key, profession):
+        if actor_is_blade_user(family_key, actor):
+            return f"{actor}抓住出手机会，挥起兵刃直取目标。"
+        if actor_is_beast_body(family_key, actor):
+            return f"{actor}抓住出手机会，扑身直取目标。"
+        return f"{actor}抓住出手机会，借{words['trail']}直取目标。"
+    return f"{actor}借{words['trail']}催动攻势，向目标压去。"
 
 
 def skill_action_sentence(skill_id, skill_name, family_zh, skill_category, skill_type, target_type, effect_ids, mechanics, labels, profession="", element=""):
@@ -3361,6 +3888,7 @@ def skill_action_sentence(skill_id, skill_name, family_zh, skill_category, skill
     if not element:
         element = element_from_skill_id(skill_id)
     actor = normalize_short_hanzi_name(family_zh or translate_family_key_zh(family_key), max_len=5, filler="者")
+    actor = actor.rstrip("与和及、")
     name = str(skill_name or "").replace("（被动）", "")
     effect_text = str(effect_ids or "")
     mechanics_text = str(mechanics or "")
@@ -3377,6 +3905,14 @@ def skill_action_sentence(skill_id, skill_name, family_zh, skill_category, skill
             return skill_single_ally_buff_action_sentence(actor, family_key, profession, element)
         return skill_single_ally_buff_action_sentence(actor, family_key, profession, element)
     if skill_type == "Debuff":
+        return skill_debuff_action_sentence(actor, family_key, target_type, profession, element)
+    if skill_type == "Effect":
+        if skill_targets_self(target_type, effect_ids):
+            return skill_self_buff_action_sentence(actor, family_key, profession, element)
+        if skill_targets_all_ally(target_type):
+            return skill_all_ally_buff_action_sentence(actor, family_key, profession, element)
+        if skill_targets_single_ally(target_type):
+            return skill_single_ally_buff_action_sentence(actor, family_key, profession, element)
         return skill_debuff_action_sentence(actor, family_key, target_type, profession, element)
     if skill_targets_self(target_type, effect_ids):
         return skill_self_buff_action_sentence(actor, family_key, profession, element)
@@ -3405,7 +3941,7 @@ def has_action_intro(desc):
         return False
     logic_markers = [
         "攻击", "恢复", "强化", "干扰", "被动", "获得", "施加", "附加", "降低", "驱散", "清除",
-        "连续", "按", "造成", "触发", "全队", "有",
+        "连续", "按", "造成", "触发", "全队", "有", "影响", "用", "投掷", "召唤", "强力攻击", "赋予",
     ]
     return not any(first.startswith(marker) for marker in logic_markers)
 
@@ -3823,6 +4359,34 @@ def main():
         ],
         "CharacterModel": [["Id", "PrefixTextId", "NameTextId", "DescTextId", "IsMonster", "RoleType", "Profession", "Element", "QualityId", "SpriteId", "DefaultRow", "TemplateSkillIds", "GuaranteedSkillIds", "WeightId", "InitRangeId", "AptitudeRangeId", "CodexLevel", "CodexSkillLevel", "CodexMaxHp", "CodexMaxAtk", "CodexMaxDef", "CodexMaxSpd", "ShadowAnchorY", "ReleaseOrderId", "IsCollabFamily", "Enabled", "PlayerObtainable", "EnemyPoolEligible", "RecommendedInscriptionStats", "Comment"]],
         "CharacterSkillSlotOverride": [["CharacterModelId", "Slot1SkillId", "Slot2SkillId", "Slot3SkillId", "Enabled", "Comment"]],
+        "CharacterSkillBudgetAudit": [[
+            "CharacterModelId",
+            "QualityId",
+            "Profession",
+            "Element",
+            "AuditLevel",
+            "Skill1Id",
+            "Skill1Ev",
+            "Skill1Frequency",
+            "Skill1WeightedEv",
+            "Skill2Id",
+            "Skill2Ev",
+            "Skill2Frequency",
+            "Skill2WeightedEv",
+            "Skill3Id",
+            "Skill3Ev",
+            "Skill3Frequency",
+            "Skill3WeightedEv",
+            "TotalSkillEv",
+            "TargetSkillEv",
+            "DeviationPercent",
+            "AuditStatus",
+            "IsStarterCore",
+            "ExceptionCategory",
+            "ExceptionPolicy",
+            "MainReason",
+            "Comment",
+        ]],
         "CharacterInitRange": [["Id", "HpMin", "HpMax", "AtkMin", "AtkMax", "DefMin", "DefMax", "SpdMin", "SpdMax", "CritRateMin", "CritRateMax", "CritDamageMin", "CritDamageMax", "AccuracyMin", "AccuracyMax", "ResistanceMin", "ResistanceMax", "Comment"]],
         "CharacterAptitudeRange": [["Id", "HpAptMin", "HpAptMax", "AtkAptMin", "AtkAptMax", "DefAptMin", "DefAptMax", "SpdAptMin", "SpdAptMax", "CritRateAptMin", "CritRateAptMax", "CritDamageAptMin", "CritDamageAptMax", "AccuracyAptMin", "AccuracyAptMax", "ResistanceAptMin", "ResistanceAptMax", "Comment"]],
         "CharacterRatingWeight": [
@@ -6600,6 +7164,376 @@ def main():
                 row[28] = merge_mechanic_params_prefer_existing(row[28], format_mechanic_params(formula_params))
 
     apply_original_multiplier_anchors_to_local_skills()
+
+    def apply_starter_core_skill_strength_tuning():
+        skill_rows = {row[0]: row for row in sheets["Skill"][1:]}
+
+        def set_power_levels(skill_id, values):
+            row = skill_rows.get(skill_id)
+            if not row:
+                return
+            row[21], row[22], row[23] = values
+            row[7] = values[skill_display_max_level(skill_id) - 1]
+
+        def merge_params(skill_id, params_text):
+            row = skill_rows.get(skill_id)
+            if row:
+                row[28] = merge_mechanic_params_prefer_existing(params_text, row[28])
+
+        # 初始五人按角色总技能 EV 回拉到同品质中位线附近；不改技能效果结构，只调数值和审核触发覆盖。
+        set_power_levels("skill_sw_wind_vagabond_1", (0.60, 0.62, 0.64))
+        merge_params("skill_sw_wind_vagabond_1", "self_max_hp=0.025;self_max_hp_unlock_level=3;effect_chance_level_effect_def_down_35=1:55,2:80")
+
+        set_power_levels("skill_sw_wind_vagabond_2", (0.52, 0.46, 0.36))
+        merge_params("skill_sw_wind_vagabond_2", "assist_power=0.50;assist_trigger=0.42;assist_hits=2;assist_hits_unlock_level=2;self_max_hp_level1=0.012;self_max_hp_unlock_level=1")
+
+        set_power_levels("skill_sw_wind_vagabond_3", (0.34, 0.36, 0.38))
+        merge_params("skill_sw_wind_vagabond_3", "assist_power=0.32;assist_trigger=0.24;self_max_hp_level1=0.014;self_max_hp_unlock_level=1")
+
+        set_power_levels("skill_sw_fire_hellhound_1", (1.00, 1.06, 1.12))
+        merge_params("skill_sw_fire_hellhound_1", "lifesteal_unlock_level=3;lifesteal_level3=0.18;effect_chance_level_effect_spd_down_30=1:45,2:70")
+
+        set_power_levels("skill_sw_fire_hellhound_2", (1.00, 1.05, 1.10))
+
+        set_power_levels("skill_sw_auto_water_warbear_1", (1.10, 1.12, 1.03))
+        merge_params("skill_sw_auto_water_warbear_1", "self_max_hp=0.035;self_max_hp_unlock_level=3;effect_chance_level_effect_gauge_down_25=1:50,2:85")
+
+        set_power_levels("skill_sw_auto_water_warbear_2", (0.22, 0.23, 0.20))
+        set_power_levels("skill_sw_auto_water_warbear_3", (0.40, 0.44, 0.46))
+
+        set_power_levels("skill_sw_shannon_1", (1.05, 1.02, 0.72))
+        merge_params("skill_sw_shannon_1", "effect_chance_level_effect_atk_down_30=1:65,3:75")
+
+        set_power_levels("skill_sw_shannon_2", (0.30, 0.25, 0.12))
+        set_power_levels("skill_sw_shannon_3", (0.00, 0.00, 0.00))
+
+        set_power_levels("skill_sw_auto_water_imp_1", (0.96, 1.04, 1.16))
+        set_power_levels("skill_sw_auto_water_imp_2", (1.20, 1.34, 1.48))
+        set_power_levels("skill_sw_auto_water_imp_3", (1.30, 1.00, 0.72))
+
+    apply_starter_core_skill_strength_tuning()
+
+    def apply_priority_fail_skill_strength_tuning():
+        skill_rows = {row[0]: row for row in sheets["Skill"][1:]}
+
+        def set_power_levels(skill_id, values):
+            row = skill_rows.get(skill_id)
+            if not row:
+                return
+            row[21], row[22], row[23] = values
+            row[7] = values[skill_display_max_level(skill_id) - 1]
+
+        # 剩余 FAIL 的单体定向修正；只调技能倍率，不动机制、效果和冷却。
+        set_power_levels("skill_sw_auto_dark_kobold_bomber_3", (1.11, 1.11, 1.11))
+        set_power_levels("skill_sw_auto_dark_nine_tailed_fox_3", (4.80, 4.80, 4.80))
+        set_power_levels("skill_sw_auto_light_bounty_hunter_2", (2.05, 2.05, 2.05))
+        set_power_levels("skill_sw_auto_light_bounty_hunter_3", (2.35, 2.35, 2.35))
+        set_power_levels("skill_sw_auto_dark_succubus_3", (0.82, 0.82, 0.82))
+        set_power_levels("skill_sw_auto_dark_fairy_2", (1.35, 1.35, 1.35))
+        set_power_levels("skill_sw_auto_fire_drunken_master_3", (2.15, 2.15, 2.15))
+        set_power_levels("skill_sw_auto_fire_nine_tailed_fox_3", (1.62, 1.62, 1.62))
+        set_power_levels("skill_sw_naomi_1", (0.93, 1.02, 1.02))
+        set_power_levels("skill_sw_naomi_2", (1.28, 1.28, 1.28))
+        set_power_levels("skill_sw_naomi_3", (0.44, 0.52, 0.60))
+
+    def skill_levels_for_budget_audit(character_level):
+        return (
+            3 if character_level >= 50 else 2 if character_level >= 20 else 1,
+            3 if character_level >= 60 else 2 if character_level >= 30 else 1,
+            2 if character_level >= 40 else 1 if character_level >= 10 else 0,
+        )
+
+    def skill_budget_frequency(skill_row, slot_index, level):
+        if not skill_row or level <= 0:
+            return 0.0
+        if skill_row[4] == "Passive":
+            return 1.0
+        base_frequency = (1.0, 0.60, 0.45)[slot_index]
+        cooldown = skill_budget_level_value(skill_row, "Cooldown", level)
+        if cooldown <= 0:
+            return base_frequency
+        return round(base_frequency * max(0.55, min(1.15, math.sqrt(3.0 / (cooldown + 1.0)))), 4)
+
+    def collect_character_skill_budget_audit_items():
+        raw_rows = []
+        totals_by_quality_level = {}
+
+        for character in characters:
+            if (
+                character[IDX_ENABLED] != "true"
+                or character[IDX_IS_MONSTER] == "true"
+                or character[IDX_PLAYER_OBTAINABLE] != "true"
+            ):
+                continue
+            skill_ids = split_ids(character[IDX_TEMPLATE_SKILL_IDS])[:3]
+            if len(skill_ids) != 3:
+                continue
+            for audit_level in SKILL_BUDGET_AUDIT_LEVELS:
+                skill_levels = skill_levels_for_budget_audit(audit_level)
+                skill_cells = []
+                total_ev = 0.0
+                reasons = []
+                for slot_index, skill_id in enumerate(skill_ids):
+                    skill_row = skill_rows_by_id.get(skill_id)
+                    skill_level = skill_levels[slot_index]
+                    skill_ev = calculate_skill_budget_ev(
+                        skill_row,
+                        skill_level,
+                        skill_effect_duration_by_id,
+                        lasting_effect_ids,
+                    )
+                    frequency = skill_budget_frequency(skill_row, slot_index, skill_level)
+                    weighted_ev = round(skill_ev * frequency, 2)
+                    if skill_level <= 0:
+                        reasons.append(f"技能{slot_index + 1}未解锁")
+                    skill_cells.extend([skill_id, skill_ev, frequency, weighted_ev])
+                    total_ev += weighted_ev
+
+                total_ev = round(total_ev, 2)
+                key = (character[IDX_QUALITY], audit_level)
+                totals_by_quality_level.setdefault(key, []).append(total_ev)
+                raw_rows.append({
+                    "character": character,
+                    "audit_level": audit_level,
+                    "skill_cells": skill_cells,
+                    "total_ev": total_ev,
+                    "reasons": reasons,
+                    "key": key,
+                })
+
+        targets = {
+            key: round(statistics.median(values), 2)
+            for key, values in totals_by_quality_level.items()
+            if values
+        }
+        return raw_rows, targets
+
+    def classify_skill_budget_exception(character, skill_ids):
+        categories = []
+        has_direct_power = False
+        strong_effect_count = 0
+        for skill_id in skill_ids[:3]:
+            row = skill_rows_by_id.get(skill_id)
+            if not row:
+                continue
+            skill_type = str(row[5] or "")
+            target_type = str(row[6] or "")
+            power_source = str(row[20] or "")
+            mechanics = {item.strip() for item in str(row[27] or "").split(",") if item.strip()}
+            effect_ids = {split_effect_token(token.strip())[1] for token in str(row[13] or "").split(",") if token.strip()}
+
+            if skill_type == "Damage" or power_source in {"Attack", "SelfHp", "TargetHp"}:
+                has_direct_power = True
+            if mechanics & {"BombDetonate", "Bomb", "DelayedDamage"}:
+                categories.append("BombOrDelayedBurst")
+            if mechanics & {"CounterAttack", "TeamUp", "AssistAttack", "FollowUpAttack"} or skill_type.startswith("PassiveSwWindVagabond"):
+                categories.append("CounterAssistFollowUp")
+            if mechanics & {"SelfMaxHpDamage", "TargetMaxHpDamage", "MissingHpDamage", "TargetMissingHpDamage", "TargetHalfHpBonusDamage"} or power_source in {"SelfHp", "TargetHp"}:
+                categories.append("HpScaling")
+            if mechanics & {"Revive", "Endure", "Invincible", "Immortality"} or effect_ids & {"effect_revive", "effect_endure", "effect_invincible"}:
+                categories.append("SurvivalSpecial")
+            if mechanics & {"IgnoreDamageReduction", "GuaranteedCrit", "KillExtraTurn", "SpeedScalingDamage", "DebuffBonusDamage"}:
+                categories.append("BurstSpecial")
+            if effect_ids & {"effect_stun", "effect_skill_block", "effect_gauge_down", "effect_gauge_up", "effect_spd_down_30"}:
+                strong_effect_count += 1
+            if target_type in {"AllEnemy", "RandomEnemy"} and effect_ids & {"effect_stun", "effect_skill_block", "effect_gauge_down"}:
+                categories.append("StrongControl")
+            if target_type in {"AllAlly", "SingleAlly", "LowestHpAlly", "Self"} and (
+                skill_type in {"Heal", "Buff"} or effect_ids & {"effect_shield", "effect_immunity", "effect_invincible", "effect_endure", "effect_regen_10"}
+            ):
+                categories.append("StrongSupport")
+
+        if strong_effect_count >= 2:
+            categories.append("EffectStack")
+        unique_categories = []
+        for category in categories:
+            if category not in unique_categories:
+                unique_categories.append(category)
+        if unique_categories:
+            return ",".join(unique_categories), "保留原作特色机制，进入特例复核，不用全局倍率硬压"
+        if has_direct_power:
+            return "PurePowerCurve", "无明确特色机制，按纯倍率/等级曲线继续小批量复核"
+        if character[IDX_PROFESSION] == "Support":
+            return "SupportUtility", "辅助技能 EV 可能低估实战价值，需结合队伍实战复核"
+        return "Unclassified", "未识别到可解释机制，优先人工复核"
+
+    def apply_unique_skill_budget_autoscale():
+        skill_rows = {row[0]: row for row in sheets["Skill"][1:]}
+        skill_owner_counts = Counter()
+        eligible_characters = [
+            character for character in characters
+            if character[IDX_ENABLED] == "true"
+            and character[IDX_IS_MONSTER] != "true"
+            and character[IDX_PLAYER_OBTAINABLE] == "true"
+            and character[IDX_ID] not in SKILL_BUDGET_STARTER_CORE_IDS
+        ]
+        for character in eligible_characters:
+            for skill_id in split_ids(character[IDX_TEMPLATE_SKILL_IDS])[:3]:
+                skill_owner_counts[skill_id] += 1
+
+        for _ in range(2):
+            raw_rows, targets = collect_character_skill_budget_audit_items()
+            rows_by_character = {}
+            for item in raw_rows:
+                rows_by_character.setdefault(item["character"][IDX_ID], []).append(item)
+
+            for character in eligible_characters:
+                character_rows = rows_by_character.get(character[IDX_ID], [])
+                ratios = []
+                for item in character_rows:
+                    target_ev = targets.get(item["key"], item["total_ev"])
+                    total_ev = item["total_ev"]
+                    if target_ev <= 0 or total_ev <= 0:
+                        continue
+                    deviation = abs(total_ev - target_ev) / target_ev
+                    if deviation <= 0.08:
+                        continue
+                    ratios.append(target_ev / total_ev)
+                if not ratios:
+                    continue
+
+                scale = statistics.median(ratios)
+                scale = max(0.45, min(1.35, scale))
+                if 0.96 <= scale <= 1.04:
+                    continue
+
+                for skill_id in split_ids(character[IDX_TEMPLATE_SKILL_IDS])[:3]:
+                    if skill_owner_counts.get(skill_id, 0) != 1:
+                        continue
+                    row = skill_rows.get(skill_id)
+                    if not row:
+                        continue
+                    skill_type = str(row[5] or "")
+                    power_source = str(row[20] or "")
+                    if not (
+                        skill_type == "Damage"
+                        or skill_type == "Heal"
+                        or skill_type.startswith("Passive")
+                        or power_source in {"Attack", "TargetHp", "SelfHp", "Passive"}
+                    ):
+                        continue
+                    for index in (21, 22, 23):
+                        try:
+                            old_value = float(row[index] or 0)
+                        except (TypeError, ValueError):
+                            old_value = 0
+                        if old_value > 0:
+                            row[index] = round(old_value * scale, 4)
+                    row[7] = row[20 + skill_display_max_level(skill_id)]
+
+    apply_unique_skill_budget_autoscale()
+    apply_priority_fail_skill_strength_tuning()
+
+    def apply_unique_skill_budget_curve_autoscale():
+        skill_rows = {row[0]: row for row in sheets["Skill"][1:]}
+        skill_owner_counts = Counter()
+        eligible_characters = [
+            character for character in characters
+            if character[IDX_ENABLED] == "true"
+            and character[IDX_IS_MONSTER] != "true"
+            and character[IDX_PLAYER_OBTAINABLE] == "true"
+            and character[IDX_ID] not in SKILL_BUDGET_STARTER_CORE_IDS
+        ]
+        for character in eligible_characters:
+            for skill_id in split_ids(character[IDX_TEMPLATE_SKILL_IDS])[:3]:
+                skill_owner_counts[skill_id] += 1
+
+        power_level_index = {1: 21, 2: 22, 3: 23}
+        for _ in range(3):
+            raw_rows, targets = collect_character_skill_budget_audit_items()
+            for item in raw_rows:
+                character = item["character"]
+                if character not in eligible_characters:
+                    continue
+                target_ev = targets.get(item["key"], item["total_ev"])
+                total_ev = item["total_ev"]
+                if target_ev <= 0 or total_ev <= 0:
+                    continue
+                deviation = abs(total_ev - target_ev) / target_ev
+                if deviation <= 0.08:
+                    continue
+                scale = max(0.60, min(1.45, target_ev / total_ev))
+                if 0.96 <= scale <= 1.04:
+                    continue
+
+                skill_ids = split_ids(character[IDX_TEMPLATE_SKILL_IDS])[:3]
+                skill_levels = skill_levels_for_budget_audit(item["audit_level"])
+                for slot_index, skill_id in enumerate(skill_ids):
+                    skill_level = skill_levels[slot_index] if slot_index < len(skill_levels) else 0
+                    if skill_level <= 0 or skill_owner_counts.get(skill_id, 0) != 1:
+                        continue
+                    row = skill_rows.get(skill_id)
+                    if not row:
+                        continue
+                    skill_type = str(row[5] or "")
+                    power_source = str(row[20] or "")
+                    if not (
+                        skill_type == "Damage"
+                        or skill_type == "Heal"
+                        or skill_type.startswith("Passive")
+                        or power_source in {"Attack", "TargetHp", "SelfHp", "Passive"}
+                    ):
+                        continue
+                    index = power_level_index.get(min(skill_level, 3))
+                    try:
+                        old_value = float(row[index] or 0)
+                    except (TypeError, ValueError):
+                        old_value = 0
+                    if old_value <= 0:
+                        continue
+                    adjusted = round(old_value * scale, 4)
+                    row[index] = adjusted
+                    row[7] = row[20 + skill_display_max_level(skill_id)]
+
+    def build_character_skill_budget_audit_rows():
+        raw_rows, targets = collect_character_skill_budget_audit_items()
+        for item in raw_rows:
+            character = item["character"]
+            skill_ids = split_ids(character[IDX_TEMPLATE_SKILL_IDS])[:3]
+            target_ev = targets.get(item["key"], item["total_ev"])
+            deviation = 0.0 if target_ev <= 0 else (item["total_ev"] - target_ev) / target_ev
+            abs_deviation = abs(deviation)
+            is_starter_core = character[IDX_ID] in SKILL_BUDGET_STARTER_CORE_IDS
+            exception_category, exception_policy = classify_skill_budget_exception(character, skill_ids)
+            if item["audit_level"] < 10 and any(reason == "技能3未解锁" for reason in item["reasons"]):
+                exception_category = "UnlockCurveReview" if exception_category in {"PurePowerCurve", "Unclassified"} else f"{exception_category},UnlockCurveReview"
+                exception_policy = "3技能未解锁造成早期曲线偏差，优先结合早期实战节奏复核，不用全局倍率硬压"
+            if is_starter_core and abs_deviation > 0.08:
+                status = "WARN_STARTER"
+            elif abs_deviation <= 0.10:
+                status = "PASS"
+            elif abs_deviation <= 0.18:
+                status = "WARN"
+            elif exception_category not in {"PurePowerCurve", "Unclassified"}:
+                status = "FEATURE_WARN" if abs_deviation <= 0.35 else "FEATURE_REVIEW"
+            else:
+                status = "FAIL"
+            if not item["reasons"]:
+                if deviation > 0:
+                    item["reasons"].append("高于同品质同等级技能总EV中位数")
+                elif deviation < 0:
+                    item["reasons"].append("低于同品质同等级技能总EV中位数")
+                else:
+                    item["reasons"].append("贴近同品质同等级技能总EV中位数")
+            sheets["CharacterSkillBudgetAudit"].append([
+                character[IDX_ID],
+                character[IDX_QUALITY],
+                character[IDX_PROFESSION],
+                character[IDX_ELEMENT],
+                item["audit_level"],
+                *item["skill_cells"],
+                item["total_ev"],
+                target_ev,
+                round(deviation * 100.0, 2),
+                status,
+                "true" if is_starter_core else "false",
+                exception_category,
+                exception_policy,
+                "；".join(item["reasons"]),
+                "角色3技能总EV审核；旧单技能EV只作为组件计价器，不自动改动技能数值",
+            ])
+
+    build_character_skill_budget_audit_rows()
 
     chat_lines = {
         "char_sw_dark_ifrit_veromos": ["清掉减益，再往上走。", "塔里的黑暗也会被驯服。"],

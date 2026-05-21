@@ -8365,41 +8365,30 @@ namespace SuperTower.Runtime.UI
             if (skill.SkillType == "Damage")
             {
                 var extras = new List<string>();
-                if (SkillHasMechanic(skill, "SelfMaxHpDamage")
-                    && TryResolveLeveledSkillMechanicParam(skill, "self_max_hp", skillLevel, out var selfMaxHpRatio)
-                    && (!TryGetSkillMechanicParamFloat(skill, "self_max_hp_unlock_level", out var selfMaxHpUnlockLevel) || skillLevel >= selfMaxHpUnlockLevel))
-                {
-                    extras.Add("追加自身最大生命" + FormatPercent(selfMaxHpRatio) + "伤害");
-                }
-
-                if (SkillHasMechanic(skill, "TargetMaxHpDamage")
-                    && TryGetSkillMechanicParamFloat(skill, "target_max_hp", out var targetMaxHpRatio))
-                {
-                    extras.Add("追加目标最大生命" + FormatPercent(targetMaxHpRatio) + "伤害");
-                }
+                var maxHpDamageRatio = ResolveAvailableMaxHpDamageRatio(skill, skillLevel);
 
                 if (SkillHasMechanic(skill, "DebuffBonusDamage")
                     && TryGetSkillMechanicParamFloat(skill, "debuff_bonus", out var debuffBonusRatio))
                 {
-                    extras.Add("目标每有1个减益，追加攻击力" + FormatPercent(power * debuffBonusRatio) + "伤害");
+                    extras.Add(BuildSkillPowerSentence("目标每有1个减益，追加", power * debuffBonusRatio, 0f, "伤害"));
                 }
 
                 if (SkillHasMechanic(skill, "TargetStunBonusDamage")
                     && TryGetSkillMechanicParamFloat(skill, "target_stun_bonus", out var targetStunBonusRatio))
                 {
-                    extras.Add("目标无法行动时追加攻击力" + FormatPercent(power * targetStunBonusRatio) + "伤害");
+                    extras.Add(BuildSkillPowerSentence("目标无法行动时追加", power * targetStunBonusRatio, 0f, "伤害"));
                 }
 
                 if (SkillHasMechanic(skill, "ControlImmuneBonusDamage")
                     && TryGetSkillMechanicParamFloat(skill, "control_immune_bonus", out var controlImmuneBonusRatio))
                 {
-                    extras.Add("目标免疫控制时追加攻击力" + FormatPercent(power * controlImmuneBonusRatio) + "伤害");
+                    extras.Add(BuildSkillPowerSentence("目标免疫控制时追加", power * controlImmuneBonusRatio, 0f, "伤害"));
                 }
 
                 if (SkillHasMechanic(skill, "SpeedScalingDamage")
                     && TryGetSkillMechanicParamFloat(skill, "speed_damage", out var speedDamageRatio))
                 {
-                    extras.Add("自身每超过100点速度1点，追加攻击力" + FormatPercent(speedDamageRatio) + "伤害");
+                    extras.Add(BuildSkillPowerSentence("自身每超过100点速度1点，追加", speedDamageRatio, 0f, "伤害"));
                 }
 
                 if (SkillHasMechanic(skill, "LifestealDamage")
@@ -8416,9 +8405,7 @@ namespace SuperTower.Runtime.UI
                 }
 
                 var hitCount = Mathf.Max(1, Mathf.RoundToInt(GetSkillMechanicParamFloat(skill, "hits", 1f)));
-                var baseText = hitCount > 1
-                    ? "每击造成攻击力" + FormatPercent(power / hitCount) + "伤害，共" + hitCount + "击"
-                    : "造成攻击力" + FormatPercent(power) + "伤害";
+                var baseText = BuildSkillDamagePowerSentence(power, maxHpDamageRatio, hitCount);
                 if (SkillHasMechanic(skill, "CriticalRateExtraHit"))
                 {
                     baseText += "，有等同自身暴击率的概率追加1击";
@@ -8449,16 +8436,11 @@ namespace SuperTower.Runtime.UI
                 var hitCount = skillLevel >= GetSkillMechanicParamFloat(skill, "assist_hits_unlock_level", 99f)
                     ? Mathf.Max(1, Mathf.RoundToInt(GetSkillMechanicParamFloat(skill, "assist_hits", 2f)))
                     : 1;
-                var baseText = "自身回合攻击已易伤目标后追加攻击，造成攻击力" + FormatPercent(assistPower) + "伤害";
+                var selfMaxHpRatio = ResolveAvailableSelfMaxHpDamageRatio(skill, skillLevel);
+                var baseText = "自身回合攻击已易伤目标后追加攻击，" + BuildSkillPowerSentence("造成", assistPower, selfMaxHpRatio, "伤害");
                 if (hitCount > 1)
                 {
-                    baseText = "自身回合攻击已易伤目标后追加攻击" + hitCount + "次，每击造成攻击力" + FormatPercent(assistPower) + "伤害";
-                }
-
-                if (TryResolveLeveledSkillMechanicParam(skill, "self_max_hp", skillLevel, out var selfMaxHpRatio)
-                    && (!TryGetSkillMechanicParamFloat(skill, "self_max_hp_unlock_level", out var selfMaxHpUnlockLevel) || skillLevel >= selfMaxHpUnlockLevel))
-                {
-                    baseText += "，并追加自身最大生命" + FormatPercent(selfMaxHpRatio) + "伤害";
+                    baseText = "自身回合攻击已易伤目标后追加攻击" + hitCount + "次，造成" + hitCount + "段总计（" + FormatSkillPowerFormulaForParentheses(assistPower * hitCount, selfMaxHpRatio * hitCount) + "）的伤害";
                 }
 
                 return baseText + "。";
@@ -8467,12 +8449,7 @@ namespace SuperTower.Runtime.UI
             if (skill.SkillType == "PassiveSwWindVagabondGale")
             {
                 var assistPower = GetSkillMechanicParamFloat(skill, "assist_power", Mathf.Max(0.01f, skill.Power));
-                var baseText = "自身回合攻击未易伤目标后追加攻击，造成攻击力" + FormatPercent(assistPower) + "伤害";
-                if (TryResolveLeveledSkillMechanicParam(skill, "self_max_hp", skillLevel, out var selfMaxHpRatio)
-                    && (!TryGetSkillMechanicParamFloat(skill, "self_max_hp_unlock_level", out var selfMaxHpUnlockLevel) || skillLevel >= selfMaxHpUnlockLevel))
-                {
-                    baseText += "，并追加自身最大生命" + FormatPercent(selfMaxHpRatio) + "伤害";
-                }
+                var baseText = "自身回合攻击未易伤目标后追加攻击，" + BuildSkillPowerSentence("造成", assistPower, ResolveAvailableSelfMaxHpDamageRatio(skill, skillLevel), "伤害");
 
                 if (skillLevel >= GetSkillMechanicParamFloat(skill, "gauge_zero_unlock_level", 99f))
                 {
@@ -8489,8 +8466,7 @@ namespace SuperTower.Runtime.UI
 
             if (skill.SkillType == "Heal")
             {
-                var source = skill.PowerSource == "TargetHp" ? "目标生命" : "攻击力";
-                return "治疗量为" + source + FormatPercent(power) + "。";
+                return BuildSkillPowerSentence("治疗量为", skill.PowerSource == "TargetHp" ? 0f : power, skill.PowerSource == "TargetHp" ? power : 0f, string.Empty) + "。";
             }
 
             if ((skill.SkillType == "Buff" || skill.SkillType == "Debuff") && power > 0f)
@@ -8967,6 +8943,8 @@ namespace SuperTower.Runtime.UI
 
             return desc.Contains("{Power}", StringComparison.Ordinal)
                 || desc.Contains("造成攻击力", StringComparison.Ordinal)
+                || desc.Contains("%ATK", StringComparison.Ordinal)
+                || desc.Contains("%MaxHP", StringComparison.Ordinal)
                 || desc.Contains("造成{desc_param_", StringComparison.Ordinal)
                 || desc.Contains("治疗量为", StringComparison.Ordinal);
         }
@@ -9127,8 +9105,8 @@ namespace SuperTower.Runtime.UI
 
                 if (skill.SkillType == "Heal")
                 {
-                    var source = skill.PowerSource == "TargetHp" ? "目标生命" : "攻击力";
-                    return "治疗量：" + source + FormatPercent(previousPower) + "→" + source + FormatPercent(power);
+                    return "治疗量：" + FormatSkillPowerFormula(skill.PowerSource == "TargetHp" ? 0f : previousPower, skill.PowerSource == "TargetHp" ? previousPower : 0f)
+                        + "→" + FormatSkillPowerFormula(skill.PowerSource == "TargetHp" ? 0f : power, skill.PowerSource == "TargetHp" ? power : 0f);
                 }
 
                 if (skill.SkillType == "Buff" || skill.SkillType == "Debuff")
@@ -9138,7 +9116,7 @@ namespace SuperTower.Runtime.UI
 
                 if (skill.SkillType == "Damage" || skill.SkillType == "PassiveAssistAttack")
                 {
-                    return "伤害：攻击力" + FormatPercent(previousPower) + "→攻击力" + FormatPercent(power);
+                    return "伤害：" + FormatSkillPowerFormula(previousPower, 0f) + "→" + FormatSkillPowerFormula(power, 0f);
                 }
 
                 if (skill.SkillCategory == "Passive")
@@ -9168,8 +9146,8 @@ namespace SuperTower.Runtime.UI
                 return parts;
             }
 
-            AddLeveledMechanicChangePart(parts, skill, level, "SelfMaxHpDamage", "self_max_hp", "self_max_hp_unlock_level", "追加自身最大生命", "伤害", 0.03f);
-            AddLeveledMechanicChangePart(parts, skill, level, "TargetMaxHpDamage", "target_max_hp", "target_max_hp_unlock_level", "追加目标最大生命", "伤害", 0.03f);
+            AddLeveledMaxHpDamageChangePart(parts, skill, level, "SelfMaxHpDamage", "self_max_hp", "self_max_hp_unlock_level", 0.03f);
+            AddLeveledMaxHpDamageChangePart(parts, skill, level, "TargetMaxHpDamage", "target_max_hp", "target_max_hp_unlock_level", 0.03f);
             AddLeveledMechanicChangePart(parts, skill, level, "DebuffBonusDamage", "debuff_bonus", "debuff_bonus_unlock_level", "目标每有1个减益，追加本次伤害", string.Empty, 0.15f);
             AddLeveledMechanicChangePart(parts, skill, level, "TargetStunBonusDamage", "target_stun_bonus", "target_stun_bonus_unlock_level", "目标无法行动时追加本次伤害", string.Empty, 0.50f);
             AddLeveledMechanicChangePart(parts, skill, level, "ControlImmuneBonusDamage", "control_immune_bonus", "control_immune_bonus_unlock_level", "目标免疫控制时追加本次伤害", string.Empty, 0.50f);
@@ -9201,7 +9179,7 @@ namespace SuperTower.Runtime.UI
                 var current = ResolveLeveledSkillMechanicParam(skill, "ally_heal", 0.14f, level);
                 if (Mathf.Abs(current - previous) >= 0.005f)
                 {
-                    parts.Add("生命最低友方治疗：最大生命" + FormatPercent(previous) + "→最大生命" + FormatPercent(current));
+                    parts.Add("生命最低友方治疗：" + FormatSkillPowerFormula(0f, previous) + "→" + FormatSkillPowerFormula(0f, current));
                 }
             }
 
@@ -9262,7 +9240,7 @@ namespace SuperTower.Runtime.UI
                 var current = ResolveLeveledSkillMechanicParam(skill, "max_hp_to_hp", 0.10f, level);
                 if (Mathf.Abs(current - previous) >= 0.005f)
                 {
-                    parts.Add("生命上限提高：自身最大生命" + FormatPercent(previous) + "→自身最大生命" + FormatPercent(current));
+                    parts.Add("生命上限提高：" + FormatSkillPowerFormula(0f, previous) + "→" + FormatSkillPowerFormula(0f, current));
                 }
             }
 
@@ -9293,6 +9271,33 @@ namespace SuperTower.Runtime.UI
             if (Mathf.Abs(current - previous) >= 0.005f)
             {
                 parts.Add(labelPrefix + labelSuffix + "：" + FormatPercent(previous) + "→" + FormatPercent(current));
+            }
+        }
+
+        private void AddLeveledMaxHpDamageChangePart(List<string> parts, SkillRecord skill, int level, string mechanic, string paramKey, string unlockKey, float defaultValue)
+        {
+            if (parts == null || !SkillHasMechanic(skill, mechanic))
+            {
+                return;
+            }
+
+            var unlockLevel = GetSkillMechanicParamFloat(skill, unlockKey, 1f);
+            var current = ResolveLeveledSkillMechanicParam(skill, paramKey, defaultValue, level);
+            if (Mathf.Abs(unlockLevel - level) < 0.001f)
+            {
+                parts.Add("新增：" + BuildSkillPowerSentence("追加", 0f, current, "伤害"));
+                return;
+            }
+
+            if (level <= unlockLevel)
+            {
+                return;
+            }
+
+            var previous = ResolveLeveledSkillMechanicParam(skill, paramKey, defaultValue, level - 1);
+            if (Mathf.Abs(current - previous) >= 0.005f)
+            {
+                parts.Add("追加MaxHP伤害：" + FormatSkillPowerFormula(0f, previous) + "→" + FormatSkillPowerFormula(0f, current));
             }
         }
 
@@ -9395,12 +9400,11 @@ namespace SuperTower.Runtime.UI
             var power = ResolveSkillPower(skill, level);
             if (skill.SkillType == "Damage")
             {
-                parts.Add("伤害" + FormatPercent(power));
+                parts.Add("伤害" + FormatSkillPowerFormula(power, 0f));
             }
             else if (skill.SkillType == "Heal")
             {
-                var source = skill.PowerSource == "TargetHp" ? "目标生命" : "攻击力";
-                parts.Add("治疗" + source + FormatPercent(power));
+                parts.Add("治疗" + FormatSkillPowerFormula(skill.PowerSource == "TargetHp" ? 0f : power, skill.PowerSource == "TargetHp" ? power : 0f));
             }
             else if ((skill.SkillType == "Buff" || skill.SkillType == "Debuff") && power > 0f)
             {
@@ -9655,6 +9659,97 @@ namespace SuperTower.Runtime.UI
         private static string FormatPercent(float value)
         {
             return GameUiTextRules.FormatPercent(value);
+        }
+
+        private static string FormatSkillPowerFormula(float attackRatio, float maxHpRatio)
+        {
+            var parts = new List<string>();
+            if (Mathf.Abs(attackRatio) >= 0.0001f)
+            {
+                parts.Add(FormatPercent(attackRatio) + "ATK");
+            }
+
+            if (Mathf.Abs(maxHpRatio) >= 0.0001f)
+            {
+                parts.Add(FormatPercent(maxHpRatio) + "MaxHP");
+            }
+
+            return parts.Count > 0 ? string.Join("+", parts) : "0%ATK";
+        }
+
+        private static bool HasMultipleSkillPowerDimensions(float attackRatio, float maxHpRatio)
+        {
+            return Mathf.Abs(attackRatio) >= 0.0001f && Mathf.Abs(maxHpRatio) >= 0.0001f;
+        }
+
+        private static string FormatSkillPowerFormulaForSentence(float attackRatio, float maxHpRatio)
+        {
+            if (HasMultipleSkillPowerDimensions(attackRatio, maxHpRatio))
+            {
+                return "（" + FormatSkillPowerFormulaForParentheses(attackRatio, maxHpRatio) + "）";
+            }
+
+            return FormatSkillPowerFormula(attackRatio, maxHpRatio);
+        }
+
+        private static string BuildSkillPowerSentence(string prefix, float attackRatio, float maxHpRatio, string suffix)
+        {
+            var formula = FormatSkillPowerFormulaForSentence(attackRatio, maxHpRatio);
+            if (HasMultipleSkillPowerDimensions(attackRatio, maxHpRatio))
+            {
+                return prefix + formula + suffix;
+            }
+
+            return string.IsNullOrEmpty(suffix)
+                ? prefix + " " + formula
+                : prefix + " " + formula + " " + suffix;
+        }
+
+        private static string FormatSkillPowerFormulaForParentheses(float attackRatio, float maxHpRatio)
+        {
+            return FormatSkillPowerFormula(attackRatio, maxHpRatio).Replace("+", " + ");
+        }
+
+        private static string BuildSkillDamagePowerSentence(float attackRatio, float maxHpRatio, int hitCount)
+        {
+            hitCount = Mathf.Max(1, hitCount);
+            if (hitCount > 1)
+            {
+                return "造成" + hitCount + "段总计（" + FormatSkillPowerFormulaForParentheses(attackRatio, maxHpRatio * hitCount) + "）的伤害";
+            }
+
+            return BuildSkillPowerSentence("造成", attackRatio, maxHpRatio, "伤害");
+        }
+
+        private static float ResolveAvailableMaxHpDamageRatio(SkillRecord skill, int skillLevel)
+        {
+            var ratio = ResolveAvailableSelfMaxHpDamageRatio(skill, skillLevel);
+            if (skill == null || !SkillHasMechanic(skill, "TargetMaxHpDamage"))
+            {
+                return ratio;
+            }
+
+            if (TryGetSkillMechanicParamFloat(skill, "target_max_hp", out var targetRatio))
+            {
+                ratio += targetRatio;
+            }
+
+            return ratio;
+        }
+
+        private static float ResolveAvailableSelfMaxHpDamageRatio(SkillRecord skill, int skillLevel)
+        {
+            if (skill == null || !SkillHasMechanic(skill, "SelfMaxHpDamage"))
+            {
+                return 0f;
+            }
+
+            if (TryGetSkillMechanicParamFloat(skill, "self_max_hp_unlock_level", out var unlockLevel) && skillLevel < unlockLevel)
+            {
+                return 0f;
+            }
+
+            return TryResolveLeveledSkillMechanicParam(skill, "self_max_hp", skillLevel, out var ratio) ? ratio : 0f;
         }
 
         private static string NormalizeElement(string element)

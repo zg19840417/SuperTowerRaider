@@ -20,6 +20,11 @@
     "rows": 9
   },
   {
+    "sheet": "CharacterSkillBudgetAudit",
+    "file": "character_skill_budget_audit.json",
+    "rows": 1455
+  },
+  {
     "sheet": "CharacterInitRange",
     "file": "character_init_range.json",
     "rows": 784

@@ -13,6 +13,7 @@ REQUIRED_SHEETS = [
     "GlobalConfig",
     "CharacterModel",
     "CharacterSkillSlotOverride",
+    "CharacterSkillBudgetAudit",
     "CharacterInitRange",
     "CharacterAptitudeRange",
     "CharacterRatingWeight",
@@ -210,6 +211,7 @@ def validate_all(data):
         "GlobalConfig": ["Id"],
         "CharacterModel": ["Id"],
         "CharacterSkillSlotOverride": ["CharacterModelId"],
+        "CharacterSkillBudgetAudit": ["CharacterModelId", "AuditLevel"],
         "CharacterInitRange": ["Id"],
         "CharacterAptitudeRange": ["Id"],
         "CharacterRatingWeight": ["Id"],
@@ -320,6 +322,20 @@ def validate_all(data):
             validate_ref(errors, row, sheet, field, skill_ids, "Skill")
         if len(set(skill_slots)) != 3:
             errors.append(f"{sheet} row {row['_Row']} skill slots must contain exactly 3 unique skills")
+
+    for row in data["CharacterSkillBudgetAudit"]:
+        sheet = "CharacterSkillBudgetAudit"
+        validate_ref(errors, row, sheet, "CharacterModelId", character_ids, "CharacterModel")
+        for field in ["Skill1Id", "Skill2Id", "Skill3Id"]:
+            validate_ref(errors, row, sheet, field, skill_ids, "Skill")
+        if as_text(row.get("AuditStatus")) not in {"PASS", "WARN", "WARN_STARTER", "FAIL", "FEATURE_WARN", "FEATURE_REVIEW"}:
+            errors.append(f"{sheet} row {row['_Row']} invalid AuditStatus")
+        if as_text(row.get("IsStarterCore")).lower() not in {"true", "false"} and not isinstance(row.get("IsStarterCore"), bool):
+            errors.append(f"{sheet} row {row['_Row']} IsStarterCore must be true/false")
+        if not as_text(row.get("ExceptionCategory")):
+            errors.append(f"{sheet} row {row['_Row']} missing ExceptionCategory")
+        if as_text(row.get("AuditStatus")) in {"FEATURE_WARN", "FEATURE_REVIEW"} and not as_text(row.get("ExceptionPolicy")):
+            errors.append(f"{sheet} row {row['_Row']} feature exception missing ExceptionPolicy")
 
     for row in data["CharacterInitRange"]:
         for min_field, max_field in [("HpMin", "HpMax"), ("AtkMin", "AtkMax"), ("SpdMin", "SpdMax")]:
