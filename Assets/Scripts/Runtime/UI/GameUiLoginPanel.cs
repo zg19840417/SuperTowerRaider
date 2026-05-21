@@ -59,6 +59,7 @@ namespace SuperTower.Runtime.UI
 
             var background = CreatePanel(loginLayer, "LoginBackground", new Color(0.055f, 0.072f, 0.078f, 1f));
             Stretch(background);
+            background.GetComponent<Image>().raycastTarget = false;
             var hasBackgroundArt = AddLoginBackgroundArt(background);
             AddLoginBackdrop(background, hasBackgroundArt);
 
@@ -120,6 +121,7 @@ namespace SuperTower.Runtime.UI
             }
 
             var topShade = CreatePanel(parent, "LoginTopShade", new Color(0.030f, 0.039f, 0.046f, 0.64f));
+            topShade.GetComponent<Image>().raycastTarget = false;
             topShade.anchorMin = new Vector2(0f, 0.56f);
             topShade.anchorMax = new Vector2(1f, 1f);
             topShade.offsetMin = Vector2.zero;
@@ -129,6 +131,7 @@ namespace SuperTower.Runtime.UI
             AddLoginFlameWing(parent, "RightWing", new Vector2(0.56f, 0.16f), new Vector2(1f, 0.66f), new Color(0.55f, 0.08f, 0.050f, 0.82f));
 
             var bottom = CreatePanel(parent, "LoginBottomEmbers", new Color(0.22f, 0.055f, 0.026f, 0.82f));
+            bottom.GetComponent<Image>().raycastTarget = false;
             bottom.anchorMin = new Vector2(0f, 0f);
             bottom.anchorMax = new Vector2(1f, 0.18f);
             bottom.offsetMin = Vector2.zero;
@@ -141,7 +144,9 @@ namespace SuperTower.Runtime.UI
                 ember.anchorMax = ember.anchorMin;
                 ember.pivot = new Vector2(0.5f, 0.5f);
                 ember.sizeDelta = new Vector2(7f + i % 2 * 5f, 7f + i % 2 * 5f);
-                ember.GetComponent<Image>().sprite = GetBattleCardShapeSprite();
+                var emberImage = ember.GetComponent<Image>();
+                emberImage.sprite = GetBattleCardShapeSprite();
+                emberImage.raycastTarget = false;
             }
         }
 
@@ -152,8 +157,10 @@ namespace SuperTower.Runtime.UI
             wing.anchorMax = max;
             wing.offsetMin = Vector2.zero;
             wing.offsetMax = Vector2.zero;
-            wing.GetComponent<Image>().sprite = GetBattleCardShapeSprite();
-            wing.GetComponent<Image>().type = Image.Type.Sliced;
+            var wingImage = wing.GetComponent<Image>();
+            wingImage.sprite = GetBattleCardShapeSprite();
+            wingImage.type = Image.Type.Sliced;
+            wingImage.raycastTarget = false;
         }
 
         private void AddLoginTitle(RectTransform parent)
@@ -258,6 +265,7 @@ namespace SuperTower.Runtime.UI
             image.sprite = portrait;
             image.preserveAspect = true;
             image.color = new Color(1f, 1f, 1f, alpha);
+            image.raycastTarget = false;
 
             var shade = CreatePanel(host, "LoginPortraitShade", new Color(0f, 0f, 0f, 0.18f));
             Stretch(shade);
