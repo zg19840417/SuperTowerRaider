@@ -24,6 +24,20 @@ MAX_TOWER_ENEMY_LEVEL = 60
 MAX_TERRITORY_FLOOR = 50
 MAX_TOWER_STAGE = 300
 TOWER_MIN_ENEMY_POWER_MULTIPLIER = 0.5
+TOWER_EARLY_ENEMY_POWER_MULTIPLIERS = {
+    1: (0.78, 0.70),
+    2: (0.82, 0.74),
+    3: (0.86, 0.78),
+    4: (0.90, 0.82),
+    5: (0.94, 0.86),
+    6: (0.98, 0.90),
+    7: (1.02, 0.94),
+    8: (1.06, 0.98),
+    9: (1.10, 1.02),
+    10: (1.14, 1.06),
+    11: (1.18, 1.10),
+    12: (1.22, 1.14),
+}
 ORIGINAL_MEDIAN_LEVEL_HP_ATK_GROWTH_RATE = 0.0127
 TARGET_MEDIAN_LEVEL_HP_ATK_GROWTH_RATE = 0.02
 DECADE_LEVEL_HP_ATK_GROWTH_RATE = 0.10
@@ -7946,8 +7960,11 @@ def main():
         base_hp, base_atk = continuity_multipliers(tower_substage_count(stage), substage, "Tower")
         pressure = tower_encounter_pressure_multiplier(stage, encounter_type, enemy_level)
         gate = overlevel_gate_multiplier(enemy_level)
-        hp_multiplier = max(TOWER_MIN_ENEMY_POWER_MULTIPLIER, base_hp * pressure * gate)
-        atk_multiplier = max(TOWER_MIN_ENEMY_POWER_MULTIPLIER, base_atk * pressure * gate)
+        hp_floor, atk_floor = TOWER_EARLY_ENEMY_POWER_MULTIPLIERS.get(
+            stage,
+            (TOWER_MIN_ENEMY_POWER_MULTIPLIER, TOWER_MIN_ENEMY_POWER_MULTIPLIER))
+        hp_multiplier = max(hp_floor, base_hp * pressure * gate)
+        atk_multiplier = max(atk_floor, base_atk * pressure * gate)
         return round(hp_multiplier, 4), round(atk_multiplier, 4)
 
     for stage in range(1, MAX_TOWER_STAGE + 1):

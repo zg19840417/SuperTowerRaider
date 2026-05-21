@@ -480,7 +480,7 @@ namespace SuperTower.Runtime.Smoke
             for (var seed = 1; seed <= 200; seed++)
             {
                 var factory = new TowerBattleFactory(store, seed);
-                var setup = factory.CreateMonsterBattle(6, new System.Collections.Generic.List<CharacterInstance> { player });
+                var setup = factory.CreateMonsterBattle(6, 1, new System.Collections.Generic.List<CharacterInstance> { player });
                 var elite = setup.Enemies.Find(enemy => enemy.EnemyType == "精英");
                 if (elite == null)
                 {
@@ -490,8 +490,8 @@ namespace SuperTower.Runtime.Smoke
                 Require(setup.EncounterType == "Monster", "精英单位仍属于小怪战斗");
                 Require(GetEnemyUnitBudget(setup.Enemies) == 5, "含精英的小怪战仍应保持 5 单位预算");
                 Require(elite.Element == "Light" || elite.Element == "Dark", "精英怪应来自光/暗元素");
-                Require(Math.Abs(elite.HpStatMultiplier - 1.8f) <= 0.001f, "精英生命修正应为 2单位强度乘等级生命系数");
-                Require(Math.Abs(elite.AtkStatMultiplier - 1.08f) <= 0.001f, "精英攻击修正应为 1.5倍乘等级攻击系数");
+                Require(Math.Abs(elite.HpStatMultiplier - 1.96f) <= 0.001f, "精英生命修正应为 2倍身份倍率乘第 6 层小关系数");
+                Require(Math.Abs(elite.AtkStatMultiplier - 1.35f) <= 0.001f, "精英攻击修正应为 1.5倍身份倍率乘第 6 层小关系数");
                 Require(Math.Abs(elite.DefStatMultiplier - 1f) <= 0.001f, "精英历史防御倍率兼容字段应保持默认值");
                 Require(Math.Abs(elite.SpdStatMultiplier - 1f) <= 0.001f, "精英速度不应额外修正");
                 foreach (var enemy in setup.Enemies)
@@ -519,26 +519,26 @@ namespace SuperTower.Runtime.Smoke
             Require(setup.Enemies[0].EnemyType == "首领", "BOSS 战敌人类型应为首领");
             Require(setup.Enemies[0].ModelId.StartsWith("char_sw_", StringComparison.Ordinal), "BOSS 应来自复刻角色池");
             Require(setup.Enemies[0].Element == "Light" || setup.Enemies[0].Element == "Dark", "BOSS 只能是光或暗元素");
-            Require(Math.Abs(setup.Enemies[0].HpStatMultiplier - 0.82f) <= 0.001f, "第 1 层首领生命应为 2.5单位强度的 40% 乘等级生命系数");
-            Require(Math.Abs(setup.Enemies[0].AtkStatMultiplier - 0.42f) <= 0.001f, "第 1 层首领攻击应为 1.75倍攻击的 40% 乘等级攻击系数");
+            Require(Math.Abs(setup.Enemies[0].HpStatMultiplier - 0.78f) <= 0.001f, "第 1 层首领生命应为 2.5倍身份倍率、40% 早期修正和第 1 层小关系数");
+            Require(Math.Abs(setup.Enemies[0].AtkStatMultiplier - 0.49f) <= 0.001f, "第 1 层首领攻击应为 1.75倍身份倍率、40% 早期修正和第 1 层小关系数");
             Require(Math.Abs(setup.Enemies[0].DefStatMultiplier - 1f) <= 0.001f, "第 1 层首领历史防御倍率兼容字段应保持默认值");
             Require(Math.Abs(setup.Enemies[0].SpdStatMultiplier - 1f) <= 0.001f, "BOSS 速度不应额外修正");
             for (var i = 1; i < setup.Enemies.Count; i++)
             {
                 Require(setup.Enemies[i].EnemyType == "小怪", "BOSS 战随从应为小怪");
                 Require(setup.Enemies[i].Element != "Light" && setup.Enemies[i].Element != "Dark", "BOSS 战随从不能来自光/暗元素");
-                Require(Math.Abs(setup.Enemies[i].HpStatMultiplier - 0.328f) <= 0.001f, "第 1 层 BOSS 战随从应吃 40% 早期削弱和等级生命系数");
-                Require(Math.Abs(setup.Enemies[i].AtkStatMultiplier - 0.24f) <= 0.001f, "第 1 层 BOSS 战随从应吃 40% 早期削弱和等级攻击系数");
+                Require(Math.Abs(setup.Enemies[i].HpStatMultiplier - 0.312f) <= 0.001f, "第 1 层 BOSS 战随从应吃 40% 早期修正和第 1 层小关系数");
+                Require(Math.Abs(setup.Enemies[i].AtkStatMultiplier - 0.28f) <= 0.001f, "第 1 层 BOSS 战随从应吃 40% 早期修正和第 1 层小关系数");
                 Require(Math.Abs(setup.Enemies[i].DefStatMultiplier - 1f) <= 0.001f, "第 1 层 BOSS 战随从历史防御倍率兼容字段应保持默认值");
             }
 
             var stageSix = factory.CreateBossBattle(6, new System.Collections.Generic.List<CharacterInstance> { player });
             Require(stageSix.Enemies.Count == 3, "第 6 层 BOSS 战也应生成 1 个首领 + 2 个小怪");
-            Require(Math.Abs(stageSix.Enemies[0].HpStatMultiplier - 2.15f) <= 0.001f, "第 6 层首领生命应使用完整 2.5单位强度乘等级生命系数");
-            Require(Math.Abs(stageSix.Enemies[0].AtkStatMultiplier - 1.1375f) <= 0.001f, "第 6 层首领攻击应使用 1.75倍攻击强度乘等级攻击系数");
+            Require(Math.Abs(stageSix.Enemies[0].HpStatMultiplier - 2.45f) <= 0.001f, "第 6 层首领生命应使用完整 2.5倍身份倍率乘第 6 层小关系数");
+            Require(Math.Abs(stageSix.Enemies[0].AtkStatMultiplier - 1.575f) <= 0.001f, "第 6 层首领攻击应使用 1.75倍身份倍率乘第 6 层小关系数");
             Require(Math.Abs(stageSix.Enemies[0].DefStatMultiplier - 1f) <= 0.001f, "第 6 层首领历史防御倍率兼容字段应保持默认值");
-            Require(Math.Abs(stageSix.Enemies[1].HpStatMultiplier - 0.86f) <= 0.001f, "第 6 层 BOSS 战随从应为 1单位强度乘等级生命系数");
-            Require(Math.Abs(stageSix.Enemies[2].AtkStatMultiplier - 0.65f) <= 0.001f, "第 6 层 BOSS 战随从应为 1单位强度乘等级攻击系数");
+            Require(Math.Abs(stageSix.Enemies[1].HpStatMultiplier - 0.98f) <= 0.001f, "第 6 层 BOSS 战随从应为 1倍身份倍率乘第 6 层小关系数");
+            Require(Math.Abs(stageSix.Enemies[2].AtkStatMultiplier - 0.90f) <= 0.001f, "第 6 层 BOSS 战随从应为 1倍身份倍率乘第 6 层小关系数");
             Require(Math.Abs(stageSix.Enemies[1].DefStatMultiplier - 1f) <= 0.001f, "第 6 层 BOSS 战随从历史防御倍率兼容字段应保持默认值");
         }
 
