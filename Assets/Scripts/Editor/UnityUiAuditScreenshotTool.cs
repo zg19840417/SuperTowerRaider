@@ -33,6 +33,7 @@ namespace SuperTower.Editor
         static UnityUiAuditScreenshotTool()
         {
             EditorApplication.delayCall += TryStartFromRequest;
+            EditorApplication.update += TryStartFromRequest;
             EditorApplication.playModeStateChanged += OnPlayModeStateChanged;
         }
 
@@ -46,6 +47,11 @@ namespace SuperTower.Editor
 
         private static void TryStartFromRequest()
         {
+            if (running)
+            {
+                return;
+            }
+
             if (!File.Exists(RequestPath))
             {
                 return;
