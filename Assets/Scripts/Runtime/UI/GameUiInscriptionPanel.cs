@@ -190,7 +190,7 @@ namespace SuperTower.Runtime.UI
             var closeHit = closeHotZone.gameObject.AddComponent<Image>();
             closeHit.color = TransparentColor;
             closeHit.raycastTarget = true;
-            AddCardButton(closeHotZone, HideDetailModal);
+            AddCardButton(closeHotZone, maskAction ?? HideDetailModal);
             var closeText = AddText(closeHotZone, "×", 38, FontStyle.Bold, AccentColor, TextAnchor.MiddleCenter);
             Stretch(closeText.rectTransform);
             AddTextOutline(closeText);
