@@ -5082,29 +5082,23 @@ namespace SuperTower.Runtime.UI
 
         public void EnsureTowerAutomationRunning()
         {
-            if (!EnableMainWorldMap)
+            if (runtime == null
+                || runtime.State == null
+                || dungeonBattlePlaying
+                || loginScreenVisible
+                || battlePlaying
+                || activeBattle != null)
             {
-                if (runtime == null
-                    || runtime.State == null
-                    || dungeonBattlePlaying
-                    || loginScreenVisible
-                    || battlePlaying
-                    || activeBattle != null)
-                {
-                    return;
-                }
-
-                if (!autoMonsterRunning)
-                {
-                    StartAutomaticTowerRun();
-                    return;
-                }
-
-                EnsureBattleDriver();
                 return;
             }
 
-            RefreshAutoTowerUi();
+            if (!autoMonsterRunning)
+            {
+                StartAutomaticTowerRun();
+                return;
+            }
+
+            EnsureBattleDriver();
         }
 
         private void ResetCurrentStageRunForOnlineEntry()
