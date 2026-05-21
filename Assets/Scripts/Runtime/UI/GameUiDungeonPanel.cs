@@ -255,9 +255,11 @@ namespace SuperTower.Runtime.UI
             var maxStage = ResolveTowerMaxStage();
             var startStage = Math.Max(1, currentStage - 2);
             var endStage = Math.Min(maxStage, Math.Max(currentStage + 2, 5));
+            var stageSetId = GameDataStore.ResolveStageSetId(runtime.AutoTowers.GetCurrentTower(runtime.State));
             for (var stageId = startStage; stageId <= endStage; stageId++)
             {
-                if (!runtime.Store.TowerStageById.TryGetValue(stageId, out var stage))
+                var stageKey = GameDataStore.BuildTowerStageKey(stageSetId, stageId);
+                if (!runtime.Store.TowerStageBySetAndId.TryGetValue(stageKey, out var stage))
                 {
                     continue;
                 }
@@ -309,7 +311,7 @@ namespace SuperTower.Runtime.UI
         private void BuildTowerPreparePanel(RectTransform parent)
         {
             var state = runtime.State;
-            var stage = runtime.Store.TowerStageById[state.CurrentStage];
+            var stage = runtime.GetCurrentAutoTowerStage();
             var panel = CreatePanel(parent, "TowerPrepare", CardColor);
             SetLayout(panel, -1f, -1f, 1f, 1f);
             var layout = panel.gameObject.AddComponent<VerticalLayoutGroup>();

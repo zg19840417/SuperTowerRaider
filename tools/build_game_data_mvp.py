@@ -4450,9 +4450,10 @@ def main():
         "InscriptionBook": [["Id", "FamilyId", "Tier", "InscriptionType", "ResonanceId", "NameTextId", "DescTextId", "QualityId", "RuneRarity", "SlotNumber", "MainStat", "MainMin", "MainMax", "SubStatPool", "SubStatCount", "SellGold", "IconId", "Enabled", "Comment"]],
         "InscriptionResonance": [["Id", "InscriptionType", "NameTextId", "DescTextId", "Effect2", "Value2", "Effect4", "Value4", "RequiredPieces", "Enabled", "Comment"]],
         "StackableItemDefinition": [["Id", "NameTextId", "ItemType", "Element", "IconId", "SortOrder", "Enabled", "Comment"]],
-        "AutoTowerDefinition": [["Id", "NameTextId", "TowerType", "Element", "UnlockType", "UnlockTowerId", "UnlockStage", "MaxStage", "TeamPresetId", "RuleType", "RuleElement", "RewardMode", "MapNodeX", "MapNodeY", "IconId", "Enabled", "Comment"]],
-        "TowerStage": [["StageId", "NameTextId", "ProgressRequired", "EnemyPoolId", "BossGroupId", "RoundLimit", "Comment"]],
+        "AutoTowerDefinition": [["Id", "NameTextId", "TowerType", "Element", "UnlockType", "UnlockTowerId", "UnlockStage", "MaxStage", "TeamPresetId", "RuleType", "RuleElement", "RewardMode", "StageSetId", "MapNodeX", "MapNodeY", "IconId", "Enabled", "Comment"]],
+        "TowerStage": [["StageSetId", "StageId", "NameTextId", "ProgressRequired", "EnemyPoolId", "BossGroupId", "RoundLimit", "Comment"]],
         "TowerPowerTarget": [[
+            "StageSetId",
             "StageId",
             "ExpectedPlayerLevel",
             "ExpectedMemberCount",
@@ -4476,8 +4477,8 @@ def main():
             "BossRequiredTeamPower",
             "Comment",
         ]],
-        "TowerSubStage": [["StageId", "SubStageIndex", "EncounterType", "EnemyLevel", "EnemyHpMultiplier", "EnemyAtkMultiplier", "EnemyGroupId", "DropTableId", "Comment"]],
-        "TowerBossCharacterReward": [["StageId", "CharacterModelId", "Comment"]],
+        "TowerSubStage": [["StageSetId", "StageId", "SubStageIndex", "EncounterType", "EnemyLevel", "EnemyHpMultiplier", "EnemyAtkMultiplier", "EnemyGroupId", "DropTableId", "Comment"]],
+        "TowerBossCharacterReward": [["StageSetId", "StageId", "CharacterModelId", "Comment"]],
         "TowerEnemyPool": [["PoolId", "CharacterModelId", "MinLevel", "MaxLevel", "Weight", "MinCount", "MaxCount", "RowPreference", "Comment"]],
         "BossGroup": [["GroupId", "SlotIndex", "CharacterModelId", "Level", "Row", "Column", "StatMultiplier", "SkillOverride", "Comment"]],
         "DungeonDefinition": [["Id", "NameTextId", "DungeonType", "UnlockLegionReputation", "MaxStage", "TeamPresetId", "BackgroundId", "BossSpriteId", "ElementRule", "RewardMode", "Comment"]],
@@ -7648,22 +7649,22 @@ def main():
         sheets["StackableItemDefinition"].append([item_id, text_id, "Currency", element, icon_id, sort_order, "true", comment])
 
     auto_tower_defs = [
-        ("tower_origin", "起始之塔", "Origin", "", "Default", "", 0, 300, "team_tower_origin", "OriginRecover", "", "Origin", 50, 54, "auto_tower_origin", "默认开放训练塔"),
-        ("tower_water", "水晶潮汐塔", "Element", "Water", "TowerStage", "tower_origin", 20, 300, "team_tower_water", "ElementCounterBuff", "Wind", "Element", 25, 62, "auto_tower_water", "水元素塔，强化风元素角色"),
-        ("tower_fire", "赤炉烽火塔", "Element", "Fire", "TowerStage", "tower_origin", 20, 300, "team_tower_fire", "ElementCounterBuff", "Water", "Element", 74, 65, "auto_tower_fire", "火元素塔，强化水元素角色"),
-        ("tower_wind", "翠脉风车塔", "Element", "Wind", "TowerStage", "tower_origin", 20, 300, "team_tower_wind", "ElementCounterBuff", "Fire", "Element", 42, 78, "auto_tower_wind", "风元素塔，强化火元素角色"),
-        ("tower_light", "晨钟圣塔", "Element", "Light", "TowerStage", "tower_origin", 20, 300, "team_tower_light", "ElementCounterBuff", "Dark", "Element", 63, 82, "auto_tower_light", "光元素塔，强化暗元素角色"),
-        ("tower_dark", "黑曜回廊塔", "Element", "Dark", "TowerStage", "tower_origin", 20, 300, "team_tower_dark", "ElementCounterBuff", "Light", "Element", 82, 42, "auto_tower_dark", "暗元素塔，强化光元素角色"),
-        ("tower_water_giant", "水巨人王座", "Trial", "Water", "TowerStage", "tower_water", 20, 60, "team_tower_water_giant", "None", "", "Trial", 18, 33, "auto_tower_water_giant", "水考验塔，装备产出：祝福/复苏"),
-        ("tower_fire_dragon", "火龙熔巢", "Trial", "Fire", "TowerStage", "tower_fire", 20, 60, "team_tower_fire_dragon", "None", "", "Trial", 85, 30, "auto_tower_fire_dragon", "火考验塔，装备产出：猛攻/刀刃"),
-        ("tower_wind_punisher", "风惩罚者尖塔", "Trial", "Wind", "TowerStage", "tower_wind", 20, 60, "team_tower_wind_punisher", "None", "", "Trial", 35, 24, "auto_tower_wind_punisher", "风考验塔，装备产出：迅速/集中"),
-        ("tower_light_fortress", "光钢铁堡垒", "Trial", "Light", "TowerStage", "tower_light", 20, 60, "team_tower_light_fortress", "None", "", "Trial", 57, 20, "auto_tower_light_fortress", "光考验塔，装备产出：忍耐/守护"),
-        ("tower_dark_necropolis", "暗死亡墓园", "Trial", "Dark", "TowerStage", "tower_dark", 20, 60, "team_tower_dark_necropolis", "None", "", "Trial", 74, 18, "auto_tower_dark_necropolis", "暗考验塔，装备产出：反击/绝望"),
+        ("tower_origin", "起始之塔", "Origin", "", "Default", "", 0, 300, "team_tower_origin", "OriginRecover", "", "Origin", "stage_set_origin", 50, 54, "auto_tower_origin", "默认开放训练塔"),
+        ("tower_water", "水晶潮汐塔", "Element", "Water", "TowerStage", "tower_origin", 20, 300, "team_tower_water", "ElementCounterBuff", "Wind", "Element", "stage_set_element_water", 25, 62, "auto_tower_water", "水元素塔，强化风元素角色"),
+        ("tower_fire", "赤炉烽火塔", "Element", "Fire", "TowerStage", "tower_origin", 20, 300, "team_tower_fire", "ElementCounterBuff", "Water", "Element", "stage_set_element_fire", 74, 65, "auto_tower_fire", "火元素塔，强化水元素角色"),
+        ("tower_wind", "翠脉风车塔", "Element", "Wind", "TowerStage", "tower_origin", 20, 300, "team_tower_wind", "ElementCounterBuff", "Fire", "Element", "stage_set_element_wind", 42, 78, "auto_tower_wind", "风元素塔，强化火元素角色"),
+        ("tower_light", "晨钟圣塔", "Element", "Light", "TowerStage", "tower_origin", 20, 300, "team_tower_light", "ElementCounterBuff", "Dark", "Element", "stage_set_element_light", 63, 82, "auto_tower_light", "光元素塔，强化暗元素角色"),
+        ("tower_dark", "黑曜回廊塔", "Element", "Dark", "TowerStage", "tower_origin", 20, 300, "team_tower_dark", "ElementCounterBuff", "Light", "Element", "stage_set_element_dark", 82, 42, "auto_tower_dark", "暗元素塔，强化光元素角色"),
+        ("tower_water_giant", "水巨人王座", "Trial", "Water", "TowerStage", "tower_water", 20, 60, "team_tower_water_giant", "None", "", "Trial", "stage_set_trial_water_giant", 18, 33, "auto_tower_water_giant", "水考验塔，装备产出：祝福/复苏"),
+        ("tower_fire_dragon", "火龙熔巢", "Trial", "Fire", "TowerStage", "tower_fire", 20, 60, "team_tower_fire_dragon", "None", "", "Trial", "stage_set_trial_fire_dragon", 85, 30, "auto_tower_fire_dragon", "火考验塔，装备产出：猛攻/刀刃"),
+        ("tower_wind_punisher", "风惩罚者尖塔", "Trial", "Wind", "TowerStage", "tower_wind", 20, 60, "team_tower_wind_punisher", "None", "", "Trial", "stage_set_trial_wind_punisher", 35, 24, "auto_tower_wind_punisher", "风考验塔，装备产出：迅速/集中"),
+        ("tower_light_fortress", "光钢铁堡垒", "Trial", "Light", "TowerStage", "tower_light", 20, 60, "team_tower_light_fortress", "None", "", "Trial", "stage_set_trial_light_fortress", 57, 20, "auto_tower_light_fortress", "光考验塔，装备产出：忍耐/守护"),
+        ("tower_dark_necropolis", "暗死亡墓园", "Trial", "Dark", "TowerStage", "tower_dark", 20, 60, "team_tower_dark_necropolis", "None", "", "Trial", "stage_set_trial_dark_necropolis", 74, 18, "auto_tower_dark_necropolis", "暗考验塔，装备产出：反击/绝望"),
     ]
-    for tower_id, name, tower_type, element, unlock_type, unlock_tower_id, unlock_stage, max_stage, team_preset_id, rule_type, rule_element, reward_mode, map_x, map_y, icon_id, comment in auto_tower_defs:
+    for tower_id, name, tower_type, element, unlock_type, unlock_tower_id, unlock_stage, max_stage, team_preset_id, rule_type, rule_element, reward_mode, stage_set_id, map_x, map_y, icon_id, comment in auto_tower_defs:
         text_id = f"TXT_{tower_id.upper()}_NAME"
         text_rows.append([text_id, name, "", "自动挂机塔名称"])
-        sheets["AutoTowerDefinition"].append([tower_id, text_id, tower_type, element, unlock_type, unlock_tower_id, unlock_stage, max_stage, team_preset_id, rule_type, rule_element, reward_mode, map_x, map_y, icon_id, "true", comment])
+        sheets["AutoTowerDefinition"].append([tower_id, text_id, tower_type, element, unlock_type, unlock_tower_id, unlock_stage, max_stage, team_preset_id, rule_type, rule_element, reward_mode, stage_set_id, map_x, map_y, icon_id, "true", comment])
 
     core_enemy_elements = ["Water", "Fire", "Wind"]
     profession_order = ["Defense", "Attack", "Support"]
@@ -7674,16 +7675,41 @@ def main():
             if character[IDX_ELEMENT] == element and character[IDX_PROFESSION] == profession
         ]
 
-    def stage_enemy_pool(stage):
+    def stage_enemy_pool(stage, element_filter=None, secondary_elements=None, monster_bias=True):
         pool = []
-        for element in core_enemy_elements:
+        elements = [element_filter] if element_filter else list(core_enemy_elements)
+        for extra in secondary_elements or []:
+            if extra and extra not in elements:
+                elements.append(extra)
+        for element in elements:
             for profession in profession_order:
                 pool.extend([
                     character for character in normal_enemy_characters
                     if character[IDX_ELEMENT] == element and character[IDX_PROFESSION] == profession
                 ])
                 pool.extend(monsters_by(element, profession))
-        return pool
+        if not monster_bias and element_filter:
+            for element in core_enemy_elements:
+                if element == element_filter:
+                    continue
+                for profession in profession_order:
+                    pool.extend([
+                        character for character in normal_enemy_characters
+                        if character[IDX_ELEMENT] == element and character[IDX_PROFESSION] == profession
+                    ])
+        deduped = []
+        seen = set()
+        for character in pool:
+            if character[IDX_ID] in seen:
+                continue
+            seen.add(character[IDX_ID])
+            deduped.append(character)
+        return deduped
+
+    def stage_enemy_pool_has_coverage(pool):
+        professions = {character[IDX_PROFESSION] for character in pool}
+        elements = {character[IDX_ELEMENT] for character in pool}
+        return all(profession in professions for profession in profession_order) and bool(elements)
 
     def tower_enemy_pool_weight(character, stage):
         if character[IDX_IS_MONSTER] == "true":
@@ -7967,65 +7993,127 @@ def main():
         atk_multiplier = max(atk_floor, base_atk * pressure * gate)
         return round(hp_multiplier, 4), round(atk_multiplier, 4)
 
-    for stage in range(1, MAX_TOWER_STAGE + 1):
-        text_rows.append([f"TXT_STAGE_{stage}_NAME", f"第{stage}层", f"Stage {stage}", "塔层名称"])
-        gold_min = stage * 10
-        gold_max = stage * 10
-        difficulty_label, formation_label, boss_model_id, middle_ids, middle_labels, boss_skill_ids = stage_boss_plan[stage - 1]
-        round_limit = 18 if stage <= 15 else 22 if stage <= 45 else 26
-        substage_count = tower_substage_count(stage)
-        expected_team_power = expected_player_team_power(stage)
-        skill_levels = expected_skill_levels_for_level(stage)
-        monster_ratio = tower_target_ratio(stage, "Monster")
-        elite_ratio = tower_target_ratio(stage, "Elite")
-        boss_ratio = tower_target_ratio(stage, "Boss")
-        sheets["TowerPowerTarget"].append([
-            stage,
-            main_tower_max_enemy_level(stage),
-            expected_player_member_count_for_stage(stage),
-            skill_levels[0],
-            skill_levels[1],
-            skill_levels[2],
-            round(skill_rating_multiplier_for_level(stage), 4),
-            expected_unlocked_inscription_slots(stage),
-            expected_inscription_count(stage),
-            expected_inscription_quality(stage),
-            round(expected_inscription_rating_multiplier(stage), 4),
-            expected_family_prestige_level(stage),
-            round(expected_family_prestige_rating_multiplier(stage), 4),
-            round(expected_player_member_power(stage), 2),
-            round(expected_team_power, 2),
-            round(monster_ratio, 4),
-            round(elite_ratio, 4),
-            round(boss_ratio, 4),
-            round(expected_team_power * monster_ratio, 2),
-            round(expected_team_power * elite_ratio, 2),
-            round(expected_team_power * boss_ratio, 2),
-            "敌人强度按玩家预期成长反推",
-        ])
-        sheets["TowerStage"].append([stage, f"TXT_STAGE_{stage}_NAME", substage_count, f"pool_stage_{stage}", f"boss_stage_{stage}", round_limit, f"{formation_label} {difficulty_label}"])
-        max_enemy_level = max(tower_stage_slot_levels(stage))
-        for character in stage_enemy_pool(stage):
-            pool_comment = "三系己方角色小怪池候选" if character[IDX_IS_MONSTER] == "false" else "三系专用小怪池候选"
-            sheets["TowerEnemyPool"].append([f"pool_stage_{stage}", character[IDX_ID], 1, max_enemy_level, tower_enemy_pool_weight(character, stage), 1, 5, character[IDX_DEFAULT_ROW], pool_comment])
-        sheets["BossGroup"].append([f"boss_stage_{stage}", 1, boss_model_id, tower_stage_slot_levels(stage)[0], "Back", 2, tower_boss_group_stat_multiplier(stage), "", f"光暗复刻角色首领 {formation_label} {difficulty_label}"])
-        for substage in range(1, substage_count + 1):
-            encounter_type = tower_substage_type(stage, substage)
-            level = tower_substage_level(stage, substage)
-            drop_table_id = f"drop_{encounter_type.lower()}_stage_{stage}_sub_{substage}"
-            hp_mult, atk_mult = tower_substage_power_multipliers(stage, substage, encounter_type, level)
-            fixed_theme = fixed_tower_theme(stage, substage, encounter_type)
-            enemy_group_id = ""
-            comment = "连续小关配置"
-            if fixed_theme:
-                enemy_group_id = append_fixed_tower_group(stage, substage, encounter_type, fixed_theme[0], fixed_theme[1])
-                comment = f"固定敌阵：{fixed_theme[1]}"
-            sheets["TowerSubStage"].append([stage, substage, encounter_type, level, hp_mult, atk_mult, enemy_group_id, drop_table_id, comment])
+    trial_boss_models = {
+        "stage_set_trial_water_giant": "char_sw_water_giant_warrior",
+        "stage_set_trial_fire_dragon": "char_sw_fire_dragon",
+        "stage_set_trial_wind_punisher": "char_sw_wind_steel_commander",
+        "stage_set_trial_light_fortress": "char_sw_light_steel_commander",
+        "stage_set_trial_dark_necropolis": "char_sw_dark_death_knight",
+    }
+
+    def stage_set_pool_id(stage_set_id):
+        return f"pool_{stage_set_id}"
+
+    def stage_set_boss_group_id(stage_set_id, stage):
+        return f"boss_{stage_set_id}_stage_{stage}"
+
+    def stage_set_drop_table_id(stage_set_id, encounter_type, stage, substage):
+        return f"drop_{stage_set_id}_{encounter_type.lower()}_stage_{stage}_sub_{substage}"
+
+    def stage_set_fixed_group_id(stage_set_id, group_id):
+        return group_id if stage_set_id == "stage_set_origin" else f"{stage_set_id}_{group_id}"
+
+    def resolve_stage_set_boss_model(stage_set_id, stage, default_boss_model_id, element=None):
+        if stage_set_id in trial_boss_models:
+            return trial_boss_models[stage_set_id]
+        if element:
+            for character in boss_characters:
+                if character[IDX_ELEMENT] == element:
+                    return character[IDX_ID]
+            for character in normal_enemy_characters:
+                if character[IDX_ELEMENT] == element:
+                    return character[IDX_ID]
+        return default_boss_model_id
+
+    tower_stage_sets = [
+        ("stage_set_origin", "", MAX_TOWER_STAGE, "Origin", None, [], True, 1.0, "起始之塔"),
+        ("stage_set_element_water", "Water", MAX_TOWER_STAGE, "Element", "Water", ["Fire", "Wind"], False, 1.08, "水元素塔"),
+        ("stage_set_element_fire", "Fire", MAX_TOWER_STAGE, "Element", "Fire", ["Water", "Wind"], False, 1.08, "火元素塔"),
+        ("stage_set_element_wind", "Wind", MAX_TOWER_STAGE, "Element", "Wind", ["Water", "Fire"], False, 1.08, "风元素塔"),
+        ("stage_set_element_light", "Light", MAX_TOWER_STAGE, "Element", "Light", ["Water", "Fire", "Wind"], False, 1.10, "光元素塔"),
+        ("stage_set_element_dark", "Dark", MAX_TOWER_STAGE, "Element", "Dark", ["Water", "Fire", "Wind"], False, 1.10, "暗元素塔"),
+        ("stage_set_trial_water_giant", "Water", 60, "Trial", "Water", ["Wind"], True, 1.16, "水巨人考验塔"),
+        ("stage_set_trial_fire_dragon", "Fire", 60, "Trial", "Fire", ["Water"], True, 1.18, "火龙考验塔"),
+        ("stage_set_trial_wind_punisher", "Wind", 60, "Trial", "Wind", ["Fire"], True, 1.17, "风惩罚者考验塔"),
+        ("stage_set_trial_light_fortress", "Light", 60, "Trial", "Light", ["Water", "Wind"], True, 1.20, "光钢铁堡垒考验塔"),
+        ("stage_set_trial_dark_necropolis", "Dark", 60, "Trial", "Dark", ["Fire", "Water"], True, 1.20, "暗死亡考验塔"),
+    ]
+
+    generated_stage_set_pools = set()
+    for stage_set_id, stage_element, max_stage, stage_set_type, pool_element, secondary_elements, monster_bias, power_scale, stage_set_label in tower_stage_sets:
+        for stage in range(1, max_stage + 1):
+            stage_name_text_id = f"TXT_STAGE_{stage}_NAME" if stage_set_id == "stage_set_origin" else f"TXT_{stage_set_id.upper()}_STAGE_{stage}_NAME"
+            if stage_set_id == "stage_set_origin":
+                text_rows.append([stage_name_text_id, f"第{stage}层", f"Stage {stage}", "塔层名称"])
+            else:
+                text_rows.append([stage_name_text_id, f"{stage_set_label} 第{stage}层", f"{stage_set_label} Stage {stage}", "塔层名称"])
+            difficulty_label, formation_label, boss_model_id, middle_ids, middle_labels, boss_skill_ids = stage_boss_plan[(stage - 1) % len(stage_boss_plan)]
+            boss_model_id = resolve_stage_set_boss_model(stage_set_id, stage, boss_model_id, stage_element)
+            round_limit = 18 if stage <= 15 else 22 if stage <= 45 else 26
+            substage_count = tower_substage_count(stage)
+            expected_team_power = expected_player_team_power(stage)
+            skill_levels = expected_skill_levels_for_level(stage)
+            monster_ratio = tower_target_ratio(stage, "Monster")
+            elite_ratio = tower_target_ratio(stage, "Elite")
+            boss_ratio = tower_target_ratio(stage, "Boss")
+            sheets["TowerPowerTarget"].append([
+                stage_set_id,
+                stage,
+                main_tower_max_enemy_level(stage),
+                expected_player_member_count_for_stage(stage),
+                skill_levels[0],
+                skill_levels[1],
+                skill_levels[2],
+                round(skill_rating_multiplier_for_level(stage), 4),
+                expected_unlocked_inscription_slots(stage),
+                expected_inscription_count(stage),
+                expected_inscription_quality(stage),
+                round(expected_inscription_rating_multiplier(stage), 4),
+                expected_family_prestige_level(stage),
+                round(expected_family_prestige_rating_multiplier(stage), 4),
+                round(expected_player_member_power(stage), 2),
+                round(expected_team_power, 2),
+                round(monster_ratio, 4),
+                round(elite_ratio, 4),
+                round(boss_ratio, 4),
+                round(expected_team_power * monster_ratio, 2),
+                round(expected_team_power * elite_ratio, 2),
+                round(expected_team_power * boss_ratio, 2),
+                f"{stage_set_label} 敌人强度按玩家预期成长反推",
+            ])
+            pool_id = stage_set_pool_id(stage_set_id)
+            boss_group_id = stage_set_boss_group_id(stage_set_id, stage)
+            sheets["TowerStage"].append([stage_set_id, stage, stage_name_text_id, substage_count, pool_id, boss_group_id, round_limit, f"{stage_set_label} {formation_label} {difficulty_label}"])
+            max_enemy_level = max(tower_stage_slot_levels(stage))
+            if pool_id not in generated_stage_set_pools:
+                pool = stage_enemy_pool(stage, pool_element, secondary_elements, monster_bias)
+                if not stage_enemy_pool_has_coverage(pool):
+                    pool = stage_enemy_pool(stage)
+                for character in pool:
+                    pool_comment = f"{stage_set_label} 角色型小怪池候选" if character[IDX_IS_MONSTER] == "false" else f"{stage_set_label} 专用小怪池候选"
+                    sheets["TowerEnemyPool"].append([pool_id, character[IDX_ID], 1, 60, tower_enemy_pool_weight(character, min(max_stage, 60)), 1, 5, character[IDX_DEFAULT_ROW], pool_comment])
+                generated_stage_set_pools.add(pool_id)
+            boss_multiplier = tower_boss_group_stat_multiplier(stage) * power_scale
+            sheets["BossGroup"].append([boss_group_id, 1, boss_model_id, tower_stage_slot_levels(stage)[0], "Back", 2, round(boss_multiplier, 4), "", f"{stage_set_label} 首领 {formation_label} {difficulty_label}"])
+            for substage in range(1, substage_count + 1):
+                encounter_type = tower_substage_type(stage, substage)
+                level = tower_substage_level(stage, substage)
+                drop_table_id = stage_set_drop_table_id(stage_set_id, encounter_type, stage, substage)
+                hp_mult, atk_mult = tower_substage_power_multipliers(stage, substage, encounter_type, level)
+                hp_mult = round(hp_mult * power_scale, 4)
+                atk_mult = round(atk_mult * power_scale, 4)
+                fixed_theme = fixed_tower_theme(stage, substage, encounter_type) if stage_set_type == "Origin" else None
+                enemy_group_id = ""
+                comment = f"{stage_set_label} 连续小关配置"
+                if fixed_theme:
+                    enemy_group_id = stage_set_fixed_group_id(stage_set_id, append_fixed_tower_group(stage, substage, encounter_type, fixed_theme[0], fixed_theme[1]))
+                    comment = f"{stage_set_label} 固定敌阵：{fixed_theme[1]}"
+                sheets["TowerSubStage"].append([stage_set_id, stage, substage, encounter_type, level, hp_mult, atk_mult, enemy_group_id, drop_table_id, comment])
 
     sheets["TowerBossCharacterReward"].extend([
-        [2, "char_sw_wind_pixie", "第3人：风小仙子，新手引导补充辅助"],
-        [5, "char_sw_water_warbear", "第4人：水战熊，新手引导补充前排"],
-        [10, "char_sw_water_imp", "第5人：水小恶魔，新手引导补充水系输出"],
+        ["stage_set_origin", 2, "char_sw_wind_pixie", "第3人：风小仙子，新手引导补充辅助"],
+        ["stage_set_origin", 5, "char_sw_water_warbear", "第4人：水战熊，新手引导补充前排"],
+        ["stage_set_origin", 10, "char_sw_water_imp", "第5人：水小恶魔，新手引导补充水系输出"],
     ])
 
     dungeon_texts = {

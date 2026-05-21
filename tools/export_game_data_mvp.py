@@ -226,10 +226,10 @@ def validate_all(data):
         "InscriptionResonance": ["Id"],
         "StackableItemDefinition": ["Id"],
         "AutoTowerDefinition": ["Id"],
-        "TowerStage": ["StageId"],
-        "TowerPowerTarget": ["StageId"],
-        "TowerSubStage": ["StageId", "SubStageIndex"],
-        "TowerBossCharacterReward": ["StageId"],
+        "TowerStage": ["StageSetId", "StageId"],
+        "TowerPowerTarget": ["StageSetId", "StageId"],
+        "TowerSubStage": ["StageSetId", "StageId", "SubStageIndex"],
+        "TowerBossCharacterReward": ["StageSetId", "StageId"],
         "TowerEnemyPool": ["PoolId", "CharacterModelId"],
         "BossGroup": ["GroupId", "SlotIndex"],
         "DungeonDefinition": ["Id"],
@@ -263,12 +263,29 @@ def validate_all(data):
     stackable_item_ids = id_set(data, "StackableItemDefinition")
     auto_tower_ids = id_set(data, "AutoTowerDefinition")
     drop_table_ids = id_set(data, "DropTable", "DropTableId")
+    stage_set_ids = {
+        as_text(row.get("StageSetId"))
+        for row in data["TowerStage"]
+        if not is_blank(row.get("StageSetId"))
+    }
+    tower_stage_keys = {
+        (as_text(row.get("StageSetId")), int(row.get("StageId") or 0))
+        for row in data["TowerStage"]
+    }
     dungeon_ids = id_set(data, "DungeonDefinition")
     dungeon_stage_keys = {
         (as_text(row.get("DungeonId")), int(row.get("StageIndex") or 0))
         for row in data["DungeonStage"]
     }
     dungeon_group_ids = id_set(data, "DungeonEnemyGroup", "GroupId")
+
+    for row in data["AutoTowerDefinition"]:
+        validate_ref(errors, row, "AutoTowerDefinition", "NameTextId", language_ids, "LanguageText")
+        validate_ref(errors, row, "AutoTowerDefinition", "StageSetId", stage_set_ids, "TowerStage.StageSetId")
+        if as_text(row.get("TowerType")) not in {"Origin", "Element", "Trial"}:
+            errors.append(f"AutoTowerDefinition row {row['_Row']} invalid TowerType")
+        if as_text(row.get("RewardMode")) not in {"Origin", "Element", "Trial"}:
+            errors.append(f"AutoTowerDefinition row {row['_Row']} invalid RewardMode")
 
     for row in data["CharacterModel"]:
         sheet = "CharacterModel"
@@ -406,11 +423,14 @@ def validate_all(data):
     for row in data["TowerSubStage"]:
         if as_text(row.get("EncounterType")) not in {"Monster", "Elite", "Boss"}:
             errors.append(f"TowerSubStage row {row['_Row']} invalid EncounterType")
+        if (as_text(row.get("StageSetId")), int(row.get("StageId") or 0)) not in tower_stage_keys:
+            errors.append(f"TowerSubStage row {row['_Row']} missing TowerStage parent")
         enemy_group_id = as_text(row.get("EnemyGroupId"))
         if enemy_group_id:
             validate_ref(errors, row, "TowerSubStage", "EnemyGroupId", dungeon_group_ids, "DungeonEnemyGroup", allow_empty=True)
 
     for row in data["TowerBossCharacterReward"]:
+        validate_ref(errors, row, "TowerBossCharacterReward", "StageSetId", stage_set_ids, "TowerStage.StageSetId")
         validate_positive(errors, row, "TowerBossCharacterReward", "StageId")
         validate_ref(errors, row, "TowerBossCharacterReward", "CharacterModelId", character_ids, "CharacterModel")
         model = character_by_id.get(as_text(row.get("CharacterModelId")))
@@ -422,6 +442,11 @@ def validate_all(data):
     pool_counts = {}
     pool_professions = {}
     pool_elements = {}
+    pool_stage_sets = {}
+    for row in data["TowerStage"]:
+        pool_id = as_text(row.get("EnemyPoolId"))
+        if not is_blank(pool_id):
+            pool_stage_sets.setdefault(pool_id, set()).add(as_text(row.get("StageSetId")))
     for row in data["TowerEnemyPool"]:
         validate_ref(errors, row, "TowerEnemyPool", "CharacterModelId", character_ids, "CharacterModel")
         pool_id = as_text(row.get("PoolId"))
@@ -441,12 +466,21 @@ def validate_all(data):
         for profession in ["Defense", "Attack", "Support"]:
             if profession not in pool_professions.get(pool_id, set()):
                 errors.append(f"TowerEnemyPool {pool_id} missing profession {profession}")
-        for element in ["Water", "Fire", "Wind"]:
-            if element not in pool_elements.get(pool_id, set()):
-                errors.append(f"TowerEnemyPool {pool_id} missing element {element}")
+        elements = pool_elements.get(pool_id, set())
+        stage_sets = pool_stage_sets.get(pool_id, set())
+        if "stage_set_origin" in stage_sets:
+            for element in ["Water", "Fire", "Wind"]:
+                if element not in elements:
+                    errors.append(f"TowerEnemyPool {pool_id} missing element {element}")
+        elif not elements:
+            errors.append(f"TowerEnemyPool {pool_id} missing element candidates")
 
     boss_groups = {}
     boss_slots = set()
+    boss_group_stage_sets = {
+        as_text(row.get("BossGroupId")): as_text(row.get("StageSetId"))
+        for row in data["TowerStage"]
+    }
     for row in data["BossGroup"]:
         validate_ref(errors, row, "BossGroup", "CharacterModelId", character_ids, "CharacterModel")
         group_id = as_text(row.get("GroupId"))
@@ -455,7 +489,8 @@ def validate_all(data):
             errors.append(f"BossGroup duplicate position: {slot}")
         boss_slots.add(slot)
         model = character_by_id.get(as_text(row.get("CharacterModelId")))
-        if model is not None and as_text(model.get("Element")) not in {"Light", "Dark"}:
+        stage_set_id = boss_group_stage_sets.get(group_id, "")
+        if stage_set_id == "stage_set_origin" and model is not None and as_text(model.get("Element")) not in {"Light", "Dark"}:
             errors.append(f"BossGroup row {row['_Row']} must use Light/Dark boss template")
         boss_groups[group_id] = boss_groups.get(group_id, 0) + 1
     for group_id, count in boss_groups.items():

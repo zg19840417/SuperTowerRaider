@@ -50,9 +50,13 @@ namespace SuperTower.Runtime.Data
         public Dictionary<string, StackableItemDefinitionRecord> StackableItemDefinitionById { get; private set; }
         public Dictionary<string, AutoTowerDefinitionRecord> AutoTowerDefinitionById { get; private set; }
         public Dictionary<int, TowerStageRecord> TowerStageById { get; private set; }
+        public Dictionary<string, TowerStageRecord> TowerStageBySetAndId { get; private set; }
         public Dictionary<int, TowerPowerTargetRecord> TowerPowerTargetByStageId { get; private set; }
+        public Dictionary<string, TowerPowerTargetRecord> TowerPowerTargetBySetAndStageId { get; private set; }
         public Dictionary<string, TowerSubStageRecord> TowerSubStageByKey { get; private set; }
+        public Dictionary<string, TowerSubStageRecord> TowerSubStageBySetAndKey { get; private set; }
         public Dictionary<int, TowerBossCharacterRewardRecord> TowerBossCharacterRewardByStageId { get; private set; }
+        public Dictionary<string, TowerBossCharacterRewardRecord> TowerBossCharacterRewardBySetAndStageId { get; private set; }
         public Dictionary<string, List<TowerEnemyPoolRecord>> TowerEnemyPoolsByPoolId { get; private set; }
         public Dictionary<string, List<BossGroupRecord>> BossGroupsByGroupId { get; private set; }
         public Dictionary<string, DungeonDefinitionRecord> DungeonDefinitionById { get; private set; }
@@ -157,10 +161,14 @@ namespace SuperTower.Runtime.Data
             InscriptionResonanceById = BuildStringIndex(InscriptionResonances, item => item.Id);
             StackableItemDefinitionById = BuildStringIndex(StackableItemDefinitions, item => item.Id);
             AutoTowerDefinitionById = BuildStringIndex(AutoTowerDefinitions, item => item.Id);
-            TowerStageById = BuildIntIndex(TowerStages, item => item.StageId);
-            TowerPowerTargetByStageId = BuildIntIndex(TowerPowerTargets, item => item.StageId);
-            TowerSubStageByKey = BuildStringIndex(TowerSubStages, item => item.StageId + ":" + item.SubStageIndex);
-            TowerBossCharacterRewardByStageId = BuildIntIndex(TowerBossCharacterRewards, item => item.StageId);
+            TowerStageById = BuildIntIndex(FilterDefaultStageSet(TowerStages), item => item.StageId);
+            TowerStageBySetAndId = BuildStringIndex(TowerStages, item => BuildTowerStageKey(item.StageSetId, item.StageId));
+            TowerPowerTargetByStageId = BuildIntIndex(FilterDefaultStageSet(TowerPowerTargets), item => item.StageId);
+            TowerPowerTargetBySetAndStageId = BuildStringIndex(TowerPowerTargets, item => BuildTowerStageKey(item.StageSetId, item.StageId));
+            TowerSubStageByKey = BuildStringIndex(FilterDefaultStageSet(TowerSubStages), item => item.StageId + ":" + item.SubStageIndex);
+            TowerSubStageBySetAndKey = BuildStringIndex(TowerSubStages, item => BuildTowerSubStageKey(item.StageSetId, item.StageId, item.SubStageIndex));
+            TowerBossCharacterRewardByStageId = BuildIntIndex(FilterDefaultStageSet(TowerBossCharacterRewards), item => item.StageId);
+            TowerBossCharacterRewardBySetAndStageId = BuildStringIndex(TowerBossCharacterRewards, item => BuildTowerStageKey(item.StageSetId, item.StageId));
             TowerEnemyPoolsByPoolId = BuildStringGroup(TowerEnemyPools, item => item.PoolId);
             BossGroupsByGroupId = BuildStringGroup(BossGroups, item => item.GroupId);
             DungeonDefinitionById = BuildStringIndex(DungeonDefinitions, item => item.Id);
@@ -262,6 +270,84 @@ namespace SuperTower.Runtime.Data
             }
 
             return result.ToArray();
+        }
+
+        public static string ResolveStageSetId(AutoTowerDefinitionRecord tower)
+        {
+            return tower == null || string.IsNullOrWhiteSpace(tower.StageSetId)
+                ? "stage_set_origin"
+                : tower.StageSetId;
+        }
+
+        public static string BuildTowerStageKey(string stageSetId, int stageId)
+        {
+            return (string.IsNullOrWhiteSpace(stageSetId) ? "stage_set_origin" : stageSetId) + ":" + stageId;
+        }
+
+        public static string BuildTowerSubStageKey(string stageSetId, int stageId, int subStageIndex)
+        {
+            return BuildTowerStageKey(stageSetId, stageId) + ":" + subStageIndex;
+        }
+
+        private static List<TowerStageRecord> FilterDefaultStageSet(IEnumerable<TowerStageRecord> items)
+        {
+            var result = new List<TowerStageRecord>();
+            foreach (var item in items)
+            {
+                if (item != null && ResolveStageSetIdValue(item.StageSetId) == "stage_set_origin")
+                {
+                    result.Add(item);
+                }
+            }
+
+            return result;
+        }
+
+        private static List<TowerPowerTargetRecord> FilterDefaultStageSet(IEnumerable<TowerPowerTargetRecord> items)
+        {
+            var result = new List<TowerPowerTargetRecord>();
+            foreach (var item in items)
+            {
+                if (item != null && ResolveStageSetIdValue(item.StageSetId) == "stage_set_origin")
+                {
+                    result.Add(item);
+                }
+            }
+
+            return result;
+        }
+
+        private static List<TowerSubStageRecord> FilterDefaultStageSet(IEnumerable<TowerSubStageRecord> items)
+        {
+            var result = new List<TowerSubStageRecord>();
+            foreach (var item in items)
+            {
+                if (item != null && ResolveStageSetIdValue(item.StageSetId) == "stage_set_origin")
+                {
+                    result.Add(item);
+                }
+            }
+
+            return result;
+        }
+
+        private static List<TowerBossCharacterRewardRecord> FilterDefaultStageSet(IEnumerable<TowerBossCharacterRewardRecord> items)
+        {
+            var result = new List<TowerBossCharacterRewardRecord>();
+            foreach (var item in items)
+            {
+                if (item != null && ResolveStageSetIdValue(item.StageSetId) == "stage_set_origin")
+                {
+                    result.Add(item);
+                }
+            }
+
+            return result;
+        }
+
+        private static string ResolveStageSetIdValue(string stageSetId)
+        {
+            return string.IsNullOrWhiteSpace(stageSetId) ? "stage_set_origin" : stageSetId;
         }
 
         private static Dictionary<int, T> BuildIntIndex<T>(IEnumerable<T> items, Func<T, int> keySelector)

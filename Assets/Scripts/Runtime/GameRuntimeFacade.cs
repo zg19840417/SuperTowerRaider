@@ -196,6 +196,21 @@ namespace SuperTower.Runtime
             return TowerProgress.CreateStageRunPlan(State);
         }
 
+        public TowerStageRecord GetCurrentAutoTowerStage()
+        {
+            EnsureState();
+            AutoTowers.EnsureCurrentTower(State);
+            var tower = AutoTowers.GetCurrentTower(State);
+            var stageSetId = GameDataStore.ResolveStageSetId(tower);
+            var key = GameDataStore.BuildTowerStageKey(stageSetId, State.CurrentStage);
+            if (!Store.TowerStageBySetAndId.TryGetValue(key, out var stage))
+            {
+                throw new InvalidOperationException("缺少当前自动塔层配置：" + key);
+            }
+
+            return stage;
+        }
+
         public void BeginTowerStageRun()
         {
             EnsureState();

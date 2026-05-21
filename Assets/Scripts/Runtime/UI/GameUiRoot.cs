@@ -2424,8 +2424,7 @@ namespace SuperTower.Runtime.UI
 
         private void BuildTowerPanel(RectTransform parent)
         {
-            var state = runtime.State;
-            var stage = runtime.Store.TowerStageById[state.CurrentStage];
+            var stage = runtime.GetCurrentAutoTowerStage();
             var splitRoot = CreatePanel(parent, "TowerSplitRoot", PanelColor);
             SetLayout(splitRoot, -1f, -1f, 1f, 1f);
 
@@ -2463,7 +2462,7 @@ namespace SuperTower.Runtime.UI
             }
             else if (ShouldShowTowerBottomWorldMap())
             {
-                var stage = runtime.Store.TowerStageById[runtime.State.CurrentStage];
+                var stage = runtime.GetCurrentAutoTowerStage();
                 BuildWorldMapModule(battleStatsPanelHost, stage);
             }
 
@@ -3891,7 +3890,7 @@ namespace SuperTower.Runtime.UI
                 return;
             }
 
-            var stage = runtime.Store.TowerStageById[runtime.State.CurrentStage];
+            var stage = runtime.GetCurrentAutoTowerStage();
             OpenModalLayer();
 
             var mask = CreatePanel(modalLayer, "StoryArchiveMask", new Color(0f, 0f, 0f, 0.58f));

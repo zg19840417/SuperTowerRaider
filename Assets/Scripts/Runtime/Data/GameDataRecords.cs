@@ -243,6 +243,7 @@ namespace SuperTower.Runtime.Data
         public string RuleType;
         public string RuleElement;
         public string RewardMode;
+        public string StageSetId;
         public int MapNodeX;
         public int MapNodeY;
         public string IconId;
@@ -252,6 +253,7 @@ namespace SuperTower.Runtime.Data
     [Serializable]
     public sealed class TowerStageRecord
     {
+        public string StageSetId;
         public int StageId;
         public string NameTextId;
         public int ProgressRequired;
@@ -276,6 +278,7 @@ namespace SuperTower.Runtime.Data
     [Serializable]
     public sealed class TowerPowerTargetRecord
     {
+        public string StageSetId;
         public int StageId;
         public int ExpectedPlayerLevel;
         public int ExpectedMemberCount;
@@ -302,6 +305,7 @@ namespace SuperTower.Runtime.Data
     [Serializable]
     public sealed class TowerSubStageRecord
     {
+        public string StageSetId;
         public int StageId;
         public int SubStageIndex;
         public string EncounterType;
@@ -315,6 +319,7 @@ namespace SuperTower.Runtime.Data
     [Serializable]
     public sealed class TowerBossCharacterRewardRecord
     {
+        public string StageSetId;
         public int StageId;
         public string CharacterModelId;
     }

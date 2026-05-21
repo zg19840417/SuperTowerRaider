@@ -295,7 +295,7 @@ namespace SuperTower.Runtime.UI
                 ClearChildren(battleStatsPanelHost);
                 if (ShouldShowTowerBottomWorldMap())
                 {
-                    var stage = runtime.Store.TowerStageById[runtime.State.CurrentStage];
+                    var stage = runtime.GetCurrentAutoTowerStage();
                     BuildWorldMapModule(battleStatsPanelHost, stage);
                 }
 

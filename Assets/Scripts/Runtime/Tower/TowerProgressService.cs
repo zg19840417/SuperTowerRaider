@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using SuperTower.Runtime.Battle;
 using SuperTower.Runtime.Characters;
+using SuperTower.Runtime.Data;
 using SuperTower.Runtime.Player;
 using SuperTower.Runtime.Rewards;
 
@@ -24,7 +25,7 @@ namespace SuperTower.Runtime.Tower
 
         public TowerRunResult RunMonsterBattle(PlayerRuntimeState state)
         {
-            var setup = battleFactory.CreateMonsterBattle(state.CurrentStage, state.StageProgress, GetTeam(state));
+            var setup = battleFactory.CreateMonsterBattle(GetCurrentStageSetId(state), state.CurrentStage, state.StageProgress, GetTeam(state));
             ApplyCurrentTowerBattleRules(state, setup);
             ApplyCarryover(state, setup);
             var battle = battleFactory.Simulate(setup);
@@ -35,7 +36,7 @@ namespace SuperTower.Runtime.Tower
 
         public TowerRunResult CreateMonsterBattle(PlayerRuntimeState state)
         {
-            var setup = battleFactory.CreateMonsterBattle(state.CurrentStage, state.StageProgress, GetTeam(state));
+            var setup = battleFactory.CreateMonsterBattle(GetCurrentStageSetId(state), state.CurrentStage, state.StageProgress, GetTeam(state));
             ApplyCurrentTowerBattleRules(state, setup);
             ApplyCarryover(state, setup);
             var battle = battleFactory.Simulate(setup);
@@ -55,7 +56,7 @@ namespace SuperTower.Runtime.Tower
                 return new TowerRunResult { BossLocked = true };
             }
 
-            var setup = battleFactory.CreateBossBattle(state.CurrentStage, state.StageProgress, GetTeam(state));
+            var setup = battleFactory.CreateBossBattle(GetCurrentStageSetId(state), state.CurrentStage, state.StageProgress, GetTeam(state));
             ApplyCurrentTowerBattleRules(state, setup);
             ApplyCarryover(state, setup);
             var battle = battleFactory.Simulate(setup);
@@ -70,7 +71,7 @@ namespace SuperTower.Runtime.Tower
                 return new TowerRunResult { BossLocked = true };
             }
 
-            var setup = battleFactory.CreateBossBattle(state.CurrentStage, state.StageProgress, GetTeam(state));
+            var setup = battleFactory.CreateBossBattle(GetCurrentStageSetId(state), state.CurrentStage, state.StageProgress, GetTeam(state));
             ApplyCurrentTowerBattleRules(state, setup);
             ApplyCarryover(state, setup);
             var battle = battleFactory.Simulate(setup);
@@ -109,8 +110,8 @@ namespace SuperTower.Runtime.Tower
             {
                 var encounterType = TowerStageRoute.GetEncounterType(stageId, completed);
                 var setup = encounterType == TowerStageRoute.EncounterBoss
-                    ? battleFactory.CreateBossBattle(stageId, completed, team)
-                    : battleFactory.CreateMonsterBattle(stageId, completed, team);
+                    ? battleFactory.CreateBossBattle(GetCurrentStageSetId(state), stageId, completed, team)
+                    : battleFactory.CreateMonsterBattle(GetCurrentStageSetId(state), stageId, completed, team);
                 ApplyCurrentTowerBattleRules(state, setup);
                 ApplyCarryover(setup, carryoverHp, carryoverBuffs);
                 var battle = battleFactory.Simulate(setup);
@@ -256,6 +257,11 @@ namespace SuperTower.Runtime.Tower
                 character.HpStatMultiplier = Math.Max(0f, character.HpStatMultiplier) + 0.30f;
                 character.AtkStatMultiplier = Math.Max(0f, character.AtkStatMultiplier) + 0.30f;
             }
+        }
+
+        private string GetCurrentStageSetId(PlayerRuntimeState state)
+        {
+            return GameDataStore.ResolveStageSetId(autoTowers.GetCurrentTower(state));
         }
 
         private void ApplyPostBattleRecoveryIfNeeded(PlayerRuntimeState state, BattleResult battle)

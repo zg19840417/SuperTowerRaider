@@ -43,16 +43,21 @@ namespace SuperTower.Runtime.Tower
 
         public TowerBattleSetup CreateMonsterBattle(int stageId, int completedSubStages, List<CharacterInstance> players)
         {
-            var stage = GetStage(stageId);
+            return CreateMonsterBattle("stage_set_origin", stageId, completedSubStages, players);
+        }
+
+        public TowerBattleSetup CreateMonsterBattle(string stageSetId, int stageId, int completedSubStages, List<CharacterInstance> players)
+        {
+            var stage = GetStage(stageSetId, stageId);
             var pool = GetEnemyPool(stage);
             var encounterType = TowerStageRoute.GetEncounterType(stage.StageId, completedSubStages);
             if (encounterType == TowerStageRoute.EncounterBoss)
             {
-                return CreateBossBattle(stageId, completedSubStages, players);
+                return CreateBossBattle(stageSetId, stageId, completedSubStages, players);
             }
 
             var encounterLevel = TowerStageRoute.GetEncounterLevel(stage.StageId, completedSubStages);
-            var subStage = GetSubStage(stage.StageId, completedSubStages + 1);
+            var subStage = GetSubStage(stageSetId, stage.StageId, completedSubStages + 1);
             var enemies = CreateFixedTowerEnemies(stage.StageId, subStage);
             if (enemies == null)
             {
@@ -71,11 +76,16 @@ namespace SuperTower.Runtime.Tower
 
         public TowerBattleSetup CreateBossBattle(int stageId, int completedSubStages, List<CharacterInstance> players)
         {
-            var stage = GetStage(stageId);
+            return CreateBossBattle("stage_set_origin", stageId, completedSubStages, players);
+        }
+
+        public TowerBattleSetup CreateBossBattle(string stageSetId, int stageId, int completedSubStages, List<CharacterInstance> players)
+        {
+            var stage = GetStage(stageSetId, stageId);
             var group = GetBossGroup(stage);
             var pool = GetEnemyPool(stage);
             var encounterLevel = TowerStageRoute.GetEncounterLevel(stage.StageId, completedSubStages);
-            var subStage = GetSubStage(stage.StageId, completedSubStages + 1);
+            var subStage = GetSubStage(stageSetId, stage.StageId, completedSubStages + 1);
             var enemies = CreateFixedTowerEnemies(stage.StageId, subStage) ?? CreateBossEnemies(stage.StageId, encounterLevel, group, pool);
             ApplySubStageEnemyMultiplier(enemies, subStage);
             return CreateSetup(stage, completedSubStages + 1, encounterLevel, players, enemies, TowerStageRoute.EncounterBoss);
@@ -490,6 +500,17 @@ namespace SuperTower.Runtime.Tower
             return stage;
         }
 
+        private TowerStageRecord GetStage(string stageSetId, int stageId)
+        {
+            var key = GameDataStore.BuildTowerStageKey(stageSetId, stageId);
+            if (!store.TowerStageBySetAndId.TryGetValue(key, out var stage))
+            {
+                throw new InvalidOperationException("缺少塔层配置：" + key);
+            }
+
+            return stage;
+        }
+
         private List<TowerEnemyPoolRecord> GetEnemyPool(TowerStageRecord stage)
         {
             if (!store.TowerEnemyPoolsByPoolId.TryGetValue(stage.EnemyPoolId, out var pool) || pool.Count == 0)
@@ -514,6 +535,17 @@ namespace SuperTower.Runtime.Tower
         {
             var key = stageId + ":" + subStageIndex;
             if (!store.TowerSubStageByKey.TryGetValue(key, out var subStage))
+            {
+                throw new InvalidOperationException("Missing tower substage: " + key);
+            }
+
+            return subStage;
+        }
+
+        private TowerSubStageRecord GetSubStage(string stageSetId, int stageId, int subStageIndex)
+        {
+            var key = GameDataStore.BuildTowerSubStageKey(stageSetId, stageId, subStageIndex);
+            if (!store.TowerSubStageBySetAndKey.TryGetValue(key, out var subStage))
             {
                 throw new InvalidOperationException("Missing tower substage: " + key);
             }

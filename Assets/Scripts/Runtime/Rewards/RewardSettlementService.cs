@@ -29,7 +29,7 @@ namespace SuperTower.Runtime.Rewards
 
         public bool CanChallengeBoss(PlayerRuntimeState state)
         {
-            var stage = GetStage(state.CurrentStage);
+            var stage = GetStage(state);
             return !state.TowerNextStageReady
                 && state.StageProgress >= GetBossProgressRequirement(stage);
         }
@@ -44,8 +44,8 @@ namespace SuperTower.Runtime.Rewards
                 return new RewardResult();
             }
 
-            var stage = GetStage(state.CurrentStage);
-            var subStage = GetSubStage(state.CurrentStage, state.StageProgress);
+            var stage = GetStage(state);
+            var subStage = GetSubStage(state, state.StageProgress);
             var firstClearReward = MarkTowerSubStageRewardClaimed(state, subStage);
             SaveBattleCarryover(state, battleResult);
             var bossProgress = GetBossProgressRequirement(stage);
@@ -80,8 +80,8 @@ namespace SuperTower.Runtime.Rewards
                 return new RewardResult();
             }
 
-            var stage = GetStage(state.CurrentStage);
-            var subStage = GetSubStage(state.CurrentStage, state.StageProgress);
+            var stage = GetStage(state);
+            var subStage = GetSubStage(state, state.StageProgress);
             var firstClearReward = MarkTowerSubStageRewardClaimed(state, subStage);
             var result = GrantBossRewards(state, stage, subStage, firstClearReward);
             autoTowers.MarkCurrentStageCleared(state);
@@ -290,7 +290,7 @@ namespace SuperTower.Runtime.Rewards
 
             if (firstClearReward)
             {
-                TryGrantBossCharacter(state, result, stage.StageId);
+                TryGrantBossCharacter(state, result, stage.StageSetId, stage.StageId);
             }
             return result;
         }
@@ -606,9 +606,9 @@ namespace SuperTower.Runtime.Rewards
             return books[random.Next(books.Count)];
         }
 
-        private void TryGrantBossCharacter(PlayerRuntimeState state, RewardResult result, int stageId)
+        private void TryGrantBossCharacter(PlayerRuntimeState state, RewardResult result, string stageSetId, int stageId)
         {
-            var selected = PickBossRewardCharacterModel(stageId);
+            var selected = PickBossRewardCharacterModel(stageSetId, stageId);
             if (selected == null)
             {
                 return;
@@ -674,9 +674,10 @@ namespace SuperTower.Runtime.Rewards
             return CharacterQuality.N;
         }
 
-        private CharacterModelRecord PickBossRewardCharacterModel(int stageId)
+        private CharacterModelRecord PickBossRewardCharacterModel(string stageSetId, int stageId)
         {
-            if (!store.TowerBossCharacterRewardByStageId.TryGetValue(stageId, out var reward)
+            var key = GameDataStore.BuildTowerStageKey(stageSetId, stageId);
+            if (!store.TowerBossCharacterRewardBySetAndStageId.TryGetValue(key, out var reward)
                 || reward == null
                 || string.IsNullOrWhiteSpace(reward.CharacterModelId))
             {
@@ -852,20 +853,25 @@ namespace SuperTower.Runtime.Rewards
             return max <= min ? min : random.Next(min, max + 1);
         }
 
-        private TowerStageRecord GetStage(int stageId)
+        private TowerStageRecord GetStage(PlayerRuntimeState state)
         {
-            if (!store.TowerStageById.TryGetValue(stageId, out var stage))
+            var stageSetId = GameDataStore.ResolveStageSetId(autoTowers.GetCurrentTower(state));
+            var stageId = state == null ? 1 : state.CurrentStage;
+            var key = GameDataStore.BuildTowerStageKey(stageSetId, stageId);
+            if (!store.TowerStageBySetAndId.TryGetValue(key, out var stage))
             {
-                throw new InvalidOperationException("Missing tower stage config: " + stageId);
+                throw new InvalidOperationException("Missing tower stage config: " + key);
             }
 
             return stage;
         }
 
-        private TowerSubStageRecord GetSubStage(int stageId, int completedSubStages)
+        private TowerSubStageRecord GetSubStage(PlayerRuntimeState state, int completedSubStages)
         {
-            var key = stageId + ":" + (completedSubStages + 1);
-            if (!store.TowerSubStageByKey.TryGetValue(key, out var subStage))
+            var stageSetId = GameDataStore.ResolveStageSetId(autoTowers.GetCurrentTower(state));
+            var stageId = state == null ? 1 : state.CurrentStage;
+            var key = GameDataStore.BuildTowerSubStageKey(stageSetId, stageId, completedSubStages + 1);
+            if (!store.TowerSubStageBySetAndKey.TryGetValue(key, out var subStage))
             {
                 throw new InvalidOperationException("Missing tower sub-stage config: " + key);
             }

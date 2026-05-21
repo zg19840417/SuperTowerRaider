@@ -35,6 +35,7 @@ namespace SuperTower.Runtime.Smoke
             RunCase(result, "Defense monsters stay front row", TestDefenseMonstersStayFrontRow);
             RunCase(result, "Enemy unit scaling", TestEnemyUnitScaling);
             RunCase(result, "Encounter generation and rewards", TestEncounterGenerationAndRewards);
+            RunCase(result, "World map towers use independent stage sets", TestWorldMapTowersUseIndependentStageSets);
             RunCase(result, "Boss encounter shape", RequireBossEncounterShape);
             RunCase(result, "Tutorial reward characters and battle tags", TestTutorialMilestones);
             RunCase(result, "声望与金币培养", TestLegionReputationAndTraining);
@@ -703,6 +704,26 @@ namespace SuperTower.Runtime.Smoke
 
             Require(eliteSetup.Enemies.Exists(enemy => enemy.EnemyType == "精英" && enemy.Profession == RuntimeGameRules.ProfessionAllRound), "精英单位应被设为全能职业");
             Require(bossSetup.Enemies.Exists(enemy => enemy.EnemyType == "首领" && enemy.Profession == RuntimeGameRules.ProfessionAllRound), "首领单位应被设为全能职业");
+        }
+
+        private void TestWorldMapTowersUseIndependentStageSets()
+        {
+            foreach (var tower in store.AutoTowerDefinitions)
+            {
+                Require(!string.IsNullOrWhiteSpace(tower.StageSetId), "自动塔应配置 StageSetId: " + tower.Id);
+                var stageKey = GameDataStore.BuildTowerStageKey(tower.StageSetId, 1);
+                Require(store.TowerStageBySetAndId.ContainsKey(stageKey), "自动塔缺少第 1 层关卡组: " + tower.Id);
+                var subStageKey = GameDataStore.BuildTowerSubStageKey(tower.StageSetId, 1, 1);
+                Require(store.TowerSubStageBySetAndKey.ContainsKey(subStageKey), "自动塔缺少第 1 层第 1 小关: " + tower.Id);
+            }
+
+            var player = CreateBattleTestCharacter("tower_stage_set_player", "Defense", "Water", 1000, 100, 100);
+            var factory = new TowerBattleFactory(store, 1001);
+            var origin = factory.CreateBossBattle("stage_set_origin", 1, 1, new List<CharacterInstance> { player });
+            var waterTrial = factory.CreateBossBattle("stage_set_trial_water_giant", 1, 1, new List<CharacterInstance> { player });
+            Require(origin.Stage.StageSetId == "stage_set_origin", "起始塔应使用起始关卡组");
+            Require(waterTrial.Stage.StageSetId == "stage_set_trial_water_giant", "水巨人考验塔应使用专属关卡组");
+            Require(origin.Enemies[0].ModelId != waterTrial.Enemies[0].ModelId, "考验塔首领不应复用起始塔第 1 层首领");
         }
 
         private void TestDefaultTargetPriority()

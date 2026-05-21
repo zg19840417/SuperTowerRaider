@@ -2,7 +2,7 @@
   {
     "sheet": "LanguageText",
     "file": "language_text.json",
-    "rows": 13116
+    "rows": 14916
   },
   {
     "sheet": "GlobalConfig",
@@ -87,17 +87,17 @@
   {
     "sheet": "TowerStage",
     "file": "tower_stage.json",
-    "rows": 300
+    "rows": 2100
   },
   {
     "sheet": "TowerPowerTarget",
     "file": "tower_power_target.json",
-    "rows": 300
+    "rows": 2100
   },
   {
     "sheet": "TowerSubStage",
     "file": "tower_sub_stage.json",
-    "rows": 1187
+    "rows": 8257
   },
   {
     "sheet": "TowerBossCharacterReward",
@@ -107,12 +107,12 @@
   {
     "sheet": "TowerEnemyPool",
     "file": "tower_enemy_pool.json",
-    "rows": 141300
+    "rows": 4395
   },
   {
     "sheet": "BossGroup",
     "file": "boss_group.json",
-    "rows": 300
+    "rows": 2100
   },
   {
     "sheet": "DungeonDefinition",
