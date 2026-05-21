@@ -1461,13 +1461,13 @@ namespace SuperTower.Runtime.UI
 
         private void BuildSettingsPanel(RectTransform parent)
         {
-            AddSectionHeader(parent, Tr("TXT_UI_SETTINGS"), "settings");
+            AddPlainSectionHeader(parent, Tr("TXT_UI_SETTINGS"));
 
             var shell = CreateContainer(parent, "SettingsMenuShell");
-            SetFixedHeightLayout(shell, 650f);
+            SetFixedHeightLayout(shell, 570f);
             var shellLayout = shell.gameObject.AddComponent<VerticalLayoutGroup>();
-            shellLayout.padding = new RectOffset(90, 90, 26, 16);
-            shellLayout.spacing = 24f;
+            shellLayout.padding = new RectOffset(90, 90, 18, 12);
+            shellLayout.spacing = 18f;
             shellLayout.childAlignment = TextAnchor.UpperCenter;
             shellLayout.childControlWidth = true;
             shellLayout.childControlHeight = true;
@@ -1477,23 +1477,23 @@ namespace SuperTower.Runtime.UI
             BuildSettingsAccountPlate(shell);
 
             var grid = CreateContainer(shell, "SettingsMainActionGrid");
-            SetFixedHeightLayout(grid, 288f);
+            SetFixedHeightLayout(grid, 266f);
             var gridLayout = grid.gameObject.AddComponent<GridLayoutGroup>();
             gridLayout.constraint = GridLayoutGroup.Constraint.FixedColumnCount;
             gridLayout.constraintCount = 2;
             gridLayout.childAlignment = TextAnchor.UpperCenter;
             gridLayout.spacing = new Vector2(18f, 18f);
-            gridLayout.cellSize = new Vector2(350f, 126f);
+            gridLayout.cellSize = new Vector2(350f, 116f);
 
             var saveButton = CreateSettingsMenuButton(grid, Tr("TXT_UI_SAVE"), "save", CardColor, SaveGame);
-            SetFixedLayout(saveButton.GetComponent<RectTransform>(), 350f, 126f);
+            SetFixedLayout(saveButton.GetComponent<RectTransform>(), 350f, 116f);
             var loadButton = CreateSettingsMenuButton(grid, Tr("TXT_UI_LOAD"), "load", CardColor, LoadGame);
-            SetFixedLayout(loadButton.GetComponent<RectTransform>(), 350f, 126f);
+            SetFixedLayout(loadButton.GetComponent<RectTransform>(), 350f, 116f);
             var codexButton = CreateSettingsMenuButton(grid, Tr("TXT_UI_CODEX"), "nav_bag", AccentColor, ShowCodexModal);
-            SetFixedLayout(codexButton.GetComponent<RectTransform>(), 350f, 126f);
+            SetFixedLayout(codexButton.GetComponent<RectTransform>(), 350f, 116f);
 
             var dangerWrap = CreateContainer(shell, "SettingsDangerAction");
-            SetFixedHeightLayout(dangerWrap, 112f);
+            SetFixedHeightLayout(dangerWrap, 102f);
             var dangerLayout = dangerWrap.gameObject.AddComponent<HorizontalLayoutGroup>();
             dangerLayout.padding = new RectOffset(0, 0, 8, 8);
             dangerLayout.childAlignment = TextAnchor.MiddleCenter;
@@ -1502,16 +1502,17 @@ namespace SuperTower.Runtime.UI
             dangerLayout.childForceExpandWidth = false;
             dangerLayout.childForceExpandHeight = true;
             var dangerButton = CreateSettingsMenuButton(dangerWrap, Tr("TXT_UI_RESET_ACCOUNT"), "settings", ResolveDangerButtonColor(), ResetAccount);
-            SetFixedLayout(dangerButton.GetComponent<RectTransform>(), 560f, 96f);
+            SetFixedLayout(dangerButton.GetComponent<RectTransform>(), 560f, 86f);
         }
 
         private void BuildSettingsAccountPlate(RectTransform parent)
         {
             var plate = CreatePanel(parent, "SettingsAccountPlate", new Color(0.30f, 0.22f, 0.12f, 0.96f));
-            SetFixedHeightLayout(plate, 128f);
+            SetFixedHeightLayout(plate, 112f);
             var image = plate.GetComponent<Image>();
-            image.sprite = GetBattleCardShapeSprite();
-            image.type = Image.Type.Sliced;
+            image.sprite = null;
+            image.type = Image.Type.Simple;
+            image.raycastTarget = false;
 
             var topSheen = CreatePanel(plate, "SettingsAccountPlateSheen", new Color(1f, 0.74f, 0.28f, 0.12f));
             var sheenLayout = topSheen.gameObject.AddComponent<LayoutElement>();
@@ -1524,17 +1525,16 @@ namespace SuperTower.Runtime.UI
             topSheen.GetComponent<Image>().raycastTarget = false;
 
             var layout = plate.gameObject.AddComponent<HorizontalLayoutGroup>();
-            layout.padding = new RectOffset(28, 28, 18, 18);
-            layout.spacing = 18f;
+            layout.padding = new RectOffset(28, 28, 14, 14);
+            layout.spacing = 0f;
             layout.childAlignment = TextAnchor.MiddleLeft;
             layout.childControlWidth = true;
             layout.childControlHeight = true;
             layout.childForceExpandWidth = false;
             layout.childForceExpandHeight = true;
 
-            AddIconImage(plate, "settings", 64f);
             var textBox = CreateContainer(plate, "SettingsAccountText");
-            SetLayout(textBox, -1f, 88f, 1f, 0f);
+            SetLayout(textBox, -1f, 78f, 1f, 0f);
             var textLayout = textBox.gameObject.AddComponent<VerticalLayoutGroup>();
             textLayout.spacing = 4f;
             textLayout.childControlWidth = true;

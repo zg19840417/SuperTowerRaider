@@ -186,14 +186,33 @@ namespace SuperTower.Runtime.UI
 
         private void BuildRecruitPortal(RectTransform parent)
         {
-            var book = CreatePanel(parent, "RecruitFloatingBook", new Color(0.88f, 0.78f, 0.56f, 1f));
+            var bookColor = new Color(0.96f, 0.83f, 0.56f, 1f);
+            var book = CreatePanel(parent, "RecruitFloatingBook", bookColor);
             SetRecruitGraphicRaycastTarget(book, false);
-            book.anchorMin = new Vector2(0.31f, 0.52f);
-            book.anchorMax = new Vector2(0.69f, 0.68f);
+            book.anchorMin = new Vector2(0.29f, 0.53f);
+            book.anchorMax = new Vector2(0.71f, 0.70f);
             book.offsetMin = Vector2.zero;
             book.offsetMax = Vector2.zero;
-            ApplyBattleCardShape(book, new Color(0.88f, 0.78f, 0.56f, 1f));
-            AddText(book, "契约之书", 34, FontStyle.Bold, new Color(0.18f, 0.10f, 0.05f, 1f), TextAnchor.MiddleCenter);
+            ApplyBattleCardShape(book, bookColor);
+
+            var bookSheen = CreatePanel(book, "RecruitFloatingBookSheen", new Color(1f, 0.96f, 0.76f, 0.28f));
+            SetRecruitGraphicRaycastTarget(bookSheen, false);
+            bookSheen.anchorMin = new Vector2(0.06f, 0.58f);
+            bookSheen.anchorMax = new Vector2(0.94f, 0.88f);
+            bookSheen.offsetMin = Vector2.zero;
+            bookSheen.offsetMax = Vector2.zero;
+
+            var bookBand = CreatePanel(book, "RecruitFloatingBookBand", new Color(0.52f, 0.25f, 0.12f, 0.92f));
+            SetRecruitGraphicRaycastTarget(bookBand, false);
+            bookBand.anchorMin = new Vector2(0.08f, 0.34f);
+            bookBand.anchorMax = new Vector2(0.92f, 0.66f);
+            bookBand.offsetMin = Vector2.zero;
+            bookBand.offsetMax = Vector2.zero;
+            ApplyBattleCardShape(bookBand, new Color(0.52f, 0.25f, 0.12f, 0.92f));
+
+            var bookTitle = AddText(bookBand, "契约之书", 36, FontStyle.Bold, new Color(1f, 0.92f, 0.62f, 1f), TextAnchor.MiddleCenter);
+            Stretch(bookTitle.rectTransform);
+            AddTextOutline(bookTitle);
 
             var pedestal = CreatePanel(parent, "RecruitPedestal", new Color(0.42f, 0.30f, 0.16f, 1f));
             SetRecruitGraphicRaycastTarget(pedestal, false);

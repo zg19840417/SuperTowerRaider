@@ -23,10 +23,10 @@ namespace SuperTower.Runtime.UI
         private const float EventTabBarHeight = 76f;
         private const float EventTabButtonHeight = 70f;
         private const float EventRefreshRowHeight = 44f;
-        private const float EventRowHeight = 118f;
-        private const float EventRowIconSize = 38f;
-        private const float EventInfoBadgeWidth = 58f;
-        private const float EventInfoBadgeHeight = 30f;
+        private const float EventRowHeight = 132f;
+        private const float EventRowIconSize = 42f;
+        private const float EventInfoBadgeWidth = 72f;
+        private const float EventInfoBadgeHeight = 38f;
 
         private void BuildEventPanel(RectTransform parent)
         {
@@ -119,7 +119,7 @@ namespace SuperTower.Runtime.UI
             layout.childForceExpandHeight = false;
 
             var header = CreateContainer(row, "EventRowHeader");
-            SetLayout(header, -1f, 42f, 1f, 0f);
+            SetLayout(header, -1f, 48f, 1f, 0f);
             var headerLayout = header.gameObject.AddComponent<HorizontalLayoutGroup>();
             headerLayout.spacing = 8f;
             headerLayout.childAlignment = TextAnchor.MiddleLeft;
@@ -132,10 +132,10 @@ namespace SuperTower.Runtime.UI
             var title = AddText(header, EventText(evt.NameTextId, evt.Name), EventTitleFontSize, FontStyle.Bold, AccentColor, TextAnchor.MiddleLeft);
             title.horizontalOverflow = HorizontalWrapMode.Wrap;
             title.verticalOverflow = VerticalWrapMode.Truncate;
-            SetLayout(title.rectTransform, -1f, 40f, 1f, 0f);
+            SetLayout(title.rectTransform, -1f, 46f, 1f, 0f);
 
             var badges = CreateContainer(header, "EventBadges");
-            SetLayout(badges, 202f, EventInfoBadgeHeight, 0f, 0f);
+            SetLayout(badges, 250f, EventInfoBadgeHeight, 0f, 0f);
             var badgeLayout = badges.gameObject.AddComponent<HorizontalLayoutGroup>();
             badgeLayout.spacing = 5f;
             badgeLayout.childAlignment = TextAnchor.MiddleRight;
@@ -145,12 +145,12 @@ namespace SuperTower.Runtime.UI
             badgeLayout.childForceExpandHeight = false;
             BuildEventInfoBadge(badges, "tower", evt.Level.ToString(), AccentColor);
             BuildEventInfoBadge(badges, "team", evt.RequiredMembers.ToString(), TextColor);
-            BuildEventInfoBadge(badges, QualityIconKey(evt.Difficulty), evt.Difficulty, QualityColor(evt.Difficulty), 74f);
+            BuildEventInfoBadge(badges, QualityIconKey(evt.Difficulty), evt.Difficulty, QualityColor(evt.Difficulty), 90f);
 
             var desc = AddText(row, EventText(evt.ShortDescriptionTextId, evt.ShortDescription), 26, FontStyle.Bold, TextColor, TextAnchor.MiddleLeft);
             desc.horizontalOverflow = HorizontalWrapMode.Wrap;
             desc.verticalOverflow = VerticalWrapMode.Truncate;
-            SetLayout(desc.rectTransform, -1f, 46f, 1f, 0f);
+            SetLayout(desc.rectTransform, -1f, 52f, 1f, 0f);
         }
 
         private void BuildEventInfoBadge(RectTransform parent, string iconKey, string value, Color valueColor, float width = EventInfoBadgeWidth)
@@ -159,18 +159,18 @@ namespace SuperTower.Runtime.UI
             badge.GetComponent<Image>().raycastTarget = false;
             SetLayout(badge, width, EventInfoBadgeHeight, 0f, 0f);
             var layout = badge.gameObject.AddComponent<HorizontalLayoutGroup>();
-            layout.padding = new RectOffset(4, 4, 2, 2);
-            layout.spacing = 3f;
+            layout.padding = new RectOffset(6, 6, 4, 4);
+            layout.spacing = 4f;
             layout.childAlignment = TextAnchor.MiddleCenter;
             layout.childControlHeight = true;
             layout.childControlWidth = false;
             layout.childForceExpandWidth = false;
             layout.childForceExpandHeight = false;
 
-            AddIconImage(badge, iconKey, 21f);
-            var text = AddText(badge, value, 20, FontStyle.Bold, valueColor, TextAnchor.MiddleCenter);
+            AddIconImage(badge, iconKey, 25f);
+            var text = AddText(badge, value, 24, FontStyle.Bold, valueColor, TextAnchor.MiddleCenter);
             text.horizontalOverflow = HorizontalWrapMode.Overflow;
-            SetLayout(text.rectTransform, width - 32f, 24f, 0f, 0f);
+            SetLayout(text.rectTransform, width - 40f, 30f, 0f, 0f);
         }
 
         private void OpenEventPreview(string eventId)

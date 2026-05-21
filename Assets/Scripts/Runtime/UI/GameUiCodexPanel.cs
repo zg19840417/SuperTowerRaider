@@ -937,17 +937,23 @@ namespace SuperTower.Runtime.UI
                 return;
             }
 
-            var mask = CreatePanel(parent, "CodexUnownedMask", new Color(0f, 0f, 0f, 0.46f));
+            var mask = CreatePanel(parent, "CodexUnownedMask", new Color(0f, 0f, 0f, 0.24f));
             Stretch(mask);
             SetOffset(mask, 0f, 0f, 0f, 0f);
             mask.GetComponent<Image>().raycastTarget = false;
 
-            var veilColor = new Color(0.02f, 0.02f, 0.02f, 0.12f);
-            var veil = CreatePanel(parent, "CodexUnownedVeil", veilColor);
-            Stretch(veil);
-            SetOffset(veil, 7f, 7f, -7f, -7f);
-            ApplyBattleCardShape(veil, veilColor);
-            veil.GetComponent<Image>().raycastTarget = false;
+            var bottomShade = CreatePanel(parent, "CodexUnownedBottomShade", new Color(0f, 0f, 0f, 0.34f));
+            bottomShade.anchorMin = new Vector2(0.06f, 0.04f);
+            bottomShade.anchorMax = new Vector2(0.94f, 0.25f);
+            bottomShade.offsetMin = Vector2.zero;
+            bottomShade.offsetMax = Vector2.zero;
+            ApplyBattleCardShape(bottomShade, new Color(0f, 0f, 0f, 0.34f));
+            bottomShade.GetComponent<Image>().raycastTarget = false;
+
+            var label = AddOverlayText(bottomShade, Tr("TXT_UI_LOCKED"), 22, FontStyle.Bold, new Color(0.84f, 0.82f, 0.76f, 1f), TextAnchor.MiddleCenter);
+            Stretch(label.rectTransform);
+            label.raycastTarget = false;
+            AddTextOutline(label);
         }
 
         private BattleDisplayUnit CreateCodexDisplayUnit(CharacterModelRecord model)
