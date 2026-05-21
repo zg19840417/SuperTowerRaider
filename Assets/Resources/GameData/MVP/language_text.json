@@ -73220,6 +73220,11 @@
     "EnUS": "Refresh in {0}h {1}m"
   },
   {
+    "Id": "TXT_UI_EVENT_EXPLORATION_PROGRESS",
+    "ZhCN": "探险 Lv.{0}  经验 {1}/{2}",
+    "EnUS": "Adventure Lv.{0}  EXP {1}/{2}"
+  },
+  {
     "Id": "TXT_UI_EVENT_REQUIRED_MEMBERS",
     "ZhCN": "正好{0}人",
     "EnUS": "Exactly {0}"

@@ -23,6 +23,7 @@ namespace SuperTower.Runtime.UI
         private const float EventTabBarHeight = 76f;
         private const float EventTabButtonHeight = 70f;
         private const float EventRefreshRowHeight = 44f;
+        private const float EventExplorationRowHeight = 46f;
         private const float EventRowHeight = 132f;
         private const float EventRowIconSize = 42f;
         private const float EventInfoBadgeWidth = 72f;
@@ -90,6 +91,9 @@ namespace SuperTower.Runtime.UI
             var events = runtime.GetEvents();
             var refresh = AddText(parent, BuildEventRefreshLine(), EventBodyFontSize, FontStyle.Bold, MutedTextColor, TextAnchor.MiddleLeft);
             SetLayout(refresh.rectTransform, -1f, EventRefreshRowHeight, 1f, 0f);
+
+            var exploration = AddText(parent, BuildEventExplorationLine(), EventBodyFontSize, FontStyle.Bold, AccentColor, TextAnchor.MiddleLeft);
+            SetLayout(exploration.rectTransform, -1f, EventExplorationRowHeight, 1f, 0f);
 
             var list = CreateEventScrollList(parent, "EventList");
 
@@ -756,6 +760,14 @@ namespace SuperTower.Runtime.UI
             var hours = remaining / 3600;
             var minutes = (remaining % 3600) / 60;
             return Tr("TXT_UI_EVENT_REFRESH_REMAINING", hours, minutes);
+        }
+
+        private string BuildEventExplorationLine()
+        {
+            var level = runtime == null || runtime.State == null ? 1 : Math.Max(1, runtime.State.ExplorationLevel);
+            var experience = runtime == null || runtime.State == null ? 0 : Math.Max(0, runtime.State.ExplorationExperience);
+            var next = EventService.GetExplorationExperienceToNextLevel(level);
+            return Tr("TXT_UI_EVENT_EXPLORATION_PROGRESS", level, experience, next);
         }
 
         private string FormatEventCondition(EventInstance evt)

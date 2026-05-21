@@ -8433,6 +8433,7 @@ def main():
         ["TXT_UI_EVENT_EMPTY", "暂无事件", "No Events", "事件空态"],
         ["TXT_UI_EVENT_EMPTY_HINT", "下一次刷新后会出现新的战斗机会。", "New battle opportunities appear after the next refresh.", "事件空态提示"],
         ["TXT_UI_EVENT_REFRESH_REMAINING", "下次刷新：{0}小时{1}分", "Refresh in {0}h {1}m", "事件刷新剩余"],
+        ["TXT_UI_EVENT_EXPLORATION_PROGRESS", "探险 Lv.{0}  经验 {1}/{2}", "Adventure Lv.{0}  EXP {1}/{2}", "事件探险等级进度"],
         ["TXT_UI_EVENT_REQUIRED_MEMBERS", "正好{0}人", "Exactly {0}", "事件人数要求"],
         ["TXT_UI_EVENT_PREVIEW", "预览", "Preview", "事件预览按钮"],
         ["TXT_UI_EVENT_CONDITION_LABEL", "条件", "Conditions", "事件条件标题"],
