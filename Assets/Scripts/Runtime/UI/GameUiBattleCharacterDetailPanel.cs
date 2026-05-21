@@ -71,6 +71,9 @@ namespace SuperTower.Runtime.UI
             }
 
             selectedBattleDetailUnitId = unit.UnitId;
+            towerBottomDefaultContent = ShouldShowTowerBottomWorldMap()
+                ? TowerBottomDefaultContent.WorldMap
+                : TowerBottomDefaultContent.Empty;
             if (battleStatsPanelVisible)
             {
                 battleStatsPanelVisible = false;
@@ -98,6 +101,7 @@ namespace SuperTower.Runtime.UI
 
             if (battleStatsPanelHost != null)
             {
+                ClearChildren(battleStatsPanelHost);
                 BuildBattleCharacterDetailPanel(battleStatsPanelHost, character);
                 return;
             }
@@ -286,6 +290,17 @@ namespace SuperTower.Runtime.UI
 
             Destroy(battleCharacterDetailPanel.gameObject);
             battleCharacterDetailPanel = null;
+            if (battleStatsPanelHost != null && activePanel == MainPanel.Tower)
+            {
+                ClearChildren(battleStatsPanelHost);
+                if (ShouldShowTowerBottomWorldMap())
+                {
+                    var stage = runtime.Store.TowerStageById[runtime.State.CurrentStage];
+                    BuildWorldMapModule(battleStatsPanelHost, stage);
+                }
+
+                AddMainSectionFrame(battleStatsPanelHost);
+            }
         }
 
     }

@@ -38,6 +38,12 @@ namespace SuperTower.Runtime.UI
             Settings
         }
 
+        private enum TowerBottomDefaultContent
+        {
+            Empty,
+            WorldMap
+        }
+
         private enum BattleStyleUnitGridMode
         {
             Board,
@@ -559,6 +565,7 @@ namespace SuperTower.Runtime.UI
         private Coroutine worldMapTowerCoroutine;
         private float battlePlaybackSpeed = 1f;
         private string selectedBattleDetailUnitId;
+        private TowerBottomDefaultContent towerBottomDefaultContent = TowerBottomDefaultContent.WorldMap;
         private bool pendingMonsterTravel;
         private int lastEntryStoryStage;
         private bool suppressEntryStory;
@@ -2454,13 +2461,21 @@ namespace SuperTower.Runtime.UI
             {
                 BuildDungeonLootPanel(battleStatsPanelHost, lastDungeonRunResult);
             }
-            else if (EnableMainWorldMap && activeBattle == null && !battlePlaying)
+            else if (ShouldShowTowerBottomWorldMap())
             {
                 var stage = runtime.Store.TowerStageById[runtime.State.CurrentStage];
                 BuildWorldMapModule(battleStatsPanelHost, stage);
             }
 
             AddMainSectionFrame(module);
+        }
+
+        private bool ShouldShowTowerBottomWorldMap()
+        {
+            return EnableMainWorldMap
+                && towerBottomDefaultContent == TowerBottomDefaultContent.WorldMap
+                && activeBattle == null
+                && !battlePlaying;
         }
 
         private void BuildRolePanel(RectTransform parent)
@@ -5177,6 +5192,7 @@ namespace SuperTower.Runtime.UI
             }
 
             activeBattle = run;
+            towerBottomDefaultContent = TowerBottomDefaultContent.Empty;
             ClearPersistentCorpseLootDrops();
             CaptureBattleHpSnapshot(run.Battle);
             ResetBattleRuntimeStats(run.Battle);
