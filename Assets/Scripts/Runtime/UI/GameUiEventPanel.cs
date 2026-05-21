@@ -28,16 +28,22 @@ namespace SuperTower.Runtime.UI
         private const float EventRowIconSize = 42f;
         private const float EventInfoBadgeWidth = 72f;
         private const float EventInfoBadgeHeight = 38f;
+        private static readonly Color EventBoardColor = new Color(0.145f, 0.105f, 0.066f, 0.96f);
+        private static readonly Color EventPaperColor = new Color(0.245f, 0.178f, 0.105f, 0.94f);
+        private static readonly Color EventPaperMutedColor = new Color(0.120f, 0.086f, 0.056f, 0.62f);
+        private static readonly Color EventBadgeColor = new Color(0.076f, 0.056f, 0.038f, 0.86f);
+        private static readonly Color EventStorageTrackColor = new Color(0.076f, 0.056f, 0.038f, 0.82f);
 
         private void BuildEventPanel(RectTransform parent)
         {
             runtime.RefreshEvents();
             AddSectionHeader(parent, Tr("TXT_UI_EVENT"), "nav_explore");
 
-            var panel = CreatePanel(parent, "EventPanel", CardColor);
+            var panel = CreatePanel(parent, "EventPanel", EventBoardColor);
+            ApplyBattleCardShape(panel, EventBoardColor);
             SetLayout(panel, -1f, -1f, 1f, 1f);
             var layout = panel.gameObject.AddComponent<VerticalLayoutGroup>();
-            layout.padding = new RectOffset(14, 14, 12, 12);
+            layout.padding = new RectOffset(16, 16, 14, 14);
             layout.spacing = 8f;
             layout.childControlWidth = true;
             layout.childControlHeight = true;
@@ -74,12 +80,12 @@ namespace SuperTower.Runtime.UI
             layout.childForceExpandWidth = true;
             layout.childForceExpandHeight = false;
 
-            CreateEventButton(tabs, Tr("TXT_UI_EVENT_LIST"), -1f, EventTabButtonHeight, eventListTabSelected ? AccentColor : CardColor, delegate
+            CreateEventButton(tabs, Tr("TXT_UI_EVENT_LIST"), -1f, EventTabButtonHeight, eventListTabSelected ? AccentColor : EventPaperColor, delegate
             {
                 eventListTabSelected = true;
                 RefreshAll();
             });
-            CreateEventButton(tabs, Tr("TXT_UI_EVENT_GARRISON_TAB_COUNT", runtime.State.EventGarrisons.Count, EventService.MaxGarrisonCount), -1f, EventTabButtonHeight, eventListTabSelected ? CardColor : AccentColor, delegate
+            CreateEventButton(tabs, Tr("TXT_UI_EVENT_GARRISON_TAB_COUNT", runtime.State.EventGarrisons.Count, EventService.MaxGarrisonCount), -1f, EventTabButtonHeight, eventListTabSelected ? EventPaperColor : AccentColor, delegate
             {
                 eventListTabSelected = false;
                 RefreshAll();
@@ -111,12 +117,13 @@ namespace SuperTower.Runtime.UI
 
         private void BuildEventRow(RectTransform parent, EventInstance evt)
         {
-            var row = CreatePanel(parent, "EventRow_" + evt.EventId, CardColor);
+            var row = CreatePanel(parent, "EventRow_" + evt.EventId, EventPaperColor);
+            ApplyBattleCardShape(row, EventPaperColor);
             SetLayout(row, -1f, EventRowHeight, 1f, 0f);
             AddCardButton(row, delegate { OpenEventPreview(evt.EventId); });
 
             var layout = row.gameObject.AddComponent<VerticalLayoutGroup>();
-            layout.padding = new RectOffset(12, 12, 8, 8);
+            layout.padding = new RectOffset(14, 14, 8, 8);
             layout.spacing = 6f;
             layout.childControlHeight = true;
             layout.childControlWidth = true;
@@ -159,8 +166,9 @@ namespace SuperTower.Runtime.UI
 
         private void BuildEventInfoBadge(RectTransform parent, string iconKey, string value, Color valueColor, float width = EventInfoBadgeWidth)
         {
-            var badge = CreatePanel(parent, "EventInfoBadge", EmptyCardColor);
+            var badge = CreatePanel(parent, "EventInfoBadge", EventBadgeColor);
             badge.GetComponent<Image>().raycastTarget = false;
+            ApplyBattleCardShape(badge, EventBadgeColor);
             SetLayout(badge, width, EventInfoBadgeHeight, 0f, 0f);
             var layout = badge.gameObject.AddComponent<HorizontalLayoutGroup>();
             layout.padding = new RectOffset(6, 6, 4, 4);
@@ -639,7 +647,8 @@ namespace SuperTower.Runtime.UI
 
         private void BuildEventGarrisonRow(RectTransform parent, EventGarrisonState garrison)
         {
-            var row = CreatePanel(parent, "EventGarrisonRow_" + garrison.GarrisonId, CardColor);
+            var row = CreatePanel(parent, "EventGarrisonRow_" + garrison.GarrisonId, EventPaperColor);
+            ApplyBattleCardShape(row, EventPaperColor);
             row.GetComponent<Image>().raycastTarget = false;
             SetLayout(row, -1f, 188f, 1f, 0f);
             var layout = row.gameObject.AddComponent<VerticalLayoutGroup>();
@@ -652,7 +661,8 @@ namespace SuperTower.Runtime.UI
             AddText(row, EventText(garrison.EventName, garrison.EventName) + "  " + garrison.Difficulty + "  Lv." + garrison.Level, EventTitleFontSize, FontStyle.Bold, AccentColor, TextAnchor.MiddleLeft);
             AddText(row, BuildGarrisonTeamText(garrison) + "  " + Tr("TXT_UI_EVENT_STORED_GOLD", garrison.PendingGold), EventBodyFontSize, FontStyle.Bold, TextColor, TextAnchor.MiddleLeft);
 
-            var bar = CreatePanel(row, "EventStorageBar", BackgroundColor);
+            var bar = CreatePanel(row, "EventStorageBar", EventStorageTrackColor);
+            ApplyBattleCardShape(bar, EventStorageTrackColor);
             bar.GetComponent<Image>().raycastTarget = false;
             SetLayout(bar, -1f, 18f, 1f, 0f);
             var fill = CreatePanel(bar, "Fill", progress >= 1f ? AccentColor : new Color(0.52f, 0.78f, 0.36f, 1f));
@@ -882,7 +892,7 @@ namespace SuperTower.Runtime.UI
             scroll.transform.SetParent(parent, false);
             var scrollRect = scroll.GetComponent<RectTransform>();
             SetLayout(scrollRect, -1f, -1f, 1f, 1f);
-            AddImage(scroll, EmptyCardColor);
+            AddImage(scroll, EventPaperMutedColor);
 
             var viewport = CreatePanel(scrollRect, "Viewport", EmptyCardColor);
             Stretch(viewport);
