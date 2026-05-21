@@ -491,6 +491,7 @@ namespace SuperTower.Runtime.UI
             rowImage.sprite = GetBattleCardBorderSprite();
             rowImage.type = Image.Type.Sliced;
             rowImage.color = rowColor;
+            rowImage.raycastTarget = false;
             BuildCodexFamilyHeaderBackdrop(row);
 
             var rowLayout = row.gameObject.AddComponent<HorizontalLayoutGroup>();
@@ -574,6 +575,7 @@ namespace SuperTower.Runtime.UI
             image.sprite = GetBattleCardBorderSprite();
             image.type = Image.Type.Sliced;
             image.color = color;
+            image.raycastTarget = false;
 
             var accent = CreatePanel(plate, "CodexFamilyNameAccent", AccentColor);
             accent.anchorMin = new Vector2(0f, 0.16f);
@@ -605,6 +607,7 @@ namespace SuperTower.Runtime.UI
             image.sprite = GetBattleCardBorderSprite();
             image.type = Image.Type.Sliced;
             image.color = color;
+            image.raycastTarget = false;
 
             var glow = CreatePanel(badge, "CodexFamilyEffectGlow", new Color(0.42f, 0.95f, 0.34f, 0.18f));
             Stretch(glow);
@@ -637,6 +640,7 @@ namespace SuperTower.Runtime.UI
             moduleImage.sprite = GetBattleCardBorderSprite();
             moduleImage.type = Image.Type.Sliced;
             moduleImage.color = moduleColor;
+            moduleImage.raycastTarget = false;
 
             var levelPlate = CreatePanel(module, "PrestigeLevelPlate", new Color(0.16f, 0.105f, 0.046f, 1f));
             levelPlate.anchorMin = new Vector2(0f, 0.5f);
@@ -648,6 +652,7 @@ namespace SuperTower.Runtime.UI
             var levelImage = levelPlate.GetComponent<Image>();
             levelImage.sprite = GetBattleCardBorderSprite();
             levelImage.type = Image.Type.Sliced;
+            levelImage.raycastTarget = false;
 
             var level = AddOverlayText(levelPlate, "家族Lv." + levelText, 21, FontStyle.Bold, AccentColor, TextAnchor.MiddleCenter);
             level.resizeTextForBestFit = true;
@@ -668,6 +673,7 @@ namespace SuperTower.Runtime.UI
             var barImage = bar.GetComponent<Image>();
             barImage.sprite = GetBattleCardBorderSprite();
             barImage.type = Image.Type.Sliced;
+            barImage.raycastTarget = false;
 
             var ratio = cost <= 0 ? 1f : Mathf.Clamp01(group.Prestige / (float)Math.Max(1, cost));
             var fill = CreatePanel(bar, "Fill", AccentColor);
@@ -750,6 +756,7 @@ namespace SuperTower.Runtime.UI
         {
             var row = CreatePanel(parent, name, TransparentColor);
             SetLayout(row, -1f, 92f, 1f, 0f);
+            row.GetComponent<Image>().raycastTarget = false;
 
             var line = CreatePanel(row, name + "Line", AccentColor);
             line.anchorMin = new Vector2(0f, 0.5f);
@@ -768,6 +775,7 @@ namespace SuperTower.Runtime.UI
             label.sizeDelta = new Vector2(labelWidth, 58f);
             label.anchoredPosition = Vector2.zero;
             ApplyBattleCardShape(label, PanelColor);
+            label.GetComponent<Image>().raycastTarget = false;
 
             var text = AddText(label, labelText, maxFontSize, FontStyle.Bold, textColor, TextAnchor.MiddleCenter);
             Stretch(text.rectTransform);
