@@ -31,6 +31,7 @@ namespace SuperTower.Runtime.Smoke
             RunCase(result, "灏忔€垬閾捐矾鍙墽琛?", TestMonsterBattle);
             RunCase(result, "Early monster count ramp", TestEarlyMonsterCountRamp);
             RunCase(result, "New account first three tower stages", TestNewAccountFirstThreeTowerStages);
+            RunCase(result, "Manual tower battle flow advances to boss", TestManualTowerBattleFlowAdvancesToBoss);
             RunCase(result, "Defense monsters stay front row", TestDefenseMonstersStayFrontRow);
             RunCase(result, "Enemy unit scaling", TestEnemyUnitScaling);
             RunCase(result, "Encounter generation and rewards", TestEncounterGenerationAndRewards);
@@ -314,6 +315,26 @@ namespace SuperTower.Runtime.Smoke
             Require(runtime.CanAdvanceTowerStage(), "第 " + expectedStage + " 层首领胜利后应可进入下一层");
         }
 
+        private void TestManualTowerBattleFlowAdvancesToBoss()
+        {
+            var runtime = CreateRuntime();
+            var state = runtime.StartNewGame();
+
+            var first = runtime.CreateMonsterBattle();
+            Require(first.Setup != null && first.Setup.SubStageIndex == 1, "第1层首次创建应为第1小关");
+            Require(first.Setup.EncounterType == TowerStageRoute.EncounterMonster, "第1层第1小关应为小怪战");
+            Require(first.Battle != null && first.Battle.Status == BattleResultStatus.PlayerWin, "第1层第1小关应能胜利");
+
+            runtime.SettleMonsterBattle(first.Battle);
+            Require(state.StageProgress == 1, "第1层第1小关结算后应推进到已完成1个小关");
+            Require(runtime.CanChallengeBoss(), "第1层第1小关胜利后应允许挑战首领");
+
+            var second = runtime.CreateBossBattle();
+            Require(!second.BossLocked, "第1层第2小关首领不应被锁定");
+            Require(second.Setup != null && second.Setup.SubStageIndex == 2, "第1层下一场应创建第2小关");
+            Require(second.Setup.EncounterType == TowerStageRoute.EncounterBoss, "第1层第2小关应为首领战");
+        }
+
         private void TestDefenseMonstersStayFrontRow()
         {
             var player = CreateBattleTestCharacter("monster_row_player", "Defense", "Water", 1000, 100, 100);
@@ -554,8 +575,7 @@ namespace SuperTower.Runtime.Smoke
             Require(character.Level == startLevel, "灏忔€儨鍒╀笉搴旂洿鎺ユ彁鍗囧皬浜虹瓑绾?");
             Require(character.Exp == 0, "灏忔€儨鍒╀笉搴斿鍔犲皬浜虹粡楠?");
 
-            var stage = store.TowerStageById[state.CurrentStage];
-            state.StageProgress = stage.ProgressRequired;
+            state.StageProgress = Math.Max(0, TowerStageRoute.GetSubStageCount(state.CurrentStage) - 1);
             var legionReputation = state.LegionReputation;
             runtime.SettleBossBattle(new BattleResult { Status = BattleResultStatus.PlayerWin });
             Require(state.LegionReputation > legionReputation, "主线 BOSS 首通应提升永久声望");

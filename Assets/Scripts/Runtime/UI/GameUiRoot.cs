@@ -2989,12 +2989,13 @@ namespace SuperTower.Runtime.UI
 
         private static int BuildStageProgressPercent(PlayerRuntimeState state, TowerStageRecord stage)
         {
-            if (stage == null || stage.ProgressRequired <= 0)
+            if (stage == null)
             {
                 return 100;
             }
 
-            return Mathf.Clamp(Mathf.FloorToInt(state.StageProgress * 100f / stage.ProgressRequired), 0, 100);
+            var required = Math.Max(1, TowerStageRoute.GetSubStageCount(stage.StageId));
+            return Mathf.Clamp(Mathf.FloorToInt(state.StageProgress * 100f / required), 0, 100);
         }
 
         private Color QualityColor(string qualityId)

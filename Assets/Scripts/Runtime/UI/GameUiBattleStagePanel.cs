@@ -499,7 +499,7 @@ namespace SuperTower.Runtime.UI
         private void BuildTowerClimbView(RectTransform parent, TowerStageRecord stage)
         {
             var state = runtime.State;
-            var required = Math.Max(1, stage.ProgressRequired);
+            var required = Math.Max(1, TowerStageRoute.GetSubStageCount(stage.StageId));
             var progress = Mathf.Clamp(state.StageProgress, 0, required);
             var canBoss = runtime.CanChallengeBoss();
 

@@ -31,7 +31,7 @@ namespace SuperTower.Runtime.Rewards
         {
             var stage = GetStage(state.CurrentStage);
             return !state.TowerNextStageReady
-                && state.StageProgress >= Math.Max(0, stage.ProgressRequired - 1);
+                && state.StageProgress >= GetBossProgressRequirement(stage);
         }
 
         public RewardResult SettleMonsterBattle(PlayerRuntimeState state, BattleResult battleResult)
@@ -48,7 +48,7 @@ namespace SuperTower.Runtime.Rewards
             var subStage = GetSubStage(state.CurrentStage, state.StageProgress);
             var firstClearReward = MarkTowerSubStageRewardClaimed(state, subStage);
             SaveBattleCarryover(state, battleResult);
-            var bossProgress = Math.Max(0, stage.ProgressRequired - 1);
+            var bossProgress = GetBossProgressRequirement(stage);
             if (state.TowerNextStageReady && bossProgress > 0)
             {
                 state.StageProgress = state.StageProgress + 1 >= bossProgress ? 0 : state.StageProgress + 1;
@@ -106,6 +106,12 @@ namespace SuperTower.Runtime.Rewards
 
             state.StageProgress = 0;
             state.BattleCarryovers.Clear();
+        }
+
+        private static int GetBossProgressRequirement(TowerStageRecord stage)
+        {
+            var stageId = stage == null ? 1 : stage.StageId;
+            return Math.Max(0, TowerStageRoute.GetSubStageCount(stageId) - 1);
         }
 
         private static void SaveBattleCarryover(PlayerRuntimeState state, BattleResult battleResult)
