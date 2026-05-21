@@ -8,6 +8,7 @@ using SuperTower.Runtime.Battle;
 using SuperTower.Runtime.Characters;
 using SuperTower.Runtime.Data;
 using SuperTower.Runtime.Dungeons;
+using SuperTower.Runtime.Events;
 using SuperTower.Runtime.Inventory;
 using SuperTower.Runtime.Player;
 using SuperTower.Runtime.Recruit;
@@ -87,6 +88,8 @@ namespace SuperTower.Runtime.UI
             RecruitResult,
             RecruitReveal
         }
+
+        private const bool EnableMainWorldMap = false;
 
         private enum TutorialActionKind
         {
@@ -207,7 +210,7 @@ namespace SuperTower.Runtime.UI
         private static Font cachedUiFont;
         private const int MinReadableFontSize = 30;
         private const int BattlePrepareSeconds = 2;
-        private const float BattleTimeLimitSeconds = 120f;
+        private const float BattleTimeLimitSeconds = 180f;
         private const float BattleAttackActionSeconds = 1.93f;
         private const float BattleCastActionSeconds = 1.36f;
         private const float BattleCastPositionMoveSeconds = 0.24f;
@@ -529,6 +532,8 @@ namespace SuperTower.Runtime.UI
         private bool battlePreparing;
         private bool battleInterrupted;
         private bool battleTimeLimitReached;
+        private bool towerStageTimerActive;
+        private int towerStageTimerStageId;
         private bool battleEndingSlowDeathStarted;
         private int battleEndingSlowDeathCount;
         private bool lastBattlePlayerWon;
@@ -539,6 +544,8 @@ namespace SuperTower.Runtime.UI
         private bool dungeonResultCountdownActive;
         private float dungeonResultCountdownRemaining;
         private Coroutine dungeonBattleCoroutine;
+        private Coroutine worldMapMoveCoroutine;
+        private Coroutine worldMapTowerCoroutine;
         private float battlePlaybackSpeed = 1f;
         private string selectedBattleDetailUnitId;
         private bool pendingMonsterTravel;
@@ -576,6 +583,8 @@ namespace SuperTower.Runtime.UI
         private float roleRosterScrollPosition = 1f;
         private string selectedRoleCharacterId;
         private readonly Dictionary<string, RectTransform> roleRosterCardByModelId = new Dictionary<string, RectTransform>();
+        private readonly List<Vector2Int> worldMapPartyTiles = new List<Vector2Int>();
+        private readonly List<RectTransform> worldMapPartyPieceRects = new List<RectTransform>();
         private readonly Dictionary<string, RectTransform> tutorialInscriptionSlotRectByKey = new Dictionary<string, RectTransform>();
         private RectTransform tutorialInscriptionCandidateRect;
         private RectTransform tutorialInscriptionEquipButtonRect;
@@ -599,6 +608,10 @@ namespace SuperTower.Runtime.UI
         private int selectedDungeonStage = 1;
         private DungeonRunResult lastDungeonRunResult;
         private TowerStageRunResult lastTowerStageRunResult;
+        private EventRunResult lastEventRunResult;
+        private string selectedEventId = string.Empty;
+        private readonly List<string> selectedEventTeamCharacterIds = new List<string>();
+        private bool eventListTabSelected = true;
         private string selectedTeamPresetId = "team_main";
         private string selectedTeamStandbyCharacterId = string.Empty;
 
@@ -2077,7 +2090,7 @@ namespace SuperTower.Runtime.UI
 
             AddNavButton(MainPanel.Role, "角色", "nav_role");
             AddNavButton(MainPanel.Team, "队伍", "nav_team");
-            AddNavButton(MainPanel.Dungeon, "探险", "nav_explore");
+            AddNavButton(MainPanel.Dungeon, Tr("TXT_UI_EVENT"), "nav_explore");
             AddNavButton(MainPanel.Quest, "任务", "nav_quest");
             AddNavButton(MainPanel.Bag, "背包", "nav_bag");
             AddNavButton(MainPanel.Recruit, "招募", "nav_recruit");
@@ -2245,7 +2258,7 @@ namespace SuperTower.Runtime.UI
             }
             else if (activePanel == MainPanel.Dungeon)
             {
-                BuildDungeonPanel(contentRoot);
+                BuildEventPanel(contentRoot);
             }
             else if (activePanel == MainPanel.Tower)
             {
@@ -2285,7 +2298,7 @@ namespace SuperTower.Runtime.UI
         {
             var state = runtime.State;
             runtime.RefreshResources();
-            statusText.text = string.Format(Tr("TXT_UI_LEGION_REPUTATION_VALUE"), state.LegionReputation);
+            statusText.text = string.Format(Tr("TXT_UI_REPUTATION_VALUE"), state.LegionReputation + state.SeasonReputation);
             staminaText.text = state.Stamina + "/" + runtime.GetTowerStaminaMax();
             resourceText.text = GameUiDisplayRules.FormatLargeNumber(state.Gold);
             if (diamondCountAnimationCoroutine == null)
@@ -2314,7 +2327,7 @@ namespace SuperTower.Runtime.UI
                 return;
             }
 
-            territoryGoldClaimRoot.gameObject.SetActive(activePanel == MainPanel.Dungeon);
+            territoryGoldClaimRoot.gameObject.SetActive(false);
         }
 
         private void ClaimTerritoryGold()
@@ -2404,7 +2417,15 @@ namespace SuperTower.Runtime.UI
             bottomArea.offsetMin = Vector2.zero;
             bottomArea.offsetMax = new Vector2(0f, -1f);
 
-            BuildBattleModule(battleArea, stage);
+            if (!EnableMainWorldMap || activeBattle != null || battlePlaying)
+            {
+                BuildBattleModule(battleArea, stage);
+            }
+            else
+            {
+                BuildWorldMapModule(battleArea, stage);
+            }
+
             BuildTowerBottomModule(bottomArea);
             TryShowEntryStory(stage);
         }
@@ -4813,6 +4834,33 @@ namespace SuperTower.Runtime.UI
             return true;
         }
 
+        private void EnsureTowerStageTimer()
+        {
+            if (runtime == null || runtime.State == null)
+            {
+                return;
+            }
+
+            var stageId = runtime.State.CurrentStage;
+            if (towerStageTimerActive && towerStageTimerStageId == stageId && battleTimerRemaining > 0f)
+            {
+                return;
+            }
+
+            towerStageTimerActive = true;
+            towerStageTimerStageId = stageId;
+            battleTimeLimitReached = false;
+            battleTimerRemaining = BattleTimeLimitSeconds;
+        }
+
+        private void ClearTowerStageTimer()
+        {
+            towerStageTimerActive = false;
+            towerStageTimerStageId = 0;
+            battleTimeLimitReached = false;
+            battleTimerRemaining = 0f;
+        }
+
         private float GetBattlePlaybackDelta(float deltaSeconds)
         {
             if (IsTutorialOverlayActive())
@@ -4866,23 +4914,29 @@ namespace SuperTower.Runtime.UI
 
         public void EnsureTowerAutomationRunning()
         {
-            if (runtime == null
-                || runtime.State == null
-                || dungeonBattlePlaying
-                || loginScreenVisible
-                || battlePlaying
-                || activeBattle != null)
+            if (!EnableMainWorldMap)
             {
+                if (runtime == null
+                    || runtime.State == null
+                    || dungeonBattlePlaying
+                    || loginScreenVisible
+                    || battlePlaying
+                    || activeBattle != null)
+                {
+                    return;
+                }
+
+                if (!autoMonsterRunning)
+                {
+                    StartAutomaticTowerRun();
+                    return;
+                }
+
+                EnsureBattleDriver();
                 return;
             }
 
-            if (!autoMonsterRunning)
-            {
-                StartAutomaticTowerRun();
-                return;
-            }
-
-            EnsureBattleDriver();
+            RefreshAutoTowerUi();
         }
 
         private void ResetCurrentStageRunForOnlineEntry()
@@ -4968,8 +5022,7 @@ namespace SuperTower.Runtime.UI
             battlePlaying = true;
             battlePreparing = true;
             battleInterrupted = false;
-            battleTimeLimitReached = false;
-            battleTimerRemaining = BattleTimeLimitSeconds;
+            EnsureTowerStageTimer();
             displayRound = BattlePrepareSeconds;
             RefreshAutoTowerUi();
             EnsureActiveBattleViews(run.Battle);
@@ -5012,6 +5065,13 @@ namespace SuperTower.Runtime.UI
                 yield return ShowBattleHudNotice(Tr("TXT_UI_BATTLE_WIN"), rewards, 1.8f);
             }
 
+            if (rewards != null && rewards.PermanentReputation + rewards.SeasonReputation > 0)
+            {
+                yield return AnimateReputationRewardIntoHud();
+                RefreshStatus();
+                BuildTutorialOverlay();
+            }
+
             ClearPersistentCorpseLootDrops();
 
             var showSettlement = !interruptedMonster;
@@ -5031,10 +5091,18 @@ namespace SuperTower.Runtime.UI
             battlePlaying = false;
             battlePreparing = false;
             battleInterrupted = false;
-            battleTimeLimitReached = false;
-            battleTimerRemaining = 0f;
+            if (timedOut || !lastBattlePlayerWon || wasBossBattle)
+            {
+                ClearTowerStageTimer();
+            }
+            else
+            {
+                battleTimeLimitReached = false;
+            }
+
             displayRound = 0;
-            var canShowTowerTravel = activePanel == MainPanel.Tower
+            var canShowTowerTravel = !EnableMainWorldMap
+                && activePanel == MainPanel.Tower
                 && (modalLayer == null || !modalLayer.gameObject.activeSelf);
             RefreshAutoTowerUi();
 
@@ -5228,6 +5296,12 @@ namespace SuperTower.Runtime.UI
                 BuildHudRewardIcon(parent, "diamond", new Color(0.36f, 0.88f, 1f, 1f), GameUiDisplayRules.FormatLargeNumber(rewards.Diamond));
             }
 
+            var reputation = rewards.PermanentReputation + rewards.SeasonReputation;
+            if (reputation > 0)
+            {
+                BuildHudRewardIcon(parent, "fusion", PurpleColor, GameUiDisplayRules.FormatLargeNumber(reputation));
+            }
+
             foreach (var character in rewards.Characters)
             {
                 BuildHudRewardIcon(parent, "team", ElementIconColor(character.Element), "1");
@@ -5259,6 +5333,8 @@ namespace SuperTower.Runtime.UI
 
             return rewards.Gold > 0
                 || rewards.Diamond > 0
+                || rewards.PermanentReputation > 0
+                || rewards.SeasonReputation > 0
                 || rewards.Characters.Count > 0
                 || rewards.FamilyPrestiges.Count > 0
                 || rewards.Inscriptions.Count > 0;
@@ -6127,6 +6203,36 @@ namespace SuperTower.Runtime.UI
             }
         }
 
+        private IEnumerator AnimateReputationRewardIntoHud()
+        {
+            if (rewardFlightLayer == null || statusText == null)
+            {
+                yield break;
+            }
+
+            ClearChildren(rewardFlightLayer);
+            rewardFlightLayer.gameObject.SetActive(true);
+            var source = CreateContainer(rewardFlightLayer, "ReputationRewardSource");
+            source.anchorMin = new Vector2(0.5f, 0.5f);
+            source.anchorMax = new Vector2(0.5f, 0.5f);
+            source.pivot = new Vector2(0.5f, 0.5f);
+            source.sizeDelta = new Vector2(72f, 72f);
+            source.anchoredPosition = new Vector2(0f, -40f);
+
+            var flight = new RewardFlightSource
+            {
+                Source = source,
+                Target = statusText.rectTransform,
+                IconKey = "fusion",
+                Color = PurpleColor,
+            };
+
+            yield return AnimateSettlementRewards(new List<RewardFlightSource> { flight }, rewardFlightLayer);
+            yield return PulseLegionReputationText();
+            ClearChildren(rewardFlightLayer);
+            rewardFlightLayer.gameObject.SetActive(false);
+        }
+
         private IEnumerator FlyRewardIcon(RewardFlightSource source, Vector2 start, Vector2 end, RectTransform parentLayer)
         {
             if (parentLayer == null)
@@ -6484,7 +6590,7 @@ namespace SuperTower.Runtime.UI
             battlePlaying = false;
             battlePreparing = false;
             battleInterrupted = false;
-            battleTimeLimitReached = false;
+            ClearTowerStageTimer();
             pendingMonsterTravel = false;
             activeBattle = null;
             if (towerAdvanceCoroutine != null)
@@ -6492,9 +6598,17 @@ namespace SuperTower.Runtime.UI
                 StopCoroutine(towerAdvanceCoroutine);
                 towerAdvanceCoroutine = null;
             }
-
+            if (worldMapMoveCoroutine != null)
+            {
+                StopCoroutine(worldMapMoveCoroutine);
+                worldMapMoveCoroutine = null;
+            }
+            if (worldMapTowerCoroutine != null)
+            {
+                StopCoroutine(worldMapTowerCoroutine);
+                worldMapTowerCoroutine = null;
+            }
             displayRound = 0;
-            battleTimerRemaining = 0f;
             battleCurrentHpByUnitId.Clear();
             battleActionGaugeByUnitId.Clear();
             StopBattleActionGaugeAnimations();
@@ -6511,6 +6625,17 @@ namespace SuperTower.Runtime.UI
         {
             autoMonsterRunning = false;
             StopIdleChatterLoop();
+            if (worldMapMoveCoroutine != null)
+            {
+                StopCoroutine(worldMapMoveCoroutine);
+                worldMapMoveCoroutine = null;
+            }
+            if (worldMapTowerCoroutine != null)
+            {
+                StopCoroutine(worldMapTowerCoroutine);
+                worldMapTowerCoroutine = null;
+            }
+
             if (battleCoroutine != null)
             {
                 StopCoroutine(battleCoroutine);

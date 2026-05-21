@@ -143,6 +143,7 @@ namespace SuperTower.Runtime.UI
 
             ClearChildren(modalLayer);
             modalLayer.gameObject.SetActive(true);
+            modalLayer.SetAsLastSibling();
             var mask = CreatePanel(modalLayer, "TriTagTipMask", new Color(0f, 0f, 0f, 0.06f));
             Stretch(mask);
             AddCardButton(mask, HideDetailModal);
@@ -151,34 +152,74 @@ namespace SuperTower.Runtime.UI
             tip.anchorMin = new Vector2(0.5f, 0.5f);
             tip.anchorMax = new Vector2(0.5f, 0.5f);
             tip.pivot = new Vector2(0.5f, 1f);
-            tip.sizeDelta = new Vector2(480f, 178f);
+            var elementId = ResolveCharacterElement(character);
+            var professionId = ResolveCharacterProfession(character);
+            var elementDescText = ElementAdvantageDescription(elementId);
+            var professionDescText = ProfessionInnateDescription(professionId);
+            var tipWidth = 480f;
+            var horizontalPadding = 48f;
+            var verticalPadding = 28f;
+            var rowHeight = 26f;
+            var spacing = 4f;
+            var descWidth = tipWidth - horizontalPadding;
+            var elementDescHeight = CalculateWrappedTextHeight(elementDescText, 17, FontStyle.Normal, 1.18f, descWidth);
+            var professionDescHeight = CalculateWrappedTextHeight(professionDescText, 17, FontStyle.Normal, 1.18f, descWidth);
+            var contentHeight = verticalPadding + rowHeight * 3f + elementDescHeight + professionDescHeight + spacing * 4f;
+            var tipHeight = Mathf.Clamp(contentHeight, 178f, 320f);
+            tip.sizeDelta = new Vector2(tipWidth, tipHeight);
             tip.anchoredPosition = ResolveRoleTriTagTipPosition(source, tip.sizeDelta);
-            tip.gameObject.AddComponent<Mask>().showMaskGraphic = true;
             var layout = tip.gameObject.AddComponent<VerticalLayoutGroup>();
-            layout.padding = new RectOffset(24, 24, 8, 8);
-            layout.spacing = 0f;
+            layout.padding = new RectOffset(24, 24, 14, 14);
+            layout.spacing = spacing;
             layout.childControlWidth = true;
             layout.childControlHeight = false;
+            layout.childForceExpandHeight = false;
 
             var level = AddText(tip, "等级：" + character.Level, 22, FontStyle.Bold, TextColor, TextAnchor.MiddleLeft);
-            SetLayout(level.rectTransform, -1f, 22f, 1f, 0f);
-            var elementId = ResolveCharacterElement(character);
+            SetLayout(level.rectTransform, -1f, rowHeight, 1f, 0f);
             var element = AddText(tip, "元素：" + ElementDisplayName(elementId), 22, FontStyle.Bold, TextColor, TextAnchor.MiddleLeft);
-            SetLayout(element.rectTransform, -1f, 22f, 1f, 0f);
-            var elementDesc = AddText(tip, ElementAdvantageDescription(elementId), 17, FontStyle.Normal, MutedTextColor, TextAnchor.UpperLeft);
+            SetLayout(element.rectTransform, -1f, rowHeight, 1f, 0f);
+            var elementDesc = AddText(tip, elementDescText, 17, FontStyle.Normal, MutedTextColor, TextAnchor.UpperLeft);
             elementDesc.horizontalOverflow = HorizontalWrapMode.Wrap;
-            elementDesc.verticalOverflow = VerticalWrapMode.Truncate;
-            elementDesc.lineSpacing = 1.02f;
-            SetLayout(elementDesc.rectTransform, -1f, 34f, 1f, 0f);
-            var professionId = ResolveCharacterProfession(character);
+            elementDesc.verticalOverflow = VerticalWrapMode.Overflow;
+            elementDesc.lineSpacing = 1.18f;
+            SetLayout(elementDesc.rectTransform, -1f, elementDescHeight, 1f, 0f);
             var profession = AddText(tip, "职业：" + ProfessionDisplayName(professionId), 22, FontStyle.Bold, TextColor, TextAnchor.MiddleLeft);
-            SetLayout(profession.rectTransform, -1f, 22f, 1f, 0f);
-            var professionDesc = AddText(tip, ProfessionInnateDescription(professionId), 17, FontStyle.Normal, MutedTextColor, TextAnchor.UpperLeft);
+            SetLayout(profession.rectTransform, -1f, rowHeight, 1f, 0f);
+            var professionDesc = AddText(tip, professionDescText, 17, FontStyle.Normal, MutedTextColor, TextAnchor.UpperLeft);
             professionDesc.horizontalOverflow = HorizontalWrapMode.Wrap;
-            professionDesc.verticalOverflow = VerticalWrapMode.Truncate;
-            professionDesc.lineSpacing = 1.02f;
-            SetLayout(professionDesc.rectTransform, -1f, 26f, 1f, 0f);
+            professionDesc.verticalOverflow = VerticalWrapMode.Overflow;
+            professionDesc.lineSpacing = 1.18f;
+            SetLayout(professionDesc.rectTransform, -1f, professionDescHeight, 1f, 0f);
             tip.SetAsLastSibling();
+        }
+
+        private static float CalculateWrappedTextHeight(string text, int fontSize, FontStyle fontStyle, float lineSpacing, float width)
+        {
+            var font = ResolveUiFont();
+            if (font == null)
+            {
+                return 54f;
+            }
+
+            var settings = new TextGenerationSettings
+            {
+                textAnchor = TextAnchor.UpperLeft,
+                color = Color.white,
+                generationExtents = new Vector2(Mathf.Max(1f, width), 1000f),
+                pivot = Vector2.zero,
+                richText = false,
+                font = font,
+                fontSize = fontSize,
+                fontStyle = fontStyle,
+                verticalOverflow = VerticalWrapMode.Overflow,
+                horizontalOverflow = HorizontalWrapMode.Wrap,
+                lineSpacing = lineSpacing,
+                scaleFactor = 1f,
+            };
+            var generator = new TextGenerator();
+            var height = generator.GetPreferredHeight(text ?? string.Empty, settings);
+            return Mathf.Clamp(Mathf.Ceil(height) + 4f, 24f, 130f);
         }
 
         private Vector2 ResolveRoleTriTagTipPosition(RectTransform source, Vector2 tipSize)
@@ -225,10 +266,10 @@ namespace SuperTower.Runtime.UI
 
             if (profession == "Support")
             {
-                return "效果命中+15%";
+                return "15%几率触发精准";
             }
 
-            return "暴击几率+15%";
+            return "15%几率触发要害";
         }
 
         private void HideBattleCharacterDetailPanel()

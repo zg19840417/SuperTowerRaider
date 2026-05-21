@@ -9,6 +9,8 @@ namespace SuperTower.Runtime.Rewards
         public int Gold;
         public int Diamond;
         public int Exp;
+        public int PermanentReputation;
+        public int SeasonReputation;
         public List<InscriptionReward> Inscriptions = new List<InscriptionReward>();
         public List<CharacterInstance> Characters = new List<CharacterInstance>();
         public List<FamilyPrestigeReward> FamilyPrestiges = new List<FamilyPrestigeReward>();

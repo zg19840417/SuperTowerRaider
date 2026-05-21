@@ -767,15 +767,14 @@ namespace SuperTower.Runtime.UI
         private static string BuildOrderedSkillCurrentDescription(string formulaText, string semanticText, string applicationText)
         {
             var parts = new List<string>();
-            var hasFormula = !string.IsNullOrWhiteSpace(formulaText);
-            if (hasFormula)
-            {
-                parts.Add(formulaText.Trim().TrimEnd('。'));
-            }
-
             if (!string.IsNullOrWhiteSpace(semanticText))
             {
                 parts.Add(semanticText.Trim().TrimEnd('。'));
+            }
+
+            if (!string.IsNullOrWhiteSpace(formulaText))
+            {
+                parts.Add(formulaText.Trim().TrimEnd('。'));
             }
 
             if (!string.IsNullOrWhiteSpace(applicationText))
@@ -788,7 +787,7 @@ namespace SuperTower.Runtime.UI
                 return string.Empty;
             }
 
-            return string.Join(hasFormula ? "，" : "，", parts) + "。";
+            return string.Join("，", parts) + "。";
         }
 
         private void BuildSkillEffectDescriptionModule(RectTransform parent, SkillRecord skill, int skillLevel)
@@ -1341,7 +1340,7 @@ namespace SuperTower.Runtime.UI
                 ? RuntimeGameRules.MaxSkillLevel
                 : Math.Max(0, CharacterSkillService.GetSkillLevelCap(character.Level, index));
             var level = character == null || string.IsNullOrWhiteSpace(skillId) ? 0 : Mathf.Clamp(CharacterSkillService.GetEffectiveSkillLevel(character, skillId), 0, cap);
-            var icon = AddDetailGridCellIcon(card, ResolveSkillIconKey(skillId));
+            var icon = AddDetailSkillGridCellIcon(card, ResolveSkillIconKey(skillId));
             if (icon != null && level <= 0)
             {
                 icon.color = new Color(0.36f, 0.36f, 0.36f, 0.62f);
@@ -1595,6 +1594,17 @@ namespace SuperTower.Runtime.UI
         private Image AddDetailGridCellIcon(RectTransform parent, string iconKey)
         {
             return AddDetailGridCellIcon(parent, iconKey, 8f);
+        }
+
+        private Image AddDetailSkillGridCellIcon(RectTransform parent, string iconKey)
+        {
+            var image = AddDetailGridCellIcon(parent, iconKey, 0f);
+            if (image != null)
+            {
+                image.preserveAspect = false;
+            }
+
+            return image;
         }
 
         private Image AddDetailGridCellIcon(RectTransform parent, string iconKey, float inset)

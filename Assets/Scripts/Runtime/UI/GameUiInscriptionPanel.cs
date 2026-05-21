@@ -1540,7 +1540,7 @@ namespace SuperTower.Runtime.UI
             SetLayout(title.rectTransform, -1f, 34f, 1f, 0f);
             AddTextOutline(title);
 
-            var reputation = AddText(textBox, string.Format(Tr("TXT_UI_LEGION_REPUTATION_VALUE"), runtime.State.LegionReputation), 34, FontStyle.Bold, AccentColor, TextAnchor.MiddleLeft);
+            var reputation = AddText(textBox, string.Format(Tr("TXT_UI_REPUTATION_VALUE"), runtime.State.LegionReputation + runtime.State.SeasonReputation), 34, FontStyle.Bold, AccentColor, TextAnchor.MiddleLeft);
             reputation.horizontalOverflow = HorizontalWrapMode.Wrap;
             reputation.verticalOverflow = VerticalWrapMode.Truncate;
             SetLayout(reputation.rectTransform, -1f, 46f, 1f, 0f);

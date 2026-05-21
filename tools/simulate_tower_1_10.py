@@ -691,8 +691,6 @@ class Sim:
             opponents = enemies if actor.side == "Player" else players
             if self.alive(opponents):
                 self.act(actor, allies, opponents, actions)
-                if actor.alive and actor.profession == "Support" and self.alive(opponents) and self.rng.random() < 0.15:
-                    self.act(actor, allies, opponents, actions)
             acted.add(id(actor))
             if all((not u.alive) or id(u) in acted for u in units):
                 rounds += 1

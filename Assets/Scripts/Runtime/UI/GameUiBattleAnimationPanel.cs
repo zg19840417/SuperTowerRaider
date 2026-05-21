@@ -861,7 +861,7 @@ namespace SuperTower.Runtime.UI
                 return;
             }
 
-            floatingNumberCoroutines.Add(StartCoroutine(FloatingNumber(actorRoot, GetSkillName(skillId), Color.white, PlaneBattleSkillTextFontSize, 0)));
+            floatingNumberCoroutines.Add(StartCoroutine(SkillNameFloatingLabel(actorRoot, skillId)));
         }
 
         private bool IsBattleUnitFirstSkill(string unitId, BattleSide side, string skillId)
@@ -871,6 +871,75 @@ namespace SuperTower.Runtime.UI
                 && character.SkillIds != null
                 && character.SkillIds.Length > 0
                 && string.Equals(character.SkillIds[0], skillId, StringComparison.Ordinal);
+        }
+
+        private IEnumerator SkillNameFloatingLabel(RectTransform parent, string skillId)
+        {
+            if (parent == null)
+            {
+                yield break;
+            }
+
+            var group = CreateContainer(parent, "SkillNameToast");
+            var groupLayout = group.gameObject.AddComponent<LayoutElement>();
+            groupLayout.ignoreLayout = true;
+            group.anchorMin = new Vector2(0.5f, 0.72f);
+            group.anchorMax = new Vector2(0.5f, 0.72f);
+            group.pivot = new Vector2(0.5f, 0.5f);
+            group.sizeDelta = new Vector2(260f, 46f);
+            group.localScale = ReadableFloatingTextScale(parent);
+
+            var iconObject = new GameObject("SkillIcon", typeof(RectTransform), typeof(Image));
+            iconObject.transform.SetParent(group, false);
+            var iconRect = iconObject.GetComponent<RectTransform>();
+            iconRect.anchorMin = new Vector2(0f, 0.5f);
+            iconRect.anchorMax = new Vector2(0f, 0.5f);
+            iconRect.pivot = new Vector2(0f, 0.5f);
+            iconRect.sizeDelta = new Vector2(34f, 34f);
+            iconRect.anchoredPosition = new Vector2(32f, 0f);
+            var iconImage = iconObject.GetComponent<Image>();
+            iconImage.raycastTarget = false;
+            var iconKey = ResolveSkillIconKey(skillId, false);
+            if (!string.IsNullOrWhiteSpace(iconKey) && icons.TryGetValue(iconKey, out var skillSprite))
+            {
+                iconImage.sprite = skillSprite;
+            }
+
+            var text = AddText(group, GetSkillName(skillId), PlaneBattleSkillTextFontSize, FontStyle.Bold, Color.white, TextAnchor.MiddleLeft);
+            AddTextOutline(text);
+            text.horizontalOverflow = HorizontalWrapMode.Overflow;
+            text.verticalOverflow = VerticalWrapMode.Overflow;
+            var textRect = text.rectTransform;
+            textRect.anchorMin = new Vector2(0f, 0f);
+            textRect.anchorMax = new Vector2(1f, 1f);
+            textRect.offsetMin = new Vector2(74f, 0f);
+            textRect.offsetMax = Vector2.zero;
+
+            var duration = 1.2f;
+            var elapsed = 0f;
+            while (elapsed < duration)
+            {
+                if (group == null || text == null)
+                {
+                    yield break;
+                }
+
+                elapsed += Time.deltaTime;
+                var alpha = 1f - elapsed / duration;
+                group.anchoredPosition = new Vector2(0f, elapsed / duration * 38f);
+                text.color = new Color(1f, 1f, 1f, alpha);
+                if (iconImage != null)
+                {
+                    iconImage.color = new Color(1f, 1f, 1f, alpha);
+                }
+
+                yield return null;
+            }
+
+            if (group != null)
+            {
+                Destroy(group.gameObject);
+            }
         }
 
         private BattleUnitView FindPrimaryTargetView(BattleActionLog log)
@@ -2256,6 +2325,11 @@ namespace SuperTower.Runtime.UI
             if (change.DisplayEvent == "Gauge")
             {
                 return new Color(1f, 0.82f, 0.16f, 1f);
+            }
+
+            if (change.DisplayText == "精准" || change.DisplayText == "要害")
+            {
+                return new Color(0.25f, 0.55f, 1f, 1f);
             }
 
             if (change.DisplayKind == "Buff")

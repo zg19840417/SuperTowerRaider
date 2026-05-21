@@ -2,7 +2,7 @@
   {
     "sheet": "LanguageText",
     "file": "language_text.json",
-    "rows": 14697
+    "rows": 14774
   },
   {
     "sheet": "GlobalConfig",
@@ -127,7 +127,7 @@
   {
     "sheet": "DropTable",
     "file": "drop_table.json",
-    "rows": 111437
+    "rows": 112067
   },
   {
     "sheet": "InitialPlayerData",

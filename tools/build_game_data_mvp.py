@@ -17,7 +17,8 @@ ORIGINAL_CHARACTER_ARCHIVE_PATH = Path("docs/策划/原作最终形态角色档�
 HP_ATK_GLOBAL_SCALE = 0.2
 HP_ATTRIBUTE_POINT_VALUE_LEVEL_1 = 3.0
 HP_ATTRIBUTE_POINT_VALUE_LEVEL_MAX = 6.0
-LEVEL_ONE_ATTRIBUTE_PRODUCT = 1_000_000.0
+LEVEL_ONE_ATTRIBUTE_PRODUCT = 957_600
+LEVEL_ONE_NORMALIZED_SPEEDS = (80, 84, 90, 95, 96, 100, 105, 112, 114, 120)
 MAX_CHARACTER_LEVEL = 99
 MAX_TOWER_ENEMY_LEVEL = 60
 MAX_TERRITORY_FLOOR = 50
@@ -1251,6 +1252,13 @@ def base_rating_score_from_points(hp_point, atk_point, spd):
     return hp_point * atk_point * max(1, spd)
 
 
+def normalize_level_one_speed(original_base_spd):
+    original_base_spd = max(1, round(original_base_spd))
+    return min(
+        LEVEL_ONE_NORMALIZED_SPEEDS,
+        key=lambda speed: (abs(speed - original_base_spd), abs(100 - speed), speed))
+
+
 def apply_original_level_one_shape_to_standard_points(
         original_base_hp,
         original_base_atk,
@@ -1268,19 +1276,36 @@ def apply_original_level_one_shape_to_standard_points(
         (standard_hp_ratio, standard_atk_ratio))
     hp_shape = (original_base_hp / HP_ATTRIBUTE_POINT_VALUE_LEVEL_1) / max(1, original_median_hp_point)
     atk_shape = original_base_atk / max(1, original_median_atk_point)
-    target_product = LEVEL_ONE_ATTRIBUTE_PRODUCT / max(1, original_base_spd)
+    normalized_spd = normalize_level_one_speed(original_base_spd)
+    target_product = LEVEL_ONE_ATTRIBUTE_PRODUCT / max(1, normalized_spd)
     ratio_sum = max(1, standard_hp_ratio + standard_atk_ratio)
     ratio = max(0.05, (standard_hp_ratio / ratio_sum) / max(0.05, standard_atk_ratio / ratio_sum))
     ratio *= hp_shape / max(0.05, atk_shape)
     hp_point = math.sqrt(target_product * ratio)
     atk_point = target_product / max(1, hp_point)
-    current = base_rating_score_from_points(hp_point, atk_point, original_base_spd)
+    current = base_rating_score_from_points(hp_point, atk_point, normalized_spd)
     point_scale = math.sqrt(LEVEL_ONE_ATTRIBUTE_PRODUCT / max(0.01, current))
     hp_point *= point_scale
     atk_point *= point_scale
+    hp_point = max(1, round(hp_point))
+    target_point_product = LEVEL_ONE_ATTRIBUTE_PRODUCT // normalized_spd
+    if hp_point <= 0 or target_point_product % hp_point != 0:
+        divisors = []
+        limit = int(math.sqrt(target_point_product))
+        for divisor in range(1, limit + 1):
+            if target_point_product % divisor == 0:
+                divisors.append(divisor)
+                paired = target_point_product // divisor
+                if paired != divisor:
+                    divisors.append(paired)
+        hp_point = min(divisors, key=lambda value: abs(value - hp_point))
+    atk_point = target_point_product // hp_point
+    if hp_point * atk_point * normalized_spd != LEVEL_ONE_ATTRIBUTE_PRODUCT:
+        raise ValueError(f"Level one attribute product mismatch: hpPoint={hp_point}, atk={atk_point}, spd={normalized_spd}")
     return (
         max(1, round(hp_point * HP_ATTRIBUTE_POINT_VALUE_LEVEL_1)),
         max(1, round(atk_point)),
+        normalized_spd,
     )
 
 
@@ -1784,16 +1809,27 @@ FAMILY_NAME_ZH_OVERRIDES = {
     "imperfect_kung_fu": "功夫妞",
     "aya": "绫女",
     "cowgirl": "牛仔女郎",
+    "dual_blade": "双刃战士",
     "dragon": "巨龙",
+    "elite_magical_archer": "精锐魔法弓手",
     "fairyqueen": "仙灵女王",
     "garuda": "迦楼罗",
     "hellhound": "地狱犬",
+    "jack_o_lantern": "南瓜灯",
     "kai": "凯影",
     "joker": "小丑",
+    "kung_fu_girl": "功夫妞",
+    "lollipop_warrior": "棒棒糖战士",
+    "maned_boar": "鬃毛野猪",
     "martialcat": "武斗猫",
+    "monster_flower": "怪物花",
     "mysticwitch": "神秘女巫",
+    "nine_tailed_fox": "九尾狐",
     "paladin": "圣骑士",
     "ryu": "隆拳",
+    "shadow_claw": "影爪",
+    "sniper_mk_i": "狙击手一型",
+    "surprise_box": "惊喜箱",
 }
 
 FAMILY_TOKEN_ZH = {
@@ -1847,6 +1883,8 @@ FAMILY_TOKEN_ZH.update({
     "elven": "精灵", "espresso": "浓缩咖啡", "fighter": "斗士", "giant": "巨人",
     "low": "低等", "o": "", "poison": "毒", "reaper": "收割者", "shark": "鲨鱼",
     "sniper": "狙击手", "string": "琴弦", "tailedfox": "九尾狐",
+    "claw": "爪", "dual": "双", "elite": "精锐", "fox": "狐", "fu": "", "i": "一型",
+    "kung": "功夫", "lollipop": "棒棒糖", "mk": "", "shadow": "影",
 })
 
 PROPER_NAME_ZH = {
@@ -2068,6 +2106,169 @@ def original_skill_display_name(skill_record, fallback):
     return name or fallback
 
 
+GENERIC_SKILL_NAMES = {
+    "之", "之（被动）", "战技", "战技（被动）", "攻击", "魔法", "火焰", "灵魂", "刃", "爪", "牙", "拳", "踢", "箭",
+    "射击", "打击", "斩击", "一击", "波浪", "冲击", "狩猎", "身体", "恶魔", "黑暗", "伙伴", "投掷",
+    "力量", "黑暗力量",
+}
+
+SKILL_NAME_ACTION_BY_FAMILY = {
+    "amazon": "穿心箭", "anubis": "噬魂击", "arcane_weapon": "秘械拳", "archangel": "天界裁决",
+    "art_master": "墨影咒", "assassin": "影刃袭", "asura": "修罗斩", "barbaric_king": "蛮王斧",
+    "battle_angel": "天使枪击", "battle_mammoth": "猛犸冲撞", "bearman": "熊掌重击", "beast_hunter": "猎兽矢",
+    "beast_monk": "兽僧掌", "beast_rider": "骑兽突袭", "beetle_guardian": "甲角冲锋", "black_tea_bunny": "茶兔魔弹",
+    "blade_dancer": "刃舞连斩", "boomerang_warrior": "回旋镖击", "bounty_hunter": "赏金连射",
+    "brownie_magician": "布朗尼戏法", "cannon_girl": "炮火轰击", "centaur_knight": "人马枪击",
+    "chakram_dancer": "环刃旋舞", "charger_shark": "鲨浪冲锋", "chimera": "兽爪突袭", "choco_knight": "巧骑重击",
+    "cow_girl": "牛仔火枪", "cyborg": "机械飞踢", "death_knight": "死骑斩", "demon": "恶魔撕裂",
+    "desert_queen": "沙后诅咒", "desert_warrior": "沙刃斩", "devil_maiden": "魔女冲击",
+    "dice_magician": "骰子幻术", "dokkaebi_lord": "鬼王咒击", "dokkaebi_princess_and_sapsaree": "萨普萨里袭",
+    "dr_plasma": "电浆冲击", "dragon": "龙息爆裂", "dragon_knight": "龙骑突刺", "drakan_warrior": "龙裔斩",
+    "druid": "德鲁伊触击", "drunken_master": "醉拳踢", "dryad": "树妖藤击", "elemental": "元素冲击",
+    "elven_ranger": "精灵连射", "epikion_priest": "祭司祷击", "fairy": "仙灵风击", "fairy_king": "仙王咒",
+    "frankenstein": "科学怪拳", "gargoyle": "石像爪击", "garuda": "迦楼雷击", "giant_warrior": "巨人投掷",
+    "gladiatrix": "女斗士刺", "golem": "魔像震击", "grim_reaper": "死神收割", "griffon": "格里芬突袭",
+    "hacker": "骇客脉冲", "harg": "哈格突击", "harp_magician": "竖琴音波", "harpu": "哈勒普猛袭",
+    "harpy": "哈比猎爪", "hell_lady": "地狱女王裁", "hellhound": "地狱犬扑咬", "high_elemental": "高等元素击",
+    "horus": "荷鲁斯令", "howl": "霍尔轻咬", "ifrit": "魔力冲击", "imp": "小恶魔刺击",
+    "inugami": "犬神撕裂", "joker": "小丑飞牌", "living_armor": "铠甲粉碎", "lizardman": "蜥蜴利牙",
+    "magical_archer": "魔法箭", "martial_cat": "武斗猫拳", "martialcat": "武斗猫拳", "mystic_witch": "女巫召唤",
+    "maned_boar": "野猪冲撞", "monster_flower": "藤花抽击",
+    "mysticwitch": "女巫召唤", "ninja": "忍者疾斩", "pixie": "灵气球", "rakshasa": "罗刹鞭击",
+    "salamander": "火蜥吐息", "sylph": "希尔芙投掷", "vagabond": "流浪斩", "vampire": "吸血蝙蝠",
+    "viking": "维京斧击", "warbear": "战熊猛击", "yeti": "雪人重砸", "surprise_box": "机关礼盒",
+    "pierrette": "幻牌突袭", "sage": "贤者星印", "sea_emperor": "海皇怒潮", "weapon_master": "兵刃风暴",
+}
+
+SKILL_NAME_EFFECT_SUFFIX = {
+    "effect_stun_1": "震击", "effect_skill_block_1": "封技", "effect_heal_block_1": "断疗",
+    "effect_buff_block_2": "禁锢", "effect_atk_down_30": "弱化", "effect_spd_down_30": "迟缓",
+    "effect_def_down_35": "破甲", "effect_vulnerable_20": "破甲", "effect_glancing_1": "迷影",
+    "effect_poison_10": "毒袭", "effect_dispel_buff_1": "驱散", "effect_atk_up_30": "战吼",
+    "effect_spd_up_30": "疾行", "effect_shield_wall_30": "守护", "effect_guard_15": "固守",
+    "effect_endure_1": "不屈", "effect_shield_20": "护盾", "effect_regen_10": "愈合",
+    "effect_cleanse_1": "净化", "effect_immunity_2": "庇护", "effect_invincible_1": "无敌",
+    "effect_reduce_cooldown_1": "重整", "effect_team_up_1": "协击",
+}
+
+LEGACY_SKILL_OWNER_BY_KEY = {
+    "battle_scorpion": ("战斗蝎", "Attack", "Dark"),
+    "belladeon": ("犬神", "Support", "Light"),
+    "bernard": ("格里芬", "Support", "Wind"),
+    "colleen": ("哈勒普", "Support", "Fire"),
+    "darion": ("流浪骑士", "Defense", "Light"),
+    "elemental": ("元素", "Attack", "Fire"),
+    "fairy": ("仙女", "Support", "Light"),
+    "forest_keeper": ("森林守卫", "Defense", "Wind"),
+    "fran": ("仙女女王", "Support", "Light"),
+    "ghost": ("幽灵", "Attack", "Dark"),
+    "hellhound": ("地狱犬", "Attack", "Fire"),
+    "horned_frog": ("角蛙", "Defense", "Water"),
+    "hwa": ("罗刹", "Attack", "Fire"),
+    "imp": ("小恶魔", "Attack", "Fire"),
+    "jeanne": ("圣骑士", "Defense", "Light"),
+    "konamiya": ("迦楼罗", "Support", "Water"),
+    "kro": ("犬神", "Attack", "Dark"),
+    "loren": ("牛仔", "Support", "Light"),
+    "low_elemental": ("低等元素", "Attack", "Water"),
+    "maned_boar": ("鬃毛野猪", "Defense", "Water"),
+    "mav": ("企鹅骑士", "Defense", "Wind"),
+    "mimick": ("宝箱怪", "Defense", "Dark"),
+    "mischievous_bat": ("恶作剧蝙蝠", "Attack", "Dark"),
+    "monster_bite": ("怪物", "Attack", "Water"),
+    "monster_bully": ("怪物", "Attack", "Water"),
+    "monster_claw_attack": ("怪物", "Attack", "Water"),
+    "monster_crushing_rocks": ("岩石怪", "Attack", "Light"),
+    "monster_flower": ("怪物花", "Attack", "Fire"),
+    "monster_gust_of_sand": ("沙尘怪", "Attack", "Water"),
+    "monster_sacred_water": ("元素怪", "Support", "Water"),
+    "monster_slashing_air": ("风刃怪", "Attack", "Wind"),
+    "mushroom": ("蘑菇", "Attack", "Water"),
+    "raoq": ("犬神", "Attack", "Fire"),
+    "salamander": ("火蜥蜴", "Attack", "Fire"),
+    "sandman": ("睡魔", "Support", "Light"),
+    "sigmarus": ("凤凰", "Attack", "Water"),
+    "skull_soldier": ("骷髅士兵", "Defense", "Dark"),
+    "slime": ("史莱姆", "Defense", "Water"),
+    "spectra": ("格里芬", "Attack", "Fire"),
+    "surprise_box": ("惊喜箱", "Defense", "Water"),
+    "tyron": ("希尔芙", "Support", "Water"),
+    "veromos": ("伊夫里特", "Support", "Dark"),
+    "viking": ("维京", "Attack", "Dark"),
+    "warbear": ("战熊", "Defense", "Water"),
+    "yeti": ("雪人", "Defense", "Water"),
+}
+
+
+def is_generic_skill_name(name):
+    value = str(name or "").strip()
+    plain = value.replace("（被动）", "")
+    if not value:
+        return True
+    if len(plain) <= 1:
+        return True
+    if value in GENERIC_SKILL_NAMES or plain in GENERIC_SKILL_NAMES:
+        return True
+    if "复刻角色" in plain or "异界" in plain:
+        return True
+    if plain.startswith("之") or plain.endswith("之"):
+        return True
+    if plain.startswith("触碰之") or plain.startswith("角之") or plain.endswith("之黑暗"):
+        return True
+    if plain.endswith("奥义") or plain.endswith("打击") or plain.endswith("忍耐"):
+        return True
+    return False
+
+
+def family_key_from_skill_id(skill_id):
+    value = str(skill_id or "")
+    match = re.match(r"skill_sw_auto_(?:water|fire|wind|light|dark)_(.+)_([123])$", value)
+    if match:
+        return match.group(1)
+    match = re.match(r"skill_sw_(.+)_([123])$", value)
+    if match and match.group(1) in LEGACY_SKILL_OWNER_BY_KEY:
+        return match.group(1)
+    match = re.match(r"skill_sw_(?:water|fire|wind|light|dark)_(.+)_([123])$", value)
+    if match:
+        return match.group(1)
+    if value.startswith("skill_sw_monster_"):
+        return value.removeprefix("skill_sw_")
+    return ""
+
+
+def primary_effect_id(effect_ids):
+    for token in str(effect_ids or "").split(","):
+        _, effect_id, _ = split_effect_token(token.strip())
+        if effect_id and effect_id != "effect_team_up_1":
+            return effect_id
+    return ""
+
+
+def build_evocative_skill_name(skill_id, fallback_name, family_zh, slot_index, skill_category, skill_type, target_type, effect_ids, labels):
+    if fallback_name and not is_generic_skill_name(fallback_name) and not has_latin(fallback_name):
+        return normalize_generated_skill_name_zh(fallback_name)
+    family_key = family_key_from_skill_id(skill_id)
+    base = SKILL_NAME_ACTION_BY_FAMILY.get(family_key)
+    if not base:
+        base = build_auto_skill_name(family_zh, slot_index, skill_type, labels)
+    if skill_category == "Passive":
+        passive_base = base
+        if "（被动）" not in passive_base:
+            passive_base = f"{passive_base}（被动）"
+        return normalize_generated_skill_name_zh(normalize_short_hanzi_name(passive_base, max_len=8, filler="技"))
+    if skill_type == "Heal":
+        suffix = "疗愈" if target_type != "AllAlly" else "祝福"
+    elif skill_type == "Buff":
+        suffix = "战吼" if "effect_atk_up_30" in str(effect_ids or "") else "庇护"
+    elif skill_type == "Debuff":
+        suffix = "压制"
+    else:
+        suffix = SKILL_NAME_EFFECT_SUFFIX.get(primary_effect_id(effect_ids), "")
+    if suffix and suffix not in base and len(base) <= 4:
+        base = f"{base}{suffix}"
+    return normalize_generated_skill_name_zh(normalize_short_hanzi_name(base, max_len=6, filler="技"))
+
+
 def has_hanzi(value):
     return bool(re.search(r"[\u4e00-\u9fff]", str(value or "")))
 
@@ -2078,6 +2279,8 @@ def has_latin(value):
 
 def translate_family_key_zh(family_key):
     family_key = sanitize_id(family_key)
+    if not family_key or family_key == "unknown":
+        return "复刻角色"
     if family_key in FAMILY_NAME_ZH_OVERRIDES:
         return FAMILY_NAME_ZH_OVERRIDES[family_key]
     if family_key in FAMILY_TOKEN_ZH:
@@ -2085,7 +2288,7 @@ def translate_family_key_zh(family_key):
     if family_key in PROPER_NAME_ZH:
         return PROPER_NAME_ZH[family_key]
     words = [word for word in family_key.split("_") if word and word != "dr"]
-    translated = [FAMILY_TOKEN_ZH.get(word) or PROPER_NAME_ZH.get(word) or word for word in words]
+    translated = [FAMILY_TOKEN_ZH.get(word) or PROPER_NAME_ZH.get(word) or "异界" for word in words]
     return "".join(translated) if translated else "复刻角色"
 
 
@@ -2759,11 +2962,11 @@ def build_auto_skill_name(family_zh, slot_index, skill_type, labels):
     elif skill_type == "Effect":
         suffix = "灵印" if slot_index < 3 else "仪式"
     elif slot_index == 1:
-        suffix = "打击"
+        suffix = "突袭"
     elif slot_index == 2:
         suffix = "连击"
     else:
-        suffix = "奥义"
+        suffix = "爆发"
     family_part = normalize_short_hanzi_name(family_zh, max_len=max(1, 6 - len(suffix)), filler="术")
     return normalize_generated_skill_name_zh(normalize_short_hanzi_name(f"{family_part}{suffix}", max_len=6, filler="技"))
 
@@ -2821,6 +3024,400 @@ def build_auto_skill_desc(skill_type, target_type, power, cooldown, labels):
     if "协同攻击" in labels:
         parts.append("触发1名友方协同攻击")
     return "，".join(parts) + "。"
+
+
+def effect_tokens_list(effect_ids):
+    if isinstance(effect_ids, (list, tuple)):
+        raw_tokens = effect_ids
+    else:
+        raw_tokens = str(effect_ids or "").split(",")
+    return [str(token).strip() for token in raw_tokens if str(token).strip()]
+
+
+def skill_effects_are_all_self(effect_ids):
+    tokens = effect_tokens_list(effect_ids)
+    return bool(tokens) and all(token.startswith("self:") for token in tokens)
+
+
+def skill_targets_self(target_type, effect_ids):
+    return target_type == "Self" or (not skill_targets_enemy(target_type) and skill_effects_are_all_self(effect_ids))
+
+
+def skill_targets_all_ally(target_type):
+    return target_type == "AllAlly"
+
+
+def skill_targets_single_ally(target_type):
+    return target_type in {"SingleAlly", "LowestHpAlly"}
+
+
+def skill_targets_ally(target_type, effect_ids):
+    return skill_targets_self(target_type, effect_ids) or skill_targets_all_ally(target_type) or skill_targets_single_ally(target_type)
+
+
+def skill_targets_enemy(target_type):
+    return target_type in {"SingleEnemy", "AllEnemy", "RandomEnemy"}
+
+
+CASTER_WAND_FAMILIES = {
+    "fairy", "pixie", "mystic_witch", "howl", "epikion_priest", "undine", "sylphid", "mermaid",
+    "brownie_magician", "sky_dancer", "harg", "dice_magician", "string_master", "magic_order_enchantress",
+    "fran", "fairy_queen", "megan",
+}
+
+COMMANDER_BUFF_FAMILIES = {
+    "vagabond", "viking", "paladin", "archangel", "pirate_captain", "horus", "fairy_king",
+    "druid", "beast_monk", "bearman", "centaur_knight",
+}
+
+BEAST_BUFF_FAMILIES = {
+    "warbear", "hellhound", "griffon", "harpy", "yeti", "dragon", "chimera", "vampire_lord",
+    "jack_o_lantern",
+}
+
+
+def is_fairy_like_actor(actor, family_key):
+    return family_key in {"fairy", "pixie"} or any(token in str(actor or "") for token in ("小仙子", "仙女", "仙子"))
+
+
+def skill_all_ally_buff_action_sentence(actor, family_key):
+    if is_fairy_like_actor(actor, family_key):
+        return f"{actor}挥舞魔法棒，洒出鼓舞全队的灵光。"
+    if family_key in CASTER_WAND_FAMILIES:
+        return f"{actor}挥动法器，铺开支援全队的祝福。"
+    if family_key in COMMANDER_BUFF_FAMILIES:
+        return f"{actor}举起武器发出号令，鼓舞全队稳住阵线。"
+    if family_key in BEAST_BUFF_FAMILIES:
+        return f"{actor}发出振奋的咆哮，带动全队进入攻势。"
+    if family_key in {"golem", "living_armor", "frankenstein"}:
+        return f"{actor}踏稳前线，用坚实身躯护住全队。"
+    return f"{actor}展开祝福，支援全队进入战斗节奏。"
+
+
+def skill_self_buff_action_sentence(actor, family_key):
+    if is_fairy_like_actor(actor, family_key):
+        return f"{actor}轻挥魔法棒，让灵光环绕自身。"
+    if family_key in CASTER_WAND_FAMILIES:
+        return f"{actor}收束法力，让祝福回绕自身。"
+    if family_key in COMMANDER_BUFF_FAMILIES:
+        return f"{actor}稳住架势，强化自己的守备节奏。"
+    if family_key in BEAST_BUFF_FAMILIES:
+        return f"{actor}压低身形，唤起体内的战意。"
+    if family_key in {"golem", "living_armor", "frankenstein"}:
+        return f"{actor}收紧沉重身躯，稳固自身防线。"
+    return f"{actor}调整姿态，强化自身状态。"
+
+
+def skill_single_ally_buff_action_sentence(actor, family_key):
+    if is_fairy_like_actor(actor, family_key):
+        return f"{actor}挥舞魔法棒，将祝福点向目标友方。"
+    if family_key in CASTER_WAND_FAMILIES:
+        return f"{actor}牵引法力，把守护祝福送向友方。"
+    if family_key in COMMANDER_BUFF_FAMILIES:
+        return f"{actor}抬手示意，把战术支援交给目标友方。"
+    if family_key in BEAST_BUFF_FAMILIES:
+        return f"{actor}低吼一声，激起目标友方的斗志。"
+    return f"{actor}把支援力量引向目标友方。"
+
+
+ELEMENT_ACTION_WORDS = {
+    "Water": {"trail": "水光", "burst": "寒流", "blessing": "水色祝福", "aura": "水光"},
+    "Fire": {"trail": "火光", "burst": "烈焰", "blessing": "火色祝福", "aura": "火光"},
+    "Wind": {"trail": "清风", "burst": "风息", "blessing": "风之祝福", "aura": "清风"},
+    "Light": {"trail": "圣光", "burst": "光辉", "blessing": "圣光祝福", "aura": "圣光"},
+    "Dark": {"trail": "暗影", "burst": "暗潮", "blessing": "暗影祝福", "aura": "暗影"},
+}
+
+
+def element_from_skill_id(skill_id):
+    match = re.match(r"skill_sw_auto_(water|fire|wind|light|dark)_", str(skill_id or ""))
+    if not match:
+        match = re.match(r"skill_sw_(water|fire|wind|light|dark)_", str(skill_id or ""))
+    if not match:
+        return ""
+    return {
+        "water": "Water",
+        "fire": "Fire",
+        "wind": "Wind",
+        "light": "Light",
+        "dark": "Dark",
+    }.get(match.group(1), "")
+
+
+def element_action_words(element):
+    return ELEMENT_ACTION_WORDS.get(str(element or ""), {"trail": "战意", "burst": "劲风", "blessing": "祝福", "aura": "微光"})
+
+
+def profession_key(profession):
+    value = str(profession or "")
+    return value if value in {"Defense", "Attack", "Support"} else ""
+
+
+def actor_is_caster(actor, family_key, profession):
+    return family_key in CASTER_WAND_FAMILIES or is_fairy_like_actor(actor, family_key)
+
+
+def actor_is_defender(family_key, profession):
+    return profession_key(profession) == "Defense" or family_key in COMMANDER_BUFF_FAMILIES or family_key in {"golem", "living_armor", "frankenstein", "warbear"}
+
+
+def actor_is_attacker(family_key, profession):
+    return profession_key(profession) == "Attack" or family_key in BEAST_BUFF_FAMILIES
+
+
+def passive_action_sentence(actor, family_key, skill_name, mechanics_text, profession="", element=""):
+    words = element_action_words(element)
+    name = str(skill_name or "").strip() or "本能"
+    if "Counter" in mechanics_text or "反击" in mechanics_text:
+        return f"{actor}把{name}融入守势，等待受击瞬间反扑。"
+    if "Lifesteal" in mechanics_text:
+        return f"{actor}让{name}牵动战斗本能，在攻势中汲取生命。"
+    if "IgnoreDamageReduction" in mechanics_text:
+        return f"{actor}以{name}强化攻势，穿透目标的防护节奏。"
+    if "SelfMaxHpDamage" in mechanics_text:
+        return f"{actor}凭{name}稳住身形，把体魄化作攻势。"
+    if "SpeedScalingDamage" in mechanics_text:
+        return f"{actor}借{name}提起步伐，让速度转为杀伤。"
+    if actor_is_caster(actor, family_key, profession):
+        return f"{actor}让{name}在法术回路中流转，随时回应战局。"
+    if actor_is_defender(family_key, profession):
+        return f"{actor}以{name}压住阵脚，把防线守得更稳。"
+    if actor_is_attacker(family_key, profession):
+        return f"{actor}让{name}牵动杀意，寻找爆发的时机。"
+    return f"{actor}把{name}融入自身节奏，等待战机出现。"
+
+
+def weakening_attack_sentence(actor, family_key, target_type, words, profession):
+    if skill_targets_all_ally(target_type):
+        return f"{actor}卷起{words['trail']}扫过敌阵，压低敌人的攻势。"
+    if actor_is_caster(actor, family_key, profession):
+        return f"{actor}挥动法器，引出{words['burst']}扰乱目标节奏。"
+    if actor_is_defender(family_key, profession):
+        return f"{actor}顶住前线逼近目标，用守势压垮对方节奏。"
+    if family_key in {"griffon", "harpy", "garuda"}:
+        return f"{actor}振翼掠过目标，用{words['trail']}搅乱敌人的动作。"
+    if family_key in {"inugami", "hellhound", "warbear", "yeti"}:
+        return f"{actor}贴身扑咬目标，用凶猛冲势削弱敌人。"
+    return f"{actor}切入目标身侧，用{words['trail']}打乱敌人的节奏。"
+
+
+def vulnerability_attack_sentence(actor, family_key, target_type, words, profession):
+    if actor_is_caster(actor, family_key, profession):
+        return f"{actor}牵出{words['burst']}贯向目标，撕开敌人的防护。"
+    if family_key in {"magical_archer", "amazon", "bounty_hunter", "elven_ranger", "sniper_mk_i"}:
+        return f"{actor}稳住准星，射出贯穿防线的{words['trail']}。"
+    if actor_is_defender(family_key, profession):
+        return f"{actor}压上前线，以沉重攻势撞开目标防线。"
+    if family_key in {"inugami", "hellhound", "warbear", "harpy", "griffon"}:
+        return f"{actor}扑向目标要害，用爪牙撕开防护。"
+    return f"{actor}看准目标空门，借{words['trail']}打穿防线。"
+
+
+def multihit_attack_sentence(actor, family_key, words, profession):
+    if actor_is_caster(actor, family_key, profession):
+        return f"{actor}连缀法术节拍，让{words['aura']}接连落向目标。"
+    if family_key in {"vampire", "rakshasa", "martial_cat", "martialcat", "kung_fu_girl"}:
+        return f"{actor}展开连环身法，让攻势一波接一波压上。"
+    if family_key in {"magical_archer", "amazon", "bounty_hunter", "elven_ranger", "sniper_mk_i"}:
+        return f"{actor}快速连发，射出数道裹着{words['trail']}的弹道。"
+    return f"{actor}踏步追击，让裹着{words['trail']}的攻势层层推进。"
+
+
+def skill_all_ally_buff_action_sentence(actor, family_key, profession="", element=""):
+    words = element_action_words(element)
+    if is_fairy_like_actor(actor, family_key):
+        return f"{actor}挥舞魔法棒，洒出鼓舞全队的{words['aura']}。"
+    if family_key in {"bernard", "griffon"}:
+        return f"{actor}振动双翼，卷起带动全队行动的{words['aura']}。"
+    if family_key in {"belladeon", "inugami"}:
+        return f"{actor}昂首唤出{words['aura']}，鼓舞全队重新站稳。"
+    if actor_is_caster(actor, family_key, profession):
+        return f"{actor}挥动法器，铺开支援全队的{words['blessing']}。"
+    if actor_is_defender(family_key, profession):
+        return f"{actor}架起守势，用{words['trail']}护住全队阵线。"
+    if actor_is_attacker(family_key, profession):
+        return f"{actor}发出振奋的咆哮，卷起{words['trail']}带动全队进攻。"
+    return f"{actor}展开{words['blessing']}，支援全队进入战斗节奏。"
+
+
+def skill_self_buff_action_sentence(actor, family_key, profession="", element=""):
+    words = element_action_words(element)
+    if is_fairy_like_actor(actor, family_key):
+        return f"{actor}轻挥魔法棒，让{words['aura']}环绕自身。"
+    if actor_is_caster(actor, family_key, profession):
+        return f"{actor}收束法力，让{words['blessing']}回绕自身。"
+    if actor_is_defender(family_key, profession):
+        return f"{actor}稳住守势，用{words['trail']}加固自身防线。"
+    if actor_is_attacker(family_key, profession):
+        return f"{actor}压低身形，唤起裹着{words['trail']}的战意。"
+    return f"{actor}调整姿态，让{words['aura']}强化自身状态。"
+
+
+def skill_single_ally_buff_action_sentence(actor, family_key, profession="", element=""):
+    words = element_action_words(element)
+    if is_fairy_like_actor(actor, family_key):
+        return f"{actor}挥舞魔法棒，将{words['blessing']}点向目标友方。"
+    if actor_is_caster(actor, family_key, profession):
+        return f"{actor}牵引法力，把{words['blessing']}送向友方。"
+    if actor_is_defender(family_key, profession):
+        return f"{actor}抬起盾势，用{words['trail']}护住目标友方。"
+    if actor_is_attacker(family_key, profession):
+        return f"{actor}低吼一声，以{words['trail']}激起目标友方的斗志。"
+    return f"{actor}把{words['blessing']}引向目标友方。"
+
+
+def skill_heal_action_sentence(actor, family_key, target_type, effect_ids, profession="", element=""):
+    words = element_action_words(element)
+    if skill_targets_self(target_type, effect_ids):
+        if family_key in {"warbear"}:
+            return f"{actor}压低身形，借{words['aura']}稳住自身伤势。"
+        if actor_is_caster(actor, family_key, profession):
+            return f"{actor}收拢法力，让{words['aura']}修复自身伤势。"
+        return f"{actor}收拢气息，恢复自身伤势。"
+    if skill_targets_all_ally(target_type):
+        if family_key in {"belladeon", "inugami"}:
+            return f"{actor}昂首唤出{words['aura']}，为全队稳住伤势。"
+        if family_key in {"bernard", "griffon"}:
+            return f"{actor}振动双翼，让{words['aura']}拂过全队。"
+        if actor_is_caster(actor, family_key, profession):
+            return f"{actor}挥动法器，展开笼罩全队的{words['blessing']}。"
+        return f"{actor}展开{words['blessing']}，笼罩全队。"
+    if skill_targets_single_ally(target_type):
+        if actor_is_caster(actor, family_key, profession):
+            return f"{actor}引出{words['aura']}，送向受伤的伙伴。"
+        return f"{actor}将治愈之力送向受伤的伙伴。"
+    return f"{actor}将治愈之力送向受伤的伙伴。"
+
+
+def skill_debuff_action_sentence(actor, family_key, target_type, profession="", element=""):
+    words = element_action_words(element)
+    if skill_targets_enemy(target_type):
+        if actor_is_caster(actor, family_key, profession):
+            return f"{actor}挥动法器，放出扰乱敌人的{words['burst']}。"
+        if actor_is_defender(family_key, profession):
+            return f"{actor}踏稳前线，以压迫守势逼乱敌人的节奏。"
+        return f"{actor}卷起{words['trail']}压向敌阵，扰乱敌人的行动。"
+    return f"{actor}凝出{words['trail']}气息，干扰目标的节奏。"
+
+
+def skill_attack_action_sentence(actor, family_key, skill_name, target_type, effect_text, mechanics_text, profession="", element=""):
+    words = element_action_words(element)
+    action_name = str(skill_name or "").strip()
+    generic_action_name = (
+        action_name in {"力量", "黑暗力量", "魔法", "攻击", "打击", "射击", "斩击"}
+        or len(action_name) <= 1
+        or action_name.endswith(("打击", "奥义", "忍耐"))
+    )
+    if "effect_team_up_1" in effect_text and skill_targets_enemy(target_type):
+        return f"{actor}率先冲向目标，引导友方一同夹击。"
+    if "effect_poison_10" in effect_text and skill_targets_enemy(target_type):
+        return f"{actor}将毒性与{words['trail']}缠上攻势，逼近目标。"
+    if "effect_stun_1" in effect_text and skill_targets_enemy(target_type):
+        return f"{actor}蓄起{words['burst']}猛击目标，试图震乱敌人的动作。"
+    if "effect_dispel_buff_1" in effect_text and skill_targets_enemy(target_type):
+        return f"{actor}挥出裹着{words['trail']}的破魔一击，撕开目标防护。"
+    if ("effect_vulnerable_20" in effect_text or "effect_def_down_35" in effect_text) and skill_targets_enemy(target_type):
+        return vulnerability_attack_sentence(actor, family_key, target_type, words, profession)
+    if ("effect_atk_down_30" in effect_text or "effect_spd_down_30" in effect_text) and skill_targets_enemy(target_type):
+        return weakening_attack_sentence(actor, family_key, target_type, words, profession)
+    if "LifestealDamage" in mechanics_text and skill_targets_enemy(target_type):
+        return f"{actor}扑向目标，在撕咬间汲取生命。"
+    if "MultiHitIndependent" in mechanics_text:
+        return multihit_attack_sentence(actor, family_key, words, profession)
+    if family_key in {"warbear"}:
+        return f"{actor}挥舞锐利前爪，扑向敌人。"
+    if family_key in {"hellhound"}:
+        return f"{actor}低伏蓄势，张开利齿冲向目标。"
+    if family_key in {"vagabond"}:
+        return f"{actor}踏前挥剑，以粗粝剑势劈向目标。"
+    if family_key in {"fairy", "pixie"} or actor_is_caster(actor, family_key, profession):
+        return f"{actor}凝出{words['aura']}，向目标掷出闪耀的法球。"
+    if family_key in {"magical_archer", "amazon", "bounty_hunter", "elven_ranger"}:
+        return f"{actor}拉开武器，朝目标射出裹着{words['trail']}的一击。"
+    if family_key in {"golem", "living_armor", "frankenstein"}:
+        return f"{actor}以沉重身躯压上前线，砸向目标。"
+    if family_key in {"pierrette"}:
+        return f"{actor}翻出戏法般的身法，借{words['trail']}突袭目标。"
+    if family_key in {"gladiatrix"}:
+        return f"{actor}压低武器冲入阵线，借{words['trail']}横扫敌群。"
+    if family_key in {"sea_emperor"}:
+        return f"{actor}掀起帝王般的攻势，借{words['trail']}压向目标。"
+    if family_key in {"sage"}:
+        return f"{actor}展开星印般的术式，借{words['trail']}轰向敌阵。"
+    if family_key in {"weapon_master"}:
+        return f"{actor}轮转手中兵器，卷起{words['trail']}斩向敌阵。"
+    if generic_action_name:
+        if actor_is_caster(actor, family_key, profession):
+            return f"{actor}凝出{words['aura']}，向目标放出法术。"
+        if actor_is_defender(family_key, profession):
+            return f"{actor}踏稳阵线，借{words['trail']}向目标压上。"
+        if actor_is_attacker(family_key, profession):
+            return f"{actor}抓住破绽，借{words['trail']}向目标突袭。"
+    return f"{actor}带出{action_name}的动作，借{words['trail']}向目标发起攻击。"
+
+
+def skill_action_sentence(skill_id, skill_name, family_zh, skill_category, skill_type, target_type, effect_ids, mechanics, labels, profession="", element=""):
+    family_key = family_key_from_skill_id(skill_id)
+    if not element:
+        element = element_from_skill_id(skill_id)
+    actor = normalize_short_hanzi_name(family_zh or translate_family_key_zh(family_key), max_len=5, filler="者")
+    name = str(skill_name or "").replace("（被动）", "")
+    effect_text = str(effect_ids or "")
+    mechanics_text = str(mechanics or "")
+    if skill_category == "Passive":
+        return passive_action_sentence(actor, family_key, name, mechanics_text, profession, element)
+    if skill_type == "Heal":
+        return skill_heal_action_sentence(actor, family_key, target_type, effect_ids, profession, element)
+    if skill_type == "Buff":
+        if skill_targets_self(target_type, effect_ids):
+            return skill_self_buff_action_sentence(actor, family_key, profession, element)
+        if skill_targets_all_ally(target_type):
+            return skill_all_ally_buff_action_sentence(actor, family_key, profession, element)
+        if skill_targets_single_ally(target_type):
+            return skill_single_ally_buff_action_sentence(actor, family_key, profession, element)
+        return skill_single_ally_buff_action_sentence(actor, family_key, profession, element)
+    if skill_type == "Debuff":
+        return skill_debuff_action_sentence(actor, family_key, target_type, profession, element)
+    if skill_targets_self(target_type, effect_ids):
+        return skill_self_buff_action_sentence(actor, family_key, profession, element)
+    if skill_targets_all_ally(target_type):
+        return skill_all_ally_buff_action_sentence(actor, family_key, profession, element)
+    if skill_targets_single_ally(target_type):
+        return skill_single_ally_buff_action_sentence(actor, family_key, profession, element)
+    return skill_attack_action_sentence(actor, family_key, name, target_type, effect_text, mechanics_text, profession, element)
+
+
+def split_first_sentence(text):
+    value = str(text or "").strip()
+    if not value:
+        return "", ""
+    match = re.match(r"^([^。！？!?]{4,40}[。！？!?])(.*)$", value)
+    if not match:
+        return "", value
+    first = match.group(1).strip()
+    rest = match.group(2).strip()
+    return first, rest
+
+
+def has_action_intro(desc):
+    first, _ = split_first_sentence(desc)
+    if not first:
+        return False
+    logic_markers = [
+        "攻击", "恢复", "强化", "干扰", "被动", "获得", "施加", "附加", "降低", "驱散", "清除",
+        "连续", "按", "造成", "触发", "全队", "有",
+    ]
+    return not any(first.startswith(marker) for marker in logic_markers)
+
+
+def prepend_skill_action_intro(desc, intro):
+    text = str(desc or "").strip()
+    action = str(intro or "").strip()
+    if not text or not action or has_action_intro(text):
+        return text
+    if not action.endswith("。"):
+        action += "。"
+    return action + text
 
 
 def append_effect_labels_to_auto_desc(desc, effect_ids):
@@ -3976,8 +4573,9 @@ def main():
                 target_type = "SingleEnemy" if index < 3 else "AllEnemy"
                 labels = []
                 effect_ids = auto_effects_for(sw_element, profession_from_archetype(monster.get("archetype")), index)
-                name = build_auto_skill_name(family_zh, index, skill_type, labels)
+                name = build_evocative_skill_name(base_id, "", family_zh, index, "Active", skill_type, target_type, effect_ids, labels)
                 desc = build_auto_skill_desc(skill_type, target_type, power, cooldown, labels)
+                desc = prepend_skill_action_intro(desc, skill_action_sentence(base_id, name, family_zh, "Active", skill_type, target_type, effect_ids, "", labels))
                 rows.append([base_id, name, desc, "Advanced", "Active", skill_type, target_type, power, 0, cooldown, 0, "None", 100, effect_ids, f"icon_{base_id}", f"fx_{base_id}", "true", "原作导入技能", "", ""])
                 continue
 
@@ -4078,7 +4676,17 @@ def main():
             if skill_category == "Active":
                 effect_ids, labels = normalize_effect_tokens_for_skill(effect_ids, skill_type, target_type)
 
-            name = original_skill_display_name(skill_record, build_auto_skill_name(family_zh, index, skill_type, labels))
+            name = build_evocative_skill_name(
+                base_id,
+                translate_skill_name_zh(original_skill_display_name(skill_record, "")),
+                family_zh,
+                index,
+                skill_category,
+                skill_type,
+                target_type,
+                ",".join(effect_ids) if isinstance(effect_ids, list) else effect_ids,
+                labels,
+            )
             desc = build_auto_skill_desc(skill_type, target_type, power, cooldown, labels)
             mechanics, mechanic_params = infer_mechanics_from_original(skill_record)
             formula_mechanics, formula_params = original_formula_mechanic_params(skill_record)
@@ -4090,6 +4698,20 @@ def main():
             mechanic_params = merge_mechanic_params_prefer_existing(mechanic_params, format_mechanic_params(formula_params))
             if effect_ids and "附加" not in desc and ("攻击单个敌人" in desc or "影响自身" in desc):
                 desc = append_effect_labels_to_auto_desc(desc, ",".join(effect_ids) if isinstance(effect_ids, list) else effect_ids)
+            desc = prepend_skill_action_intro(
+                desc,
+                skill_action_sentence(
+                    base_id,
+                    name,
+                    family_zh,
+                    skill_category,
+                    skill_type,
+                    target_type,
+                    ",".join(effect_ids) if isinstance(effect_ids, list) else effect_ids,
+                    mechanics,
+                    labels,
+                ),
+            )
             desc_conditions = infer_effect_conditions_from_desc(skill_record.get("description"), ",".join(effect_ids) if isinstance(effect_ids, list) else effect_ids)
             if desc_conditions:
                 conditional_effect_params.update(desc_conditions)
@@ -4415,6 +5037,25 @@ def main():
         if row[4] == "Active" and "CounterState" in mechanic_items_for_effects and "effect_counter_state" not in skill_effect_ids_in_order(row[13]):
             row[13] = ",".join([item for item in [row[13], "self:effect_counter_state"] if str(item or "").strip()])
             desc = append_effect_labels_to_auto_desc(desc, row[13])
+        skill_family_key = family_key_from_skill_id(row[0])
+        skill_family_zh = translate_family_key_zh(skill_family_key)
+        skill_slot_match = re.search(r"_([123])$", str(row[0] or ""))
+        skill_slot_index = int(skill_slot_match.group(1)) if skill_slot_match else 1
+        row[1] = build_evocative_skill_name(
+            row[0],
+            row[1],
+            skill_family_zh,
+            skill_slot_index,
+            row[4],
+            row[5],
+            row[6],
+            row[13],
+            [],
+        )
+        desc = prepend_skill_action_intro(
+            desc,
+            skill_action_sentence(row[0], row[1], skill_family_zh, row[4], row[5], row[6], row[13], mechanics, []),
+        )
         text_rows.append([f"TXT_{upper}_DESC", desc, "", "技能描述"])
         acquire_type = "Exclusive" if comment == "出生必带技能" else "BossOnly" if comment == "首领机制技能" else "Common"
         tags = infer_skill_tags(row)
@@ -5052,7 +5693,7 @@ def main():
         original_growth_max_hp = max(original_growth_base_hp, round(hp_max))
         original_growth_max_atk = max(original_growth_base_atk, round(atk_max))
         base_spd = max(1, round(base_spd))
-        base_hp, base_atk = apply_original_level_one_shape_to_standard_points(
+        base_hp, base_atk, base_spd = apply_original_level_one_shape_to_standard_points(
             original_growth_base_hp,
             original_growth_base_atk,
             base_spd,
@@ -5074,7 +5715,9 @@ def main():
         crit_damage = DEFAULT_CRIT_DAMAGE_PERCENT
         accuracy = DEFAULT_ACCURACY_PERCENT
         resistance = DEFAULT_RESISTANCE_PERCENT
-        sheets["CharacterInitRange"].append([f"init_{char_id}", base_hp, base_hp, base_atk, base_atk, base_def, base_def, base_spd, base_spd, crit_rate, crit_rate, crit_damage, crit_damage, accuracy, accuracy, resistance, resistance, "1级属性点换算生命/攻击，防御字段废弃填0，速度保持原作初值"])
+        if (round(base_hp / HP_ATTRIBUTE_POINT_VALUE_LEVEL_1) * base_atk * base_spd) != LEVEL_ONE_ATTRIBUTE_PRODUCT:
+            raise ValueError(f"Level one attribute product mismatch for {char_id}: hp={base_hp}, atk={base_atk}, spd={base_spd}")
+        sheets["CharacterInitRange"].append([f"init_{char_id}", base_hp, base_hp, base_atk, base_atk, base_def, base_def, base_spd, base_spd, crit_rate, crit_rate, crit_damage, crit_damage, accuracy, accuracy, resistance, resistance, "1级属性点换算生命/攻击，防御字段废弃填0，速度使用严格归一速度档"])
         sheets["CharacterAptitudeRange"].append([f"apt_{char_id}", hp_max, hp_max, atk_max, atk_max, def_max, def_max, spd_max, spd_max, crit_rate, crit_rate, crit_damage, crit_damage, accuracy, accuracy, resistance, resistance, "99级属性点目标，防御字段废弃填0，速度固定"])
         codex_max_hp = max(1, round_away_from_zero(hp_max))
         codex_max_atk = max(1, round_away_from_zero(atk_max))
@@ -5254,7 +5897,7 @@ def main():
     level_max_atk_scale = calculate_level_max_stat_scale([(row[1], row[4]) for row in level_max_stat_source_rows])
     sheets["GlobalConfig"].append(["Level99OriginalMaxHpScale", f"{level_max_hp_scale:.6f}", "float", "历史兼容：当前生命改由属性点生成，不再直接使用原作满级倍率"])
     sheets["GlobalConfig"].append(["Level99OriginalMaxAtkScale", f"{level_max_atk_scale:.6f}", "float", "历史兼容：当前攻击改由属性点生成，不再直接使用原作满级倍率"])
-    sheets["GlobalConfig"].append(["LevelOneAttributeProduct", f"{LEVEL_ONE_ATTRIBUTE_PRODUCT:.4f}", "float", "1级生命属性点*攻击属性点*速度统一目标"])
+    sheets["GlobalConfig"].append(["LevelOneAttributeProduct", f"{LEVEL_ONE_ATTRIBUTE_PRODUCT:.4f}", "float", "1级生命属性点*攻击属性点*速度严格统一目标"])
 
     sw_family_order = []
     seen_sw_families = set()
@@ -6388,9 +7031,9 @@ def main():
         ("territory_water_tower", "水之塔", 20, 1, MAX_TERRITORY_FLOOR, 220, 80, "Water", "", "team_territory_water", "territory_water", "水属性准入塔"),
         ("territory_fire_tower", "火之塔", 30, 1, MAX_TERRITORY_FLOOR, 220, 80, "Fire", "", "team_territory_fire", "territory_fire", "火属性准入塔"),
         ("territory_wind_tower", "风之塔", 40, 1, MAX_TERRITORY_FLOOR, 220, 80, "Wind", "", "team_territory_wind", "territory_wind", "风属性准入塔"),
-        ("territory_ancient_rock_throne", "古岩王座", 50, 10, MAX_TERRITORY_FLOOR, 360, 110, "", "AncientRockBoss", "team_territory_rock", "territory_rock", "图1保留塔，复刻首领机制，军团声望解锁"),
-        ("territory_crimson_abyss", "赤焰深渊", 60, 30, MAX_TERRITORY_FLOOR, 520, 130, "", "CrimsonAbyssBoss", "team_territory_crimson", "territory_fire", "图1保留塔，复刻首领机制，军团声望解锁"),
-        ("territory_soul_sanctum", "冥魂圣所", 70, 50, MAX_TERRITORY_FLOOR, 700, 150, "", "SoulSanctumBoss", "team_territory_soul", "territory_soul", "图1保留塔，复刻首领机制，军团声望解锁"),
+        ("territory_ancient_rock_throne", "古岩王座", 50, 10, MAX_TERRITORY_FLOOR, 360, 110, "", "AncientRockBoss", "team_territory_rock", "territory_rock", "图1保留塔，复刻首领机制，声望解锁"),
+        ("territory_crimson_abyss", "赤焰深渊", 60, 30, MAX_TERRITORY_FLOOR, 520, 130, "", "CrimsonAbyssBoss", "team_territory_crimson", "territory_fire", "图1保留塔，复刻首领机制，声望解锁"),
+        ("territory_soul_sanctum", "冥魂圣所", 70, 50, MAX_TERRITORY_FLOOR, 700, 150, "", "SoulSanctumBoss", "team_territory_soul", "territory_soul", "图1保留塔，复刻首领机制，声望解锁"),
     ]
     for territory_id, name, sort_order, unlock_level, max_floor, power_base, power_per_floor, required_element, boss_mechanic, team_id, icon_id, comment in territory_defs:
         text_rows.append([f"TXT_{territory_id.upper()}_NAME", name, "", "地块名称"])
@@ -6518,6 +7161,19 @@ def main():
         for stage_index, base_level in enumerate(dungeon_stage_levels, start=1):
             drop_table_id = f"drop_{dungeon_id}_{stage_index}"
             sheets["DungeonStage"].append([dungeon_id, stage_index, base_level, dungeon_stamina_cost(stage_index), drop_table_id, 0, "", "印记副本层配置"])
+            sheets["DropTable"].append([
+                drop_table_id,
+                f"{dungeon_id}_{stage_index}_permanent_reputation_item",
+                "ReputationItem",
+                "PermanentReputation",
+                1000,
+                1,
+                1,
+                "R",
+                stage_index,
+                stage_index,
+                "现在时空副本每层首次击败最后首领掉落永久声望道具",
+            ])
             basic_weight, middle_weight, advanced_weight = dungeon_quality_chances[stage_index - 1]
             for family in families:
                 equipment_books = current_timespace_equipment_books_for_family(family, "SR")
@@ -6588,7 +7244,21 @@ def main():
         for stage_index in range(1, MAX_CHARACTER_LEVEL + 1):
             gold_formula = f"({stage_index}+9)*20"
             first_clear_diamond = 200 if stage_index % 5 == 0 else 50
-            sheets["DungeonStage"].append([dungeon_id, stage_index, stage_index, 0, "", first_clear_diamond, gold_formula, "属性塔层配置"])
+            drop_table_id = f"drop_{dungeon_id}_{stage_index}"
+            sheets["DungeonStage"].append([dungeon_id, stage_index, stage_index, 0, drop_table_id, first_clear_diamond, gold_formula, "属性塔层配置"])
+            sheets["DropTable"].append([
+                drop_table_id,
+                f"{dungeon_id}_{stage_index}_permanent_reputation_item",
+                "ReputationItem",
+                "PermanentReputation",
+                1000,
+                1,
+                1,
+                "R",
+                stage_index,
+                stage_index,
+                "现在时空属性塔每层首次击败最后首领掉落永久声望道具",
+            ])
             for substage in range(1, 6):
                 encounter_type = "Boss" if substage == 5 else "Elite" if substage == 3 else "Monster"
                 model_ids = [
@@ -6707,6 +7377,7 @@ def main():
                 append_inscription_drops(table_id, f"{encounter_type.lower()}_stage_{stage}_sub_{substage}", stage, 1000, f"{encounter_type} 场首通必掉 1 枚成品印记；{repeat_comment}")
             elif encounter_type == "Boss":
                 sheets["DropTable"].append([table_id, f"boss_stage_{stage}_sub_{substage}_diamond", "Currency", "Diamond", 1000, 100, 100, "R", stage, stage, "首领固定掉落钻石"])
+                sheets["DropTable"].append([table_id, f"boss_stage_{stage}_sub_{substage}_permanent_reputation_item", "ReputationItem", "PermanentReputation", 1000, 1, 1, "R", stage, stage, "现在时空主塔每层首次击败最后首领掉落永久声望道具"])
                 append_inscription_drops(table_id, f"boss_stage_{stage}_sub_{substage}", stage, 1000, f"首领场首通必掉 1 枚成品印记；{repeat_comment}")
 
     story_chapters = [
@@ -6746,7 +7417,7 @@ def main():
         ["TXT_TUTORIAL_EMPTY", "", "", "强制新手引导空文本"],
         ["TXT_TUTORIAL_STEP_001", "我是风小仙子，会陪你熟悉训练塔。先看完这场战斗，点小手后继续。", "", "强制新手引导第 1 步"],
         ["TXT_TUTORIAL_STEP_002", "一层训练塔里会有多个小关。刚才只是第 1 小关，继续打完本层首领才算真正通关这一层。", "", "强制新手引导第 2 步"],
-        ["TXT_TUTORIAL_STEP_003", "第一层首领已经击败。击败首领后不会自动进入下一层，必须点击下一层按钮。进入前，先把前排伙伴强化一下。", "", "强制新手引导第 3 步"],
+        ["TXT_TUTORIAL_STEP_003", "这枚声望道具会提升声望。每个玩法每层首次击败最后首领都会掉落声望道具：现在时空提升永久声望，过去和未来时空提升赛季声望。击败首领后不会自动进层，进入前先强化前排。", "", "强制新手引导第 3 步"],
         ["TXT_TUTORIAL_STEP_004", "打得不错！现在点这里打开角色页，我带你强化前排。", "", "强制新手引导第 4 步"],
         ["TXT_TUTORIAL_STEP_005", "选中风流浪者。他是现在最可靠的前排伙伴。", "", "强制新手引导第 5 步"],
         ["TXT_TUTORIAL_STEP_006", "点升级，把风流浪者升到 3 级。前排站稳，我们才能继续爬塔。", "", "强制新手引导第 6 步"],
@@ -6821,6 +7492,80 @@ def main():
         ["TXT_UI_MONSTER_ENCOUNTER", "遇到新的怪物", "Monster Encountered", "前进后遇敌事件"],
         ["TXT_UI_LOOT_DISCOVERY", "战利品已收入背包", "Loot collected", "掉落发现事件"],
         ["TXT_UI_ADVENTURE", "探险", "Adventure", "探险页标题"],
+        ["TXT_UI_EVENT", "事件", "Events", "事件入口"],
+        ["TXT_UI_EVENT_LIST", "事件列表", "Event List", "事件页签"],
+        ["TXT_UI_EVENT_GARRISONS", "驻扎队伍", "Garrisons", "事件页签"],
+        ["TXT_UI_EVENT_GARRISON_TAB_COUNT", "驻扎队伍 {0}/{1}", "Garrisons {0}/{1}", "事件页签数量"],
+        ["TXT_UI_EVENT_EMPTY", "暂无事件", "No Events", "事件空态"],
+        ["TXT_UI_EVENT_EMPTY_HINT", "下一次刷新后会出现新的战斗机会。", "New battle opportunities appear after the next refresh.", "事件空态提示"],
+        ["TXT_UI_EVENT_REFRESH_REMAINING", "下次刷新：{0}小时{1}分", "Refresh in {0}h {1}m", "事件刷新剩余"],
+        ["TXT_UI_EVENT_REQUIRED_MEMBERS", "正好{0}人", "Exactly {0}", "事件人数要求"],
+        ["TXT_UI_EVENT_PREVIEW", "预览", "Preview", "事件预览按钮"],
+        ["TXT_UI_EVENT_CONDITION_LABEL", "条件", "Conditions", "事件条件标题"],
+        ["TXT_UI_EVENT_BOSS_LABEL", "首领", "Boss", "事件首领标题"],
+        ["TXT_UI_EVENT_REWARD_LABEL", "胜利掉落", "Victory Drop", "事件胜利掉落标题"],
+        ["TXT_UI_EVENT_REWARD_FORMAT", "金币{0} + {1}装备", "{0} gold + {1} gear", "事件胜利掉落格式"],
+        ["TXT_UI_EVENT_GARRISON_RATE_LABEL", "驻扎产出", "Garrison Yield", "驻扎产出标题"],
+        ["TXT_UI_GOLD_PER_MINUTE", "金币/分", " gold/min", "金币每分钟单位"],
+        ["TXT_UI_EVENT_TEAM", "阵容", "Lineup", "事件阵容"],
+        ["TXT_UI_EVENT_SELECT_TEAM", "配置队伍", "Set Team", "事件配置队伍按钮"],
+        ["TXT_UI_EVENT_TEAM_COUNT", "已选择 {0}/{1}", "Selected {0}/{1}", "事件队伍选择数量"],
+        ["TXT_UI_EVENT_CHALLENGE", "进入战斗", "Start", "事件挑战按钮"],
+        ["TXT_UI_EVENT_FAILED", "事件失败", "Event Failed", "事件失败"],
+        ["TXT_UI_EVENT_START_LOG", "事件开始：{0}", "Event started: {0}", "事件开始日志"],
+        ["TXT_UI_EVENT_VICTORY_REWARD", "事件胜利，战利品已获得。", "Event cleared. Loot collected.", "事件胜利战斗提示"],
+        ["TXT_UI_EVENT_VICTORY_TITLE", "事件胜利", "Event Cleared", "事件胜利标题"],
+        ["TXT_UI_EVENT_VICTORY_BODY", "本次胜利掉落：{0}\n是否让这支队伍原地驻扎，继续产出资源？", "Victory rewards: {0}\nGarrison this team here for ongoing resources?", "事件胜利驻扎选择"],
+        ["TXT_UI_EVENT_ABANDON_GARRISON", "不驻扎", "Do Not Garrison", "放弃驻扎按钮"],
+        ["TXT_UI_EVENT_GARRISON", "驻扎", "Garrison", "驻扎按钮"],
+        ["TXT_UI_EVENT_GARRISON_SUCCESS", "队伍已驻扎", "Team garrisoned", "驻扎成功日志"],
+        ["TXT_UI_EVENT_REPLACE_GARRISON", "替换驻扎队伍", "Replace Garrison", "替换驻扎标题"],
+        ["TXT_UI_EVENT_REPLACE_HINT", "驻扎名额已满。选择一支旧驻扎队伍替换，旧队未领取资源会自动领取。", "Garrison slots are full. Replacing an old team automatically claims its stored resources.", "替换驻扎说明"],
+        ["TXT_UI_EVENT_REPLACE", "替换", "Replace", "替换按钮"],
+        ["TXT_UI_EVENT_GARRISON_LIMIT", "驻扎名额 {0}/{1}", "Garrisons {0}/{1}", "驻扎名额"],
+        ["TXT_UI_EVENT_NO_GARRISON", "暂无驻扎队伍", "No Garrisons", "驻扎空态"],
+        ["TXT_UI_EVENT_NO_GARRISON_HINT", "事件胜利后可以选择驻扎，队伍会持续产出资源。", "After clearing an event, you may garrison the team for ongoing resources.", "驻扎空态提示"],
+        ["TXT_UI_EVENT_STORED_GOLD", "累计金币 {0}", "Stored gold {0}", "驻扎累计金币"],
+        ["TXT_UI_EVENT_CLAIM", "领取", "Claim", "领取按钮"],
+        ["TXT_UI_EVENT_RECALL", "召回", "Recall", "召回按钮"],
+        ["TXT_UI_EVENT_CLAIM_LOG", "驻扎领取：金币+{0}，装备+{1}", "Garrison claimed: gold +{0}, gear +{1}", "驻扎领取日志"],
+        ["TXT_UI_EVENT_RECALL_LOG", "队伍已召回：金币+{0}，装备+{1}", "Team recalled: gold +{0}, gear +{1}", "驻扎召回日志"],
+        ["TXT_UI_EVENT_STATUS_MAIN", "主线", "Main", "角色占用状态"],
+        ["TXT_UI_EVENT_STATUS_GARRISON", "驻扎", "Garrisoned", "角色占用状态"],
+        ["TXT_UI_EVENT_STATUS_FREE", "空闲", "Free", "角色占用状态"],
+        ["TXT_UI_CONFIRM", "确定", "Confirm", "确认按钮"],
+        ["TXT_UI_CANCEL", "取消", "Cancel", "取消按钮"],
+        ["TXT_EVENT_ERROR_NOT_FOUND", "事件不存在", "Event not found", "事件错误"],
+        ["TXT_EVENT_ERROR_BATTLE_BUSY", "当前战斗进行中，请稍后再试", "Battle is in progress. Try again later.", "事件错误"],
+        ["TXT_EVENT_ERROR_TEAM_COUNT", "需要正好{0}名角色", "Requires exactly {0} characters", "事件错误"],
+        ["TXT_EVENT_ERROR_NOT_WON", "事件尚未胜利", "Event is not cleared yet", "事件错误"],
+        ["TXT_EVENT_ERROR_GARRISON_FULL", "驻扎队伍已满", "Garrison slots are full", "事件错误"],
+        ["TXT_EVENT_ERROR_REPLACE_NOT_FOUND", "替换队伍不存在", "Replacement garrison not found", "事件错误"],
+        ["TXT_EVENT_ERROR_CHARACTER_OCCUPIED", "角色已被占用", "Character is occupied", "事件错误"],
+        ["TXT_EVENT_ERROR_GARRISON_NOT_FOUND", "驻扎队伍不存在", "Garrison not found", "事件错误"],
+        ["TXT_EVENT_ERROR_EMPTY_STATE", "玩家状态为空", "Player state is empty", "事件错误"],
+        ["TXT_EVENT_ERROR_DUPLICATE_CHARACTER", "队伍角色重复", "Duplicate character in team", "事件错误"],
+        ["TXT_EVENT_ERROR_CHARACTER_NOT_FOUND", "角色不存在", "Character not found", "事件错误"],
+        ["TXT_EVENT_ERROR_MAIN_CHARACTER", "主线角色不能参与事件", "Main team characters cannot join events", "事件错误"],
+        ["TXT_EVENT_ERROR_GARRISON_CHARACTER", "驻扎角色不能参与事件", "Garrisoned characters cannot join events", "事件错误"],
+        ["TXT_EVENT_SNAKE_CAVE_NAME", "毒蛇洞窟", "Viper Cave", "事件主题"],
+        ["TXT_EVENT_SNAKE_CAVE_SHORT", "村庄附近的洞窟盘踞着蛇妖。", "Serpent demons occupy a cave near the village.", "事件简介"],
+        ["TXT_EVENT_SNAKE_CAVE_DETAIL", "村民在洞口发现毒雾和散落的矿石，正在召集队伍清理洞窟。", "Villagers found poison mist and scattered ore at the cave mouth, and are calling for a team to clear it.", "事件详情"],
+        ["TXT_EVENT_SNAKE_CAVE_BOSS", "首领是一只盘踞在洞窟深处的剧毒蛇妖。", "The boss is a venomous serpent demon coiled deep in the cave.", "事件首领"],
+        ["TXT_EVENT_BANDIT_CAMP_NAME", "荒塔盗营", "Bandit Camp", "事件主题"],
+        ["TXT_EVENT_BANDIT_CAMP_SHORT", "盗团占据了旧塔外营地。", "Bandits have seized a camp outside the old tower.", "事件简介"],
+        ["TXT_EVENT_BANDIT_CAMP_DETAIL", "旧塔补给线被盗团截断，击败他们可以夺回被抢走的物资。", "The old tower supply route was cut off by bandits. Defeat them to recover stolen supplies.", "事件详情"],
+        ["TXT_EVENT_BANDIT_CAMP_BOSS", "首领是擅长伏击的盗团头目。", "The boss is a bandit leader skilled in ambushes.", "事件首领"],
+        ["TXT_EVENT_MIST_FOREST_NAME", "雾林异响", "Mistwood Howl", "事件主题"],
+        ["TXT_EVENT_MIST_FOREST_SHORT", "雾林里传来不寻常的兽吼。", "Unusual beast howls echo through the mistwood.", "事件简介"],
+        ["TXT_EVENT_MIST_FOREST_DETAIL", "巡逻队在雾林失踪，林中怪物正在向道路靠近。", "A patrol vanished in the mistwood, and monsters are moving toward the road.", "事件详情"],
+        ["TXT_EVENT_MIST_FOREST_BOSS", "首领是被雾气激怒的异化兽王。", "The boss is a warped beast king enraged by the mist.", "事件首领"],
+        ["TXT_EVENT_RUIN_FIRE_NAME", "废墟火光", "Ruin Firelight", "事件主题"],
+        ["TXT_EVENT_RUIN_FIRE_SHORT", "旧王都废墟里出现异常火光。", "Strange firelight has appeared in the old capital ruins.", "事件简介"],
+        ["TXT_EVENT_RUIN_FIRE_DETAIL", "废墟中有怪物守着旧时代的宝箱，火光整夜不灭。", "Monsters guard an old-era chest in the ruins, and the firelight burns through the night.", "事件详情"],
+        ["TXT_EVENT_RUIN_FIRE_BOSS", "首领是守在宝箱旁的火焰怪物。", "The boss is a flame monster guarding the chest.", "事件首领"],
+        ["TXT_EVENT_CONDITION_NONE", "无附加条件", "No extra conditions", "事件条件"],
+        ["TXT_EVENT_CONDITION_ENEMY_HP", "正好上阵{0}人；敌方获得{1}%生命加成", "Deploy exactly {0}; enemies gain {1}% HP", "事件条件"],
         ["TXT_UI_MAIN_STORY_CHAPTERS", "主线章节", "Main Story Chapters", "主线章节入口"],
         ["TXT_UI_CURRENT_STAGE_VALUE", "当前第{0}层", "Current Stage {0}", "当前主线层数"],
         ["TXT_UI_STAGE_VALUE", "第{0}层", "Stage {0}", "主线层数"],
@@ -6856,7 +7601,7 @@ def main():
         ["TXT_UI_DIAMOND_SUFFIX", "钻石", " diamonds", "奖励单位"],
         ["TXT_UI_FAMILY_PRESTIGE_SUFFIX", "家族之力", " family power", "奖励单位"],
         ["TXT_UI_TERRITORY_TOWER_LIST", "过去时空", "Past Time-Space", "过去时空入口"],
-        ["TXT_UI_TERRITORY_TOWER_HINT", "这里是这张地图的过去；每个地图节点是一座需要消耗活力点挑战的塔，不会遇到其他玩家。每座塔50层，层数等于怪物等级，挑战下一层需满足队伍评分和属性准入。通关第1层给10军团声望，第2层给11军团声望，依次递增。", "This is the map's past. Each map node is a vitality-cost tower with no other players. Every tower has 50 floors; floor equals monster level and entry checks team power and element rules. Floor 1 grants 10 legion reputation, floor 2 grants 11, increasing by 1 each floor.", "过去时空说明"],
+        ["TXT_UI_TERRITORY_TOWER_HINT", "这里是这张地图的过去；每个地图节点是一座需要消耗活力点挑战的塔，不会遇到其他玩家。每座塔50层，层数等于怪物等级，挑战下一层需满足队伍评分和属性准入。每层首次击败最后首领掉落赛季声望道具，赛季结束后赛季声望清空。", "This is the map's past. Each map node is a vitality-cost tower with no other players. Every tower has 50 floors; floor equals monster level and entry checks team power and element rules. First boss clears drop season reputation items, and season reputation resets at season end.", "过去时空说明"],
         ["TXT_UI_TERRITORY_CHALLENGE", "挑战", "Challenge", "塔挑战按钮"],
         ["TXT_UI_TERRITORY_ACCEPT_GUARD", "镇守", "Guard", "接受镇守按钮"],
         ["TXT_UI_TERRITORY_FLOOR_PROGRESS", "进度 {0}/{1}层", "Progress {0}/{1}F", "塔层进度"],
@@ -6866,7 +7611,7 @@ def main():
         ["TXT_UI_TERRITORY_GUARDED", "已镇守", "Guarded", "已镇守状态"],
         ["TXT_UI_TERRITORY_UNGUARDED", "未镇守", "Unguarded", "未镇守状态"],
         ["TXT_UI_TERRITORY_REPUTATION_REWARD", "声望+{0}", "Reputation +{0}", "塔层声望奖励"],
-        ["TXT_UI_TERRITORY_CLEAR_LOG", "过去时空第{0}层通关，军团声望+{1}", "Past time-space floor {0} cleared. Legion reputation +{1}", "塔通关日志"],
+        ["TXT_UI_TERRITORY_CLEAR_LOG", "过去时空第{0}层通关，赛季声望+{1}", "Past time-space floor {0} cleared. Season reputation +{1}", "塔通关日志"],
         ["TXT_UI_TERRITORY_PENDING_GUARD_LOG", "你已经使用一支队伍镇守此塔，更换队伍挑战胜利后可以选择镇守阵容。", "This tower already has a guard team. After winning with a new team, you may choose the guard lineup.", "待确认镇守提示"],
         ["TXT_UI_TERRITORY_ACCEPT_GUARD_LOG", "镇守阵容已更新", "Guard lineup updated", "接受镇守日志"],
         ["TXT_UI_CODEX_FAMILY_MODE", "家族模式", "Family Mode", "图鉴家族模式按钮"],
@@ -6876,7 +7621,10 @@ def main():
         ["TXT_UI_SETTINGS_SAVE_ACTIONS", "存档操作", "Save Data", "设置页存档操作分组"],
         ["TXT_UI_SETTINGS_COLLECTION_ACTIONS", "收藏与资料", "Collection", "设置页收藏资料分组"],
         ["TXT_UI_SETTINGS_DANGER_ACTIONS", "危险操作", "Danger Zone", "设置页危险操作分组"],
-        ["TXT_UI_LEGION_REPUTATION_VALUE", "军团声望：{0}", "Legion Reputation: {0}", "军团声望数值"],
+        ["TXT_UI_REPUTATION_VALUE", "声望：{0}", "Reputation: {0}", "声望数值"],
+        ["TXT_UI_PERMANENT_REPUTATION_VALUE", "永久声望：{0}", "Permanent Reputation: {0}", "永久声望数值"],
+        ["TXT_UI_SEASON_REPUTATION_VALUE", "赛季声望：{0}", "Season Reputation: {0}", "赛季声望数值"],
+        ["TXT_UI_REPUTATION_LOCK_REASON", "声望不足", "Not enough reputation", "声望不足提示"],
         ["TXT_UI_SAVE", "保存", "Save", "保存按钮"],
         ["TXT_UI_LOAD", "读取", "Load", "读取按钮"],
         ["TXT_UI_RESET_ACCOUNT", "重置账号", "Reset Account", "重置账号按钮"],

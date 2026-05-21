@@ -1,6 +1,7 @@
 ﻿using System;
 using System.Collections.Generic;
 using SuperTower.Runtime.Characters;
+using SuperTower.Runtime.Events;
 using SuperTower.Runtime.Player;
 
 namespace SuperTower.Runtime.Save
@@ -13,6 +14,7 @@ namespace SuperTower.Runtime.Save
         public int StageProgress;
         public bool TowerNextStageReady;
         public int LegionReputation;
+        public int SeasonReputation;
         public int AccountLevel;
         public int Gold;
         public int Diamond;
@@ -38,6 +40,8 @@ namespace SuperTower.Runtime.Save
         public List<TeamPresetState> TeamPresets = new List<TeamPresetState>();
         public List<DungeonProgressState> DungeonProgress = new List<DungeonProgressState>();
         public List<TerritoryState> Territories = new List<TerritoryState>();
+        public EventListState EventList = new EventListState();
+        public List<EventGarrisonState> EventGarrisons = new List<EventGarrisonState>();
     }
 
     [Serializable]

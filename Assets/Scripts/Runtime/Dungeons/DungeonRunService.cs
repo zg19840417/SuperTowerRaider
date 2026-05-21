@@ -149,13 +149,18 @@ namespace SuperTower.Runtime.Dungeons
             result.WinRuns++;
             if (dungeon.RewardMode == "Repeat")
             {
-                rewardSettlement.GrantDropTable(state, record.Rewards, stage.DropTableId);
+                var firstClearReward = GetHighestClearedStage(state, dungeon.Id) < stage.StageIndex;
+                rewardSettlement.GrantDropTable(state, record.Rewards, stage.DropTableId, firstClearReward);
                 AddRewards(result.TotalRewards, record.Rewards);
                 MarkDungeonCleared(state, dungeon.Id, stage.StageIndex);
             }
             else
             {
                 GrantElementTowerReward(state, result, record, dungeon.Id, stage.StageIndex);
+                var firstClearReward = GetHighestClearedStage(state, dungeon.Id) < stage.StageIndex;
+                rewardSettlement.GrantDropTable(state, record.Rewards, stage.DropTableId, firstClearReward);
+                result.TotalRewards.PermanentReputation += record.Rewards.PermanentReputation;
+                result.TotalRewards.SeasonReputation += record.Rewards.SeasonReputation;
                 MarkDungeonCleared(state, dungeon.Id, stage.StageIndex);
             }
         }
@@ -335,6 +340,8 @@ namespace SuperTower.Runtime.Dungeons
             total.Gold += add.Gold;
             total.Diamond += add.Diamond;
             total.Exp += add.Exp;
+            total.PermanentReputation += add.PermanentReputation;
+            total.SeasonReputation += add.SeasonReputation;
             total.StageAdvanced = total.StageAdvanced || add.StageAdvanced;
             total.CharacterBagFull = total.CharacterBagFull || add.CharacterBagFull;
             total.InscriptionBagFull = total.InscriptionBagFull || add.InscriptionBagFull;
@@ -424,7 +431,7 @@ namespace SuperTower.Runtime.Dungeons
 
             if (state.LegionReputation < dungeon.UnlockLegionReputation)
             {
-                reason = "军团声望不足";
+                reason = "TXT_UI_REPUTATION_LOCK_REASON";
                 return false;
             }
 

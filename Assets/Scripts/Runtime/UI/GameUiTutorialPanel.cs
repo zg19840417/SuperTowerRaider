@@ -67,10 +67,15 @@ namespace SuperTower.Runtime.UI
             Stretch(overlay);
             var button = overlay.gameObject.AddComponent<Button>();
             button.targetGraphic = overlay.GetComponent<Image>();
+            var unlockAllButton = BuildTutorialUnlockAllButton(overlay);
 
             if (action.Kind == TutorialActionKind.MoveCharacterToFrontMiddle)
             {
                 BuildTutorialDragOverlay(step, action, overlay, tapAnchorMin, tapAnchorMax, displayText);
+                if (unlockAllButton != null)
+                {
+                    unlockAllButton.transform.SetAsLastSibling();
+                }
                 return;
             }
 
@@ -117,6 +122,10 @@ namespace SuperTower.Runtime.UI
             BuildTutorialNpcPortrait(overlay, panelAnchor, bubbleSize, mirrorBubble);
             target.SetAsLastSibling();
             handHost.SetAsLastSibling();
+            if (unlockAllButton != null)
+            {
+                unlockAllButton.transform.SetAsLastSibling();
+            }
 
             var text = AddText(panel, displayText, 28, FontStyle.Bold, new Color(1f, 0.92f, 0.74f, 1f), TextAnchor.UpperLeft);
             text.rectTransform.anchorMin = Vector2.zero;
@@ -536,7 +545,7 @@ namespace SuperTower.Runtime.UI
                 return;
             }
 
-            if (runtime == null || runtime.State == null || loginScreenVisible)
+            if (runtime == null || runtime.State == null)
             {
                 return;
             }
@@ -551,6 +560,26 @@ namespace SuperTower.Runtime.UI
             rect.sizeDelta = new Vector2(TopStatusUnlockButtonWidth, TopStatusSettingsButtonSize);
             rect.anchoredPosition = new Vector2(-10f - TopStatusSettingsButtonSize - TopStatusButtonSpacing, 0f);
             rect.gameObject.AddComponent<LayoutElement>().ignoreLayout = true;
+        }
+
+        private Button BuildTutorialUnlockAllButton(RectTransform overlay)
+        {
+            if (overlay == null || runtime == null || runtime.State == null || runtime.State.TutorialFullyUnlocked)
+            {
+                return null;
+            }
+
+            var button = CreateCompactTextButton(overlay, "全解锁", TopStatusUnlockButtonWidth, TopStatusSettingsButtonSize, AccentColor, UnlockAllTutorialFeatures);
+            var rect = button.GetComponent<RectTransform>();
+            rect.anchorMin = new Vector2(1f, 1f);
+            rect.anchorMax = new Vector2(1f, 1f);
+            rect.pivot = new Vector2(1f, 1f);
+            rect.sizeDelta = new Vector2(TopStatusUnlockButtonWidth, TopStatusSettingsButtonSize);
+            rect.anchoredPosition = new Vector2(
+                -ShellHorizontalInset - 10f - TopStatusSettingsButtonSize - TopStatusButtonSpacing,
+                -ShellVerticalInset - 6f);
+            button.transform.SetAsLastSibling();
+            return button;
         }
 
         private bool IsTutorialFullyUnlocked()

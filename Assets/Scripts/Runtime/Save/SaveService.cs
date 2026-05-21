@@ -2,6 +2,7 @@
 using System.Collections.Generic;
 using System.IO;
 using SuperTower.Runtime.Characters;
+using SuperTower.Runtime.Events;
 using SuperTower.Runtime.Player;
 using UnityEngine;
 
@@ -104,6 +105,7 @@ namespace SuperTower.Runtime.Save
                 StageProgress = state.StageProgress,
                 TowerNextStageReady = state.TowerNextStageReady,
                 LegionReputation = state.LegionReputation,
+                SeasonReputation = state.SeasonReputation,
                 Gold = state.Gold,
                 Diamond = state.Diamond,
                 Stamina = state.Stamina,
@@ -128,6 +130,8 @@ namespace SuperTower.Runtime.Save
                 TeamPresets = state.TeamPresets,
                 DungeonProgress = state.DungeonProgress,
                 Territories = state.Territories,
+                EventList = state.EventList,
+                EventGarrisons = state.EventGarrisons,
             };
 
             return data;
@@ -141,6 +145,7 @@ namespace SuperTower.Runtime.Save
                 StageProgress = data.StageProgress,
                 TowerNextStageReady = data.TowerNextStageReady,
                 LegionReputation = data.LegionReputation > 0 ? data.LegionReputation : Math.Max(1, data.AccountLevel),
+                SeasonReputation = Math.Max(0, data.SeasonReputation),
                 Gold = data.Gold,
                 Diamond = data.Diamond,
                 Stamina = data.Stamina,
@@ -165,6 +170,8 @@ namespace SuperTower.Runtime.Save
                 TeamPresets = data.TeamPresets ?? new List<TeamPresetState>(),
                 DungeonProgress = data.DungeonProgress ?? new List<DungeonProgressState>(),
                 Territories = data.Territories ?? new List<TerritoryState>(),
+                EventList = data.EventList ?? new EventListState(),
+                EventGarrisons = data.EventGarrisons ?? new List<EventGarrisonState>(),
             };
 
             ValidateCharacters(state);

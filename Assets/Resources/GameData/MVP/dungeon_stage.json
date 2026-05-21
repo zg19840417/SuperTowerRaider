@@ -301,7 +301,7 @@
     "StageIndex": 1,
     "DisplayLevel": 1,
     "StaminaCost": 0,
-    "DropTableId": "",
+    "DropTableId": "drop_dungeon_element_water_tower_1",
     "FirstClearDiamond": 50,
     "FirstClearGoldFormula": "(1+9)*20"
   },
@@ -310,7 +310,7 @@
     "StageIndex": 2,
     "DisplayLevel": 2,
     "StaminaCost": 0,
-    "DropTableId": "",
+    "DropTableId": "drop_dungeon_element_water_tower_2",
     "FirstClearDiamond": 50,
     "FirstClearGoldFormula": "(2+9)*20"
   },
@@ -319,7 +319,7 @@
     "StageIndex": 3,
     "DisplayLevel": 3,
     "StaminaCost": 0,
-    "DropTableId": "",
+    "DropTableId": "drop_dungeon_element_water_tower_3",
     "FirstClearDiamond": 50,
     "FirstClearGoldFormula": "(3+9)*20"
   },
@@ -328,7 +328,7 @@
     "StageIndex": 4,
     "DisplayLevel": 4,
     "StaminaCost": 0,
-    "DropTableId": "",
+    "DropTableId": "drop_dungeon_element_water_tower_4",
     "FirstClearDiamond": 50,
     "FirstClearGoldFormula": "(4+9)*20"
   },
@@ -337,7 +337,7 @@
     "StageIndex": 5,
     "DisplayLevel": 5,
     "StaminaCost": 0,
-    "DropTableId": "",
+    "DropTableId": "drop_dungeon_element_water_tower_5",
     "FirstClearDiamond": 200,
     "FirstClearGoldFormula": "(5+9)*20"
   },
@@ -346,7 +346,7 @@
     "StageIndex": 6,
     "DisplayLevel": 6,
     "StaminaCost": 0,
-    "DropTableId": "",
+    "DropTableId": "drop_dungeon_element_water_tower_6",
     "FirstClearDiamond": 50,
     "FirstClearGoldFormula": "(6+9)*20"
   },
@@ -355,7 +355,7 @@
     "StageIndex": 7,
     "DisplayLevel": 7,
     "StaminaCost": 0,
-    "DropTableId": "",
+    "DropTableId": "drop_dungeon_element_water_tower_7",
     "FirstClearDiamond": 50,
     "FirstClearGoldFormula": "(7+9)*20"
   },
@@ -364,7 +364,7 @@
     "StageIndex": 8,
     "DisplayLevel": 8,
     "StaminaCost": 0,
-    "DropTableId": "",
+    "DropTableId": "drop_dungeon_element_water_tower_8",
     "FirstClearDiamond": 50,
     "FirstClearGoldFormula": "(8+9)*20"
   },
@@ -373,7 +373,7 @@
     "StageIndex": 9,
     "DisplayLevel": 9,
     "StaminaCost": 0,
-    "DropTableId": "",
+    "DropTableId": "drop_dungeon_element_water_tower_9",
     "FirstClearDiamond": 50,
     "FirstClearGoldFormula": "(9+9)*20"
   },
@@ -382,7 +382,7 @@
     "StageIndex": 10,
     "DisplayLevel": 10,
     "StaminaCost": 0,
-    "DropTableId": "",
+    "DropTableId": "drop_dungeon_element_water_tower_10",
     "FirstClearDiamond": 200,
     "FirstClearGoldFormula": "(10+9)*20"
   },
@@ -391,7 +391,7 @@
     "StageIndex": 11,
     "DisplayLevel": 11,
     "StaminaCost": 0,
-    "DropTableId": "",
+    "DropTableId": "drop_dungeon_element_water_tower_11",
     "FirstClearDiamond": 50,
     "FirstClearGoldFormula": "(11+9)*20"
   },
@@ -400,7 +400,7 @@
     "StageIndex": 12,
     "DisplayLevel": 12,
     "StaminaCost": 0,
-    "DropTableId": "",
+    "DropTableId": "drop_dungeon_element_water_tower_12",
     "FirstClearDiamond": 50,
     "FirstClearGoldFormula": "(12+9)*20"
   },
@@ -409,7 +409,7 @@
     "StageIndex": 13,
     "DisplayLevel": 13,
     "StaminaCost": 0,
-    "DropTableId": "",
+    "DropTableId": "drop_dungeon_element_water_tower_13",
     "FirstClearDiamond": 50,
     "FirstClearGoldFormula": "(13+9)*20"
   },
@@ -418,7 +418,7 @@
     "StageIndex": 14,
     "DisplayLevel": 14,
     "StaminaCost": 0,
-    "DropTableId": "",
+    "DropTableId": "drop_dungeon_element_water_tower_14",
     "FirstClearDiamond": 50,
     "FirstClearGoldFormula": "(14+9)*20"
   },
@@ -427,7 +427,7 @@
     "StageIndex": 15,
     "DisplayLevel": 15,
     "StaminaCost": 0,
-    "DropTableId": "",
+    "DropTableId": "drop_dungeon_element_water_tower_15",
     "FirstClearDiamond": 200,
     "FirstClearGoldFormula": "(15+9)*20"
   },
@@ -436,7 +436,7 @@
     "StageIndex": 16,
     "DisplayLevel": 16,
     "StaminaCost": 0,
-    "DropTableId": "",
+    "DropTableId": "drop_dungeon_element_water_tower_16",
     "FirstClearDiamond": 50,
     "FirstClearGoldFormula": "(16+9)*20"
   },
@@ -445,7 +445,7 @@
     "StageIndex": 17,
     "DisplayLevel": 17,
     "StaminaCost": 0,
-    "DropTableId": "",
+    "DropTableId": "drop_dungeon_element_water_tower_17",
     "FirstClearDiamond": 50,
     "FirstClearGoldFormula": "(17+9)*20"
   },
@@ -454,7 +454,7 @@
     "StageIndex": 18,
     "DisplayLevel": 18,
     "StaminaCost": 0,
-    "DropTableId": "",
+    "DropTableId": "drop_dungeon_element_water_tower_18",
     "FirstClearDiamond": 50,
     "FirstClearGoldFormula": "(18+9)*20"
   },
@@ -463,7 +463,7 @@
     "StageIndex": 19,
     "DisplayLevel": 19,
     "StaminaCost": 0,
-    "DropTableId": "",
+    "DropTableId": "drop_dungeon_element_water_tower_19",
     "FirstClearDiamond": 50,
     "FirstClearGoldFormula": "(19+9)*20"
   },
@@ -472,7 +472,7 @@
     "StageIndex": 20,
     "DisplayLevel": 20,
     "StaminaCost": 0,
-    "DropTableId": "",
+    "DropTableId": "drop_dungeon_element_water_tower_20",
     "FirstClearDiamond": 200,
     "FirstClearGoldFormula": "(20+9)*20"
   },
@@ -481,7 +481,7 @@
     "StageIndex": 21,
     "DisplayLevel": 21,
     "StaminaCost": 0,
-    "DropTableId": "",
+    "DropTableId": "drop_dungeon_element_water_tower_21",
     "FirstClearDiamond": 50,
     "FirstClearGoldFormula": "(21+9)*20"
   },
@@ -490,7 +490,7 @@
     "StageIndex": 22,
     "DisplayLevel": 22,
     "StaminaCost": 0,
-    "DropTableId": "",
+    "DropTableId": "drop_dungeon_element_water_tower_22",
     "FirstClearDiamond": 50,
     "FirstClearGoldFormula": "(22+9)*20"
   },
@@ -499,7 +499,7 @@
     "StageIndex": 23,
     "DisplayLevel": 23,
     "StaminaCost": 0,
-    "DropTableId": "",
+    "DropTableId": "drop_dungeon_element_water_tower_23",
     "FirstClearDiamond": 50,
     "FirstClearGoldFormula": "(23+9)*20"
   },
@@ -508,7 +508,7 @@
     "StageIndex": 24,
     "DisplayLevel": 24,
     "StaminaCost": 0,
-    "DropTableId": "",
+    "DropTableId": "drop_dungeon_element_water_tower_24",
     "FirstClearDiamond": 50,
     "FirstClearGoldFormula": "(24+9)*20"
   },
@@ -517,7 +517,7 @@
     "StageIndex": 25,
     "DisplayLevel": 25,
     "StaminaCost": 0,
-    "DropTableId": "",
+    "DropTableId": "drop_dungeon_element_water_tower_25",
     "FirstClearDiamond": 200,
     "FirstClearGoldFormula": "(25+9)*20"
   },
@@ -526,7 +526,7 @@
     "StageIndex": 26,
     "DisplayLevel": 26,
     "StaminaCost": 0,
-    "DropTableId": "",
+    "DropTableId": "drop_dungeon_element_water_tower_26",
     "FirstClearDiamond": 50,
     "FirstClearGoldFormula": "(26+9)*20"
   },
@@ -535,7 +535,7 @@
     "StageIndex": 27,
     "DisplayLevel": 27,
     "StaminaCost": 0,
-    "DropTableId": "",
+    "DropTableId": "drop_dungeon_element_water_tower_27",
     "FirstClearDiamond": 50,
     "FirstClearGoldFormula": "(27+9)*20"
   },
@@ -544,7 +544,7 @@
     "StageIndex": 28,
     "DisplayLevel": 28,
     "StaminaCost": 0,
-    "DropTableId": "",
+    "DropTableId": "drop_dungeon_element_water_tower_28",
     "FirstClearDiamond": 50,
     "FirstClearGoldFormula": "(28+9)*20"
   },
@@ -553,7 +553,7 @@
     "StageIndex": 29,
     "DisplayLevel": 29,
     "StaminaCost": 0,
-    "DropTableId": "",
+    "DropTableId": "drop_dungeon_element_water_tower_29",
     "FirstClearDiamond": 50,
     "FirstClearGoldFormula": "(29+9)*20"
   },
@@ -562,7 +562,7 @@
     "StageIndex": 30,
     "DisplayLevel": 30,
     "StaminaCost": 0,
-    "DropTableId": "",
+    "DropTableId": "drop_dungeon_element_water_tower_30",
     "FirstClearDiamond": 200,
     "FirstClearGoldFormula": "(30+9)*20"
   },
@@ -571,7 +571,7 @@
     "StageIndex": 31,
     "DisplayLevel": 31,
     "StaminaCost": 0,
-    "DropTableId": "",
+    "DropTableId": "drop_dungeon_element_water_tower_31",
     "FirstClearDiamond": 50,
     "FirstClearGoldFormula": "(31+9)*20"
   },
@@ -580,7 +580,7 @@
     "StageIndex": 32,
     "DisplayLevel": 32,
     "StaminaCost": 0,
-    "DropTableId": "",
+    "DropTableId": "drop_dungeon_element_water_tower_32",
     "FirstClearDiamond": 50,
     "FirstClearGoldFormula": "(32+9)*20"
   },
@@ -589,7 +589,7 @@
     "StageIndex": 33,
     "DisplayLevel": 33,
     "StaminaCost": 0,
-    "DropTableId": "",
+    "DropTableId": "drop_dungeon_element_water_tower_33",
     "FirstClearDiamond": 50,
     "FirstClearGoldFormula": "(33+9)*20"
   },
@@ -598,7 +598,7 @@
     "StageIndex": 34,
     "DisplayLevel": 34,
     "StaminaCost": 0,
-    "DropTableId": "",
+    "DropTableId": "drop_dungeon_element_water_tower_34",
     "FirstClearDiamond": 50,
     "FirstClearGoldFormula": "(34+9)*20"
   },
@@ -607,7 +607,7 @@
     "StageIndex": 35,
     "DisplayLevel": 35,
     "StaminaCost": 0,
-    "DropTableId": "",
+    "DropTableId": "drop_dungeon_element_water_tower_35",
     "FirstClearDiamond": 200,
     "FirstClearGoldFormula": "(35+9)*20"
   },
@@ -616,7 +616,7 @@
     "StageIndex": 36,
     "DisplayLevel": 36,
     "StaminaCost": 0,
-    "DropTableId": "",
+    "DropTableId": "drop_dungeon_element_water_tower_36",
     "FirstClearDiamond": 50,
     "FirstClearGoldFormula": "(36+9)*20"
   },
@@ -625,7 +625,7 @@
     "StageIndex": 37,
     "DisplayLevel": 37,
     "StaminaCost": 0,
-    "DropTableId": "",
+    "DropTableId": "drop_dungeon_element_water_tower_37",
     "FirstClearDiamond": 50,
     "FirstClearGoldFormula": "(37+9)*20"
   },
@@ -634,7 +634,7 @@
     "StageIndex": 38,
     "DisplayLevel": 38,
     "StaminaCost": 0,
-    "DropTableId": "",
+    "DropTableId": "drop_dungeon_element_water_tower_38",
     "FirstClearDiamond": 50,
     "FirstClearGoldFormula": "(38+9)*20"
   },
@@ -643,7 +643,7 @@
     "StageIndex": 39,
     "DisplayLevel": 39,
     "StaminaCost": 0,
-    "DropTableId": "",
+    "DropTableId": "drop_dungeon_element_water_tower_39",
     "FirstClearDiamond": 50,
     "FirstClearGoldFormula": "(39+9)*20"
   },
@@ -652,7 +652,7 @@
     "StageIndex": 40,
     "DisplayLevel": 40,
     "StaminaCost": 0,
-    "DropTableId": "",
+    "DropTableId": "drop_dungeon_element_water_tower_40",
     "FirstClearDiamond": 200,
     "FirstClearGoldFormula": "(40+9)*20"
   },
@@ -661,7 +661,7 @@
     "StageIndex": 41,
     "DisplayLevel": 41,
     "StaminaCost": 0,
-    "DropTableId": "",
+    "DropTableId": "drop_dungeon_element_water_tower_41",
     "FirstClearDiamond": 50,
     "FirstClearGoldFormula": "(41+9)*20"
   },
@@ -670,7 +670,7 @@
     "StageIndex": 42,
     "DisplayLevel": 42,
     "StaminaCost": 0,
-    "DropTableId": "",
+    "DropTableId": "drop_dungeon_element_water_tower_42",
     "FirstClearDiamond": 50,
     "FirstClearGoldFormula": "(42+9)*20"
   },
@@ -679,7 +679,7 @@
     "StageIndex": 43,
     "DisplayLevel": 43,
     "StaminaCost": 0,
-    "DropTableId": "",
+    "DropTableId": "drop_dungeon_element_water_tower_43",
     "FirstClearDiamond": 50,
     "FirstClearGoldFormula": "(43+9)*20"
   },
@@ -688,7 +688,7 @@
     "StageIndex": 44,
     "DisplayLevel": 44,
     "StaminaCost": 0,
-    "DropTableId": "",
+    "DropTableId": "drop_dungeon_element_water_tower_44",
     "FirstClearDiamond": 50,
     "FirstClearGoldFormula": "(44+9)*20"
   },
@@ -697,7 +697,7 @@
     "StageIndex": 45,
     "DisplayLevel": 45,
     "StaminaCost": 0,
-    "DropTableId": "",
+    "DropTableId": "drop_dungeon_element_water_tower_45",
     "FirstClearDiamond": 200,
     "FirstClearGoldFormula": "(45+9)*20"
   },
@@ -706,7 +706,7 @@
     "StageIndex": 46,
     "DisplayLevel": 46,
     "StaminaCost": 0,
-    "DropTableId": "",
+    "DropTableId": "drop_dungeon_element_water_tower_46",
     "FirstClearDiamond": 50,
     "FirstClearGoldFormula": "(46+9)*20"
   },
@@ -715,7 +715,7 @@
     "StageIndex": 47,
     "DisplayLevel": 47,
     "StaminaCost": 0,
-    "DropTableId": "",
+    "DropTableId": "drop_dungeon_element_water_tower_47",
     "FirstClearDiamond": 50,
     "FirstClearGoldFormula": "(47+9)*20"
   },
@@ -724,7 +724,7 @@
     "StageIndex": 48,
     "DisplayLevel": 48,
     "StaminaCost": 0,
-    "DropTableId": "",
+    "DropTableId": "drop_dungeon_element_water_tower_48",
     "FirstClearDiamond": 50,
     "FirstClearGoldFormula": "(48+9)*20"
   },
@@ -733,7 +733,7 @@
     "StageIndex": 49,
     "DisplayLevel": 49,
     "StaminaCost": 0,
-    "DropTableId": "",
+    "DropTableId": "drop_dungeon_element_water_tower_49",
     "FirstClearDiamond": 50,
     "FirstClearGoldFormula": "(49+9)*20"
   },
@@ -742,7 +742,7 @@
     "StageIndex": 50,
     "DisplayLevel": 50,
     "StaminaCost": 0,
-    "DropTableId": "",
+    "DropTableId": "drop_dungeon_element_water_tower_50",
     "FirstClearDiamond": 200,
     "FirstClearGoldFormula": "(50+9)*20"
   },
@@ -751,7 +751,7 @@
     "StageIndex": 51,
     "DisplayLevel": 51,
     "StaminaCost": 0,
-    "DropTableId": "",
+    "DropTableId": "drop_dungeon_element_water_tower_51",
     "FirstClearDiamond": 50,
     "FirstClearGoldFormula": "(51+9)*20"
   },
@@ -760,7 +760,7 @@
     "StageIndex": 52,
     "DisplayLevel": 52,
     "StaminaCost": 0,
-    "DropTableId": "",
+    "DropTableId": "drop_dungeon_element_water_tower_52",
     "FirstClearDiamond": 50,
     "FirstClearGoldFormula": "(52+9)*20"
   },
@@ -769,7 +769,7 @@
     "StageIndex": 53,
     "DisplayLevel": 53,
     "StaminaCost": 0,
-    "DropTableId": "",
+    "DropTableId": "drop_dungeon_element_water_tower_53",
     "FirstClearDiamond": 50,
     "FirstClearGoldFormula": "(53+9)*20"
   },
@@ -778,7 +778,7 @@
     "StageIndex": 54,
     "DisplayLevel": 54,
     "StaminaCost": 0,
-    "DropTableId": "",
+    "DropTableId": "drop_dungeon_element_water_tower_54",
     "FirstClearDiamond": 50,
     "FirstClearGoldFormula": "(54+9)*20"
   },
@@ -787,7 +787,7 @@
     "StageIndex": 55,
     "DisplayLevel": 55,
     "StaminaCost": 0,
-    "DropTableId": "",
+    "DropTableId": "drop_dungeon_element_water_tower_55",
     "FirstClearDiamond": 200,
     "FirstClearGoldFormula": "(55+9)*20"
   },
@@ -796,7 +796,7 @@
     "StageIndex": 56,
     "DisplayLevel": 56,
     "StaminaCost": 0,
-    "DropTableId": "",
+    "DropTableId": "drop_dungeon_element_water_tower_56",
     "FirstClearDiamond": 50,
     "FirstClearGoldFormula": "(56+9)*20"
   },
@@ -805,7 +805,7 @@
     "StageIndex": 57,
     "DisplayLevel": 57,
     "StaminaCost": 0,
-    "DropTableId": "",
+    "DropTableId": "drop_dungeon_element_water_tower_57",
     "FirstClearDiamond": 50,
     "FirstClearGoldFormula": "(57+9)*20"
   },
@@ -814,7 +814,7 @@
     "StageIndex": 58,
     "DisplayLevel": 58,
     "StaminaCost": 0,
-    "DropTableId": "",
+    "DropTableId": "drop_dungeon_element_water_tower_58",
     "FirstClearDiamond": 50,
     "FirstClearGoldFormula": "(58+9)*20"
   },
@@ -823,7 +823,7 @@
     "StageIndex": 59,
     "DisplayLevel": 59,
     "StaminaCost": 0,
-    "DropTableId": "",
+    "DropTableId": "drop_dungeon_element_water_tower_59",
     "FirstClearDiamond": 50,
     "FirstClearGoldFormula": "(59+9)*20"
   },
@@ -832,7 +832,7 @@
     "StageIndex": 60,
     "DisplayLevel": 60,
     "StaminaCost": 0,
-    "DropTableId": "",
+    "DropTableId": "drop_dungeon_element_water_tower_60",
     "FirstClearDiamond": 200,
     "FirstClearGoldFormula": "(60+9)*20"
   },
@@ -841,7 +841,7 @@
     "StageIndex": 61,
     "DisplayLevel": 61,
     "StaminaCost": 0,
-    "DropTableId": "",
+    "DropTableId": "drop_dungeon_element_water_tower_61",
     "FirstClearDiamond": 50,
     "FirstClearGoldFormula": "(61+9)*20"
   },
@@ -850,7 +850,7 @@
     "StageIndex": 62,
     "DisplayLevel": 62,
     "StaminaCost": 0,
-    "DropTableId": "",
+    "DropTableId": "drop_dungeon_element_water_tower_62",
     "FirstClearDiamond": 50,
     "FirstClearGoldFormula": "(62+9)*20"
   },
@@ -859,7 +859,7 @@
     "StageIndex": 63,
     "DisplayLevel": 63,
     "StaminaCost": 0,
-    "DropTableId": "",
+    "DropTableId": "drop_dungeon_element_water_tower_63",
     "FirstClearDiamond": 50,
     "FirstClearGoldFormula": "(63+9)*20"
   },
@@ -868,7 +868,7 @@
     "StageIndex": 64,
     "DisplayLevel": 64,
     "StaminaCost": 0,
-    "DropTableId": "",
+    "DropTableId": "drop_dungeon_element_water_tower_64",
     "FirstClearDiamond": 50,
     "FirstClearGoldFormula": "(64+9)*20"
   },
@@ -877,7 +877,7 @@
     "StageIndex": 65,
     "DisplayLevel": 65,
     "StaminaCost": 0,
-    "DropTableId": "",
+    "DropTableId": "drop_dungeon_element_water_tower_65",
     "FirstClearDiamond": 200,
     "FirstClearGoldFormula": "(65+9)*20"
   },
@@ -886,7 +886,7 @@
     "StageIndex": 66,
     "DisplayLevel": 66,
     "StaminaCost": 0,
-    "DropTableId": "",
+    "DropTableId": "drop_dungeon_element_water_tower_66",
     "FirstClearDiamond": 50,
     "FirstClearGoldFormula": "(66+9)*20"
   },
@@ -895,7 +895,7 @@
     "StageIndex": 67,
     "DisplayLevel": 67,
     "StaminaCost": 0,
-    "DropTableId": "",
+    "DropTableId": "drop_dungeon_element_water_tower_67",
     "FirstClearDiamond": 50,
     "FirstClearGoldFormula": "(67+9)*20"
   },
@@ -904,7 +904,7 @@
     "StageIndex": 68,
     "DisplayLevel": 68,
     "StaminaCost": 0,
-    "DropTableId": "",
+    "DropTableId": "drop_dungeon_element_water_tower_68",
     "FirstClearDiamond": 50,
     "FirstClearGoldFormula": "(68+9)*20"
   },
@@ -913,7 +913,7 @@
     "StageIndex": 69,
     "DisplayLevel": 69,
     "StaminaCost": 0,
-    "DropTableId": "",
+    "DropTableId": "drop_dungeon_element_water_tower_69",
     "FirstClearDiamond": 50,
     "FirstClearGoldFormula": "(69+9)*20"
   },
@@ -922,7 +922,7 @@
     "StageIndex": 70,
     "DisplayLevel": 70,
     "StaminaCost": 0,
-    "DropTableId": "",
+    "DropTableId": "drop_dungeon_element_water_tower_70",
     "FirstClearDiamond": 200,
     "FirstClearGoldFormula": "(70+9)*20"
   },
@@ -931,7 +931,7 @@
     "StageIndex": 71,
     "DisplayLevel": 71,
     "StaminaCost": 0,
-    "DropTableId": "",
+    "DropTableId": "drop_dungeon_element_water_tower_71",
     "FirstClearDiamond": 50,
     "FirstClearGoldFormula": "(71+9)*20"
   },
@@ -940,7 +940,7 @@
     "StageIndex": 72,
     "DisplayLevel": 72,
     "StaminaCost": 0,
-    "DropTableId": "",
+    "DropTableId": "drop_dungeon_element_water_tower_72",
     "FirstClearDiamond": 50,
     "FirstClearGoldFormula": "(72+9)*20"
   },
@@ -949,7 +949,7 @@
     "StageIndex": 73,
     "DisplayLevel": 73,
     "StaminaCost": 0,
-    "DropTableId": "",
+    "DropTableId": "drop_dungeon_element_water_tower_73",
     "FirstClearDiamond": 50,
     "FirstClearGoldFormula": "(73+9)*20"
   },
@@ -958,7 +958,7 @@
     "StageIndex": 74,
     "DisplayLevel": 74,
     "StaminaCost": 0,
-    "DropTableId": "",
+    "DropTableId": "drop_dungeon_element_water_tower_74",
     "FirstClearDiamond": 50,
     "FirstClearGoldFormula": "(74+9)*20"
   },
@@ -967,7 +967,7 @@
     "StageIndex": 75,
     "DisplayLevel": 75,
     "StaminaCost": 0,
-    "DropTableId": "",
+    "DropTableId": "drop_dungeon_element_water_tower_75",
     "FirstClearDiamond": 200,
     "FirstClearGoldFormula": "(75+9)*20"
   },
@@ -976,7 +976,7 @@
     "StageIndex": 76,
     "DisplayLevel": 76,
     "StaminaCost": 0,
-    "DropTableId": "",
+    "DropTableId": "drop_dungeon_element_water_tower_76",
     "FirstClearDiamond": 50,
     "FirstClearGoldFormula": "(76+9)*20"
   },
@@ -985,7 +985,7 @@
     "StageIndex": 77,
     "DisplayLevel": 77,
     "StaminaCost": 0,
-    "DropTableId": "",
+    "DropTableId": "drop_dungeon_element_water_tower_77",
     "FirstClearDiamond": 50,
     "FirstClearGoldFormula": "(77+9)*20"
   },
@@ -994,7 +994,7 @@
     "StageIndex": 78,
     "DisplayLevel": 78,
     "StaminaCost": 0,
-    "DropTableId": "",
+    "DropTableId": "drop_dungeon_element_water_tower_78",
     "FirstClearDiamond": 50,
     "FirstClearGoldFormula": "(78+9)*20"
   },
@@ -1003,7 +1003,7 @@
     "StageIndex": 79,
     "DisplayLevel": 79,
     "StaminaCost": 0,
-    "DropTableId": "",
+    "DropTableId": "drop_dungeon_element_water_tower_79",
     "FirstClearDiamond": 50,
     "FirstClearGoldFormula": "(79+9)*20"
   },
@@ -1012,7 +1012,7 @@
     "StageIndex": 80,
     "DisplayLevel": 80,
     "StaminaCost": 0,
-    "DropTableId": "",
+    "DropTableId": "drop_dungeon_element_water_tower_80",
     "FirstClearDiamond": 200,
     "FirstClearGoldFormula": "(80+9)*20"
   },
@@ -1021,7 +1021,7 @@
     "StageIndex": 81,
     "DisplayLevel": 81,
     "StaminaCost": 0,
-    "DropTableId": "",
+    "DropTableId": "drop_dungeon_element_water_tower_81",
     "FirstClearDiamond": 50,
     "FirstClearGoldFormula": "(81+9)*20"
   },
@@ -1030,7 +1030,7 @@
     "StageIndex": 82,
     "DisplayLevel": 82,
     "StaminaCost": 0,
-    "DropTableId": "",
+    "DropTableId": "drop_dungeon_element_water_tower_82",
     "FirstClearDiamond": 50,
     "FirstClearGoldFormula": "(82+9)*20"
   },
@@ -1039,7 +1039,7 @@
     "StageIndex": 83,
     "DisplayLevel": 83,
     "StaminaCost": 0,
-    "DropTableId": "",
+    "DropTableId": "drop_dungeon_element_water_tower_83",
     "FirstClearDiamond": 50,
     "FirstClearGoldFormula": "(83+9)*20"
   },
@@ -1048,7 +1048,7 @@
     "StageIndex": 84,
     "DisplayLevel": 84,
     "StaminaCost": 0,
-    "DropTableId": "",
+    "DropTableId": "drop_dungeon_element_water_tower_84",
     "FirstClearDiamond": 50,
     "FirstClearGoldFormula": "(84+9)*20"
   },
@@ -1057,7 +1057,7 @@
     "StageIndex": 85,
     "DisplayLevel": 85,
     "StaminaCost": 0,
-    "DropTableId": "",
+    "DropTableId": "drop_dungeon_element_water_tower_85",
     "FirstClearDiamond": 200,
     "FirstClearGoldFormula": "(85+9)*20"
   },
@@ -1066,7 +1066,7 @@
     "StageIndex": 86,
     "DisplayLevel": 86,
     "StaminaCost": 0,
-    "DropTableId": "",
+    "DropTableId": "drop_dungeon_element_water_tower_86",
     "FirstClearDiamond": 50,
     "FirstClearGoldFormula": "(86+9)*20"
   },
@@ -1075,7 +1075,7 @@
     "StageIndex": 87,
     "DisplayLevel": 87,
     "StaminaCost": 0,
-    "DropTableId": "",
+    "DropTableId": "drop_dungeon_element_water_tower_87",
     "FirstClearDiamond": 50,
     "FirstClearGoldFormula": "(87+9)*20"
   },
@@ -1084,7 +1084,7 @@
     "StageIndex": 88,
     "DisplayLevel": 88,
     "StaminaCost": 0,
-    "DropTableId": "",
+    "DropTableId": "drop_dungeon_element_water_tower_88",
     "FirstClearDiamond": 50,
     "FirstClearGoldFormula": "(88+9)*20"
   },
@@ -1093,7 +1093,7 @@
     "StageIndex": 89,
     "DisplayLevel": 89,
     "StaminaCost": 0,
-    "DropTableId": "",
+    "DropTableId": "drop_dungeon_element_water_tower_89",
     "FirstClearDiamond": 50,
     "FirstClearGoldFormula": "(89+9)*20"
   },
@@ -1102,7 +1102,7 @@
     "StageIndex": 90,
     "DisplayLevel": 90,
     "StaminaCost": 0,
-    "DropTableId": "",
+    "DropTableId": "drop_dungeon_element_water_tower_90",
     "FirstClearDiamond": 200,
     "FirstClearGoldFormula": "(90+9)*20"
   },
@@ -1111,7 +1111,7 @@
     "StageIndex": 91,
     "DisplayLevel": 91,
     "StaminaCost": 0,
-    "DropTableId": "",
+    "DropTableId": "drop_dungeon_element_water_tower_91",
     "FirstClearDiamond": 50,
     "FirstClearGoldFormula": "(91+9)*20"
   },
@@ -1120,7 +1120,7 @@
     "StageIndex": 92,
     "DisplayLevel": 92,
     "StaminaCost": 0,
-    "DropTableId": "",
+    "DropTableId": "drop_dungeon_element_water_tower_92",
     "FirstClearDiamond": 50,
     "FirstClearGoldFormula": "(92+9)*20"
   },
@@ -1129,7 +1129,7 @@
     "StageIndex": 93,
     "DisplayLevel": 93,
     "StaminaCost": 0,
-    "DropTableId": "",
+    "DropTableId": "drop_dungeon_element_water_tower_93",
     "FirstClearDiamond": 50,
     "FirstClearGoldFormula": "(93+9)*20"
   },
@@ -1138,7 +1138,7 @@
     "StageIndex": 94,
     "DisplayLevel": 94,
     "StaminaCost": 0,
-    "DropTableId": "",
+    "DropTableId": "drop_dungeon_element_water_tower_94",
     "FirstClearDiamond": 50,
     "FirstClearGoldFormula": "(94+9)*20"
   },
@@ -1147,7 +1147,7 @@
     "StageIndex": 95,
     "DisplayLevel": 95,
     "StaminaCost": 0,
-    "DropTableId": "",
+    "DropTableId": "drop_dungeon_element_water_tower_95",
     "FirstClearDiamond": 200,
     "FirstClearGoldFormula": "(95+9)*20"
   },
@@ -1156,7 +1156,7 @@
     "StageIndex": 96,
     "DisplayLevel": 96,
     "StaminaCost": 0,
-    "DropTableId": "",
+    "DropTableId": "drop_dungeon_element_water_tower_96",
     "FirstClearDiamond": 50,
     "FirstClearGoldFormula": "(96+9)*20"
   },
@@ -1165,7 +1165,7 @@
     "StageIndex": 97,
     "DisplayLevel": 97,
     "StaminaCost": 0,
-    "DropTableId": "",
+    "DropTableId": "drop_dungeon_element_water_tower_97",
     "FirstClearDiamond": 50,
     "FirstClearGoldFormula": "(97+9)*20"
   },
@@ -1174,7 +1174,7 @@
     "StageIndex": 98,
     "DisplayLevel": 98,
     "StaminaCost": 0,
-    "DropTableId": "",
+    "DropTableId": "drop_dungeon_element_water_tower_98",
     "FirstClearDiamond": 50,
     "FirstClearGoldFormula": "(98+9)*20"
   },
@@ -1183,7 +1183,7 @@
     "StageIndex": 99,
     "DisplayLevel": 99,
     "StaminaCost": 0,
-    "DropTableId": "",
+    "DropTableId": "drop_dungeon_element_water_tower_99",
     "FirstClearDiamond": 50,
     "FirstClearGoldFormula": "(99+9)*20"
   },
@@ -1192,7 +1192,7 @@
     "StageIndex": 1,
     "DisplayLevel": 1,
     "StaminaCost": 0,
-    "DropTableId": "",
+    "DropTableId": "drop_dungeon_element_fire_tower_1",
     "FirstClearDiamond": 50,
     "FirstClearGoldFormula": "(1+9)*20"
   },
@@ -1201,7 +1201,7 @@
     "StageIndex": 2,
     "DisplayLevel": 2,
     "StaminaCost": 0,
-    "DropTableId": "",
+    "DropTableId": "drop_dungeon_element_fire_tower_2",
     "FirstClearDiamond": 50,
     "FirstClearGoldFormula": "(2+9)*20"
   },
@@ -1210,7 +1210,7 @@
     "StageIndex": 3,
     "DisplayLevel": 3,
     "StaminaCost": 0,
-    "DropTableId": "",
+    "DropTableId": "drop_dungeon_element_fire_tower_3",
     "FirstClearDiamond": 50,
     "FirstClearGoldFormula": "(3+9)*20"
   },
@@ -1219,7 +1219,7 @@
     "StageIndex": 4,
     "DisplayLevel": 4,
     "StaminaCost": 0,
-    "DropTableId": "",
+    "DropTableId": "drop_dungeon_element_fire_tower_4",
     "FirstClearDiamond": 50,
     "FirstClearGoldFormula": "(4+9)*20"
   },
@@ -1228,7 +1228,7 @@
     "StageIndex": 5,
     "DisplayLevel": 5,
     "StaminaCost": 0,
-    "DropTableId": "",
+    "DropTableId": "drop_dungeon_element_fire_tower_5",
     "FirstClearDiamond": 200,
     "FirstClearGoldFormula": "(5+9)*20"
   },
@@ -1237,7 +1237,7 @@
     "StageIndex": 6,
     "DisplayLevel": 6,
     "StaminaCost": 0,
-    "DropTableId": "",
+    "DropTableId": "drop_dungeon_element_fire_tower_6",
     "FirstClearDiamond": 50,
     "FirstClearGoldFormula": "(6+9)*20"
   },
@@ -1246,7 +1246,7 @@
     "StageIndex": 7,
     "DisplayLevel": 7,
     "StaminaCost": 0,
-    "DropTableId": "",
+    "DropTableId": "drop_dungeon_element_fire_tower_7",
     "FirstClearDiamond": 50,
     "FirstClearGoldFormula": "(7+9)*20"
   },
@@ -1255,7 +1255,7 @@
     "StageIndex": 8,
     "DisplayLevel": 8,
     "StaminaCost": 0,
-    "DropTableId": "",
+    "DropTableId": "drop_dungeon_element_fire_tower_8",
     "FirstClearDiamond": 50,
     "FirstClearGoldFormula": "(8+9)*20"
   },
@@ -1264,7 +1264,7 @@
     "StageIndex": 9,
     "DisplayLevel": 9,
     "StaminaCost": 0,
-    "DropTableId": "",
+    "DropTableId": "drop_dungeon_element_fire_tower_9",
     "FirstClearDiamond": 50,
     "FirstClearGoldFormula": "(9+9)*20"
   },
@@ -1273,7 +1273,7 @@
     "StageIndex": 10,
     "DisplayLevel": 10,
     "StaminaCost": 0,
-    "DropTableId": "",
+    "DropTableId": "drop_dungeon_element_fire_tower_10",
     "FirstClearDiamond": 200,
     "FirstClearGoldFormula": "(10+9)*20"
   },
@@ -1282,7 +1282,7 @@
     "StageIndex": 11,
     "DisplayLevel": 11,
     "StaminaCost": 0,
-    "DropTableId": "",
+    "DropTableId": "drop_dungeon_element_fire_tower_11",
     "FirstClearDiamond": 50,
     "FirstClearGoldFormula": "(11+9)*20"
   },
@@ -1291,7 +1291,7 @@
     "StageIndex": 12,
     "DisplayLevel": 12,
     "StaminaCost": 0,
-    "DropTableId": "",
+    "DropTableId": "drop_dungeon_element_fire_tower_12",
     "FirstClearDiamond": 50,
     "FirstClearGoldFormula": "(12+9)*20"
   },
@@ -1300,7 +1300,7 @@
     "StageIndex": 13,
     "DisplayLevel": 13,
     "StaminaCost": 0,
-    "DropTableId": "",
+    "DropTableId": "drop_dungeon_element_fire_tower_13",
     "FirstClearDiamond": 50,
     "FirstClearGoldFormula": "(13+9)*20"
   },
@@ -1309,7 +1309,7 @@
     "StageIndex": 14,
     "DisplayLevel": 14,
     "StaminaCost": 0,
-    "DropTableId": "",
+    "DropTableId": "drop_dungeon_element_fire_tower_14",
     "FirstClearDiamond": 50,
     "FirstClearGoldFormula": "(14+9)*20"
   },
@@ -1318,7 +1318,7 @@
     "StageIndex": 15,
     "DisplayLevel": 15,
     "StaminaCost": 0,
-    "DropTableId": "",
+    "DropTableId": "drop_dungeon_element_fire_tower_15",
     "FirstClearDiamond": 200,
     "FirstClearGoldFormula": "(15+9)*20"
   },
@@ -1327,7 +1327,7 @@
     "StageIndex": 16,
     "DisplayLevel": 16,
     "StaminaCost": 0,
-    "DropTableId": "",
+    "DropTableId": "drop_dungeon_element_fire_tower_16",
     "FirstClearDiamond": 50,
     "FirstClearGoldFormula": "(16+9)*20"
   },
@@ -1336,7 +1336,7 @@
     "StageIndex": 17,
     "DisplayLevel": 17,
     "StaminaCost": 0,
-    "DropTableId": "",
+    "DropTableId": "drop_dungeon_element_fire_tower_17",
     "FirstClearDiamond": 50,
     "FirstClearGoldFormula": "(17+9)*20"
   },
@@ -1345,7 +1345,7 @@
     "StageIndex": 18,
     "DisplayLevel": 18,
     "StaminaCost": 0,
-    "DropTableId": "",
+    "DropTableId": "drop_dungeon_element_fire_tower_18",
     "FirstClearDiamond": 50,
     "FirstClearGoldFormula": "(18+9)*20"
   },
@@ -1354,7 +1354,7 @@
     "StageIndex": 19,
     "DisplayLevel": 19,
     "StaminaCost": 0,
-    "DropTableId": "",
+    "DropTableId": "drop_dungeon_element_fire_tower_19",
     "FirstClearDiamond": 50,
     "FirstClearGoldFormula": "(19+9)*20"
   },
@@ -1363,7 +1363,7 @@
     "StageIndex": 20,
     "DisplayLevel": 20,
     "StaminaCost": 0,
-    "DropTableId": "",
+    "DropTableId": "drop_dungeon_element_fire_tower_20",
     "FirstClearDiamond": 200,
     "FirstClearGoldFormula": "(20+9)*20"
   },
@@ -1372,7 +1372,7 @@
     "StageIndex": 21,
     "DisplayLevel": 21,
     "StaminaCost": 0,
-    "DropTableId": "",
+    "DropTableId": "drop_dungeon_element_fire_tower_21",
     "FirstClearDiamond": 50,
     "FirstClearGoldFormula": "(21+9)*20"
   },
@@ -1381,7 +1381,7 @@
     "StageIndex": 22,
     "DisplayLevel": 22,
     "StaminaCost": 0,
-    "DropTableId": "",
+    "DropTableId": "drop_dungeon_element_fire_tower_22",
     "FirstClearDiamond": 50,
     "FirstClearGoldFormula": "(22+9)*20"
   },
@@ -1390,7 +1390,7 @@
     "StageIndex": 23,
     "DisplayLevel": 23,
     "StaminaCost": 0,
-    "DropTableId": "",
+    "DropTableId": "drop_dungeon_element_fire_tower_23",
     "FirstClearDiamond": 50,
     "FirstClearGoldFormula": "(23+9)*20"
   },
@@ -1399,7 +1399,7 @@
     "StageIndex": 24,
     "DisplayLevel": 24,
     "StaminaCost": 0,
-    "DropTableId": "",
+    "DropTableId": "drop_dungeon_element_fire_tower_24",
     "FirstClearDiamond": 50,
     "FirstClearGoldFormula": "(24+9)*20"
   },
@@ -1408,7 +1408,7 @@
     "StageIndex": 25,
     "DisplayLevel": 25,
     "StaminaCost": 0,
-    "DropTableId": "",
+    "DropTableId": "drop_dungeon_element_fire_tower_25",
     "FirstClearDiamond": 200,
     "FirstClearGoldFormula": "(25+9)*20"
   },
@@ -1417,7 +1417,7 @@
     "StageIndex": 26,
     "DisplayLevel": 26,
     "StaminaCost": 0,
-    "DropTableId": "",
+    "DropTableId": "drop_dungeon_element_fire_tower_26",
     "FirstClearDiamond": 50,
     "FirstClearGoldFormula": "(26+9)*20"
   },
@@ -1426,7 +1426,7 @@
     "StageIndex": 27,
     "DisplayLevel": 27,
     "StaminaCost": 0,
-    "DropTableId": "",
+    "DropTableId": "drop_dungeon_element_fire_tower_27",
     "FirstClearDiamond": 50,
     "FirstClearGoldFormula": "(27+9)*20"
   },
@@ -1435,7 +1435,7 @@
     "StageIndex": 28,
     "DisplayLevel": 28,
     "StaminaCost": 0,
-    "DropTableId": "",
+    "DropTableId": "drop_dungeon_element_fire_tower_28",
     "FirstClearDiamond": 50,
     "FirstClearGoldFormula": "(28+9)*20"
   },
@@ -1444,7 +1444,7 @@
     "StageIndex": 29,
     "DisplayLevel": 29,
     "StaminaCost": 0,
-    "DropTableId": "",
+    "DropTableId": "drop_dungeon_element_fire_tower_29",
     "FirstClearDiamond": 50,
     "FirstClearGoldFormula": "(29+9)*20"
   },
@@ -1453,7 +1453,7 @@
     "StageIndex": 30,
     "DisplayLevel": 30,
     "StaminaCost": 0,
-    "DropTableId": "",
+    "DropTableId": "drop_dungeon_element_fire_tower_30",
     "FirstClearDiamond": 200,
     "FirstClearGoldFormula": "(30+9)*20"
   },
@@ -1462,7 +1462,7 @@
     "StageIndex": 31,
     "DisplayLevel": 31,
     "StaminaCost": 0,
-    "DropTableId": "",
+    "DropTableId": "drop_dungeon_element_fire_tower_31",
     "FirstClearDiamond": 50,
     "FirstClearGoldFormula": "(31+9)*20"
   },
@@ -1471,7 +1471,7 @@
     "StageIndex": 32,
     "DisplayLevel": 32,
     "StaminaCost": 0,
-    "DropTableId": "",
+    "DropTableId": "drop_dungeon_element_fire_tower_32",
     "FirstClearDiamond": 50,
     "FirstClearGoldFormula": "(32+9)*20"
   },
@@ -1480,7 +1480,7 @@
     "StageIndex": 33,
     "DisplayLevel": 33,
     "StaminaCost": 0,
-    "DropTableId": "",
+    "DropTableId": "drop_dungeon_element_fire_tower_33",
     "FirstClearDiamond": 50,
     "FirstClearGoldFormula": "(33+9)*20"
   },
@@ -1489,7 +1489,7 @@
     "StageIndex": 34,
     "DisplayLevel": 34,
     "StaminaCost": 0,
-    "DropTableId": "",
+    "DropTableId": "drop_dungeon_element_fire_tower_34",
     "FirstClearDiamond": 50,
     "FirstClearGoldFormula": "(34+9)*20"
   },
@@ -1498,7 +1498,7 @@
     "StageIndex": 35,
     "DisplayLevel": 35,
     "StaminaCost": 0,
-    "DropTableId": "",
+    "DropTableId": "drop_dungeon_element_fire_tower_35",
     "FirstClearDiamond": 200,
     "FirstClearGoldFormula": "(35+9)*20"
   },
@@ -1507,7 +1507,7 @@
     "StageIndex": 36,
     "DisplayLevel": 36,
     "StaminaCost": 0,
-    "DropTableId": "",
+    "DropTableId": "drop_dungeon_element_fire_tower_36",
     "FirstClearDiamond": 50,
     "FirstClearGoldFormula": "(36+9)*20"
   },
@@ -1516,7 +1516,7 @@
     "StageIndex": 37,
     "DisplayLevel": 37,
     "StaminaCost": 0,
-    "DropTableId": "",
+    "DropTableId": "drop_dungeon_element_fire_tower_37",
     "FirstClearDiamond": 50,
     "FirstClearGoldFormula": "(37+9)*20"
   },
@@ -1525,7 +1525,7 @@
     "StageIndex": 38,
     "DisplayLevel": 38,
     "StaminaCost": 0,
-    "DropTableId": "",
+    "DropTableId": "drop_dungeon_element_fire_tower_38",
     "FirstClearDiamond": 50,
     "FirstClearGoldFormula": "(38+9)*20"
   },
@@ -1534,7 +1534,7 @@
     "StageIndex": 39,
     "DisplayLevel": 39,
     "StaminaCost": 0,
-    "DropTableId": "",
+    "DropTableId": "drop_dungeon_element_fire_tower_39",
     "FirstClearDiamond": 50,
     "FirstClearGoldFormula": "(39+9)*20"
   },
@@ -1543,7 +1543,7 @@
     "StageIndex": 40,
     "DisplayLevel": 40,
     "StaminaCost": 0,
-    "DropTableId": "",
+    "DropTableId": "drop_dungeon_element_fire_tower_40",
     "FirstClearDiamond": 200,
     "FirstClearGoldFormula": "(40+9)*20"
   },
@@ -1552,7 +1552,7 @@
     "StageIndex": 41,
     "DisplayLevel": 41,
     "StaminaCost": 0,
-    "DropTableId": "",
+    "DropTableId": "drop_dungeon_element_fire_tower_41",
     "FirstClearDiamond": 50,
     "FirstClearGoldFormula": "(41+9)*20"
   },
@@ -1561,7 +1561,7 @@
     "StageIndex": 42,
     "DisplayLevel": 42,
     "StaminaCost": 0,
-    "DropTableId": "",
+    "DropTableId": "drop_dungeon_element_fire_tower_42",
     "FirstClearDiamond": 50,
     "FirstClearGoldFormula": "(42+9)*20"
   },
@@ -1570,7 +1570,7 @@
     "StageIndex": 43,
     "DisplayLevel": 43,
     "StaminaCost": 0,
-    "DropTableId": "",
+    "DropTableId": "drop_dungeon_element_fire_tower_43",
     "FirstClearDiamond": 50,
     "FirstClearGoldFormula": "(43+9)*20"
   },
@@ -1579,7 +1579,7 @@
     "StageIndex": 44,
     "DisplayLevel": 44,
     "StaminaCost": 0,
-    "DropTableId": "",
+    "DropTableId": "drop_dungeon_element_fire_tower_44",
     "FirstClearDiamond": 50,
     "FirstClearGoldFormula": "(44+9)*20"
   },
@@ -1588,7 +1588,7 @@
     "StageIndex": 45,
     "DisplayLevel": 45,
     "StaminaCost": 0,
-    "DropTableId": "",
+    "DropTableId": "drop_dungeon_element_fire_tower_45",
     "FirstClearDiamond": 200,
     "FirstClearGoldFormula": "(45+9)*20"
   },
@@ -1597,7 +1597,7 @@
     "StageIndex": 46,
     "DisplayLevel": 46,
     "StaminaCost": 0,
-    "DropTableId": "",
+    "DropTableId": "drop_dungeon_element_fire_tower_46",
     "FirstClearDiamond": 50,
     "FirstClearGoldFormula": "(46+9)*20"
   },
@@ -1606,7 +1606,7 @@
     "StageIndex": 47,
     "DisplayLevel": 47,
     "StaminaCost": 0,
-    "DropTableId": "",
+    "DropTableId": "drop_dungeon_element_fire_tower_47",
     "FirstClearDiamond": 50,
     "FirstClearGoldFormula": "(47+9)*20"
   },
@@ -1615,7 +1615,7 @@
     "StageIndex": 48,
     "DisplayLevel": 48,
     "StaminaCost": 0,
-    "DropTableId": "",
+    "DropTableId": "drop_dungeon_element_fire_tower_48",
     "FirstClearDiamond": 50,
     "FirstClearGoldFormula": "(48+9)*20"
   },
@@ -1624,7 +1624,7 @@
     "StageIndex": 49,
     "DisplayLevel": 49,
     "StaminaCost": 0,
-    "DropTableId": "",
+    "DropTableId": "drop_dungeon_element_fire_tower_49",
     "FirstClearDiamond": 50,
     "FirstClearGoldFormula": "(49+9)*20"
   },
@@ -1633,7 +1633,7 @@
     "StageIndex": 50,
     "DisplayLevel": 50,
     "StaminaCost": 0,
-    "DropTableId": "",
+    "DropTableId": "drop_dungeon_element_fire_tower_50",
     "FirstClearDiamond": 200,
     "FirstClearGoldFormula": "(50+9)*20"
   },
@@ -1642,7 +1642,7 @@
     "StageIndex": 51,
     "DisplayLevel": 51,
     "StaminaCost": 0,
-    "DropTableId": "",
+    "DropTableId": "drop_dungeon_element_fire_tower_51",
     "FirstClearDiamond": 50,
     "FirstClearGoldFormula": "(51+9)*20"
   },
@@ -1651,7 +1651,7 @@
     "StageIndex": 52,
     "DisplayLevel": 52,
     "StaminaCost": 0,
-    "DropTableId": "",
+    "DropTableId": "drop_dungeon_element_fire_tower_52",
     "FirstClearDiamond": 50,
     "FirstClearGoldFormula": "(52+9)*20"
   },
@@ -1660,7 +1660,7 @@
     "StageIndex": 53,
     "DisplayLevel": 53,
     "StaminaCost": 0,
-    "DropTableId": "",
+    "DropTableId": "drop_dungeon_element_fire_tower_53",
     "FirstClearDiamond": 50,
     "FirstClearGoldFormula": "(53+9)*20"
   },
@@ -1669,7 +1669,7 @@
     "StageIndex": 54,
     "DisplayLevel": 54,
     "StaminaCost": 0,
-    "DropTableId": "",
+    "DropTableId": "drop_dungeon_element_fire_tower_54",
     "FirstClearDiamond": 50,
     "FirstClearGoldFormula": "(54+9)*20"
   },
@@ -1678,7 +1678,7 @@
     "StageIndex": 55,
     "DisplayLevel": 55,
     "StaminaCost": 0,
-    "DropTableId": "",
+    "DropTableId": "drop_dungeon_element_fire_tower_55",
     "FirstClearDiamond": 200,
     "FirstClearGoldFormula": "(55+9)*20"
   },
@@ -1687,7 +1687,7 @@
     "StageIndex": 56,
     "DisplayLevel": 56,
     "StaminaCost": 0,
-    "DropTableId": "",
+    "DropTableId": "drop_dungeon_element_fire_tower_56",
     "FirstClearDiamond": 50,
     "FirstClearGoldFormula": "(56+9)*20"
   },
@@ -1696,7 +1696,7 @@
     "StageIndex": 57,
     "DisplayLevel": 57,
     "StaminaCost": 0,
-    "DropTableId": "",
+    "DropTableId": "drop_dungeon_element_fire_tower_57",
     "FirstClearDiamond": 50,
     "FirstClearGoldFormula": "(57+9)*20"
   },
@@ -1705,7 +1705,7 @@
     "StageIndex": 58,
     "DisplayLevel": 58,
     "StaminaCost": 0,
-    "DropTableId": "",
+    "DropTableId": "drop_dungeon_element_fire_tower_58",
     "FirstClearDiamond": 50,
     "FirstClearGoldFormula": "(58+9)*20"
   },
@@ -1714,7 +1714,7 @@
     "StageIndex": 59,
     "DisplayLevel": 59,
     "StaminaCost": 0,
-    "DropTableId": "",
+    "DropTableId": "drop_dungeon_element_fire_tower_59",
     "FirstClearDiamond": 50,
     "FirstClearGoldFormula": "(59+9)*20"
   },
@@ -1723,7 +1723,7 @@
     "StageIndex": 60,
     "DisplayLevel": 60,
     "StaminaCost": 0,
-    "DropTableId": "",
+    "DropTableId": "drop_dungeon_element_fire_tower_60",
     "FirstClearDiamond": 200,
     "FirstClearGoldFormula": "(60+9)*20"
   },
@@ -1732,7 +1732,7 @@
     "StageIndex": 61,
     "DisplayLevel": 61,
     "StaminaCost": 0,
-    "DropTableId": "",
+    "DropTableId": "drop_dungeon_element_fire_tower_61",
     "FirstClearDiamond": 50,
     "FirstClearGoldFormula": "(61+9)*20"
   },
@@ -1741,7 +1741,7 @@
     "StageIndex": 62,
     "DisplayLevel": 62,
     "StaminaCost": 0,
-    "DropTableId": "",
+    "DropTableId": "drop_dungeon_element_fire_tower_62",
     "FirstClearDiamond": 50,
     "FirstClearGoldFormula": "(62+9)*20"
   },
@@ -1750,7 +1750,7 @@
     "StageIndex": 63,
     "DisplayLevel": 63,
     "StaminaCost": 0,
-    "DropTableId": "",
+    "DropTableId": "drop_dungeon_element_fire_tower_63",
     "FirstClearDiamond": 50,
     "FirstClearGoldFormula": "(63+9)*20"
   },
@@ -1759,7 +1759,7 @@
     "StageIndex": 64,
     "DisplayLevel": 64,
     "StaminaCost": 0,
-    "DropTableId": "",
+    "DropTableId": "drop_dungeon_element_fire_tower_64",
     "FirstClearDiamond": 50,
     "FirstClearGoldFormula": "(64+9)*20"
   },
@@ -1768,7 +1768,7 @@
     "StageIndex": 65,
     "DisplayLevel": 65,
     "StaminaCost": 0,
-    "DropTableId": "",
+    "DropTableId": "drop_dungeon_element_fire_tower_65",
     "FirstClearDiamond": 200,
     "FirstClearGoldFormula": "(65+9)*20"
   },
@@ -1777,7 +1777,7 @@
     "StageIndex": 66,
     "DisplayLevel": 66,
     "StaminaCost": 0,
-    "DropTableId": "",
+    "DropTableId": "drop_dungeon_element_fire_tower_66",
     "FirstClearDiamond": 50,
     "FirstClearGoldFormula": "(66+9)*20"
   },
@@ -1786,7 +1786,7 @@
     "StageIndex": 67,
     "DisplayLevel": 67,
     "StaminaCost": 0,
-    "DropTableId": "",
+    "DropTableId": "drop_dungeon_element_fire_tower_67",
     "FirstClearDiamond": 50,
     "FirstClearGoldFormula": "(67+9)*20"
   },
@@ -1795,7 +1795,7 @@
     "StageIndex": 68,
     "DisplayLevel": 68,
     "StaminaCost": 0,
-    "DropTableId": "",
+    "DropTableId": "drop_dungeon_element_fire_tower_68",
     "FirstClearDiamond": 50,
     "FirstClearGoldFormula": "(68+9)*20"
   },
@@ -1804,7 +1804,7 @@
     "StageIndex": 69,
     "DisplayLevel": 69,
     "StaminaCost": 0,
-    "DropTableId": "",
+    "DropTableId": "drop_dungeon_element_fire_tower_69",
     "FirstClearDiamond": 50,
     "FirstClearGoldFormula": "(69+9)*20"
   },
@@ -1813,7 +1813,7 @@
     "StageIndex": 70,
     "DisplayLevel": 70,
     "StaminaCost": 0,
-    "DropTableId": "",
+    "DropTableId": "drop_dungeon_element_fire_tower_70",
     "FirstClearDiamond": 200,
     "FirstClearGoldFormula": "(70+9)*20"
   },
@@ -1822,7 +1822,7 @@
     "StageIndex": 71,
     "DisplayLevel": 71,
     "StaminaCost": 0,
-    "DropTableId": "",
+    "DropTableId": "drop_dungeon_element_fire_tower_71",
     "FirstClearDiamond": 50,
     "FirstClearGoldFormula": "(71+9)*20"
   },
@@ -1831,7 +1831,7 @@
     "StageIndex": 72,
     "DisplayLevel": 72,
     "StaminaCost": 0,
-    "DropTableId": "",
+    "DropTableId": "drop_dungeon_element_fire_tower_72",
     "FirstClearDiamond": 50,
     "FirstClearGoldFormula": "(72+9)*20"
   },
@@ -1840,7 +1840,7 @@
     "StageIndex": 73,
     "DisplayLevel": 73,
     "StaminaCost": 0,
-    "DropTableId": "",
+    "DropTableId": "drop_dungeon_element_fire_tower_73",
     "FirstClearDiamond": 50,
     "FirstClearGoldFormula": "(73+9)*20"
   },
@@ -1849,7 +1849,7 @@
     "StageIndex": 74,
     "DisplayLevel": 74,
     "StaminaCost": 0,
-    "DropTableId": "",
+    "DropTableId": "drop_dungeon_element_fire_tower_74",
     "FirstClearDiamond": 50,
     "FirstClearGoldFormula": "(74+9)*20"
   },
@@ -1858,7 +1858,7 @@
     "StageIndex": 75,
     "DisplayLevel": 75,
     "StaminaCost": 0,
-    "DropTableId": "",
+    "DropTableId": "drop_dungeon_element_fire_tower_75",
     "FirstClearDiamond": 200,
     "FirstClearGoldFormula": "(75+9)*20"
   },
@@ -1867,7 +1867,7 @@
     "StageIndex": 76,
     "DisplayLevel": 76,
     "StaminaCost": 0,
-    "DropTableId": "",
+    "DropTableId": "drop_dungeon_element_fire_tower_76",
     "FirstClearDiamond": 50,
     "FirstClearGoldFormula": "(76+9)*20"
   },
@@ -1876,7 +1876,7 @@
     "StageIndex": 77,
     "DisplayLevel": 77,
     "StaminaCost": 0,
-    "DropTableId": "",
+    "DropTableId": "drop_dungeon_element_fire_tower_77",
     "FirstClearDiamond": 50,
     "FirstClearGoldFormula": "(77+9)*20"
   },
@@ -1885,7 +1885,7 @@
     "StageIndex": 78,
     "DisplayLevel": 78,
     "StaminaCost": 0,
-    "DropTableId": "",
+    "DropTableId": "drop_dungeon_element_fire_tower_78",
     "FirstClearDiamond": 50,
     "FirstClearGoldFormula": "(78+9)*20"
   },
@@ -1894,7 +1894,7 @@
     "StageIndex": 79,
     "DisplayLevel": 79,
     "StaminaCost": 0,
-    "DropTableId": "",
+    "DropTableId": "drop_dungeon_element_fire_tower_79",
     "FirstClearDiamond": 50,
     "FirstClearGoldFormula": "(79+9)*20"
   },
@@ -1903,7 +1903,7 @@
     "StageIndex": 80,
     "DisplayLevel": 80,
     "StaminaCost": 0,
-    "DropTableId": "",
+    "DropTableId": "drop_dungeon_element_fire_tower_80",
     "FirstClearDiamond": 200,
     "FirstClearGoldFormula": "(80+9)*20"
   },
@@ -1912,7 +1912,7 @@
     "StageIndex": 81,
     "DisplayLevel": 81,
     "StaminaCost": 0,
-    "DropTableId": "",
+    "DropTableId": "drop_dungeon_element_fire_tower_81",
     "FirstClearDiamond": 50,
     "FirstClearGoldFormula": "(81+9)*20"
   },
@@ -1921,7 +1921,7 @@
     "StageIndex": 82,
     "DisplayLevel": 82,
     "StaminaCost": 0,
-    "DropTableId": "",
+    "DropTableId": "drop_dungeon_element_fire_tower_82",
     "FirstClearDiamond": 50,
     "FirstClearGoldFormula": "(82+9)*20"
   },
@@ -1930,7 +1930,7 @@
     "StageIndex": 83,
     "DisplayLevel": 83,
     "StaminaCost": 0,
-    "DropTableId": "",
+    "DropTableId": "drop_dungeon_element_fire_tower_83",
     "FirstClearDiamond": 50,
     "FirstClearGoldFormula": "(83+9)*20"
   },
@@ -1939,7 +1939,7 @@
     "StageIndex": 84,
     "DisplayLevel": 84,
     "StaminaCost": 0,
-    "DropTableId": "",
+    "DropTableId": "drop_dungeon_element_fire_tower_84",
     "FirstClearDiamond": 50,
     "FirstClearGoldFormula": "(84+9)*20"
   },
@@ -1948,7 +1948,7 @@
     "StageIndex": 85,
     "DisplayLevel": 85,
     "StaminaCost": 0,
-    "DropTableId": "",
+    "DropTableId": "drop_dungeon_element_fire_tower_85",
     "FirstClearDiamond": 200,
     "FirstClearGoldFormula": "(85+9)*20"
   },
@@ -1957,7 +1957,7 @@
     "StageIndex": 86,
     "DisplayLevel": 86,
     "StaminaCost": 0,
-    "DropTableId": "",
+    "DropTableId": "drop_dungeon_element_fire_tower_86",
     "FirstClearDiamond": 50,
     "FirstClearGoldFormula": "(86+9)*20"
   },
@@ -1966,7 +1966,7 @@
     "StageIndex": 87,
     "DisplayLevel": 87,
     "StaminaCost": 0,
-    "DropTableId": "",
+    "DropTableId": "drop_dungeon_element_fire_tower_87",
     "FirstClearDiamond": 50,
     "FirstClearGoldFormula": "(87+9)*20"
   },
@@ -1975,7 +1975,7 @@
     "StageIndex": 88,
     "DisplayLevel": 88,
     "StaminaCost": 0,
-    "DropTableId": "",
+    "DropTableId": "drop_dungeon_element_fire_tower_88",
     "FirstClearDiamond": 50,
     "FirstClearGoldFormula": "(88+9)*20"
   },
@@ -1984,7 +1984,7 @@
     "StageIndex": 89,
     "DisplayLevel": 89,
     "StaminaCost": 0,
-    "DropTableId": "",
+    "DropTableId": "drop_dungeon_element_fire_tower_89",
     "FirstClearDiamond": 50,
     "FirstClearGoldFormula": "(89+9)*20"
   },
@@ -1993,7 +1993,7 @@
     "StageIndex": 90,
     "DisplayLevel": 90,
     "StaminaCost": 0,
-    "DropTableId": "",
+    "DropTableId": "drop_dungeon_element_fire_tower_90",
     "FirstClearDiamond": 200,
     "FirstClearGoldFormula": "(90+9)*20"
   },
@@ -2002,7 +2002,7 @@
     "StageIndex": 91,
     "DisplayLevel": 91,
     "StaminaCost": 0,
-    "DropTableId": "",
+    "DropTableId": "drop_dungeon_element_fire_tower_91",
     "FirstClearDiamond": 50,
     "FirstClearGoldFormula": "(91+9)*20"
   },
@@ -2011,7 +2011,7 @@
     "StageIndex": 92,
     "DisplayLevel": 92,
     "StaminaCost": 0,
-    "DropTableId": "",
+    "DropTableId": "drop_dungeon_element_fire_tower_92",
     "FirstClearDiamond": 50,
     "FirstClearGoldFormula": "(92+9)*20"
   },
@@ -2020,7 +2020,7 @@
     "StageIndex": 93,
     "DisplayLevel": 93,
     "StaminaCost": 0,
-    "DropTableId": "",
+    "DropTableId": "drop_dungeon_element_fire_tower_93",
     "FirstClearDiamond": 50,
     "FirstClearGoldFormula": "(93+9)*20"
   },
@@ -2029,7 +2029,7 @@
     "StageIndex": 94,
     "DisplayLevel": 94,
     "StaminaCost": 0,
-    "DropTableId": "",
+    "DropTableId": "drop_dungeon_element_fire_tower_94",
     "FirstClearDiamond": 50,
     "FirstClearGoldFormula": "(94+9)*20"
   },
@@ -2038,7 +2038,7 @@
     "StageIndex": 95,
     "DisplayLevel": 95,
     "StaminaCost": 0,
-    "DropTableId": "",
+    "DropTableId": "drop_dungeon_element_fire_tower_95",
     "FirstClearDiamond": 200,
     "FirstClearGoldFormula": "(95+9)*20"
   },
@@ -2047,7 +2047,7 @@
     "StageIndex": 96,
     "DisplayLevel": 96,
     "StaminaCost": 0,
-    "DropTableId": "",
+    "DropTableId": "drop_dungeon_element_fire_tower_96",
     "FirstClearDiamond": 50,
     "FirstClearGoldFormula": "(96+9)*20"
   },
@@ -2056,7 +2056,7 @@
     "StageIndex": 97,
     "DisplayLevel": 97,
     "StaminaCost": 0,
-    "DropTableId": "",
+    "DropTableId": "drop_dungeon_element_fire_tower_97",
     "FirstClearDiamond": 50,
     "FirstClearGoldFormula": "(97+9)*20"
   },
@@ -2065,7 +2065,7 @@
     "StageIndex": 98,
     "DisplayLevel": 98,
     "StaminaCost": 0,
-    "DropTableId": "",
+    "DropTableId": "drop_dungeon_element_fire_tower_98",
     "FirstClearDiamond": 50,
     "FirstClearGoldFormula": "(98+9)*20"
   },
@@ -2074,7 +2074,7 @@
     "StageIndex": 99,
     "DisplayLevel": 99,
     "StaminaCost": 0,
-    "DropTableId": "",
+    "DropTableId": "drop_dungeon_element_fire_tower_99",
     "FirstClearDiamond": 50,
     "FirstClearGoldFormula": "(99+9)*20"
   },
@@ -2083,7 +2083,7 @@
     "StageIndex": 1,
     "DisplayLevel": 1,
     "StaminaCost": 0,
-    "DropTableId": "",
+    "DropTableId": "drop_dungeon_element_wind_tower_1",
     "FirstClearDiamond": 50,
     "FirstClearGoldFormula": "(1+9)*20"
   },
@@ -2092,7 +2092,7 @@
     "StageIndex": 2,
     "DisplayLevel": 2,
     "StaminaCost": 0,
-    "DropTableId": "",
+    "DropTableId": "drop_dungeon_element_wind_tower_2",
     "FirstClearDiamond": 50,
     "FirstClearGoldFormula": "(2+9)*20"
   },
@@ -2101,7 +2101,7 @@
     "StageIndex": 3,
     "DisplayLevel": 3,
     "StaminaCost": 0,
-    "DropTableId": "",
+    "DropTableId": "drop_dungeon_element_wind_tower_3",
     "FirstClearDiamond": 50,
     "FirstClearGoldFormula": "(3+9)*20"
   },
@@ -2110,7 +2110,7 @@
     "StageIndex": 4,
     "DisplayLevel": 4,
     "StaminaCost": 0,
-    "DropTableId": "",
+    "DropTableId": "drop_dungeon_element_wind_tower_4",
     "FirstClearDiamond": 50,
     "FirstClearGoldFormula": "(4+9)*20"
   },
@@ -2119,7 +2119,7 @@
     "StageIndex": 5,
     "DisplayLevel": 5,
     "StaminaCost": 0,
-    "DropTableId": "",
+    "DropTableId": "drop_dungeon_element_wind_tower_5",
     "FirstClearDiamond": 200,
     "FirstClearGoldFormula": "(5+9)*20"
   },
@@ -2128,7 +2128,7 @@
     "StageIndex": 6,
     "DisplayLevel": 6,
     "StaminaCost": 0,
-    "DropTableId": "",
+    "DropTableId": "drop_dungeon_element_wind_tower_6",
     "FirstClearDiamond": 50,
     "FirstClearGoldFormula": "(6+9)*20"
   },
@@ -2137,7 +2137,7 @@
     "StageIndex": 7,
     "DisplayLevel": 7,
     "StaminaCost": 0,
-    "DropTableId": "",
+    "DropTableId": "drop_dungeon_element_wind_tower_7",
     "FirstClearDiamond": 50,
     "FirstClearGoldFormula": "(7+9)*20"
   },
@@ -2146,7 +2146,7 @@
     "StageIndex": 8,
     "DisplayLevel": 8,
     "StaminaCost": 0,
-    "DropTableId": "",
+    "DropTableId": "drop_dungeon_element_wind_tower_8",
     "FirstClearDiamond": 50,
     "FirstClearGoldFormula": "(8+9)*20"
   },
@@ -2155,7 +2155,7 @@
     "StageIndex": 9,
     "DisplayLevel": 9,
     "StaminaCost": 0,
-    "DropTableId": "",
+    "DropTableId": "drop_dungeon_element_wind_tower_9",
     "FirstClearDiamond": 50,
     "FirstClearGoldFormula": "(9+9)*20"
   },
@@ -2164,7 +2164,7 @@
     "StageIndex": 10,
     "DisplayLevel": 10,
     "StaminaCost": 0,
-    "DropTableId": "",
+    "DropTableId": "drop_dungeon_element_wind_tower_10",
     "FirstClearDiamond": 200,
     "FirstClearGoldFormula": "(10+9)*20"
   },
@@ -2173,7 +2173,7 @@
     "StageIndex": 11,
     "DisplayLevel": 11,
     "StaminaCost": 0,
-    "DropTableId": "",
+    "DropTableId": "drop_dungeon_element_wind_tower_11",
     "FirstClearDiamond": 50,
     "FirstClearGoldFormula": "(11+9)*20"
   },
@@ -2182,7 +2182,7 @@
     "StageIndex": 12,
     "DisplayLevel": 12,
     "StaminaCost": 0,
-    "DropTableId": "",
+    "DropTableId": "drop_dungeon_element_wind_tower_12",
     "FirstClearDiamond": 50,
     "FirstClearGoldFormula": "(12+9)*20"
   },
@@ -2191,7 +2191,7 @@
     "StageIndex": 13,
     "DisplayLevel": 13,
     "StaminaCost": 0,
-    "DropTableId": "",
+    "DropTableId": "drop_dungeon_element_wind_tower_13",
     "FirstClearDiamond": 50,
     "FirstClearGoldFormula": "(13+9)*20"
   },
@@ -2200,7 +2200,7 @@
     "StageIndex": 14,
     "DisplayLevel": 14,
     "StaminaCost": 0,
-    "DropTableId": "",
+    "DropTableId": "drop_dungeon_element_wind_tower_14",
     "FirstClearDiamond": 50,
     "FirstClearGoldFormula": "(14+9)*20"
   },
@@ -2209,7 +2209,7 @@
     "StageIndex": 15,
     "DisplayLevel": 15,
     "StaminaCost": 0,
-    "DropTableId": "",
+    "DropTableId": "drop_dungeon_element_wind_tower_15",
     "FirstClearDiamond": 200,
     "FirstClearGoldFormula": "(15+9)*20"
   },
@@ -2218,7 +2218,7 @@
     "StageIndex": 16,
     "DisplayLevel": 16,
     "StaminaCost": 0,
-    "DropTableId": "",
+    "DropTableId": "drop_dungeon_element_wind_tower_16",
     "FirstClearDiamond": 50,
     "FirstClearGoldFormula": "(16+9)*20"
   },
@@ -2227,7 +2227,7 @@
     "StageIndex": 17,
     "DisplayLevel": 17,
     "StaminaCost": 0,
-    "DropTableId": "",
+    "DropTableId": "drop_dungeon_element_wind_tower_17",
     "FirstClearDiamond": 50,
     "FirstClearGoldFormula": "(17+9)*20"
   },
@@ -2236,7 +2236,7 @@
     "StageIndex": 18,
     "DisplayLevel": 18,
     "StaminaCost": 0,
-    "DropTableId": "",
+    "DropTableId": "drop_dungeon_element_wind_tower_18",
     "FirstClearDiamond": 50,
     "FirstClearGoldFormula": "(18+9)*20"
   },
@@ -2245,7 +2245,7 @@
     "StageIndex": 19,
     "DisplayLevel": 19,
     "StaminaCost": 0,
-    "DropTableId": "",
+    "DropTableId": "drop_dungeon_element_wind_tower_19",
     "FirstClearDiamond": 50,
     "FirstClearGoldFormula": "(19+9)*20"
   },
@@ -2254,7 +2254,7 @@
     "StageIndex": 20,
     "DisplayLevel": 20,
     "StaminaCost": 0,
-    "DropTableId": "",
+    "DropTableId": "drop_dungeon_element_wind_tower_20",
     "FirstClearDiamond": 200,
     "FirstClearGoldFormula": "(20+9)*20"
   },
@@ -2263,7 +2263,7 @@
     "StageIndex": 21,
     "DisplayLevel": 21,
     "StaminaCost": 0,
-    "DropTableId": "",
+    "DropTableId": "drop_dungeon_element_wind_tower_21",
     "FirstClearDiamond": 50,
     "FirstClearGoldFormula": "(21+9)*20"
   },
@@ -2272,7 +2272,7 @@
     "StageIndex": 22,
     "DisplayLevel": 22,
     "StaminaCost": 0,
-    "DropTableId": "",
+    "DropTableId": "drop_dungeon_element_wind_tower_22",
     "FirstClearDiamond": 50,
     "FirstClearGoldFormula": "(22+9)*20"
   },
@@ -2281,7 +2281,7 @@
     "StageIndex": 23,
     "DisplayLevel": 23,
     "StaminaCost": 0,
-    "DropTableId": "",
+    "DropTableId": "drop_dungeon_element_wind_tower_23",
     "FirstClearDiamond": 50,
     "FirstClearGoldFormula": "(23+9)*20"
   },
@@ -2290,7 +2290,7 @@
     "StageIndex": 24,
     "DisplayLevel": 24,
     "StaminaCost": 0,
-    "DropTableId": "",
+    "DropTableId": "drop_dungeon_element_wind_tower_24",
     "FirstClearDiamond": 50,
     "FirstClearGoldFormula": "(24+9)*20"
   },
@@ -2299,7 +2299,7 @@
     "StageIndex": 25,
     "DisplayLevel": 25,
     "StaminaCost": 0,
-    "DropTableId": "",
+    "DropTableId": "drop_dungeon_element_wind_tower_25",
     "FirstClearDiamond": 200,
     "FirstClearGoldFormula": "(25+9)*20"
   },
@@ -2308,7 +2308,7 @@
     "StageIndex": 26,
     "DisplayLevel": 26,
     "StaminaCost": 0,
-    "DropTableId": "",
+    "DropTableId": "drop_dungeon_element_wind_tower_26",
     "FirstClearDiamond": 50,
     "FirstClearGoldFormula": "(26+9)*20"
   },
@@ -2317,7 +2317,7 @@
     "StageIndex": 27,
     "DisplayLevel": 27,
     "StaminaCost": 0,
-    "DropTableId": "",
+    "DropTableId": "drop_dungeon_element_wind_tower_27",
     "FirstClearDiamond": 50,
     "FirstClearGoldFormula": "(27+9)*20"
   },
@@ -2326,7 +2326,7 @@
     "StageIndex": 28,
     "DisplayLevel": 28,
     "StaminaCost": 0,
-    "DropTableId": "",
+    "DropTableId": "drop_dungeon_element_wind_tower_28",
     "FirstClearDiamond": 50,
     "FirstClearGoldFormula": "(28+9)*20"
   },
@@ -2335,7 +2335,7 @@
     "StageIndex": 29,
     "DisplayLevel": 29,
     "StaminaCost": 0,
-    "DropTableId": "",
+    "DropTableId": "drop_dungeon_element_wind_tower_29",
     "FirstClearDiamond": 50,
     "FirstClearGoldFormula": "(29+9)*20"
   },
@@ -2344,7 +2344,7 @@
     "StageIndex": 30,
     "DisplayLevel": 30,
     "StaminaCost": 0,
-    "DropTableId": "",
+    "DropTableId": "drop_dungeon_element_wind_tower_30",
     "FirstClearDiamond": 200,
     "FirstClearGoldFormula": "(30+9)*20"
   },
@@ -2353,7 +2353,7 @@
     "StageIndex": 31,
     "DisplayLevel": 31,
     "StaminaCost": 0,
-    "DropTableId": "",
+    "DropTableId": "drop_dungeon_element_wind_tower_31",
     "FirstClearDiamond": 50,
     "FirstClearGoldFormula": "(31+9)*20"
   },
@@ -2362,7 +2362,7 @@
     "StageIndex": 32,
     "DisplayLevel": 32,
     "StaminaCost": 0,
-    "DropTableId": "",
+    "DropTableId": "drop_dungeon_element_wind_tower_32",
     "FirstClearDiamond": 50,
     "FirstClearGoldFormula": "(32+9)*20"
   },
@@ -2371,7 +2371,7 @@
     "StageIndex": 33,
     "DisplayLevel": 33,
     "StaminaCost": 0,
-    "DropTableId": "",
+    "DropTableId": "drop_dungeon_element_wind_tower_33",
     "FirstClearDiamond": 50,
     "FirstClearGoldFormula": "(33+9)*20"
   },
@@ -2380,7 +2380,7 @@
     "StageIndex": 34,
     "DisplayLevel": 34,
     "StaminaCost": 0,
-    "DropTableId": "",
+    "DropTableId": "drop_dungeon_element_wind_tower_34",
     "FirstClearDiamond": 50,
     "FirstClearGoldFormula": "(34+9)*20"
   },
@@ -2389,7 +2389,7 @@
     "StageIndex": 35,
     "DisplayLevel": 35,
     "StaminaCost": 0,
-    "DropTableId": "",
+    "DropTableId": "drop_dungeon_element_wind_tower_35",
     "FirstClearDiamond": 200,
     "FirstClearGoldFormula": "(35+9)*20"
   },
@@ -2398,7 +2398,7 @@
     "StageIndex": 36,
     "DisplayLevel": 36,
     "StaminaCost": 0,
-    "DropTableId": "",
+    "DropTableId": "drop_dungeon_element_wind_tower_36",
     "FirstClearDiamond": 50,
     "FirstClearGoldFormula": "(36+9)*20"
   },
@@ -2407,7 +2407,7 @@
     "StageIndex": 37,
     "DisplayLevel": 37,
     "StaminaCost": 0,
-    "DropTableId": "",
+    "DropTableId": "drop_dungeon_element_wind_tower_37",
     "FirstClearDiamond": 50,
     "FirstClearGoldFormula": "(37+9)*20"
   },
@@ -2416,7 +2416,7 @@
     "StageIndex": 38,
     "DisplayLevel": 38,
     "StaminaCost": 0,
-    "DropTableId": "",
+    "DropTableId": "drop_dungeon_element_wind_tower_38",
     "FirstClearDiamond": 50,
     "FirstClearGoldFormula": "(38+9)*20"
   },
@@ -2425,7 +2425,7 @@
     "StageIndex": 39,
     "DisplayLevel": 39,
     "StaminaCost": 0,
-    "DropTableId": "",
+    "DropTableId": "drop_dungeon_element_wind_tower_39",
     "FirstClearDiamond": 50,
     "FirstClearGoldFormula": "(39+9)*20"
   },
@@ -2434,7 +2434,7 @@
     "StageIndex": 40,
     "DisplayLevel": 40,
     "StaminaCost": 0,
-    "DropTableId": "",
+    "DropTableId": "drop_dungeon_element_wind_tower_40",
     "FirstClearDiamond": 200,
     "FirstClearGoldFormula": "(40+9)*20"
   },
@@ -2443,7 +2443,7 @@
     "StageIndex": 41,
     "DisplayLevel": 41,
     "StaminaCost": 0,
-    "DropTableId": "",
+    "DropTableId": "drop_dungeon_element_wind_tower_41",
     "FirstClearDiamond": 50,
     "FirstClearGoldFormula": "(41+9)*20"
   },
@@ -2452,7 +2452,7 @@
     "StageIndex": 42,
     "DisplayLevel": 42,
     "StaminaCost": 0,
-    "DropTableId": "",
+    "DropTableId": "drop_dungeon_element_wind_tower_42",
     "FirstClearDiamond": 50,
     "FirstClearGoldFormula": "(42+9)*20"
   },
@@ -2461,7 +2461,7 @@
     "StageIndex": 43,
     "DisplayLevel": 43,
     "StaminaCost": 0,
-    "DropTableId": "",
+    "DropTableId": "drop_dungeon_element_wind_tower_43",
     "FirstClearDiamond": 50,
     "FirstClearGoldFormula": "(43+9)*20"
   },
@@ -2470,7 +2470,7 @@
     "StageIndex": 44,
     "DisplayLevel": 44,
     "StaminaCost": 0,
-    "DropTableId": "",
+    "DropTableId": "drop_dungeon_element_wind_tower_44",
     "FirstClearDiamond": 50,
     "FirstClearGoldFormula": "(44+9)*20"
   },
@@ -2479,7 +2479,7 @@
     "StageIndex": 45,
     "DisplayLevel": 45,
     "StaminaCost": 0,
-    "DropTableId": "",
+    "DropTableId": "drop_dungeon_element_wind_tower_45",
     "FirstClearDiamond": 200,
     "FirstClearGoldFormula": "(45+9)*20"
   },
@@ -2488,7 +2488,7 @@
     "StageIndex": 46,
     "DisplayLevel": 46,
     "StaminaCost": 0,
-    "DropTableId": "",
+    "DropTableId": "drop_dungeon_element_wind_tower_46",
     "FirstClearDiamond": 50,
     "FirstClearGoldFormula": "(46+9)*20"
   },
@@ -2497,7 +2497,7 @@
     "StageIndex": 47,
     "DisplayLevel": 47,
     "StaminaCost": 0,
-    "DropTableId": "",
+    "DropTableId": "drop_dungeon_element_wind_tower_47",
     "FirstClearDiamond": 50,
     "FirstClearGoldFormula": "(47+9)*20"
   },
@@ -2506,7 +2506,7 @@
     "StageIndex": 48,
     "DisplayLevel": 48,
     "StaminaCost": 0,
-    "DropTableId": "",
+    "DropTableId": "drop_dungeon_element_wind_tower_48",
     "FirstClearDiamond": 50,
     "FirstClearGoldFormula": "(48+9)*20"
   },
@@ -2515,7 +2515,7 @@
     "StageIndex": 49,
     "DisplayLevel": 49,
     "StaminaCost": 0,
-    "DropTableId": "",
+    "DropTableId": "drop_dungeon_element_wind_tower_49",
     "FirstClearDiamond": 50,
     "FirstClearGoldFormula": "(49+9)*20"
   },
@@ -2524,7 +2524,7 @@
     "StageIndex": 50,
     "DisplayLevel": 50,
     "StaminaCost": 0,
-    "DropTableId": "",
+    "DropTableId": "drop_dungeon_element_wind_tower_50",
     "FirstClearDiamond": 200,
     "FirstClearGoldFormula": "(50+9)*20"
   },
@@ -2533,7 +2533,7 @@
     "StageIndex": 51,
     "DisplayLevel": 51,
     "StaminaCost": 0,
-    "DropTableId": "",
+    "DropTableId": "drop_dungeon_element_wind_tower_51",
     "FirstClearDiamond": 50,
     "FirstClearGoldFormula": "(51+9)*20"
   },
@@ -2542,7 +2542,7 @@
     "StageIndex": 52,
     "DisplayLevel": 52,
     "StaminaCost": 0,
-    "DropTableId": "",
+    "DropTableId": "drop_dungeon_element_wind_tower_52",
     "FirstClearDiamond": 50,
     "FirstClearGoldFormula": "(52+9)*20"
   },
@@ -2551,7 +2551,7 @@
     "StageIndex": 53,
     "DisplayLevel": 53,
     "StaminaCost": 0,
-    "DropTableId": "",
+    "DropTableId": "drop_dungeon_element_wind_tower_53",
     "FirstClearDiamond": 50,
     "FirstClearGoldFormula": "(53+9)*20"
   },
@@ -2560,7 +2560,7 @@
     "StageIndex": 54,
     "DisplayLevel": 54,
     "StaminaCost": 0,
-    "DropTableId": "",
+    "DropTableId": "drop_dungeon_element_wind_tower_54",
     "FirstClearDiamond": 50,
     "FirstClearGoldFormula": "(54+9)*20"
   },
@@ -2569,7 +2569,7 @@
     "StageIndex": 55,
     "DisplayLevel": 55,
     "StaminaCost": 0,
-    "DropTableId": "",
+    "DropTableId": "drop_dungeon_element_wind_tower_55",
     "FirstClearDiamond": 200,
     "FirstClearGoldFormula": "(55+9)*20"
   },
@@ -2578,7 +2578,7 @@
     "StageIndex": 56,
     "DisplayLevel": 56,
     "StaminaCost": 0,
-    "DropTableId": "",
+    "DropTableId": "drop_dungeon_element_wind_tower_56",
     "FirstClearDiamond": 50,
     "FirstClearGoldFormula": "(56+9)*20"
   },
@@ -2587,7 +2587,7 @@
     "StageIndex": 57,
     "DisplayLevel": 57,
     "StaminaCost": 0,
-    "DropTableId": "",
+    "DropTableId": "drop_dungeon_element_wind_tower_57",
     "FirstClearDiamond": 50,
     "FirstClearGoldFormula": "(57+9)*20"
   },
@@ -2596,7 +2596,7 @@
     "StageIndex": 58,
     "DisplayLevel": 58,
     "StaminaCost": 0,
-    "DropTableId": "",
+    "DropTableId": "drop_dungeon_element_wind_tower_58",
     "FirstClearDiamond": 50,
     "FirstClearGoldFormula": "(58+9)*20"
   },
@@ -2605,7 +2605,7 @@
     "StageIndex": 59,
     "DisplayLevel": 59,
     "StaminaCost": 0,
-    "DropTableId": "",
+    "DropTableId": "drop_dungeon_element_wind_tower_59",
     "FirstClearDiamond": 50,
     "FirstClearGoldFormula": "(59+9)*20"
   },
@@ -2614,7 +2614,7 @@
     "StageIndex": 60,
     "DisplayLevel": 60,
     "StaminaCost": 0,
-    "DropTableId": "",
+    "DropTableId": "drop_dungeon_element_wind_tower_60",
     "FirstClearDiamond": 200,
     "FirstClearGoldFormula": "(60+9)*20"
   },
@@ -2623,7 +2623,7 @@
     "StageIndex": 61,
     "DisplayLevel": 61,
     "StaminaCost": 0,
-    "DropTableId": "",
+    "DropTableId": "drop_dungeon_element_wind_tower_61",
     "FirstClearDiamond": 50,
     "FirstClearGoldFormula": "(61+9)*20"
   },
@@ -2632,7 +2632,7 @@
     "StageIndex": 62,
     "DisplayLevel": 62,
     "StaminaCost": 0,
-    "DropTableId": "",
+    "DropTableId": "drop_dungeon_element_wind_tower_62",
     "FirstClearDiamond": 50,
     "FirstClearGoldFormula": "(62+9)*20"
   },
@@ -2641,7 +2641,7 @@
     "StageIndex": 63,
     "DisplayLevel": 63,
     "StaminaCost": 0,
-    "DropTableId": "",
+    "DropTableId": "drop_dungeon_element_wind_tower_63",
     "FirstClearDiamond": 50,
     "FirstClearGoldFormula": "(63+9)*20"
   },
@@ -2650,7 +2650,7 @@
     "StageIndex": 64,
     "DisplayLevel": 64,
     "StaminaCost": 0,
-    "DropTableId": "",
+    "DropTableId": "drop_dungeon_element_wind_tower_64",
     "FirstClearDiamond": 50,
     "FirstClearGoldFormula": "(64+9)*20"
   },
@@ -2659,7 +2659,7 @@
     "StageIndex": 65,
     "DisplayLevel": 65,
     "StaminaCost": 0,
-    "DropTableId": "",
+    "DropTableId": "drop_dungeon_element_wind_tower_65",
     "FirstClearDiamond": 200,
     "FirstClearGoldFormula": "(65+9)*20"
   },
@@ -2668,7 +2668,7 @@
     "StageIndex": 66,
     "DisplayLevel": 66,
     "StaminaCost": 0,
-    "DropTableId": "",
+    "DropTableId": "drop_dungeon_element_wind_tower_66",
     "FirstClearDiamond": 50,
     "FirstClearGoldFormula": "(66+9)*20"
   },
@@ -2677,7 +2677,7 @@
     "StageIndex": 67,
     "DisplayLevel": 67,
     "StaminaCost": 0,
-    "DropTableId": "",
+    "DropTableId": "drop_dungeon_element_wind_tower_67",
     "FirstClearDiamond": 50,
     "FirstClearGoldFormula": "(67+9)*20"
   },
@@ -2686,7 +2686,7 @@
     "StageIndex": 68,
     "DisplayLevel": 68,
     "StaminaCost": 0,
-    "DropTableId": "",
+    "DropTableId": "drop_dungeon_element_wind_tower_68",
     "FirstClearDiamond": 50,
     "FirstClearGoldFormula": "(68+9)*20"
   },
@@ -2695,7 +2695,7 @@
     "StageIndex": 69,
     "DisplayLevel": 69,
     "StaminaCost": 0,
-    "DropTableId": "",
+    "DropTableId": "drop_dungeon_element_wind_tower_69",
     "FirstClearDiamond": 50,
     "FirstClearGoldFormula": "(69+9)*20"
   },
@@ -2704,7 +2704,7 @@
     "StageIndex": 70,
     "DisplayLevel": 70,
     "StaminaCost": 0,
-    "DropTableId": "",
+    "DropTableId": "drop_dungeon_element_wind_tower_70",
     "FirstClearDiamond": 200,
     "FirstClearGoldFormula": "(70+9)*20"
   },
@@ -2713,7 +2713,7 @@
     "StageIndex": 71,
     "DisplayLevel": 71,
     "StaminaCost": 0,
-    "DropTableId": "",
+    "DropTableId": "drop_dungeon_element_wind_tower_71",
     "FirstClearDiamond": 50,
     "FirstClearGoldFormula": "(71+9)*20"
   },
@@ -2722,7 +2722,7 @@
     "StageIndex": 72,
     "DisplayLevel": 72,
     "StaminaCost": 0,
-    "DropTableId": "",
+    "DropTableId": "drop_dungeon_element_wind_tower_72",
     "FirstClearDiamond": 50,
     "FirstClearGoldFormula": "(72+9)*20"
   },
@@ -2731,7 +2731,7 @@
     "StageIndex": 73,
     "DisplayLevel": 73,
     "StaminaCost": 0,
-    "DropTableId": "",
+    "DropTableId": "drop_dungeon_element_wind_tower_73",
     "FirstClearDiamond": 50,
     "FirstClearGoldFormula": "(73+9)*20"
   },
@@ -2740,7 +2740,7 @@
     "StageIndex": 74,
     "DisplayLevel": 74,
     "StaminaCost": 0,
-    "DropTableId": "",
+    "DropTableId": "drop_dungeon_element_wind_tower_74",
     "FirstClearDiamond": 50,
     "FirstClearGoldFormula": "(74+9)*20"
   },
@@ -2749,7 +2749,7 @@
     "StageIndex": 75,
     "DisplayLevel": 75,
     "StaminaCost": 0,
-    "DropTableId": "",
+    "DropTableId": "drop_dungeon_element_wind_tower_75",
     "FirstClearDiamond": 200,
     "FirstClearGoldFormula": "(75+9)*20"
   },
@@ -2758,7 +2758,7 @@
     "StageIndex": 76,
     "DisplayLevel": 76,
     "StaminaCost": 0,
-    "DropTableId": "",
+    "DropTableId": "drop_dungeon_element_wind_tower_76",
     "FirstClearDiamond": 50,
     "FirstClearGoldFormula": "(76+9)*20"
   },
@@ -2767,7 +2767,7 @@
     "StageIndex": 77,
     "DisplayLevel": 77,
     "StaminaCost": 0,
-    "DropTableId": "",
+    "DropTableId": "drop_dungeon_element_wind_tower_77",
     "FirstClearDiamond": 50,
     "FirstClearGoldFormula": "(77+9)*20"
   },
@@ -2776,7 +2776,7 @@
     "StageIndex": 78,
     "DisplayLevel": 78,
     "StaminaCost": 0,
-    "DropTableId": "",
+    "DropTableId": "drop_dungeon_element_wind_tower_78",
     "FirstClearDiamond": 50,
     "FirstClearGoldFormula": "(78+9)*20"
   },
@@ -2785,7 +2785,7 @@
     "StageIndex": 79,
     "DisplayLevel": 79,
     "StaminaCost": 0,
-    "DropTableId": "",
+    "DropTableId": "drop_dungeon_element_wind_tower_79",
     "FirstClearDiamond": 50,
     "FirstClearGoldFormula": "(79+9)*20"
   },
@@ -2794,7 +2794,7 @@
     "StageIndex": 80,
     "DisplayLevel": 80,
     "StaminaCost": 0,
-    "DropTableId": "",
+    "DropTableId": "drop_dungeon_element_wind_tower_80",
     "FirstClearDiamond": 200,
     "FirstClearGoldFormula": "(80+9)*20"
   },
@@ -2803,7 +2803,7 @@
     "StageIndex": 81,
     "DisplayLevel": 81,
     "StaminaCost": 0,
-    "DropTableId": "",
+    "DropTableId": "drop_dungeon_element_wind_tower_81",
     "FirstClearDiamond": 50,
     "FirstClearGoldFormula": "(81+9)*20"
   },
@@ -2812,7 +2812,7 @@
     "StageIndex": 82,
     "DisplayLevel": 82,
     "StaminaCost": 0,
-    "DropTableId": "",
+    "DropTableId": "drop_dungeon_element_wind_tower_82",
     "FirstClearDiamond": 50,
     "FirstClearGoldFormula": "(82+9)*20"
   },
@@ -2821,7 +2821,7 @@
     "StageIndex": 83,
     "DisplayLevel": 83,
     "StaminaCost": 0,
-    "DropTableId": "",
+    "DropTableId": "drop_dungeon_element_wind_tower_83",
     "FirstClearDiamond": 50,
     "FirstClearGoldFormula": "(83+9)*20"
   },
@@ -2830,7 +2830,7 @@
     "StageIndex": 84,
     "DisplayLevel": 84,
     "StaminaCost": 0,
-    "DropTableId": "",
+    "DropTableId": "drop_dungeon_element_wind_tower_84",
     "FirstClearDiamond": 50,
     "FirstClearGoldFormula": "(84+9)*20"
   },
@@ -2839,7 +2839,7 @@
     "StageIndex": 85,
     "DisplayLevel": 85,
     "StaminaCost": 0,
-    "DropTableId": "",
+    "DropTableId": "drop_dungeon_element_wind_tower_85",
     "FirstClearDiamond": 200,
     "FirstClearGoldFormula": "(85+9)*20"
   },
@@ -2848,7 +2848,7 @@
     "StageIndex": 86,
     "DisplayLevel": 86,
     "StaminaCost": 0,
-    "DropTableId": "",
+    "DropTableId": "drop_dungeon_element_wind_tower_86",
     "FirstClearDiamond": 50,
     "FirstClearGoldFormula": "(86+9)*20"
   },
@@ -2857,7 +2857,7 @@
     "StageIndex": 87,
     "DisplayLevel": 87,
     "StaminaCost": 0,
-    "DropTableId": "",
+    "DropTableId": "drop_dungeon_element_wind_tower_87",
     "FirstClearDiamond": 50,
     "FirstClearGoldFormula": "(87+9)*20"
   },
@@ -2866,7 +2866,7 @@
     "StageIndex": 88,
     "DisplayLevel": 88,
     "StaminaCost": 0,
-    "DropTableId": "",
+    "DropTableId": "drop_dungeon_element_wind_tower_88",
     "FirstClearDiamond": 50,
     "FirstClearGoldFormula": "(88+9)*20"
   },
@@ -2875,7 +2875,7 @@
     "StageIndex": 89,
     "DisplayLevel": 89,
     "StaminaCost": 0,
-    "DropTableId": "",
+    "DropTableId": "drop_dungeon_element_wind_tower_89",
     "FirstClearDiamond": 50,
     "FirstClearGoldFormula": "(89+9)*20"
   },
@@ -2884,7 +2884,7 @@
     "StageIndex": 90,
     "DisplayLevel": 90,
     "StaminaCost": 0,
-    "DropTableId": "",
+    "DropTableId": "drop_dungeon_element_wind_tower_90",
     "FirstClearDiamond": 200,
     "FirstClearGoldFormula": "(90+9)*20"
   },
@@ -2893,7 +2893,7 @@
     "StageIndex": 91,
     "DisplayLevel": 91,
     "StaminaCost": 0,
-    "DropTableId": "",
+    "DropTableId": "drop_dungeon_element_wind_tower_91",
     "FirstClearDiamond": 50,
     "FirstClearGoldFormula": "(91+9)*20"
   },
@@ -2902,7 +2902,7 @@
     "StageIndex": 92,
     "DisplayLevel": 92,
     "StaminaCost": 0,
-    "DropTableId": "",
+    "DropTableId": "drop_dungeon_element_wind_tower_92",
     "FirstClearDiamond": 50,
     "FirstClearGoldFormula": "(92+9)*20"
   },
@@ -2911,7 +2911,7 @@
     "StageIndex": 93,
     "DisplayLevel": 93,
     "StaminaCost": 0,
-    "DropTableId": "",
+    "DropTableId": "drop_dungeon_element_wind_tower_93",
     "FirstClearDiamond": 50,
     "FirstClearGoldFormula": "(93+9)*20"
   },
@@ -2920,7 +2920,7 @@
     "StageIndex": 94,
     "DisplayLevel": 94,
     "StaminaCost": 0,
-    "DropTableId": "",
+    "DropTableId": "drop_dungeon_element_wind_tower_94",
     "FirstClearDiamond": 50,
     "FirstClearGoldFormula": "(94+9)*20"
   },
@@ -2929,7 +2929,7 @@
     "StageIndex": 95,
     "DisplayLevel": 95,
     "StaminaCost": 0,
-    "DropTableId": "",
+    "DropTableId": "drop_dungeon_element_wind_tower_95",
     "FirstClearDiamond": 200,
     "FirstClearGoldFormula": "(95+9)*20"
   },
@@ -2938,7 +2938,7 @@
     "StageIndex": 96,
     "DisplayLevel": 96,
     "StaminaCost": 0,
-    "DropTableId": "",
+    "DropTableId": "drop_dungeon_element_wind_tower_96",
     "FirstClearDiamond": 50,
     "FirstClearGoldFormula": "(96+9)*20"
   },
@@ -2947,7 +2947,7 @@
     "StageIndex": 97,
     "DisplayLevel": 97,
     "StaminaCost": 0,
-    "DropTableId": "",
+    "DropTableId": "drop_dungeon_element_wind_tower_97",
     "FirstClearDiamond": 50,
     "FirstClearGoldFormula": "(97+9)*20"
   },
@@ -2956,7 +2956,7 @@
     "StageIndex": 98,
     "DisplayLevel": 98,
     "StaminaCost": 0,
-    "DropTableId": "",
+    "DropTableId": "drop_dungeon_element_wind_tower_98",
     "FirstClearDiamond": 50,
     "FirstClearGoldFormula": "(98+9)*20"
   },
@@ -2965,7 +2965,7 @@
     "StageIndex": 99,
     "DisplayLevel": 99,
     "StaminaCost": 0,
-    "DropTableId": "",
+    "DropTableId": "drop_dungeon_element_wind_tower_99",
     "FirstClearDiamond": 50,
     "FirstClearGoldFormula": "(99+9)*20"
   }

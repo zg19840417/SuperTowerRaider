@@ -11,6 +11,8 @@ namespace SuperTower.Runtime.Territory
         public int TeamPower;
         public int LegionReputationGained;
         public int TotalLegionReputation;
+        public int SeasonReputationGained;
+        public int TotalSeasonReputation;
         public bool FirstClear;
         public bool RepeatChallenge;
         public int StaminaCost;

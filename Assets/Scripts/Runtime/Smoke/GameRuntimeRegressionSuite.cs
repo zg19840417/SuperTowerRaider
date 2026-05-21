@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.IO;
 using System.Collections.Generic;
 using System.Reflection;
@@ -35,10 +35,13 @@ namespace SuperTower.Runtime.Smoke
             RunCase(result, "Encounter generation and rewards", TestEncounterGenerationAndRewards);
             RunCase(result, "Boss encounter shape", RequireBossEncounterShape);
             RunCase(result, "Tutorial reward characters and battle tags", TestTutorialMilestones);
-            RunCase(result, "军团声望与金币培养", TestLegionReputationAndTraining);
+            RunCase(result, "声望与金币培养", TestLegionReputationAndTraining);
             RunCase(result, "鍏冪礌鍏嬪埗浼ゅ", TestElementDamageMultiplier);
             RunCase(result, "Defense profession has no block mitigation", TestDefenseProfessionHasNoBlockMitigation);
-            RunCase(result, "职业属性加成进入最终属性", TestProfessionStatBonusInFinalStats);
+            RunCase(result, "职业机制不进入最终七围", TestProfessionMechanicsDoNotChangeFinalStats);
+            RunCase(result, "技能等级不进入角色评分", TestSkillLevelsDoNotChangeRatingScore);
+            RunCase(result, "辅助职业精准绕过抵抗", TestSupportPrecisionBypassesResistance);
+            RunCase(result, "攻击职业要害绕过防护", TestAttackVitalStrikeBypassesProtection);
             RunCase(result, "精英和首领使用全能职业", TestProminentEnemiesUseAllRoundProfession);
             RunCase(result, "辅助职业不自带追击", TestSupportProfessionDoesNotSecondAction);
             RunCase(result, "榛樿鐩爣閫夋嫨浼樺厛绾?", TestDefaultTargetPriority);
@@ -73,7 +76,7 @@ namespace SuperTower.Runtime.Smoke
             Require(runtime.State.Characters.Count == 2, "初始小人数量应为 2");
             Require(runtime.State.Gold == 1000, "初始金币应为 1000");
             Require(runtime.State.CurrentStage == 1, "鍒濆濉斿眰搴斾负 1");
-            Require(runtime.State.LegionReputation == 1, "初始军团声望应为 1");
+            Require(runtime.State.LegionReputation == 1, "初始永久声望应为 1");
             foreach (var character in runtime.State.Characters)
             {
                 RequireInitialStatPoints(character);
@@ -193,7 +196,7 @@ namespace SuperTower.Runtime.Smoke
                 var loadedRuntime = CreateRuntime(saveService);
                 var load = loadedRuntime.LoadGame();
                 Require(load.Success, "璇诲彇搴旀垚鍔?");
-                Require(loadedRuntime.State.LegionReputation == 3, "读档后军团声望应保留");
+                Require(loadedRuntime.State.LegionReputation == 3, "读档后声望应保留");
                 Require(Math.Abs(loadedRuntime.State.BattlePlaybackSpeed - 2f) < 0.01f, "读取后战斗倍速应保留");
                 var nextCharacterId = loadedRuntime.State.CreateCharacterInstanceId();
                 Require(nextCharacterId != firstCharacterId, "璇绘。鍚庡皬浜ID 涓嶅簲閲嶅");
@@ -504,7 +507,7 @@ namespace SuperTower.Runtime.Smoke
             state.StageProgress = stage.ProgressRequired;
             var legionReputation = state.LegionReputation;
             runtime.SettleBossBattle(new BattleResult { Status = BattleResultStatus.PlayerWin });
-            Require(state.LegionReputation == legionReputation, "主线 BOSS 胜利不应提升军团声望");
+            Require(state.LegionReputation > legionReputation, "主线 BOSS 首通应提升永久声望");
 
             character.Level = 1;
             state.Gold = 100000;
@@ -559,10 +562,10 @@ namespace SuperTower.Runtime.Smoke
 
             Require(
                 CountActorActions(battle, "player:support_no_second_action_player") == 1,
-                "辅助职业只应获得效果命中+15%，不应再有职业自带追击或二次行动");
+                "辅助职业不应有职业自带追击或二次行动");
         }
 
-        private void TestProfessionStatBonusInFinalStats()
+        private void TestProfessionMechanicsDoNotChangeFinalStats()
         {
             var calculator = new CharacterAttributeCalculator(store);
             var attack = CreateBattleTestCharacter("profession_attack_bonus", RuntimeGameRules.ProfessionAttack, "Fire", 100, 10, 100);
@@ -575,12 +578,26 @@ namespace SuperTower.Runtime.Smoke
             var defenseStats = calculator.CalculateFinalStats(defense, CharacterStats.Zero);
             var allRoundStats = calculator.CalculateFinalStats(allRound, CharacterStats.Zero);
 
-            Require(attackStats.CritRate == RuntimeGameRules.DefaultCritRatePercent + 15, "攻击职业最终属性应包含暴击几率+15%");
-            Require(supportStats.Accuracy == RuntimeGameRules.DefaultAccuracyPercent + 15, "辅助职业最终属性应包含效果命中+15%");
+            Require(attackStats.CritRate == RuntimeGameRules.DefaultCritRatePercent, "攻击职业不应再获得暴击几率加成");
+            Require(supportStats.Accuracy == RuntimeGameRules.DefaultAccuracyPercent, "辅助职业不应再获得效果命中加成");
             Require(defenseStats.CritRate == RuntimeGameRules.DefaultCritRatePercent, "防御职业不应获得暴击几率加成");
             Require(defenseStats.Accuracy == RuntimeGameRules.DefaultAccuracyPercent, "防御职业不应获得效果命中加成");
-            Require(allRoundStats.CritRate == RuntimeGameRules.DefaultCritRatePercent + 15, "全能职业应获得攻击职业暴击加成");
-            Require(allRoundStats.Accuracy == RuntimeGameRules.DefaultAccuracyPercent + 15, "全能职业应获得辅助职业命中加成");
+            Require(allRoundStats.CritRate == RuntimeGameRules.DefaultCritRatePercent, "全能职业不应再获得攻击职业七围加成");
+            Require(allRoundStats.Accuracy == RuntimeGameRules.DefaultAccuracyPercent, "全能职业不应再获得辅助职业七围加成");
+        }
+
+        private void TestSkillLevelsDoNotChangeRatingScore()
+        {
+            var character = CreateBattleTestCharacter("rating_skill_level", RuntimeGameRules.ProfessionAttack, "Fire", 300, 100, 100);
+            character.SkillIds = new[] { "skill_a", "skill_b", "skill_c" };
+            character.EnsureSkillLevels(1);
+            SetSkillLevels(character, 1);
+            var baseScore = CharacterAttributeCalculator.CalculateRatingScore(character.BaseStats, character.Level, character);
+
+            SetSkillLevels(character, 3);
+            var maxSkillScore = CharacterAttributeCalculator.CalculateRatingScore(character.BaseStats, character.Level, character);
+
+            Require(Math.Abs(baseScore - maxSkillScore) < 0.001f, "技能等级不应改变角色详情评分");
         }
 
         private void TestProminentEnemiesUseAllRoundProfession()
@@ -734,7 +751,7 @@ namespace SuperTower.Runtime.Smoke
 
             var applied = (bool)applyEffect.Invoke(simulator, new object[] { target, target, "shield_wall", shieldWall });
             var changes = new List<BattleTargetChangeLog>();
-            var args = new object[] { actor, target, 1f, 0, "test_damage", changes, false, false };
+            var args = new object[] { actor, target, 1f, 0, "test_damage", null, changes, false, false };
             var damage = (int)applyDamage.Invoke(simulator, args);
 
             Require(applied, "减伤效果应能正常施加");
@@ -769,13 +786,101 @@ namespace SuperTower.Runtime.Smoke
             var invincibleApplied = (bool)applyEffect.Invoke(simulator, new object[] { target, target, "invincible", invincible });
             var debuffApplied = (bool)applyEffect.Invoke(simulator, new object[] { actor, target, "attack_down", attackDown });
             var changes = new List<BattleTargetChangeLog>();
-            var args = new object[] { actor, target, 1f, 0, "test_damage", changes, false, false };
+            var args = new object[] { actor, target, 1f, 0, "test_damage", null, changes, false, false };
             var damage = (int)applyDamage.Invoke(simulator, args);
 
             Require(invincibleApplied, "无敌应能正常施加");
             Require(!debuffApplied, "无敌状态下不应被施加新的减益");
             Require(damage == 0, "无敌状态下不应受到任何直接伤害");
             Require(target.CurrentHp == targetCharacter.BaseStats.Hp, "无敌状态下生命不应变化");
+        }
+
+        private void TestSupportPrecisionBypassesResistance()
+        {
+            var actorCharacter = CreateBattleTestCharacter("precision_actor", RuntimeGameRules.ProfessionSupport, "Wind", 1000, 10, 100);
+            var targetCharacter = CreateBattleTestCharacter("precision_target", RuntimeGameRules.ProfessionDefense, "Water", 1000, 10, 100);
+            targetCharacter.BaseStats = new CharacterStats(1000, 10, 0, 100, 0, 130, 0, 100);
+            var actor = new BattleUnit
+            {
+                Character = actorCharacter,
+                BaseFinalStats = actorCharacter.BaseStats,
+                CurrentHp = actorCharacter.BaseStats.Hp,
+            };
+            var target = new BattleUnit
+            {
+                Character = targetCharacter,
+                BaseFinalStats = targetCharacter.BaseStats,
+                CurrentHp = targetCharacter.BaseStats.Hp,
+            };
+
+            Require(store.SkillEffectById.TryGetValue("effect_atk_down_30", out var attackDown), "精准测试需要减益效果");
+            for (var seed = 1; seed < 1000; seed++)
+            {
+                var simulator = new BattleSimulator(store);
+                simulator.Simulate(
+                    new[] { actorCharacter },
+                    new[] { targetCharacter },
+                    new BattleOptions { RoundLimit = 0, RandomSeed = seed });
+                var tryApply = typeof(BattleSimulator).GetMethod("TryApplySkillEffectById", BindingFlags.Instance | BindingFlags.NonPublic);
+                Require(tryApply != null, "精准测试需要技能效果应用逻辑");
+                var changes = new List<BattleTargetChangeLog>();
+                var applied = (bool)tryApply.Invoke(simulator, new object[] { actor, target, "skill_sw_shannon_1", attackDown.Id, changes, false });
+                if (HasChangeText(changes, "精准"))
+                {
+                    Require(applied, "精准触发时应绕过效果命中和效果抵抗并成功施加减益");
+                    Require(target.Buffs.Exists(buff => buff.EffectId == attackDown.Id), "精准触发后目标应获得对应减益");
+                    return;
+                }
+
+                target.Buffs.Clear();
+            }
+
+            throw new InvalidOperationException("1000 个随机种子内应能观察到精准触发");
+        }
+
+        private void TestAttackVitalStrikeBypassesProtection()
+        {
+            Require(store.SkillEffectById.TryGetValue("effect_invincible_1", out var invincible), "要害测试需要无敌效果");
+            var applyEffectMethod = typeof(BattleSimulator).GetMethod("ApplyEffect", BindingFlags.Instance | BindingFlags.NonPublic);
+            var applyDamageMethod = typeof(BattleSimulator).GetMethod("ApplyDamage", BindingFlags.Instance | BindingFlags.NonPublic);
+            Require(applyEffectMethod != null, "要害测试需要效果应用逻辑");
+            Require(applyDamageMethod != null, "要害测试需要伤害应用逻辑");
+
+            for (var seed = 1; seed < 1000; seed++)
+            {
+                var actorCharacter = CreateBattleTestCharacter("vital_actor_" + seed, RuntimeGameRules.ProfessionAttack, "Fire", 1000, 300, 100);
+                var targetCharacter = CreateBattleTestCharacter("vital_target_" + seed, RuntimeGameRules.ProfessionDefense, "Water", 1000, 10, 100);
+                var actor = new BattleUnit
+                {
+                    Character = actorCharacter,
+                    BaseFinalStats = actorCharacter.BaseStats,
+                    CurrentHp = actorCharacter.BaseStats.Hp,
+                };
+                var target = new BattleUnit
+                {
+                    Character = targetCharacter,
+                    BaseFinalStats = targetCharacter.BaseStats,
+                    CurrentHp = targetCharacter.BaseStats.Hp,
+                };
+                var simulator = new BattleSimulator(store);
+                simulator.Simulate(
+                    new[] { actorCharacter },
+                    new[] { targetCharacter },
+                    new BattleOptions { RoundLimit = 0, RandomSeed = seed });
+                var invincibleApplied = (bool)applyEffectMethod.Invoke(simulator, new object[] { target, target, "invincible", invincible });
+                var changes = new List<BattleTargetChangeLog>();
+                var args = new object[] { actor, target, 1f, 0, "vital_test", null, changes, false, false };
+                var damage = (int)applyDamageMethod.Invoke(simulator, args);
+                Require(invincibleApplied, "要害测试应能先施加无敌");
+                if (HasChangeText(changes, "要害"))
+                {
+                    Require(damage > 0, "要害触发时应绕过无敌并造成生命伤害");
+                    Require(target.CurrentHp < targetCharacter.BaseStats.Hp, "要害触发时目标生命应下降");
+                    return;
+                }
+            }
+
+            throw new InvalidOperationException("1000 个随机种子内应能观察到要害触发");
         }
 
         private static int CountTargetChangesWithText(BattleActionLog log, string text)
@@ -843,6 +948,24 @@ namespace SuperTower.Runtime.Smoke
                     {
                         return true;
                     }
+                }
+            }
+
+            return false;
+        }
+
+        private static bool HasChangeText(List<BattleTargetChangeLog> changes, string displayText)
+        {
+            if (changes == null)
+            {
+                return false;
+            }
+
+            foreach (var change in changes)
+            {
+                if (change.DisplayText == displayText)
+                {
+                    return true;
                 }
             }
 

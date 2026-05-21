@@ -281,6 +281,12 @@ namespace SuperTower.Runtime.UI
 
         internal static Sprite CreateSkillIconSprite(SkillRecord skill, bool innate)
         {
+            var assetSprite = LoadSkillIconSprite(skill);
+            if (assetSprite != null)
+            {
+                return assetSprite;
+            }
+
             const int size = 48;
             var texture = new Texture2D(size, size);
             var palette = ResolveSkillIconPalette(skill, innate);
@@ -310,6 +316,23 @@ namespace SuperTower.Runtime.UI
             texture.filterMode = FilterMode.Point;
             texture.Apply();
             return Sprite.Create(texture, new Rect(0, 0, size, size), new Vector2(0.5f, 0.5f), 100f);
+        }
+
+        private static Sprite LoadSkillIconSprite(SkillRecord skill)
+        {
+            if (skill == null || string.IsNullOrWhiteSpace(skill.Id))
+            {
+                return null;
+            }
+
+            var texture = Resources.Load<Texture2D>("UI/SkillIcons/" + skill.Id);
+            if (texture == null)
+            {
+                return null;
+            }
+
+            texture.filterMode = FilterMode.Point;
+            return Sprite.Create(texture, new Rect(0, 0, texture.width, texture.height), new Vector2(0.5f, 0.5f), 100f);
         }
 
         internal static string ResolveRuntimeSkillIconKey(SkillRecord skill, bool innate)

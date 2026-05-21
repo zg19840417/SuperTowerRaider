@@ -137,7 +137,7 @@ namespace SuperTower.Runtime.UI
             var cleared = state == null ? 0 : state.HighestClearedFloor;
             var action = string.IsNullOrWhiteSpace(lockReason)
                 ? cleared >= territory.MaxFloor ? Tr("TXT_UI_CLEARED") : Tr("TXT_UI_TERRITORY_CHALLENGE")
-                : lockReason;
+                : Tr(lockReason);
             return Tr("TXT_UI_TERRITORY_FLOOR_PROGRESS", cleared, territory.MaxFloor)
                 + "  "
                 + Tr("TXT_UI_TERRITORY_NEXT_FLOOR", nextFloor)
@@ -179,7 +179,7 @@ namespace SuperTower.Runtime.UI
                 return;
             }
 
-            AddLog(string.IsNullOrWhiteSpace(lockReason) ? "队伍评分不足：" + teamPower + "/" + requiredPower : lockReason);
+            AddLog(string.IsNullOrWhiteSpace(lockReason) ? "队伍评分不足：" + teamPower + "/" + requiredPower : Tr(lockReason));
             RefreshAll();
         }
 
@@ -285,7 +285,7 @@ namespace SuperTower.Runtime.UI
         private string BuildTerritoryTowerText(TerritoryDefinitionRecord territory, SuperTower.Runtime.Player.TerritoryState state, int nextFloor, int teamPower, int requiredPower, string lockReason)
         {
             var cleared = state == null ? 0 : state.HighestClearedFloor;
-            var status = string.IsNullOrWhiteSpace(lockReason) ? Tr("TXT_UI_AVAILABLE") : lockReason;
+            var status = string.IsNullOrWhiteSpace(lockReason) ? Tr("TXT_UI_AVAILABLE") : Tr(lockReason);
             var elementRule = BuildTerritoryElementRuleText(territory, nextFloor);
             var guard = state != null && state.GuardSlots != null && state.GuardSlots.Count > 0
                 ? Tr("TXT_UI_TERRITORY_GUARDED")
@@ -335,14 +335,14 @@ namespace SuperTower.Runtime.UI
         {
             if (!result.Success)
             {
-                AddLog("挑战失败：" + result.Reason);
+                AddLog("挑战失败：" + Tr(result.Reason));
                 RefreshAll();
                 return;
             }
 
             AddLog(result.RepeatChallenge
                 ? "重复挑战完成：第 " + result.ClearedFloor + " 层，体力-" + result.StaminaCost
-                : Tr("TXT_UI_TERRITORY_CLEAR_LOG", result.ClearedFloor, result.LegionReputationGained));
+                : Tr("TXT_UI_TERRITORY_CLEAR_LOG", result.ClearedFloor, result.SeasonReputationGained));
             if (!string.IsNullOrWhiteSpace(result.InscriptionInstanceId))
             {
                 AddLog((result.FirstClear ? "首次通关奖励：" : "重复挑战掉落：") + "成品装备 x1");

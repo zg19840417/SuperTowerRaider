@@ -48,7 +48,7 @@ namespace SuperTower.Runtime.Territory
 
             territory.HighestClearedFloor = nextFloor;
             var reputationReward = GetLegionReputationReward(nextFloor);
-            state.LegionReputation += reputationReward;
+            state.SeasonReputation += reputationReward;
             var inscription = GrantFirstClearInscription(state, definition, nextFloor);
 
             var guardChanged = territory.GuardSlots != null
@@ -75,8 +75,10 @@ namespace SuperTower.Runtime.Territory
                 NextFloor = Math.Min(nextFloor + 1, Math.Max(1, definition.MaxFloor)),
                 AdmissionPowerRequired = GetAdmissionPowerRequired(definition, nextFloor),
                 TeamPower = CalculateTeamPower(team),
-                LegionReputationGained = reputationReward,
+                LegionReputationGained = 0,
                 TotalLegionReputation = state.LegionReputation,
+                SeasonReputationGained = reputationReward,
+                TotalSeasonReputation = state.SeasonReputation,
                 FirstClear = true,
                 RepeatChallenge = false,
                 StaminaCost = 0,
@@ -127,7 +129,7 @@ namespace SuperTower.Runtime.Territory
 
             if (state.LegionReputation < definition.UnlockLegionReputation)
             {
-                return "军团声望不足";
+                return "TXT_UI_REPUTATION_LOCK_REASON";
             }
 
             var requiredElementCount = GetRequiredElementCount(definition, floor);
@@ -392,6 +394,8 @@ namespace SuperTower.Runtime.Territory
                 TeamPower = CalculateTeamPower(team),
                 LegionReputationGained = 0,
                 TotalLegionReputation = state.LegionReputation,
+                SeasonReputationGained = 0,
+                TotalSeasonReputation = state.SeasonReputation,
                 FirstClear = false,
                 RepeatChallenge = true,
                 StaminaCost = RepeatChallengeStaminaCost,

@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using SuperTower.Runtime.Characters;
 using SuperTower.Runtime.Data;
 using SuperTower.Runtime.Dungeons;
+using SuperTower.Runtime.Events;
 using SuperTower.Runtime.Fusion;
 using SuperTower.Runtime.Inventory;
 using SuperTower.Runtime.Player;
@@ -30,6 +31,7 @@ namespace SuperTower.Runtime
         public SaveService Save { get; private set; }
         public DungeonRunService Dungeons { get; private set; }
         public TerritoryService Territories { get; private set; }
+        public EventService Events { get; private set; }
 
         private readonly PlayerStateFactory playerStateFactory;
         private readonly RewardSettlementService rewardSettlement;
@@ -49,6 +51,7 @@ namespace SuperTower.Runtime
             rewardSettlement = new RewardSettlementService(Store, seed);
             Dungeons = new DungeonRunService(Store, rewardSettlement, seed);
             Territories = new TerritoryService(Store, seed);
+            Events = new EventService(Store, seed);
             var battleFactory = new TowerBattleFactory(Store, seed);
             TowerProgress = new TowerProgressService(battleFactory, rewardSettlement);
         }
@@ -463,6 +466,63 @@ namespace SuperTower.Runtime
         {
             RefreshStamina();
             RefreshTerritoryGold();
+            RefreshEvents();
+        }
+
+        public void RefreshEvents()
+        {
+            EnsureState();
+            var now = CurrentUnixSeconds();
+            Events.EnsureEventList(State, now);
+            Events.RefreshGarrisons(State, now);
+        }
+
+        public List<EventInstance> GetEvents()
+        {
+            EnsureState();
+            return Events.GetEvents(State, CurrentUnixSeconds());
+        }
+
+        public EventInstance GetEvent(string eventId)
+        {
+            EnsureState();
+            return Events.GetEvent(State, eventId, CurrentUnixSeconds());
+        }
+
+        public EventRunResult CreateEventRunPlan(string eventId, List<string> teamCharacterIds)
+        {
+            EnsureState();
+            return Events.CreateRunPlan(State, eventId, teamCharacterIds, CurrentUnixSeconds());
+        }
+
+        public RewardResult SettleEventVictory(EventRunResult result)
+        {
+            EnsureState();
+            return Events.SettleVictory(State, result, CurrentUnixSeconds());
+        }
+
+        public EventGarrisonResult CreateEventGarrison(EventRunResult result, string replaceGarrisonId)
+        {
+            EnsureState();
+            return Events.CreateGarrison(State, result, replaceGarrisonId, CurrentUnixSeconds());
+        }
+
+        public EventClaimResult ClaimEventGarrison(string garrisonId)
+        {
+            EnsureState();
+            return Events.ClaimGarrison(State, garrisonId, CurrentUnixSeconds());
+        }
+
+        public EventClaimResult RecallEventGarrison(string garrisonId)
+        {
+            EnsureState();
+            return Events.RecallGarrison(State, garrisonId, CurrentUnixSeconds());
+        }
+
+        public bool IsEventGarrisoned(string characterInstanceId)
+        {
+            EnsureState();
+            return Events.IsEventGarrisoned(State, characterInstanceId);
         }
 
         public int GetTerritoryGoldPerMinute()

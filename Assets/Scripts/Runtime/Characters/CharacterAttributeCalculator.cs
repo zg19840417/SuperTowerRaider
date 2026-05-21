@@ -21,7 +21,6 @@ namespace SuperTower.Runtime.Characters
         public const float HpToAttributePointRatioLevel1 = 3.0f;
         public const float HpToAttributePointRatioMax = 6.0f;
         public const float RatingScoreScale = 0.001f;
-        private const float RatingFullSkillEv = 551f;
         private readonly GameDataStore store;
 
         public CharacterAttributeCalculator(GameDataStore store)
@@ -71,21 +70,6 @@ namespace SuperTower.Runtime.Characters
 
         private static CharacterStats ApplyProfessionStatBonus(CharacterInstance instance, CharacterStats stats)
         {
-            if (instance == null)
-            {
-                return stats;
-            }
-
-            if (RuntimeGameRules.HasAttackProfessionEffect(instance.Profession))
-            {
-                stats.CritRate = Math.Min(100, stats.CritRate + 15);
-            }
-
-            if (RuntimeGameRules.HasSupportProfessionEffect(instance.Profession))
-            {
-                stats.Accuracy = Math.Min(100, stats.Accuracy + 15);
-            }
-
             return stats;
         }
 
@@ -349,16 +333,17 @@ namespace SuperTower.Runtime.Characters
 
         public static float CalculateRatingScore(CharacterStats stats, int level, CharacterInstance instance)
         {
-            return CalculateRatingScore(stats, level, instance == null ? 0f : CalculateSkillRatingMultiplier(instance.SkillIds, instance.GetSkillLevel));
+            return CalculateRatingScore(stats, level, 0f);
         }
 
         private float CalculateInstanceRatingScore(CharacterStats stats, int level, CharacterInstance instance)
         {
-            return CalculateRatingScore(stats, level, instance == null ? 1f : CalculateSkillRatingMultiplier(instance));
+            return CalculateRatingScore(stats, level, 0f);
         }
 
         private static float CalculateRatingScore(CharacterStats stats, int level, float skillMultiplier)
         {
+            _ = skillMultiplier;
             var hpValue = Math.Max(1f, stats.Hp) / Math.Max(0.01f, CalculateHpToAtkRatio(level));
             var atkValue = Math.Max(1f, stats.Atk);
             var speedValue = Math.Max(1f, stats.Spd);
@@ -371,8 +356,7 @@ namespace SuperTower.Runtime.Characters
                 * critMultiplier
                 * effectMultiplier
                 * RatingScoreScale;
-            var skillScoreMultiplier = 1f + Math.Max(0f, skillMultiplier);
-            return attributeScore * skillScoreMultiplier;
+            return attributeScore;
         }
 
         public static float CalculateHpToAtkRatio(int level)
@@ -532,75 +516,6 @@ namespace SuperTower.Runtime.Characters
             }
 
             return count;
-        }
-
-        private float CalculateSkillRatingMultiplier(CharacterInstance instance)
-        {
-            if (instance == null || instance.SkillIds == null || instance.SkillIds.Length == 0)
-            {
-                return 1f;
-            }
-
-            return CalculateSkillRatingMultiplier(instance.SkillIds, instance.GetSkillLevel);
-        }
-
-        private static float CalculateSkillRatingMultiplier(string[] skillIds, Func<string, int> getSkillLevel)
-        {
-            if (skillIds == null || skillIds.Length == 0 || getSkillLevel == null)
-            {
-                return 1f;
-            }
-
-            var totalEv = 0f;
-            for (var i = 0; i < skillIds.Length; i++)
-            {
-                var skillId = skillIds[i];
-                var level = getSkillLevel(skillId);
-                if (level <= 0 || string.IsNullOrWhiteSpace(skillId))
-                {
-                    continue;
-                }
-
-                totalEv += CalculateSkillRatingContribution(level, i);
-            }
-
-            return totalEv <= 0f ? 0f : Math.Max(0f, totalEv / RatingFullSkillEv);
-        }
-
-        private static float CalculateSkillRatingContribution(int level, int slotIndex)
-        {
-            var slot = slotIndex + 1;
-            if (slot <= 1)
-            {
-                if (level <= 1)
-                {
-                    return 100f;
-                }
-
-                if (level == 2)
-                {
-                    return 112f;
-                }
-
-                return level == 3 ? 124f : 136f;
-            }
-
-            if (slot == 2)
-            {
-                if (level <= 1)
-                {
-                    return 125f;
-                }
-
-                return level == 2 ? 155f : 185f;
-            }
-
-            if (level <= 1)
-            {
-                return 150f;
-            }
-
-            return level == 2 ? 190f : 230f;
         }
 
         private static float ResolveSkillPower(SkillRecord skill, int level)

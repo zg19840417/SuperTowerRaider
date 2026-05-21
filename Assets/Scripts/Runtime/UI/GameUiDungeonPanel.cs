@@ -458,7 +458,7 @@ namespace SuperTower.Runtime.UI
             layout.childControlHeight = false;
 
             var title = "战果  " + result.CompletedSubStages + "/" + Math.Max(1, result.Records.Count);
-            AddText(panel, title + "  " + (result.Win ? "通关" : result.StopReason), 24, FontStyle.Bold, AccentColor, TextAnchor.MiddleLeft);
+            AddText(panel, title + "  " + (result.Win ? "通关" : Tr(result.StopReason)), 24, FontStyle.Bold, AccentColor, TextAnchor.MiddleLeft);
             AddText(panel, FormatDungeonRewards(result.TotalRewards), 20, FontStyle.Bold, TextColor, TextAnchor.MiddleLeft);
 
             var actions = CreateContainer(panel, "TowerStageResultActions");
@@ -490,7 +490,7 @@ namespace SuperTower.Runtime.UI
             });
             AddIconImage(row, DungeonIconKey(dungeon), 42f);
             var name = runtime.Language.Get(dungeon.NameTextId);
-            var subtitle = unlocked ? DungeonSubtitle(dungeon) : "军团声望 " + dungeon.UnlockLegionReputation + " 解锁";
+            var subtitle = unlocked ? DungeonSubtitle(dungeon) : "声望 " + dungeon.UnlockLegionReputation + " 解锁";
             var text = AddText(row, name + "  " + subtitle, 24, FontStyle.Bold, unlocked ? TextColor : MutedTextColor, TextAnchor.MiddleLeft);
             SetLayout(text.rectTransform, -1f, 46f, 1f, 0f);
         }
@@ -655,7 +655,7 @@ namespace SuperTower.Runtime.UI
             title.rectTransform.offsetMin = new Vector2(12f, 0f);
             title.rectTransform.offsetMax = Vector2.zero;
 
-            var statusLine = result.StopReason + "  " + result.WinRuns + "胜/" + result.FailedRuns + "负  体力-" + result.StaminaSpent;
+            var statusLine = Tr(result.StopReason) + "  " + result.WinRuns + "胜/" + result.FailedRuns + "负  体力-" + result.StaminaSpent;
             var statusText = AddText(header, statusLine, 20, FontStyle.Bold, TextColor, TextAnchor.MiddleRight);
             statusText.rectTransform.anchorMin = new Vector2(0.42f, 0.50f);
             statusText.rectTransform.anchorMax = new Vector2(1f, 1f);
@@ -850,7 +850,7 @@ namespace SuperTower.Runtime.UI
             dungeonStopRequested = false;
             if (!result.Success)
             {
-                AddLog("副本失败：" + result.StopReason);
+                AddLog("副本失败：" + Tr(result.StopReason));
                 RefreshAll();
                 return;
             }
@@ -877,7 +877,7 @@ namespace SuperTower.Runtime.UI
             lastTowerStageRunResult = result;
             if (!result.Success)
             {
-                AddLog("主线挑战失败：" + result.StopReason);
+                AddLog("主线挑战失败：" + Tr(result.StopReason));
                 RefreshAll();
                 return;
             }
@@ -1023,7 +1023,7 @@ namespace SuperTower.Runtime.UI
                 if (!runtime.BeginDungeonRun(result, out var beginReason))
                 {
                     result.StopReason = beginReason;
-                    AddLog("副本停止：" + beginReason);
+                    AddLog("副本停止：" + Tr(beginReason));
                     break;
                 }
 
@@ -1169,6 +1169,11 @@ namespace SuperTower.Runtime.UI
 
         private IEnumerator PlayResolvedBattle(TowerRunResult run, bool boss, RewardResult rewards)
         {
+            yield return PlayResolvedBattle(run, boss, rewards, false);
+        }
+
+        private IEnumerator PlayResolvedBattle(TowerRunResult run, bool boss, RewardResult rewards, bool keepTimer)
+        {
             if (run == null || run.Battle == null)
             {
                 yield break;
@@ -1183,7 +1188,10 @@ namespace SuperTower.Runtime.UI
             battlePreparing = true;
             battleInterrupted = false;
             battleTimeLimitReached = false;
-            battleTimerRemaining = BattleTimeLimitSeconds;
+            if (!keepTimer || battleTimerRemaining <= 0f)
+            {
+                battleTimerRemaining = BattleTimeLimitSeconds;
+            }
             displayRound = BattlePrepareSeconds;
             RefreshAutoTowerUi();
             EnsureActiveBattleViews(run.Battle);
@@ -1202,7 +1210,8 @@ namespace SuperTower.Runtime.UI
 
             yield return AnimateBattle(run.Battle);
 
-            var playerWon = run.Battle.Status == BattleResultStatus.PlayerWin;
+            var timedOut = battleTimeLimitReached;
+            var playerWon = !timedOut && run.Battle.Status == BattleResultStatus.PlayerWin;
             lastBattlePlayerWon = playerWon;
             lastBattleWasBoss = boss;
             RefreshStatus();
@@ -1227,8 +1236,11 @@ namespace SuperTower.Runtime.UI
             battlePlaying = false;
             battlePreparing = false;
             battleInterrupted = false;
-            battleTimeLimitReached = false;
-            battleTimerRemaining = 0f;
+            battleTimeLimitReached = keepTimer && timedOut;
+            if (!keepTimer)
+            {
+                battleTimerRemaining = 0f;
+            }
             displayRound = 0;
             RefreshAutoTowerUi();
             yield return new WaitForSeconds(GetScaledTowerWaitSeconds(TowerTravelSeconds));

@@ -2,6 +2,7 @@
 using System.Collections.Generic;
 using SuperTower.Runtime.Battle;
 using SuperTower.Runtime.Characters;
+using SuperTower.Runtime.Events;
 
 namespace SuperTower.Runtime.Player
 {
@@ -12,6 +13,7 @@ namespace SuperTower.Runtime.Player
         public int StageProgress;
         public bool TowerNextStageReady;
         public int LegionReputation = 1;
+        public int SeasonReputation;
         public int Gold;
         public int Diamond;
         public int Stamina = 100;
@@ -37,6 +39,8 @@ namespace SuperTower.Runtime.Player
         public List<TeamPresetState> TeamPresets = new List<TeamPresetState>();
         public List<DungeonProgressState> DungeonProgress = new List<DungeonProgressState>();
         public List<TerritoryState> Territories = new List<TerritoryState>();
+        public EventListState EventList = new EventListState();
+        public List<EventGarrisonState> EventGarrisons = new List<EventGarrisonState>();
 
         public string CreateCharacterInstanceId(string prefix = "char")
         {

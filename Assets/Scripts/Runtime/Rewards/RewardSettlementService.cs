@@ -261,6 +261,7 @@ namespace SuperTower.Runtime.Rewards
 
             state.Gold += gold;
             TryGrantCurrencyDrops(state, result, subStage.DropTableId);
+            TryGrantReputationDrops(state, result, subStage.DropTableId, firstClearReward);
             TryGrantInscriptionDrop(state, result, subStage.DropTableId, stage.StageId, firstClearReward);
             if (firstClearReward)
             {
@@ -303,9 +304,49 @@ namespace SuperTower.Runtime.Rewards
             }
         }
 
+        private void TryGrantReputationDrops(PlayerRuntimeState state, RewardResult result, string dropTableId, bool firstClearReward)
+        {
+            if (!firstClearReward || state == null || result == null || string.IsNullOrWhiteSpace(dropTableId)
+                || !store.DropTablesByTableId.TryGetValue(dropTableId, out var entries))
+            {
+                return;
+            }
+
+            foreach (var entry in entries)
+            {
+                if (entry == null || entry.DropType != "ReputationItem" || entry.Weight <= 0)
+                {
+                    continue;
+                }
+
+                if (random.Next(1000) >= Math.Min(1000, entry.Weight))
+                {
+                    continue;
+                }
+
+                var count = RollCount(entry.MinCount, entry.MaxCount);
+                if (entry.RefId == "SeasonReputation")
+                {
+                    result.SeasonReputation += count;
+                    state.SeasonReputation += count;
+                }
+                else
+                {
+                    result.PermanentReputation += count;
+                    state.LegionReputation += count;
+                }
+            }
+        }
+
         public void GrantDropTable(PlayerRuntimeState state, RewardResult result, string dropTableId)
         {
+            GrantDropTable(state, result, dropTableId, true);
+        }
+
+        public void GrantDropTable(PlayerRuntimeState state, RewardResult result, string dropTableId, bool firstClearReward)
+        {
             TryGrantCurrencyDrops(state, result, dropTableId);
+            TryGrantReputationDrops(state, result, dropTableId, firstClearReward);
             TryGrantInscriptionDrop(state, result, dropTableId, 1, true);
         }
 
