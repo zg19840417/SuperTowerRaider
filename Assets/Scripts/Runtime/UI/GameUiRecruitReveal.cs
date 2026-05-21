@@ -39,27 +39,29 @@ namespace SuperTower.Runtime.UI
             recruitRevealActionsRoot = null;
             OpenModalLayer();
 
-            var mask = CreatePanel(modalLayer, "RecruitRevealMask", new Color(0f, 0f, 0f, 0.72f));
+            var mask = CreatePanel(modalLayer, "RecruitRevealMask", new Color(0f, 0f, 0f, 0.62f));
             Stretch(mask);
 
-            var panel = CreatePanel(modalLayer, "RecruitRevealPanel", new Color(0.030f, 0.032f, 0.052f, 1f));
+            var panelColor = new Color(0.145f, 0.105f, 0.066f, 0.98f);
+            var panel = CreatePanel(modalLayer, "RecruitRevealPanel", panelColor);
             panel.anchorMin = new Vector2(0.03f, 0.04f);
             panel.anchorMax = new Vector2(0.97f, 0.92f);
             panel.offsetMin = Vector2.zero;
             panel.offsetMax = Vector2.zero;
-            ApplyBattleCardShape(panel, new Color(0.030f, 0.032f, 0.052f, 1f));
+            ApplyBattleCardShape(panel, panelColor);
 
             var layout = panel.gameObject.AddComponent<VerticalLayoutGroup>();
-            layout.padding = new RectOffset(12, 12, 10, 12);
-            layout.spacing = 8f;
+            layout.padding = new RectOffset(16, 16, 12, 14);
+            layout.spacing = 10f;
             layout.childControlWidth = true;
             layout.childControlHeight = true;
             layout.childForceExpandHeight = false;
 
-            var header = CreatePanel(panel, "RecruitRevealTitleBar", new Color(0.020f, 0.022f, 0.036f, 1f));
-            SetLayout(header, -1f, 92f, 1f, 0f);
-            ApplyBattleCardShape(header, new Color(0.020f, 0.022f, 0.036f, 1f));
-            var title = AddText(header, result.DrawCount > 0 ? "召唤结果" : "心愿结果", 46, FontStyle.Bold, AccentColor, TextAnchor.MiddleCenter);
+            var headerColor = new Color(0.255f, 0.155f, 0.075f, 0.96f);
+            var header = CreatePanel(panel, "RecruitRevealTitleBar", headerColor);
+            SetLayout(header, -1f, 84f, 1f, 0f);
+            ApplyBattleCardShape(header, headerColor);
+            var title = AddText(header, result.DrawCount > 0 ? "召唤结果" : "心愿结果", 42, FontStyle.Bold, AccentColor, TextAnchor.MiddleCenter);
             Stretch(title.rectTransform);
             SetOffset(title.rectTransform, 80f, 0f, -80f, 0f);
             AddTextOutline(title);
@@ -70,12 +72,13 @@ namespace SuperTower.Runtime.UI
             closeRect.pivot = new Vector2(1f, 0.5f);
             closeRect.anchoredPosition = new Vector2(-10f, 0f);
 
-            var gridHost = CreatePanel(panel, "RecruitRevealGridHost", EmptyCardColor);
+            var gridHost = CreatePanel(panel, "RecruitRevealGridHost", new Color(0.095f, 0.068f, 0.045f, 0.52f));
+            SetRecruitGraphicRaycastTarget(gridHost, false);
             SetLayout(gridHost, -1f, 1380f, 1f, 0f);
             BuildRecruitRevealLadder(gridHost, result);
 
             var actions = CreateContainer(panel, "RecruitRevealActions");
-            SetLayout(actions, -1f, 116f, 1f, 0f);
+            SetLayout(actions, -1f, 108f, 1f, 0f);
             recruitRevealActionsRoot = actions;
             BuildRecruitRevealActions(false);
         }
@@ -116,8 +119,6 @@ namespace SuperTower.Runtime.UI
         private Button CreateRecruitRevealActionButton(RectTransform parent, string label, Color color, UnityEngine.Events.UnityAction onClick)
         {
             var button = CreateCompactTextButton(parent, label, -1f, 108f, color, onClick);
-            var buttonRect = button.GetComponent<RectTransform>();
-            ApplyBattleCardShape(buttonRect, color);
             var outline = button.gameObject.GetComponent<Outline>();
             if (outline == null)
             {
@@ -184,10 +185,11 @@ namespace SuperTower.Runtime.UI
 
             ClearChildren(state.Slot);
             var qualityColor = QualityIconColor(state.Reward == null ? "" : state.Reward.QualityId);
-            var back = CreatePanel(state.Slot, "RecruitCardBack", new Color(0.045f, 0.048f, 0.075f, 1f));
+            var backColor = new Color(0.115f, 0.073f, 0.042f, 1f);
+            var back = CreatePanel(state.Slot, "RecruitCardBack", backColor);
             Stretch(back);
             SetOffset(back, 0f, RecruitResultTagHeight + RecruitResultTagGap, 0f, 0f);
-            ApplyBattleCardShape(back, new Color(0.045f, 0.048f, 0.075f, 1f));
+            ApplyBattleCardShape(back, backColor);
 
             var glow = CreatePanel(back, "RecruitCardBackGlow", qualityColor);
             Stretch(glow);
@@ -197,12 +199,13 @@ namespace SuperTower.Runtime.UI
             glowImage.color = new Color(qualityColor.r, qualityColor.g, qualityColor.b, 0.48f);
             glowImage.raycastTarget = false;
 
-            var inner = CreatePanel(back, "RecruitCardBackInner", new Color(0.020f, 0.024f, 0.040f, 0.92f));
+            var inner = CreatePanel(back, "RecruitCardBackInner", new Color(0.050f, 0.036f, 0.026f, 0.78f));
             inner.anchorMin = new Vector2(0.10f, 0.10f);
             inner.anchorMax = new Vector2(0.90f, 0.90f);
             inner.offsetMin = Vector2.zero;
             inner.offsetMax = Vector2.zero;
-            ApplyBattleCardShape(inner, new Color(0.020f, 0.024f, 0.040f, 0.92f));
+            ApplyBattleCardShape(inner, new Color(0.050f, 0.036f, 0.026f, 0.78f));
+            SetRecruitGraphicRaycastTarget(inner, false);
 
             var mark = AddText(inner, "契约", 30, FontStyle.Bold, qualityColor, TextAnchor.MiddleCenter);
             Stretch(mark.rectTransform);
