@@ -156,6 +156,7 @@ namespace SuperTower.Runtime.UI
         private void BuildEventInfoBadge(RectTransform parent, string iconKey, string value, Color valueColor, float width = EventInfoBadgeWidth)
         {
             var badge = CreatePanel(parent, "EventInfoBadge", EmptyCardColor);
+            badge.GetComponent<Image>().raycastTarget = false;
             SetLayout(badge, width, EventInfoBadgeHeight, 0f, 0f);
             var layout = badge.gameObject.AddComponent<HorizontalLayoutGroup>();
             layout.padding = new RectOffset(4, 4, 2, 2);
