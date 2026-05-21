@@ -829,7 +829,18 @@ namespace SuperTower.Runtime.UI
                 return pieceLabel + "：" + FormatInscriptionResonanceStatName(effect) + "降低 " + FormatPercentOneDecimal(Mathf.Abs(value));
             }
 
+            if (IsPlainInscriptionResonanceEffect(effect))
+            {
+                return pieceLabel + "：" + FormatInscriptionResonanceStatName(effect);
+            }
+
             return pieceLabel + "：" + FormatInscriptionResonanceStatName(effect) + " +" + FormatInscriptionStatValue(effect, value);
+        }
+
+        private static bool IsPlainInscriptionResonanceEffect(string effect)
+        {
+            return string.Equals(effect, "BattleStartImmunity", StringComparison.Ordinal)
+                || string.Equals(effect, "FatalEndureOnce", StringComparison.Ordinal);
         }
 
         private string FormatInscriptionResonanceStatName(string effect)
@@ -845,6 +856,16 @@ namespace SuperTower.Runtime.UI
                 case "StunChance": return "眩晕概率";
                 case "DebuffSuccessHeal": return "减益成功治疗";
                 case "OpeningActionGauge": return "开场行动条";
+                case "BattleStartShieldHp": return "战斗开始获得护盾";
+                case "BattleStartImmunity": return "战斗开始获得免疫";
+                case "HighHpDamageDealtPercent": return "攻击高生命目标伤害";
+                case "CriticalChaseChance": return "暴击后概率追击";
+                case "DebuffResistDamagePower": return "减益被抵抗后追加伤害";
+                case "HealingCritRateScale": return "治疗暴击率继承";
+                case "HealingCritDamageScale": return "治疗暴击伤害继承";
+                case "FatalEndureOnce": return "首次致命伤害保留1点生命";
+                case "CounterAtkDownChance": return "反击后概率弱攻";
+                case "StunChanceOnHit": return "攻击时概率眩晕";
                 default: return FormatInscriptionStatName(effect);
             }
         }

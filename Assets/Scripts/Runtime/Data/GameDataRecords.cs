@@ -217,6 +217,39 @@ namespace SuperTower.Runtime.Data
     }
 
     [Serializable]
+    public sealed class StackableItemDefinitionRecord
+    {
+        public string Id;
+        public string NameTextId;
+        public string ItemType;
+        public string Element;
+        public string IconId;
+        public int SortOrder;
+        public bool Enabled;
+    }
+
+    [Serializable]
+    public sealed class AutoTowerDefinitionRecord
+    {
+        public string Id;
+        public string NameTextId;
+        public string TowerType;
+        public string Element;
+        public string UnlockType;
+        public string UnlockTowerId;
+        public int UnlockStage;
+        public int MaxStage;
+        public string TeamPresetId;
+        public string RuleType;
+        public string RuleElement;
+        public string RewardMode;
+        public int MapNodeX;
+        public int MapNodeY;
+        public string IconId;
+        public bool Enabled;
+    }
+
+    [Serializable]
     public sealed class TowerStageRecord
     {
         public int StageId;
@@ -415,6 +448,8 @@ namespace SuperTower.Runtime.Data
         public TextAsset InscriptionBookQuality;
         public TextAsset InscriptionBook;
         public TextAsset InscriptionResonance;
+        public TextAsset StackableItemDefinition;
+        public TextAsset AutoTowerDefinition;
         public TextAsset TowerStage;
         public TextAsset TowerPowerTarget;
         public TextAsset TowerSubStage;

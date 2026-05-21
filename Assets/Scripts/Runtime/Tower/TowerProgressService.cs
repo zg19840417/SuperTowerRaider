@@ -9,23 +9,26 @@ namespace SuperTower.Runtime.Tower
 {
     public sealed class TowerProgressService
     {
-        private const float PostBattleRecoveryHpRatio = 0.20f;
+        private const float OriginPostBattleRecoveryHpRatio = 0.15f;
         private const string PostBattleRecoverySkillId = "post_battle_recovery";
         private readonly TowerBattleFactory battleFactory;
         private readonly RewardSettlementService rewardSettlement;
+        private readonly AutoTowerService autoTowers;
 
-        public TowerProgressService(TowerBattleFactory battleFactory, RewardSettlementService rewardSettlement)
+        public TowerProgressService(TowerBattleFactory battleFactory, RewardSettlementService rewardSettlement, AutoTowerService autoTowers)
         {
             this.battleFactory = battleFactory;
             this.rewardSettlement = rewardSettlement;
+            this.autoTowers = autoTowers;
         }
 
         public TowerRunResult RunMonsterBattle(PlayerRuntimeState state)
         {
             var setup = battleFactory.CreateMonsterBattle(state.CurrentStage, state.StageProgress, GetTeam(state));
+            ApplyCurrentTowerBattleRules(state, setup);
             ApplyCarryover(state, setup);
             var battle = battleFactory.Simulate(setup);
-            ApplyPostBattleRecovery(battle);
+            ApplyPostBattleRecoveryIfNeeded(state, battle);
             var rewards = rewardSettlement.SettleMonsterBattle(state, battle);
             return new TowerRunResult { Setup = setup, Battle = battle, Rewards = rewards };
         }
@@ -33,9 +36,10 @@ namespace SuperTower.Runtime.Tower
         public TowerRunResult CreateMonsterBattle(PlayerRuntimeState state)
         {
             var setup = battleFactory.CreateMonsterBattle(state.CurrentStage, state.StageProgress, GetTeam(state));
+            ApplyCurrentTowerBattleRules(state, setup);
             ApplyCarryover(state, setup);
             var battle = battleFactory.Simulate(setup);
-            ApplyPostBattleRecovery(battle);
+            ApplyPostBattleRecoveryIfNeeded(state, battle);
             return new TowerRunResult { Setup = setup, Battle = battle };
         }
 
@@ -52,6 +56,7 @@ namespace SuperTower.Runtime.Tower
             }
 
             var setup = battleFactory.CreateBossBattle(state.CurrentStage, state.StageProgress, GetTeam(state));
+            ApplyCurrentTowerBattleRules(state, setup);
             ApplyCarryover(state, setup);
             var battle = battleFactory.Simulate(setup);
             var rewards = rewardSettlement.SettleBossBattle(state, battle);
@@ -66,6 +71,7 @@ namespace SuperTower.Runtime.Tower
             }
 
             var setup = battleFactory.CreateBossBattle(state.CurrentStage, state.StageProgress, GetTeam(state));
+            ApplyCurrentTowerBattleRules(state, setup);
             ApplyCarryover(state, setup);
             var battle = battleFactory.Simulate(setup);
             return new TowerRunResult { Setup = setup, Battle = battle };
@@ -80,21 +86,21 @@ namespace SuperTower.Runtime.Tower
         {
             if (state == null)
             {
-                return new TowerStageRunResult { Success = false, StopReason = "玩家状态为空" };
+                return new TowerStageRunResult { Success = false, StopReason = "Invalid player state" };
             }
 
             var stageId = state.CurrentStage;
             var team = GetTeam(state);
             if (team == null || team.Count == 0)
             {
-                return new TowerStageRunResult { Success = false, StageId = stageId, StopReason = "请先配置主线队伍" };
+                return new TowerStageRunResult { Success = false, StageId = stageId, StopReason = "Team is empty" };
             }
 
             var result = new TowerStageRunResult
             {
                 Success = true,
                 StageId = stageId,
-                StopReason = "挑战完成",
+                StopReason = "Challenge completed",
             };
             var carryoverHp = new Dictionary<string, int>(StringComparer.Ordinal);
             var carryoverBuffs = new Dictionary<string, List<BattleBuffState>>(StringComparer.Ordinal);
@@ -105,11 +111,12 @@ namespace SuperTower.Runtime.Tower
                 var setup = encounterType == TowerStageRoute.EncounterBoss
                     ? battleFactory.CreateBossBattle(stageId, completed, team)
                     : battleFactory.CreateMonsterBattle(stageId, completed, team);
+                ApplyCurrentTowerBattleRules(state, setup);
                 ApplyCarryover(setup, carryoverHp, carryoverBuffs);
                 var battle = battleFactory.Simulate(setup);
-                if (encounterType != TowerStageRoute.EncounterBoss)
+                if (encounterType != TowerStageRoute.EncounterBoss && IsOriginTower(state))
                 {
-                    ApplyPostBattleRecovery(battle);
+                    ApplyPostBattleRecovery(battle, OriginPostBattleRecoveryHpRatio);
                 }
 
                 result.Records.Add(new TowerStageRunRecord
@@ -122,7 +129,7 @@ namespace SuperTower.Runtime.Tower
 
                 if (battle.Status != BattleResultStatus.PlayerWin)
                 {
-                    result.StopReason = "挑战失败";
+                    result.StopReason = "Challenge failed";
                     break;
                 }
 
@@ -226,7 +233,51 @@ namespace SuperTower.Runtime.Tower
                 : unitId;
         }
 
-        private static void ApplyPostBattleRecovery(BattleResult battle)
+        private void ApplyCurrentTowerBattleRules(PlayerRuntimeState state, TowerBattleSetup setup)
+        {
+            if (autoTowers == null || state == null || setup == null || setup.Players == null)
+            {
+                return;
+            }
+
+            var tower = autoTowers.GetCurrentTower(state);
+            if (tower == null || tower.RuleType != "ElementCounterBuff" || string.IsNullOrWhiteSpace(tower.RuleElement))
+            {
+                return;
+            }
+
+            foreach (var character in setup.Players)
+            {
+                if (character == null || character.Element != tower.RuleElement)
+                {
+                    continue;
+                }
+
+                character.HpStatMultiplier = Math.Max(0f, character.HpStatMultiplier) + 0.30f;
+                character.AtkStatMultiplier = Math.Max(0f, character.AtkStatMultiplier) + 0.30f;
+            }
+        }
+
+        private void ApplyPostBattleRecoveryIfNeeded(PlayerRuntimeState state, BattleResult battle)
+        {
+            if (IsOriginTower(state))
+            {
+                ApplyPostBattleRecovery(battle, OriginPostBattleRecoveryHpRatio);
+            }
+        }
+
+        private bool IsOriginTower(PlayerRuntimeState state)
+        {
+            if (autoTowers == null || state == null)
+            {
+                return true;
+            }
+
+            var tower = autoTowers.GetCurrentTower(state);
+            return tower == null || tower.RuleType == "OriginRecover";
+        }
+
+        private static void ApplyPostBattleRecovery(BattleResult battle, float hpRatio)
         {
             if (battle == null
                 || battle.Status != BattleResultStatus.PlayerWin
@@ -249,7 +300,7 @@ namespace SuperTower.Runtime.Tower
 
                 var maxHp = Math.Max(1, unit.MaxHp);
                 var before = Math.Max(0, Math.Min(maxHp, unit.CurrentHp));
-                var recover = Math.Max(1, (int)Math.Round(maxHp * PostBattleRecoveryHpRatio));
+                var recover = Math.Max(1, (int)Math.Round(maxHp * hpRatio));
                 var after = Math.Min(maxHp, before + recover);
                 var actualRecover = after - before;
                 unit.CurrentHp = after;

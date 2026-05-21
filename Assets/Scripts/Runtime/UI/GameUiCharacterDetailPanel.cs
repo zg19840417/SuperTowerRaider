@@ -1164,7 +1164,10 @@ namespace SuperTower.Runtime.UI
             var cap = runtime.Training.GetCharacterLevelCap(runtime.State);
             var maxed = character == null || character.Level >= cap;
             var cost = maxed ? 0 : runtime.Training.GetUpgradeGoldCost(character.Level);
-            var canAfford = !maxed && runtime.State.Gold >= cost;
+            var materialId = maxed || character == null ? string.Empty : runtime.Training.GetElementMaterialItemId(character.Element);
+            var materialCost = maxed ? 0 : runtime.Training.GetUpgradeMaterialCost(character.Level);
+            var canAffordMaterial = maxed || GetStackableItemCount(materialId) >= materialCost;
+            var canAfford = !maxed && runtime.State.Gold >= cost && canAffordMaterial;
             var buttonObject = new GameObject("CharacterDetailUpgradeButton", typeof(RectTransform), typeof(Image), typeof(Button));
             buttonObject.transform.SetParent(parent, false);
             var buttonRect = buttonObject.GetComponent<RectTransform>();
@@ -1193,7 +1196,7 @@ namespace SuperTower.Runtime.UI
             costRowLayout.childForceExpandWidth = false;
 
             var ticketFrame = CreatePanel(costRow, "UpgradeGoldTicketFrame", new Color(0.43f, 0.24f, 0.07f, 1f));
-            SetLayout(ticketFrame, 168f, 38f, 0f, 0f);
+            SetLayout(ticketFrame, 208f, 38f, 0f, 0f);
             var ticketFrameImage = ticketFrame.GetComponent<Image>();
             ticketFrameImage.sprite = GetPixelButtonBodySprite();
             ticketFrameImage.type = Image.Type.Sliced;
@@ -1224,11 +1227,11 @@ namespace SuperTower.Runtime.UI
             }
             else
             {
-                AddIconImage(ticket, "gold", 22f);
-                var costText = AddText(ticket, GameUiDisplayRules.FormatLargeNumber(cost), 22, FontStyle.Bold, canAfford ? TextColor : LockedTextColor(), TextAnchor.MiddleLeft);
+                AddIconImage(ticket, "gold", 20f);
+                var costText = AddText(ticket, GameUiDisplayRules.FormatLargeNumber(cost) + " +" + FormatStackableItemName(materialId) + "×" + materialCost, 18, FontStyle.Bold, canAfford ? TextColor : LockedTextColor(), TextAnchor.MiddleLeft);
                 costText.horizontalOverflow = HorizontalWrapMode.Overflow;
                 costText.verticalOverflow = VerticalWrapMode.Truncate;
-                SetLayout(costText.rectTransform, 108f, 28f, 0f, 0f);
+                SetLayout(costText.rectTransform, 162f, 28f, 0f, 0f);
                 AddTextOutline(costText);
             }
 

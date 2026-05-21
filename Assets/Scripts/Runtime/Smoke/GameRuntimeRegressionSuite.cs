@@ -294,13 +294,15 @@ namespace SuperTower.Runtime.Smoke
             var state = runtime.StartNewGame();
             var win = new BattleResult { Status = BattleResultStatus.PlayerWin, EncounterType = "Monster" };
             var startGold = state.Gold;
+            var startStackableTotal = CountStackableItems(state);
             var monsterReward = runtime.SettleMonsterBattle(win);
-            Require(monsterReward.Gold == 100, "1层小怪首通金币应为重复金币基准 10 的 10 倍");
+            Require(monsterReward.Gold == 20, "1层起始塔小怪金币应为基础金币 10 的 2 倍");
             Require(state.Gold == startGold + monsterReward.Gold, "小怪金币应写入账号");
+            Require(CountStackableItems(state) == startStackableTotal + 5, "1层起始塔小怪应掉落 5 个随机元素材料");
             state.StageProgress = 0;
             var repeatGoldBefore = state.Gold;
             var repeatMonsterReward = runtime.SettleMonsterBattle(win);
-            Require(repeatMonsterReward.Gold >= 8 && repeatMonsterReward.Gold <= 12, "1层小怪重复金币应在 9+层数的基准上 0.8~1.2 浮动");
+            Require(repeatMonsterReward.Gold == 20, "1层起始塔重复小怪金币应保持基础金币 2 倍");
             Require(state.Gold == repeatGoldBefore + repeatMonsterReward.Gold, "重复小怪金币应写入账号");
             Require(runtime.CanChallengeBoss(), "打完首领前最后一个小关后应进入可挑战首领状态");
             Require(!runtime.CanAdvanceTowerStage(), "首领胜利前不应进入下一层状态");
@@ -309,14 +311,14 @@ namespace SuperTower.Runtime.Smoke
             var goldBeforeBoss = state.Gold;
             var diamondBeforeBoss = state.Diamond;
             var bossReward = runtime.SettleBossBattle(new BattleResult { Status = BattleResultStatus.PlayerWin, EncounterType = "Boss" });
-            Require(bossReward.Gold == 100, "1层 BOSS 首通金币应为重复金币基准 10 的 10 倍");
-            Require(bossReward.Diamond == 100, "BOSS 应掉落 100 钻石");
+            Require(bossReward.Gold == 20, "1层起始塔 BOSS 金币应为基础金币 10 的 2 倍");
+            Require(bossReward.Diamond == 50, "所有塔每层首通钻石应为 50");
             Require(!bossReward.StageAdvanced, "BOSS 结算本身不直接改层，由 UI 决定自动或手动进层");
             Require(bossReward.NextStageReady, "第1层 BOSS 胜利后应标记可以手动进入下一层");
             Require(state.CurrentStage == 1, "第1层 BOSS 胜利后仍应停留在当前层等待教学按钮");
             Require(state.TowerNextStageReady, "第1层 BOSS 胜利后下一层按钮应可用");
             Require(state.Gold == goldBeforeBoss + bossReward.Gold, "BOSS 金币应写入账号");
-            Require(state.Diamond == diamondBeforeBoss + 100, "BOSS 钻石应写入账号");
+            Require(state.Diamond == diamondBeforeBoss + 50, "BOSS 首通钻石应写入账号");
             Require(bossReward.Characters.Count == 0, "第 1 层 BOSS 不应固定掉落角色");
             Require(runtime.CanAdvanceTowerStage(), "第1层首领胜利后应等待玩家点击下一层");
             runtime.AdvanceTowerStage();
@@ -563,6 +565,25 @@ namespace SuperTower.Runtime.Smoke
             Require(
                 CountActorActions(battle, "player:support_no_second_action_player") == 1,
                 "辅助职业不应有职业自带追击或二次行动");
+        }
+
+        private static int CountStackableItems(PlayerRuntimeState state)
+        {
+            var total = 0;
+            if (state == null || state.StackableItems == null)
+            {
+                return total;
+            }
+
+            foreach (var item in state.StackableItems)
+            {
+                if (item != null)
+                {
+                    total += item.Count;
+                }
+            }
+
+            return total;
         }
 
         private void TestProfessionMechanicsDoNotChangeFinalStats()

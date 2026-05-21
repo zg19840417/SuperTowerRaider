@@ -16,6 +16,8 @@ namespace SuperTower.Runtime.Battle
         public Dictionary<string, float> InscriptionResonanceBonuses = new Dictionary<string, float>();
         public Dictionary<string, int> TagSuppressActions = new Dictionary<string, int>();
         public List<BattleBuff> Buffs = new List<BattleBuff>();
+        public bool InscriptionEndureOnFatalUsed;
+        public bool InscriptionDebuffResistDamageTriggeredThisAction;
         public int GhostReviveRounds;
         public float GhostReviveHpRatio;
         public bool GhostReviveBlocked;

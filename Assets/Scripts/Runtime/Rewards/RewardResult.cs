@@ -11,6 +11,7 @@ namespace SuperTower.Runtime.Rewards
         public int Exp;
         public int PermanentReputation;
         public int SeasonReputation;
+        public List<StackableItemReward> StackableItems = new List<StackableItemReward>();
         public List<InscriptionReward> Inscriptions = new List<InscriptionReward>();
         public List<CharacterInstance> Characters = new List<CharacterInstance>();
         public List<FamilyPrestigeReward> FamilyPrestiges = new List<FamilyPrestigeReward>();
@@ -30,6 +31,12 @@ namespace SuperTower.Runtime.Rewards
     public sealed class InscriptionReward
     {
         public InscriptionInstance Inscription;
+    }
+
+    public sealed class StackableItemReward
+    {
+        public string ItemId;
+        public int Count;
     }
 }
 

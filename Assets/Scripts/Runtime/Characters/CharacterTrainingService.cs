@@ -35,6 +35,8 @@ namespace SuperTower.Runtime.Characters
             }
 
             var cost = GetUpgradeGoldCost(character.Level);
+            var materialItemId = GetElementMaterialItemId(character.Element);
+            var materialCost = GetUpgradeMaterialCost(character.Level);
             if (cost <= 0)
             {
                 return Fail("缺少升级消耗");
@@ -45,7 +47,13 @@ namespace SuperTower.Runtime.Characters
                 return Fail("金币不足");
             }
 
+            if (materialCost > 0 && GetStackableItemCount(state, materialItemId) < materialCost)
+            {
+                return Fail("升级材料不足");
+            }
+
             state.Gold -= cost;
+            SpendStackableItem(state, materialItemId, materialCost);
             character.Level++;
             character.Exp = 0;
             CharacterSkillService.SyncPlayerGrowthToCharacterLevel(character);
@@ -54,6 +62,8 @@ namespace SuperTower.Runtime.Characters
             {
                 Success = true,
                 GoldCost = cost,
+                MaterialItemId = materialItemId,
+                MaterialCost = materialCost,
                 NewLevel = character.Level,
                 LevelCap = maxLevel,
             };
@@ -107,6 +117,65 @@ namespace SuperTower.Runtime.Characters
             return Math.Max(0, record.ExpToNext);
         }
 
+        public int GetUpgradeMaterialCost(int currentLevel)
+        {
+            return Math.Max(0, currentLevel * 2);
+        }
+
+        public string GetElementMaterialItemId(string element)
+        {
+            switch (element)
+            {
+                case RuntimeGameRules.ElementWater:
+                    return "item_water_dew";
+                case RuntimeGameRules.ElementFire:
+                    return "item_fire_seed";
+                case RuntimeGameRules.ElementWind:
+                    return "item_wind_leaf";
+                case RuntimeGameRules.ElementLight:
+                    return "item_light_sunlight";
+                case RuntimeGameRules.ElementDark:
+                    return "item_dark_energy";
+                default:
+                    return string.Empty;
+            }
+        }
+
+        private static int GetStackableItemCount(PlayerRuntimeState state, string itemId)
+        {
+            if (state == null || state.StackableItems == null || string.IsNullOrWhiteSpace(itemId))
+            {
+                return 0;
+            }
+
+            foreach (var item in state.StackableItems)
+            {
+                if (item != null && item.ItemId == itemId)
+                {
+                    return Math.Max(0, item.Count);
+                }
+            }
+
+            return 0;
+        }
+
+        private static void SpendStackableItem(PlayerRuntimeState state, string itemId, int count)
+        {
+            if (state == null || state.StackableItems == null || string.IsNullOrWhiteSpace(itemId) || count <= 0)
+            {
+                return;
+            }
+
+            foreach (var item in state.StackableItems)
+            {
+                if (item != null && item.ItemId == itemId)
+                {
+                    item.Count = Math.Max(0, item.Count - count);
+                    return;
+                }
+            }
+        }
+
         public int GetResetGoldRefund(int currentLevel)
         {
             var refund = 0;
@@ -157,6 +226,8 @@ namespace SuperTower.Runtime.Characters
         public bool Success;
         public string Reason;
         public int GoldCost;
+        public string MaterialItemId;
+        public int MaterialCost;
         public int GoldRefund;
         public int NewLevel;
         public int LevelCap;

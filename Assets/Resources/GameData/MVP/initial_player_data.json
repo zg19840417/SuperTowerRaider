@@ -40,6 +40,56 @@
     "Column": 0
   },
   {
+    "Id": "init_item_water_dew",
+    "DataType": "StackableItem",
+    "RefId": "item_water_dew",
+    "Count": 120,
+    "Level": 0,
+    "TeamSlot": 0,
+    "Row": "",
+    "Column": 0
+  },
+  {
+    "Id": "init_item_fire_seed",
+    "DataType": "StackableItem",
+    "RefId": "item_fire_seed",
+    "Count": 120,
+    "Level": 0,
+    "TeamSlot": 0,
+    "Row": "",
+    "Column": 0
+  },
+  {
+    "Id": "init_item_wind_leaf",
+    "DataType": "StackableItem",
+    "RefId": "item_wind_leaf",
+    "Count": 120,
+    "Level": 0,
+    "TeamSlot": 0,
+    "Row": "",
+    "Column": 0
+  },
+  {
+    "Id": "init_item_light_sunlight",
+    "DataType": "StackableItem",
+    "RefId": "item_light_sunlight",
+    "Count": 120,
+    "Level": 0,
+    "TeamSlot": 0,
+    "Row": "",
+    "Column": 0
+  },
+  {
+    "Id": "init_item_dark_energy",
+    "DataType": "StackableItem",
+    "RefId": "item_dark_energy",
+    "Count": 120,
+    "Level": 0,
+    "TeamSlot": 0,
+    "Row": "",
+    "Column": 0
+  },
+  {
     "Id": "init_tower",
     "DataType": "Tower",
     "RefId": "",

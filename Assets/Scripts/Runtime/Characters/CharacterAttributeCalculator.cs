@@ -156,12 +156,14 @@ namespace SuperTower.Runtime.Characters
                     continue;
                 }
 
-                var requiredPieces = resonance.RequiredPieces > 0 ? resonance.RequiredPieces : 2;
-                var effect = requiredPieces >= 4 ? resonance.Effect4 : resonance.Effect2;
-                var value = requiredPieces >= 4 ? resonance.Value4 : resonance.Value2;
-                if (pair.Value >= requiredPieces && !string.IsNullOrWhiteSpace(effect))
+                if (pair.Value >= 2 && !string.IsNullOrWhiteSpace(resonance.Effect2))
                 {
-                    result.Add(new InscriptionResonanceBonus { ResonanceId = resonance.Id, PieceCount = requiredPieces, Effect = effect, Value = value });
+                    result.Add(new InscriptionResonanceBonus { ResonanceId = resonance.Id, PieceCount = 2, Effect = resonance.Effect2, Value = resonance.Value2 });
+                }
+
+                if (pair.Value >= 4 && !string.IsNullOrWhiteSpace(resonance.Effect4))
+                {
+                    result.Add(new InscriptionResonanceBonus { ResonanceId = resonance.Id, PieceCount = 4, Effect = resonance.Effect4, Value = resonance.Value4 });
                 }
             }
 

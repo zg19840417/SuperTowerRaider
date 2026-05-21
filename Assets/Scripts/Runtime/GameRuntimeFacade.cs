@@ -27,6 +27,7 @@ namespace SuperTower.Runtime
         public CharacterFusionService Fusion { get; private set; }
         public RecruitService Recruit { get; private set; }
         public TeamService Team { get; private set; }
+        public AutoTowerService AutoTowers { get; private set; }
         public TowerProgressService TowerProgress { get; private set; }
         public SaveService Save { get; private set; }
         public DungeonRunService Dungeons { get; private set; }
@@ -42,23 +43,25 @@ namespace SuperTower.Runtime
             Language = new LanguageService(Store);
             Inventory = new InventoryService(Store, seed);
             Team = new TeamService(Store);
+            AutoTowers = new AutoTowerService(Store);
             Training = new CharacterTrainingService(Store);
             Fusion = new CharacterFusionService(Store, seed);
             Recruit = new RecruitService(Store, seed);
             Save = saveService ?? new SaveService();
 
             playerStateFactory = new PlayerStateFactory(Store, seed);
-            rewardSettlement = new RewardSettlementService(Store, seed);
+            rewardSettlement = new RewardSettlementService(Store, seed, AutoTowers);
             Dungeons = new DungeonRunService(Store, rewardSettlement, seed);
             Territories = new TerritoryService(Store, seed);
             Events = new EventService(Store, seed);
             var battleFactory = new TowerBattleFactory(Store, seed);
-            TowerProgress = new TowerProgressService(battleFactory, rewardSettlement);
+            TowerProgress = new TowerProgressService(battleFactory, rewardSettlement, AutoTowers);
         }
 
         public PlayerRuntimeState StartNewGame()
         {
             State = playerStateFactory.CreateInitialState();
+            AutoTowers.EnsureCurrentTower(State);
             return State;
         }
 
@@ -74,6 +77,7 @@ namespace SuperTower.Runtime
             {
                 State = loadedState;
                 RefreshAllCharacterRatings();
+                AutoTowers.EnsureCurrentTower(State);
                 RefreshResources();
             }
 
@@ -146,48 +150,56 @@ namespace SuperTower.Runtime
         public TowerRunResult RunMonsterBattle()
         {
             EnsureState();
+            AutoTowers.EnsureCurrentTower(State);
             return TowerProgress.RunMonsterBattle(State);
         }
 
         public TowerRunResult CreateMonsterBattle()
         {
             EnsureState();
+            AutoTowers.EnsureCurrentTower(State);
             return TowerProgress.CreateMonsterBattle(State);
         }
 
         public RewardResult SettleMonsterBattle(Battle.BattleResult battle)
         {
             EnsureState();
+            AutoTowers.EnsureCurrentTower(State);
             return TowerProgress.SettleMonsterBattle(State, battle);
         }
 
         public TowerRunResult RunBossBattle()
         {
             EnsureState();
+            AutoTowers.EnsureCurrentTower(State);
             return TowerProgress.RunBossBattle(State);
         }
 
         public TowerRunResult CreateBossBattle()
         {
             EnsureState();
+            AutoTowers.EnsureCurrentTower(State);
             return TowerProgress.CreateBossBattle(State);
         }
 
         public RewardResult SettleBossBattle(Battle.BattleResult battle)
         {
             EnsureState();
+            AutoTowers.EnsureCurrentTower(State);
             return TowerProgress.SettleBossBattle(State, battle);
         }
 
         public TowerStageRunResult CreateTowerStageRunPlan()
         {
             EnsureState();
+            AutoTowers.EnsureCurrentTower(State);
             return TowerProgress.CreateStageRunPlan(State);
         }
 
         public void BeginTowerStageRun()
         {
             EnsureState();
+            AutoTowers.EnsureCurrentTower(State);
             TowerProgressService.ResetStageRun(State);
         }
 
@@ -242,13 +254,15 @@ namespace SuperTower.Runtime
         public bool CanChallengeBoss()
         {
             EnsureState();
+            AutoTowers.EnsureCurrentTower(State);
             return rewardSettlement.CanChallengeBoss(State);
         }
 
         public bool CanAdvanceTowerStage()
         {
             EnsureState();
-            return State.TowerNextStageReady && State.CurrentStage < GetMaxTowerStage();
+            AutoTowers.EnsureCurrentTower(State);
+            return State.TowerNextStageReady && State.CurrentStage < AutoTowers.GetCurrentTower(State).MaxStage;
         }
 
         public bool AdvanceTowerStage()
@@ -263,7 +277,14 @@ namespace SuperTower.Runtime
             State.StageProgress = 0;
             State.TowerNextStageReady = false;
             State.BattleCarryovers.Clear();
+            AutoTowers.SaveMirrorProgress(State);
             return true;
+        }
+
+        public bool SwitchAutoTower(string towerId, out string reason)
+        {
+            EnsureState();
+            return AutoTowers.SwitchTower(State, towerId, out reason);
         }
 
         private int GetMaxTowerStage()

@@ -18,6 +18,8 @@ namespace SuperTower.Runtime.Data
         public InscriptionBookQualityRecord[] InscriptionBookQualities { get; private set; }
         public InscriptionBookRecord[] InscriptionBooks { get; private set; }
         public InscriptionResonanceRecord[] InscriptionResonances { get; private set; }
+        public StackableItemDefinitionRecord[] StackableItemDefinitions { get; private set; }
+        public AutoTowerDefinitionRecord[] AutoTowerDefinitions { get; private set; }
         public TowerStageRecord[] TowerStages { get; private set; }
         public TowerPowerTargetRecord[] TowerPowerTargets { get; private set; }
         public TowerSubStageRecord[] TowerSubStages { get; private set; }
@@ -45,6 +47,8 @@ namespace SuperTower.Runtime.Data
         public Dictionary<string, InscriptionBookRecord> InscriptionBookById { get; private set; }
         public Dictionary<string, List<InscriptionBookRecord>> InscriptionBooksByQualityId { get; private set; }
         public Dictionary<string, InscriptionResonanceRecord> InscriptionResonanceById { get; private set; }
+        public Dictionary<string, StackableItemDefinitionRecord> StackableItemDefinitionById { get; private set; }
+        public Dictionary<string, AutoTowerDefinitionRecord> AutoTowerDefinitionById { get; private set; }
         public Dictionary<int, TowerStageRecord> TowerStageById { get; private set; }
         public Dictionary<int, TowerPowerTargetRecord> TowerPowerTargetByStageId { get; private set; }
         public Dictionary<string, TowerSubStageRecord> TowerSubStageByKey { get; private set; }
@@ -79,6 +83,8 @@ namespace SuperTower.Runtime.Data
                 InscriptionBookQualities = JsonArrayParser.FromJsonArray<InscriptionBookQualityRecord>(files.InscriptionBookQuality),
                 InscriptionBooks = JsonArrayParser.FromJsonArray<InscriptionBookRecord>(files.InscriptionBook),
                 InscriptionResonances = JsonArrayParser.FromJsonArray<InscriptionResonanceRecord>(files.InscriptionResonance),
+                StackableItemDefinitions = FilterEnabledStackableItems(JsonArrayParser.FromJsonArray<StackableItemDefinitionRecord>(files.StackableItemDefinition)),
+                AutoTowerDefinitions = FilterEnabledAutoTowers(JsonArrayParser.FromJsonArray<AutoTowerDefinitionRecord>(files.AutoTowerDefinition)),
                 TowerStages = JsonArrayParser.FromJsonArray<TowerStageRecord>(files.TowerStage),
                 TowerPowerTargets = JsonArrayParser.FromJsonArray<TowerPowerTargetRecord>(files.TowerPowerTarget),
                 TowerSubStages = JsonArrayParser.FromJsonArray<TowerSubStageRecord>(files.TowerSubStage),
@@ -149,6 +155,8 @@ namespace SuperTower.Runtime.Data
             InscriptionBookById = BuildStringIndex(InscriptionBooks, item => item.Id);
             InscriptionBooksByQualityId = BuildStringGroup(InscriptionBooks, item => item.QualityId);
             InscriptionResonanceById = BuildStringIndex(InscriptionResonances, item => item.Id);
+            StackableItemDefinitionById = BuildStringIndex(StackableItemDefinitions, item => item.Id);
+            AutoTowerDefinitionById = BuildStringIndex(AutoTowerDefinitions, item => item.Id);
             TowerStageById = BuildIntIndex(TowerStages, item => item.StageId);
             TowerPowerTargetByStageId = BuildIntIndex(TowerPowerTargets, item => item.StageId);
             TowerSubStageByKey = BuildStringIndex(TowerSubStages, item => item.StageId + ":" + item.SubStageIndex);
@@ -214,6 +222,45 @@ namespace SuperTower.Runtime.Data
             }
 
             result.Sort((left, right) => left.SortOrder.CompareTo(right.SortOrder));
+            return result.ToArray();
+        }
+
+        private static StackableItemDefinitionRecord[] FilterEnabledStackableItems(StackableItemDefinitionRecord[] items)
+        {
+            if (items == null || items.Length == 0)
+            {
+                return Array.Empty<StackableItemDefinitionRecord>();
+            }
+
+            var result = new List<StackableItemDefinitionRecord>();
+            foreach (var item in items)
+            {
+                if (item != null && item.Enabled)
+                {
+                    result.Add(item);
+                }
+            }
+
+            result.Sort((left, right) => left.SortOrder.CompareTo(right.SortOrder));
+            return result.ToArray();
+        }
+
+        private static AutoTowerDefinitionRecord[] FilterEnabledAutoTowers(AutoTowerDefinitionRecord[] items)
+        {
+            if (items == null || items.Length == 0)
+            {
+                return Array.Empty<AutoTowerDefinitionRecord>();
+            }
+
+            var result = new List<AutoTowerDefinitionRecord>();
+            foreach (var item in items)
+            {
+                if (item != null && item.Enabled)
+                {
+                    result.Add(item);
+                }
+            }
+
             return result.ToArray();
         }
 

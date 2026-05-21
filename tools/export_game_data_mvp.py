@@ -24,6 +24,8 @@ REQUIRED_SHEETS = [
     "InscriptionBookQuality",
     "InscriptionBook",
     "InscriptionResonance",
+    "StackableItemDefinition",
+    "AutoTowerDefinition",
     "TowerStage",
     "TowerPowerTarget",
     "TowerSubStage",
@@ -222,6 +224,8 @@ def validate_all(data):
         "InscriptionBookQuality": ["Id"],
         "InscriptionBook": ["Id"],
         "InscriptionResonance": ["Id"],
+        "StackableItemDefinition": ["Id"],
+        "AutoTowerDefinition": ["Id"],
         "TowerStage": ["StageId"],
         "TowerPowerTarget": ["StageId"],
         "TowerSubStage": ["StageId", "SubStageIndex"],
@@ -256,6 +260,8 @@ def validate_all(data):
     inscription_book_quality_ids = id_set(data, "InscriptionBookQuality")
     inscription_book_ids = id_set(data, "InscriptionBook")
     inscription_resonance_ids = id_set(data, "InscriptionResonance")
+    stackable_item_ids = id_set(data, "StackableItemDefinition")
+    auto_tower_ids = id_set(data, "AutoTowerDefinition")
     drop_table_ids = id_set(data, "DropTable", "DropTableId")
     dungeon_ids = id_set(data, "DungeonDefinition")
     dungeon_stage_keys = {
@@ -356,6 +362,11 @@ def validate_all(data):
         sheet = "Skill"
         validate_ref(errors, row, sheet, "NameTextId", language_ids, "LanguageText")
         validate_ref(errors, row, sheet, "DescTextId", language_ids, "LanguageText")
+        for text_field in ["NameTextId", "DescTextId"]:
+            text_row = language_by_id.get(as_text(row.get(text_field)), {})
+            zh = as_text(text_row.get("ZhCN"))
+            if any(token in zh for token in ["复刻角色", "异界"]):
+                errors.append(f"{sheet} row {row['_Row']} {text_field} contains generated placeholder text: {row.get(text_field)}")
         validate_effect_ref_list(errors, row, sheet, "EffectIds", skill_effect_ids, allow_empty=True)
         if as_text(row.get("SkillTier")) not in {"Basic", "Advanced", "InscriptionBook"}:
             errors.append(f"{sheet} row {row['_Row']} invalid SkillTier")
@@ -513,6 +524,39 @@ def validate_all(data):
         validate_ref(errors, row, "InscriptionResonance", "NameTextId", language_ids, "LanguageText")
         validate_ref(errors, row, "InscriptionResonance", "DescTextId", language_ids, "LanguageText")
 
+    for row in data["StackableItemDefinition"]:
+        validate_ref(errors, row, "StackableItemDefinition", "NameTextId", language_ids, "LanguageText")
+        if as_text(row.get("ItemType")) not in {"Currency", "Other"}:
+            errors.append(f"StackableItemDefinition row {row['_Row']} invalid ItemType")
+        if as_text(row.get("Element")) and as_text(row.get("Element")) not in {"Water", "Fire", "Wind", "Light", "Dark"}:
+            errors.append(f"StackableItemDefinition row {row['_Row']} invalid Element")
+        if row.get("Enabled") is not True and row.get("Enabled") is not False:
+            errors.append(f"StackableItemDefinition row {row['_Row']} Enabled must be true/false")
+
+    for row in data["AutoTowerDefinition"]:
+        validate_ref(errors, row, "AutoTowerDefinition", "NameTextId", language_ids, "LanguageText")
+        tower_type = as_text(row.get("TowerType"))
+        if tower_type not in {"Origin", "Element", "Trial"}:
+            errors.append(f"AutoTowerDefinition row {row['_Row']} invalid TowerType")
+        element = as_text(row.get("Element"))
+        if element and element not in {"Water", "Fire", "Wind", "Light", "Dark"}:
+            errors.append(f"AutoTowerDefinition row {row['_Row']} invalid Element")
+        unlock_type = as_text(row.get("UnlockType"))
+        if unlock_type not in {"Default", "TowerStage"}:
+            errors.append(f"AutoTowerDefinition row {row['_Row']} invalid UnlockType")
+        unlock_tower_id = as_text(row.get("UnlockTowerId"))
+        if unlock_type == "TowerStage" and unlock_tower_id not in auto_tower_ids:
+            errors.append(f"AutoTowerDefinition row {row['_Row']} invalid UnlockTowerId: {unlock_tower_id}")
+        rule_type = as_text(row.get("RuleType"))
+        if rule_type not in {"None", "OriginRecover", "ElementCounterBuff"}:
+            errors.append(f"AutoTowerDefinition row {row['_Row']} invalid RuleType")
+        if as_text(row.get("RuleElement")) and as_text(row.get("RuleElement")) not in {"Water", "Fire", "Wind", "Light", "Dark"}:
+            errors.append(f"AutoTowerDefinition row {row['_Row']} invalid RuleElement")
+        if as_text(row.get("RewardMode")) not in {"Origin", "Element", "Trial"}:
+            errors.append(f"AutoTowerDefinition row {row['_Row']} invalid RewardMode")
+        if row.get("Enabled") is not True and row.get("Enabled") is not False:
+            errors.append(f"AutoTowerDefinition row {row['_Row']} Enabled must be true/false")
+
     for row in data["InitialPlayerData"]:
         data_type = as_text(row.get("DataType"))
         ref_id = as_text(row.get("RefId"))
@@ -531,6 +575,8 @@ def validate_all(data):
                     errors.append(f"InitialPlayerData row {row['_Row']} random grant cannot include monster model")
                 if model is not None and model.get("PlayerObtainable") is not True:
                     errors.append(f"InitialPlayerData row {row['_Row']} random grant must use PlayerObtainable model")
+        if data_type == "StackableItem":
+            validate_ref(errors, row, "InitialPlayerData", "RefId", stackable_item_ids, "StackableItemDefinition")
 
     exp_levels = {int(row.get("Level")) for row in data["CharacterExp"] if not is_blank(row.get("Level"))}
     tower_stages = {int(row.get("StageId")) for row in data["TowerStage"] if not is_blank(row.get("StageId"))}

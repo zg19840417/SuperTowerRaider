@@ -16,13 +16,15 @@ namespace SuperTower.Runtime.Rewards
         private readonly Random random;
         private readonly CharacterInstanceFactory characterFactory;
         private readonly InventoryService inventory;
+        private readonly AutoTowerService autoTowers;
 
-        public RewardSettlementService(GameDataStore store, int seed = 0)
+        public RewardSettlementService(GameDataStore store, int seed = 0, AutoTowerService autoTowers = null)
         {
             this.store = store ?? throw new ArgumentNullException(nameof(store));
             random = seed == 0 ? new Random() : new Random(seed);
             characterFactory = new CharacterInstanceFactory(store, seed);
             inventory = new InventoryService(store, seed == 0 ? 0 : seed + 17);
+            this.autoTowers = autoTowers ?? new AutoTowerService(store);
         }
 
         public bool CanChallengeBoss(PlayerRuntimeState state)
@@ -38,6 +40,7 @@ namespace SuperTower.Runtime.Rewards
             if (battleResult.Status != BattleResultStatus.PlayerWin)
             {
                 ResetStageRun(state);
+                autoTowers.SaveMirrorProgress(state);
                 return new RewardResult();
             }
 
@@ -57,12 +60,14 @@ namespace SuperTower.Runtime.Rewards
             var encounterType = battleResult.EncounterType == TowerStageRoute.EncounterElite
                 ? TowerStageRoute.EncounterElite
                 : TowerStageRoute.EncounterMonster;
-            return GrantMonsterRewards(
+            var result = GrantMonsterRewards(
                 state,
                 stage,
                 subStage,
                 encounterType,
                 firstClearReward);
+            autoTowers.SaveMirrorProgress(state);
+            return result;
         }
 
         public RewardResult SettleBossBattle(PlayerRuntimeState state, BattleResult battleResult)
@@ -71,6 +76,7 @@ namespace SuperTower.Runtime.Rewards
             if (battleResult.Status != BattleResultStatus.PlayerWin || !CanChallengeBoss(state))
             {
                 ResetStageRun(state);
+                autoTowers.SaveMirrorProgress(state);
                 return new RewardResult();
             }
 
@@ -78,13 +84,15 @@ namespace SuperTower.Runtime.Rewards
             var subStage = GetSubStage(state.CurrentStage, state.StageProgress);
             var firstClearReward = MarkTowerSubStageRewardClaimed(state, subStage);
             var result = GrantBossRewards(state, stage, subStage, firstClearReward);
+            autoTowers.MarkCurrentStageCleared(state);
 
             result.StageAdvanced = false;
-            result.NextStageReady = state.CurrentStage < GetMaxStage();
+            result.NextStageReady = state.CurrentStage < autoTowers.GetCurrentTower(state).MaxStage;
 
             state.BattleCarryovers.Clear();
             state.StageProgress = 0;
-            state.TowerNextStageReady = state.CurrentStage < GetMaxStage();
+            state.TowerNextStageReady = state.CurrentStage < autoTowers.GetCurrentTower(state).MaxStage;
+            autoTowers.SaveMirrorProgress(state);
 
             return result;
         }
@@ -233,7 +241,8 @@ namespace SuperTower.Runtime.Rewards
             string encounterType,
             bool firstClearReward)
         {
-            var gold = RollTowerGold(stage.StageId, firstClearReward);
+            var tower = autoTowers.GetCurrentTower(state);
+            var gold = RollAutoTowerGold(tower, stage.StageId);
             var result = new RewardResult
             {
                 Gold = gold,
@@ -242,17 +251,18 @@ namespace SuperTower.Runtime.Rewards
 
             state.Gold += gold;
 
-            TryGrantCurrencyDrops(state, result, subStage.DropTableId);
-            if (encounterType == TowerStageRoute.EncounterElite)
+            GrantAutoTowerMaterial(state, result, tower, stage.StageId);
+            if (tower.RewardMode == "Trial" && encounterType == TowerStageRoute.EncounterElite)
             {
-                TryGrantInscriptionDrop(state, result, subStage.DropTableId, stage.StageId, firstClearReward);
+                TryGrantTrialInscriptionDrop(state, result, tower, stage.StageId, false);
             }
             return result;
         }
 
         private RewardResult GrantBossRewards(PlayerRuntimeState state, TowerStageRecord stage, TowerSubStageRecord subStage, bool firstClearReward)
         {
-            var gold = RollTowerGold(stage.StageId, firstClearReward);
+            var tower = autoTowers.GetCurrentTower(state);
+            var gold = RollAutoTowerGold(tower, stage.StageId);
             var result = new RewardResult
             {
                 Gold = gold,
@@ -260,13 +270,180 @@ namespace SuperTower.Runtime.Rewards
             };
 
             state.Gold += gold;
-            TryGrantCurrencyDrops(state, result, subStage.DropTableId);
-            TryGrantReputationDrops(state, result, subStage.DropTableId, firstClearReward);
-            TryGrantInscriptionDrop(state, result, subStage.DropTableId, stage.StageId, firstClearReward);
+            if (firstClearReward)
+            {
+                result.Diamond += 50;
+                state.Diamond += 50;
+            }
+
+            GrantAutoTowerMaterial(state, result, tower, stage.StageId);
+            if (tower.RewardMode == "Trial")
+            {
+                TryGrantTrialInscriptionDrop(state, result, tower, stage.StageId, true);
+            }
+
             if (firstClearReward)
             {
                 TryGrantBossCharacter(state, result, stage.StageId);
             }
+            return result;
+        }
+
+        private int RollAutoTowerGold(AutoTowerDefinitionRecord tower, int stageId)
+        {
+            var baseGold = Math.Max(1, stageId + 9);
+            return tower != null && tower.RewardMode == "Origin" ? baseGold * 2 : baseGold;
+        }
+
+        private void GrantAutoTowerMaterial(PlayerRuntimeState state, RewardResult result, AutoTowerDefinitionRecord tower, int stageId)
+        {
+            if (tower == null || result == null || state == null)
+            {
+                return;
+            }
+
+            if (tower.RewardMode == "Origin")
+            {
+                var item = PickElementMaterial(string.Empty);
+                AddStackableItem(state, result, item, stageId + 4);
+                return;
+            }
+
+            if (tower.RewardMode == "Element")
+            {
+                AddStackableItem(state, result, PickElementMaterial(tower.Element), (stageId + 4) * 2);
+            }
+        }
+
+        private string PickElementMaterial(string element)
+        {
+            var candidates = new List<StackableItemDefinitionRecord>();
+            foreach (var item in store.StackableItemDefinitions)
+            {
+                if (item == null || item.ItemType != "Currency")
+                {
+                    continue;
+                }
+
+                if (string.IsNullOrWhiteSpace(element) || item.Element == element)
+                {
+                    candidates.Add(item);
+                }
+            }
+
+            if (candidates.Count == 0)
+            {
+                return string.Empty;
+            }
+
+            return candidates[random.Next(candidates.Count)].Id;
+        }
+
+        private static void AddStackableItem(PlayerRuntimeState state, RewardResult result, string itemId, int count)
+        {
+            if (string.IsNullOrWhiteSpace(itemId) || count <= 0)
+            {
+                return;
+            }
+
+            state.StackableItems = state.StackableItems ?? new List<StackableItemState>();
+            foreach (var item in state.StackableItems)
+            {
+                if (item != null && item.ItemId == itemId)
+                {
+                    item.Count += count;
+                    result.StackableItems.Add(new StackableItemReward { ItemId = itemId, Count = count });
+                    return;
+                }
+            }
+
+            state.StackableItems.Add(new StackableItemState { ItemId = itemId, Count = count });
+            result.StackableItems.Add(new StackableItemReward { ItemId = itemId, Count = count });
+        }
+
+        private void TryGrantTrialInscriptionDrop(PlayerRuntimeState state, RewardResult result, AutoTowerDefinitionRecord tower, int stageId, bool boss)
+        {
+            if (state == null || result == null || tower == null)
+            {
+                return;
+            }
+
+            if (!boss && random.Next(1000) >= 120)
+            {
+                return;
+            }
+
+            var qualityId = PickTrialInscriptionQuality(stageId);
+            var resonanceIds = GetTrialResonanceIds(tower.Id);
+            var candidates = new List<InscriptionBookRecord>();
+            foreach (var book in store.InscriptionBooks)
+            {
+                if (book == null || !book.Enabled || book.QualityId != qualityId)
+                {
+                    continue;
+                }
+
+                if (resonanceIds.Count == 0 || resonanceIds.Contains(book.ResonanceId))
+                {
+                    candidates.Add(book);
+                }
+            }
+
+            if (candidates.Count == 0)
+            {
+                return;
+            }
+
+            var template = candidates[random.Next(candidates.Count)];
+            var inscription = inventory.CreateInscriptionInstance(state, template);
+            state.Inscriptions.Add(inscription);
+            result.Inscriptions.Add(new InscriptionReward { Inscription = inscription });
+        }
+
+        private string PickTrialInscriptionQuality(int stageId)
+        {
+            if (stageId >= 45)
+            {
+                return "SSR";
+            }
+
+            if (stageId >= 20)
+            {
+                return random.Next(100) < 35 ? "SSR" : "SR";
+            }
+
+            return random.Next(100) < 25 ? "SR" : "R";
+        }
+
+        private static HashSet<string> GetTrialResonanceIds(string towerId)
+        {
+            var result = new HashSet<string>(StringComparer.Ordinal);
+            if (towerId == "tower_water_giant")
+            {
+                result.Add("resonance_energy");
+                result.Add("resonance_resurge");
+            }
+            else if (towerId == "tower_fire_dragon")
+            {
+                result.Add("resonance_fatal");
+                result.Add("resonance_blade");
+            }
+            else if (towerId == "tower_wind_punisher")
+            {
+                result.Add("resonance_swift");
+                result.Add("resonance_focus");
+            }
+            else if (towerId == "tower_light_fortress")
+            {
+                result.Add("resonance_endure");
+                result.Add("resonance_guard");
+            }
+            else if (towerId == "tower_dark_necropolis")
+            {
+                result.Add("resonance_revenge");
+                result.Add("resonance_despair");
+            }
+
             return result;
         }
 
@@ -642,9 +819,12 @@ namespace SuperTower.Runtime.Rewards
                 state.TowerSubStageRewards = new List<TowerSubStageRewardState>();
             }
 
+            var towerId = string.IsNullOrWhiteSpace(state.CurrentAutoTowerId) ? AutoTowerService.DefaultTowerId : state.CurrentAutoTowerId;
+
             foreach (var reward in state.TowerSubStageRewards)
             {
-                if (reward != null && reward.StageId == subStage.StageId && reward.SubStageIndex == subStage.SubStageIndex)
+                var rewardTowerId = string.IsNullOrWhiteSpace(reward.TowerId) ? AutoTowerService.DefaultTowerId : reward.TowerId;
+                if (reward != null && rewardTowerId == towerId && reward.StageId == subStage.StageId && reward.SubStageIndex == subStage.SubStageIndex)
                 {
                     return false;
                 }
@@ -652,6 +832,7 @@ namespace SuperTower.Runtime.Rewards
 
             state.TowerSubStageRewards.Add(new TowerSubStageRewardState
             {
+                TowerId = towerId,
                 StageId = subStage.StageId,
                 SubStageIndex = subStage.SubStageIndex,
             });

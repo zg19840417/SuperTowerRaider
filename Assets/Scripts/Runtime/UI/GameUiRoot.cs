@@ -89,7 +89,7 @@ namespace SuperTower.Runtime.UI
             RecruitReveal
         }
 
-        private const bool EnableMainWorldMap = false;
+        private const bool EnableMainWorldMap = true;
 
         private enum TutorialActionKind
         {
@@ -143,6 +143,13 @@ namespace SuperTower.Runtime.UI
             TowerPrepare,
             DungeonPrepare,
             Territory
+        }
+
+        private enum BagView
+        {
+            Equipment,
+            Currency,
+            Other
         }
 
         private struct CharacterCardSpec
@@ -599,6 +606,7 @@ namespace SuperTower.Runtime.UI
         private int selectedSkillCultivationSlotIndex = -1;
         private string selectedSkillCultivationBookId = string.Empty;
         private string selectedInscriptionBookTab = "Weapon";
+        private BagView selectedBagView = BagView.Equipment;
         private InventoryOperationResult pendingInscriptionAnimationResult;
         private bool suppressInscriptionOverwriteWarningThisLogin;
         private string draggingTeamCharacterId;
@@ -2563,8 +2571,126 @@ namespace SuperTower.Runtime.UI
 
         private void BuildBagPanel(RectTransform parent)
         {
-            AddSectionHeader(parent, "背包", "bag");
-            BuildInscriptionBookBagPanel(parent);
+            AddSectionHeader(parent, Tr("TXT_UI_BAG_TITLE"), "bag");
+            BuildBagPanelContent(parent);
+        }
+
+        private void BuildBagPanelContent(RectTransform parent)
+        {
+            if (selectedBagView == BagView.Currency)
+            {
+                BuildCurrencyBagPanel(parent);
+            }
+            else if (selectedBagView == BagView.Other)
+            {
+                BuildCompactBagEmptyCard(parent, Tr("TXT_UI_BAG_OTHER_EMPTY"), Tr("TXT_UI_BAG_OTHER_EMPTY_HINT"));
+            }
+            else
+            {
+                BuildInscriptionBookBagPanel(parent);
+            }
+
+            BuildBagTabs(parent);
+        }
+
+        private void BuildCurrencyBagPanel(RectTransform parent)
+        {
+            var panel = CreatePanel(parent, "CurrencyBagPanel", TransparentColor);
+            panel.GetComponent<Image>().raycastTarget = false;
+            SetLayout(panel, -1f, -1f, 1f, 1f);
+            var grid = CreatePanel(panel, "CurrencyBagGrid", new Color(0.045f, 0.033f, 0.022f, 0.88f));
+            grid.anchorMin = new Vector2(0.02f, 0.10f);
+            grid.anchorMax = new Vector2(0.98f, 0.98f);
+            grid.offsetMin = Vector2.zero;
+            grid.offsetMax = Vector2.zero;
+            var gridImage = grid.GetComponent<Image>();
+            gridImage.sprite = GetBattleCardShapeSprite();
+            gridImage.type = Image.Type.Sliced;
+            gridImage.raycastTarget = false;
+            var gridLayout = grid.gameObject.AddComponent<GridLayoutGroup>();
+            gridLayout.constraint = GridLayoutGroup.Constraint.FixedColumnCount;
+            gridLayout.constraintCount = 3;
+            gridLayout.cellSize = new Vector2(230f, 148f);
+            gridLayout.spacing = new Vector2(14f, 14f);
+            gridLayout.padding = new RectOffset(18, 18, 18, 18);
+
+            BuildCurrencyBagSlot(grid, Tr("TXT_UI_CURRENCY_DIAMOND"), "diamond", runtime.State.Diamond, AccentColor);
+            BuildCurrencyBagSlot(grid, Tr("TXT_UI_CURRENCY_GOLD"), "gold", runtime.State.Gold, new Color(0.94f, 0.62f, 0.16f, 1f));
+            foreach (var item in runtime.Store.StackableItemDefinitions)
+            {
+                if (item != null && item.ItemType == "Currency")
+                {
+                    BuildCurrencyBagSlot(grid, FormatStackableItemName(item.Id), item.IconId, GetStackableItemCount(item.Id), ElementIconColor(item.Element));
+                }
+            }
+        }
+
+        private void BuildCurrencyBagSlot(RectTransform parent, string label, string iconKey, int count, Color color)
+        {
+            var slot = CreatePanel(parent, "CurrencyBagSlot", new Color(0.155f, 0.112f, 0.072f, 1f));
+            var image = slot.GetComponent<Image>();
+            image.sprite = GetBattleCardShapeSprite();
+            image.type = Image.Type.Sliced;
+            image.raycastTarget = true;
+            AddCardButton(slot, delegate { AddLog(label + "：" + GameUiDisplayRules.FormatLargeNumber(count), false); });
+
+            var iconFrame = CreatePanel(slot, "CurrencyIconFrame", color);
+            iconFrame.anchorMin = new Vector2(0.08f, 0.34f);
+            iconFrame.anchorMax = new Vector2(0.38f, 0.82f);
+            iconFrame.offsetMin = Vector2.zero;
+            iconFrame.offsetMax = Vector2.zero;
+            iconFrame.GetComponent<Image>().raycastTarget = false;
+            AddIconImage(iconFrame, iconKey, 56f);
+
+            var nameText = AddStyledText(slot, label, 24, FontStyle.Bold, TextColor, TextAnchor.MiddleLeft, UiTextStyle.Body, UiTextSurface.Dark);
+            nameText.rectTransform.anchorMin = new Vector2(0.42f, 0.58f);
+            nameText.rectTransform.anchorMax = new Vector2(0.96f, 0.86f);
+            nameText.rectTransform.offsetMin = Vector2.zero;
+            nameText.rectTransform.offsetMax = Vector2.zero;
+            nameText.horizontalOverflow = HorizontalWrapMode.Wrap;
+
+            var countText = AddStyledText(slot, GameUiDisplayRules.FormatLargeNumber(count), 28, FontStyle.Bold, AccentColor, TextAnchor.MiddleLeft, UiTextStyle.EmphasisValue, UiTextSurface.Dark);
+            countText.rectTransform.anchorMin = new Vector2(0.42f, 0.22f);
+            countText.rectTransform.anchorMax = new Vector2(0.96f, 0.54f);
+            countText.rectTransform.offsetMin = Vector2.zero;
+            countText.rectTransform.offsetMax = Vector2.zero;
+            countText.horizontalOverflow = HorizontalWrapMode.Overflow;
+        }
+
+        private void BuildBagTabs(RectTransform parent)
+        {
+            var tabs = CreatePanel(parent, "BagTabs", new Color(0.08f, 0.055f, 0.032f, 0.90f));
+            tabs.anchorMin = new Vector2(0.02f, 0.00f);
+            tabs.anchorMax = new Vector2(0.98f, 0.00f);
+            tabs.pivot = new Vector2(0.5f, 0f);
+            tabs.offsetMin = new Vector2(0f, 8f);
+            tabs.offsetMax = new Vector2(0f, 82f);
+            var tabsImage = tabs.GetComponent<Image>();
+            tabsImage.sprite = GetPixelButtonBodySprite();
+            tabsImage.type = Image.Type.Sliced;
+            tabsImage.raycastTarget = false;
+
+            var layout = tabs.gameObject.AddComponent<HorizontalLayoutGroup>();
+            layout.padding = new RectOffset(14, 14, 8, 8);
+            layout.spacing = 10f;
+            layout.childControlWidth = true;
+            layout.childControlHeight = true;
+            layout.childForceExpandWidth = true;
+
+            AddBagTabButton(tabs, BagView.Equipment, Tr("TXT_UI_BAG_TAB_EQUIPMENT"));
+            AddBagTabButton(tabs, BagView.Currency, Tr("TXT_UI_BAG_TAB_CURRENCY"));
+            AddBagTabButton(tabs, BagView.Other, Tr("TXT_UI_BAG_TAB_OTHER"));
+        }
+
+        private void AddBagTabButton(RectTransform parent, BagView view, string label)
+        {
+            var active = selectedBagView == view;
+            var button = CreateCompactTextButton(parent, label, -1f, 58f, active ? AccentColor : CardColor, delegate
+            {
+                selectedBagView = view;
+                RefreshAll();
+            });
+            SetLayout(button.GetComponent<RectTransform>(), -1f, 58f, 1f, 0f);
         }
 
         private static string FormatPermilleRate(int permille)
@@ -3508,11 +3634,13 @@ namespace SuperTower.Runtime.UI
             var cap = runtime.Training.GetCharacterLevelCap(runtime.State);
             if (character.Level >= cap)
             {
-                return "上限 " + cap;
+                return string.Format(Tr("TXT_UI_CHARACTER_LEVEL_CAP"), cap);
             }
 
             var cost = runtime.Training.GetUpgradeGoldCost(character.Level);
-            return "升级 " + cost;
+            var materialId = runtime.Training.GetElementMaterialItemId(character.Element);
+            var materialCost = runtime.Training.GetUpgradeMaterialCost(character.Level);
+            return string.Format(Tr("TXT_UI_CHARACTER_UPGRADE_COST"), cost, FormatStackableItemName(materialId), materialCost);
         }
 
         private string GetResetTrainingButtonLabel(CharacterInstance character)
@@ -9822,6 +9950,42 @@ namespace SuperTower.Runtime.UI
             }
 
             return id.Length <= 12 ? id : id.Substring(0, 12);
+        }
+
+        private string FormatStackableItemName(string itemId)
+        {
+            if (runtime != null
+                && runtime.Store != null
+                && !string.IsNullOrWhiteSpace(itemId)
+                && runtime.Store.StackableItemDefinitionById.TryGetValue(itemId, out var item)
+                && item != null)
+            {
+                var name = runtime.Language.Get(item.NameTextId);
+                if (!string.IsNullOrWhiteSpace(name))
+                {
+                    return name;
+                }
+            }
+
+            return string.IsNullOrWhiteSpace(itemId) ? "-" : itemId;
+        }
+
+        private int GetStackableItemCount(string itemId)
+        {
+            if (runtime == null || runtime.State == null || runtime.State.StackableItems == null || string.IsNullOrWhiteSpace(itemId))
+            {
+                return 0;
+            }
+
+            foreach (var item in runtime.State.StackableItems)
+            {
+                if (item != null && item.ItemId == itemId)
+                {
+                    return Math.Max(0, item.Count);
+                }
+            }
+
+            return 0;
         }
 
         private sealed class BattleDisplayUnit

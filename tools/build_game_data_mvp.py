@@ -2394,10 +2394,13 @@ LEGACY_SKILL_OWNER_BY_KEY = {
     "jeanne": ("圣骑士", "Defense", "Light"),
     "konamiya": ("迦楼罗", "Support", "Water"),
     "kro": ("犬神", "Attack", "Dark"),
+    "lindermen": ("低阶元素", "Attack", "Light"),
     "loren": ("牛仔", "Support", "Light"),
+    "lushen": ("小丑", "Attack", "Wind"),
     "low_elemental": ("低等元素", "Attack", "Water"),
     "maned_boar": ("鬃毛野猪", "Defense", "Water"),
     "mav": ("企鹅骑士", "Defense", "Wind"),
+    "megan": ("女巫", "Support", "Water"),
     "mimick": ("宝箱怪", "Defense", "Dark"),
     "mischievous_bat": ("恶作剧蝙蝠", "Attack", "Dark"),
     "monster_bite": ("怪物", "Attack", "Water"),
@@ -2414,15 +2417,21 @@ LEGACY_SKILL_OWNER_BY_KEY = {
     "monster_spore_throw": ("蘑菇", "Attack", "Wind"),
     "monster_ultrasonic_wave": ("蝙蝠", "Attack", "Dark"),
     "mushroom": ("蘑菇", "Attack", "Water"),
+    "naomi": ("武斗猫", "Attack", "Wind"),
     "raoq": ("犬神", "Attack", "Fire"),
+    "sabrina": ("回旋镖战士", "Attack", "Water"),
     "salamander": ("火蜥蜴", "Attack", "Fire"),
     "sandman": ("睡魔", "Support", "Light"),
+    "shaina": ("环刃舞女", "Attack", "Fire"),
+    "shannon": ("小仙子", "Support", "Wind"),
     "sigmarus": ("凤凰", "Attack", "Water"),
     "skull_soldier": ("骷髅士兵", "Defense", "Dark"),
     "slime": ("史莱姆", "Defense", "Water"),
     "spectra": ("格里芬", "Attack", "Fire"),
     "surprise_box": ("惊喜箱", "Defense", "Water"),
+    "talia": ("环刃舞女", "Attack", "Water"),
     "tyron": ("希尔芙", "Support", "Water"),
+    "verdehile": ("吸血鬼", "Attack", "Fire"),
     "veromos": ("伊夫里特", "Support", "Dark"),
     "viking": ("维京", "Attack", "Dark"),
     "warbear": ("战熊", "Defense", "Water"),
@@ -2464,6 +2473,18 @@ def family_key_from_skill_id(skill_id):
     if value.startswith("skill_sw_monster_"):
         return value.removeprefix("skill_sw_")
     return ""
+
+
+def skill_owner_profile(skill_id, preferred_family_zh=""):
+    family_key = family_key_from_skill_id(skill_id)
+    owner = LEGACY_SKILL_OWNER_BY_KEY.get(family_key)
+    if owner:
+        family_zh, profession, element = owner
+        return family_key, family_zh, profession, element
+    family_zh = str(preferred_family_zh or translate_family_key_zh(family_key) or "").strip()
+    if family_zh in {"复刻角色", "异界"}:
+        family_zh = ""
+    return family_key, family_zh, "", element_from_skill_id(skill_id)
 
 
 def primary_effect_id(effect_ids):
@@ -2793,6 +2814,8 @@ def normalize_short_hanzi_name(name, max_len=6, filler="名"):
     value = str(name or "").strip().replace(" ", "")
     if len(value) > max_len:
         value = value[:max_len]
+    if not filler:
+        return value
     while len(value) < 2:
         value += filler
     return value
@@ -3451,6 +3474,14 @@ def element_action_words(element):
     return ELEMENT_ACTION_WORDS.get(str(element or ""), {"trail": "战意", "burst": "劲风", "blessing": "祝福", "aura": "微光"})
 
 
+def safe_actor_label(family_zh, family_key):
+    actor = normalize_short_hanzi_name(family_zh or translate_family_key_zh(family_key), max_len=5, filler="者")
+    actor = actor.rstrip("与和及、")
+    if not actor or "复刻角色" in actor or "异界" in actor or actor in {"未知者", "者"}:
+        return ""
+    return actor
+
+
 def profession_key(profession):
     value = str(profession or "")
     return value if value in {"Defense", "Attack", "Support"} else ""
@@ -3887,8 +3918,9 @@ def skill_action_sentence(skill_id, skill_name, family_zh, skill_category, skill
     family_key = family_key_from_skill_id(skill_id)
     if not element:
         element = element_from_skill_id(skill_id)
-    actor = normalize_short_hanzi_name(family_zh or translate_family_key_zh(family_key), max_len=5, filler="者")
-    actor = actor.rstrip("与和及、")
+    actor = safe_actor_label(family_zh, family_key)
+    if not actor:
+        return ""
     name = str(skill_name or "").replace("（被动）", "")
     effect_text = str(effect_ids or "")
     mechanics_text = str(mechanics or "")
@@ -4403,6 +4435,8 @@ def main():
         "InscriptionBookQuality": [["Id", "NameTextId", "Color", "ResonancePoint", "SellGoldBase", "SortOrder", "Comment"]],
         "InscriptionBook": [["Id", "FamilyId", "Tier", "InscriptionType", "ResonanceId", "NameTextId", "DescTextId", "QualityId", "RuneRarity", "SlotNumber", "MainStat", "MainMin", "MainMax", "SubStatPool", "SubStatCount", "SellGold", "IconId", "Enabled", "Comment"]],
         "InscriptionResonance": [["Id", "InscriptionType", "NameTextId", "DescTextId", "Effect2", "Value2", "Effect4", "Value4", "RequiredPieces", "Enabled", "Comment"]],
+        "StackableItemDefinition": [["Id", "NameTextId", "ItemType", "Element", "IconId", "SortOrder", "Enabled", "Comment"]],
+        "AutoTowerDefinition": [["Id", "NameTextId", "TowerType", "Element", "UnlockType", "UnlockTowerId", "UnlockStage", "MaxStage", "TeamPresetId", "RuleType", "RuleElement", "RewardMode", "MapNodeX", "MapNodeY", "IconId", "Enabled", "Comment"]],
         "TowerStage": [["StageId", "NameTextId", "ProgressRequired", "EnemyPoolId", "BossGroupId", "RoundLimit", "Comment"]],
         "TowerPowerTarget": [[
             "StageId",
@@ -5601,8 +5635,7 @@ def main():
         if row[4] == "Active" and "CounterState" in mechanic_items_for_effects and "effect_counter_state" not in skill_effect_ids_in_order(row[13]):
             row[13] = ",".join([item for item in [row[13], "self:effect_counter_state"] if str(item or "").strip()])
             desc = append_effect_labels_to_auto_desc(desc, row[13])
-        skill_family_key = family_key_from_skill_id(row[0])
-        skill_family_zh = translate_family_key_zh(skill_family_key)
+        skill_family_key, skill_family_zh, skill_owner_profession, skill_owner_element = skill_owner_profile(row[0])
         skill_slot_match = re.search(r"_([123])$", str(row[0] or ""))
         skill_slot_index = int(skill_slot_match.group(1)) if skill_slot_match else 1
         row[1] = build_evocative_skill_name(
@@ -5618,7 +5651,19 @@ def main():
         )
         desc = prepend_skill_action_intro(
             desc,
-            skill_action_sentence(row[0], row[1], skill_family_zh, row[4], row[5], row[6], row[13], mechanics, []),
+            skill_action_sentence(
+                row[0],
+                row[1],
+                skill_family_zh,
+                row[4],
+                row[5],
+                row[6],
+                row[13],
+                mechanics,
+                [],
+                skill_owner_profession,
+                skill_owner_element,
+            ),
         )
         text_rows.append([f"TXT_{upper}_DESC", desc, "", "技能描述"])
         acquire_type = "Exclusive" if comment == "出生必带技能" else "BossOnly" if comment == "首领机制技能" else "Common"
@@ -5689,26 +5734,16 @@ def main():
     ]
     slot_name_by_type = {slot_id: slot_name for slot_id, _, slot_name in rune_slots}
     inscription_resonances = [
-        ("energy", "祝福", "HpPercent", 0.15, 2, "生命 +15%"),
-        ("fatal", "猛攻", "AtkPercent", 0.35, 4, "攻击 +35%"),
-        ("blade", "刀刃", "CritRate", 0.12, 2, "暴击率 +12%"),
-        ("swift", "迅速", "SpdPercent", 0.25, 4, "速度 +25%"),
-        ("focus", "集中", "Accuracy", 0.20, 2, "效果命中 +20%"),
-        ("guard", "守护", "HpPercent", 0.15, 2, "生命 +15%"),
-        ("endure", "忍耐", "Resistance", 0.20, 2, "效果抵抗 +20%"),
-        ("rage", "激怒", "CritDamage", 0.40, 4, "暴击伤害 +40%"),
-        ("despair", "绝望", "StunChanceOnHit", 0.25, 4, "攻击时 25% 概率眩晕"),
-        ("vampire", "吸血", "LifestealPercent", 0.35, 4, "吸血 +35%"),
-        ("violent", "暴走", "ExtraTurnChance", 0.22, 4, "回合结束时 22% 概率额外回合"),
-        ("revenge", "反击", "CounterChance", 0.15, 2, "受到攻击时 15% 概率反击"),
-        ("will", "意志", "BattleStartImmunity", 1.0, 2, "战斗开始获得免疫"),
-        ("nemesis", "应报", "DamageTakenGauge", 0.04, 2, "每损失 7% 生命行动条 +4%"),
-        ("shield", "保护", "BattleStartShieldHp", 0.15, 2, "战斗开始获得生命 15% 护盾"),
-        ("fight", "斗志", "TeamAtkPercent", 0.08, 2, "全队攻击 +8%"),
-        ("determination", "决心", "TeamHpPercent", 0.08, 2, "全队生命 +8%"),
-        ("enhance", "高扬", "TeamHpPercent", 0.08, 2, "全队生命 +8%"),
-        ("accuracy", "命中", "TeamAccuracy", 0.10, 2, "全队效果命中 +10%"),
-        ("tolerance", "根性", "TeamResistance", 0.10, 2, "全队效果抵抗 +10%"),
+        ("energy", "祝福", "HpPercent", 0.15, "BattleStartShieldHp", 0.15, "2件：生命 +15%；4件：战斗开始时获得生命上限 15% 的护盾"),
+        ("resurge", "复苏", "HealingCritRateScale", 0.50, "HealingCritDamageScale", 0.50, "2件：治疗技能享受自身暴击率 50% 的治疗暴击率；4件：治疗技能享受自身暴击伤害 50% 的治疗暴击伤害"),
+        ("fatal", "猛攻", "AtkPercent", 0.15, "HighHpDamageDealtPercent", 0.20, "2件：攻击 +15%；4件：攻击生命高于 70% 的目标时，本次伤害提高 20%"),
+        ("blade", "刀刃", "CritRate", 0.12, "CriticalChaseChance", 0.30, "2件：暴击率 +12%；4件：暴击时 30% 概率追加一次低倍率追击，不触发技能效果"),
+        ("swift", "迅速", "SpdPercent", 0.12, "OpeningActionGauge", 0.20, "2件：速度 +12%；4件：战斗开始时行动条 +20%"),
+        ("focus", "集中", "Accuracy", 0.20, "DebuffResistDamagePower", 0.60, "2件：效果命中 +20%；4件：自身施加减益被抵抗时，对目标造成一次低倍率伤害，每次行动最多触发 1 次"),
+        ("endure", "忍耐", "Resistance", 0.20, "BattleStartImmunity", 1.00, "2件：效果抵抗 +20%；4件：战斗开始时获得 1 回合免疫"),
+        ("guard", "守护", "FinalDamageTakenPercent", -0.08, "FatalEndureOnce", 1.00, "2件：受到伤害 -8%；4件：每场战斗首次受到致命伤害时保留 1 点生命，并获得 1 回合忍耐"),
+        ("revenge", "反击", "CounterChance", 0.15, "CounterAtkDownChance", 0.50, "2件：反击概率 +15%；4件：反击后 50% 概率给目标施加弱攻"),
+        ("despair", "绝望", "Accuracy", 0.15, "StunChanceOnHit", 0.25, "2件：效果命中 +15%；4件：攻击时有 25% 概率眩晕目标，精英和首领免疫控制"),
     ]
 
     text_rows.append(["TXT_RESONANCE_NONE_NAME", "无共鸣", "", "印记共鸣名称"])
@@ -5744,15 +5779,13 @@ def main():
     ])
     sheets["InscriptionResonance"].append(["resonance_none", "Universal", "TXT_RESONANCE_NONE_NAME", "TXT_RESONANCE_NONE_DESC", "", 0, "", 0, 0, "false", "无套装效果占位"])
 
-    for family_id, family_name, effect, value, required_pieces, desc in inscription_resonances:
+    for family_id, family_name, effect2, value2, effect4, value4, desc in inscription_resonances:
         resonance_id = f"resonance_{family_id}"
         resonance_text_id = f"TXT_RESONANCE_{family_id.upper()}_NAME"
         resonance_desc_id = f"TXT_RESONANCE_{family_id.upper()}_DESC"
         text_rows.append([resonance_text_id, f"{family_name}共鸣", "", "印记共鸣名称"])
         text_rows.append([resonance_desc_id, desc, "", "印记共鸣描述"])
-        effect2, value2 = (effect, value) if required_pieces == 2 else ("", 0)
-        effect4, value4 = (effect, value) if required_pieces == 4 else ("", 0)
-        sheets["InscriptionResonance"].append([resonance_id, "Universal", resonance_text_id, resonance_desc_id, effect2, value2, effect4, value4, required_pieces, "true", "原作普通符文套装"])
+        sheets["InscriptionResonance"].append([resonance_id, "Universal", resonance_text_id, resonance_desc_id, effect2, value2, effect4, value4, 4, "true", "10组装备套装；2件给基础属性，4件给战斗特效"])
 
     quality_order_for_inscription = {"N": 1, "R": 2, "SR": 3, "SSR": 4, "UR": 5, "LE": 6}
     inscription_resonance_min_quality = {item[0]: "N" for item in inscription_resonances}
@@ -5796,7 +5829,7 @@ def main():
         if slot_id in {"Weapon", "Top", "Bottom", "Shoes"}:
             book_ids_by_family_quality_present_slots.setdefault(key, []).append(book_id)
 
-    for family_id, family_name, _, _, _, _ in inscription_resonances:
+    for family_id, family_name, _, _, _, _, _ in inscription_resonances:
         for quality_id, _, sub_count, sell_gold in inscription_qualities:
             for slot_id, slot_number, slot_name in rune_slots:
                 for main_stat in rune_main_stats_by_slot.get(slot_number, ["AtkPercent"]):
@@ -7588,6 +7621,36 @@ def main():
         text_rows.append([text_id, name, "", "印记品质"])
         sheets["InscriptionBookQuality"].append([quality_id, text_id, color, resonance_point, gold, i, "印记品质"])
 
+    stackable_items = [
+        ("item_water_dew", "露珠", "Water", "currency_water_dew", 101, "水元素角色升级材料"),
+        ("item_fire_seed", "火种", "Fire", "currency_fire_seed", 102, "火元素角色升级材料"),
+        ("item_wind_leaf", "绿叶", "Wind", "currency_wind_leaf", 103, "风元素角色升级材料"),
+        ("item_light_sunlight", "阳光", "Light", "currency_light_sunlight", 104, "光元素角色升级材料"),
+        ("item_dark_energy", "暗能", "Dark", "currency_dark_energy", 105, "暗元素角色升级材料"),
+    ]
+    for item_id, name, element, icon_id, sort_order, comment in stackable_items:
+        text_id = f"TXT_{item_id.upper()}_NAME"
+        text_rows.append([text_id, name, "", "可堆叠道具名称"])
+        sheets["StackableItemDefinition"].append([item_id, text_id, "Currency", element, icon_id, sort_order, "true", comment])
+
+    auto_tower_defs = [
+        ("tower_origin", "起始之塔", "Origin", "", "Default", "", 0, 300, "team_tower_origin", "OriginRecover", "", "Origin", 50, 54, "auto_tower_origin", "默认开放训练塔"),
+        ("tower_water", "水晶潮汐塔", "Element", "Water", "TowerStage", "tower_origin", 20, 300, "team_tower_water", "ElementCounterBuff", "Wind", "Element", 25, 62, "auto_tower_water", "水元素塔，强化风元素角色"),
+        ("tower_fire", "赤炉烽火塔", "Element", "Fire", "TowerStage", "tower_origin", 20, 300, "team_tower_fire", "ElementCounterBuff", "Water", "Element", 74, 65, "auto_tower_fire", "火元素塔，强化水元素角色"),
+        ("tower_wind", "翠脉风车塔", "Element", "Wind", "TowerStage", "tower_origin", 20, 300, "team_tower_wind", "ElementCounterBuff", "Fire", "Element", 42, 78, "auto_tower_wind", "风元素塔，强化火元素角色"),
+        ("tower_light", "晨钟圣塔", "Element", "Light", "TowerStage", "tower_origin", 20, 300, "team_tower_light", "ElementCounterBuff", "Dark", "Element", 63, 82, "auto_tower_light", "光元素塔，强化暗元素角色"),
+        ("tower_dark", "黑曜回廊塔", "Element", "Dark", "TowerStage", "tower_origin", 20, 300, "team_tower_dark", "ElementCounterBuff", "Light", "Element", 82, 42, "auto_tower_dark", "暗元素塔，强化光元素角色"),
+        ("tower_water_giant", "水巨人王座", "Trial", "Water", "TowerStage", "tower_water", 20, 60, "team_tower_water_giant", "None", "", "Trial", 18, 33, "auto_tower_water_giant", "水考验塔，装备产出：祝福/复苏"),
+        ("tower_fire_dragon", "火龙熔巢", "Trial", "Fire", "TowerStage", "tower_fire", 20, 60, "team_tower_fire_dragon", "None", "", "Trial", 85, 30, "auto_tower_fire_dragon", "火考验塔，装备产出：猛攻/刀刃"),
+        ("tower_wind_punisher", "风惩罚者尖塔", "Trial", "Wind", "TowerStage", "tower_wind", 20, 60, "team_tower_wind_punisher", "None", "", "Trial", 35, 24, "auto_tower_wind_punisher", "风考验塔，装备产出：迅速/集中"),
+        ("tower_light_fortress", "光钢铁堡垒", "Trial", "Light", "TowerStage", "tower_light", 20, 60, "team_tower_light_fortress", "None", "", "Trial", 57, 20, "auto_tower_light_fortress", "光考验塔，装备产出：忍耐/守护"),
+        ("tower_dark_necropolis", "暗死亡墓园", "Trial", "Dark", "TowerStage", "tower_dark", 20, 60, "team_tower_dark_necropolis", "None", "", "Trial", 74, 18, "auto_tower_dark_necropolis", "暗考验塔，装备产出：反击/绝望"),
+    ]
+    for tower_id, name, tower_type, element, unlock_type, unlock_tower_id, unlock_stage, max_stage, team_preset_id, rule_type, rule_element, reward_mode, map_x, map_y, icon_id, comment in auto_tower_defs:
+        text_id = f"TXT_{tower_id.upper()}_NAME"
+        text_rows.append([text_id, name, "", "自动挂机塔名称"])
+        sheets["AutoTowerDefinition"].append([tower_id, text_id, tower_type, element, unlock_type, unlock_tower_id, unlock_stage, max_stage, team_preset_id, rule_type, rule_element, reward_mode, map_x, map_y, icon_id, "true", comment])
+
     core_enemy_elements = ["Water", "Fire", "Wind"]
     profession_order = ["Defense", "Attack", "Support"]
 
@@ -7989,9 +8052,9 @@ def main():
         ])
 
     dungeon_defs = [
-        ("dungeon_ancient_rock_throne", "Inscription", 10, 11, "team_dungeon_rock", "dungeon_bg_ancient_rock_throne", "boss_ancient_rock_king", "", "Repeat", "古岩王座，产出猛攻/守护/迅速"),
-        ("dungeon_crimson_abyss", "Inscription", 30, 11, "team_dungeon_crimson", "dungeon_bg_crimson_abyss", "boss_crimson_tyrant", "", "Repeat", "赤焰深渊，产出刀刃/忍耐/集中"),
-        ("dungeon_soul_sanctum", "Inscription", 50, 11, "team_dungeon_soul", "dungeon_bg_soul_sanctum", "boss_soul_judicator", "", "Repeat", "冥魂圣所，产出吸血/反击/绝望"),
+        ("dungeon_ancient_rock_throne", "Inscription", 10, 11, "team_dungeon_rock", "dungeon_bg_ancient_rock_throne", "boss_ancient_rock_king", "", "Repeat", "古岩王座，产出祝福/复苏"),
+        ("dungeon_crimson_abyss", "Inscription", 30, 11, "team_dungeon_crimson", "dungeon_bg_crimson_abyss", "boss_crimson_tyrant", "", "Repeat", "赤焰深渊，产出猛攻/刀刃"),
+        ("dungeon_soul_sanctum", "Inscription", 50, 11, "team_dungeon_soul", "dungeon_bg_soul_sanctum", "boss_soul_judicator", "", "Repeat", "冥魂圣所，产出迅速/集中/忍耐/守护/反击/绝望"),
         ("dungeon_element_tower", "ElementHub", 20, 0, "", "dungeon_bg_element_tower", "", "", "Hub", "属性塔入口"),
         ("dungeon_element_water_tower", "ElementTower", 20, MAX_TERRITORY_FLOOR, "team_tower_water", "dungeon_bg_element_tower", "", "RequireWind3;EnemyWater3PlusWindLightDark2", "Progress", "水之塔"),
         ("dungeon_element_fire_tower", "ElementTower", 20, MAX_TERRITORY_FLOOR, "team_tower_fire", "dungeon_bg_element_tower", "", "RequireWater3;EnemyFire3PlusWaterLightDark2", "Progress", "火之塔"),
@@ -8027,9 +8090,9 @@ def main():
         (100, 700, 200),
     ]
     dungeon_book_families = {
-        "dungeon_ancient_rock_throne": ["fatal", "energy", "swift"],
-        "dungeon_crimson_abyss": ["blade", "endure", "focus"],
-        "dungeon_soul_sanctum": ["vampire", "revenge", "despair"],
+        "dungeon_ancient_rock_throne": ["energy", "resurge"],
+        "dungeon_crimson_abyss": ["fatal", "blade"],
+        "dungeon_soul_sanctum": ["swift", "focus", "endure", "guard", "revenge", "despair"],
     }
     dungeon_group_templates = {
         "dungeon_ancient_rock_throne": {
@@ -8217,8 +8280,8 @@ def main():
         if stage < 50:
             return ["blade", "endure", "focus"]
         if stage < 100:
-            return ["fatal", "blade", "energy", "endure", "swift", "focus"]
-        return ["fatal", "blade", "vampire", "energy", "endure", "revenge", "swift", "focus", "despair"]
+            return ["fatal", "blade", "energy", "resurge", "endure", "swift", "focus"]
+        return ["fatal", "blade", "energy", "resurge", "guard", "endure", "revenge", "swift", "focus", "despair"]
 
     def main_tower_inscription_books(stage, quality_id):
         families = main_tower_inscription_families(stage)
@@ -8470,6 +8533,31 @@ def main():
         ["TXT_UI_EVENT_STATUS_FREE", "空闲", "Free", "角色占用状态"],
         ["TXT_UI_CONFIRM", "确定", "Confirm", "确认按钮"],
         ["TXT_UI_CANCEL", "取消", "Cancel", "取消按钮"],
+        ["TXT_UI_BAG_TAB_EQUIPMENT", "装备", "Gear", "背包页签"],
+        ["TXT_UI_BAG_TAB_CURRENCY", "货币", "Currency", "背包页签"],
+        ["TXT_UI_BAG_TAB_OTHER", "其他", "Other", "背包页签"],
+        ["TXT_UI_BAG_TITLE", "背包", "Bag", "背包标题"],
+        ["TXT_UI_BAG_OTHER_EMPTY", "暂无其他道具", "No other items", "背包其他页空态"],
+        ["TXT_UI_BAG_OTHER_EMPTY_HINT", "后续无法归类的道具会放在这里。", "Unclassified future items will appear here.", "背包其他页空态提示"],
+        ["TXT_UI_CHARACTER_LEVEL_CAP", "Lv.{0}", "Lv.{0}", "等级上限"],
+        ["TXT_UI_CHARACTER_UPGRADE_COST", "升级 {0} / {1}×{2}", "Level up {0} / {1} x{2}", "升级消耗按钮"],
+        ["TXT_UI_AUTO_TOWER_MAP_TITLE", "世界地图", "World Map", "自动挂机塔地图标题"],
+        ["TXT_UI_AUTO_TOWER_CURRENT", "挂机中", "Active", "自动挂机塔状态"],
+        ["TXT_UI_AUTO_TOWER_SWITCH", "切换", "Switch", "自动挂机塔切换按钮"],
+        ["TXT_UI_AUTO_TOWER_LOCKED", "未开放", "Locked", "自动挂机塔状态"],
+        ["TXT_UI_AUTO_TOWER_PROGRESS", "进度 {0}/{1}层", "Progress {0}/{1}F", "自动挂机塔进度"],
+        ["TXT_UI_AUTO_TOWER_RULE_ORIGIN", "小怪和精英胜利后恢复15%生命。", "Recover 15% HP after monster and elite wins.", "起始塔规则"],
+        ["TXT_UI_AUTO_TOWER_RULE_ELEMENT", "{0}元素角色生命和攻击+30%。", "{0} allies gain +30% HP and ATK.", "元素塔规则"],
+        ["TXT_UI_AUTO_TOWER_RULE_TRIAL", "首领策略模型待补充。", "Boss strategy model pending.", "考验塔规则"],
+        ["TXT_UI_AUTO_TOWER_REWARD_ORIGIN", "金币加成，随机元素材料。", "Bonus gold and random element material.", "起始塔奖励"],
+        ["TXT_UI_AUTO_TOWER_REWARD_ELEMENT", "对应元素升级材料。", "Matching element upgrade material.", "元素塔奖励"],
+        ["TXT_UI_AUTO_TOWER_REWARD_TRIAL", "装备，最高SSR。", "Gear up to SSR.", "考验塔奖励"],
+        ["TXT_UI_AUTO_TOWER_FIRST_CLEAR_DIAMOND", "首通钻石：50", "First clear diamonds: 50", "自动挂机塔首通奖励"],
+        ["TXT_UI_AUTO_TOWER_LOCK_REASON", "通关{0}第{1}层开放", "Clear {0} Floor {1}", "自动挂机塔解锁条件"],
+        ["TXT_UI_MATERIAL_COST", "{0}×{1}", "{0} x{1}", "材料消耗"],
+        ["TXT_UI_MATERIAL_NOT_ENOUGH", "{0}不足", "Not enough {0}", "材料不足"],
+        ["TXT_UI_CURRENCY_GOLD", "金币", "Gold", "货币名称"],
+        ["TXT_UI_CURRENCY_DIAMOND", "钻石", "Diamonds", "货币名称"],
         ["TXT_EVENT_ERROR_NOT_FOUND", "事件不存在", "Event not found", "事件错误"],
         ["TXT_EVENT_ERROR_BATTLE_BUSY", "当前战斗进行中，请稍后再试", "Battle is in progress. Try again later.", "事件错误"],
         ["TXT_EVENT_ERROR_TEAM_COUNT", "需要正好{0}名角色", "Requires exactly {0} characters", "事件错误"],
@@ -8571,6 +8659,11 @@ def main():
         ["init_char_fire_hellhound", "Character", "char_sw_fire_hellhound", 1, 1, 2, "Back", 1, "原作初始三角色之一：火 R 攻击地狱犬"],
         ["init_gold", "Gold", "", 1000, "", "", "", "", "初始金币"],
         ["init_diamond", "Diamond", "", 100000, "", "", "", "", "初始钻石"],
+        ["init_item_water_dew", "StackableItem", "item_water_dew", 120, "", "", "", "", "初始水元素升级材料"],
+        ["init_item_fire_seed", "StackableItem", "item_fire_seed", 120, "", "", "", "", "初始火元素升级材料"],
+        ["init_item_wind_leaf", "StackableItem", "item_wind_leaf", 120, "", "", "", "", "初始风元素升级材料"],
+        ["init_item_light_sunlight", "StackableItem", "item_light_sunlight", 120, "", "", "", "", "初始光元素升级材料"],
+        ["init_item_dark_energy", "StackableItem", "item_dark_energy", 120, "", "", "", "", "初始暗元素升级材料"],
         ["init_tower", "Tower", "", 1, "", "", "", "", "初始塔层"],
     ])
     sheets["LanguageText"].extend(localize_language_text_rows(text_rows))

@@ -43,6 +43,10 @@ namespace SuperTower.Runtime.Player
                 {
                     state.Diamond += row.Count;
                 }
+                else if (row.DataType == "StackableItem")
+                {
+                    AddStackableItem(state, row.RefId, row.Count);
+                }
                 else if (row.DataType == "Tower")
                 {
                     state.CurrentStage = Math.Max(1, row.Count);
@@ -50,7 +54,38 @@ namespace SuperTower.Runtime.Player
                 }
             }
 
+            state.CurrentAutoTowerId = "tower_origin";
+            state.AutoTowerProgress.Add(new AutoTowerProgressState
+            {
+                TowerId = state.CurrentAutoTowerId,
+                CurrentStage = state.CurrentStage,
+                StageProgress = 0,
+                HighestClearedStage = 0,
+                FarmingStage = 1,
+                NextStageReady = false,
+            });
+
             return state;
+        }
+
+        private static void AddStackableItem(PlayerRuntimeState state, string itemId, int count)
+        {
+            if (state == null || string.IsNullOrWhiteSpace(itemId) || count <= 0)
+            {
+                return;
+            }
+
+            state.StackableItems = state.StackableItems ?? new System.Collections.Generic.List<StackableItemState>();
+            foreach (var item in state.StackableItems)
+            {
+                if (item != null && item.ItemId == itemId)
+                {
+                    item.Count += count;
+                    return;
+                }
+            }
+
+            state.StackableItems.Add(new StackableItemState { ItemId = itemId, Count = count });
         }
 
         private static long CurrentUnixSeconds()

@@ -1,0 +1,47 @@
+[
+  {
+    "Id": "item_water_dew",
+    "NameTextId": "TXT_ITEM_WATER_DEW_NAME",
+    "ItemType": "Currency",
+    "Element": "Water",
+    "IconId": "currency_water_dew",
+    "SortOrder": 101,
+    "Enabled": true
+  },
+  {
+    "Id": "item_fire_seed",
+    "NameTextId": "TXT_ITEM_FIRE_SEED_NAME",
+    "ItemType": "Currency",
+    "Element": "Fire",
+    "IconId": "currency_fire_seed",
+    "SortOrder": 102,
+    "Enabled": true
+  },
+  {
+    "Id": "item_wind_leaf",
+    "NameTextId": "TXT_ITEM_WIND_LEAF_NAME",
+    "ItemType": "Currency",
+    "Element": "Wind",
+    "IconId": "currency_wind_leaf",
+    "SortOrder": 103,
+    "Enabled": true
+  },
+  {
+    "Id": "item_light_sunlight",
+    "NameTextId": "TXT_ITEM_LIGHT_SUNLIGHT_NAME",
+    "ItemType": "Currency",
+    "Element": "Light",
+    "IconId": "currency_light_sunlight",
+    "SortOrder": 104,
+    "Enabled": true
+  },
+  {
+    "Id": "item_dark_energy",
+    "NameTextId": "TXT_ITEM_DARK_ENERGY_NAME",
+    "ItemType": "Currency",
+    "Element": "Dark",
+    "IconId": "currency_dark_energy",
+    "SortOrder": 105,
+    "Enabled": true
+  }
+]

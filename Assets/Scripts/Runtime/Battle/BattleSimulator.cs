@@ -459,6 +459,7 @@ namespace SuperTower.Runtime.Battle
             }
 
             TickTagSuppressions(actor);
+            actor.InscriptionDebuffResistDamageTriggeredThisAction = false;
             var skill = PickActiveSkill(actor, allies, opponents);
             if (skill == null)
             {
@@ -626,6 +627,12 @@ namespace SuperTower.Runtime.Battle
                 var maxHp = GetCurrentStats(target).Hp;
                 var healBase = skill.PowerSource == "TargetHp" ? maxHp : GetCurrentStats(actor).Atk;
                 var healValue = Math.Max(1, Round(healBase * healPower + skill.FlatValue));
+                if (RollInscriptionHealingCritical(actor))
+                {
+                    var critBonus = GetInscriptionHealingCriticalBonus(actor);
+                    healValue = Math.Max(1, Round(healValue * (1f + critBonus)));
+                }
+
                 var before = target.CurrentHp;
                 target.CurrentHp = Math.Min(maxHp, target.CurrentHp + healValue);
                 var actualHeal = target.CurrentHp - before;
@@ -732,6 +739,11 @@ namespace SuperTower.Runtime.Battle
             rawDamage *= GetElementDamageMultiplier(actor, target);
             rawDamage *= GetSkillDamageMultiplier(actor, target);
             rawDamage *= 1f + Math.Max(0f, GetInscriptionResonanceBonus(actor, "FinalDamageDealtPercent"));
+            if (targetStats.Hp > 0 && target.CurrentHp / (float)targetStats.Hp > 0.7f)
+            {
+                rawDamage *= 1f + Math.Max(0f, GetInscriptionResonanceBonus(actor, "HighHpDamageDealtPercent"));
+            }
+
             var elementHealSkill = RollElementMasteryHeal(actor, target);
             var displayText = string.Empty;
             var critical = false;
@@ -795,7 +807,8 @@ namespace SuperTower.Runtime.Battle
             var before = target.CurrentHp;
             var shieldDamage = vitalStrike ? 0 : ApplyShieldDamage(target, damage);
             var hpDamage = vitalStrike ? damage : Math.Max(0, damage - shieldDamage);
-            var endured = !vitalStrike && hpDamage > 0 && target.CurrentHp - hpDamage <= 0 && HasBuff(target, "Endure");
+            var fatalDamage = !vitalStrike && hpDamage > 0 && target.CurrentHp - hpDamage <= 0;
+            var endured = fatalDamage && (HasBuff(target, "Endure") || TryTriggerInscriptionFatalEndure(target));
             target.CurrentHp = endured ? 1 : Math.Max(0, target.CurrentHp - hpDamage);
             var actualDamage = before - target.CurrentHp;
             var scheduledGhostRevive = TryScheduleGhostRevive(actor, target, targetStats);
@@ -840,15 +853,37 @@ namespace SuperTower.Runtime.Battle
             ApplyInscriptionLifesteal(actor, actualDamage, changes);
             ApplyMechanicCriticalConditionalEffects(actor, target, skill, critical, changes);
             TryApplyInscriptionDespair(actor, target, skill, actualDamage, changes);
+            TryApplyInscriptionCriticalChase(actor, target, critical, displaySkillId, changes);
             ApplySummonersWarAfterHitPassives(actor, target, actualDamage, critical, changes, ref chaseTriggeredThisAction, ref hwaChaseTriggeredThisAction, false);
             TryApplyCounterAttack(actor, target, actualDamage, critical, changes, ref chaseTriggeredThisAction, ref hwaChaseTriggeredThisAction);
             ApplyMechanicKillExtraTurn(actor, target, skill, actualDamage, changes);
             return actualDamage;
         }
 
+        private void TryApplyInscriptionCriticalChase(BattleUnit actor, BattleUnit target, bool critical, string sourceSkillId, List<BattleTargetChangeLog> changes)
+        {
+            if (!critical || actor == null || target == null || !actor.IsAlive || !target.IsAlive || resolvingCounterAttack)
+            {
+                return;
+            }
+
+            var chance = Math.Max(0f, Math.Min(1f, GetInscriptionResonanceBonus(actor, "CriticalChaseChance")));
+            if (chance <= 0f || random.NextDouble() >= chance)
+            {
+                return;
+            }
+
+            ApplyInscriptionDirectAttackDamage(actor, target, 0.4f, sourceSkillId, changes);
+        }
+
         private void TryApplyInscriptionDespair(BattleUnit actor, BattleUnit target, SkillRecord skill, int damage, List<BattleTargetChangeLog> changes)
         {
             if (damage <= 0 || actor == null || target == null || !actor.IsAlive || !target.IsAlive || skill == null || resolvingCounterAttack)
+            {
+                return;
+            }
+
+            if (!store.SkillEffectById.TryGetValue("effect_stun_1", out var stunEffect) || BlocksHarmfulEffect(target, stunEffect))
             {
                 return;
             }
@@ -2598,12 +2633,29 @@ namespace SuperTower.Runtime.Battle
             resolvingCounterAttack = true;
             try
             {
-                ApplyDamage(defender, attacker, power, 0, displaySkillId, counter, changes, ref chaseTriggeredThisAction, ref hwaChaseTriggeredThisAction);
+                var actualDamage = ApplyDamage(defender, attacker, power, 0, displaySkillId, counter, changes, ref chaseTriggeredThisAction, ref hwaChaseTriggeredThisAction);
+                TryApplyInscriptionCounterAtkDown(defender, attacker, displaySkillId, actualDamage, changes);
             }
             finally
             {
                 resolvingCounterAttack = false;
             }
+        }
+
+        private void TryApplyInscriptionCounterAtkDown(BattleUnit defender, BattleUnit attacker, string sourceSkillId, int actualDamage, List<BattleTargetChangeLog> changes)
+        {
+            if (actualDamage <= 0 || defender == null || attacker == null || !defender.IsAlive || !attacker.IsAlive)
+            {
+                return;
+            }
+
+            var chance = Math.Max(0f, Math.Min(1f, GetInscriptionResonanceBonus(defender, "CounterAtkDownChance")));
+            if (chance <= 0f || random.NextDouble() >= chance)
+            {
+                return;
+            }
+
+            TryApplySkillEffectById(defender, attacker, sourceSkillId, "effect_atk_down_30", changes);
         }
 
         private void ApplyInscriptionLifesteal(BattleUnit actor, int damage, List<BattleTargetChangeLog> changes)
@@ -3167,6 +3219,29 @@ namespace SuperTower.Runtime.Battle
             return 1f + bonus;
         }
 
+        private bool RollInscriptionHealingCritical(BattleUnit actor)
+        {
+            var scale = Math.Max(0f, GetInscriptionResonanceBonus(actor, "HealingCritRateScale"));
+            if (scale <= 0f)
+            {
+                return false;
+            }
+
+            var critRate = Math.Max(0f, GetCurrentStats(actor).CritRate / 100f * scale);
+            return random.NextDouble() < Math.Min(1f, critRate);
+        }
+
+        private float GetInscriptionHealingCriticalBonus(BattleUnit actor)
+        {
+            var scale = Math.Max(0f, GetInscriptionResonanceBonus(actor, "HealingCritDamageScale"));
+            if (scale <= 0f)
+            {
+                return 0.5f;
+            }
+
+            return Math.Max(0.01f, GetCurrentStats(actor).CritDamage / 100f * scale);
+        }
+
         private bool HasSneak(BattleUnit actor)
         {
             return FindPassiveSkill(actor, "PassiveSneak") != null;
@@ -3441,11 +3516,74 @@ namespace SuperTower.Runtime.Battle
             if (random.NextDouble() < Math.Min(1f, resistChance))
             {
                 ApplyEffectOverflowGauge(target, resistance - accuracy, changes, "抵抗");
+                TryApplyInscriptionResistDamage(actor, target, skillId, changes);
                 return false;
             }
 
             ApplyEffectOverflowGauge(actor, accuracy - resistance, changes, "命中");
             return true;
+        }
+
+        private void TryApplyInscriptionResistDamage(BattleUnit actor, BattleUnit target, string sourceSkillId, List<BattleTargetChangeLog> changes)
+        {
+            if (actor == null || target == null || !actor.IsAlive || !target.IsAlive || actor.InscriptionDebuffResistDamageTriggeredThisAction)
+            {
+                return;
+            }
+
+            var power = Math.Max(0f, GetInscriptionResonanceBonus(actor, "DebuffResistDamagePower"));
+            if (power <= 0f)
+            {
+                return;
+            }
+
+            actor.InscriptionDebuffResistDamageTriggeredThisAction = true;
+            ApplyInscriptionDirectAttackDamage(actor, target, power, sourceSkillId, changes);
+        }
+
+        private bool TryTriggerInscriptionFatalEndure(BattleUnit target)
+        {
+            if (target == null || target.InscriptionEndureOnFatalUsed || GetInscriptionResonanceBonus(target, "FatalEndureOnce") <= 0f)
+            {
+                return false;
+            }
+
+            target.InscriptionEndureOnFatalUsed = true;
+            ApplyOpeningInscriptionBuff(target, "effect_endure_1", "Endure", 1f, 1);
+            return true;
+        }
+
+        private int ApplyInscriptionDirectAttackDamage(BattleUnit actor, BattleUnit target, float power, string sourceSkillId, List<BattleTargetChangeLog> changes)
+        {
+            if (actor == null || target == null || !actor.IsAlive || !target.IsAlive || power <= 0f)
+            {
+                return 0;
+            }
+
+            var actorStats = GetCurrentStats(actor);
+            var targetStats = GetCurrentStats(target);
+            var rawDamage = Math.Max(1f, actorStats.Atk * power);
+            rawDamage *= GetElementDamageMultiplier(actor, target);
+            rawDamage *= GetFinalDamageTakenMultiplier(target);
+            rawDamage *= 1f + GetInscriptionResonanceBonus(target, "FinalDamageTakenPercent");
+            rawDamage *= RollFinalDamageVariance();
+            var damage = Math.Max(1, Round(rawDamage));
+            var before = target.CurrentHp;
+            var shieldDamage = ApplyShieldDamage(target, damage);
+            var hpDamage = Math.Max(0, damage - shieldDamage);
+            var endured = hpDamage > 0 && target.CurrentHp - hpDamage <= 0 && (HasBuff(target, "Endure") || TryTriggerInscriptionFatalEndure(target));
+            target.CurrentHp = endured ? 1 : Math.Max(0, target.CurrentHp - hpDamage);
+            var actualDamage = before - target.CurrentHp;
+            changes?.Add(new BattleTargetChangeLog
+            {
+                TargetId = GetUnitId(target),
+                BeforeHp = before,
+                AfterHp = target.CurrentHp,
+                MaxHp = targetStats.Hp,
+                Value = actualDamage,
+                DisplaySkillId = sourceSkillId,
+            });
+            return actualDamage;
         }
 
         private bool RollPrecision(BattleUnit actor, BattleUnit target, string skillId, string effectId, bool harmful)

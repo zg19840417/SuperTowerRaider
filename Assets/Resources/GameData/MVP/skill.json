@@ -4450,7 +4450,7 @@
     "Mechanics": "",
     "MechanicParams": "effect_unlock_effect_atk_down_30=1;effect_chance_level_effect_atk_down_30=1:50,2:100",
     "SkillVfxMotionTag": "CastDropAoE",
-    "SkillVfxThemeTag": "AuraBurst",
+    "SkillVfxThemeTag": "Meteor",
     "SkillVfxImpactTag": "MagicBurst"
   },
   {
