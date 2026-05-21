@@ -636,6 +636,7 @@ namespace SuperTower.Runtime.UI
         private void BuildEventGarrisonRow(RectTransform parent, EventGarrisonState garrison)
         {
             var row = CreatePanel(parent, "EventGarrisonRow_" + garrison.GarrisonId, CardColor);
+            row.GetComponent<Image>().raycastTarget = false;
             SetLayout(row, -1f, 188f, 1f, 0f);
             var layout = row.gameObject.AddComponent<VerticalLayoutGroup>();
             layout.padding = new RectOffset(12, 12, 8, 8);
@@ -648,8 +649,10 @@ namespace SuperTower.Runtime.UI
             AddText(row, BuildGarrisonTeamText(garrison) + "  " + Tr("TXT_UI_EVENT_STORED_GOLD", garrison.PendingGold), EventBodyFontSize, FontStyle.Bold, TextColor, TextAnchor.MiddleLeft);
 
             var bar = CreatePanel(row, "EventStorageBar", BackgroundColor);
+            bar.GetComponent<Image>().raycastTarget = false;
             SetLayout(bar, -1f, 18f, 1f, 0f);
             var fill = CreatePanel(bar, "Fill", progress >= 1f ? AccentColor : new Color(0.52f, 0.78f, 0.36f, 1f));
+            fill.GetComponent<Image>().raycastTarget = false;
             fill.anchorMin = Vector2.zero;
             fill.anchorMax = new Vector2(progress, 1f);
             fill.offsetMin = Vector2.zero;
