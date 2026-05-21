@@ -75,9 +75,10 @@ namespace SuperTower.Runtime.UI
                 AddLoginHeroGroup(safe);
             }
 
-            AddLoginTowerRecord(safe);
-            AddLoginStartButton(safe);
-            AddLoginResetButton(safe);
+            var actionTray = AddLoginActionTray(safe);
+            AddLoginTowerRecord(actionTray);
+            AddLoginStartButton(actionTray);
+            AddLoginResetButton(actionTray);
         }
 
         private bool AddLoginBackgroundArt(RectTransform parent)
@@ -185,7 +186,7 @@ namespace SuperTower.Runtime.UI
         private void AddLoginHeroGroup(RectTransform parent)
         {
             var heroRoot = CreateContainer(parent, "LoginHeroGroup");
-            heroRoot.anchorMin = new Vector2(0f, 0.20f);
+            heroRoot.anchorMin = new Vector2(0f, 0.27f);
             heroRoot.anchorMax = new Vector2(1f, 0.76f);
             heroRoot.offsetMin = Vector2.zero;
             heroRoot.offsetMax = Vector2.zero;
@@ -272,12 +273,29 @@ namespace SuperTower.Runtime.UI
             shade.GetComponent<Image>().raycastTarget = false;
         }
 
+        private RectTransform AddLoginActionTray(RectTransform parent)
+        {
+            var tray = CreatePanel(parent, "LoginActionTray", new Color(0.035f, 0.026f, 0.018f, 0.68f));
+            tray.anchorMin = new Vector2(0.04f, 0.005f);
+            tray.anchorMax = new Vector2(0.96f, 0.255f);
+            tray.offsetMin = Vector2.zero;
+            tray.offsetMax = Vector2.zero;
+
+            var image = tray.GetComponent<Image>();
+            image.sprite = LoadUiSkinSprite("ui_panel_dark", new Vector4(48f, 48f, 48f, 48f));
+            image.type = image.sprite != null ? Image.Type.Sliced : Image.Type.Simple;
+            image.color = image.sprite != null ? new Color(1f, 1f, 1f, 0.78f) : new Color(0.035f, 0.026f, 0.018f, 0.68f);
+            image.raycastTarget = false;
+
+            return tray;
+        }
+
         private void AddLoginStartButton(RectTransform parent)
         {
             var button = CreateTextButton(parent, "开始游戏", 520f, 110f, new Color(0.78f, 0.20f, 0.055f, 1f), EnterGameFromLogin);
             var rect = button.GetComponent<RectTransform>();
-            rect.anchorMin = new Vector2(0.5f, 0.10f);
-            rect.anchorMax = new Vector2(0.5f, 0.10f);
+            rect.anchorMin = new Vector2(0.5f, 0.40f);
+            rect.anchorMax = new Vector2(0.5f, 0.40f);
             rect.pivot = new Vector2(0.5f, 0.5f);
             rect.sizeDelta = new Vector2(520f, 110f);
             rect.anchoredPosition = Vector2.zero;
@@ -301,8 +319,8 @@ namespace SuperTower.Runtime.UI
         {
             var currentStage = runtime != null && runtime.State != null ? Mathf.Max(1, runtime.State.CurrentStage) : 1;
             var record = AddText(parent, "主塔记录：第" + currentStage + "层", 30, FontStyle.Bold, TextColor, TextAnchor.MiddleCenter);
-            record.rectTransform.anchorMin = new Vector2(0f, 0.165f);
-            record.rectTransform.anchorMax = new Vector2(1f, 0.215f);
+            record.rectTransform.anchorMin = new Vector2(0.08f, 0.68f);
+            record.rectTransform.anchorMax = new Vector2(0.92f, 0.90f);
             record.rectTransform.offsetMin = Vector2.zero;
             record.rectTransform.offsetMax = Vector2.zero;
             record.horizontalOverflow = HorizontalWrapMode.Wrap;
@@ -314,8 +332,8 @@ namespace SuperTower.Runtime.UI
         {
             var button = CreateTextButton(parent, "重置账号", 240f, 52f, new Color(0.18f, 0.12f, 0.09f, 0.92f), ResetAccount);
             var rect = button.GetComponent<RectTransform>();
-            rect.anchorMin = new Vector2(0.5f, 0.026f);
-            rect.anchorMax = new Vector2(0.5f, 0.026f);
+            rect.anchorMin = new Vector2(0.5f, 0.13f);
+            rect.anchorMax = new Vector2(0.5f, 0.13f);
             rect.pivot = new Vector2(0.5f, 0.5f);
             rect.sizeDelta = new Vector2(240f, 52f);
             rect.anchoredPosition = Vector2.zero;
