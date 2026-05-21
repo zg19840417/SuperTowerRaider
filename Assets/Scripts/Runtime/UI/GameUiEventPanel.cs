@@ -118,7 +118,7 @@ namespace SuperTower.Runtime.UI
             var layout = row.gameObject.AddComponent<VerticalLayoutGroup>();
             layout.padding = new RectOffset(12, 12, 8, 8);
             layout.spacing = 6f;
-            layout.childControlHeight = false;
+            layout.childControlHeight = true;
             layout.childControlWidth = true;
             layout.childForceExpandHeight = false;
 
@@ -899,7 +899,7 @@ namespace SuperTower.Runtime.UI
             layout.padding = new RectOffset(12, 12, 12, 12);
             layout.spacing = 10f;
             layout.childControlWidth = true;
-            layout.childControlHeight = false;
+            layout.childControlHeight = true;
             layout.childForceExpandHeight = false;
             content.gameObject.AddComponent<ContentSizeFitter>().verticalFit = ContentSizeFitter.FitMode.PreferredSize;
 
