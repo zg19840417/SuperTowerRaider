@@ -118,6 +118,7 @@ namespace SuperTower.Runtime.UI
             panelImage.sprite = GameUiSpriteFactory.CreateRoundedRectSprite(64, 8);
             panelImage.type = Image.Type.Sliced;
             panelImage.color = new Color(0.055f, 0.040f, 0.026f, 0.97f);
+            panelImage.raycastTarget = false;
             BuildTutorialBubbleFrame(panel);
             BuildTutorialSpeechTail(panel, mirrorBubble);
 
@@ -191,6 +192,7 @@ namespace SuperTower.Runtime.UI
             panelImage.sprite = GameUiSpriteFactory.CreateRoundedRectSprite(64, 8);
             panelImage.type = Image.Type.Sliced;
             panelImage.color = new Color(0.055f, 0.040f, 0.026f, 0.97f);
+            panelImage.raycastTarget = false;
             BuildTutorialBubbleFrame(panel);
             BuildTutorialSpeechTail(panel, mirrorBubble);
 
