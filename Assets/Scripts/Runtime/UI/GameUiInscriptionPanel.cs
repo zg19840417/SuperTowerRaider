@@ -1731,6 +1731,7 @@ namespace SuperTower.Runtime.UI
             var body = CreatePanel(visualRoot, "CodexCardBody", bodyColor);
             Stretch(body);
             ApplyBattleCardShape(body, bodyColor);
+            body.GetComponent<Image>().raycastTarget = false;
 
             BuildCharacterRosterCardBackground(body, unit, selected);
             BuildCharacterRosterCardTopRow(body, unit, spec, selected);
@@ -1754,6 +1755,7 @@ namespace SuperTower.Runtime.UI
             bar.offsetMin = new Vector2(0f, 0f);
             bar.offsetMax = new Vector2(0f, 28f);
             ApplyBattleCardShape(bar, new Color(0.025f, 0.020f, 0.014f, 0.72f));
+            bar.GetComponent<Image>().raycastTarget = false;
 
             var label = AddCompactText(bar, unit.RosterReferenceText, 19, FontStyle.Bold, TextColor, TextAnchor.MiddleCenter);
             Stretch(label.rectTransform);
@@ -1806,6 +1808,7 @@ namespace SuperTower.Runtime.UI
             namePlate.offsetMin = Vector2.zero;
             namePlate.offsetMax = Vector2.zero;
             ApplyBattleCardShape(namePlate, namePlateColor);
+            namePlate.GetComponent<Image>().raycastTarget = false;
 
             var name = AddCompactText(namePlate, unit.Name, spec.NameFontSize, FontStyle.Bold, QualityIconColor(unit.Quality), TextAnchor.MiddleCenter);
             Stretch(name.rectTransform);
@@ -1852,6 +1855,7 @@ namespace SuperTower.Runtime.UI
             shade.anchorMax = new Vector2(0.99f, 0.94f);
             shade.offsetMin = Vector2.zero;
             shade.offsetMax = Vector2.zero;
+            shade.GetComponent<Image>().raycastTarget = false;
 
             var pawn = CreateContainer(figureArea, "CodexPawn");
             pawn.anchorMin = new Vector2(0f, 0f);
@@ -1892,6 +1896,7 @@ namespace SuperTower.Runtime.UI
             platform.anchorMax = new Vector2(0.90f, 0.19f);
             platform.offsetMin = Vector2.zero;
             platform.offsetMax = Vector2.zero;
+            platform.GetComponent<Image>().raycastTarget = false;
             BuildCharacterRosterSoftEllipse(
                 parent,
                 "RosterFloorLight",
