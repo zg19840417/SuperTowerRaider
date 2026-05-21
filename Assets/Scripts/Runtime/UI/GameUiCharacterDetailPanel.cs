@@ -102,6 +102,7 @@ namespace SuperTower.Runtime.UI
             var panel = CreatePanel(parent, "CharacterBaseInfoModule", bodyColor);
             Stretch(panel);
             ApplyBattleCardShape(panel, bodyColor);
+            panel.GetComponent<Image>().raycastTarget = false;
             BuildCharacterBaseInfoElementFrame(panel, unit);
             if (!string.IsNullOrWhiteSpace(selectedCharacterDetailInfoKind))
             {
@@ -188,6 +189,7 @@ namespace SuperTower.Runtime.UI
             divider.pivot = new Vector2(0.5f, 1f);
             divider.offsetMin = new Vector2(28f, -1f);
             divider.offsetMax = new Vector2(-28f, 1f);
+            divider.GetComponent<Image>().raycastTarget = false;
         }
 
         private void BuildRoleTriTag(RectTransform parent, CharacterInstance character, float width, float height)
@@ -521,6 +523,7 @@ namespace SuperTower.Runtime.UI
             var listImage = list.GetComponent<Image>();
             listImage.sprite = GetBattleCardShapeSprite();
             listImage.type = Image.Type.Sliced;
+            listImage.raycastTarget = false;
             BuildCharacterBaseStatLine(list, 0, "生命", GameUiDisplayRules.FormatLargeNumber(baseStats.Hp), showBonus ? FormatStatBonus(finalStats.Hp - levelOnly.Hp) : string.Empty);
             BuildCharacterBaseStatLine(list, 1, "攻击", GameUiDisplayRules.FormatLargeNumber(baseStats.Atk), showBonus ? FormatStatBonus(finalStats.Atk - levelOnly.Atk) : string.Empty);
             BuildCharacterBaseStatLine(list, 2, "速度", baseStats.Spd.ToString(), showBonus ? FormatStatBonus(finalStats.Spd - levelOnly.Spd) : string.Empty);
@@ -623,6 +626,7 @@ namespace SuperTower.Runtime.UI
         {
             var overlay = CreatePanel(parent, "CharacterDetailInfoOverlay", new Color(0.13f, 0.095f, 0.055f, 1f));
             Stretch(overlay);
+            overlay.GetComponent<Image>().raycastTarget = false;
 
             var titleFontSize = selectedCharacterDetailInfoKind == "CharacterSkill" ? 28 : 24;
             var title = AddText(overlay, ResolveSelectedCharacterDetailTitle(character), titleFontSize, FontStyle.Bold, AccentColor, TextAnchor.MiddleCenter);
@@ -943,6 +947,7 @@ namespace SuperTower.Runtime.UI
         private void BuildRoleSelectedMeta(RectTransform parent, CharacterInstance character)
         {
             var row = CreatePanel(parent, "RoleSelectedMeta", EmptyCardColor);
+            row.GetComponent<Image>().raycastTarget = false;
             SetLayout(row, -1f, 72f, 1f, 0f);
             var layout = row.gameObject.AddComponent<HorizontalLayoutGroup>();
             layout.padding = new RectOffset(12, 12, 8, 8);
@@ -973,6 +978,7 @@ namespace SuperTower.Runtime.UI
         {
             var finalStats = CalculateDisplayedFinalStats(character);
             var table = CreatePanel(parent, "RoleSelectedStats", EmptyCardColor);
+            table.GetComponent<Image>().raycastTarget = false;
             SetLayout(table, -1f, 168f, 1f, 0f);
             var grid = table.gameObject.AddComponent<GridLayoutGroup>();
             grid.constraint = GridLayoutGroup.Constraint.FixedColumnCount;
@@ -991,6 +997,7 @@ namespace SuperTower.Runtime.UI
         private void BuildRoleSummaryCell(RectTransform parent, string label, string value, string iconKey)
         {
             var cell = CreatePanel(parent, "RoleSummaryCell", CardColor);
+            cell.GetComponent<Image>().raycastTarget = false;
             var layout = cell.gameObject.AddComponent<HorizontalLayoutGroup>();
             layout.padding = new RectOffset(12, 12, 8, 8);
             layout.spacing = 10f;
@@ -1245,6 +1252,7 @@ namespace SuperTower.Runtime.UI
         private void AddCharacterSkillSectionTitle(RectTransform parent, string label)
         {
             var bar = CreatePanel(parent, "CharacterSkillSectionTitle", new Color(0.10f, 0.070f, 0.038f, 0.76f));
+            bar.GetComponent<Image>().raycastTarget = false;
             var accent = CreatePanel(bar, "CharacterSkillSectionAccent", AccentColor);
             accent.anchorMin = new Vector2(0.08f, 0f);
             accent.anchorMax = new Vector2(0.92f, 0f);
