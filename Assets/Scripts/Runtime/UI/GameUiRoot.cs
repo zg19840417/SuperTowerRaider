@@ -5133,6 +5133,16 @@ namespace SuperTower.Runtime.UI
             {
                 if (autoMonsterRunning)
                 {
+                    while (autoMonsterRunning && IsTutorialOverlayActive())
+                    {
+                        yield return null;
+                    }
+
+                    if (!autoMonsterRunning)
+                    {
+                        break;
+                    }
+
                     if (runtime.CanChallengeBoss())
                     {
                         pendingMonsterTravel = false;
