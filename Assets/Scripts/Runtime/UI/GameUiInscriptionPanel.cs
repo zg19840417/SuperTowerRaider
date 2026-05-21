@@ -1725,16 +1725,23 @@ namespace SuperTower.Runtime.UI
 
             var visualRoot = CreateContainer(card, "CodexCardVisual");
             Stretch(visualRoot);
-            BuildBattleUnitQualityBorder(visualRoot, unit);
+            if (profile == CharacterCardProfile.Roster)
+            {
+                BuildCharacterRosterNotebookBorder(visualRoot, unit, selected);
+            }
+            else
+            {
+                BuildBattleUnitQualityBorder(visualRoot, unit);
+            }
 
-            var bodyColor = selected ? SelectedCodexCardBodyColor(unit) : CodexCardBodyColor(unit);
+            var bodyColor = ResolveCharacterDisplayCardBodyColor(unit, profile, selected);
             var body = CreatePanel(visualRoot, "CodexCardBody", bodyColor);
             Stretch(body);
             ApplyBattleCardShape(body, bodyColor);
             body.GetComponent<Image>().raycastTarget = false;
 
-            BuildCharacterRosterCardBackground(body, unit, selected);
-            BuildCharacterRosterCardTopRow(body, unit, spec, selected);
+            BuildCharacterRosterCardBackground(body, unit, selected, profile);
+            BuildCharacterRosterCardTopRow(body, unit, spec, selected, profile);
             BuildCharacterRosterCardFigure(body, unit, spec, selected);
             BuildCharacterRosterReferenceBar(body, unit, profile);
         }
@@ -1766,31 +1773,60 @@ namespace SuperTower.Runtime.UI
             AddTextOutline(label);
         }
 
-        private void BuildCharacterRosterCardBackground(RectTransform parent, BattleDisplayUnit unit, bool selected)
+        private void BuildCharacterRosterNotebookBorder(RectTransform parent, BattleDisplayUnit unit, bool selected)
+        {
+            var quality = QualityIconColor(unit.Quality);
+            var shadow = CreatePanel(parent, "RosterNotebookShadow", new Color(0.04f, 0.024f, 0.012f, 0.44f));
+            Stretch(shadow);
+            SetOffset(shadow, -1f, -4f, 1f, 2f);
+            var shadowImage = shadow.GetComponent<Image>();
+            shadowImage.sprite = GetBattleCardBorderSprite();
+            shadowImage.type = Image.Type.Sliced;
+            shadowImage.raycastTarget = false;
+
+            var paperEdge = CreatePanel(parent, "RosterNotebookPaperEdge", new Color(0.70f, 0.49f, 0.24f, selected ? 0.58f : 0.38f));
+            Stretch(paperEdge);
+            SetOffset(paperEdge, -1f, -1f, 1f, 1f);
+            var paperEdgeImage = paperEdge.GetComponent<Image>();
+            paperEdgeImage.sprite = GetBattleCardBorderSprite();
+            paperEdgeImage.type = Image.Type.Sliced;
+            paperEdgeImage.raycastTarget = false;
+
+            var qualityTab = CreatePanel(parent, "RosterQualityTab", new Color(quality.r, quality.g, quality.b, selected ? 0.72f : 0.50f));
+            qualityTab.anchorMin = new Vector2(0f, 0.64f);
+            qualityTab.anchorMax = new Vector2(0f, 0.92f);
+            qualityTab.pivot = new Vector2(0f, 0.5f);
+            qualityTab.offsetMin = new Vector2(-3f, 0f);
+            qualityTab.offsetMax = new Vector2(8f, 0f);
+            qualityTab.GetComponent<Image>().raycastTarget = false;
+        }
+
+        private void BuildCharacterRosterCardBackground(RectTransform parent, BattleDisplayUnit unit, bool selected, CharacterCardProfile profile)
         {
             var elementColor = ElementIconColor(unit.Element);
             var selectedBoost = selected ? 1.35f : 1f;
+            var isRoster = profile == CharacterCardProfile.Roster;
             BuildCharacterRosterSoftEllipse(
                 parent,
                 "RosterElementBackdrop",
                 new Vector2(0.5f, 0.55f),
                 new Vector2(210f, 238f),
-                new Color(elementColor.r, elementColor.g, elementColor.b, 0.18f * selectedBoost));
+                new Color(elementColor.r, elementColor.g, elementColor.b, (isRoster ? 0.14f : 0.18f) * selectedBoost));
             BuildCharacterRosterSoftEllipse(
                 parent,
                 "RosterUpperGlow",
                 new Vector2(0.5f, 0.82f),
                 new Vector2(164f, 72f),
-                new Color(1f, 0.92f, 0.70f, selected ? 0.18f : 0.10f));
+                new Color(1f, 0.92f, 0.70f, selected ? (isRoster ? 0.16f : 0.18f) : (isRoster ? 0.08f : 0.10f)));
             BuildCharacterRosterSoftEllipse(
                 parent,
                 "RosterLowerShadow",
                 new Vector2(0.5f, 0.08f),
                 new Vector2(190f, 88f),
-                new Color(0f, 0f, 0f, 0.28f));
+                new Color(0f, 0f, 0f, isRoster ? 0.18f : 0.28f));
         }
 
-        private void BuildCharacterRosterCardTopRow(RectTransform parent, BattleDisplayUnit unit, CharacterCardSpec spec, bool selected)
+        private void BuildCharacterRosterCardTopRow(RectTransform parent, BattleDisplayUnit unit, CharacterCardSpec spec, bool selected, CharacterCardProfile profile)
         {
             var top = CreateContainer(parent, "CodexTopRow");
             top.anchorMin = new Vector2(0.05f, 1f);
@@ -1799,9 +1835,13 @@ namespace SuperTower.Runtime.UI
             top.offsetMin = new Vector2(0f, -spec.TopHeight - 2f);
             top.offsetMax = Vector2.zero;
 
-            var namePlateColor = selected
-                ? new Color(0.18f, 0.11f, 0.035f, 0.92f)
-                : new Color(0.055f, 0.038f, 0.026f, 0.82f);
+            var namePlateColor = profile == CharacterCardProfile.Roster
+                ? selected
+                    ? new Color(0.39f, 0.24f, 0.085f, 0.92f)
+                    : new Color(0.23f, 0.145f, 0.070f, 0.80f)
+                : selected
+                    ? new Color(0.18f, 0.11f, 0.035f, 0.92f)
+                    : new Color(0.055f, 0.038f, 0.026f, 0.82f);
             var namePlate = CreatePanel(top, "CodexNamePlate", namePlateColor);
             namePlate.anchorMin = new Vector2(0f, 0.18f);
             namePlate.anchorMax = new Vector2(0.80f, 0.88f);
@@ -1932,6 +1972,19 @@ namespace SuperTower.Runtime.UI
         private static Color SelectedCodexCardBodyColor(BattleDisplayUnit unit)
         {
             return Color.Lerp(CodexCardBodyColor(unit), new Color(1f, 0.78f, 0.26f, 1f), 0.18f);
+        }
+
+        private static Color ResolveCharacterDisplayCardBodyColor(BattleDisplayUnit unit, CharacterCardProfile profile, bool selected)
+        {
+            if (profile != CharacterCardProfile.Roster)
+            {
+                return selected ? SelectedCodexCardBodyColor(unit) : CodexCardBodyColor(unit);
+            }
+
+            var baseColor = RoleNotebookPaperColor(unit);
+            return selected
+                ? Color.Lerp(baseColor, new Color(0.95f, 0.70f, 0.28f, 1f), 0.16f)
+                : baseColor;
         }
 
         private static CharacterCardSpec GetCharacterCardSpec(CharacterCardProfile profile)

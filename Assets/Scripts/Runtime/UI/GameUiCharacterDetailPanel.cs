@@ -38,6 +38,21 @@ namespace SuperTower.Runtime.UI
             return characters[0];
         }
 
+        private static Color RoleNotebookBoardColor()
+        {
+            return RoleNotebookBoardBaseColor;
+        }
+
+        private static Color RoleNotebookPaperColor(BattleDisplayUnit unit)
+        {
+            var element = unit == null ? Color.white : ElementIconColor(unit.Element);
+            return new Color(
+                RoleNotebookPaperBaseColor.r + element.r * 0.055f,
+                RoleNotebookPaperBaseColor.g + element.g * 0.045f,
+                RoleNotebookPaperBaseColor.b + element.b * 0.035f,
+                RoleNotebookPaperBaseColor.a);
+        }
+
         private void SelectRoleCharacter(CharacterInstance character)
         {
             if (character == null)
@@ -63,8 +78,10 @@ namespace SuperTower.Runtime.UI
 
         private void BuildRoleSelectedPanel(RectTransform parent, CharacterInstance character)
         {
-            var panel = CreatePanel(parent, "RoleSelectedPanel", PanelColor);
+            var panel = CreatePanel(parent, "RoleSelectedPanel", RoleNotebookBoardColor());
             Stretch(panel);
+            ApplyBattleCardShape(panel, RoleNotebookBoardColor());
+            panel.GetComponent<Image>().raycastTarget = false;
             BuildCharacterSummaryDetailModule(panel, character, true, null);
         }
 
@@ -98,11 +115,12 @@ namespace SuperTower.Runtime.UI
         private void BuildCharacterBaseInfoModule(RectTransform parent, CharacterInstance character, bool showActions)
         {
             var unit = BuildCharacterDisplayUnit(character);
-            var bodyColor = CodexCardBodyColor(unit);
+            var bodyColor = RoleNotebookPaperColor(unit);
             var panel = CreatePanel(parent, "CharacterBaseInfoModule", bodyColor);
             Stretch(panel);
             ApplyBattleCardShape(panel, bodyColor);
             panel.GetComponent<Image>().raycastTarget = false;
+            BuildCharacterBaseNotebookDecorations(panel, unit);
             BuildCharacterBaseInfoElementFrame(panel, unit);
             if (!string.IsNullOrWhiteSpace(selectedCharacterDetailInfoKind))
             {
@@ -122,24 +140,53 @@ namespace SuperTower.Runtime.UI
         {
             var quality = QualityIconColor(unit.Quality);
             var glowColor = quality;
-            glowColor.a = 0.18f;
+            glowColor.a = 0.10f;
             var glow = CreatePanel(parent, "CharacterBaseElementGlow", glowColor);
             Stretch(glow);
-            SetOffset(glow, 1f, 1f, -1f, -1f);
+            SetOffset(glow, 8f, 8f, -8f, -8f);
             var glowImage = glow.GetComponent<Image>();
             glowImage.sprite = GetBattleCardBorderSprite();
             glowImage.type = Image.Type.Sliced;
             glowImage.raycastTarget = false;
 
             var borderColor = quality;
-            borderColor.a = 0.42f;
+            borderColor.a = 0.24f;
             var border = CreatePanel(parent, "CharacterBaseElementBorder", borderColor);
             Stretch(border);
-            SetOffset(border, 4f, 4f, -4f, -4f);
+            SetOffset(border, 10f, 10f, -10f, -10f);
             var borderImage = border.GetComponent<Image>();
             borderImage.sprite = GetBattleCardBorderSprite();
             borderImage.type = Image.Type.Sliced;
             borderImage.raycastTarget = false;
+        }
+
+        private void BuildCharacterBaseNotebookDecorations(RectTransform parent, BattleDisplayUnit unit)
+        {
+            var element = ElementIconColor(unit.Element);
+            var wash = CreatePanel(parent, "CharacterNotebookWash", new Color(element.r, element.g, element.b, 0.10f));
+            Stretch(wash);
+            SetOffset(wash, 12f, 12f, -12f, -12f);
+            wash.GetComponent<Image>().raycastTarget = false;
+
+            var tape = CreatePanel(parent, "CharacterNotebookTape", new Color(0.86f, 0.62f, 0.28f, 0.46f));
+            tape.anchorMin = new Vector2(0.10f, 1f);
+            tape.anchorMax = new Vector2(0.38f, 1f);
+            tape.pivot = new Vector2(0.5f, 1f);
+            tape.offsetMin = new Vector2(0f, -18f);
+            tape.offsetMax = new Vector2(0f, -8f);
+            tape.GetComponent<Image>().raycastTarget = false;
+
+            var sideTab = CreatePanel(parent, "CharacterNotebookSideTab", new Color(element.r, element.g, element.b, 0.38f));
+            sideTab.anchorMin = new Vector2(0f, 0.60f);
+            sideTab.anchorMax = new Vector2(0f, 0.82f);
+            sideTab.pivot = new Vector2(0f, 0.5f);
+            sideTab.offsetMin = new Vector2(0f, 0f);
+            sideTab.offsetMax = new Vector2(12f, 0f);
+            sideTab.GetComponent<Image>().raycastTarget = false;
+
+            tape.SetAsFirstSibling();
+            sideTab.SetAsFirstSibling();
+            wash.SetAsFirstSibling();
         }
 
         private static void ApplyCharacterBaseInfoTextOutline(RectTransform parent)
@@ -549,7 +596,7 @@ namespace SuperTower.Runtime.UI
 
         private static Color CharacterDetailStatsPanelColor()
         {
-            return new Color(0.18f, 0.135f, 0.095f, 0.86f);
+            return new Color(0.28f, 0.205f, 0.118f, 0.76f);
         }
 
         private void BuildCharacterBaseStatLine(RectTransform parent, int rowIndex, string label, string value, string bonus)

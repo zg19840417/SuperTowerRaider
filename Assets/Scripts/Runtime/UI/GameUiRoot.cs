@@ -200,6 +200,8 @@ namespace SuperTower.Runtime.UI
         private static readonly Color PanelColor = new Color(0.19f, 0.14f, 0.09f, 0.96f);
         private static readonly Color CardColor = new Color(0.34f, 0.27f, 0.17f, 1f);
         private static readonly Color EmptyCardColor = new Color(0.20f, 0.18f, 0.14f, 1f);
+        private static readonly Color RoleNotebookBoardBaseColor = new Color(0.255f, 0.175f, 0.092f, 0.96f);
+        private static readonly Color RoleNotebookPaperBaseColor = new Color(0.50f, 0.36f, 0.19f, 0.96f);
         private static readonly Color TransparentColor = new Color(0f, 0f, 0f, 0f);
         private static readonly Color HudTrayColor = new Color(0.15f, 0.11f, 0.07f, 0.74f);
         private static readonly Color NavTrayColor = new Color(0.12f, 0.09f, 0.06f, 0.70f);
