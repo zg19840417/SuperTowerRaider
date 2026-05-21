@@ -542,8 +542,7 @@ namespace SuperTower.Runtime.UI
                 return;
             }
 
-            ClearChildren(modalLayer);
-            modalLayer.gameObject.SetActive(true);
+            OpenModalLayer();
 
             var mask = CreatePanel(modalLayer, "RecruitHelpMask", new Color(0f, 0f, 0f, 0.58f));
             Stretch(mask);
@@ -606,8 +605,7 @@ namespace SuperTower.Runtime.UI
                 return;
             }
 
-            ClearChildren(modalLayer);
-            modalLayer.gameObject.SetActive(true);
+            OpenModalLayer();
 
             var mask = CreatePanel(modalLayer, "RecruitWishMask", new Color(0f, 0f, 0f, 0.58f));
             Stretch(mask);

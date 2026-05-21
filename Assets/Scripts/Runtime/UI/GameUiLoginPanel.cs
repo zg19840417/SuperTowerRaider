@@ -22,6 +22,7 @@ namespace SuperTower.Runtime.UI
                 if (loginLayer != null)
                 {
                     loginLayer.gameObject.SetActive(false);
+                    ConfigureOverlayLayer(loginLayer, false, false);
                 }
 
                 return;
@@ -37,6 +38,7 @@ namespace SuperTower.Runtime.UI
             {
                 ClearChildren(loginLayer);
                 loginLayer.gameObject.SetActive(false);
+                ConfigureOverlayLayer(loginLayer, false, false);
             }
 
             RefreshAll();
@@ -52,7 +54,8 @@ namespace SuperTower.Runtime.UI
 
             ClearChildren(loginLayer);
             loginLayer.gameObject.SetActive(true);
-            loginLayer.SetAsLastSibling();
+            ConfigureOverlayLayer(loginLayer, true, true);
+            RefreshOverlayLayerOrder();
 
             var background = CreatePanel(loginLayer, "LoginBackground", new Color(0.055f, 0.072f, 0.078f, 1f));
             Stretch(background);

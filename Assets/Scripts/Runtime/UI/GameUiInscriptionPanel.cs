@@ -111,8 +111,7 @@ namespace SuperTower.Runtime.UI
                 return;
             }
 
-            ClearChildren(modalLayer);
-            modalLayer.gameObject.SetActive(true);
+            OpenModalLayer();
 
             var namePrefix = string.IsNullOrWhiteSpace(modalName) ? "InscriptionDetail" : modalName;
             var mask = CreatePanel(modalLayer, namePrefix + "Mask", new Color(0f, 0f, 0f, 0.58f));
@@ -370,8 +369,7 @@ namespace SuperTower.Runtime.UI
                 return;
             }
 
-            ClearChildren(modalLayer);
-            modalLayer.gameObject.SetActive(true);
+            OpenModalLayer();
             var skipWarning = false;
 
             var mask = CreatePanel(modalLayer, "InscriptionOverwriteConfirmMask", new Color(0f, 0f, 0f, 0.64f));

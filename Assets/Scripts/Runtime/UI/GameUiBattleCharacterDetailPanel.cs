@@ -141,9 +141,7 @@ namespace SuperTower.Runtime.UI
                 return;
             }
 
-            ClearChildren(modalLayer);
-            modalLayer.gameObject.SetActive(true);
-            modalLayer.SetAsLastSibling();
+            OpenModalLayer();
             var mask = CreatePanel(modalLayer, "TriTagTipMask", new Color(0f, 0f, 0f, 0.06f));
             Stretch(mask);
             AddCardButton(mask, HideDetailModal);

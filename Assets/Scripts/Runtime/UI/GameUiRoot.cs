@@ -650,6 +650,7 @@ namespace SuperTower.Runtime.UI
             {
                 ClearChildren(loginLayer);
                 loginLayer.gameObject.SetActive(false);
+                ConfigureOverlayLayer(loginLayer, false, false);
             }
 
             switch (screenId)
@@ -705,6 +706,7 @@ namespace SuperTower.Runtime.UI
                 loginScreenVisible = false;
                 ClearChildren(loginLayer);
                 loginLayer.gameObject.SetActive(false);
+                ConfigureOverlayLayer(loginLayer, false, false);
             }
         }
 #endif
@@ -1961,6 +1963,8 @@ namespace SuperTower.Runtime.UI
 
             loginLayer = CreateContainer(root, "LoginLayer");
             Stretch(loginLayer);
+
+            ConfigureOverlayLayers();
         }
 
         private void BuildStatusBar(RectTransform parent)
@@ -2954,8 +2958,7 @@ namespace SuperTower.Runtime.UI
                 return;
             }
 
-            ClearChildren(modalLayer);
-            modalLayer.gameObject.SetActive(true);
+            OpenModalLayer();
 
             var mask = CreatePanel(modalLayer, "ModalMask", new Color(0f, 0f, 0f, 0.58f));
             Stretch(mask);
@@ -3745,8 +3748,7 @@ namespace SuperTower.Runtime.UI
             }
 
             var stage = runtime.Store.TowerStageById[runtime.State.CurrentStage];
-            ClearChildren(modalLayer);
-            modalLayer.gameObject.SetActive(true);
+            OpenModalLayer();
 
             var mask = CreatePanel(modalLayer, "StoryArchiveMask", new Color(0f, 0f, 0f, 0.58f));
             Stretch(mask);
@@ -3831,6 +3833,8 @@ namespace SuperTower.Runtime.UI
         private IEnumerator ShowNarrativeBannerRoutine(string message, float seconds)
         {
             ClearChildren(narrativeLayer);
+            ConfigureOverlayLayer(narrativeLayer, false, false);
+            RefreshOverlayLayerOrder();
 
             var banner = CreatePanel(narrativeLayer, "NarrativeBanner", new Color(0.09f, 0.06f, 0.035f, 0.95f));
             banner.anchorMin = new Vector2(0.07f, 1f);
@@ -6211,7 +6215,7 @@ namespace SuperTower.Runtime.UI
             }
 
             ClearChildren(rewardFlightLayer);
-            rewardFlightLayer.gameObject.SetActive(true);
+            SetRewardFlightLayerVisible(true);
             var source = CreateContainer(rewardFlightLayer, "ReputationRewardSource");
             source.anchorMin = new Vector2(0.5f, 0.5f);
             source.anchorMax = new Vector2(0.5f, 0.5f);
@@ -6230,7 +6234,7 @@ namespace SuperTower.Runtime.UI
             yield return AnimateSettlementRewards(new List<RewardFlightSource> { flight }, rewardFlightLayer);
             yield return PulseLegionReputationText();
             ClearChildren(rewardFlightLayer);
-            rewardFlightLayer.gameObject.SetActive(false);
+            SetRewardFlightLayerVisible(false);
         }
 
         private IEnumerator FlyRewardIcon(RewardFlightSource source, Vector2 start, Vector2 end, RectTransform parentLayer)

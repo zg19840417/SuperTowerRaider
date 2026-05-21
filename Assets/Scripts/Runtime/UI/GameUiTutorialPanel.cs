@@ -24,6 +24,8 @@ namespace SuperTower.Runtime.UI
             StopTutorialHandAnimation();
             StopTutorialBubbleFloat();
             ClearChildren(tutorialLayer);
+            ConfigureOverlayLayer(tutorialLayer, true, true);
+            RefreshOverlayLayerOrder();
             if (runtime == null || runtime.State == null)
             {
                 return;

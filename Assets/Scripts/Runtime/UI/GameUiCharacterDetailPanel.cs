@@ -1829,8 +1829,7 @@ namespace SuperTower.Runtime.UI
 
             selectedSkillCultivationCharacterId = character.InstanceId;
             selectedSkillCultivationSlotIndex = slotIndex;
-            ClearChildren(modalLayer);
-            modalLayer.gameObject.SetActive(true);
+            OpenModalLayer();
             var mask = CreatePanel(modalLayer, "InscriptionWriteMask", new Color(0f, 0f, 0f, 0.50f));
             Stretch(mask);
             AddCardButton(mask, HideDetailModal);
@@ -2313,8 +2312,7 @@ namespace SuperTower.Runtime.UI
             }
 
             slot.SlotType = CharacterSkillService.GetInscriptionSlotType(character.Profession, slot.SlotIndex);
-            ClearChildren(modalLayer);
-            modalLayer.gameObject.SetActive(true);
+            OpenModalLayer();
             var mask = CreatePanel(modalLayer, "InscriptionSlotPickerMask", new Color(0f, 0f, 0f, 0.55f));
             Stretch(mask);
             AddCardButton(mask, HideDetailModal);
@@ -2811,7 +2809,7 @@ namespace SuperTower.Runtime.UI
             }
 
             var canLand = GetInscriptionLandingSlotIndexes(character, stack.InstanceId).Count > 0;
-            modalLayer.gameObject.SetActive(true);
+            ActivateModalLayer();
             var overlay = CreateContainer(modalLayer, "InscriptionBookPickOverlay");
             Stretch(overlay);
             var mask = CreatePanel(overlay, "InscriptionBookPickMask", new Color(0f, 0f, 0f, 0.58f));
@@ -2881,8 +2879,7 @@ namespace SuperTower.Runtime.UI
             }
 
             var bookId = selectedSkillCultivationBookId;
-            ClearChildren(modalLayer);
-            modalLayer.gameObject.SetActive(true);
+            OpenModalLayer();
             var mask = CreatePanel(modalLayer, "InscriptionConfirmMask", new Color(0f, 0f, 0f, 0.62f));
             Stretch(mask);
 

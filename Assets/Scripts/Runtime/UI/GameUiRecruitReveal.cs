@@ -37,8 +37,7 @@ namespace SuperTower.Runtime.UI
             recruitRevealCards.Clear();
             recruitRevealResult = result;
             recruitRevealActionsRoot = null;
-            ClearChildren(modalLayer);
-            modalLayer.gameObject.SetActive(true);
+            OpenModalLayer();
 
             var mask = CreatePanel(modalLayer, "RecruitRevealMask", new Color(0f, 0f, 0f, 0.72f));
             Stretch(mask);

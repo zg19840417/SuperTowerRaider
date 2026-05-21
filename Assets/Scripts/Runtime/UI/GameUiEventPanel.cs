@@ -187,8 +187,7 @@ namespace SuperTower.Runtime.UI
                 return;
             }
 
-            ClearChildren(modalLayer);
-            modalLayer.gameObject.SetActive(true);
+            OpenModalLayer();
 
             var mask = CreatePanel(modalLayer, "EventPreviewMask", new Color(0f, 0f, 0f, 0.58f));
             Stretch(mask);
@@ -318,8 +317,7 @@ namespace SuperTower.Runtime.UI
                 return;
             }
 
-            ClearChildren(modalLayer);
-            modalLayer.gameObject.SetActive(true);
+            OpenModalLayer();
 
             var mask = CreatePanel(modalLayer, "EventTeamMask", new Color(0f, 0f, 0f, 0.58f));
             Stretch(mask);
@@ -514,8 +512,7 @@ namespace SuperTower.Runtime.UI
             }
 
             activePanel = MainPanel.Dungeon;
-            ClearChildren(modalLayer);
-            modalLayer.gameObject.SetActive(true);
+            OpenModalLayer();
 
             var mask = CreatePanel(modalLayer, "EventVictoryMask", new Color(0f, 0f, 0f, 0.58f));
             Stretch(mask);
@@ -577,8 +574,7 @@ namespace SuperTower.Runtime.UI
 
         private void ShowEventReplaceGarrisonModal(EventRunResult result)
         {
-            ClearChildren(modalLayer);
-            modalLayer.gameObject.SetActive(true);
+            OpenModalLayer();
 
             var mask = CreatePanel(modalLayer, "EventReplaceMask", new Color(0f, 0f, 0f, 0.58f));
             Stretch(mask);

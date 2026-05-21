@@ -26,8 +26,7 @@ namespace SuperTower.Runtime.UI
         {
             if (modalLayer != null)
             {
-                ClearChildren(modalLayer);
-                modalLayer.gameObject.SetActive(false);
+                CloseModalLayer();
             }
 
             activePanel = MainPanel.Codex;
@@ -173,8 +172,7 @@ namespace SuperTower.Runtime.UI
                 return;
             }
 
-            ClearChildren(modalLayer);
-            modalLayer.gameObject.SetActive(true);
+            OpenModalLayer();
 
             var mask = CreatePanel(modalLayer, "CodexFilterMask", new Color(0f, 0f, 0f, 0.58f));
             Stretch(mask);
@@ -887,7 +885,7 @@ namespace SuperTower.Runtime.UI
             if (rewardFlightLayer != null && source != null)
             {
                 ClearChildren(rewardFlightLayer);
-                rewardFlightLayer.gameObject.SetActive(true);
+                SetRewardFlightLayerVisible(true);
                 var rewardSources = new List<RewardFlightSource>();
                 rewardSources.Add(new RewardFlightSource
                 {
@@ -899,7 +897,7 @@ namespace SuperTower.Runtime.UI
 
                 yield return AnimateSettlementRewards(rewardSources, rewardFlightLayer);
                 ClearChildren(rewardFlightLayer);
-                rewardFlightLayer.gameObject.SetActive(false);
+                SetRewardFlightLayerVisible(false);
             }
 
             AnimateDiamondHudNumber(beforeDiamond, afterDiamond);
