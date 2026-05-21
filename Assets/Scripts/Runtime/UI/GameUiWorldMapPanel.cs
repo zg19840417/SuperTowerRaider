@@ -16,26 +16,26 @@ namespace SuperTower.Runtime.UI
             Stretch(module);
             module.gameObject.AddComponent<Mask>().showMaskGraphic = true;
 
-            BuildWorldMapBackground(module);
-            BuildWorldMapTowerNodes(module);
-            BuildWorldMapHud(module);
+            BuildAutoTowerWorldMapBackground(module);
+            BuildAutoTowerWorldMapTowerNodes(module);
+            BuildAutoTowerWorldMapHud(module);
             AddMainSectionFrame(module);
         }
 
-        private void BuildWorldMapBackground(RectTransform parent)
+        private void BuildAutoTowerWorldMapBackground(RectTransform parent)
         {
             var bg = CreatePanel(parent, "WorldMapBackground", new Color(0.12f, 0.26f, 0.14f, 1f));
             Stretch(bg);
             bg.GetComponent<Image>().raycastTarget = false;
 
-            AddWorldMapRegion(bg, "RegionWater", new Vector2(0.00f, 0.00f), new Vector2(0.33f, 0.34f), new Color(0.08f, 0.29f, 0.42f, 1f));
-            AddWorldMapRegion(bg, "RegionForest", new Vector2(0.04f, 0.54f), new Vector2(0.38f, 0.98f), new Color(0.08f, 0.32f, 0.16f, 1f));
-            AddWorldMapRegion(bg, "RegionHills", new Vector2(0.68f, 0.48f), new Vector2(1.00f, 1.00f), new Color(0.34f, 0.31f, 0.22f, 1f));
-            AddWorldMapRegion(bg, "RegionDark", new Vector2(0.68f, 0.00f), new Vector2(1.00f, 0.45f), new Color(0.16f, 0.10f, 0.22f, 1f));
-            AddWorldMapRegion(bg, "RegionRoad", new Vector2(0.12f, 0.40f), new Vector2(0.88f, 0.52f), new Color(0.45f, 0.34f, 0.17f, 1f));
+            AddAutoTowerWorldMapRegion(bg, "RegionWater", new Vector2(0.00f, 0.00f), new Vector2(0.33f, 0.34f), new Color(0.08f, 0.29f, 0.42f, 1f));
+            AddAutoTowerWorldMapRegion(bg, "RegionForest", new Vector2(0.04f, 0.54f), new Vector2(0.38f, 0.98f), new Color(0.08f, 0.32f, 0.16f, 1f));
+            AddAutoTowerWorldMapRegion(bg, "RegionHills", new Vector2(0.68f, 0.48f), new Vector2(1.00f, 1.00f), new Color(0.34f, 0.31f, 0.22f, 1f));
+            AddAutoTowerWorldMapRegion(bg, "RegionDark", new Vector2(0.68f, 0.00f), new Vector2(1.00f, 0.45f), new Color(0.16f, 0.10f, 0.22f, 1f));
+            AddAutoTowerWorldMapRegion(bg, "RegionRoad", new Vector2(0.12f, 0.40f), new Vector2(0.88f, 0.52f), new Color(0.45f, 0.34f, 0.17f, 1f));
         }
 
-        private void AddWorldMapRegion(RectTransform parent, string name, Vector2 min, Vector2 max, Color color)
+        private void AddAutoTowerWorldMapRegion(RectTransform parent, string name, Vector2 min, Vector2 max, Color color)
         {
             var region = CreatePanel(parent, name, color);
             region.anchorMin = min;
@@ -45,7 +45,7 @@ namespace SuperTower.Runtime.UI
             region.GetComponent<Image>().raycastTarget = false;
         }
 
-        private void BuildWorldMapTowerNodes(RectTransform parent)
+        private void BuildAutoTowerWorldMapTowerNodes(RectTransform parent)
         {
             if (runtime == null || runtime.Store == null || runtime.State == null)
             {
@@ -134,7 +134,7 @@ namespace SuperTower.Runtime.UI
             progressText.rectTransform.offsetMax = Vector2.zero;
         }
 
-        private void BuildWorldMapHud(RectTransform parent)
+        private void BuildAutoTowerWorldMapHud(RectTransform parent)
         {
             var tower = runtime.AutoTowers.GetCurrentTower(runtime.State);
             var progress = FindAutoTowerProgress(tower.Id);
