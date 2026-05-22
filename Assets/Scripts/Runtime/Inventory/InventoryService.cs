@@ -926,12 +926,12 @@ namespace SuperTower.Runtime.Inventory
             var character = FindCharacter(state, characterInstanceId);
             if (character == null)
             {
-                return Fail("小人不存在");
+                return Fail("TXT_INVENTORY_ERROR_CHARACTER_NOT_FOUND");
             }
 
             if (character.TeamSlot > 0)
             {
-                return Fail("上阵小人不能出售");
+                return Fail("TXT_INVENTORY_ERROR_DEPLOYED_CHARACTER_CANNOT_SELL");
             }
 
             var gold = CalculateCharacterSellGold(character);
@@ -945,12 +945,12 @@ namespace SuperTower.Runtime.Inventory
             var character = FindCharacter(state, characterInstanceId);
             if (character == null)
             {
-                return Fail("小人不存在");
+                return Fail("TXT_INVENTORY_ERROR_CHARACTER_NOT_FOUND");
             }
 
             if (character.TeamSlot > 0)
             {
-                return Fail("上阵小人不能放生");
+                return Fail("TXT_INVENTORY_ERROR_DEPLOYED_CHARACTER_CANNOT_RELEASE");
             }
 
             state.Characters.Remove(character);

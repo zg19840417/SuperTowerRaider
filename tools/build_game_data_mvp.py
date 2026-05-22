@@ -5775,6 +5775,8 @@ def main():
         ["TXT_INVENTORY_ERROR_TYPE_MISMATCH", "装备类型不匹配", "", "背包错误"],
         ["TXT_INVENTORY_ERROR_UPGRADE_MAX", "装备已强化到上限", "", "背包错误"],
         ["TXT_INVENTORY_ERROR_GOLD_NOT_ENOUGH", "金币不足", "", "背包错误"],
+        ["TXT_INVENTORY_ERROR_DEPLOYED_CHARACTER_CANNOT_SELL", "上阵角色不能出售", "", "背包错误"],
+        ["TXT_INVENTORY_ERROR_DEPLOYED_CHARACTER_CANNOT_RELEASE", "上阵角色不能放生", "", "背包错误"],
         ["TXT_TRAINING_ERROR_EMPTY_STATE", "玩家状态为空", "", "角色升级错误"],
         ["TXT_TRAINING_ERROR_CHARACTER_NOT_FOUND", "角色不存在", "", "角色升级错误"],
         ["TXT_TRAINING_ERROR_LEVEL_CAP", "已达等级上限", "", "角色升级错误"],

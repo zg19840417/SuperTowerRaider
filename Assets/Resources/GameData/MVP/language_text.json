@@ -24640,6 +24640,16 @@
     "EnUS": ""
   },
   {
+    "Id": "TXT_INVENTORY_ERROR_DEPLOYED_CHARACTER_CANNOT_SELL",
+    "ZhCN": "上阵角色不能出售",
+    "EnUS": ""
+  },
+  {
+    "Id": "TXT_INVENTORY_ERROR_DEPLOYED_CHARACTER_CANNOT_RELEASE",
+    "ZhCN": "上阵角色不能放生",
+    "EnUS": ""
+  },
+  {
     "Id": "TXT_TRAINING_ERROR_EMPTY_STATE",
     "ZhCN": "玩家状态为空",
     "EnUS": ""
