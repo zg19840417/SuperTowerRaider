@@ -7,6 +7,7 @@ namespace SuperTower.Runtime.UI
     public sealed partial class GameUiRoot
     {
         private Sprite autoTowerWorldMapSprite;
+        private Sprite autoTowerWorldMapCloudSprite;
 
         private void BuildWorldMapModule(RectTransform parent, TowerStageRecord stage)
         {
@@ -146,6 +147,87 @@ namespace SuperTower.Runtime.UI
             if (current)
             {
                 BuildAutoTowerCurrentMarker(node);
+            }
+
+            if (!unlocked)
+            {
+                BuildAutoTowerLockedCloud(node);
+            }
+        }
+
+        private void BuildAutoTowerLockedCloud(RectTransform node)
+        {
+            AddAutoTowerLockedCloudLayer(node, "LockedCloudShadow", new Vector2(0f, -5f), new Vector2(174f, 116f), new Color(0.30f, 0.31f, 0.29f, 0.45f));
+            AddAutoTowerLockedCloudLayer(node, "LockedCloudMain", new Vector2(0f, 0f), new Vector2(186f, 124f), Color.white);
+            AddAutoTowerLockedCloudLayer(node, "LockedCloudHighlight", new Vector2(-14f, 11f), new Vector2(138f, 82f), new Color(1f, 1f, 1f, 0.62f));
+        }
+
+        private void AddAutoTowerLockedCloudLayer(RectTransform parent, string name, Vector2 position, Vector2 size, Color color)
+        {
+            var cloud = CreatePanel(parent, name, new Color(1f, 1f, 1f, 1f));
+            cloud.anchorMin = new Vector2(0.5f, 0.5f);
+            cloud.anchorMax = new Vector2(0.5f, 0.5f);
+            cloud.pivot = new Vector2(0.5f, 0.5f);
+            cloud.anchoredPosition = position;
+            cloud.sizeDelta = size;
+
+            var image = cloud.GetComponent<Image>();
+            image.sprite = LoadAutoTowerWorldMapCloudSprite();
+            image.type = Image.Type.Simple;
+            image.preserveAspect = false;
+            image.color = color;
+            image.raycastTarget = false;
+        }
+
+        private Sprite LoadAutoTowerWorldMapCloudSprite()
+        {
+            if (autoTowerWorldMapCloudSprite != null)
+            {
+                return autoTowerWorldMapCloudSprite;
+            }
+
+            const int width = 32;
+            const int height = 20;
+            var texture = new Texture2D(width, height, TextureFormat.RGBA32, false);
+            texture.filterMode = FilterMode.Point;
+            texture.wrapMode = TextureWrapMode.Clamp;
+
+            for (var y = 0; y < height; y++)
+            {
+                for (var x = 0; x < width; x++)
+                {
+                    texture.SetPixel(x, y, new Color(1f, 1f, 1f, 0f));
+                }
+            }
+
+            FillPixelCloudOval(texture, 2, 8, 11, 7, new Color(0.91f, 0.94f, 0.91f, 0.94f));
+            FillPixelCloudOval(texture, 8, 5, 13, 9, new Color(0.96f, 0.98f, 0.95f, 0.98f));
+            FillPixelCloudOval(texture, 17, 7, 12, 8, new Color(0.91f, 0.94f, 0.91f, 0.94f));
+            FillPixelCloudOval(texture, 5, 11, 24, 6, new Color(0.86f, 0.89f, 0.86f, 0.92f));
+            texture.Apply(false, true);
+
+            autoTowerWorldMapCloudSprite = Sprite.Create(texture, new Rect(0, 0, width, height), new Vector2(0.5f, 0.5f), 100f);
+            return autoTowerWorldMapCloudSprite;
+        }
+
+        private static void FillPixelCloudOval(Texture2D texture, int left, int bottom, int width, int height, Color color)
+        {
+            var radiusX = width * 0.5f;
+            var radiusY = height * 0.5f;
+            var centerX = left + radiusX;
+            var centerY = bottom + radiusY;
+
+            for (var y = bottom; y < bottom + height; y++)
+            {
+                for (var x = left; x < left + width; x++)
+                {
+                    var dx = (x + 0.5f - centerX) / radiusX;
+                    var dy = (y + 0.5f - centerY) / radiusY;
+                    if (dx * dx + dy * dy <= 1f)
+                    {
+                        texture.SetPixel(x, y, color);
+                    }
+                }
             }
         }
 
