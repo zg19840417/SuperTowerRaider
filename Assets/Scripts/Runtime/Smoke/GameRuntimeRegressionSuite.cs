@@ -39,6 +39,7 @@ namespace SuperTower.Runtime.Smoke
             RunCase(result, "Boss encounter shape", RequireBossEncounterShape);
             RunCase(result, "Tutorial reward characters and battle tags", TestTutorialMilestones);
             RunCase(result, "声望与金币培养", TestLegionReputationAndTraining);
+            RunCase(result, "Character level growth increases HP and ATK", TestCharacterLevelGrowthIncreasesHpAndAtk);
             RunCase(result, "鍏冪礌鍏嬪埗浼ゅ", TestElementDamageMultiplier);
             RunCase(result, "Defense profession has no block mitigation", TestDefenseProfessionHasNoBlockMitigation);
             RunCase(result, "职业机制不进入最终七围", TestProfessionMechanicsDoNotChangeFinalStats);
@@ -679,6 +680,25 @@ namespace SuperTower.Runtime.Smoke
             Require(defenseStats.Accuracy == RuntimeGameRules.DefaultAccuracyPercent, "防御职业不应获得效果命中加成");
             Require(allRoundStats.CritRate == RuntimeGameRules.DefaultCritRatePercent, "全能职业不应再获得攻击职业七围加成");
             Require(allRoundStats.Accuracy == RuntimeGameRules.DefaultAccuracyPercent, "全能职业不应再获得辅助职业七围加成");
+        }
+
+        private void TestCharacterLevelGrowthIncreasesHpAndAtk()
+        {
+            var factory = new CharacterInstanceFactory(store, 1001);
+            var levelOne = factory.CreateFromModel("char_sw_wind_vagabond", 1);
+            var levelTwo = factory.CreateFromModel("char_sw_wind_vagabond", 2);
+            var levelNine = factory.CreateFromModel("char_sw_wind_vagabond", 9);
+            var levelTen = factory.CreateFromModel("char_sw_wind_vagabond", 10);
+
+            var statsOne = CharacterAttributeCalculator.CalculateStatsAtLevel(levelOne);
+            var statsTwo = CharacterAttributeCalculator.CalculateStatsAtLevel(levelTwo);
+            var statsNine = CharacterAttributeCalculator.CalculateStatsAtLevel(levelNine);
+            var statsTen = CharacterAttributeCalculator.CalculateStatsAtLevel(levelTen);
+
+            Require(statsTwo.Hp > statsOne.Hp, "风流浪者 1 级升 2 级生命应提升");
+            Require(statsTwo.Atk > statsOne.Atk, "风流浪者 1 级升 2 级攻击应提升");
+            Require(statsTen.Hp > statsNine.Hp, "10 的倍数等级生命应有额外成长");
+            Require(statsTen.Atk > statsNine.Atk, "10 的倍数等级攻击应有额外成长");
         }
 
         private void TestSkillLevelsDoNotChangeRatingScore()

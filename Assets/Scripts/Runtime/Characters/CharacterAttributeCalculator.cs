@@ -491,17 +491,13 @@ namespace SuperTower.Runtime.Characters
         private static float CalculateGrowthStat(float baseValue, float maxValue, int level)
         {
             var safeBase = Math.Max(1f, baseValue);
-            var safeMax = Math.Max(safeBase, maxValue);
-            if (level <= 1 || Math.Abs(safeMax - safeBase) < 0.001f)
+            if (level <= 1)
             {
                 return safeBase;
             }
 
-            var fullDecadeBoostCount = CountDecadeBoosts(MaxCharacterLevel);
             var decadeBoostCount = CountDecadeBoosts(level);
-            var regularTarget = safeMax / safeBase / Math.Pow(1f + DecadeLevelHpAtkGrowthRate, fullDecadeBoostCount);
-            var regularMultiplier = Math.Pow(Math.Max(1.0, regularTarget), 1f / (MaxCharacterLevel - 1f));
-            var growth = Math.Pow(regularMultiplier, level - 1f) * Math.Pow(1f + DecadeLevelHpAtkGrowthRate, decadeBoostCount);
+            var growth = Math.Pow(1.02f, level - 1f) * Math.Pow(1f + DecadeLevelHpAtkGrowthRate, decadeBoostCount);
             return (float)(safeBase * growth);
         }
 
