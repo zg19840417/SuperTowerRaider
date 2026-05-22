@@ -641,8 +641,6 @@ namespace SuperTower.Runtime.UI
                 parts.Add(specialEffect);
             }
 
-            parts.AddRange(BuildInscriptionResonanceLines(inscription));
-
             return string.Join("  ", parts);
         }
 
@@ -748,16 +746,6 @@ namespace SuperTower.Runtime.UI
                 case "Normal": return "普通";
                 default: return "普通";
             }
-        }
-
-        private List<string> BuildInscriptionResonanceLines(InscriptionInstance inscription)
-        {
-            return BuildInscriptionResonanceLines(CreateInscriptionDetailView(inscription, null, false));
-        }
-
-        private List<string> BuildInscriptionResonanceLines(InscriptionDetailView inscription)
-        {
-            return new List<string>();
         }
 
         private static int CountInscriptionStatLines(InscriptionDetailView inscription)
