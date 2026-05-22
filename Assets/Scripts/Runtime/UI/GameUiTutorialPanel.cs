@@ -1175,7 +1175,7 @@ namespace SuperTower.Runtime.UI
                 var result = runtime.TrainCharacter(character.InstanceId);
                 if (!result.Success)
                 {
-                    AddLog("升级失败：" + result.Reason, false);
+                    AddLog("升级失败：" + FormatTrainingReason(result.Reason), false);
                     break;
                 }
 
@@ -1206,7 +1206,7 @@ namespace SuperTower.Runtime.UI
                 MarkRoleLevelFeedback(character.InstanceId, result.NewLevel);
             }
 
-            AddLog(result.Success ? FullCharacterName(character) + " 升级 Lv." + result.NewLevel : "升级失败：" + result.Reason, false);
+            AddLog(result.Success ? FullCharacterName(character) + " 升级 Lv." + result.NewLevel : "升级失败：" + FormatTrainingReason(result.Reason), false);
         }
 
         private bool IsTutorialCharacterAtLeastLevel(string modelId, int level)

@@ -19,19 +19,19 @@ namespace SuperTower.Runtime.Characters
         {
             if (state == null)
             {
-                return Fail("玩家状态为空");
+                return Fail("TXT_TRAINING_ERROR_EMPTY_STATE");
             }
 
             var character = FindCharacter(state, characterInstanceId);
             if (character == null)
             {
-                return Fail("小人不存在");
+                return Fail("TXT_TRAINING_ERROR_CHARACTER_NOT_FOUND");
             }
 
             var maxLevel = GetCharacterLevelCap(state);
             if (character.Level >= maxLevel)
             {
-                return Fail("已达等级上限");
+                return Fail("TXT_TRAINING_ERROR_LEVEL_CAP");
             }
 
             var materialItemId = GetElementMaterialItemId(character.Element);
@@ -39,17 +39,17 @@ namespace SuperTower.Runtime.Characters
             var cost = materialCost > 0 ? 0 : GetUpgradeGoldCost(character.Level);
             if (cost <= 0 && materialCost <= 0)
             {
-                return Fail("缺少升级消耗");
+                return Fail("TXT_TRAINING_ERROR_MISSING_COST");
             }
 
             if (state.Gold < cost)
             {
-                return Fail("金币不足");
+                return Fail("TXT_TRAINING_ERROR_GOLD_NOT_ENOUGH");
             }
 
             if (materialCost > 0 && GetStackableItemCount(state, materialItemId) < materialCost)
             {
-                return Fail("升级材料不足");
+                return Fail("TXT_TRAINING_ERROR_MATERIAL_NOT_ENOUGH");
             }
 
             state.Gold -= cost;
@@ -73,18 +73,18 @@ namespace SuperTower.Runtime.Characters
         {
             if (state == null)
             {
-                return Fail("玩家状态为空");
+                return Fail("TXT_TRAINING_ERROR_EMPTY_STATE");
             }
 
             var character = FindCharacter(state, characterInstanceId);
             if (character == null)
             {
-                return Fail("小人不存在");
+                return Fail("TXT_TRAINING_ERROR_CHARACTER_NOT_FOUND");
             }
 
             if (character.Level <= 1)
             {
-                return Fail("已经是1级");
+                return Fail("TXT_TRAINING_ERROR_ALREADY_LEVEL_ONE");
             }
 
             var refund = GetResetGoldRefund(character.Level);

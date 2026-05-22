@@ -3385,7 +3385,7 @@ namespace SuperTower.Runtime.UI
             var result = runtime.TrainCharacter(character.InstanceId);
             if (!result.Success)
             {
-                AddLog("升级失败：" + result.Reason);
+                AddLog("升级失败：" + FormatTrainingReason(result.Reason));
                 RefreshAll();
                 return;
             }
@@ -3408,7 +3408,7 @@ namespace SuperTower.Runtime.UI
             var result = runtime.ResetCharacter(character.InstanceId);
             if (!result.Success)
             {
-                AddLog("重置失败：" + result.Reason);
+                AddLog("重置失败：" + FormatTrainingReason(result.Reason));
                 RefreshAll();
                 return;
             }
