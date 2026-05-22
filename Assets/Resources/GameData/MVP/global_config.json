@@ -261,12 +261,12 @@
   },
   {
     "Id": "InscriptionAffixPercentMaxPermille",
-    "Value": "124",
+    "Value": "120",
     "ValueType": "int"
   },
   {
     "Id": "InscriptionAffixSpeedMax",
-    "Value": "5",
+    "Value": "13",
     "ValueType": "int"
   },
   {
