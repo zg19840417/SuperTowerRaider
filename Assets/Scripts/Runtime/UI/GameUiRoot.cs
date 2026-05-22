@@ -12,7 +12,6 @@ using SuperTower.Runtime.Inventory;
 using SuperTower.Runtime.Player;
 using SuperTower.Runtime.Recruit;
 using SuperTower.Runtime.Rewards;
-using SuperTower.Runtime.Smoke;
 using SuperTower.Runtime.Teams;
 using SuperTower.Runtime.Tower;
 using UnityEngine;
@@ -5748,90 +5747,6 @@ namespace SuperTower.Runtime.UI
             trigger.triggers.Add(entry);
         }
 
-
-        private void RunMonsterBattle()
-        {
-            try
-            {
-                var run = runtime.RunMonsterBattle();
-                AddBattleLog("小怪战", run);
-            }
-            catch (Exception ex)
-            {
-                AddLog("小怪异常：" + ex.Message);
-            }
-        }
-
-        private void RunBossBattle()
-        {
-            try
-            {
-                var run = runtime.RunBossBattle();
-                if (run.BossLocked)
-                {
-                    AddLog("BOSS 未解锁");
-                    return;
-                }
-
-                AddBattleLog("BOSS战", run);
-            }
-            catch (Exception ex)
-            {
-                AddLog("BOSS异常：" + ex.Message);
-            }
-        }
-
-        private void SaveGame()
-        {
-            var save = runtime.SaveGame();
-            AddLog(save.Success ? "Save success" : "Save failed: " + FormatSaveReason(save.Reason));
-        }
-
-        private void LoadGame()
-        {
-            StopBattlePlayback();
-            var load = runtime.LoadGame();
-            AddLog(load.Success ? "Load success" : "Load failed: " + FormatSaveReason(load.Reason));
-            if (load.Success)
-            {
-                activePanel = MainPanel.Tower;
-                RefreshAll();
-                ShowLoginScreen();
-            }
-        }
-
-        private void ResetAccount()
-        {
-            StopBattlePlayback();
-            StopAutomaticTowerRun();
-            var delete = runtime.DeleteSave();
-            runtime.StartNewGame();
-            ResetBattleTagStateForNewAccount();
-            var save = runtime.SaveGame();
-            if (!delete.Success)
-            {
-                AddLog("重置完成，旧存档删除失败：" + FormatSaveReason(delete.Reason));
-            }
-            else
-            {
-                AddLog(save.Success ? "Account reset" : "Account reset, save failed: " + FormatSaveReason(save.Reason));
-            }
-
-            activePanel = MainPanel.Tower;
-            RefreshAll();
-            ShowLoginScreen();
-        }
-
-        private void RunRegression()
-        {
-            var suite = new GameRuntimeRegressionSuite(runtime.Store);
-            var result = suite.Run();
-            AddLog(result.Success ? "测试通过 " + result.Passed.Count : "测试失败 " + result.Failed.Count);
-            foreach (var failed in result.Failed)
-            {
-                AddLog("[FAIL] " + failed);
-            }
-        }
 
         private void StopBattlePlayback()
         {
