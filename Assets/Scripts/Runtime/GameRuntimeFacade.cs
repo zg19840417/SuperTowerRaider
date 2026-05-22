@@ -3,7 +3,6 @@ using System.Collections.Generic;
 using SuperTower.Runtime.Characters;
 using SuperTower.Runtime.Data;
 using SuperTower.Runtime.Events;
-using SuperTower.Runtime.Fusion;
 using SuperTower.Runtime.Inventory;
 using SuperTower.Runtime.Player;
 using SuperTower.Runtime.Recruit;
@@ -22,7 +21,6 @@ namespace SuperTower.Runtime
 
         public InventoryService Inventory { get; private set; }
         public CharacterTrainingService Training { get; private set; }
-        public CharacterFusionService Fusion { get; private set; }
         public RecruitService Recruit { get; private set; }
         public TeamService Team { get; private set; }
         public AutoTowerService AutoTowers { get; private set; }
@@ -41,7 +39,6 @@ namespace SuperTower.Runtime
             Team = new TeamService(Store);
             AutoTowers = new AutoTowerService(Store);
             Training = new CharacterTrainingService(Store);
-            Fusion = new CharacterFusionService(Store, seed);
             Recruit = new RecruitService(Store, seed);
             Save = saveService ?? new SaveService();
 
@@ -478,12 +475,6 @@ namespace SuperTower.Runtime
         {
             EnsureState();
             return Inventory.SellInscription(State, inscriptionInstanceId);
-        }
-
-        public CharacterFusionResult FuseCharacters(string firstCharacterId, string secondCharacterId)
-        {
-            EnsureState();
-            return Fusion.Fuse(State, firstCharacterId, secondCharacterId);
         }
 
         public RecruitResult RecruitSingle()

@@ -2263,27 +2263,6 @@ namespace SuperTower.Runtime.UI
             ApplyDetailActionButtonFrame(button.GetComponent<RectTransform>());
         }
 
-        private void BuildSkillRerollSection(RectTransform parent)
-        {
-            var panel = CreatePanel(parent, "SkillRerollSection", EmptyCardColor);
-            SetLayout(panel, -1f, 112f, 1f, 0f);
-            var layout = panel.gameObject.AddComponent<HorizontalLayoutGroup>();
-            layout.padding = new RectOffset(4, 4, 12, 12);
-            layout.spacing = 12f;
-            layout.childAlignment = TextAnchor.MiddleLeft;
-            layout.childControlWidth = true;
-            layout.childControlHeight = true;
-
-            var text = AddText(panel, "洗炼\n重新生成该角色技能", 26, FontStyle.Bold, TextColor, TextAnchor.MiddleLeft);
-            text.horizontalOverflow = HorizontalWrapMode.Wrap;
-            SetLayout(text.rectTransform, -1f, 84f, 1f, 0f);
-            var button = CreateCompactTextButton(panel, "洗炼", 112f, 72f, CardColor, delegate
-            {
-                AddLog("洗炼逻辑后续接入");
-            });
-            ApplyDetailActionButtonFrame(button.GetComponent<RectTransform>());
-        }
-
         private void BuildInscriptionBookWriteSection(RectTransform parent, CharacterInstance character)
         {
             var panel = CreatePanel(parent, "InscriptionBookWriteSection", EmptyCardColor);

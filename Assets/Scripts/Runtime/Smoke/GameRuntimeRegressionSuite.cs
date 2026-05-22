@@ -25,7 +25,6 @@ namespace SuperTower.Runtime.Smoke
             var result = new RuntimeRegressionResult();
             RunCase(result, "鏂版父鎴忓垵濮嬪寲", TestNewGame);
             RunCase(result, "Replica characters use fixed skills", TestBirthSkillPoolRules);
-            RunCase(result, "Character refine and fusion modes", TestCharacterRefineAndFusionModes);
             RunCase(result, "闃熶紞涓婇樀澶辫触涓嶆薄鏌撶姸鎬?", TestDeployFailureKeepsState);
             RunCase(result, "瀛樻。鍚庡疄渚?ID 涓嶉噸澶?", TestPersistentInstanceIndexes);
             RunCase(result, "灏忔€垬閾捐矾鍙墽琛?", TestMonsterBattle);
@@ -129,33 +128,6 @@ namespace SuperTower.Runtime.Smoke
                     Require(skillId.StartsWith("skill_sw_", StringComparison.Ordinal), "模板技能必须来自魔灵复刻：" + skillId);
                 }
             }
-        }
-
-        private void TestCharacterRefineAndFusionModes()
-        {
-            var runtime = CreateRuntime();
-            var state = runtime.StartNewGame();
-            var firstWaterDefense = CreateManualCharacter(state, "char_sw_light_vagabond", 0, "Front", 1);
-            var secondWaterDefense = CreateManualCharacter(state, "char_sw_light_vagabond", 0, "Front", 2);
-            state.Characters.Add(firstWaterDefense);
-            state.Characters.Add(secondWaterDefense);
-
-            var refine = runtime.FuseCharacters(firstWaterDefense.InstanceId, secondWaterDefense.InstanceId);
-            Require(refine.Success, "相同英雄合成应成功进入洗炼");
-            Require(refine.Mode == "Refine", "相同英雄合成模式应为 Refine");
-            Require(refine.NewCharacter.Level == 1 && refine.NewCharacter.TeamSlot == 0, "洗炼结果应重置为 1 级且不上阵");
-            Require(refine.NewCharacter.ModelId == "char_sw_light_vagabond", "洗炼结果应保持同一角色模板");
-
-            var waterAttack = CreateManualCharacter(state, "char_sw_water_phoenix", 0, "Back", 1);
-            var windSupport = CreateManualCharacter(state, "char_sw_wind_griffon", 0, "Back", 2);
-            state.Characters.Add(waterAttack);
-            state.Characters.Add(windSupport);
-
-            var fusion = runtime.FuseCharacters(waterAttack.InstanceId, windSupport.InstanceId);
-            Require(fusion.Success, "不同英雄合成应成功进入融合");
-            Require(fusion.Mode == "Fusion", "不同英雄合成模式应为 Fusion");
-            Require(fusion.NewCharacter.Level == 1 && fusion.NewCharacter.TeamSlot == 0, "融合结果应重置为 1 级且不上阵");
-            Require(fusion.NewCharacter.Aptitudes.Hp > 0f && fusion.NewCharacter.BaseStats.Hp > 0, "融合结果应重新计算满级目标属性和1级基础属性");
         }
 
         private void TestDeployFailureKeepsState()
