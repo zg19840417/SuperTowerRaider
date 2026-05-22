@@ -110,24 +110,64 @@ namespace SuperTower.Runtime.Characters
             }
 
             var level = character.GetSkillLevel(skillId);
-            if (!IsThirdSkill(character, skillId) || !HasActiveSkill3InscriptionBonus(character))
-            {
-                return level;
-            }
-
-            return Math.Min(RuntimeGameRules.MaxSkillLevel, level + 1);
+            return Math.Min(RuntimeGameRules.MaxSkillLevel, level + GetActiveSkillLevelInscriptionBonus(character, skillId));
         }
 
         public static bool HasActiveSkill3InscriptionBonus(CharacterInstance character)
         {
-            return false;
+            return character != null && GetActiveSkillLevelInscriptionBonus(character, character.SkillIds != null && character.SkillIds.Length >= 3 ? character.SkillIds[2] : string.Empty) > 0;
         }
 
-        private static bool IsThirdSkill(CharacterInstance character, string skillId)
+        public static bool HasActiveSkillLevelInscriptionBonus(CharacterInstance character, string skillId)
         {
-            return character.SkillIds != null
-                && character.SkillIds.Length >= 3
-                && string.Equals(character.SkillIds[2], skillId, StringComparison.Ordinal);
+            return GetActiveSkillLevelInscriptionBonus(character, skillId) > 0;
+        }
+
+        private static int GetActiveSkillLevelInscriptionBonus(CharacterInstance character, string skillId)
+        {
+            var skillIndex = GetSkillIndex(character, skillId);
+            if (skillIndex <= 0 || character.InscriptionSlots == null)
+            {
+                return 0;
+            }
+
+            var expectedEffectId = "Skill" + skillIndex + "LevelPlus";
+            var familyId = FamilyPrestigeService.GetFamilyId(character.ModelId);
+            var bonus = 0;
+            foreach (var slot in character.InscriptionSlots)
+            {
+                if (slot == null
+                    || string.IsNullOrWhiteSpace(slot.InscriptionInstanceId)
+                    || !string.Equals(slot.SpecialEffectId, expectedEffectId, StringComparison.Ordinal)
+                    || slot.SpecialEffectValue <= 0f
+                    || !string.Equals(slot.BonusConditionType, "Family", StringComparison.Ordinal)
+                    || !string.Equals(slot.BonusConditionValue, familyId, StringComparison.Ordinal))
+                {
+                    continue;
+                }
+
+                bonus += Math.Max(1, (int)Math.Round(slot.SpecialEffectValue));
+            }
+
+            return bonus;
+        }
+
+        private static int GetSkillIndex(CharacterInstance character, string skillId)
+        {
+            if (character == null || character.SkillIds == null || string.IsNullOrWhiteSpace(skillId))
+            {
+                return 0;
+            }
+
+            for (var i = 0; i < character.SkillIds.Length; i++)
+            {
+                if (string.Equals(character.SkillIds[i], skillId, StringComparison.Ordinal))
+                {
+                    return i + 1;
+                }
+            }
+
+            return 0;
         }
 
         public static int GetUnlockedInscriptionSlots(int characterLevel)

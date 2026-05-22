@@ -15,6 +15,7 @@ namespace SuperTower.Runtime.Characters
         public int CritDamage;
         public int Accuracy;
         public int Resistance;
+        public int ElementAdvantage;
 
         public CharacterStats(int hp, int atk, int spd)
             : this(hp, atk, 0, spd, 0, 0, 0, 0)
@@ -36,6 +37,7 @@ namespace SuperTower.Runtime.Characters
             CritDamage = critDamage;
             Accuracy = accuracy;
             Resistance = resistance;
+            ElementAdvantage = 0;
         }
 
         public static CharacterStats operator +(CharacterStats left, CharacterStats right)
@@ -48,7 +50,10 @@ namespace SuperTower.Runtime.Characters
                 left.CritRate + right.CritRate,
                 left.CritDamage + right.CritDamage,
                 left.Accuracy + right.Accuracy,
-                left.Resistance + right.Resistance);
+                left.Resistance + right.Resistance)
+            {
+                ElementAdvantage = left.ElementAdvantage + right.ElementAdvantage,
+            };
         }
     }
 

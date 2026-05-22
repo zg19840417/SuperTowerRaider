@@ -609,7 +609,7 @@ namespace SuperTower.Runtime.Smoke
 
             Require(battle.Logs.Count > 0, "鍏冪礌鎴樻枟搴斾骇鐢熻鍔ㄦ棩蹇?");
             Require(battle.Logs[0].TargetChanges.Count > 0, "鍏冪礌鎴樻枟搴斾骇鐢熶激瀹虫棩蹇?");
-            Require(battle.Logs[0].TargetChanges[0].Value >= 104 && battle.Logs[0].TargetChanges[0].Value <= 156, "水打火应在 130% 伤害基础上 0.8~1.2 浮动");
+            Require(battle.Logs[0].TargetChanges[0].Value >= 96 && battle.Logs[0].TargetChanges[0].Value <= 144, "水打火应在 120% 伤害基础上 0.8~1.2 浮动");
         }
 
         private void TestDefenseProfessionHasNoBlockMitigation()

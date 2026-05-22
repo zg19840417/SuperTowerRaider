@@ -2,7 +2,7 @@
   {
     "sheet": "LanguageText",
     "file": "language_text.json",
-    "rows": 14925
+    "rows": 13968
   },
   {
     "sheet": "GlobalConfig",
@@ -67,7 +67,7 @@
   {
     "sheet": "InscriptionBook",
     "file": "inscription_book.json",
-    "rows": 840
+    "rows": 360
   },
   {
     "sheet": "InscriptionResonance",
@@ -142,7 +142,7 @@
   {
     "sheet": "DropTable",
     "file": "drop_table.json",
-    "rows": 121355
+    "rows": 67685
   },
   {
     "sheet": "InitialPlayerData",

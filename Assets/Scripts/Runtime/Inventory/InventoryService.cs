@@ -274,12 +274,13 @@ namespace SuperTower.Runtime.Inventory
                 SubStat4 = string.Empty,
                 SubValue4 = 0f,
                 SubTier4 = string.Empty,
-                RuneRarity = RollRuneRarity(),
+                RuneRarity = QualityAffixTier(template.QualityId),
                 UpgradeLevel = 0,
                 SlotNumber = template.SlotNumber,
             };
 
             RollStructuredAffixes(template, inscription);
+            RollConditionAndSpecialEffect(template, inscription);
             return inscription;
         }
 
@@ -291,24 +292,63 @@ namespace SuperTower.Runtime.Inventory
             }
 
             var quality = template.QualityId ?? string.Empty;
-            var usedStats = new List<string>();
-            var rolledMain = RollRuneMainStatValue(quality, inscription.MainStat);
+            var rolledMain = RollBaseAffixValue(quality, inscription.MainStat);
             inscription.MainValue = rolledMain.Value;
             inscription.MainTier = "MAIN";
-            usedStats.Add(inscription.MainStat);
 
-            var subCount = InitialRuneSubStatCount(inscription.RuneRarity);
-            for (var index = 1; index <= subCount; index++)
+            var affixCount = AdditionalAffixCount(quality);
+            if (affixCount >= 1)
             {
-                var subStat = RollSecondaryAffixStat(usedStats);
-                var rolledSub = RollInscriptionStatValue(quality, subStat);
-                SetSubStat(inscription, index, subStat, rolledSub.Value, rolledSub.Tier);
-                usedStats.Add(subStat);
+                var stat = RollAffixFromPool(GetAffixPool(template.SlotNumber, "Global"));
+                var rolled = RollInscriptionStatValue(quality, stat);
+                SetSubStat(inscription, 1, stat, rolled.Value, "Global");
+            }
+
+            if (affixCount >= 2)
+            {
+                var profession = RollProfession();
+                var stat = RollAffixFromPool(GetAffixPool(template.SlotNumber, "Profession"));
+                var rolled = RollInscriptionStatValue(quality, stat);
+                SetSubStat(inscription, 2, stat, rolled.Value, "Profession:" + profession);
+            }
+
+            if (affixCount >= 3)
+            {
+                var element = RollElement();
+                var stat = RollAffixFromPool(GetAffixPool(template.SlotNumber, "Element"));
+                var rolled = RollInscriptionStatValue(quality, stat);
+                SetSubStat(inscription, 3, stat, rolled.Value, "Element:" + element);
             }
         }
 
         private void RollConditionAndSpecialEffect(InscriptionBookRecord template, InscriptionInstance inscription)
         {
+            if (template == null || inscription == null || !string.Equals(template.QualityId, "UR", StringComparison.Ordinal))
+            {
+                return;
+            }
+
+            var skillIndex = SkillIndexForSlot(template.SlotNumber);
+            if (skillIndex <= 0)
+            {
+                return;
+            }
+
+            var familyId = RollFamilyForUrSlot(template.SlotNumber, skillIndex);
+            if (string.IsNullOrWhiteSpace(familyId))
+            {
+                familyId = RollPlayerFamilyId();
+            }
+
+            if (string.IsNullOrWhiteSpace(familyId))
+            {
+                return;
+            }
+
+            inscription.BonusConditionType = "Family";
+            inscription.BonusConditionValue = familyId;
+            inscription.SpecialEffectId = "Skill" + skillIndex + "LevelPlus";
+            inscription.SpecialEffectValue = 1f;
         }
 
         private string RollPlayerFamilyId()
@@ -329,6 +369,52 @@ namespace SuperTower.Runtime.Inventory
             }
 
             return candidates.Count == 0 ? string.Empty : candidates[random.Next(candidates.Count)];
+        }
+
+        private string RollFamilyForUrSlot(int slotNumber, int skillIndex)
+        {
+            var candidates = new List<string>();
+            foreach (var model in store.CharacterModels)
+            {
+                if (model == null || !model.Enabled || !model.PlayerObtainable || model.IsMonster)
+                {
+                    continue;
+                }
+
+                var familyId = FamilyPrestigeService.GetFamilyId(model.Id);
+                if (string.IsNullOrWhiteSpace(familyId) || candidates.Contains(familyId))
+                {
+                    continue;
+                }
+
+                if (GetFixedUrSkillSlotForFamily(familyId, skillIndex) == slotNumber)
+                {
+                    candidates.Add(familyId);
+                }
+            }
+
+            return candidates.Count == 0 ? string.Empty : candidates[random.Next(candidates.Count)];
+        }
+
+        public static int GetFixedUrSkillSlotForFamily(string familyId, int skillIndex)
+        {
+            var first = skillIndex <= 1 ? 1 : skillIndex == 2 ? 3 : 5;
+            var second = first + 1;
+            var hash = 17;
+            var text = (familyId ?? string.Empty) + "#" + skillIndex;
+            for (var i = 0; i < text.Length; i++)
+            {
+                hash = hash * 31 + text[i];
+            }
+
+            return (hash & 1) == 0 ? first : second;
+        }
+
+        private static int SkillIndexForSlot(int slotNumber)
+        {
+            if (slotNumber <= 2) return 1;
+            if (slotNumber <= 4) return 2;
+            return slotNumber <= 6 ? 3 : 0;
         }
 
         private static string ResolveMainAffixStat(InscriptionBookRecord template)
@@ -365,6 +451,52 @@ namespace SuperTower.Runtime.Inventory
             }
 
             return pool.Count == 0 ? "AtkPercent" : pool[random.Next(pool.Count)];
+        }
+
+        private static IReadOnlyList<string> GetAffixPool(int slotNumber, string scope)
+        {
+            var group = slotNumber <= 2 ? 1 : slotNumber <= 4 ? 3 : 5;
+            if (group == 1)
+            {
+                if (scope == "Profession") return new[] { "Resistance", "CritDamage", "HpPercent", "AtkPercent" };
+                if (scope == "Element") return new[] { "Resistance", "CritDamage", "HpPercent", "AtkPercent", "ElementAdvantage" };
+                return new[] { "HpPercent", "AtkPercent" };
+            }
+
+            if (group == 3)
+            {
+                if (scope == "Profession") return new[] { "CritRate", "CritDamage", "AtkPercent", "SpdFlat" };
+                if (scope == "Element") return new[] { "CritRate", "CritDamage", "AtkPercent", "SpdFlat", "ElementAdvantage" };
+                return new[] { "AtkPercent", "SpdFlat" };
+            }
+
+            if (scope == "Profession") return new[] { "Accuracy", "CritDamage", "SpdFlat", "HpPercent" };
+            if (scope == "Element") return new[] { "Accuracy", "CritDamage", "SpdFlat", "HpPercent", "ElementAdvantage" };
+            return new[] { "SpdFlat", "HpPercent" };
+        }
+
+        private string RollAffixFromPool(IReadOnlyList<string> pool)
+        {
+            return pool == null || pool.Count == 0 ? "HpPercent" : pool[random.Next(pool.Count)];
+        }
+
+        private string RollProfession()
+        {
+            var values = new[] { "Defense", "Attack", "Support" };
+            return values[random.Next(values.Length)];
+        }
+
+        private string RollElement()
+        {
+            var values = new[]
+            {
+                RuntimeGameRules.ElementWater,
+                RuntimeGameRules.ElementFire,
+                RuntimeGameRules.ElementWind,
+                RuntimeGameRules.ElementLight,
+                RuntimeGameRules.ElementDark,
+            };
+            return values[random.Next(values.Length)];
         }
 
         private static string RollMainStatForSlot(int slotNumber)
@@ -501,9 +633,9 @@ namespace SuperTower.Runtime.Inventory
             return (RollValue(range.Min, range.Max, 0.001f), range.Tier);
         }
 
-        private (float Value, string Tier) RollRuneMainStatValue(string qualityId, string stat)
+        private (float Value, string Tier) RollBaseAffixValue(string qualityId, string stat)
         {
-            return (GetRuneMainStatValue(qualityId, stat, 0), "MAIN");
+            return (GetBaseAffixValue(qualityId, stat, 0), "MAIN");
         }
 
         private void UpgradeInscriptionInstance(InscriptionInstance inscription)
@@ -515,49 +647,7 @@ namespace SuperTower.Runtime.Inventory
 
             var nextLevel = Math.Max(0, Math.Min(15, inscription.UpgradeLevel + 1));
             inscription.UpgradeLevel = nextLevel;
-            inscription.MainValue = GetRuneMainStatValue(inscription.QualityId, inscription.MainStat, nextLevel);
-            ApplyRuneSubStatUpgrade(inscription.QualityId, inscription.MainStat, nextLevel, GetSubStatCount(inscription), GetSubStat, SetSubStatValue);
-
-            string GetSubStat(int index)
-            {
-                switch (index)
-                {
-                    case 1: return inscription.SubStat1;
-                    case 2: return inscription.SubStat2;
-                    case 3: return inscription.SubStat3;
-                    case 4: return inscription.SubStat4;
-                    default: return string.Empty;
-                }
-            }
-
-            void SetSubStatValue(int index, string stat, float addValue, string tier, bool append)
-            {
-                if (append)
-                {
-                    SetSubStat(inscription, index, stat, addValue, tier);
-                    return;
-                }
-
-                switch (index)
-                {
-                    case 1:
-                        inscription.SubValue1 += addValue;
-                        inscription.SubTier1 = tier;
-                        break;
-                    case 2:
-                        inscription.SubValue2 += addValue;
-                        inscription.SubTier2 = tier;
-                        break;
-                    case 3:
-                        inscription.SubValue3 += addValue;
-                        inscription.SubTier3 = tier;
-                        break;
-                    case 4:
-                        inscription.SubValue4 += addValue;
-                        inscription.SubTier4 = tier;
-                        break;
-                }
-            }
+            inscription.MainValue = GetBaseAffixValue(inscription.QualityId, inscription.MainStat, nextLevel);
         }
 
         private void UpgradeEquippedInscription(InscriptionSlotState slot)
@@ -569,128 +659,29 @@ namespace SuperTower.Runtime.Inventory
 
             var nextLevel = Math.Max(0, Math.Min(15, slot.UpgradeLevel + 1));
             slot.UpgradeLevel = nextLevel;
-            slot.MainValue = GetRuneMainStatValue(slot.QualityId, slot.MainStat, nextLevel);
-            ApplyRuneSubStatUpgrade(slot.QualityId, slot.MainStat, nextLevel, GetSubStatCount(slot), GetSubStat, SetSubStatValue);
-
-            string GetSubStat(int index)
-            {
-                switch (index)
-                {
-                    case 1: return slot.SubStat1;
-                    case 2: return slot.SubStat2;
-                    case 3: return slot.SubStat3;
-                    case 4: return slot.SubStat4;
-                    default: return string.Empty;
-                }
-            }
-
-            void SetSubStatValue(int index, string stat, float addValue, string tier, bool append)
-            {
-                if (append)
-                {
-                    SetSubStat(slot, index, stat, addValue, tier);
-                    return;
-                }
-
-                switch (index)
-                {
-                    case 1:
-                        slot.SubValue1 += addValue;
-                        slot.SubTier1 = tier;
-                        break;
-                    case 2:
-                        slot.SubValue2 += addValue;
-                        slot.SubTier2 = tier;
-                        break;
-                    case 3:
-                        slot.SubValue3 += addValue;
-                        slot.SubTier3 = tier;
-                        break;
-                    case 4:
-                        slot.SubValue4 += addValue;
-                        slot.SubTier4 = tier;
-                        break;
-                }
-            }
-        }
-
-        private void ApplyRuneSubStatUpgrade(string qualityId, string mainStat, int upgradeLevel, int existingCount, Func<int, string> getSubStat, Action<int, string, float, string, bool> setSubStat)
-        {
-            if (upgradeLevel != 3 && upgradeLevel != 6 && upgradeLevel != 9 && upgradeLevel != 12)
-            {
-                return;
-            }
-
-            existingCount = Math.Max(0, Math.Min(4, existingCount));
-            if (existingCount < 4)
-            {
-                var usedStats = new List<string>();
-                if (!string.IsNullOrWhiteSpace(mainStat))
-                {
-                    usedStats.Add(mainStat);
-                }
-
-                for (var index = 1; index <= existingCount; index++)
-                {
-                    var stat = getSubStat(index);
-                    if (!string.IsNullOrWhiteSpace(stat))
-                    {
-                        usedStats.Add(stat);
-                    }
-                }
-
-                var newStat = RollSecondaryAffixStat(usedStats);
-                var rolled = RollInscriptionStatValue(qualityId, newStat);
-                setSubStat(existingCount + 1, newStat, rolled.Value, rolled.Tier, true);
-                return;
-            }
-
-            var targetIndex = random.Next(1, existingCount + 1);
-            var targetStat = getSubStat(targetIndex);
-            if (string.IsNullOrWhiteSpace(targetStat))
-            {
-                return;
-            }
-
-            var roll = RollInscriptionStatValue(qualityId, targetStat);
-            setSubStat(targetIndex, targetStat, roll.Value, roll.Tier, false);
+            slot.MainValue = GetBaseAffixValue(slot.QualityId, slot.MainStat, nextLevel);
         }
 
         private (float Min, float Max, string Tier) RollInscriptionTierRange(string qualityId, string stat)
         {
-            var range = GetRuneSubStatRollRange(qualityId, stat);
+            var range = GetAffixRollRange(stat);
             return (range.Min, range.Max, "ROLL");
         }
 
-        private static (float Min, float Max) GetRuneSubStatRollRange(string qualityId, string stat)
+        private static (float Min, float Max) GetAffixRollRange(string stat)
         {
-            var stars = RuneStarsForQuality(qualityId);
-            switch (stat)
-            {
-                case "SpdFlat":
-                    return stars >= 6 ? (4f, 6f) : stars >= 5 ? (3f, 5f) : stars >= 4 ? (3f, 4f) : stars >= 3 ? (2f, 3f) : (1f, 2f);
-                case "CritRate":
-                    return stars >= 6 ? (0.04f, 0.06f) : stars >= 5 ? (0.03f, 0.05f) : stars >= 4 ? (0.03f, 0.04f) : stars >= 3 ? (0.02f, 0.03f) : (0.01f, 0.02f);
-                case "CritDamage":
-                    return stars >= 6 ? (0.04f, 0.07f) : stars >= 5 ? (0.03f, 0.06f) : stars >= 4 ? (0.03f, 0.05f) : stars >= 3 ? (0.02f, 0.04f) : (0.01f, 0.03f);
-                case "Accuracy":
-                case "Resistance":
-                    return stars >= 6 ? (0.04f, 0.08f) : stars >= 5 ? (0.03f, 0.07f) : stars >= 4 ? (0.03f, 0.06f) : stars >= 3 ? (0.02f, 0.05f) : (0.01f, 0.04f);
-                default:
-                    return stars >= 6 ? (0.05f, 0.08f) : stars >= 5 ? (0.04f, 0.07f) : stars >= 4 ? (0.03f, 0.06f) : stars >= 3 ? (0.02f, 0.05f) : (0.01f, 0.04f);
-            }
+            return stat == "SpdFlat" ? (1f, 8f) : (0.01f, 0.10f);
         }
 
         private static float GetRuneMainStatMaxValue(string qualityId, string stat)
         {
-            return GetRuneMainStatValue(qualityId, stat, 15);
+            return GetBaseAffixValue(qualityId, stat, 15);
         }
 
-        private static float GetRuneMainStatValue(string qualityId, string stat, int upgradeLevel)
+        private static float GetBaseAffixValue(string qualityId, string stat, int upgradeLevel)
         {
-            var stars = RuneStarsForQuality(qualityId);
             var level = Math.Max(0, Math.Min(15, upgradeLevel));
-            var bounds = GetRuneMainStatBounds(stars, stat);
+            var bounds = GetBaseAffixBounds(qualityId, stat);
             if (level <= 0)
             {
                 return bounds.Min;
@@ -705,72 +696,20 @@ namespace SuperTower.Runtime.Inventory
             return stat == "SpdFlat" ? (float)Math.Round(value, MidpointRounding.AwayFromZero) : RoundToStep(value, 0.001f);
         }
 
-        private static (float Min, float Max) GetRuneMainStatBounds(int stars, string stat)
+        private static (float Min, float Max) GetBaseAffixBounds(string qualityId, string stat)
         {
+            var qualityScale = QualitySortValue(qualityId);
             if (stat == "SpdFlat")
             {
-                switch (stars)
-                {
-                    case 6: return (7f, 42f);
-                    case 5: return (5f, 39f);
-                    case 4: return (4f, 30f);
-                    case 3: return (3f, 25f);
-                    case 2: return (2f, 19f);
-                    default: return (1f, 18f);
-                }
+                return (qualityScale, qualityScale * 4f);
             }
 
-            if (stat == "CritRate")
-            {
-                switch (stars)
-                {
-                    case 6: return (0.07f, 0.58f);
-                    case 5: return (0.05f, 0.47f);
-                    case 4: return (0.04f, 0.41f);
-                    case 3: return (0.03f, 0.37f);
-                    case 2: return (0.02f, 0.20f);
-                    default: return (0.01f, 0.18f);
-                }
-            }
-
-            if (stat == "CritDamage")
-            {
-                switch (stars)
-                {
-                    case 6: return (0.11f, 0.80f);
-                    case 5: return (0.08f, 0.65f);
-                    case 4: return (0.06f, 0.58f);
-                    case 3: return (0.04f, 0.43f);
-                    case 2: return (0.03f, 0.37f);
-                    default: return (0.02f, 0.20f);
-                }
-            }
-
-            if (stat == "Accuracy" || stat == "Resistance")
-            {
-                switch (stars)
-                {
-                    case 6: return (0.12f, 0.64f);
-                    case 5: return (0.09f, 0.51f);
-                    case 4: return (0.06f, 0.44f);
-                    case 3: return (0.04f, 0.38f);
-                    case 2: return (0.02f, 0.20f);
-                    default: return (0.01f, 0.18f);
-                }
-            }
-
-            switch (stars)
-            {
-                case 6: return (0.11f, 0.63f);
-                case 5: return (0.08f, 0.51f);
-                case 4: return (0.05f, 0.43f);
-                case 3: return (0.04f, 0.38f);
-                case 2: return (0.02f, 0.20f);
-                default: return (0.01f, 0.18f);
-            }
+            var min = 0.02f + qualityScale * 0.005f;
+            var max = 0.06f + qualityScale * 0.025f;
+            return (RoundToStep(min, 0.001f), RoundToStep(max, 0.001f));
         }
 
-        private static int RuneStarsForQuality(string qualityId)
+        private static int QualitySortValue(string qualityId)
         {
             switch (qualityId)
             {
@@ -783,26 +722,23 @@ namespace SuperTower.Runtime.Inventory
             }
         }
 
-        private string RollRuneRarity()
+        private static int AdditionalAffixCount(string qualityId)
         {
-            var roll = random.Next(1000);
-            if (roll < 40) return "Legend";
-            if (roll < 160) return "Hero";
-            if (roll < 410) return "Rare";
-            if (roll < 700) return "Magic";
-            return "Normal";
-        }
-
-        private static int InitialRuneSubStatCount(string rarity)
-        {
-            switch (rarity)
+            switch (qualityId)
             {
-                case "Legend": return 4;
-                case "Hero": return 3;
-                case "Rare": return 2;
-                case "Magic": return 1;
+                case "R": return 1;
+                case "SR": return 2;
+                case "SSR":
+                case "UR":
+                case "LE":
+                    return 3;
                 default: return 0;
             }
+        }
+
+        private static string QualityAffixTier(string qualityId)
+        {
+            return "Affix" + AdditionalAffixCount(qualityId);
         }
 
         private static void SetSubStat(InscriptionInstance inscription, int index, string stat, float value, string tier)
@@ -900,7 +836,7 @@ namespace SuperTower.Runtime.Inventory
 
         public static int CalculateRuneUpgradeGoldCost(string qualityId, int targetLevel)
         {
-            var stars = RuneStarsForQuality(qualityId);
+            var stars = QualitySortValue(qualityId);
             var level = Math.Max(1, Math.Min(15, targetLevel));
             var starScale = stars * stars;
             var levelScale = new[]

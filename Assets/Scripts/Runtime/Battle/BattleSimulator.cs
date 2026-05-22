@@ -13,6 +13,7 @@ namespace SuperTower.Runtime.Battle
         private const float ActionGaugeThreshold = 1000f;
         private const float BasicAttackPower = 1f / 3f;
         private const float ComboHitPowerMultiplier = 0.7f;
+        private const float ElementAdvantageBaseRatio = 0.20f;
         private readonly GameDataStore store;
         private readonly CharacterAttributeCalculator attributeCalculator;
         private Random random;
@@ -931,17 +932,15 @@ namespace SuperTower.Runtime.Battle
             if (IsElementAdvantage(attackerElement, targetElement))
             {
                 var extra = attackerMastery == null || targetFlying != null ? 0f : attackerMastery.Power;
-                return 1.3f + extra;
+                var gearBonus = Math.Max(0f, attacker == null ? 0f : attacker.BaseFinalStats.ElementAdvantage / 100f);
+                return 1f + ElementAdvantageBaseRatio * (1f + gearBonus) + extra;
             }
 
             if (IsElementAdvantage(targetElement, attackerElement))
             {
-                if (targetMastery == null)
-                {
-                    return 0.7f;
-                }
-
-                return 0.7f - Math.Max(0f, targetMastery.Power);
+                var gearBonus = Math.Max(0f, target == null ? 0f : target.BaseFinalStats.ElementAdvantage / 100f);
+                var masteryReduction = targetMastery == null ? 0f : Math.Max(0f, targetMastery.Power);
+                return Math.Max(0.05f, 1f - ElementAdvantageBaseRatio * (1f + gearBonus) - masteryReduction);
             }
 
             return 1f;

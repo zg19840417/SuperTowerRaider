@@ -257,7 +257,7 @@ namespace SuperTower.Runtime.UI
                 : element == "Wind" ? "水"
                 : element == "Light" ? "暗"
                 : "光";
-            return "攻击" + target + "属性目标：+30%伤害\n受" + target + "属性目标攻击：-30%伤害";
+            return "攻击" + target + "属性目标：+20%伤害\n受" + target + "属性目标攻击：-20%伤害";
         }
 
         private string ProfessionInnateDescription(string profession)

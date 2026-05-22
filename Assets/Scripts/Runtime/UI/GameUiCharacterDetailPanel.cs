@@ -871,7 +871,7 @@ namespace SuperTower.Runtime.UI
             layout.childForceExpandWidth = true;
             layout.childForceExpandHeight = false;
 
-            var cap = selectedCharacterDetailSkillIndex == 2 && CharacterSkillService.HasActiveSkill3InscriptionBonus(character)
+            var cap = CharacterSkillService.HasActiveSkillLevelInscriptionBonus(character, selectedCharacterDetailInfoId)
                 ? RuntimeGameRules.MaxSkillLevel
                 : Math.Max(0, CharacterSkillService.GetSkillLevelCap(character.Level, selectedCharacterDetailSkillIndex));
             var level = Mathf.Clamp(CharacterSkillService.GetEffectiveSkillLevel(character, selectedCharacterDetailInfoId), 0, cap);
@@ -1598,7 +1598,7 @@ namespace SuperTower.Runtime.UI
                 AddDetailCellSelectedState(card);
             }
 
-            var cap = character == null ? 0 : index == 2 && CharacterSkillService.HasActiveSkill3InscriptionBonus(character)
+            var cap = character == null ? 0 : CharacterSkillService.HasActiveSkillLevelInscriptionBonus(character, skillId)
                 ? RuntimeGameRules.MaxSkillLevel
                 : Math.Max(0, CharacterSkillService.GetSkillLevelCap(character.Level, index));
             var level = character == null || string.IsNullOrWhiteSpace(skillId) ? 0 : Mathf.Clamp(CharacterSkillService.GetEffectiveSkillLevel(character, skillId), 0, cap);
@@ -2023,7 +2023,7 @@ namespace SuperTower.Runtime.UI
         {
             if (selectedCharacterDetailInfoKind == "CharacterSkill")
             {
-                var cap = selectedCharacterDetailSkillIndex == 2 && CharacterSkillService.HasActiveSkill3InscriptionBonus(character)
+                var cap = CharacterSkillService.HasActiveSkillLevelInscriptionBonus(character, selectedCharacterDetailInfoId)
                     ? RuntimeGameRules.MaxSkillLevel
                     : Math.Max(0, CharacterSkillService.GetSkillLevelCap(character.Level, selectedCharacterDetailSkillIndex));
                 var level = Mathf.Clamp(CharacterSkillService.GetEffectiveSkillLevel(character, selectedCharacterDetailInfoId), 0, cap);
@@ -2176,7 +2176,7 @@ namespace SuperTower.Runtime.UI
         {
             var skillId = character.SkillIds != null && skillIndex < character.SkillIds.Length ? character.SkillIds[skillIndex] : string.Empty;
             var level = string.IsNullOrWhiteSpace(skillId) ? 0 : CharacterSkillService.GetEffectiveSkillLevel(character, skillId);
-            var cap = skillIndex == 2 && CharacterSkillService.HasActiveSkill3InscriptionBonus(character)
+            var cap = CharacterSkillService.HasActiveSkillLevelInscriptionBonus(character, skillId)
                 ? RuntimeGameRules.MaxSkillLevel
                 : CharacterSkillService.GetSkillLevelCap(character.Level, skillIndex);
             var label = "技" + (skillIndex + 1) + " Lv." + level + "/" + cap + "\n自动";
@@ -2859,7 +2859,7 @@ namespace SuperTower.Runtime.UI
                 {
                     Inscription = inscription,
                     Index = index,
-                    ConditionMatched = IsInscriptionBonusConditionMatched(character, inscription),
+                    ConditionMatched = IsAnyInscriptionScopeMatched(character, inscription),
                     MatchCount = GetInscriptionRecommendedStatMatchCount(character, inscription),
                 })
                 .OrderByDescending(item => item.ConditionMatched)
@@ -2875,28 +2875,47 @@ namespace SuperTower.Runtime.UI
 
         private bool IsRecommendedInscriptionCandidate(CharacterInstance character, InscriptionInstance inscription)
         {
-            return IsInscriptionBonusConditionMatched(character, inscription)
+            return IsAnyInscriptionScopeMatched(character, inscription)
                 || GetInscriptionRecommendedStatMatchCount(character, inscription) > 0;
         }
 
-        private static bool IsInscriptionBonusConditionMatched(CharacterInstance character, InscriptionInstance inscription)
+        private static bool IsAnyInscriptionScopeMatched(CharacterInstance character, InscriptionInstance inscription)
         {
-            if (character == null
-                || inscription == null
-                || string.IsNullOrWhiteSpace(inscription.BonusConditionType)
-                || string.IsNullOrWhiteSpace(inscription.BonusConditionValue))
+            if (character == null || inscription == null)
             {
                 return false;
             }
 
-            switch (inscription.BonusConditionType)
+            return IsInscriptionScopeMatched(character, inscription.SubTier1)
+                || IsInscriptionScopeMatched(character, inscription.SubTier2)
+                || IsInscriptionScopeMatched(character, inscription.SubTier3)
+                || IsInscriptionScopeMatched(character, inscription.SubTier4)
+                || IsInscriptionScopeMatched(character, inscription.BonusConditionType + ":" + inscription.BonusConditionValue);
+        }
+
+        private static bool IsInscriptionScopeMatched(CharacterInstance character, string scope)
+        {
+            if (character == null || string.IsNullOrWhiteSpace(scope))
+            {
+                return false;
+            }
+
+            var separator = scope.IndexOf(':');
+            if (separator <= 0 || separator >= scope.Length - 1)
+            {
+                return false;
+            }
+
+            var type = scope.Substring(0, separator);
+            var value = scope.Substring(separator + 1);
+            switch (type)
             {
                 case "Profession":
-                    return string.Equals(inscription.BonusConditionValue, character.Profession, StringComparison.Ordinal);
+                    return string.Equals(value, character.Profession, StringComparison.Ordinal);
                 case "Element":
-                    return string.Equals(inscription.BonusConditionValue, character.Element, StringComparison.Ordinal);
+                    return string.Equals(value, character.Element, StringComparison.Ordinal);
                 case "Family":
-                    return string.Equals(inscription.BonusConditionValue, FamilyPrestigeService.GetFamilyId(character.ModelId), StringComparison.Ordinal);
+                    return string.Equals(value, FamilyPrestigeService.GetFamilyId(character.ModelId), StringComparison.Ordinal);
                 default:
                     return false;
             }

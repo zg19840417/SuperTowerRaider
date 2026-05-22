@@ -614,7 +614,7 @@ namespace SuperTower.Runtime.UI
 
             if (!string.IsNullOrWhiteSpace(inscription.SubStat3))
             {
-                parts.Add(FormatInscriptionStatWithTier(inscription.SubStat3, inscription.SubValue3, inscription.SubTier3));
+                parts.Add(FormatInscriptionStatWithTier(inscription.SubStat3, inscription.SubValue3, inscription.SubTier3) + FormatInscriptionConditionSuffix(inscription, 3));
             }
 
             if (!string.IsNullOrWhiteSpace(inscription.SubStat4))
@@ -690,7 +690,7 @@ namespace SuperTower.Runtime.UI
                 return lines;
             }
 
-            lines.Add("+" + Math.Max(0, inscription.UpgradeLevel) + "  " + FormatRuneRarity(inscription.RuneRarity));
+            lines.Add("+" + Math.Max(0, inscription.UpgradeLevel) + "  " + FormatRuneRarityText(inscription.RuneRarity));
 
             if (!string.IsNullOrWhiteSpace(inscription.MainStat))
             {
@@ -709,7 +709,7 @@ namespace SuperTower.Runtime.UI
 
             if (!string.IsNullOrWhiteSpace(inscription.SubStat3))
             {
-                lines.Add(FormatInscriptionStatWithTier(inscription.SubStat3, inscription.SubValue3, inscription.SubTier3));
+                lines.Add(FormatInscriptionStatWithTier(inscription.SubStat3, inscription.SubValue3, inscription.SubTier3) + FormatInscriptionConditionSuffix(inscription, 3));
             }
 
             if (!string.IsNullOrWhiteSpace(inscription.SubStat4))
@@ -720,10 +720,14 @@ namespace SuperTower.Runtime.UI
             return lines;
         }
 
-        private static string FormatRuneRarity(string rarity)
+        private string FormatRuneRarityText(string rarity)
         {
             switch (rarity)
             {
+                case "Affix0": return Tr("TXT_INSCRIPTION_AFFIX_COUNT_0");
+                case "Affix1": return Tr("TXT_INSCRIPTION_AFFIX_COUNT_1");
+                case "Affix2": return Tr("TXT_INSCRIPTION_AFFIX_COUNT_2");
+                case "Affix3": return Tr("TXT_INSCRIPTION_AFFIX_COUNT_3");
                 case "Legend": return "传说";
                 case "Hero": return "英雄";
                 case "Rare": return "稀有";
@@ -879,17 +883,17 @@ namespace SuperTower.Runtime.UI
         {
             if (inscription == null
                 || !string.Equals(inscription.QualityId, "UR", StringComparison.Ordinal)
-                || !string.Equals(inscription.SpecialEffectId, "Skill3LevelPlus", StringComparison.Ordinal)
+                || ResolveSkillPlusIndex(inscription.SpecialEffectId) <= 0
                 || inscription.SpecialEffectValue <= 0f)
             {
                 return string.Empty;
             }
 
+            var skillIndex = ResolveSkillPlusIndex(inscription.SpecialEffectId);
             var active = inscription.EquippedCharacter != null
                 && string.Equals(inscription.BonusConditionType, "Family", StringComparison.Ordinal)
                 && string.Equals(inscription.BonusConditionValue, FamilyPrestigeService.GetFamilyId(inscription.EquippedCharacter.ModelId), StringComparison.Ordinal);
-            return Lang("TXT_INSCRIPTION_SPECIAL_LIMITED", "限定：") + FormatFamilyName(inscription.BonusConditionValue)
-                + Lang("TXT_INSCRIPTION_SPECIAL_SKILL3_PLUS", "  特效：3号技能等级+1")
+            return ColorText(FormatSkillLevelPlusSpecialText(FormatFamilyName(inscription.BonusConditionValue), skillIndex, inscription.SpecialEffectValue), new Color(1f, 0.25f, 0.82f, 1f))
                 + (inscription.EquippedCharacter == null ? string.Empty : active ? Lang("TXT_INSCRIPTION_CONDITION_ACTIVE", "（已激活）") : Lang("TXT_INSCRIPTION_CONDITION_INACTIVE", "（未激活）"));
         }
 
@@ -1020,7 +1024,7 @@ namespace SuperTower.Runtime.UI
 
                 if (!string.IsNullOrWhiteSpace(slot.SubStat3))
                 {
-                    lines.Add(FormatInscriptionStatWithTier(slot.SubStat3, slot.SubValue3, slot.SubTier3));
+                    lines.Add(FormatInscriptionStatWithTier(slot.SubStat3, slot.SubValue3, slot.SubTier3) + FormatInscriptionConditionSuffix(character, slot, 3));
                 }
 
                 if (!string.IsNullOrWhiteSpace(slot.SubStat4))
@@ -1132,6 +1136,20 @@ namespace SuperTower.Runtime.UI
             }
         }
 
+        private static string ColorText(string text, Color color)
+        {
+            return "<color=#" + ColorUtility.ToHtmlStringRGB(color) + ">" + text + "</color>";
+        }
+
+        private string FormatSkillLevelPlusSpecialText(string familyName, int skillIndex, float value)
+        {
+            return string.Format(
+                Tr("TXT_INSCRIPTION_SPECIAL_SKILL_LEVEL_PLUS"),
+                familyName,
+                skillIndex,
+                Math.Max(1, Mathf.RoundToInt(value)));
+        }
+
         private string FormatInscriptionStatName(string stat)
         {
             switch (stat)
@@ -1144,6 +1162,7 @@ namespace SuperTower.Runtime.UI
                 case "CritDamage": return Tr("TXT_UI_STAT_MASTERY");
                 case "Accuracy": return "命中";
                 case "Resistance": return "抵抗";
+                case "ElementAdvantage": return Tr("TXT_UI_STAT_ELEMENT_ADVANTAGE");
                 default: return ShortId(stat);
             }
         }
@@ -1157,17 +1176,17 @@ namespace SuperTower.Runtime.UI
         {
             if (slot == null
                 || !string.Equals(slot.QualityId, "UR", StringComparison.Ordinal)
-                || !string.Equals(slot.SpecialEffectId, "Skill3LevelPlus", StringComparison.Ordinal)
+                || ResolveSkillPlusIndex(slot.SpecialEffectId) <= 0
                 || slot.SpecialEffectValue <= 0f)
             {
                 return string.Empty;
             }
 
+            var skillIndex = ResolveSkillPlusIndex(slot.SpecialEffectId);
             var active = character != null
                 && string.Equals(slot.BonusConditionType, "Family", StringComparison.Ordinal)
                 && string.Equals(slot.BonusConditionValue, FamilyPrestigeService.GetFamilyId(character.ModelId), StringComparison.Ordinal);
-            return Lang("TXT_INSCRIPTION_SPECIAL_LIMITED", "限定：") + FormatFamilyName(slot.BonusConditionValue)
-                + Lang("TXT_INSCRIPTION_SPECIAL_SKILL3_PLUS", "  特效：3号技能等级+1")
+            return ColorText(FormatSkillLevelPlusSpecialText(FormatFamilyName(slot.BonusConditionValue), skillIndex, slot.SpecialEffectValue), new Color(1f, 0.25f, 0.82f, 1f))
                 + (active ? Lang("TXT_INSCRIPTION_CONDITION_ACTIVE", "（已激活）") : Lang("TXT_INSCRIPTION_CONDITION_INACTIVE", "（未激活）"));
         }
 
@@ -1178,9 +1197,9 @@ namespace SuperTower.Runtime.UI
                 return string.Empty;
             }
 
-            var active = IsInscriptionConditionMatched(character, slot);
-            return "  " + FormatConditionLabel(slot.BonusConditionType, slot.BonusConditionValue)
-                + Lang("TXT_INSCRIPTION_CONDITION_MULTIPLY", "翻倍")
+            var scope = ParseInscriptionAffixScope(GetInscriptionAffixTier(slot, affixIndex));
+            var active = IsInscriptionConditionMatched(character, scope.Type, scope.Value);
+            return "  " + FormatConditionLabel(scope.Type, scope.Value)
                 + (active ? Lang("TXT_INSCRIPTION_CONDITION_ACTIVE", "（已激活）") : character == null ? string.Empty : Lang("TXT_INSCRIPTION_CONDITION_INACTIVE", "（未激活）"));
         }
 
@@ -1196,20 +1215,74 @@ namespace SuperTower.Runtime.UI
                 return string.Empty;
             }
 
-            var active = IsInscriptionConditionMatched(inscription.EquippedCharacter, inscription.BonusConditionType, inscription.BonusConditionValue);
-            return "  " + FormatConditionLabel(inscription.BonusConditionType, inscription.BonusConditionValue)
-                + Lang("TXT_INSCRIPTION_CONDITION_MULTIPLY", "翻倍")
+            var scope = ParseInscriptionAffixScope(GetInscriptionAffixTier(inscription, affixIndex));
+            var active = IsInscriptionConditionMatched(inscription.EquippedCharacter, scope.Type, scope.Value);
+            return "  " + FormatConditionLabel(scope.Type, scope.Value)
                 + (active ? Lang("TXT_INSCRIPTION_CONDITION_ACTIVE", "（已激活）") : inscription.EquippedCharacter == null ? string.Empty : Lang("TXT_INSCRIPTION_CONDITION_INACTIVE", "（未激活）"));
         }
 
         private static bool IsConditionalInscriptionAffix(InscriptionSlotState slot, int affixIndex)
         {
-            return false;
+            return IsScopedAffix(GetInscriptionAffixTier(slot, affixIndex));
         }
 
         private static bool IsConditionalInscriptionAffix(InscriptionDetailView inscription, int affixIndex)
         {
-            return false;
+            return IsScopedAffix(GetInscriptionAffixTier(inscription, affixIndex));
+        }
+
+        private static string GetInscriptionAffixTier(InscriptionSlotState slot, int affixIndex)
+        {
+            if (slot == null)
+            {
+                return string.Empty;
+            }
+
+            return affixIndex == 1 ? slot.SubTier1 : affixIndex == 2 ? slot.SubTier2 : affixIndex == 3 ? slot.SubTier3 : slot.SubTier4;
+        }
+
+        private static string GetInscriptionAffixTier(InscriptionDetailView inscription, int affixIndex)
+        {
+            if (inscription == null)
+            {
+                return string.Empty;
+            }
+
+            return affixIndex == 1 ? inscription.SubTier1 : affixIndex == 2 ? inscription.SubTier2 : affixIndex == 3 ? inscription.SubTier3 : inscription.SubTier4;
+        }
+
+        private static bool IsScopedAffix(string tier)
+        {
+            var scope = ParseInscriptionAffixScope(tier);
+            return !string.IsNullOrWhiteSpace(scope.Type);
+        }
+
+        private static (string Type, string Value) ParseInscriptionAffixScope(string tier)
+        {
+            if (string.IsNullOrWhiteSpace(tier))
+            {
+                return (string.Empty, string.Empty);
+            }
+
+            var trimmed = tier.Trim();
+            var separator = trimmed.IndexOf(':');
+            if (separator <= 0 || separator >= trimmed.Length - 1)
+            {
+                return (string.Empty, string.Empty);
+            }
+
+            return (trimmed.Substring(0, separator), trimmed.Substring(separator + 1));
+        }
+
+        private static int ResolveSkillPlusIndex(string specialEffectId)
+        {
+            switch (specialEffectId)
+            {
+                case "Skill1LevelPlus": return 1;
+                case "Skill2LevelPlus": return 2;
+                case "Skill3LevelPlus": return 3;
+                default: return 0;
+            }
         }
 
         private static bool IsInscriptionConditionMatched(CharacterInstance character, InscriptionSlotState slot)

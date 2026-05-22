@@ -5703,38 +5703,14 @@ def main():
         "Accuracy": "命中",
         "Resistance": "抵抗",
     }
-    rune_main_stat_values = {
-        1: {
-            "HpPercent": (0.01, 0.18), "AtkPercent": (0.01, 0.18),
-            "SpdFlat": (1, 18), "CritRate": (0.01, 0.18), "CritDamage": (0.02, 0.20),
-            "Accuracy": (0.01, 0.18), "Resistance": (0.01, 0.18),
-        },
-        2: {
-            "HpPercent": (0.02, 0.20), "AtkPercent": (0.02, 0.20),
-            "SpdFlat": (2, 19), "CritRate": (0.02, 0.20), "CritDamage": (0.03, 0.37),
-            "Accuracy": (0.02, 0.20), "Resistance": (0.02, 0.20),
-        },
-        3: {
-            "HpPercent": (0.04, 0.38), "AtkPercent": (0.04, 0.38),
-            "SpdFlat": (3, 25), "CritRate": (0.03, 0.37), "CritDamage": (0.04, 0.43),
-            "Accuracy": (0.04, 0.38), "Resistance": (0.04, 0.38),
-        },
-        4: {
-            "HpPercent": (0.05, 0.43), "AtkPercent": (0.05, 0.43),
-            "SpdFlat": (4, 30), "CritRate": (0.04, 0.41), "CritDamage": (0.06, 0.58),
-            "Accuracy": (0.06, 0.44), "Resistance": (0.06, 0.44),
-        },
-        5: {
-            "HpPercent": (0.08, 0.51), "AtkPercent": (0.08, 0.51),
-            "SpdFlat": (5, 39), "CritRate": (0.05, 0.47), "CritDamage": (0.08, 0.65),
-            "Accuracy": (0.09, 0.51), "Resistance": (0.09, 0.51),
-        },
-        6: {
-            "HpPercent": (0.11, 0.63), "AtkPercent": (0.11, 0.63),
-            "SpdFlat": (7, 42), "CritRate": (0.07, 0.58), "CritDamage": (0.11, 0.80),
-            "Accuracy": (0.12, 0.64), "Resistance": (0.12, 0.64),
-        },
-    }
+    def equipment_quality_scale(quality_id):
+        return {"N": 1, "R": 2, "SR": 3, "SSR": 4, "UR": 5, "LE": 6}.get(quality_id, 1)
+
+    def equipment_base_stat_range(quality_id, stat):
+        scale = equipment_quality_scale(quality_id)
+        if stat == "SpdFlat":
+            return scale, scale * 4
+        return round(0.02 + scale * 0.005, 3), round(0.06 + scale * 0.025, 3)
     inscription_qualities = [
         ("N", "N", 0, 20),
         ("R", "R", 0, 50),
@@ -5780,11 +5756,13 @@ def main():
         ["TXT_INSCRIPTION_CONDITION_FALLBACK_PROFESSION", "指定职业", "", "印记条件"],
         ["TXT_INSCRIPTION_CONDITION_FALLBACK_ELEMENT", "指定属性", "", "印记条件"],
         ["TXT_INSCRIPTION_CONDITION_FALLBACK_FAMILY", "指定家族", "", "印记条件"],
-        ["TXT_INSCRIPTION_CONDITION_MULTIPLY", "翻倍", "", "印记条件"],
         ["TXT_INSCRIPTION_CONDITION_ACTIVE", "（已激活）", "", "印记条件"],
         ["TXT_INSCRIPTION_CONDITION_INACTIVE", "（未激活）", "", "印记条件"],
-        ["TXT_INSCRIPTION_SPECIAL_LIMITED", "限定：", "", "印记特效"],
-        ["TXT_INSCRIPTION_SPECIAL_SKILL3_PLUS", "  特效：3号技能等级+1", "", "印记特效"],
+        ["TXT_INSCRIPTION_AFFIX_COUNT_0", "基础装备", "", "装备属性数量"],
+        ["TXT_INSCRIPTION_AFFIX_COUNT_1", "1条附加属性", "", "装备属性数量"],
+        ["TXT_INSCRIPTION_AFFIX_COUNT_2", "2条附加属性", "", "装备属性数量"],
+        ["TXT_INSCRIPTION_AFFIX_COUNT_3", "3条附加属性", "", "装备属性数量"],
+        ["TXT_INSCRIPTION_SPECIAL_SKILL_LEVEL_PLUS", "{0}：{1}技能等级 +{2}", "", "装备特效"],
         ["TXT_INSCRIPTION_OVERWRITE_BUTTON", "覆盖", "", "装备覆盖按钮"],
         ["TXT_INSCRIPTION_OVERWRITE_CONFIRM_TITLE", "确认覆盖", "", "装备覆盖确认标题"],
         ["TXT_INSCRIPTION_OVERWRITE_CONFIRM_MESSAGE", "更换后，当前装备不会回到背包内，而是直接消失。", "", "装备覆盖确认提示"],
@@ -5796,6 +5774,7 @@ def main():
         ["TXT_INSCRIPTION_UPGRADE_SUCCESS", "装备强化成功", "", "装备强化成功提示"],
         ["TXT_UI_CLOSE", "关闭", "", "通用关闭按钮"],
         ["TXT_UI_STAT_MASTERY", "精通", "Mastery", "角色七围属性名"],
+        ["TXT_UI_STAT_ELEMENT_ADVANTAGE", "克制效果", "Advantage", "装备属性名"],
         ["TXT_UI_MASTERY_TIP_DEFENSE", "当前精通：{0}。防御职业每1%精通提升0.5%格挡概率，当前格挡率为{1}；格挡触发后减免{2}直接伤害。", "Current Mastery: {0}. Defense units gain +0.5% block chance per 1% Mastery. Current block chance: {1}; blocking reduces direct damage by {2}.", "防御职业精通说明"],
         ["TXT_UI_MASTERY_TIP_SUPPORT", "当前精通：{0}。辅助职业每1%精通获得0.3%追击概率，当前追击率为{1}；每次行动最多触发1次追击。", "Current Mastery: {0}. Support units gain +0.3% chase chance per 1% Mastery. Current chase chance: {1}; chase can trigger at most once per action.", "辅助职业精通说明"],
         ["TXT_UI_MASTERY_TIP_ATTACK", "当前精通：{0}。攻击职业每1%精通提升0.5%暴击伤害，当前暴击伤害为{1}。", "Current Mastery: {0}. Attack units gain +0.5% critical damage per 1% Mastery. Current critical damage: {1}.", "攻击职业精通说明"],
@@ -5817,13 +5796,30 @@ def main():
 
     quality_order_for_inscription = {"N": 1, "R": 2, "SR": 3, "SSR": 4, "UR": 5, "LE": 6}
     inscription_resonance_min_quality = {item[0]: "N" for item in inscription_resonances}
-    rune_main_stats_by_slot = {
-        1: ["AtkPercent"],
-        2: ["HpPercent", "AtkPercent", "SpdFlat"],
-        3: ["HpPercent"],
-        4: ["HpPercent", "AtkPercent", "CritRate", "CritDamage"],
-        5: ["HpPercent"],
-        6: ["HpPercent", "AtkPercent", "Accuracy", "Resistance"],
+    equipment_base_stat_by_slot = {
+        1: "HpPercent",
+        2: "HpPercent",
+        3: "AtkPercent",
+        4: "AtkPercent",
+        5: "SpdFlat",
+        6: "SpdFlat",
+    }
+    equipment_affix_pool_by_slot_group = {
+        1: {
+            "Global": ["HpPercent", "AtkPercent"],
+            "Profession": ["Resistance", "CritDamage", "HpPercent", "AtkPercent"],
+            "Element": ["Resistance", "CritDamage", "HpPercent", "AtkPercent", "ElementAdvantage"],
+        },
+        3: {
+            "Global": ["AtkPercent", "SpdFlat"],
+            "Profession": ["CritRate", "CritDamage", "AtkPercent", "SpdFlat"],
+            "Element": ["CritRate", "CritDamage", "AtkPercent", "SpdFlat", "ElementAdvantage"],
+        },
+        5: {
+            "Global": ["SpdFlat", "HpPercent"],
+            "Profession": ["Accuracy", "CritDamage", "SpdFlat", "HpPercent"],
+            "Element": ["Accuracy", "CritDamage", "SpdFlat", "HpPercent", "ElementAdvantage"],
+        },
     }
     rune_main_stat_names = {
         "HpPercent": "生命",
@@ -5833,6 +5829,7 @@ def main():
         "CritDamage": "精通",
         "Accuracy": "效果命中",
         "Resistance": "效果抵抗",
+        "ElementAdvantage": "克制效果",
     }
     book_ids_by_family_quality = {}
     book_ids_by_family_quality_present_slots = {}
@@ -5841,15 +5838,15 @@ def main():
         stat_key = main_stat.lower()
         book_id = f"book_{family_id}_{slot_id.lower()}_{stat_key}_{quality_id.lower()}"
         upper = book_id.upper()
-        star = quality_order_for_inscription[quality_id]
-        main_min, main_max = rune_main_stat_values[star][main_stat]
-        sub_pool = ",".join(inscription_stats)
+        main_min, main_max = equipment_base_stat_range(quality_id, main_stat)
+        slot_group = 1 if slot_number <= 2 else 3 if slot_number <= 4 else 5
+        sub_pool = ";".join(f"{scope}:{','.join(pool)}" for scope, pool in equipment_affix_pool_by_slot_group[slot_group].items())
         stat_name = rune_main_stat_names.get(main_stat, main_stat)
         text_rows.append([f"TXT_{upper}_NAME", f"{quality_id}{family_name}{slot_name}", "", "装备名称"])
-        text_rows.append([f"TXT_{upper}_DESC", f"可装备到{slot_name}栏位的{quality_id}装备，主属性为{stat_name}，副词条和稀有度按原作普通符文规则生成。", "", "装备描述"])
+        text_rows.append([f"TXT_{upper}_DESC", f"可装备到{slot_name}栏位的{quality_id}装备，基础属性为{stat_name}，附加属性按品质固定生成。", "", "装备描述"])
         sheets["InscriptionBook"].append([
             book_id, family_id, quality_id, slot_id, resonance_id, f"TXT_{upper}_NAME", f"TXT_{upper}_DESC", quality_id,
-            "", slot_number, main_stat, main_min, main_max, sub_pool, 0, sell_gold, f"icon_{book_id}", "true", "普通符文装备模板；运行时随机稀有度和副词条",
+            "", slot_number, main_stat, main_min, main_max, sub_pool, max(0, min(3, quality_order_for_inscription[quality_id] - 1)), sell_gold, f"icon_{book_id}", "true", "装备模板；运行时按品质生成固定数量附加属性",
         ])
 
         key = (family_id, quality_id)
@@ -5860,8 +5857,8 @@ def main():
     for family_id, family_name, _, _, _, _, _ in inscription_resonances:
         for quality_id, _, sub_count, sell_gold in inscription_qualities:
             for slot_id, slot_number, slot_name in rune_slots:
-                for main_stat in rune_main_stats_by_slot.get(slot_number, ["AtkPercent"]):
-                    append_inscription_template(family_id, family_name, slot_id, slot_number, slot_name, main_stat, f"resonance_{family_id}", quality_id, sell_gold)
+                main_stat = equipment_base_stat_by_slot.get(slot_number, "HpPercent")
+                append_inscription_template(family_id, family_name, slot_id, slot_number, slot_name, main_stat, f"resonance_{family_id}", quality_id, sell_gold)
     skill_category_by_id = {row[0]: row[4] for row in skills}
 
     def reorder_fixed_skill_slots(skill_list):
@@ -8425,11 +8422,11 @@ def main():
 
     def main_tower_forced_reward_books(stage):
         forced_by_stage = {
-            3: ("energy", "weapon", "atkpercent"),
-            4: ("swift", "weapon", "atkpercent"),
-            6: ("fatal", "weapon", "atkpercent"),
-            8: ("energy", "weapon", "atkpercent"),
-            11: ("fatal", "weapon", "atkpercent"),
+            3: ("energy", "weapon", "hppercent"),
+            4: ("swift", "weapon", "hppercent"),
+            6: ("fatal", "weapon", "hppercent"),
+            8: ("energy", "weapon", "hppercent"),
+            11: ("fatal", "weapon", "hppercent"),
         }
         forced = forced_by_stage.get(stage)
         if not forced:

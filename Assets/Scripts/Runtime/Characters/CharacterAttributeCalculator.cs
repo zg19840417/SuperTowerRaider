@@ -89,6 +89,7 @@ namespace SuperTower.Runtime.Characters
             var critDamage = 0f;
             var accuracy = 0f;
             var resistance = 0f;
+            var elementAdvantage = 0f;
 
             foreach (var slot in instance.InscriptionSlots)
             {
@@ -97,19 +98,19 @@ namespace SuperTower.Runtime.Characters
                     continue;
                 }
 
-                AddInscriptionStat(slot.MainStat, slot.MainValue, ref hpPercent, ref atkPercent, ref spdPercent, ref spdFlat, ref critRate, ref critDamage, ref accuracy, ref resistance);
-                AddInscriptionStat(slot.SubStat1, ResolveConditionalAffixValue(instance, slot, 1), ref hpPercent, ref atkPercent, ref spdPercent, ref spdFlat, ref critRate, ref critDamage, ref accuracy, ref resistance);
-                AddInscriptionStat(slot.SubStat2, ResolveConditionalAffixValue(instance, slot, 2), ref hpPercent, ref atkPercent, ref spdPercent, ref spdFlat, ref critRate, ref critDamage, ref accuracy, ref resistance);
-                AddInscriptionStat(slot.SubStat3, ResolveConditionalAffixValue(instance, slot, 3), ref hpPercent, ref atkPercent, ref spdPercent, ref spdFlat, ref critRate, ref critDamage, ref accuracy, ref resistance);
-                AddInscriptionStat(slot.SubStat4, ResolveConditionalAffixValue(instance, slot, 4), ref hpPercent, ref atkPercent, ref spdPercent, ref spdFlat, ref critRate, ref critDamage, ref accuracy, ref resistance);
+                AddInscriptionStat(slot.MainStat, slot.MainValue, ref hpPercent, ref atkPercent, ref spdPercent, ref spdFlat, ref critRate, ref critDamage, ref accuracy, ref resistance, ref elementAdvantage);
+                AddInscriptionStat(slot.SubStat1, ResolveScopedAffixValue(instance, slot, 1), ref hpPercent, ref atkPercent, ref spdPercent, ref spdFlat, ref critRate, ref critDamage, ref accuracy, ref resistance, ref elementAdvantage);
+                AddInscriptionStat(slot.SubStat2, ResolveScopedAffixValue(instance, slot, 2), ref hpPercent, ref atkPercent, ref spdPercent, ref spdFlat, ref critRate, ref critDamage, ref accuracy, ref resistance, ref elementAdvantage);
+                AddInscriptionStat(slot.SubStat3, ResolveScopedAffixValue(instance, slot, 3), ref hpPercent, ref atkPercent, ref spdPercent, ref spdFlat, ref critRate, ref critDamage, ref accuracy, ref resistance, ref elementAdvantage);
+                AddInscriptionStat(slot.SubStat4, ResolveScopedAffixValue(instance, slot, 4), ref hpPercent, ref atkPercent, ref spdPercent, ref spdFlat, ref critRate, ref critDamage, ref accuracy, ref resistance, ref elementAdvantage);
             }
 
             foreach (var resonanceBonus in GetActiveInscriptionResonanceBonuses(instance))
             {
-                AddInscriptionStat(resonanceBonus.Effect, resonanceBonus.Value, ref hpPercent, ref atkPercent, ref spdPercent, ref spdFlat, ref critRate, ref critDamage, ref accuracy, ref resistance);
+                AddInscriptionStat(resonanceBonus.Effect, resonanceBonus.Value, ref hpPercent, ref atkPercent, ref spdPercent, ref spdFlat, ref critRate, ref critDamage, ref accuracy, ref resistance, ref elementAdvantage);
             }
 
-            return new CharacterStats(
+            var finalStats = new CharacterStats(
                 RoundStat(stats.Hp * (1f + hpPercent)),
                 RoundStat(stats.Atk * (1f + atkPercent)),
                 0,
@@ -118,6 +119,8 @@ namespace SuperTower.Runtime.Characters
                 Math.Min(RuntimeGameRules.MaxMasteryPercent, stats.CritDamage + RoundStat(critDamage * 100f)),
                 Math.Min(100, stats.Accuracy + RoundStat(accuracy * 100f)),
                 Math.Min(100, stats.Resistance + RoundStat(resistance * 100f)));
+            finalStats.ElementAdvantage = Math.Max(0, stats.ElementAdvantage + RoundStat(elementAdvantage * 100f));
+            return finalStats;
         }
 
         public List<InscriptionResonanceBonus> GetActiveInscriptionResonanceBonuses(CharacterInstance instance)
@@ -181,7 +184,8 @@ namespace SuperTower.Runtime.Characters
             ref float critRate,
             ref float critDamage,
             ref float accuracy,
-            ref float resistance)
+            ref float resistance,
+            ref float elementAdvantage)
         {
             if (string.IsNullOrWhiteSpace(stat) || Math.Abs(value) <= 0.0001f)
             {
@@ -217,6 +221,9 @@ namespace SuperTower.Runtime.Characters
                 case "Resistance":
                 case "TeamResistance":
                     resistance += value;
+                    break;
+                case "ElementAdvantage":
+                    elementAdvantage += value;
                     break;
             }
         }
@@ -456,7 +463,7 @@ namespace SuperTower.Runtime.Characters
             return Math.Max(0f, Math.Min(1f, (Math.Max(1f, level) - 1f) / (MaxCharacterLevel - 1f)));
         }
 
-        private static float ResolveConditionalAffixValue(CharacterInstance instance, InscriptionSlotState slot, int affixIndex)
+        private static float ResolveScopedAffixValue(CharacterInstance instance, InscriptionSlotState slot, int affixIndex)
         {
             if (slot == null)
             {
@@ -464,41 +471,56 @@ namespace SuperTower.Runtime.Characters
             }
 
             var value = affixIndex == 1 ? slot.SubValue1 : affixIndex == 2 ? slot.SubValue2 : affixIndex == 3 ? slot.SubValue3 : slot.SubValue4;
-            if (!IsConditionalAffix(slot, affixIndex) || !IsAffixConditionMatched(instance, slot))
-            {
-                return value;
-            }
-
-            return value * 2f;
+            return IsAffixScopeMatched(instance, GetAffixScope(slot, affixIndex)) ? value : 0f;
         }
 
-        private static bool IsConditionalAffix(InscriptionSlotState slot, int affixIndex)
+        private static string GetAffixScope(InscriptionSlotState slot, int affixIndex)
         {
             if (slot == null)
             {
-                return false;
+                return string.Empty;
             }
 
-            return false;
+            return affixIndex == 1 ? slot.SubTier1 : affixIndex == 2 ? slot.SubTier2 : affixIndex == 3 ? slot.SubTier3 : slot.SubTier4;
         }
 
-        private static bool IsAffixConditionMatched(CharacterInstance instance, InscriptionSlotState slot)
+        private static bool IsAffixScopeMatched(CharacterInstance instance, string scope)
         {
-            if (instance == null || slot == null || string.IsNullOrWhiteSpace(slot.BonusConditionType))
+            if (string.IsNullOrWhiteSpace(scope))
+            {
+                return true;
+            }
+
+            var trimmed = scope.Trim();
+            if (string.Equals(trimmed, "Global", StringComparison.Ordinal)
+                || string.Equals(trimmed, "MAIN", StringComparison.Ordinal))
+            {
+                return true;
+            }
+
+            if (instance == null)
             {
                 return false;
             }
 
-            switch (slot.BonusConditionType)
+            var separator = trimmed.IndexOf(':');
+            if (separator <= 0 || separator >= trimmed.Length - 1)
+            {
+                return true;
+            }
+
+            var type = trimmed.Substring(0, separator);
+            var value = trimmed.Substring(separator + 1);
+            switch (type)
             {
                 case "Profession":
-                    return string.Equals(slot.BonusConditionValue, instance.Profession, StringComparison.Ordinal);
+                    return string.Equals(value, instance.Profession, StringComparison.Ordinal);
                 case "Element":
-                    return string.Equals(slot.BonusConditionValue, instance.Element, StringComparison.Ordinal);
+                    return string.Equals(value, instance.Element, StringComparison.Ordinal);
                 case "Family":
-                    return string.Equals(slot.BonusConditionValue, FamilyPrestigeService.GetFamilyId(instance.ModelId), StringComparison.Ordinal);
+                    return string.Equals(value, FamilyPrestigeService.GetFamilyId(instance.ModelId), StringComparison.Ordinal);
                 default:
-                    return false;
+                    return true;
             }
         }
 
