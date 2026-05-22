@@ -261,7 +261,7 @@
   },
   {
     "Id": "InscriptionAffixPercentMaxPermille",
-    "Value": "45",
+    "Value": "124",
     "ValueType": "int"
   },
   {
