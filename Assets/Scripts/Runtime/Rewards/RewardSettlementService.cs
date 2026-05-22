@@ -258,7 +258,11 @@ namespace SuperTower.Runtime.Rewards
             state.Gold += gold;
 
             GrantAutoTowerMaterial(state, result, tower, stage.StageId);
-            if (tower.RewardMode == "Trial" && encounterType == TowerStageRoute.EncounterElite)
+            if (tower.RewardMode == "Origin" && encounterType == TowerStageRoute.EncounterElite)
+            {
+                TryGrantInscriptionDrop(state, result, subStage.DropTableId, stage.StageId, firstClearReward);
+            }
+            else if (tower.RewardMode == "Trial" && encounterType == TowerStageRoute.EncounterElite)
             {
                 TryGrantTrialInscriptionDrop(state, result, tower, stage.StageId, false);
             }
@@ -283,7 +287,12 @@ namespace SuperTower.Runtime.Rewards
             }
 
             GrantAutoTowerMaterial(state, result, tower, stage.StageId);
-            if (tower.RewardMode == "Trial")
+            if (tower.RewardMode == "Origin")
+            {
+                TryGrantReputationDrops(state, result, subStage.DropTableId, firstClearReward);
+                TryGrantInscriptionDrop(state, result, subStage.DropTableId, stage.StageId, firstClearReward);
+            }
+            else if (tower.RewardMode == "Trial")
             {
                 TryGrantTrialInscriptionDrop(state, result, tower, stage.StageId, true);
             }

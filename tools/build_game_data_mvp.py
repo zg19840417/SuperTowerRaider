@@ -4351,7 +4351,7 @@ def main():
             ["Id", "Value", "ValueType", "Comment"],
             ["MaxTeamSize", "5", "int", "出战人数上限"],
             ["MaxCharacterBag", "100", "int", "小人背包上限"],
-            ["MaxInscriptionBookBag", "300", "int", "印记背包实例上限"],
+            ["MaxInscriptionBookBag", "300", "int", "装备背包实例上限；配置名保留内部历史命名"],
             ["MaxCharacterLevel", str(MAX_CHARACTER_LEVEL), "int", "角色等级上限"],
             ["TowerMaxStage", str(MAX_TOWER_STAGE), "int", "爬塔最大层数"],
             ["StageProgressRequired", "4", "int", "每层最多 4 个连续小关"],
@@ -4395,10 +4395,10 @@ def main():
             ["FamilyPrestigeDuplicateSSR", "200", "int", "重复 SSR 角色获得家族点数"],
             ["FamilyPrestigeDuplicateUR", "1600", "int", "重复 UR 角色获得家族点数"],
             ["FamilyPrestigeDuplicateLE", "6400", "int", "重复 LE 角色获得家族点数"],
-            ["InscriptionTierRateCPermille", "80", "int", "印记词条 C 档权重"],
-            ["InscriptionTierRateBPermille", "50", "int", "印记词条 B 档权重"],
-            ["InscriptionTierRateAPermille", "30", "int", "印记词条 A 档权重"],
-            ["InscriptionTierRateSPermille", "10", "int", "印记词条 S 档权重"],
+            ["InscriptionTierRateCPermille", "80", "int", "装备词条 C 档权重"],
+            ["InscriptionTierRateBPermille", "50", "int", "装备词条 B 档权重"],
+            ["InscriptionTierRateAPermille", "30", "int", "装备词条 A 档权重"],
+            ["InscriptionTierRateSPermille", "10", "int", "装备词条 S 档权重"],
             ["InscriptionAffixPercentMaxPermille", "120", "int", "装备百分比附加词条理论上限，120=12%；UR满刷生命/攻击不再强制精确达到升级属性+200%"],
             ["InscriptionAffixSpeedMax", "13", "int", "装备速度附加词条理论上限；按100基础速度标尺，UR满刷约达速度+200%"],
             ["CharacterStatMaxCritRate", "100", "int", "暴击几率显示上限"],
@@ -5735,23 +5735,23 @@ def main():
         ("despair", "绝望", "Accuracy", 0.15, "StunChanceOnHit", 0.25, "2件：效果命中 +15%；4件：攻击时有 25% 概率眩晕目标，精英和首领免疫控制"),
     ]
 
-    text_rows.append(["TXT_RESONANCE_NONE_NAME", "无共鸣", "", "印记共鸣名称"])
-    text_rows.append(["TXT_RESONANCE_NONE_DESC", "没有套装效果。", "", "印记共鸣描述"])
+    text_rows.append(["TXT_RESONANCE_NONE_NAME", "无共鸣", "", "装备套装名称"])
+    text_rows.append(["TXT_RESONANCE_NONE_DESC", "没有套装效果。", "", "装备套装描述"])
     text_rows.extend([
-        ["TXT_INSCRIPTION_CONDITION_PROFESSION_DEFENSE", "防御职业", "", "印记条件"],
-        ["TXT_INSCRIPTION_CONDITION_PROFESSION_ATTACK", "攻击职业", "", "印记条件"],
-        ["TXT_INSCRIPTION_CONDITION_PROFESSION_SUPPORT", "辅助职业", "", "印记条件"],
-        ["TXT_INSCRIPTION_CONDITION_ELEMENT_WATER", "水属性", "", "印记条件"],
-        ["TXT_INSCRIPTION_CONDITION_ELEMENT_FIRE", "火属性", "", "印记条件"],
-        ["TXT_INSCRIPTION_CONDITION_ELEMENT_WIND", "风属性", "", "印记条件"],
-        ["TXT_INSCRIPTION_CONDITION_ELEMENT_LIGHT", "光属性", "", "印记条件"],
-        ["TXT_INSCRIPTION_CONDITION_ELEMENT_DARK", "暗属性", "", "印记条件"],
-        ["TXT_INSCRIPTION_CONDITION_FAMILY_SUFFIX", "家族", "", "印记条件"],
-        ["TXT_INSCRIPTION_CONDITION_FALLBACK_PROFESSION", "指定职业", "", "印记条件"],
-        ["TXT_INSCRIPTION_CONDITION_FALLBACK_ELEMENT", "指定属性", "", "印记条件"],
-        ["TXT_INSCRIPTION_CONDITION_FALLBACK_FAMILY", "指定家族", "", "印记条件"],
-        ["TXT_INSCRIPTION_CONDITION_ACTIVE", "（已激活）", "", "印记条件"],
-        ["TXT_INSCRIPTION_CONDITION_INACTIVE", "（未激活）", "", "印记条件"],
+        ["TXT_INSCRIPTION_CONDITION_PROFESSION_DEFENSE", "防御职业", "", "装备条件"],
+        ["TXT_INSCRIPTION_CONDITION_PROFESSION_ATTACK", "攻击职业", "", "装备条件"],
+        ["TXT_INSCRIPTION_CONDITION_PROFESSION_SUPPORT", "辅助职业", "", "装备条件"],
+        ["TXT_INSCRIPTION_CONDITION_ELEMENT_WATER", "水属性", "", "装备条件"],
+        ["TXT_INSCRIPTION_CONDITION_ELEMENT_FIRE", "火属性", "", "装备条件"],
+        ["TXT_INSCRIPTION_CONDITION_ELEMENT_WIND", "风属性", "", "装备条件"],
+        ["TXT_INSCRIPTION_CONDITION_ELEMENT_LIGHT", "光属性", "", "装备条件"],
+        ["TXT_INSCRIPTION_CONDITION_ELEMENT_DARK", "暗属性", "", "装备条件"],
+        ["TXT_INSCRIPTION_CONDITION_FAMILY_SUFFIX", "家族", "", "装备条件"],
+        ["TXT_INSCRIPTION_CONDITION_FALLBACK_PROFESSION", "指定职业", "", "装备条件"],
+        ["TXT_INSCRIPTION_CONDITION_FALLBACK_ELEMENT", "指定属性", "", "装备条件"],
+        ["TXT_INSCRIPTION_CONDITION_FALLBACK_FAMILY", "指定家族", "", "装备条件"],
+        ["TXT_INSCRIPTION_CONDITION_ACTIVE", "（已激活）", "", "装备条件"],
+        ["TXT_INSCRIPTION_CONDITION_INACTIVE", "（未激活）", "", "装备条件"],
         ["TXT_INSCRIPTION_AFFIX_COUNT_0", "基础装备", "", "装备属性数量"],
         ["TXT_INSCRIPTION_AFFIX_COUNT_1", "1条附加属性", "", "装备属性数量"],
         ["TXT_INSCRIPTION_AFFIX_COUNT_2", "2条附加属性", "", "装备属性数量"],
@@ -5784,8 +5784,8 @@ def main():
         resonance_id = f"resonance_{family_id}"
         resonance_text_id = f"TXT_RESONANCE_{family_id.upper()}_NAME"
         resonance_desc_id = f"TXT_RESONANCE_{family_id.upper()}_DESC"
-        text_rows.append([resonance_text_id, f"{family_name}共鸣", "", "印记共鸣名称"])
-        text_rows.append([resonance_desc_id, desc, "", "印记共鸣描述"])
+        text_rows.append([resonance_text_id, f"{family_name}共鸣", "", "装备套装名称"])
+        text_rows.append([resonance_desc_id, desc, "", "装备套装描述"])
         sheets["InscriptionResonance"].append([resonance_id, "Universal", resonance_text_id, resonance_desc_id, effect2, value2, effect4, value4, 4, "true", "10组装备套装；2件给基础属性，4件给战斗特效"])
 
     quality_order_for_inscription = {"N": 1, "R": 2, "SR": 3, "SSR": 4, "UR": 5}
@@ -7649,8 +7649,8 @@ def main():
     ]
     for i, (quality_id, name, color, resonance_point, gold) in enumerate(qualities, start=1):
         text_id = f"TXT_inscription_book_QUALITY_{quality_id.upper()}_NAME"
-        text_rows.append([text_id, name, "", "印记品质"])
-        sheets["InscriptionBookQuality"].append([quality_id, text_id, color, resonance_point, gold, i, "印记品质"])
+        text_rows.append([text_id, name, "", "装备品质"])
+        sheets["InscriptionBookQuality"].append([quality_id, text_id, color, resonance_point, gold, i, "装备品质"])
 
     stackable_items = [
         ("item_water_dew", "露珠", "Water", "currency_water_dew", 101, "水元素角色升级材料"),
@@ -8168,7 +8168,7 @@ def main():
         if not forced:
             return []
         family, slot_id, main_stat = forced
-        return [f"book_{family}_{slot_id}_{main_stat}_r"]
+        return [f"book_{family}_{slot_id}_{main_stat}_n"]
 
     def append_fixed_book_drops(table_id, drop_item_prefix, stage, books, total_weight, comment):
         if not books:
@@ -8185,7 +8185,7 @@ def main():
                 weight,
                 1,
                 1,
-                "R",
+                "N",
                 stage,
                 stage,
                 comment,
@@ -8226,20 +8226,19 @@ def main():
 
     for stage in range(1, MAX_TOWER_STAGE + 1):
         repeat_ratio = 10 + (stage - 1) * 90 / max(1, MAX_TOWER_STAGE - 1)
-        repeat_comment = f"重复刷精英关和首领关金币和印记按首通约 {repeat_ratio:.1f}:1 衰减"
-        sheets["DropTable"].append([f"drop_boss_stage_{stage}", f"boss_stage_{stage}_diamond", "Currency", "Diamond", 1000, 100, 100, "R", stage, stage, "首领固定掉落钻石"])
+        repeat_comment = f"重复刷精英关和首领关金币和装备按首通约 {repeat_ratio:.1f}:1 衰减"
         for substage in range(1, tower_substage_count(stage) + 1):
             encounter_type = tower_substage_type(stage, substage)
-            table_id = f"drop_{encounter_type.lower()}_stage_{stage}_sub_{substage}"
+            table_id = stage_set_drop_table_id("stage_set_origin", encounter_type, stage, substage)
             if encounter_type == "Monster":
                 sheets["DropTable"].append([table_id, f"monster_stage_{stage}_sub_{substage}_gold", "Currency", "Gold", 1000, 0, 0, "R", stage, stage, "小怪关仅掉落金币；金币数量由主线基础金币结算"])
             elif encounter_type == "Elite":
                 sheets["DropTable"].append([table_id, f"elite_stage_{stage}_sub_{substage}_diamond", "Currency", "Diamond", 50, 1, 3, "R", stage, stage, "精英 5% 概率掉落钻石"])
-                append_inscription_drops(table_id, f"{encounter_type.lower()}_stage_{stage}_sub_{substage}", stage, 1000, f"{encounter_type} 场首通必掉 1 枚成品印记；{repeat_comment}")
+                append_inscription_drops(table_id, f"{encounter_type.lower()}_stage_{stage}_sub_{substage}", stage, 1000, f"{encounter_type} 场首通必掉 1 件成品装备；{repeat_comment}")
             elif encounter_type == "Boss":
                 sheets["DropTable"].append([table_id, f"boss_stage_{stage}_sub_{substage}_diamond", "Currency", "Diamond", 1000, 100, 100, "R", stage, stage, "首领固定掉落钻石"])
                 sheets["DropTable"].append([table_id, f"boss_stage_{stage}_sub_{substage}_permanent_reputation_item", "ReputationItem", "PermanentReputation", 1000, 1, 1, "R", stage, stage, "现在时空主塔每层首次击败最后首领掉落永久声望道具"])
-                append_inscription_drops(table_id, f"boss_stage_{stage}_sub_{substage}", stage, 1000, f"首领场首通必掉 1 枚成品印记；{repeat_comment}")
+                append_inscription_drops(table_id, f"boss_stage_{stage}_sub_{substage}", stage, 1000, f"首领场首通必掉 1 件成品装备；{repeat_comment}")
 
     story_chapters = [
         ("入塔", "塔门后的风带着铁锈味，墙面还留着前人点燃火把的黑痕。", "石阶在脚下合拢，守门人的影子从门缝里站起。", "守门人：第一步已经交给塔了。"),
