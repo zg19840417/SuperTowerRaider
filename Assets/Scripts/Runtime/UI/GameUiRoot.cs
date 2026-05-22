@@ -4920,10 +4920,6 @@ namespace SuperTower.Runtime.UI
 
             var showSettlement = !interruptedMonster;
             var wasBossBattle = bossBattleActive;
-            if (!interruptedMonster)
-            {
-                AddBattleLog(wasBossBattle ? "BOSS战" : "小怪战", run, false);
-            }
 
             activeBattle = null;
             battleCurrentHpByUnitId.Clear();
@@ -5815,31 +5811,6 @@ namespace SuperTower.Runtime.UI
             {
                 AddLog("自动保存失败：" + FormatSaveReason(save.Reason), false);
             }
-        }
-
-        private void AddBattleLog(string title, TowerRunResult run)
-        {
-            AddBattleLog(title, run, true);
-        }
-
-        private void AddBattleLog(string title, TowerRunResult run, bool refresh)
-        {
-            if (run.Battle == null)
-            {
-                AddLog(title + "閺冪姷绮ㄩ弸?", refresh);
-                return;
-            }
-
-            var text = new StringBuilder();
-            text.Append(title).Append(" ").Append(run.Battle.Status).Append(" R").Append(run.Battle.Rounds);
-            if (run.Rewards != null)
-            {
-                text.Append(" 金").Append(run.Rewards.Gold)
-                    .Append(" 钻").Append(run.Rewards.Diamond)
-                    .Append(" 人").Append(run.Rewards.Characters.Count);
-            }
-
-            AddLog(text.ToString(), refresh);
         }
 
         private void AddLog(string text)
