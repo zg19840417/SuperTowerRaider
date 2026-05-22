@@ -12,6 +12,22 @@ namespace SuperTower.Runtime.UI
 {
     public sealed partial class GameUiRoot
     {
+        private void BuildBattleModule(RectTransform parent, TowerStageRecord stage)
+        {
+            var module = CreatePanel(parent, "BattleModule", PanelColor);
+            SetLayout(module, -1f, 0f, 1f, 1f);
+            Stretch(module);
+            module.gameObject.AddComponent<Mask>().showMaskGraphic = true;
+            var layout = module.gameObject.AddComponent<VerticalLayoutGroup>();
+            layout.padding = new RectOffset(4, 4, 0, 0);
+            layout.spacing = 0f;
+            layout.childControlWidth = true;
+            layout.childControlHeight = true;
+            layout.childForceExpandHeight = false;
+
+            BuildBattleStage(module, stage);
+        }
+
         private void BuildBattleStage(RectTransform parent, TowerStageRecord stage)
         {
             battleStatsPanel = null;
