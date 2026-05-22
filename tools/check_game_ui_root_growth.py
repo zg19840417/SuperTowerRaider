@@ -9,13 +9,12 @@ ROOT = Path(__file__).resolve().parents[1]
 GAME_UI_ROOT = ROOT / "Assets" / "Scripts" / "Runtime" / "UI" / "GameUiRoot.cs"
 # Current legacy baseline after the first UI split. Keep this close to the
 # existing file size so new work cannot casually grow GameUiRoot.cs again.
-MAX_ROOT_LINES = 10100
+MAX_ROOT_LINES = 10050
 
 # Historical page-level panel builders still waiting for later split work.
 ALLOWED_ROOT_PANEL_BUILDERS = {
     "BuildTowerPanel",
     "BuildRolePanel",
-    "BuildQuestPanel",
 }
 
 PANEL_BUILDER_PATTERN = re.compile(
