@@ -72311,12 +72311,12 @@
   },
   {
     "Id": "TXT_TUTORIAL_STEP_003",
-    "ZhCN": "击败首领后不会自动进入下一层，需要你确认继续前进。进入前先强化前排，队伍会走得更稳。",
+    "ZhCN": "击败首领后不会自动进入下一层，需要你确认继续前进。这一层还掉了第一件装备，先给前排穿上。",
     "EnUS": ""
   },
   {
     "Id": "TXT_TUTORIAL_STEP_004",
-    "ZhCN": "打得不错！现在点这里打开角色页，我带你强化前排。",
+    "ZhCN": "现在点这里打开角色页，我带你强化并穿装备。",
     "EnUS": ""
   },
   {
@@ -72331,247 +72331,247 @@
   },
   {
     "Id": "TXT_TUTORIAL_STEP_007",
-    "ZhCN": "准备好了，再次点击底部角色按钮就会回到主界面。我会继续提醒你下一步该做什么。",
+    "ZhCN": "先点风流浪者的武器栏位，把第1层掉落的坦克武器穿上。",
     "EnUS": ""
   },
   {
-    "Id": "TXT_TUTORIAL_STEP_008",
-    "ZhCN": "击败本层首领后，主线会出现下一层按钮。现在风流浪者已经强化好了，点它进入第2层。",
-    "EnUS": ""
-  },
-  {
-    "Id": "TXT_TUTORIAL_STEP_009",
-    "ZhCN": "风小仙子加入队伍啦。点角色页，我带你给她升到3级。",
-    "EnUS": ""
-  },
-  {
-    "Id": "TXT_TUTORIAL_STEP_010",
-    "ZhCN": "选中风小仙子。她能给队伍提供辅助和保护。",
-    "EnUS": ""
-  },
-  {
-    "Id": "TXT_TUTORIAL_STEP_011",
-    "ZhCN": "点升级，把风小仙子升到3级。辅助站稳，队伍会更安全。",
-    "EnUS": ""
-  },
-  {
-    "Id": "TXT_TUTORIAL_STEP_012",
-    "ZhCN": "风小仙子已经准备好了，回到主界面继续推进训练塔。",
-    "EnUS": ""
-  },
-  {
-    "Id": "TXT_TUTORIAL_STEP_013",
-    "ZhCN": "点下一层，进入第3层。前期每层首领都会给一件固定装备，先把5人队的1级装备补齐。",
-    "EnUS": ""
-  },
-  {
-    "Id": "TXT_TUTORIAL_STEP_014",
-    "ZhCN": "你已经拿到几件坦克装备了。点角色页，把风流浪者强化到5级后先穿上武器。",
-    "EnUS": ""
-  },
-  {
-    "Id": "TXT_TUTORIAL_STEP_015",
-    "ZhCN": "选中风流浪者。他的装备栏位已经全部开放。",
-    "EnUS": ""
-  },
-  {
-    "Id": "TXT_TUTORIAL_STEP_016",
-    "ZhCN": "点升级，把风流浪者升到5级。前排站稳，我们才能继续爬塔。",
-    "EnUS": ""
-  },
-  {
-    "Id": "TXT_TUTORIAL_STEP_017",
-    "ZhCN": "现在教你真正穿戴装备。先点风流浪者已解锁的装备栏位。",
-    "EnUS": ""
-  },
-  {
-    "Id": "TXT_TUTORIAL_STEP_017_SELECT",
+    "Id": "TXT_TUTORIAL_STEP_007_SELECT",
     "ZhCN": "背包里会列出能穿戴到这个栏位的装备。选择这件坦克武器，先看看它的属性。",
     "EnUS": ""
   },
   {
-    "Id": "TXT_TUTORIAL_STEP_017_CONFIRM",
-    "ZhCN": "确认词条后，点穿戴把这件装备放到栏位里。",
+    "Id": "TXT_TUTORIAL_STEP_007_CONFIRM",
+    "ZhCN": "确认属性后，点穿戴把这件装备放到栏位里。",
     "EnUS": ""
   },
   {
-    "Id": "TXT_TUTORIAL_STEP_018",
-    "ZhCN": "装备已经生效，回到主界面继续进入第4层。",
+    "Id": "TXT_TUTORIAL_STEP_008",
+    "ZhCN": "装备已经生效。回到主界面，继续进入第2层。",
     "EnUS": ""
   },
   {
-    "Id": "TXT_TUTORIAL_STEP_019",
-    "ZhCN": "继续推进到第4层。固定装备会一件件补齐，不需要反复刷随机掉落。",
+    "Id": "TXT_TUTORIAL_STEP_009",
+    "ZhCN": "点下一层，进入第2层。前三层每层拿到装备后，我都会立刻带你穿上。",
     "EnUS": ""
   },
   {
-    "Id": "TXT_TUTORIAL_STEP_020",
-    "ZhCN": "第4层又拿到一件固定装备。打开角色页，把风小仙子升到5级并先穿上武器。",
+    "Id": "TXT_TUTORIAL_STEP_010",
+    "ZhCN": "第2层拿到了攻击武器。点角色页，给火地狱犬穿上。",
     "EnUS": ""
   },
   {
-    "Id": "TXT_TUTORIAL_STEP_021",
-    "ZhCN": "选中风小仙子。她能给队伍提供辅助和保护。",
-    "EnUS": ""
-  },
-  {
-    "Id": "TXT_TUTORIAL_STEP_022",
-    "ZhCN": "点升级，把风小仙子升到5级。",
-    "EnUS": ""
-  },
-  {
-    "Id": "TXT_TUTORIAL_STEP_023",
-    "ZhCN": "现在给风小仙子穿上辅助武器。",
-    "EnUS": ""
-  },
-  {
-    "Id": "TXT_TUTORIAL_STEP_024",
-    "ZhCN": "装备已经生效，回到主界面，准备迎接第5层的水战熊。",
-    "EnUS": ""
-  },
-  {
-    "Id": "TXT_TUTORIAL_STEP_025",
-    "ZhCN": "继续进入第5层。击败首领后，水战熊会加入队伍。",
-    "EnUS": ""
-  },
-  {
-    "Id": "TXT_TUTORIAL_STEP_026",
-    "ZhCN": "水战熊加入啦。点队伍页，我带你调整他的站位。",
-    "EnUS": ""
-  },
-  {
-    "Id": "TXT_TUTORIAL_STEP_027",
-    "ZhCN": "点小手，把水战熊放到中路前排。双前排会让队伍更稳。",
-    "EnUS": ""
-  },
-  {
-    "Id": "TXT_TUTORIAL_STEP_028",
-    "ZhCN": "阵型调整好了，回到主界面继续推进第6层。",
-    "EnUS": ""
-  },
-  {
-    "Id": "TXT_TUTORIAL_STEP_029",
-    "ZhCN": "继续进入第6层。接下来会继续补固定装备。",
-    "EnUS": ""
-  },
-  {
-    "Id": "TXT_TUTORIAL_STEP_030",
-    "ZhCN": "第6层拿到了攻击装备。打开角色页，把火地狱犬升到5级并穿上武器。",
-    "EnUS": ""
-  },
-  {
-    "Id": "TXT_TUTORIAL_STEP_031",
+    "Id": "TXT_TUTORIAL_STEP_011",
     "ZhCN": "选中火地狱犬。他是前期重要输出。",
     "EnUS": ""
   },
   {
-    "Id": "TXT_TUTORIAL_STEP_032",
-    "ZhCN": "点升级，把火地狱犬升到5级，打开第1个装备栏位。",
+    "Id": "TXT_TUTORIAL_STEP_012",
+    "ZhCN": "现在点火地狱犬的武器栏位，把攻击武器穿上。",
     "EnUS": ""
   },
   {
-    "Id": "TXT_TUTORIAL_STEP_033",
-    "ZhCN": "现在给火地狱犬穿上攻击武器，让输出更足。",
+    "Id": "TXT_TUTORIAL_STEP_012_SELECT",
+    "ZhCN": "选择这件攻击武器，先看看它的属性。",
     "EnUS": ""
   },
   {
-    "Id": "TXT_TUTORIAL_STEP_034",
+    "Id": "TXT_TUTORIAL_STEP_012_CONFIRM",
+    "ZhCN": "点穿戴，让火地狱犬的输出更足。",
+    "EnUS": ""
+  },
+  {
+    "Id": "TXT_TUTORIAL_STEP_013",
+    "ZhCN": "装备已经生效。回到主界面，继续进入第3层。",
+    "EnUS": ""
+  },
+  {
+    "Id": "TXT_TUTORIAL_STEP_014",
+    "ZhCN": "点下一层，进入第3层。第3层会掉辅助武器。",
+    "EnUS": ""
+  },
+  {
+    "Id": "TXT_TUTORIAL_STEP_015",
+    "ZhCN": "风小仙子加入队伍啦，第3层也拿到了辅助武器。点角色页，我带你给她装备上。",
+    "EnUS": ""
+  },
+  {
+    "Id": "TXT_TUTORIAL_STEP_016",
+    "ZhCN": "选中风小仙子。她能给队伍提供辅助和保护。",
+    "EnUS": ""
+  },
+  {
+    "Id": "TXT_TUTORIAL_STEP_017",
+    "ZhCN": "点升级，把风小仙子升到3级。辅助站稳，队伍会更安全。",
+    "EnUS": ""
+  },
+  {
+    "Id": "TXT_TUTORIAL_STEP_018",
+    "ZhCN": "现在点风小仙子的武器栏位，把辅助武器穿上。",
+    "EnUS": ""
+  },
+  {
+    "Id": "TXT_TUTORIAL_STEP_018_SELECT",
+    "ZhCN": "选择这件辅助武器，先看看它的属性。",
+    "EnUS": ""
+  },
+  {
+    "Id": "TXT_TUTORIAL_STEP_018_CONFIRM",
+    "ZhCN": "点穿戴，把这件装备放到风小仙子的武器栏位。",
+    "EnUS": ""
+  },
+  {
+    "Id": "TXT_TUTORIAL_STEP_019",
+    "ZhCN": "前三层装备都穿好了。回到主界面继续推进训练塔。",
+    "EnUS": ""
+  },
+  {
+    "Id": "TXT_TUTORIAL_STEP_020",
+    "ZhCN": "继续进入第4层。固定装备会一件件补齐，不需要反复刷随机掉落。",
+    "EnUS": ""
+  },
+  {
+    "Id": "TXT_TUTORIAL_STEP_021",
+    "ZhCN": "继续进入第5层。击败首领后，水战熊会加入队伍。",
+    "EnUS": ""
+  },
+  {
+    "Id": "TXT_TUTORIAL_STEP_022",
+    "ZhCN": "水战熊加入啦。点队伍页，我带你调整他的站位。",
+    "EnUS": ""
+  },
+  {
+    "Id": "TXT_TUTORIAL_STEP_023",
+    "ZhCN": "点小手，把水战熊放到中路前排。双前排会让队伍更稳。",
+    "EnUS": ""
+  },
+  {
+    "Id": "TXT_TUTORIAL_STEP_024",
+    "ZhCN": "阵型调整好了，回到主界面继续推进第6层。",
+    "EnUS": ""
+  },
+  {
+    "Id": "TXT_TUTORIAL_STEP_025",
+    "ZhCN": "继续进入第6层。接下来会继续补固定装备。",
+    "EnUS": ""
+  },
+  {
+    "Id": "TXT_TUTORIAL_STEP_026",
+    "ZhCN": "第6层拿到了攻击上衣。打开角色页，把火地狱犬升到5级并穿上。",
+    "EnUS": ""
+  },
+  {
+    "Id": "TXT_TUTORIAL_STEP_027",
+    "ZhCN": "选中火地狱犬。他是前期重要输出。",
+    "EnUS": ""
+  },
+  {
+    "Id": "TXT_TUTORIAL_STEP_028",
+    "ZhCN": "点升级，把火地狱犬升到5级。",
+    "EnUS": ""
+  },
+  {
+    "Id": "TXT_TUTORIAL_STEP_029",
+    "ZhCN": "现在给火地狱犬穿上攻击上衣，让输出更足。",
+    "EnUS": ""
+  },
+  {
+    "Id": "TXT_TUTORIAL_STEP_030",
     "ZhCN": "火地狱犬已经强化好了，回到主界面继续进入第7层。",
     "EnUS": ""
   },
   {
-    "Id": "TXT_TUTORIAL_STEP_035",
+    "Id": "TXT_TUTORIAL_STEP_031",
     "ZhCN": "继续进入第7层。这一层会解锁战斗统计。",
     "EnUS": ""
   },
   {
-    "Id": "TXT_TUTORIAL_STEP_036",
+    "Id": "TXT_TUTORIAL_STEP_032",
     "ZhCN": "这里是战斗统计。点开它，看看谁在输出、承伤和治疗。",
     "EnUS": ""
   },
   {
-    "Id": "TXT_TUTORIAL_STEP_037",
+    "Id": "TXT_TUTORIAL_STEP_033",
     "ZhCN": "看完统计后继续前进，进入第8层。",
     "EnUS": ""
   },
   {
-    "Id": "TXT_TUTORIAL_STEP_038",
-    "ZhCN": "第8层又拿到了坦克装备。打开角色页，把水战熊升到5级并穿上武器。",
+    "Id": "TXT_TUTORIAL_STEP_034",
+    "ZhCN": "第8层又拿到了坦克上衣。打开角色页，把水战熊升到5级并穿上。",
     "EnUS": ""
   },
   {
-    "Id": "TXT_TUTORIAL_STEP_039",
+    "Id": "TXT_TUTORIAL_STEP_035",
     "ZhCN": "选中水战熊。他会成为队伍的第二个前排。",
     "EnUS": ""
   },
   {
-    "Id": "TXT_TUTORIAL_STEP_040",
-    "ZhCN": "点升级，把水战熊升到5级，打开第1个装备栏位。",
+    "Id": "TXT_TUTORIAL_STEP_036",
+    "ZhCN": "点升级，把水战熊升到5级。",
     "EnUS": ""
   },
   {
-    "Id": "TXT_TUTORIAL_STEP_041",
-    "ZhCN": "现在给水战熊穿上坦克武器，让前排更厚。",
+    "Id": "TXT_TUTORIAL_STEP_037",
+    "ZhCN": "现在给水战熊穿上坦克上衣，让前排更厚。",
     "EnUS": ""
   },
   {
-    "Id": "TXT_TUTORIAL_STEP_042",
+    "Id": "TXT_TUTORIAL_STEP_038",
     "ZhCN": "水战熊也准备好了，回到主界面继续进入第9层。",
     "EnUS": ""
   },
   {
-    "Id": "TXT_TUTORIAL_STEP_043",
+    "Id": "TXT_TUTORIAL_STEP_039",
     "ZhCN": "继续进入第9层。这一层会开放2倍速。",
     "EnUS": ""
   },
   {
-    "Id": "TXT_TUTORIAL_STEP_044",
+    "Id": "TXT_TUTORIAL_STEP_040",
     "ZhCN": "现在可以使用 2 倍速了。点这里加快战斗节奏。",
     "EnUS": ""
   },
   {
-    "Id": "TXT_TUTORIAL_STEP_045",
+    "Id": "TXT_TUTORIAL_STEP_041",
     "ZhCN": "继续进入第10层。击败首领后，第5名伙伴水小恶魔会加入。",
     "EnUS": ""
   },
   {
-    "Id": "TXT_TUTORIAL_STEP_046",
+    "Id": "TXT_TUTORIAL_STEP_042",
     "ZhCN": "水小恶魔加入啦。点角色页，我带他先升到5级。",
     "EnUS": ""
   },
   {
-    "Id": "TXT_TUTORIAL_STEP_047",
+    "Id": "TXT_TUTORIAL_STEP_043",
     "ZhCN": "选中水小恶魔。他是水系输出，会补足队伍打火系敌人的能力。",
     "EnUS": ""
   },
   {
-    "Id": "TXT_TUTORIAL_STEP_048",
-    "ZhCN": "点升级，把水小恶魔升到5级，打开第1个装备栏位。",
+    "Id": "TXT_TUTORIAL_STEP_044",
+    "ZhCN": "点升级，把水小恶魔升到5级。",
     "EnUS": ""
   },
   {
-    "Id": "TXT_TUTORIAL_STEP_049",
+    "Id": "TXT_TUTORIAL_STEP_045",
     "ZhCN": "水小恶魔已经强化好了，回到主界面继续进入第11层。",
     "EnUS": ""
   },
   {
-    "Id": "TXT_TUTORIAL_STEP_050",
-    "ZhCN": "继续进入第11层。最后一步，给水小恶魔穿攻击武器。",
+    "Id": "TXT_TUTORIAL_STEP_046",
+    "ZhCN": "继续进入第11层。最后一步，给水小恶魔穿攻击裤子。",
     "EnUS": ""
   },
   {
-    "Id": "TXT_TUTORIAL_STEP_051",
-    "ZhCN": "第11层拿到了攻击装备。打开角色页，完成水小恶魔的输出养成。",
+    "Id": "TXT_TUTORIAL_STEP_047",
+    "ZhCN": "第11层拿到了攻击裤子。打开角色页，完成水小恶魔的输出养成。",
     "EnUS": ""
   },
   {
-    "Id": "TXT_TUTORIAL_STEP_052",
-    "ZhCN": "选中水小恶魔，给他穿上攻击武器。",
+    "Id": "TXT_TUTORIAL_STEP_048",
+    "ZhCN": "选中水小恶魔，给他穿上攻击裤子。",
     "EnUS": ""
   },
   {
-    "Id": "TXT_TUTORIAL_STEP_053",
-    "ZhCN": "给水小恶魔穿上武器后，5人队伍就完成基础养成了。后续继续爬塔会逐层补齐所有1级装备。",
+    "Id": "TXT_TUTORIAL_STEP_049",
+    "ZhCN": "给水小恶魔穿上装备后，5人队伍就完成基础养成了。后续继续爬塔会逐层补齐所有1级装备。",
     "EnUS": ""
   },
   {

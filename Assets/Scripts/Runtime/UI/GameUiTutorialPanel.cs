@@ -1621,13 +1621,7 @@ namespace SuperTower.Runtime.UI
                         false,
                         true);
                 case 12:
-                    return new TutorialAction(
-                        TutorialActionKind.UpgradeCharacter,
-                        TutorialRoleUpgradeButtonAnchorMin,
-                        TutorialRoleUpgradeButtonAnchorMax,
-                        "TXT_TUTORIAL_STEP_012",
-                        false,
-                        true);
+                    return GetInscriptionTutorialAction(step);
                 case 13:
                     return new TutorialAction(
                         TutorialActionKind.ReturnTower,
@@ -1646,43 +1640,43 @@ namespace SuperTower.Runtime.UI
                         true);
                 case 15:
                     return new TutorialAction(
-                        TutorialActionKind.AdvanceNextStage,
-                        TutorialNextStageButtonAnchorMin,
-                        TutorialNextStageButtonAnchorMax,
+                        TutorialActionKind.OpenRolePanel,
+                        TutorialRoleNavAnchorMin,
+                        TutorialRoleNavAnchorMax,
                         "TXT_TUTORIAL_STEP_015",
                         false,
                         true);
                 case 16:
                     return new TutorialAction(
-                        TutorialActionKind.OpenRolePanel,
-                        TutorialRoleNavAnchorMin,
-                        TutorialRoleNavAnchorMax,
+                        TutorialActionKind.SelectCharacter,
+                        TutorialWindVagabondCardAnchorMin,
+                        TutorialWindVagabondCardAnchorMax,
                         "TXT_TUTORIAL_STEP_016",
                         false,
                         true);
                 case 17:
                     return new TutorialAction(
-                        TutorialActionKind.SelectCharacter,
-                        TutorialWindVagabondCardAnchorMin,
-                        TutorialWindVagabondCardAnchorMax,
+                        TutorialActionKind.UpgradeCharacter,
+                        TutorialRoleUpgradeButtonAnchorMin,
+                        TutorialRoleUpgradeButtonAnchorMax,
                         "TXT_TUTORIAL_STEP_017",
                         false,
                         true);
                 case 18:
-                    return new TutorialAction(
-                        TutorialActionKind.UpgradeCharacter,
-                        TutorialRoleUpgradeButtonAnchorMin,
-                        TutorialRoleUpgradeButtonAnchorMax,
-                        "TXT_TUTORIAL_STEP_018",
-                        false,
-                        true);
-                case 19:
                     return GetInscriptionTutorialAction(step);
-                case 20:
+                case 19:
                     return new TutorialAction(
                         TutorialActionKind.ReturnTower,
                         TutorialRoleNavAnchorMin,
                         TutorialRoleNavAnchorMax,
+                        "TXT_TUTORIAL_STEP_019",
+                        false,
+                        true);
+                case 20:
+                    return new TutorialAction(
+                        TutorialActionKind.AdvanceNextStage,
+                        TutorialNextStageButtonAnchorMin,
+                        TutorialNextStageButtonAnchorMax,
                         "TXT_TUTORIAL_STEP_020",
                         false,
                         true);
@@ -2034,6 +2028,7 @@ namespace SuperTower.Runtime.UI
                 case 6:
                     return 3;
                 case 17:
+                    return 3;
                 case 28:
                 case 36:
                 case 44:
@@ -2050,10 +2045,13 @@ namespace SuperTower.Runtime.UI
                 case 7:
                 case 12:
                 case 18:
-                case 29:
-                case 37:
-                case 49:
                     return "Weapon";
+                case 29:
+                    return "Top";
+                case 37:
+                    return "Top";
+                case 49:
+                    return "Bottom";
                 default:
                     return string.Empty;
             }
