@@ -2679,12 +2679,12 @@ namespace SuperTower.Runtime.UI
         private void BuildBagTabs(RectTransform parent)
         {
             var tabs = CreatePanel(parent, "BagTabs", new Color(0.08f, 0.055f, 0.032f, 0.90f));
-            SetLayout(tabs, -1f, 50f, 1f, 0f);
+            SetLayout(tabs, -1f, 56f, 1f, 0f);
             tabs.anchorMin = new Vector2(0.02f, 0.00f);
             tabs.anchorMax = new Vector2(0.98f, 0.00f);
             tabs.pivot = new Vector2(0.5f, 0f);
             tabs.offsetMin = new Vector2(0f, 8f);
-            tabs.offsetMax = new Vector2(0f, 58f);
+            tabs.offsetMax = new Vector2(0f, 64f);
             var tabsImage = tabs.GetComponent<Image>();
             tabsImage.sprite = GetPixelButtonBodySprite();
             tabsImage.type = Image.Type.Sliced;
@@ -2705,12 +2705,12 @@ namespace SuperTower.Runtime.UI
         private void AddBagTabButton(RectTransform parent, BagView view, string label)
         {
             var active = selectedBagView == view;
-            var button = CreateCompactTextButton(parent, label, -1f, 40f, active ? AccentColor : CardColor, delegate
+            var button = CreateCompactTextButton(parent, label, -1f, 46f, active ? AccentColor : CardColor, delegate
             {
                 selectedBagView = view;
                 RefreshAll();
             });
-            SetLayout(button.GetComponent<RectTransform>(), -1f, 40f, 1f, 0f);
+            SetLayout(button.GetComponent<RectTransform>(), -1f, 46f, 1f, 0f);
         }
 
         private static string FormatPermilleRate(int permille)
