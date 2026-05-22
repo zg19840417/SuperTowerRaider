@@ -780,7 +780,13 @@ namespace SuperTower.Runtime.Battle
 
             if (!vitalStrike && !HasMechanic(skill, "IgnoreDamageReduction") && FindPassiveSkill(actor, "PassiveLivingArmorLava") == null)
             {
-                rawDamage *= GetBlockDamageMultiplier(actor, target);
+                var blockTriggered = false;
+                rawDamage *= GetBlockDamageMultiplier(actor, target, out blockTriggered);
+                if (blockTriggered)
+                {
+                    AddProfessionTriggerChange(changes, target, displaySkillId, "TXT_BATTLE_FLOATING_BLOCK");
+                }
+
                 rawDamage *= GetFinalDamageTakenMultiplier(target);
                 rawDamage *= 1f + GetInscriptionResonanceBonus(target, "FinalDamageTakenPercent");
             }
@@ -2553,8 +2559,9 @@ namespace SuperTower.Runtime.Battle
             }
         }
 
-        private float GetBlockDamageMultiplier(BattleUnit actor, BattleUnit target)
+        private float GetBlockDamageMultiplier(BattleUnit actor, BattleUnit target, out bool triggered)
         {
+            triggered = false;
             var block = FindPassiveSkill(target, "PassiveBlock");
             var hasProfessionBlock = RuntimeGameRules.HasDefenseProfessionEffect(ResolveProfession(target));
             if ((!hasProfessionBlock && block == null) || HasSneak(actor))
@@ -2574,6 +2581,7 @@ namespace SuperTower.Runtime.Battle
                 return 1f;
             }
 
+            triggered = true;
             var reduction = RuntimeGameRules.DefenseBlockDamageReduction;
             if (block != null && block.FlatValue > 0)
             {
@@ -3654,6 +3662,7 @@ namespace SuperTower.Runtime.Battle
                 return;
             }
 
+            var isTextId = text.StartsWith("TXT_", StringComparison.Ordinal);
             changes.Add(new BattleTargetChangeLog
             {
                 TargetId = GetUnitId(target),
@@ -3663,7 +3672,8 @@ namespace SuperTower.Runtime.Battle
                 Value = 0,
                 DisplaySkillId = sourceSkillId,
                 DisplayKind = "Buff",
-                DisplayText = text,
+                DisplayTextId = isTextId ? text : null,
+                DisplayText = isTextId ? null : text,
             });
         }
 

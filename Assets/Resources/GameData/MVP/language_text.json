@@ -24805,9 +24805,29 @@
     "EnUS": ""
   },
   {
+    "Id": "TXT_FUSION_ERROR_CHARACTER_NOT_FOUND",
+    "ZhCN": "角色不存在",
+    "EnUS": ""
+  },
+  {
+    "Id": "TXT_FUSION_ERROR_SAME_INSTANCE",
+    "ZhCN": "不能用同一名角色合成",
+    "EnUS": ""
+  },
+  {
+    "Id": "TXT_FUSION_ERROR_DEPLOYED_CHARACTER",
+    "ZhCN": "上阵角色不能参与合成",
+    "EnUS": ""
+  },
+  {
     "Id": "TXT_UI_CLOSE",
     "ZhCN": "关闭",
     "EnUS": ""
+  },
+  {
+    "Id": "TXT_BATTLE_FLOATING_BLOCK",
+    "ZhCN": "格挡",
+    "EnUS": "Block"
   },
   {
     "Id": "TXT_UI_CHARACTER_SECTION_ENGRAVING",

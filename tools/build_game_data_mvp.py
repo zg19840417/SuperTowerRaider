@@ -5800,6 +5800,7 @@ def main():
         ["TXT_FAMILY_PRESTIGE_ERROR_LEVEL_CAP", "家族之力已满级", "", "家族之力错误"],
         ["TXT_FAMILY_PRESTIGE_ERROR_NOT_ENOUGH", "家族之力不足", "", "家族之力错误"],
         ["TXT_UI_CLOSE", "关闭", "", "通用关闭按钮"],
+        ["TXT_BATTLE_FLOATING_BLOCK", "格挡", "Block", "战斗浮字：格挡触发"],
         ["TXT_UI_CHARACTER_SECTION_ENGRAVING", "铭文", "Engraving", "角色详情铭文占位分区标题"],
         ["TXT_UI_CHARACTER_ENGRAVING_PLACEHOLDER", "待开放", "Coming soon", "角色详情铭文占位格"],
         ["TXT_UI_STAT_MASTERY", "精通", "Mastery", "角色七围属性名"],
@@ -8178,22 +8179,27 @@ def main():
             result.extend(book_ids_by_profession_quality_tier.get((profession_id, quality_id, tier), []))
         return result
 
+    starter_equipment_reward_order = [
+        ("Defense", 1),
+        ("Attack", 1),
+        ("Support", 1),
+        ("Defense", 1),
+        ("Attack", 1),
+    ]
+
     def main_tower_forced_reward_books(stage):
-        forced_by_stage = {
-            1: [("Defense", 1), ("Attack", 1)],
-            2: [("Support", 1)],
-            3: [("Defense", 10)],
-            4: [("Attack", 10)],
-            5: [("Support", 10)],
-            6: [("Defense", 10), ("Attack", 10), ("Support", 10)],
-        }
-        forced_items = forced_by_stage.get(stage)
-        if not forced_items:
+        if stage < 1:
             return []
-        result = []
-        for profession_id, tier in forced_items:
-            result.extend(book_ids_by_profession_quality_tier.get((profession_id, "GREEN", tier), []))
-        return result
+        reward_index = stage - 1
+        slots_per_set = len(rune_slots)
+        set_index = reward_index // slots_per_set
+        slot_index = reward_index % slots_per_set
+        if set_index >= len(starter_equipment_reward_order):
+            return []
+        profession_id, tier = starter_equipment_reward_order[set_index]
+        slot_id = rune_slots[slot_index][0]
+        book_id = f"book_{profession_id.lower()}_t{tier}_{slot_id.lower()}_green"
+        return [book_id] if any(row[0] == book_id for row in sheets["InscriptionBook"][1:]) else []
 
     def append_fixed_book_drops(table_id, drop_item_prefix, stage, books, total_weight, comment):
         if not books:
@@ -8251,7 +8257,8 @@ def main():
 
     for stage in range(1, MAX_TOWER_STAGE + 1):
         repeat_ratio = 10 + (stage - 1) * 90 / max(1, MAX_TOWER_STAGE - 1)
-        repeat_comment = f"重复刷首领关装备按首通约 {repeat_ratio:.1f}:1 衰减"
+        forced_books = main_tower_forced_reward_books(stage)
+        repeat_comment = "前期首通固定不重复 1 级装备" if forced_books else f"重复刷首领关装备按首通约 {repeat_ratio:.1f}:1 衰减"
         for substage in range(1, tower_substage_count(stage) + 1):
             encounter_type = tower_substage_type(stage, substage)
             table_id = stage_set_drop_table_id("stage_set_origin", encounter_type, stage, substage)
@@ -8539,29 +8546,6 @@ def main():
         ["init_item_dark_energy", "StackableItem", "item_dark_energy", 120, "", "", "", "", "初始暗元素升级材料"],
         ["init_tower", "Tower", "", 1, "", "", "", "", "初始塔层"],
     ])
-    starter_equipment_sets = [
-        ("Defense", 1, 2),
-        ("Attack", 1, 2),
-        ("Support", 1, 1),
-        ("Defense", 10, 2),
-        ("Attack", 10, 2),
-        ("Support", 10, 1),
-    ]
-    for profession_id, tier, set_count in starter_equipment_sets:
-        starter_books = book_ids_by_profession_quality_tier.get((profession_id, "GREEN", tier), [])
-        for set_index in range(1, set_count + 1):
-            for book_id in starter_books:
-                sheets["InitialPlayerData"].append([
-                    f"init_equipment_{profession_id.lower()}_t{tier}_set{set_index}_{book_id}",
-                    "InscriptionBook",
-                    book_id,
-                    1,
-                    "",
-                    "",
-                    "",
-                    "",
-                    "新手保底装备，覆盖初始5人1级和10级突破需求",
-                ])
     quality_id_migration = {
         "N": "GREEN",
         "R": "GREEN",
