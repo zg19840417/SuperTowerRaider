@@ -128,8 +128,20 @@ namespace SuperTower.Runtime.App
             var save = runtime.SaveGame();
             if (!save.Success)
             {
-                Debug.LogWarning("自动保存失败：" + save.Reason);
+                Debug.LogWarning("自动保存失败：" + FormatSaveReason(save.Reason));
             }
+        }
+
+        private string FormatSaveReason(string reason)
+        {
+            if (runtime == null || runtime.Language == null || string.IsNullOrWhiteSpace(reason))
+            {
+                return reason;
+            }
+
+            return reason.StartsWith("TXT_SAVE_", StringComparison.Ordinal)
+                ? runtime.Language.Get(reason)
+                : reason;
         }
 
         private void AddLog(string text)

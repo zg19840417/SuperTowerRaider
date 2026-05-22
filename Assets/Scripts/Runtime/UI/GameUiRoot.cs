@@ -3996,6 +3996,13 @@ namespace SuperTower.Runtime.UI
                 : reason;
         }
 
+        private string FormatSaveReason(string reason)
+        {
+            return !string.IsNullOrWhiteSpace(reason) && reason.StartsWith("TXT_SAVE_", StringComparison.Ordinal)
+                ? Tr(reason)
+                : reason;
+        }
+
         private void BuildWorkbenchSlot(RectTransform parent, string title, string iconKey, string value)
         {
             var slot = CreatePanel(parent, "WorkbenchSlot", EmptyCardColor);
@@ -6696,14 +6703,14 @@ namespace SuperTower.Runtime.UI
         private void SaveGame()
         {
             var save = runtime.SaveGame();
-            AddLog(save.Success ? "Save success" : "Save failed: " + save.Reason);
+            AddLog(save.Success ? "Save success" : "Save failed: " + FormatSaveReason(save.Reason));
         }
 
         private void LoadGame()
         {
             StopBattlePlayback();
             var load = runtime.LoadGame();
-            AddLog(load.Success ? "Load success" : "Load failed: " + load.Reason);
+            AddLog(load.Success ? "Load success" : "Load failed: " + FormatSaveReason(load.Reason));
             if (load.Success)
             {
                 activePanel = MainPanel.Tower;
@@ -6722,11 +6729,11 @@ namespace SuperTower.Runtime.UI
             var save = runtime.SaveGame();
             if (!delete.Success)
             {
-                AddLog("重置完成，旧存档删除失败：" + delete.Reason);
+                AddLog("重置完成，旧存档删除失败：" + FormatSaveReason(delete.Reason));
             }
             else
             {
-                AddLog(save.Success ? "Account reset" : "Account reset, save failed: " + save.Reason);
+                AddLog(save.Success ? "Account reset" : "Account reset, save failed: " + FormatSaveReason(save.Reason));
             }
 
             activePanel = MainPanel.Tower;
@@ -6810,7 +6817,7 @@ namespace SuperTower.Runtime.UI
             var save = runtime.SaveGame();
             if (!save.Success)
             {
-                AddLog("自动保存失败：" + save.Reason, false);
+                AddLog("自动保存失败：" + FormatSaveReason(save.Reason), false);
             }
         }
 

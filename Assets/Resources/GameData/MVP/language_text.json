@@ -24725,6 +24725,21 @@
     "EnUS": ""
   },
   {
+    "Id": "TXT_SAVE_ERROR_EMPTY_STATE",
+    "ZhCN": "玩家状态为空",
+    "EnUS": ""
+  },
+  {
+    "Id": "TXT_SAVE_ERROR_NOT_FOUND",
+    "ZhCN": "存档不存在",
+    "EnUS": ""
+  },
+  {
+    "Id": "TXT_SAVE_ERROR_PARSE_FAILED",
+    "ZhCN": "存档解析失败",
+    "EnUS": ""
+  },
+  {
     "Id": "TXT_UI_CLOSE",
     "ZhCN": "关闭",
     "EnUS": ""

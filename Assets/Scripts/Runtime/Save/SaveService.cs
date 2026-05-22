@@ -37,7 +37,7 @@ namespace SuperTower.Runtime.Save
         {
             if (state == null)
             {
-                return Fail("玩家状态为空");
+                return Fail("TXT_SAVE_ERROR_EMPTY_STATE");
             }
 
             try
@@ -59,7 +59,7 @@ namespace SuperTower.Runtime.Save
             state = null;
             if (!File.Exists(SavePath))
             {
-                return Fail("存档不存在");
+                return Fail("TXT_SAVE_ERROR_NOT_FOUND");
             }
 
             try
@@ -68,7 +68,7 @@ namespace SuperTower.Runtime.Save
                 var data = JsonUtility.FromJson<SaveData>(json);
                 if (data == null)
                 {
-                    return Fail("存档解析失败");
+                    return Fail("TXT_SAVE_ERROR_PARSE_FAILED");
                 }
 
                 state = ToRuntimeState(data);

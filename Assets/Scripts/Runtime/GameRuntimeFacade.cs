@@ -61,7 +61,7 @@ namespace SuperTower.Runtime
 
         public SaveResult SaveGame()
         {
-            return State == null ? new SaveResult { Success = false, Reason = "玩家状态为空" } : Save.Save(State);
+            return State == null ? new SaveResult { Success = false, Reason = "TXT_SAVE_ERROR_EMPTY_STATE" } : Save.Save(State);
         }
 
         public SaveResult LoadGame()
