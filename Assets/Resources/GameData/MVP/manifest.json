@@ -2,12 +2,12 @@
   {
     "sheet": "LanguageText",
     "file": "language_text.json",
-    "rows": 13820
+    "rows": 13817
   },
   {
     "sheet": "GlobalConfig",
     "file": "global_config.json",
-    "rows": 61
+    "rows": 59
   },
   {
     "sheet": "CharacterModel",

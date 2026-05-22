@@ -30,16 +30,6 @@
     "ValueType": "int"
   },
   {
-    "Id": "TowerStaminaMax",
-    "Value": "100",
-    "ValueType": "int"
-  },
-  {
-    "Id": "TowerStaminaRecoverSeconds",
-    "Value": "300",
-    "ValueType": "int"
-  },
-  {
     "Id": "MaxSkillSlot",
     "Value": "3",
     "ValueType": "int"
