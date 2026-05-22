@@ -1,0 +1,94 @@
+{
+  "source": "generated/ui-kit/source/currency_icons_sheet_image2_v1_chromakey.png",
+  "alpha_source": "generated/ui-kit/source/currency_icons_sheet_image2_v1_alpha.png",
+  "source_icon_size_px": 64,
+  "runtime_display_size_px": 56,
+  "bag_columns": 6,
+  "notes": "Generated with image2 on chroma key, then normalized to 64x64 transparent PNG slices. Unity should render these centered at 56x56 inside ~72x72 bag slots.",
+  "icons": [
+    {
+      "id": "currency_gold",
+      "file": "generated/ui-kit/slices/currency/currency_gold.png",
+      "source_region": [
+        70,
+        90,
+        400,
+        430
+      ],
+      "source_size_px": 64,
+      "runtime_display_size_px": 56
+    },
+    {
+      "id": "currency_diamond",
+      "file": "generated/ui-kit/slices/currency/currency_diamond.png",
+      "source_region": [
+        520,
+        120,
+        790,
+        410
+      ],
+      "source_size_px": 64,
+      "runtime_display_size_px": 56
+    },
+    {
+      "id": "currency_water_dew",
+      "file": "generated/ui-kit/slices/currency/currency_water_dew.png",
+      "source_region": [
+        880,
+        90,
+        1160,
+        430
+      ],
+      "source_size_px": 64,
+      "runtime_display_size_px": 56
+    },
+    {
+      "id": "currency_fire_seed",
+      "file": "generated/ui-kit/slices/currency/currency_fire_seed.png",
+      "source_region": [
+        1260,
+        90,
+        1530,
+        430
+      ],
+      "source_size_px": 64,
+      "runtime_display_size_px": 56
+    },
+    {
+      "id": "currency_wind_leaf",
+      "file": "generated/ui-kit/slices/currency/currency_wind_leaf.png",
+      "source_region": [
+        280,
+        520,
+        590,
+        840
+      ],
+      "source_size_px": 64,
+      "runtime_display_size_px": 56
+    },
+    {
+      "id": "currency_light_sunlight",
+      "file": "generated/ui-kit/slices/currency/currency_light_sunlight.png",
+      "source_region": [
+        680,
+        480,
+        980,
+        830
+      ],
+      "source_size_px": 64,
+      "runtime_display_size_px": 56
+    },
+    {
+      "id": "currency_dark_energy",
+      "file": "generated/ui-kit/slices/currency/currency_dark_energy.png",
+      "source_region": [
+        1110,
+        500,
+        1440,
+        840
+      ],
+      "source_size_px": 64,
+      "runtime_display_size_px": 56
+    }
+  ]
+}
