@@ -454,7 +454,6 @@ namespace SuperTower.Runtime.UI
         private GameRuntimeFacade runtime;
         private RectTransform contentRoot;
         private RectTransform navRoot;
-        private RectTransform territoryGoldClaimRoot;
         private RectTransform statusRoot;
         private RectTransform modalLayer;
         private RectTransform rewardFlightLayer;
@@ -468,8 +467,6 @@ namespace SuperTower.Runtime.UI
         private Text staminaText;
         private Text legionReputationText;
         private Coroutine diamondCountAnimationCoroutine;
-        private Text territoryGoldClaimText;
-        private RectTransform territoryGoldProgressFill;
         private Text battleRoundText;
         private Text battleSpeedText;
         private Image battleStatsTagImage;
@@ -1980,15 +1977,6 @@ namespace SuperTower.Runtime.UI
             navLayout.childForceExpandWidth = true;
             BuildBottomNav();
 
-            territoryGoldClaimRoot = CreateContainer(root, "TerritoryGoldClaimFloatingButton");
-            territoryGoldClaimRoot.anchorMin = new Vector2(1f, 0f);
-            territoryGoldClaimRoot.anchorMax = new Vector2(1f, 0f);
-            territoryGoldClaimRoot.pivot = new Vector2(1f, 0f);
-            territoryGoldClaimRoot.anchoredPosition = new Vector2(-ShellHorizontalInset - 12f, ShellVerticalInset + BottomNavHeight + 14f);
-            territoryGoldClaimRoot.sizeDelta = new Vector2(188f, 58f);
-            BuildTerritoryGoldClaimFloatingButton(territoryGoldClaimRoot);
-            UpdateTerritoryGoldClaimVisibility();
-
             rewardFlightLayer = CreateContainer(root, "RewardFlightLayer");
             Stretch(rewardFlightLayer);
             rewardFlightLayer.gameObject.SetActive(false);
@@ -2051,47 +2039,6 @@ namespace SuperTower.Runtime.UI
             settingsRect.gameObject.AddComponent<LayoutElement>().ignoreLayout = true;
 
             BuildUnlockAllButton(parent);
-        }
-
-        private void BuildTerritoryGoldClaimFloatingButton(RectTransform parent)
-        {
-            ClearChildren(parent);
-            var module = CreatePanel(parent, "TerritoryGoldClaimStatus", AccentColor);
-            Stretch(module);
-            var moduleImage = module.GetComponent<Image>();
-            moduleImage.sprite = GetBattleCardShapeSprite();
-            moduleImage.type = Image.Type.Sliced;
-            AddCardButton(module, ClaimTerritoryGold);
-
-            territoryGoldClaimText = AddText(module, "鏀惰幏", 28, FontStyle.Bold, new Color(0.12f, 0.075f, 0.030f, 1f), TextAnchor.MiddleCenter);
-            ApplyUiTextStyle(territoryGoldClaimText, UiTextStyle.EmphasisValue, UiTextSurface.Light);
-            territoryGoldClaimText.horizontalOverflow = HorizontalWrapMode.Overflow;
-            Stretch(territoryGoldClaimText.rectTransform);
-            SetOffset(territoryGoldClaimText.rectTransform, 8f, 4f, -8f, -8f);
-            territoryGoldClaimText.raycastTarget = false;
-
-            var track = CreatePanel(module, "TerritoryGoldStorageTrack", new Color(0.055f, 0.040f, 0.026f, 1f));
-            track.anchorMin = new Vector2(0f, 0f);
-            track.anchorMax = new Vector2(1f, 0f);
-            track.pivot = new Vector2(0.5f, 0f);
-            track.offsetMin = new Vector2(14f, 7f);
-            track.offsetMax = new Vector2(-14f, 13f);
-            var trackImage = track.GetComponent<Image>();
-            if (trackImage != null)
-            {
-                trackImage.raycastTarget = false;
-            }
-
-            territoryGoldProgressFill = CreatePanel(track, "TerritoryGoldStorageFill", new Color(0.92f, 0.68f, 0.24f, 1f));
-            territoryGoldProgressFill.anchorMin = Vector2.zero;
-            territoryGoldProgressFill.anchorMax = new Vector2(0f, 1f);
-            territoryGoldProgressFill.offsetMin = Vector2.zero;
-            territoryGoldProgressFill.offsetMax = Vector2.zero;
-            var fillImage = territoryGoldProgressFill.GetComponent<Image>();
-            if (fillImage != null)
-            {
-                fillImage.raycastTarget = false;
-            }
         }
 
         private Text BuildStatusResource(RectTransform parent, string iconKey, float groupWidth, float textWidth)
@@ -2343,40 +2290,6 @@ namespace SuperTower.Runtime.UI
                 diamondText.text = GameUiDisplayRules.FormatLargeNumber(state.Diamond);
             }
 
-            if (territoryGoldClaimText != null)
-            {
-                var pendingGold = runtime.GetPendingTerritoryGold();
-                territoryGoldClaimText.text = pendingGold > 0 ? "鏀惰幏 " + GameUiDisplayRules.FormatLargeNumber(pendingGold) : "鏀惰幏";
-            }
-
-            if (territoryGoldProgressFill != null)
-            {
-                territoryGoldProgressFill.anchorMax = new Vector2(runtime.GetTerritoryGoldStorageProgress(), 1f);
-            }
-
-            UpdateTerritoryGoldClaimVisibility();
-        }
-
-        private void UpdateTerritoryGoldClaimVisibility()
-        {
-            if (territoryGoldClaimRoot == null)
-            {
-                return;
-            }
-
-            territoryGoldClaimRoot.gameObject.SetActive(false);
-        }
-
-        private void ClaimTerritoryGold()
-        {
-            var gold = runtime.ClaimTerritoryGold();
-            AddLog(gold > 0 ? "收获过去时空金币 +" + gold : "暂无可收获金币", false);
-            if (gold > 0)
-            {
-                SaveGameSilently();
-            }
-
-            RefreshStatus();
         }
 
         private void AnimateDiamondHudNumber(int from, int to)
