@@ -78,16 +78,16 @@ def first_clear_currency(stage_id: int) -> tuple[float, float, int]:
 def expected_first_clear_inscriptions(stage_id: int) -> int:
     count = 0
     for substage_index in range(1, stage_sub_count(stage_id) + 1):
-        if encounter_type(stage_id, substage_index) in ("Elite", "Boss"):
+        if encounter_type(stage_id, substage_index) == "Boss":
             count += 1
     return count
 
 
 def quality_weights_for_stage(stage_id: int) -> dict[str, float]:
     # Current main tower exported drop table is generated from fixed weights:
-    # R / SR / SSR / UR = 100 / 20 / 5 / 1.
-    total = 126.0
-    return {"R": 100 / total, "SR": 20 / total, "SSR": 5 / total, "UR": 1 / total}
+    # R / SR = 100 / 20.
+    total = 120.0
+    return {"R": 100 / total, "SR": 20 / total}
 
 
 def expected_quality_counts(stage_id: int) -> dict[str, float]:
