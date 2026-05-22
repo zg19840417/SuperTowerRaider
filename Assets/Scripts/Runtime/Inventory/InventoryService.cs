@@ -688,14 +688,25 @@ namespace SuperTower.Runtime.Inventory
                 return (min, max);
             }
 
-            var span = max - min;
+            var ratioMin = 0.2f;
+            var ratioMax = 0.4f;
             switch (tier)
             {
-                case "S": return (min + span * 0.75f, max);
-                case "A": return (min + span * 0.50f, min + span * 0.75f);
-                case "B": return (min + span * 0.25f, min + span * 0.50f);
-                default: return (min, min + span * 0.25f);
+                case "S":
+                    ratioMin = 0.8f;
+                    ratioMax = 1f;
+                    break;
+                case "A":
+                    ratioMin = 0.6f;
+                    ratioMax = 0.8f;
+                    break;
+                case "B":
+                    ratioMin = 0.4f;
+                    ratioMax = 0.6f;
+                    break;
             }
+
+            return (Math.Max(min, max * ratioMin), Math.Max(min, max * ratioMax));
         }
 
         private static float GetRuneMainStatMaxValue(string qualityId, string stat)
