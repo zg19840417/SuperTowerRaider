@@ -35,8 +35,6 @@ Excel 是游戏主数据源。新增或修改游戏数据时，先改 `tools/bui
 - `MaxInscriptionBookBag = 300`，表示成品印记实例背包上限；配置名保留内部历史命名。
 - `StageProgressRequired = 4` 表示每层最多 4 个连续小关；实际小关数写在 `TowerStage.ProgressRequired`，第 1-4 层为 2，第 5-9 层为 3，第 10 层起为 4。
 - `TowerMaxStage = 300`。
-- `TowerStaminaMax = 100` 表示体力初始值和上限；爬塔不消耗体力。
-- `TowerStaminaRecoverSeconds = 300` 表示每 300 秒恢复 1 点体力。
 - `RecruitSingleDiamondCost = 100` 表示招募单抽钻石消耗。
 - `RecruitTenDiamondCost = 900` 表示招募十连钻石消耗。
 - 招募概率使用两组参数：`RecruitNormalRate*Permille` 表示非保底池，当前 R / SR / SSR / UR 为 850 / 130 / 20 / 0；`RecruitPityRate*Permille` 表示十连保底池，当前 R / SR / SSR / UR 为 0 / 830 / 120 / 50。心愿单每 100 抽额外 1 张 SSR，综合展示概率为 R / SR / SSR / UR = 75.5% / 20.0% / 4.0% / 0.5%。
@@ -71,4 +69,3 @@ Excel 是游戏主数据源。新增或修改游戏数据时，先改 `tools/bui
 - `tools/build_game_data_mvp.py` 生成 `docs/数据表/templates/GameData_MVP.xlsx`。
 - `tools/export_game_data_mvp.py` 导出 `generated/game-data/mvp` 和 `Assets/Resources/GameData/MVP`。
 - `generated` 和 `Assets/Resources/GameData/MVP` 是产物，不手改。
-

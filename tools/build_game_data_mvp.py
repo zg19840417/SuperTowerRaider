@@ -4355,8 +4355,6 @@ def main():
             ["MaxCharacterLevel", str(MAX_CHARACTER_LEVEL), "int", "角色等级上限"],
             ["TowerMaxStage", str(MAX_TOWER_STAGE), "int", "爬塔最大层数"],
             ["StageProgressRequired", "4", "int", "每层最多 4 个连续小关"],
-            ["TowerStaminaMax", "100", "int", "体力上限，爬塔不消耗"],
-            ["TowerStaminaRecoverSeconds", "300", "int", "体力恢复间隔秒数，爬塔不消耗"],
             ["MaxSkillSlot", "3", "int", "固定常规技能数量"],
             ["RecruitSingleDiamondCost", "100", "int", "招募单抽钻石消耗"],
             ["RecruitTenDiamondCost", "900", "int", "招募十连钻石消耗"],
@@ -8532,4 +8530,3 @@ def main():
 
 if __name__ == "__main__":
     main()
-
