@@ -527,8 +527,8 @@ namespace SuperTower.Runtime.UI
         private bool lastBattlePlayerWon;
         private bool lastBattleWasBoss;
         private bool battleStatsPanelVisible;
-        private bool dungeonBattlePlaying;
-        private Coroutine dungeonBattleCoroutine;
+        private bool eventBattlePlaying;
+        private Coroutine eventBattleCoroutine;
         private Coroutine worldMapMoveCoroutine;
         private Coroutine worldMapTowerCoroutine;
         private float battlePlaybackSpeed = 1f;
@@ -660,7 +660,6 @@ namespace SuperTower.Runtime.UI
                     RefreshAll();
                     ShowRecruitResultReveal(runtime.RecruitTen());
                     break;
-                case "dungeon":
                 case "event":
                     activePanel = MainPanel.Event;
                     RefreshAll();
@@ -707,7 +706,6 @@ namespace SuperTower.Runtime.UI
             AddIcon("settings", "icon_settings");
             AddIcon("nav_role", "nav_role");
             AddIcon("nav_team", "nav_team");
-            AddIcon("nav_dungeon", "nav_dungeon");
             AddIcon("nav_explore", "nav_explore");
             AddIcon("nav_quest", "nav_quest");
             AddIcon("nav_bag", "nav_bag");
@@ -5041,7 +5039,7 @@ namespace SuperTower.Runtime.UI
 
         private void StartAutomaticTowerRun()
         {
-            if (runtime == null || runtime.State == null || dungeonBattlePlaying || loginScreenVisible)
+            if (runtime == null || runtime.State == null || eventBattlePlaying || loginScreenVisible)
             {
                 return;
             }
@@ -5054,7 +5052,7 @@ namespace SuperTower.Runtime.UI
         {
             if (runtime == null
                 || runtime.State == null
-                || dungeonBattlePlaying
+                || eventBattlePlaying
                 || loginScreenVisible
                 || battlePlaying
                 || activeBattle != null)

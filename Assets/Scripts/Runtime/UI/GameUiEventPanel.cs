@@ -441,7 +441,7 @@ namespace SuperTower.Runtime.UI
 
         private void StartEventRun(EventInstance evt)
         {
-            if (evt == null || dungeonBattlePlaying || battlePlaying)
+            if (evt == null || eventBattlePlaying || battlePlaying)
             {
                 AddLog(Tr("TXT_EVENT_ERROR_BATTLE_BUSY"));
                 return;
@@ -465,12 +465,12 @@ namespace SuperTower.Runtime.UI
 
             HideDetailModal();
             AddLog(Tr("TXT_UI_EVENT_START_LOG", EventText(evt.NameTextId, evt.Name)), false);
-            if (dungeonBattleCoroutine != null)
+            if (eventBattleCoroutine != null)
             {
-                StopCoroutine(dungeonBattleCoroutine);
+                StopCoroutine(eventBattleCoroutine);
             }
 
-            dungeonBattleCoroutine = StartCoroutine(PlayEventRunResult(result));
+            eventBattleCoroutine = StartCoroutine(PlayEventRunResult(result));
         }
 
         private IEnumerator PlayEventRunResult(EventRunResult result)
@@ -481,7 +481,7 @@ namespace SuperTower.Runtime.UI
             }
 
             autoMonsterRunning = false;
-            dungeonBattlePlaying = true;
+            eventBattlePlaying = true;
             activePanel = MainPanel.Tower;
             battleTimeLimitReached = false;
             battleTimerRemaining = BattleTimeLimitSeconds;
@@ -520,8 +520,8 @@ namespace SuperTower.Runtime.UI
             activeBattle = null;
             battlePlaying = false;
             bossBattleActive = false;
-            dungeonBattlePlaying = false;
-            dungeonBattleCoroutine = null;
+            eventBattlePlaying = false;
+            eventBattleCoroutine = null;
             battleTimerRemaining = 0f;
             battleTimeLimitReached = false;
 

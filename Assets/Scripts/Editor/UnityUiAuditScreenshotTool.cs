@@ -24,7 +24,7 @@ namespace SuperTower.Editor
             new UiAuditTarget("role", "04-role"),
             new UiAuditTarget("recruit", "05-recruit"),
             new UiAuditTarget("recruit_reveal", "06-recruit-reveal"),
-            new UiAuditTarget("dungeon", "07-dungeon"),
+            new UiAuditTarget("event", "07-event"),
             new UiAuditTarget("codex", "08-codex"),
         };
 
