@@ -3577,15 +3577,15 @@ namespace SuperTower.Runtime.UI
                 return string.Format(Tr("TXT_UI_CHARACTER_LEVEL_CAP"), cap);
             }
 
-            var cost = runtime.Training.GetUpgradeGoldCost(character.Level);
             var materialId = runtime.Training.GetElementMaterialItemId(character.Element);
             var materialCost = runtime.Training.GetUpgradeMaterialCost(character.Level);
-            if (materialCost <= 0)
+            if (materialCost > 0)
             {
-                return string.Format(Tr("TXT_UI_CHARACTER_UPGRADE_GOLD_COST"), cost);
+                return string.Format(Tr("TXT_UI_CHARACTER_UPGRADE_COST"), FormatStackableItemName(materialId), materialCost);
             }
 
-            return string.Format(Tr("TXT_UI_CHARACTER_UPGRADE_COST"), cost, FormatStackableItemName(materialId), materialCost);
+            var cost = runtime.Training.GetUpgradeGoldCost(character.Level);
+            return string.Format(Tr("TXT_UI_CHARACTER_UPGRADE_GOLD_COST"), cost);
         }
 
         private string GetResetTrainingButtonLabel(CharacterInstance character)
@@ -3605,7 +3605,9 @@ namespace SuperTower.Runtime.UI
             }
 
             SaveGameSilently();
-            AddLog("升级 Lv." + result.NewLevel + " 金币 " + result.GoldCost, false);
+            AddLog(result.MaterialCost > 0
+                ? "升级 Lv." + result.NewLevel + " 材料 " + result.MaterialCost
+                : "升级 Lv." + result.NewLevel + " 金币 " + result.GoldCost, false);
             MarkRoleLevelFeedback(character.InstanceId, result.NewLevel);
             RefreshAll();
             ShowCharacterDetailModal(character);

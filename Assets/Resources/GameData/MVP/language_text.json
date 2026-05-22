@@ -68611,8 +68611,8 @@
   },
   {
     "Id": "TXT_UI_CHARACTER_UPGRADE_COST",
-    "ZhCN": "升级 {0} / {1}×{2}",
-    "EnUS": "Level up {0} / {1} x{2}"
+    "ZhCN": "升级 {0}×{1}",
+    "EnUS": "Level up {0} x{1}"
   },
   {
     "Id": "TXT_UI_CHARACTER_UPGRADE_GOLD_COST",

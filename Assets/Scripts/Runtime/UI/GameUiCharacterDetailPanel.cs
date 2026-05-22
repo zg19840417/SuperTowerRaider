@@ -1309,9 +1309,9 @@ namespace SuperTower.Runtime.UI
         {
             var cap = runtime.Training.GetCharacterLevelCap(runtime.State);
             var maxed = character == null || character.Level >= cap;
-            var cost = maxed ? 0 : runtime.Training.GetUpgradeGoldCost(character.Level);
             var materialId = maxed || character == null ? string.Empty : runtime.Training.GetElementMaterialItemId(character.Element);
             var materialCost = maxed ? 0 : runtime.Training.GetUpgradeMaterialCost(character.Level);
+            var cost = maxed || materialCost > 0 ? 0 : runtime.Training.GetUpgradeGoldCost(character.Level);
             var canAffordMaterial = maxed || GetStackableItemCount(materialId) >= materialCost;
             var canAfford = !maxed && runtime.State.Gold >= cost && canAffordMaterial;
             var buttonObject = new GameObject("CharacterDetailUpgradeButton", typeof(RectTransform), typeof(Image), typeof(Button));
@@ -1373,13 +1373,6 @@ namespace SuperTower.Runtime.UI
             }
             else
             {
-                AddIconImage(ticket, "gold", 20f);
-                var costText = AddText(ticket, GameUiDisplayRules.FormatLargeNumber(cost), 18, FontStyle.Bold, runtime.State.Gold >= cost ? TextColor : LockedTextColor(), TextAnchor.MiddleLeft);
-                costText.horizontalOverflow = HorizontalWrapMode.Overflow;
-                costText.verticalOverflow = VerticalWrapMode.Truncate;
-                SetLayout(costText.rectTransform, 74f, 28f, 0f, 0f);
-                AddTextOutline(costText);
-
                 if (materialCost > 0)
                 {
                     AddIconImage(ticket, ResolveStackableItemIconKey(materialId), 20f);
@@ -1388,6 +1381,15 @@ namespace SuperTower.Runtime.UI
                     materialText.verticalOverflow = VerticalWrapMode.Truncate;
                     SetLayout(materialText.rectTransform, 54f, 28f, 0f, 0f);
                     AddTextOutline(materialText);
+                }
+                else
+                {
+                    AddIconImage(ticket, "gold", 20f);
+                    var costText = AddText(ticket, GameUiDisplayRules.FormatLargeNumber(cost), 18, FontStyle.Bold, runtime.State.Gold >= cost ? TextColor : LockedTextColor(), TextAnchor.MiddleLeft);
+                    costText.horizontalOverflow = HorizontalWrapMode.Overflow;
+                    costText.verticalOverflow = VerticalWrapMode.Truncate;
+                    SetLayout(costText.rectTransform, 74f, 28f, 0f, 0f);
+                    AddTextOutline(costText);
                 }
             }
 
@@ -3389,7 +3391,9 @@ namespace SuperTower.Runtime.UI
             }
 
             SaveGameSilently();
-            AddLog("升级 Lv." + result.NewLevel + " 金" + result.GoldCost, false);
+            AddLog(result.MaterialCost > 0
+                ? "升级 Lv." + result.NewLevel + " 材料 " + result.MaterialCost
+                : "升级 Lv." + result.NewLevel + " 金" + result.GoldCost, false);
             MarkRoleLevelFeedback(character.InstanceId, result.NewLevel);
             RefreshAll();
         }

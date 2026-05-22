@@ -34,10 +34,10 @@ namespace SuperTower.Runtime.Characters
                 return Fail("已达等级上限");
             }
 
-            var cost = GetUpgradeGoldCost(character.Level);
             var materialItemId = GetElementMaterialItemId(character.Element);
             var materialCost = GetUpgradeMaterialCost(character.Level);
-            if (cost <= 0)
+            var cost = materialCost > 0 ? 0 : GetUpgradeGoldCost(character.Level);
+            if (cost <= 0 && materialCost <= 0)
             {
                 return Fail("缺少升级消耗");
             }
@@ -187,7 +187,7 @@ namespace SuperTower.Runtime.Characters
             var refund = 0;
             for (var level = 1; level < Math.Max(1, currentLevel); level++)
             {
-                refund += GetUpgradeGoldCost(level);
+                refund += GetUpgradeMaterialCost(level) > 0 ? 0 : GetUpgradeGoldCost(level);
             }
 
             return refund;
