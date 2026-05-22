@@ -32,7 +32,7 @@ REQUIRED_SHEETS = [
     "TowerBossCharacterReward",
     "TowerEnemyPool",
     "BossGroup",
-    "DungeonEnemyGroup",
+    "FixedEnemyGroup",
     "DropTable",
     "InitialPlayerData",
 ]
@@ -228,7 +228,7 @@ def validate_all(data):
         "TowerBossCharacterReward": ["StageSetId", "StageId"],
         "TowerEnemyPool": ["PoolId", "CharacterModelId"],
         "BossGroup": ["GroupId", "SlotIndex"],
-        "DungeonEnemyGroup": ["GroupId", "SlotIndex"],
+        "FixedEnemyGroup": ["GroupId", "SlotIndex"],
         "DropTable": ["DropTableId", "DropItemId"],
         "InitialPlayerData": ["Id"],
     }
@@ -264,7 +264,7 @@ def validate_all(data):
         (as_text(row.get("StageSetId")), int(row.get("StageId") or 0))
         for row in data["TowerStage"]
     }
-    dungeon_group_ids = id_set(data, "DungeonEnemyGroup", "GroupId")
+    fixed_enemy_group_ids = id_set(data, "FixedEnemyGroup", "GroupId")
 
     for row in data["AutoTowerDefinition"]:
         validate_ref(errors, row, "AutoTowerDefinition", "NameTextId", language_ids, "LanguageText")
@@ -414,7 +414,7 @@ def validate_all(data):
             errors.append(f"TowerSubStage row {row['_Row']} missing TowerStage parent")
         enemy_group_id = as_text(row.get("EnemyGroupId"))
         if enemy_group_id:
-            validate_ref(errors, row, "TowerSubStage", "EnemyGroupId", dungeon_group_ids, "DungeonEnemyGroup", allow_empty=True)
+            validate_ref(errors, row, "TowerSubStage", "EnemyGroupId", fixed_enemy_group_ids, "FixedEnemyGroup", allow_empty=True)
 
     for row in data["TowerBossCharacterReward"]:
         validate_ref(errors, row, "TowerBossCharacterReward", "StageSetId", stage_set_ids, "TowerStage.StageSetId")
@@ -484,13 +484,13 @@ def validate_all(data):
         if count <= 0:
             errors.append(f"BossGroup {group_id} needs at least one unit")
 
-    for row in data["DungeonEnemyGroup"]:
-        validate_ref(errors, row, "DungeonEnemyGroup", "CharacterModelId", character_ids, "CharacterModel")
+    for row in data["FixedEnemyGroup"]:
+        validate_ref(errors, row, "FixedEnemyGroup", "CharacterModelId", character_ids, "CharacterModel")
         if as_text(row.get("Row")) not in {"Front", "Back"}:
-            errors.append(f"DungeonEnemyGroup row {row['_Row']} invalid Row")
+            errors.append(f"FixedEnemyGroup row {row['_Row']} invalid Row")
         column = int(row.get("Column") or 0)
         if column < 1 or column > 3:
-            errors.append(f"DungeonEnemyGroup row {row['_Row']} invalid Column")
+            errors.append(f"FixedEnemyGroup row {row['_Row']} invalid Column")
 
     for row in data["DropTable"]:
         if as_text(row.get("RefId")):

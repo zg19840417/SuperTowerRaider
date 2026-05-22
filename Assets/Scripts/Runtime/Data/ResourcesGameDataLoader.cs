@@ -34,7 +34,7 @@ namespace SuperTower.Runtime.Data
                 TowerBossCharacterReward = LoadAsset(root, "tower_boss_character_reward"),
                 TowerEnemyPool = LoadAsset(root, "tower_enemy_pool"),
                 BossGroup = LoadAsset(root, "boss_group"),
-                DungeonEnemyGroup = LoadAsset(root, "dungeon_enemy_group"),
+                FixedEnemyGroup = LoadAsset(root, "fixed_enemy_group"),
                 DropTable = LoadAsset(root, "drop_table"),
                 InitialPlayerData = LoadAsset(root, "initial_player_data"),
             };

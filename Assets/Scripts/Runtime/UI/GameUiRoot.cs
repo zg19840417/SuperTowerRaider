@@ -27,7 +27,7 @@ namespace SuperTower.Runtime.UI
         {
             Role,
             Team,
-            Dungeon,
+            Event,
             Tower,
             Quest,
             Bag,
@@ -663,7 +663,8 @@ namespace SuperTower.Runtime.UI
                     ShowRecruitResultReveal(runtime.RecruitTen());
                     break;
                 case "dungeon":
-                    activePanel = MainPanel.Dungeon;
+                case "event":
+                    activePanel = MainPanel.Event;
                     RefreshAll();
                     break;
                 case "codex":
@@ -2035,7 +2036,7 @@ namespace SuperTower.Runtime.UI
 
             AddNavButton(MainPanel.Role, "角色", "nav_role");
             AddNavButton(MainPanel.Team, "队伍", "nav_team");
-            AddNavButton(MainPanel.Dungeon, Tr("TXT_UI_EVENT"), "nav_explore");
+            AddNavButton(MainPanel.Event, Tr("TXT_UI_EVENT"), "nav_explore");
             AddNavButton(MainPanel.Quest, "任务", "nav_quest");
             AddNavButton(MainPanel.Bag, "背包", "nav_bag");
             AddNavButton(MainPanel.Recruit, "招募", "nav_recruit");
@@ -2123,7 +2124,7 @@ namespace SuperTower.Runtime.UI
                     return step >= 4;
                 case MainPanel.Team:
                     return step >= 26;
-                case MainPanel.Dungeon:
+                case MainPanel.Event:
                 case MainPanel.Quest:
                 case MainPanel.Bag:
                 case MainPanel.Recruit:
@@ -2201,7 +2202,7 @@ namespace SuperTower.Runtime.UI
             {
                 BuildTeamPanel(contentRoot);
             }
-            else if (activePanel == MainPanel.Dungeon)
+            else if (activePanel == MainPanel.Event)
             {
                 BuildEventPanel(contentRoot);
             }

@@ -542,7 +542,7 @@ namespace SuperTower.Runtime.UI
             {
                 AddLog(Tr("TXT_UI_EVENT_FAILED"));
                 SaveGameSilently();
-                activePanel = MainPanel.Dungeon;
+                activePanel = MainPanel.Event;
                 RefreshAll();
                 EnsureTowerAutomationRunning();
             }
@@ -555,7 +555,7 @@ namespace SuperTower.Runtime.UI
                 return;
             }
 
-            activePanel = MainPanel.Dungeon;
+            activePanel = MainPanel.Event;
             OpenModalLayer();
 
             var mask = CreatePanel(modalLayer, "EventVictoryMask", new Color(0f, 0f, 0f, 0.58f));
@@ -574,7 +574,7 @@ namespace SuperTower.Runtime.UI
             layout.childControlHeight = false;
 
             AddText(panel, Tr("TXT_UI_EVENT_VICTORY_TITLE"), 32, FontStyle.Bold, AccentColor, TextAnchor.MiddleLeft);
-            AddText(panel, Tr("TXT_UI_EVENT_VICTORY_BODY", FormatDungeonRewards(result.Rewards)), 22, FontStyle.Bold, TextColor, TextAnchor.UpperLeft);
+            AddText(panel, Tr("TXT_UI_EVENT_VICTORY_BODY", FormatEventRewards(result.Rewards)), 22, FontStyle.Bold, TextColor, TextAnchor.UpperLeft);
             AddText(panel, Tr("TXT_UI_EVENT_GARRISON_RATE_LABEL") + "  " + result.Event.GoldPerMinute + Tr("TXT_UI_GOLD_PER_MINUTE"), 22, FontStyle.Bold, TextColor, TextAnchor.MiddleLeft);
 
             var actions = CreateContainer(panel, "EventVictoryActions");

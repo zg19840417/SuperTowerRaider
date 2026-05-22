@@ -187,7 +187,7 @@ class Sim:
             for x in load_table("tower_sub_stage")
         }
         self.enemy_groups = defaultdict(list)
-        for row in load_table("dungeon_enemy_group"):
+        for row in load_table("fixed_enemy_group"):
             self.enemy_groups[row["GroupId"]].append(row)
         self.enemy_pool = defaultdict(list)
         for row in load_table("tower_enemy_pool"):

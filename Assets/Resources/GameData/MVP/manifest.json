@@ -2,7 +2,7 @@
   {
     "sheet": "LanguageText",
     "file": "language_text.json",
-    "rows": 13969
+    "rows": 13820
   },
   {
     "sheet": "GlobalConfig",
@@ -62,12 +62,12 @@
   {
     "sheet": "InscriptionBookQuality",
     "file": "inscription_book_quality.json",
-    "rows": 6
+    "rows": 5
   },
   {
     "sheet": "InscriptionBook",
     "file": "inscription_book.json",
-    "rows": 360
+    "rows": 300
   },
   {
     "sheet": "InscriptionResonance",
@@ -115,34 +115,14 @@
     "rows": 2100
   },
   {
-    "sheet": "DungeonDefinition",
-    "file": "dungeon_definition.json",
-    "rows": 7
-  },
-  {
-    "sheet": "DungeonStage",
-    "file": "dungeon_stage.json",
-    "rows": 330
-  },
-  {
-    "sheet": "DungeonEncounter",
-    "file": "dungeon_encounter.json",
-    "rows": 1650
-  },
-  {
-    "sheet": "DungeonEnemyGroup",
-    "file": "dungeon_enemy_group.json",
-    "rows": 7338
-  },
-  {
-    "sheet": "TerritoryDefinition",
-    "file": "territory_definition.json",
-    "rows": 7
+    "sheet": "FixedEnemyGroup",
+    "file": "fixed_enemy_group.json",
+    "rows": 408
   },
   {
     "sheet": "DropTable",
     "file": "drop_table.json",
-    "rows": 67685
+    "rows": 66235
   },
   {
     "sheet": "InitialPlayerData",

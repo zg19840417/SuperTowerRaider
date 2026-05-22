@@ -38,13 +38,5 @@
     "ResonancePoint": 0,
     "SellGoldBase": 2000,
     "SortOrder": 5
-  },
-  {
-    "Id": "LE",
-    "NameTextId": "TXT_inscription_book_QUALITY_LE_NAME",
-    "Color": "#FF5FD2",
-    "ResonancePoint": 0,
-    "SellGoldBase": 5000,
-    "SortOrder": 6
   }
 ]

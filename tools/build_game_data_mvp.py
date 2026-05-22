@@ -4486,7 +4486,7 @@ def main():
         "TowerBossCharacterReward": [["StageSetId", "StageId", "CharacterModelId", "Comment"]],
         "TowerEnemyPool": [["PoolId", "CharacterModelId", "MinLevel", "MaxLevel", "Weight", "MinCount", "MaxCount", "RowPreference", "Comment"]],
         "BossGroup": [["GroupId", "SlotIndex", "CharacterModelId", "Level", "Row", "Column", "StatMultiplier", "SkillOverride", "Comment"]],
-        "DungeonEnemyGroup": [["GroupId", "SlotIndex", "CharacterModelId", "Row", "Column", "EnemyType", "HpMultiplier", "AtkMultiplier", "SkillOverride", "MechanicIconIds", "Comment"]],
+        "FixedEnemyGroup": [["GroupId", "SlotIndex", "CharacterModelId", "Row", "Column", "EnemyType", "HpMultiplier", "AtkMultiplier", "SkillOverride", "MechanicIconIds", "Comment"]],
         "DropTable": [["DropTableId", "DropItemId", "DropType", "RefId", "Weight", "MinCount", "MaxCount", "QualityId", "StageMin", "StageMax", "Comment"]],
         "InitialPlayerData": [["Id", "DataType", "RefId", "Count", "Level", "TeamSlot", "Row", "Column", "Comment"]],
     }
@@ -5701,7 +5701,7 @@ def main():
         "Resistance": "抵抗",
     }
     def equipment_quality_scale(quality_id):
-        return {"N": 1, "R": 2, "SR": 3, "SSR": 4, "UR": 5, "LE": 6}.get(quality_id, 1)
+        return {"N": 1, "R": 2, "SR": 3, "SSR": 4, "UR": 5}.get(quality_id, 1)
 
     def equipment_base_stat_range(quality_id, stat):
         scale = equipment_quality_scale(quality_id)
@@ -5714,7 +5714,6 @@ def main():
         ("SR", "SR", 0, 100),
         ("SSR", "SSR", 0, 500),
         ("UR", "UR", 0, 2000),
-        ("LE", "LE", 0, 5000),
     ]
     rune_slots = [
         ("Weapon", 1, "武器"),
@@ -5791,7 +5790,7 @@ def main():
         text_rows.append([resonance_desc_id, desc, "", "印记共鸣描述"])
         sheets["InscriptionResonance"].append([resonance_id, "Universal", resonance_text_id, resonance_desc_id, effect2, value2, effect4, value4, 4, "true", "10组装备套装；2件给基础属性，4件给战斗特效"])
 
-    quality_order_for_inscription = {"N": 1, "R": 2, "SR": 3, "SSR": 4, "UR": 5, "LE": 6}
+    quality_order_for_inscription = {"N": 1, "R": 2, "SR": 3, "SSR": 4, "UR": 5}
     inscription_resonance_min_quality = {item[0]: "N" for item in inscription_resonances}
     equipment_base_stat_by_slot = {
         1: "HpPercent",
@@ -7649,7 +7648,6 @@ def main():
         ("SR", "SR", "#4BA3FF", 0, 100),
         ("SSR", "SSR", "#B26DFF", 0, 500),
         ("UR", "UR", "#FF9F2E", 0, 2000),
-        ("LE", "LE", "#FF5FD2", 0, 5000),
     ]
     for i, (quality_id, name, color, resonance_point, gold) in enumerate(qualities, start=1):
         text_id = f"TXT_inscription_book_QUALITY_{quality_id.upper()}_NAME"
@@ -7950,7 +7948,7 @@ def main():
             hp_mult = 2.5 if enemy_type == "首领" else 2.0 if enemy_type == "精英" else 1.0
             atk_mult = 1.75 if enemy_type == "首领" else 1.5 if enemy_type == "精英" else 1.0
             row, column = positions[slot_index - 1]
-            sheets["DungeonEnemyGroup"].append([
+            sheets["FixedEnemyGroup"].append([
                 group_id,
                 slot_index,
                 model_id,
@@ -7972,10 +7970,10 @@ def main():
             4: [(0.74, 0.64), (0.80, 0.70), (0.86, 0.75), (0.92, 0.80)],
             5: [(0.72, 0.62), (0.78, 0.68), (0.86, 0.75), (0.82, 0.72), (0.92, 0.80)],
         }
-        dungeon_patterns = {
+        fixed_encounter_patterns = {
             5: [(0.78, 0.68), (0.82, 0.72), (0.90, 0.80), (0.86, 0.76), (1.00, 0.88)],
         }
-        patterns = dungeon_patterns if mode == "Dungeon" else tower_patterns
+        patterns = fixed_encounter_patterns if mode == "FixedEncounter" else tower_patterns
         pattern = patterns.get(total_substages) or tower_patterns.get(total_substages) or tower_patterns[5]
         return pattern[max(0, min(substage - 1, len(pattern) - 1))]
 

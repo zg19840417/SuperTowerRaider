@@ -10,7 +10,7 @@ namespace SuperTower.Runtime.UI
 {
     public sealed partial class GameUiRoot
     {
-        private string FormatDungeonRewards(RewardResult rewards)
+        private string FormatEventRewards(RewardResult rewards)
         {
             if (rewards == null)
             {

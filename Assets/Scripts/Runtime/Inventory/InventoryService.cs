@@ -738,7 +738,6 @@ namespace SuperTower.Runtime.Inventory
         {
             switch (qualityId)
             {
-                case "LE": return 6;
                 case "UR": return 5;
                 case "SSR": return 4;
                 case "SR": return 3;
@@ -755,7 +754,6 @@ namespace SuperTower.Runtime.Inventory
                 case "SR": return 2;
                 case "SSR":
                 case "UR":
-                case "LE":
                     return 3;
                 default: return 0;
             }

@@ -106,23 +106,25 @@ namespace SuperTower.Runtime.UI
 
         private List<Tuple<string, string>> GetTeamPresetOptions()
         {
-            return new List<Tuple<string, string>>
+            var options = new List<Tuple<string, string>>
             {
                 new Tuple<string, string>("team_main", "主线"),
-                new Tuple<string, string>("team_dungeon_rock", "古岩"),
-                new Tuple<string, string>("team_dungeon_crimson", "赤焰"),
-                new Tuple<string, string>("team_dungeon_soul", "冥魂"),
-                new Tuple<string, string>("team_tower_water", "水塔"),
-                new Tuple<string, string>("team_tower_fire", "火塔"),
-                new Tuple<string, string>("team_tower_wind", "风塔"),
-                new Tuple<string, string>("team_territory_beginner", "初始"),
-                new Tuple<string, string>("team_territory_water", "里水"),
-                new Tuple<string, string>("team_territory_fire", "里火"),
-                new Tuple<string, string>("team_territory_wind", "里风"),
-                new Tuple<string, string>("team_territory_rock", "古岩"),
-                new Tuple<string, string>("team_territory_crimson", "赤焰"),
-                new Tuple<string, string>("team_territory_soul", "冥魂"),
             };
+
+            if (runtime != null && runtime.Store != null && runtime.Store.AutoTowerDefinitions != null)
+            {
+                foreach (var tower in runtime.Store.AutoTowerDefinitions)
+                {
+                    if (tower == null || string.IsNullOrWhiteSpace(tower.TeamPresetId))
+                    {
+                        continue;
+                    }
+
+                    options.Add(new Tuple<string, string>(tower.TeamPresetId, Tr(tower.NameTextId)));
+                }
+            }
+
+            return options;
         }
 
         private void SaveSelectedTeamPreset()

@@ -403,7 +403,7 @@ namespace SuperTower.Runtime.Data
         public TextAsset TowerBossCharacterReward;
         public TextAsset TowerEnemyPool;
         public TextAsset BossGroup;
-        public TextAsset DungeonEnemyGroup;
+        public TextAsset FixedEnemyGroup;
         public TextAsset DropTable;
         public TextAsset InitialPlayerData;
     }

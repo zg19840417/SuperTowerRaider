@@ -87,7 +87,7 @@ namespace SuperTower.Runtime.Data
                 TowerBossCharacterRewards = JsonArrayParser.FromJsonArray<TowerBossCharacterRewardRecord>(files.TowerBossCharacterReward),
                 TowerEnemyPools = JsonArrayParser.FromJsonArray<TowerEnemyPoolRecord>(files.TowerEnemyPool),
                 BossGroups = JsonArrayParser.FromJsonArray<BossGroupRecord>(files.BossGroup),
-                FixedEnemyGroups = JsonArrayParser.FromJsonArray<FixedEnemyGroupRecord>(files.DungeonEnemyGroup),
+                FixedEnemyGroups = JsonArrayParser.FromJsonArray<FixedEnemyGroupRecord>(files.FixedEnemyGroup),
                 DropTables = JsonArrayParser.FromJsonArray<DropTableRecord>(files.DropTable),
                 InitialPlayerData = JsonArrayParser.FromJsonArray<InitialPlayerDataRecord>(files.InitialPlayerData),
             };
