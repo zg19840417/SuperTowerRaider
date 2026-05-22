@@ -31,7 +31,6 @@ namespace SuperTower.Runtime.UI
             Quest,
             Bag,
             Recruit,
-            Fusion,
             Codex,
             Settings
         }
@@ -586,8 +585,6 @@ namespace SuperTower.Runtime.UI
         private string draggingTeamCharacterId;
         private RectTransform teamDragGhost;
         private string pendingDeployCharacterId;
-        private string firstFusionMaterialId;
-        private string secondFusionMaterialId;
         private RecruitResult lastRecruitResult;
         private EventRunResult lastEventRunResult;
         private string selectedEventId = string.Empty;
@@ -600,8 +597,6 @@ namespace SuperTower.Runtime.UI
         {
             runtime = gameRuntime ?? throw new ArgumentNullException(nameof(gameRuntime));
             status = string.IsNullOrWhiteSpace(initialStatus) ? "运行中" : initialStatus;
-            firstFusionMaterialId = string.Empty;
-            secondFusionMaterialId = string.Empty;
             LoadBattleTagPreferences();
             logs.Clear();
             if (initialLogs != null)
@@ -2216,10 +2211,6 @@ namespace SuperTower.Runtime.UI
             {
                 BuildRecruitPanel(contentRoot);
             }
-            else if (activePanel == MainPanel.Fusion)
-            {
-                BuildFusionPanel(contentRoot);
-            }
             else if (activePanel == MainPanel.Codex)
             {
                 BuildCodexPanel(contentRoot);
@@ -3667,24 +3658,6 @@ namespace SuperTower.Runtime.UI
             return !string.IsNullOrWhiteSpace(reason) && reason.StartsWith("TXT_FAMILY_PRESTIGE_", StringComparison.Ordinal)
                 ? Tr(reason)
                 : reason;
-        }
-
-        private string FormatFusionReason(string reason)
-        {
-            return !string.IsNullOrWhiteSpace(reason) && reason.StartsWith("TXT_FUSION_", StringComparison.Ordinal)
-                ? Tr(reason)
-                : reason;
-        }
-
-        private void BuildWorkbenchSlot(RectTransform parent, string title, string iconKey, string value)
-        {
-            var slot = CreatePanel(parent, "WorkbenchSlot", EmptyCardColor);
-            var layout = slot.gameObject.AddComponent<VerticalLayoutGroup>();
-            layout.padding = new RectOffset(12, 12, 18, 18);
-            layout.spacing = 10f;
-            AddIconImage(slot, iconKey, 58f);
-            AddText(slot, title, 24, FontStyle.Bold, AccentColor, TextAnchor.MiddleCenter);
-            AddText(slot, value, 22, FontStyle.Normal, TextColor, TextAnchor.MiddleCenter);
         }
 
         private void BuildEmptyCard(RectTransform parent, string title, string hint, string iconKey, float height)
@@ -5864,206 +5837,6 @@ namespace SuperTower.Runtime.UI
             }
 
             return null;
-        }
-
-        private List<CharacterInstance> GetFusionMaterials()
-        {
-            var result = new List<CharacterInstance>();
-            foreach (var character in runtime.State.Characters)
-            {
-                if (character.TeamSlot <= 0)
-                {
-                    result.Add(character);
-                }
-            }
-
-            return result;
-        }
-
-        private List<CharacterInstance> GetSelectedFusionMaterials()
-        {
-            var result = new List<CharacterInstance>();
-            var first = FindFusionMaterial(firstFusionMaterialId);
-            var second = FindFusionMaterial(secondFusionMaterialId);
-            if (first != null && second != null && second.InstanceId != first.InstanceId)
-            {
-                result.Add(first);
-                result.Add(second);
-            }
-
-            return result;
-        }
-
-        private CharacterInstance FindFusionMaterial(string instanceId)
-        {
-            if (string.IsNullOrWhiteSpace(instanceId))
-            {
-                return null;
-            }
-
-            foreach (var character in GetFusionMaterials())
-            {
-                if (character.InstanceId == instanceId)
-                {
-                    return character;
-                }
-            }
-
-            return null;
-        }
-
-        private void PruneFusionSelection()
-        {
-            if (FindFusionMaterial(firstFusionMaterialId) == null)
-            {
-                firstFusionMaterialId = string.Empty;
-            }
-
-            if (FindFusionMaterial(secondFusionMaterialId) == null || secondFusionMaterialId == firstFusionMaterialId)
-            {
-                secondFusionMaterialId = string.Empty;
-            }
-        }
-
-        private void BuildFusionMaterialPicker(RectTransform parent)
-        {
-            AddSectionHeader(parent, "待命材料", "team");
-            var materials = GetFusionMaterials();
-            if (materials.Count == 0)
-            {
-                BuildEmptyCard(parent, "暂无待命小人", "上阵小人不能参与合成", "team", 180f);
-                return;
-            }
-
-            var content = CreateScrollGrid(parent, "FusionMaterialList", 540f, 2);
-            foreach (var character in materials)
-            {
-                BuildFusionMaterialCard(content, character);
-            }
-        }
-
-        private void BuildFusionMaterialCard(RectTransform parent, CharacterInstance character)
-        {
-            var selectedAsFirst = character.InstanceId == firstFusionMaterialId;
-            var selectedAsSecond = character.InstanceId == secondFusionMaterialId;
-            var card = CreatePanel(parent, "FusionMaterialCard", selectedAsFirst || selectedAsSecond ? AccentColor : CardColor);
-            var layout = card.gameObject.AddComponent<VerticalLayoutGroup>();
-            layout.padding = new RectOffset(12, 12, 10, 10);
-            layout.spacing = 6f;
-            layout.childControlWidth = true;
-            layout.childControlHeight = false;
-
-            var header = CreateContainer(card, "FusionMaterialHeader");
-            SetLayout(header, -1f, 70f, 1f, 0f);
-            var headerLayout = header.gameObject.AddComponent<HorizontalLayoutGroup>();
-            headerLayout.spacing = 8f;
-            headerLayout.childControlHeight = true;
-            headerLayout.childControlWidth = true;
-            headerLayout.childForceExpandWidth = false;
-            AddIconImage(header, ProfessionIconKey(ResolveCharacterProfession(character)), 52f);
-            var name = AddCompactText(header, ShortCharacterName(character), 22, FontStyle.Bold, selectedAsFirst || selectedAsSecond ? BackgroundColor : TextColor, TextAnchor.MiddleLeft);
-            SetLayout(name.rectTransform, -1f, 56f, 1f, 0f);
-            AddCompactText(header, selectedAsFirst ? "A" : selectedAsSecond ? "B" : "待命", 20, FontStyle.Bold, selectedAsFirst || selectedAsSecond ? BackgroundColor : MutedTextColor, TextAnchor.MiddleCenter);
-
-            var info = ElementDisplayName(ResolveCharacterElement(character)) + " / " + ProfessionDisplayName(ResolveCharacterProfession(character)) + " / Lv." + character.Level;
-            AddCompactText(card, info, 18, FontStyle.Normal, selectedAsFirst || selectedAsSecond ? BackgroundColor : MutedTextColor, TextAnchor.MiddleLeft);
-
-            var actions = CreateContainer(card, "FusionMaterialActions");
-            SetLayout(actions, -1f, 56f, 1f, 0f);
-            var actionLayout = actions.gameObject.AddComponent<HorizontalLayoutGroup>();
-            actionLayout.spacing = 8f;
-            actionLayout.childControlHeight = true;
-            actionLayout.childControlWidth = true;
-            actionLayout.childForceExpandWidth = false;
-            CreateCompactIconButton(actions, "放入A", "fusion", 100f, selectedAsFirst ? EmptyCardColor : AccentColor, delegate { SelectFusionMaterial(character.InstanceId, true); });
-            CreateCompactIconButton(actions, "放入B", "fusion", 100f, selectedAsSecond ? EmptyCardColor : AccentColor, delegate { SelectFusionMaterial(character.InstanceId, false); });
-            CreateCompactIconButton(actions, "详情", "team", 100f, CardColor, delegate { ShowCharacterDetail(character); });
-        }
-
-        private void SelectFusionMaterial(string instanceId, bool asFirst)
-        {
-            if (asFirst)
-            {
-                firstFusionMaterialId = instanceId;
-                if (secondFusionMaterialId == instanceId)
-                {
-                    secondFusionMaterialId = string.Empty;
-                }
-            }
-            else
-            {
-                secondFusionMaterialId = instanceId;
-                if (firstFusionMaterialId == instanceId)
-                {
-                    firstFusionMaterialId = string.Empty;
-                }
-            }
-
-            RefreshAll();
-        }
-
-        private string BuildFusionModeTitle(List<CharacterInstance> materials)
-        {
-            if (materials == null || materials.Count < 2)
-            {
-                return "请选择材料";
-            }
-
-            return IsSameHeroForUi(materials[0], materials[1]) ? "洗炼" : "融合";
-        }
-
-        private string BuildFusionModeHint(List<CharacterInstance> materials)
-        {
-            if (materials == null || materials.Count < 2)
-            {
-                return "需要手动放入 2 名待命小人";
-            }
-
-            return IsSameHeroForUi(materials[0], materials[1])
-                ? "两个相同英雄合成时会重置该英雄"
-                : "两个不同英雄合成时会产生无法预料的效果";
-        }
-
-        private void FuseSelectedCharacters()
-        {
-            PruneFusionSelection();
-            var materials = GetSelectedFusionMaterials();
-            if (materials.Count < 2)
-            {
-                logs.Add("请先放入 2 名合成材料");
-                RefreshAll();
-                return;
-            }
-
-            var result = runtime.FuseCharacters(materials[0].InstanceId, materials[1].InstanceId);
-            if (result.Success)
-            {
-                logs.Add((result.Mode == "Refine" ? "洗炼完成：" : "融合完成：") + ShortCharacterName(result.NewCharacter));
-                firstFusionMaterialId = string.Empty;
-                secondFusionMaterialId = string.Empty;
-                SaveGameSilently();
-            }
-            else
-            {
-                logs.Add("合成失败：" + FormatFusionReason(result.Reason));
-            }
-
-            RefreshAll();
-        }
-
-        private bool IsSameHeroForUi(CharacterInstance first, CharacterInstance second)
-        {
-            return first != null && second != null && first.ModelId == second.ModelId;
-        }
-
-        private string ResolveHeroNameForUi(CharacterInstance character)
-        {
-            if (character == null || !runtime.Store.CharacterModelById.TryGetValue(character.ModelId, out var model))
-            {
-                return "";
-            }
-
-            return runtime.Language.Get(model.NameTextId);
         }
 
         private string FirstCharacterName()

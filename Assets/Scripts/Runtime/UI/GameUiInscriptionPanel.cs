@@ -1555,39 +1555,6 @@ namespace SuperTower.Runtime.UI
             return button;
         }
 
-        private void BuildFusionPanel(RectTransform parent)
-        {
-            AddSectionHeader(parent, "合成台", "fusion");
-            PruneFusionSelection();
-            var firstMaterial = FindFusionMaterial(firstFusionMaterialId);
-            var secondMaterial = FindFusionMaterial(secondFusionMaterialId);
-            var materials = GetSelectedFusionMaterials();
-            var workbench = CreatePanel(parent, "FusionWorkbench", CardColor);
-            SetLayout(workbench, -1f, 250f, 1f, 0f);
-            var layout = workbench.gameObject.AddComponent<HorizontalLayoutGroup>();
-            layout.padding = new RectOffset(16, 16, 16, 16);
-            layout.spacing = 14f;
-            layout.childControlWidth = true;
-            layout.childControlHeight = true;
-            layout.childForceExpandWidth = true;
-            BuildWorkbenchSlot(workbench, "材料A", "fusion", firstMaterial != null ? ShortCharacterName(firstMaterial) : "未放入");
-            BuildWorkbenchSlot(workbench, "+", "fusion", "");
-            BuildWorkbenchSlot(workbench, "材料B", "fusion", secondMaterial != null ? ShortCharacterName(secondMaterial) : "未放入");
-
-            var result = CreatePanel(parent, "FusionResult", materials.Count >= 2 ? AccentColor : EmptyCardColor);
-            SetLayout(result, -1f, 180f, 1f, 0f);
-            var resultLayout = result.gameObject.AddComponent<VerticalLayoutGroup>();
-            resultLayout.padding = new RectOffset(16, 16, 18, 18);
-            resultLayout.spacing = 8f;
-            AddText(result, BuildFusionModeTitle(materials), 30, FontStyle.Bold, TextColor, TextAnchor.MiddleCenter);
-            AddText(result, BuildFusionModeHint(materials), 24, FontStyle.Normal, materials.Count >= 2 ? BackgroundColor : MutedTextColor, TextAnchor.MiddleCenter);
-            if (materials.Count >= 2)
-            {
-                CreateIconButton(result, "执行", "fusion", CardColor, FuseSelectedCharacters);
-            }
-            BuildFusionMaterialPicker(parent);
-        }
-
         private void BuildSettingsPanel(RectTransform parent)
         {
             AddPlainSectionHeader(parent, Tr("TXT_UI_SETTINGS"));
