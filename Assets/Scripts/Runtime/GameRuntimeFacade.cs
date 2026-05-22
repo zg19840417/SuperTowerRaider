@@ -212,54 +212,6 @@ namespace SuperTower.Runtime
             TowerProgressService.ResetStageRun(State);
         }
 
-        public void RefreshStamina()
-        {
-            EnsureState();
-            var max = GetTowerStaminaMax();
-            var now = CurrentUnixSeconds();
-            if (State.LastStaminaRecoverUnixSeconds <= 0)
-            {
-                if (State.Stamina <= 0)
-                {
-                    State.Stamina = max;
-                }
-
-                State.LastStaminaRecoverUnixSeconds = now;
-            }
-
-            State.Stamina = Math.Max(0, Math.Min(max, State.Stamina));
-            if (State.Stamina >= max)
-            {
-                State.LastStaminaRecoverUnixSeconds = now;
-                return;
-            }
-
-            var interval = GetTowerStaminaRecoverSeconds();
-            var elapsed = Math.Max(0, now - State.LastStaminaRecoverUnixSeconds);
-            var recovered = (int)(elapsed / interval);
-            if (recovered <= 0)
-            {
-                return;
-            }
-
-            State.Stamina = Math.Min(max, State.Stamina + recovered);
-            State.LastStaminaRecoverUnixSeconds += (long)recovered * interval;
-            if (State.Stamina >= max)
-            {
-                State.LastStaminaRecoverUnixSeconds = now;
-            }
-        }
-
-        public int GetTowerStaminaMax()
-        {
-            return GetRequiredConfigInt("TowerStaminaMax");
-        }
-
-        public int GetTowerStaminaRecoverSeconds()
-        {
-            return GetRequiredConfigInt("TowerStaminaRecoverSeconds");
-        }
-
         public bool CanChallengeBoss()
         {
             EnsureState();
@@ -482,7 +434,6 @@ namespace SuperTower.Runtime
 
         public void RefreshResources()
         {
-            RefreshStamina();
             RefreshEvents();
         }
 

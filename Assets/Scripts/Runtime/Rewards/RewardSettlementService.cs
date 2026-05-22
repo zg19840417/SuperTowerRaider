@@ -508,16 +508,8 @@ namespace SuperTower.Runtime.Rewards
                 }
 
                 var count = RollCount(entry.MinCount, entry.MaxCount);
-                if (entry.RefId == "SeasonReputation")
-                {
-                    result.SeasonReputation += count;
-                    state.SeasonReputation += count;
-                }
-                else
-                {
-                    result.PermanentReputation += count;
-                    state.LegionReputation += count;
-                }
+                result.PermanentReputation += count;
+                state.LegionReputation += count;
             }
         }
 

@@ -1678,7 +1678,7 @@ namespace SuperTower.Runtime.UI
             rowLayout.childForceExpandWidth = true;
             rowLayout.childForceExpandHeight = true;
 
-            var reputation = AddText(row, string.Format(Tr("TXT_UI_REPUTATION_VALUE"), runtime.State.LegionReputation + runtime.State.SeasonReputation), 30, FontStyle.Bold, AccentColor, TextAnchor.MiddleLeft);
+            var reputation = AddText(row, string.Format(Tr("TXT_UI_REPUTATION_VALUE"), runtime.State.LegionReputation), 30, FontStyle.Bold, AccentColor, TextAnchor.MiddleLeft);
             reputation.horizontalOverflow = HorizontalWrapMode.Wrap;
             reputation.verticalOverflow = VerticalWrapMode.Truncate;
             SetLayout(reputation.rectTransform, -1f, 36f, 1f, 0f);

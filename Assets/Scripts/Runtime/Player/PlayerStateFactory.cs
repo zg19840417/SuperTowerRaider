@@ -21,12 +21,6 @@ namespace SuperTower.Runtime.Player
             {
                 Characters = characterFactory.CreateInitialCharacters(),
             };
-            if (!store.TryGetConfigInt("TowerStaminaMax", out state.Stamina) || state.Stamina <= 0)
-            {
-                throw new InvalidOperationException("Missing or invalid global config: TowerStaminaMax");
-            }
-
-            state.LastStaminaRecoverUnixSeconds = CurrentUnixSeconds();
             state.NextCharacterInstanceIndex = state.Characters.Count;
             state.TeamPresets = new System.Collections.Generic.List<TeamPresetState>();
 
@@ -85,9 +79,5 @@ namespace SuperTower.Runtime.Player
             state.StackableItems.Add(new StackableItemState { ItemId = itemId, Count = count });
         }
 
-        private static long CurrentUnixSeconds()
-        {
-            return (long)Math.Floor((DateTime.UtcNow - new DateTime(1970, 1, 1)).TotalSeconds);
-        }
     }
 }

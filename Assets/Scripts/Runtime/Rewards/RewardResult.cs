@@ -10,7 +10,6 @@ namespace SuperTower.Runtime.Rewards
         public int Diamond;
         public int Exp;
         public int PermanentReputation;
-        public int SeasonReputation;
         public List<StackableItemReward> StackableItems = new List<StackableItemReward>();
         public List<InscriptionReward> Inscriptions = new List<InscriptionReward>();
         public List<CharacterInstance> Characters = new List<CharacterInstance>();

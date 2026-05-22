@@ -220,7 +220,6 @@ namespace SuperTower.Runtime.UI
         private const float TopStatusSettingsButtonSize = 72f;
         private const float TopStatusButtonSpacing = 8f;
         private const float TopStatusResourceSpacing = 14f;
-        private const float TopStatusStaminaWidth = 202f;
         private const float TopStatusDiamondWidth = 142f;
         private const float TopStatusGoldWidth = 142f;
         private const float TopStatusReputationWidth = 118f;
@@ -438,7 +437,6 @@ namespace SuperTower.Runtime.UI
         private Text statusText;
         private Text resourceText;
         private Text diamondText;
-        private Text staminaText;
         private Text legionReputationText;
         private Coroutine diamondCountAnimationCoroutine;
         private Text battleRoundText;
@@ -1983,7 +1981,6 @@ namespace SuperTower.Runtime.UI
             centerLayout.childForceExpandWidth = false;
             legionReputationText = BuildStatusResource(center, "legion", TopStatusReputationWidth, 66f);
             statusText = legionReputationText;
-            staminaText = BuildStatusResource(center, "stat_spd", TopStatusStaminaWidth, 148f);
             diamondText = BuildStatusResource(center, "diamond", TopStatusDiamondWidth, 88f);
             resourceText = BuildStatusResource(center, "gold", TopStatusGoldWidth, 88f);
 
@@ -2246,9 +2243,8 @@ namespace SuperTower.Runtime.UI
             runtime.RefreshResources();
             if (legionReputationText != null)
             {
-                legionReputationText.text = GameUiDisplayRules.FormatLargeNumber(state.LegionReputation + state.SeasonReputation);
+                legionReputationText.text = GameUiDisplayRules.FormatLargeNumber(state.LegionReputation);
             }
-            staminaText.text = state.Stamina + "/" + runtime.GetTowerStaminaMax();
             resourceText.text = GameUiDisplayRules.FormatLargeNumber(state.Gold);
             if (diamondCountAnimationCoroutine == null)
             {
@@ -5209,7 +5205,7 @@ namespace SuperTower.Runtime.UI
                 yield return ShowBattleHudNotice(Tr("TXT_UI_BATTLE_WIN"), rewards, 1.8f);
             }
 
-            if (rewards != null && rewards.PermanentReputation + rewards.SeasonReputation > 0)
+            if (rewards != null && rewards.PermanentReputation > 0)
             {
                 yield return AnimateReputationRewardIntoHud();
                 RefreshStatus();
@@ -5440,10 +5436,9 @@ namespace SuperTower.Runtime.UI
                 BuildHudRewardIcon(parent, "diamond", new Color(0.36f, 0.88f, 1f, 1f), GameUiDisplayRules.FormatLargeNumber(rewards.Diamond));
             }
 
-            var reputation = rewards.PermanentReputation + rewards.SeasonReputation;
-            if (reputation > 0)
+            if (rewards.PermanentReputation > 0)
             {
-                BuildHudRewardIcon(parent, "fusion", PurpleColor, GameUiDisplayRules.FormatLargeNumber(reputation));
+                BuildHudRewardIcon(parent, "fusion", PurpleColor, GameUiDisplayRules.FormatLargeNumber(rewards.PermanentReputation));
             }
 
             foreach (var character in rewards.Characters)
@@ -5478,7 +5473,6 @@ namespace SuperTower.Runtime.UI
             return rewards.Gold > 0
                 || rewards.Diamond > 0
                 || rewards.PermanentReputation > 0
-                || rewards.SeasonReputation > 0
                 || rewards.Characters.Count > 0
                 || rewards.FamilyPrestiges.Count > 0
                 || rewards.Inscriptions.Count > 0;
