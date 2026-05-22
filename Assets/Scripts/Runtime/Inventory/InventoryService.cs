@@ -301,7 +301,7 @@ namespace SuperTower.Runtime.Inventory
             {
                 var stat = RollAffixFromPool(GetAffixPool(template.SlotNumber, "Global"));
                 var rolled = RollInscriptionStatValue(quality, stat);
-                SetSubStat(inscription, 1, stat, rolled.Value, "Global");
+                SetSubStat(inscription, 1, stat, rolled.Value, CombineAffixTierAndScope(rolled.Tier, "Global"));
             }
 
             if (affixCount >= 2)
@@ -309,7 +309,7 @@ namespace SuperTower.Runtime.Inventory
                 var profession = RollProfession();
                 var stat = RollAffixFromPool(GetAffixPool(template.SlotNumber, "Profession"));
                 var rolled = RollInscriptionStatValue(quality, stat);
-                SetSubStat(inscription, 2, stat, rolled.Value, "Profession:" + profession);
+                SetSubStat(inscription, 2, stat, rolled.Value, CombineAffixTierAndScope(rolled.Tier, "Profession:" + profession));
             }
 
             if (affixCount >= 3)
@@ -317,7 +317,7 @@ namespace SuperTower.Runtime.Inventory
                 var element = RollElement();
                 var stat = RollAffixFromPool(GetAffixPool(template.SlotNumber, "Element"));
                 var rolled = RollInscriptionStatValue(quality, stat);
-                SetSubStat(inscription, 3, stat, rolled.Value, "Element:" + element);
+                SetSubStat(inscription, 3, stat, rolled.Value, CombineAffixTierAndScope(rolled.Tier, "Element:" + element));
             }
         }
 
@@ -665,12 +665,31 @@ namespace SuperTower.Runtime.Inventory
         private (float Min, float Max, string Tier) RollInscriptionTierRange(string qualityId, string stat)
         {
             var range = GetAffixRollRange(stat);
-            return (range.Min, range.Max, "ROLL");
+            var tier = RollInscriptionTierName();
+            var tierRange = SliceTierRange(range.Min, range.Max, tier);
+            return (tierRange.Min, tierRange.Max, tier);
         }
 
         private static (float Min, float Max) GetAffixRollRange(string stat)
         {
             return stat == "SpdFlat" ? (1f, 8f) : (0.01f, 0.10f);
+        }
+
+        private static (float Min, float Max) SliceTierRange(float min, float max, string tier)
+        {
+            if (max <= min)
+            {
+                return (min, max);
+            }
+
+            var span = max - min;
+            switch (tier)
+            {
+                case "S": return (min + span * 0.75f, max);
+                case "A": return (min + span * 0.50f, min + span * 0.75f);
+                case "B": return (min + span * 0.25f, min + span * 0.50f);
+                default: return (min, min + span * 0.25f);
+            }
         }
 
         private static float GetRuneMainStatMaxValue(string qualityId, string stat)
@@ -846,7 +865,7 @@ namespace SuperTower.Runtime.Inventory
             return Math.Max(10, (int)Math.Round(starScale * levelScale[level] * 12f / 10f) * 10);
         }
 
-        private int RollInscriptionTier()
+        private string RollInscriptionTierName()
         {
             var s = GetConfigPermille("InscriptionTierRateSPermille", 10);
             var a = GetConfigPermille("InscriptionTierRateAPermille", 30);
@@ -865,15 +884,21 @@ namespace SuperTower.Runtime.Inventory
             var roll = random.Next(total);
             if (roll < s)
             {
-                return 3;
+                return "S";
             }
 
             if (roll < s + a)
             {
-                return 2;
+                return "A";
             }
 
-            return roll < s + a + b ? 1 : 0;
+            return roll < s + a + b ? "B" : "C";
+        }
+
+        private static string CombineAffixTierAndScope(string tier, string scope)
+        {
+            var normalizedTier = string.IsNullOrWhiteSpace(tier) ? "C" : tier.Trim().ToUpperInvariant();
+            return string.IsNullOrWhiteSpace(scope) ? normalizedTier : normalizedTier + "|" + scope.Trim();
         }
 
         private int GetConfigPermille(string id, int fallback)

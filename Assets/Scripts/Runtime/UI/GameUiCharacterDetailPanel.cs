@@ -2900,6 +2900,12 @@ namespace SuperTower.Runtime.UI
                 return false;
             }
 
+            var splitIndex = scope.IndexOf('|');
+            if (splitIndex >= 0 && splitIndex < scope.Length - 1)
+            {
+                scope = scope.Substring(splitIndex + 1);
+            }
+
             var separator = scope.IndexOf(':');
             if (separator <= 0 || separator >= scope.Length - 1)
             {

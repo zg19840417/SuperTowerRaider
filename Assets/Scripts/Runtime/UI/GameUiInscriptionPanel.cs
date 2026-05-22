@@ -1111,7 +1111,7 @@ namespace SuperTower.Runtime.UI
                 return string.Empty;
             }
 
-            var normalized = tier.Trim().ToUpperInvariant();
+            var normalized = ExtractInscriptionTierName(tier);
             switch (normalized)
             {
                 case "S":
@@ -1265,6 +1265,12 @@ namespace SuperTower.Runtime.UI
             }
 
             var trimmed = tier.Trim();
+            var splitIndex = trimmed.IndexOf('|');
+            if (splitIndex >= 0 && splitIndex < trimmed.Length - 1)
+            {
+                trimmed = trimmed.Substring(splitIndex + 1);
+            }
+
             var separator = trimmed.IndexOf(':');
             if (separator <= 0 || separator >= trimmed.Length - 1)
             {
@@ -1272,6 +1278,23 @@ namespace SuperTower.Runtime.UI
             }
 
             return (trimmed.Substring(0, separator), trimmed.Substring(separator + 1));
+        }
+
+        private static string ExtractInscriptionTierName(string tier)
+        {
+            if (string.IsNullOrWhiteSpace(tier))
+            {
+                return string.Empty;
+            }
+
+            var trimmed = tier.Trim();
+            var splitIndex = trimmed.IndexOf('|');
+            if (splitIndex >= 0)
+            {
+                trimmed = trimmed.Substring(0, splitIndex);
+            }
+
+            return trimmed.ToUpperInvariant();
         }
 
         private static int ResolveSkillPlusIndex(string specialEffectId)

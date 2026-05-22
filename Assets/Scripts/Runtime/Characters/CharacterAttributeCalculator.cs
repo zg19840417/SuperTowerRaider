@@ -492,6 +492,12 @@ namespace SuperTower.Runtime.Characters
             }
 
             var trimmed = scope.Trim();
+            var splitIndex = trimmed.IndexOf('|');
+            if (splitIndex >= 0 && splitIndex < trimmed.Length - 1)
+            {
+                trimmed = trimmed.Substring(splitIndex + 1);
+            }
+
             if (string.Equals(trimmed, "Global", StringComparison.Ordinal)
                 || string.Equals(trimmed, "MAIN", StringComparison.Ordinal))
             {
