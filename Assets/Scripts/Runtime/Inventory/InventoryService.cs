@@ -282,6 +282,32 @@ namespace SuperTower.Runtime.Inventory
             }
         }
 
+        private string RollAffixFromPool(IReadOnlyList<string> pool)
+        {
+            return pool == null || pool.Count == 0 ? "HpPercent" : pool[random.Next(pool.Count)];
+        }
+
+        private static IReadOnlyList<string> ParseAffixPool(string value)
+        {
+            if (string.IsNullOrWhiteSpace(value))
+            {
+                return new[] { "HpPercent", "AtkPercent", "CritRate", "CritDamage", "Accuracy", "Resistance", "SpdFlat" };
+            }
+
+            var result = new List<string>();
+            var parts = value.Split(new[] { ',' }, StringSplitOptions.RemoveEmptyEntries);
+            foreach (var part in parts)
+            {
+                var stat = part.Trim();
+                if (!string.IsNullOrWhiteSpace(stat) && !result.Contains(stat))
+                {
+                    result.Add(stat);
+                }
+            }
+
+            return result.Count == 0 ? new[] { "HpPercent", "AtkPercent" } : result;
+        }
+
         private InscriptionSlotState PickWeightedSlot(List<InscriptionSlotState> slots)
         {
             var total = 0;
