@@ -9,7 +9,7 @@
 ## 健康项
 
 - 主数据流清晰：Excel / JSON -> `GameDataStore` -> `GameRuntimeFacade` -> Runtime Service -> UI。
-- 业务服务层以 `InventoryService`、`TeamService`、`RecruitService`、`DungeonRunService`、`TowerProgressService` 等小服务为主，职责整体可读。
+- 业务服务层以 `InventoryService`、`TeamService`、`RecruitService`、`TowerProgressService`、`EventService` 等当前玩法服务为主，职责整体可读。
 - 当前没有引入 ECS、DOTS、复杂事件总线、接口泛滥或过度抽象。
 - Prefab 依赖较轻，主场景只保留核心入口。
 - GitHub 基线已建立，Unity 缓存、临时目录、恢复目录已忽略，大型图片和 Excel 通过 Git LFS 管理。
@@ -26,7 +26,7 @@
 - `Assets/Scripts/Runtime/UI/GameUiRecruitReveal.cs` 已承接招募翻卡展示逻辑，后续招募结果展示优先在该模块内收敛。
 - `Assets/Scripts/Runtime/UI/GameUiTeamPanel.cs` 已承接队伍页、玩法队伍预设、阵型棋盘、待选角色和队伍拖拽投放逻辑，后续队伍编成展示优先在该模块内收敛。
 - `Assets/Scripts/Runtime/UI/GameUiCharacterDetailPanel.cs` 已承接角色详情、基础信息、技能格、印记槽、印记铭刻弹窗和角色养成操作，后续角色详情展示优先在该模块内收敛。
-- `Assets/Scripts/Runtime/UI/GameUiDungeonPanel.cs` 已承接副本入口、准备面板、战利品面板、战斗记录文本和副本播放控制，后续副本界面展示优先在该模块内收敛。
+- `Assets/Scripts/Runtime/UI/GameUiDungeonPanel.cs` 仅保留历史战斗播放 / 奖励格式化辅助逻辑；旧副本入口、准备面板和播放控制不再作为当前 UI 口径。
 - `Assets/Scripts/Runtime/Battle/BattleSimulator.cs` 已经偏大，后续新增技能机制时必须控制局部复杂度。
 - 运行时代码中仍存在直接显示文本，需要逐步收敛到 `LanguageText`。
 - 当前完整主数据以 `docs/数据表/templates/GameData_MVP.xlsx` 和 Unity JSON 保持一致；但 `tools/build_game_data_mvp.py` 依赖的原作自动导入源文件不在仓库中，直接重跑生成脚本会丢失大量角色、技能和文本数据。
