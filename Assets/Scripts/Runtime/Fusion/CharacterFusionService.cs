@@ -29,17 +29,17 @@ namespace SuperTower.Runtime.Fusion
             var second = FindCharacter(state, secondCharacterId);
             if (first == null || second == null)
             {
-                return Fail("小人不存在");
+                return Fail("TXT_FUSION_ERROR_CHARACTER_NOT_FOUND");
             }
 
             if (first == second)
             {
-                return Fail("不能用同一只小人合成");
+                return Fail("TXT_FUSION_ERROR_SAME_INSTANCE");
             }
 
             if (first.TeamSlot > 0 || second.TeamSlot > 0)
             {
-                return Fail("上阵小人不能参与合成");
+                return Fail("TXT_FUSION_ERROR_DEPLOYED_CHARACTER");
             }
 
             var sameHero = IsSameHeroName(first, second);

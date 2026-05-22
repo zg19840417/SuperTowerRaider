@@ -4017,6 +4017,13 @@ namespace SuperTower.Runtime.UI
                 : reason;
         }
 
+        private string FormatFusionReason(string reason)
+        {
+            return !string.IsNullOrWhiteSpace(reason) && reason.StartsWith("TXT_FUSION_", StringComparison.Ordinal)
+                ? Tr(reason)
+                : reason;
+        }
+
         private void BuildWorkbenchSlot(RectTransform parent, string title, string iconKey, string value)
         {
             var slot = CreatePanel(parent, "WorkbenchSlot", EmptyCardColor);
@@ -7092,7 +7099,7 @@ namespace SuperTower.Runtime.UI
             }
             else
             {
-                logs.Add("合成失败：" + result.Reason);
+                logs.Add("合成失败：" + FormatFusionReason(result.Reason));
             }
 
             RefreshAll();
