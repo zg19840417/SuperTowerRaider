@@ -23,10 +23,6 @@ namespace SuperTower.Runtime.Save
         public int Diamond;
         public int Stamina = 100;
         public long LastStaminaRecoverUnixSeconds;
-        public long LastTerritoryGoldCollectUnixSeconds;
-        public float TerritoryGoldCollectCarry;
-        public int PendingTerritoryGold;
-        public int TerritoryGoldStoredSeconds;
         public float BattlePlaybackSpeed = 1f;
         public int RecruitWishProgress;
         public string RecruitWishCharacterModelId;
@@ -44,8 +40,6 @@ namespace SuperTower.Runtime.Save
         public List<AutoTowerProgressState> AutoTowerProgress = new List<AutoTowerProgressState>();
         public List<StackableItemState> StackableItems = new List<StackableItemState>();
         public List<TeamPresetState> TeamPresets = new List<TeamPresetState>();
-        public List<DungeonProgressState> DungeonProgress = new List<DungeonProgressState>();
-        public List<TerritoryState> Territories = new List<TerritoryState>();
         public EventListState EventList = new EventListState();
         public List<EventGarrisonState> EventGarrisons = new List<EventGarrisonState>();
     }
