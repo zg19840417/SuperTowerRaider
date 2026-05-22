@@ -1352,7 +1352,7 @@ namespace SuperTower.Runtime.UI
             }
 
             var result = runtime.UseInscriptionInSlot(inscription.InstanceId, character.InstanceId, slot.SlotIndex);
-            AddLog(result.Success ? FullCharacterName(character) + " 已穿戴" + FormatInscriptionType(inscriptionType) + "装备" : "装备穿戴失败：" + result.Reason, false);
+            AddLog(result.Success ? FullCharacterName(character) + " 已穿戴" + FormatInscriptionType(inscriptionType) + "装备" : "装备穿戴失败：" + FormatInventoryReason(result.Reason), false);
         }
 
         private static InscriptionSlotState FindTutorialInscriptionSlot(CharacterInstance character, string inscriptionType)

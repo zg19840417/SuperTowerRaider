@@ -2356,7 +2356,7 @@ namespace SuperTower.Runtime.UI
                 }
 
                 var result = runtime.UseInscription(selectedSkillCultivationBookId, selectedSkillCultivationCharacterId);
-                AddLog(result.Success ? "装备已穿戴" : result.Reason);
+                AddLog(result.Success ? "装备已穿戴" : FormatInventoryReason(result.Reason));
                 if (result.Success)
                 {
                     selectedSkillCultivationBookId = string.Empty;
@@ -2565,7 +2565,7 @@ namespace SuperTower.Runtime.UI
             }
 
             var result = runtime.UpgradeEquippedInscription(character.InstanceId, slotIndex);
-            AddLog(result.Success ? Tr("TXT_INSCRIPTION_UPGRADE_SUCCESS") : result.Reason, !result.Success);
+            AddLog(result.Success ? Tr("TXT_INSCRIPTION_UPGRADE_SUCCESS") : FormatInventoryReason(result.Reason), !result.Success);
             if (result.Success)
             {
                 SaveGameSilently();
@@ -2757,7 +2757,7 @@ namespace SuperTower.Runtime.UI
             var result = runtime.UseInscriptionInSlot(inscriptionInstanceId, character.InstanceId, slotIndex);
             if (!result.Success)
             {
-                AddLog(result.Reason);
+                AddLog(FormatInventoryReason(result.Reason));
                 ShowInscriptionSlotPicker(character, slotIndex, replacing);
                 return;
             }
@@ -3222,7 +3222,7 @@ namespace SuperTower.Runtime.UI
                 var result = runtime.UseInscription(bookId, character.InstanceId);
                 if (!result.Success)
                 {
-                    AddLog(result.Reason);
+                    AddLog(FormatInventoryReason(result.Reason));
                     ShowSkillCultivationPanel(character, -1);
                     return;
                 }

@@ -3977,6 +3977,13 @@ namespace SuperTower.Runtime.UI
             return runtime.Language.Get(textId, args);
         }
 
+        private string FormatInventoryReason(string reason)
+        {
+            return !string.IsNullOrWhiteSpace(reason) && reason.StartsWith("TXT_INVENTORY_", StringComparison.Ordinal)
+                ? Tr(reason)
+                : reason;
+        }
+
         private void BuildWorkbenchSlot(RectTransform parent, string title, string iconKey, string value)
         {
             var slot = CreatePanel(parent, "WorkbenchSlot", EmptyCardColor);

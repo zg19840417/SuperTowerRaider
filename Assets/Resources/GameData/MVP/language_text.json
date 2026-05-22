@@ -24595,6 +24595,51 @@
     "EnUS": ""
   },
   {
+    "Id": "TXT_INVENTORY_ERROR_EMPTY_STATE",
+    "ZhCN": "玩家状态为空",
+    "EnUS": ""
+  },
+  {
+    "Id": "TXT_INVENTORY_ERROR_EQUIPMENT_NOT_FOUND",
+    "ZhCN": "装备不存在",
+    "EnUS": ""
+  },
+  {
+    "Id": "TXT_INVENTORY_ERROR_CHARACTER_NOT_FOUND",
+    "ZhCN": "角色不存在",
+    "EnUS": ""
+  },
+  {
+    "Id": "TXT_INVENTORY_ERROR_NO_AVAILABLE_SLOT",
+    "ZhCN": "该角色没有可用装备栏位",
+    "EnUS": ""
+  },
+  {
+    "Id": "TXT_INVENTORY_ERROR_SLOT_NOT_FOUND",
+    "ZhCN": "装备栏位不存在",
+    "EnUS": ""
+  },
+  {
+    "Id": "TXT_INVENTORY_ERROR_SLOT_LOCKED",
+    "ZhCN": "装备栏位尚未解锁",
+    "EnUS": ""
+  },
+  {
+    "Id": "TXT_INVENTORY_ERROR_TYPE_MISMATCH",
+    "ZhCN": "装备类型不匹配",
+    "EnUS": ""
+  },
+  {
+    "Id": "TXT_INVENTORY_ERROR_UPGRADE_MAX",
+    "ZhCN": "装备已强化到上限",
+    "EnUS": ""
+  },
+  {
+    "Id": "TXT_INVENTORY_ERROR_GOLD_NOT_ENOUGH",
+    "ZhCN": "金币不足",
+    "EnUS": ""
+  },
+  {
     "Id": "TXT_UI_CLOSE",
     "ZhCN": "关闭",
     "EnUS": ""

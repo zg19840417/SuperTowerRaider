@@ -23,13 +23,13 @@ namespace SuperTower.Runtime.Inventory
         {
             if (state == null)
             {
-                return Fail("玩家状态为空");
+                return Fail("TXT_INVENTORY_ERROR_EMPTY_STATE");
             }
 
             var inscription = FindInscription(state, inscriptionInstanceId);
             if (inscription == null)
             {
-                return Fail("装备不存在");
+                return Fail("TXT_INVENTORY_ERROR_EQUIPMENT_NOT_FOUND");
             }
 
             var gold = 0;
@@ -47,19 +47,19 @@ namespace SuperTower.Runtime.Inventory
         {
             if (state == null)
             {
-                return Fail("玩家状态为空");
+                return Fail("TXT_INVENTORY_ERROR_EMPTY_STATE");
             }
 
             var inscription = FindInscription(state, inscriptionInstanceId);
             if (inscription == null)
             {
-                return Fail("装备不存在");
+                return Fail("TXT_INVENTORY_ERROR_EQUIPMENT_NOT_FOUND");
             }
 
             var character = FindCharacter(state, characterInstanceId);
             if (character == null)
             {
-                return Fail("角色不存在");
+                return Fail("TXT_INVENTORY_ERROR_CHARACTER_NOT_FOUND");
             }
 
             character.EnsureInscriptionSlots();
@@ -80,7 +80,7 @@ namespace SuperTower.Runtime.Inventory
 
             if (unlocked.Count == 0)
             {
-                return Fail("该角色没有可用装备栏位");
+                return Fail("TXT_INVENTORY_ERROR_NO_AVAILABLE_SLOT");
             }
 
             var selected = PickWeightedSlot(unlocked);
@@ -131,37 +131,37 @@ namespace SuperTower.Runtime.Inventory
         {
             if (state == null)
             {
-                return Fail("玩家状态为空");
+                return Fail("TXT_INVENTORY_ERROR_EMPTY_STATE");
             }
 
             var inscription = FindInscription(state, inscriptionInstanceId);
             if (inscription == null)
             {
-                return Fail("装备不存在");
+                return Fail("TXT_INVENTORY_ERROR_EQUIPMENT_NOT_FOUND");
             }
 
             var character = FindCharacter(state, characterInstanceId);
             if (character == null)
             {
-                return Fail("角色不存在");
+                return Fail("TXT_INVENTORY_ERROR_CHARACTER_NOT_FOUND");
             }
 
             character.EnsureInscriptionSlots();
             var selected = FindInscriptionSlot(character, slotIndex);
             if (selected == null)
             {
-                return Fail("装备栏位不存在");
+                return Fail("TXT_INVENTORY_ERROR_SLOT_NOT_FOUND");
             }
 
             selected.SlotType = CharacterSkillService.GetInscriptionSlotType(character.Profession, selected.SlotIndex);
             if (!selected.Unlocked)
             {
-                return Fail("装备栏位尚未解锁");
+                return Fail("TXT_INVENTORY_ERROR_SLOT_LOCKED");
             }
 
             if (!CanWriteToSlot(inscription.InscriptionType, selected.SlotType))
             {
-                return Fail("装备类型不匹配");
+                return Fail("TXT_INVENTORY_ERROR_TYPE_MISMATCH");
             }
 
             var replaced = !string.IsNullOrWhiteSpace(selected.InscriptionInstanceId);
@@ -182,7 +182,7 @@ namespace SuperTower.Runtime.Inventory
         {
             if (state == null)
             {
-                return Fail("账号不存在");
+                return Fail("TXT_INVENTORY_ERROR_EMPTY_STATE");
             }
 
             InscriptionInstance bagInscription = null;
@@ -201,19 +201,19 @@ namespace SuperTower.Runtime.Inventory
             var currentLevel = bagInscription != null ? bagInscription.UpgradeLevel : equippedSlot != null ? equippedSlot.UpgradeLevel : 0;
             if (bagInscription == null && equippedSlot == null)
             {
-                return Fail("装备不存在");
+                return Fail("TXT_INVENTORY_ERROR_EQUIPMENT_NOT_FOUND");
             }
 
             if (currentLevel >= 15)
             {
-                return Fail("装备已强化到上限");
+                return Fail("TXT_INVENTORY_ERROR_UPGRADE_MAX");
             }
 
             var qualityId = bagInscription != null ? bagInscription.QualityId : equippedSlot.QualityId;
             var cost = CalculateRuneUpgradeGoldCost(qualityId, currentLevel + 1);
             if (state.Gold < cost)
             {
-                return Fail("金币不足");
+                return Fail("TXT_INVENTORY_ERROR_GOLD_NOT_ENOUGH");
             }
 
             state.Gold -= cost;

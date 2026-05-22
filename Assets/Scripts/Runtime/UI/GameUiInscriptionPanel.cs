@@ -366,7 +366,7 @@ namespace SuperTower.Runtime.UI
             }
 
             var result = runtime.UpgradeInscription(inscriptionInstanceId);
-            AddLog(result.Success ? Tr("TXT_INSCRIPTION_UPGRADE_SUCCESS") : result.Reason, !result.Success);
+            AddLog(result.Success ? Tr("TXT_INSCRIPTION_UPGRADE_SUCCESS") : FormatInventoryReason(result.Reason), !result.Success);
             if (result.Success)
             {
                 SaveGameSilently();
