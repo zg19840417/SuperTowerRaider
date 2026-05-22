@@ -20,7 +20,6 @@ HP_ATTRIBUTE_POINT_VALUE_LEVEL_MAX = 6.0
 LEVEL_ONE_TARGET_RATING = 100.0
 MAX_CHARACTER_LEVEL = 99
 MAX_TOWER_ENEMY_LEVEL = 60
-MAX_TERRITORY_FLOOR = 50
 MAX_TOWER_STAGE = 300
 TOWER_MIN_ENEMY_POWER_MULTIPLIER = 0.5
 TOWER_EARLY_ENEMY_POWER_MULTIPLIERS = {
@@ -4485,11 +4484,7 @@ def main():
         "TowerBossCharacterReward": [["StageSetId", "StageId", "CharacterModelId", "Comment"]],
         "TowerEnemyPool": [["PoolId", "CharacterModelId", "MinLevel", "MaxLevel", "Weight", "MinCount", "MaxCount", "RowPreference", "Comment"]],
         "BossGroup": [["GroupId", "SlotIndex", "CharacterModelId", "Level", "Row", "Column", "StatMultiplier", "SkillOverride", "Comment"]],
-        "DungeonDefinition": [["Id", "NameTextId", "DungeonType", "UnlockLegionReputation", "MaxStage", "TeamPresetId", "BackgroundId", "BossSpriteId", "ElementRule", "RewardMode", "Comment"]],
-        "DungeonStage": [["DungeonId", "StageIndex", "DisplayLevel", "StaminaCost", "DropTableId", "FirstClearDiamond", "FirstClearGoldFormula", "Comment"]],
-        "DungeonEncounter": [["DungeonId", "StageIndex", "SubStageIndex", "EncounterType", "EnemyLevel", "EnemyHpMultiplier", "EnemyAtkMultiplier", "EnemyGroupId", "Comment"]],
         "DungeonEnemyGroup": [["GroupId", "SlotIndex", "CharacterModelId", "Row", "Column", "EnemyType", "HpMultiplier", "AtkMultiplier", "SkillOverride", "MechanicIconIds", "Comment"]],
-        "TerritoryDefinition": [["Id", "NameTextId", "TimeSpaceType", "SortOrder", "UnlockLegionReputation", "MaxFloor", "AdmissionPowerBase", "AdmissionPowerPerFloor", "RequiredElement", "BossMechanicGroup", "TeamPresetId", "IconId", "Enabled", "Comment"]],
         "DropTable": [["DropTableId", "DropItemId", "DropType", "RefId", "Weight", "MinCount", "MaxCount", "QualityId", "StageMin", "StageMax", "Comment"]],
         "InitialPlayerData": [["Id", "DataType", "RefId", "Count", "Level", "TeamSlot", "Row", "Column", "Comment"]],
     }
@@ -8139,265 +8134,8 @@ def main():
         ["stage_set_origin", 10, "char_sw_water_imp", "第5人：水小恶魔，新手引导补充水系输出"],
     ])
 
-    dungeon_texts = {
-        "dungeon_ancient_rock_throne": "古岩王座",
-        "dungeon_crimson_abyss": "赤焰深渊",
-        "dungeon_soul_sanctum": "冥魂圣所",
-        "dungeon_element_tower": "属性塔",
-        "dungeon_element_water_tower": "水之塔",
-        "dungeon_element_fire_tower": "火之塔",
-        "dungeon_element_wind_tower": "风之塔",
-    }
-    for dungeon_id, name in dungeon_texts.items():
-        text_rows.append([f"TXT_{dungeon_id.upper()}_NAME", name, "", "副本名称"])
-
-    territory_defs = [
-        ("territory_beginner_tower", "初始之塔", 10, 1, MAX_TERRITORY_FLOOR, 0, 60, "", "", "team_territory_beginner", "tower", "过去时空初始塔，无元素限制"),
-        ("territory_water_tower", "水之塔", 20, 1, MAX_TERRITORY_FLOOR, 220, 80, "Water", "", "team_territory_water", "territory_water", "水属性准入塔"),
-        ("territory_fire_tower", "火之塔", 30, 1, MAX_TERRITORY_FLOOR, 220, 80, "Fire", "", "team_territory_fire", "territory_fire", "火属性准入塔"),
-        ("territory_wind_tower", "风之塔", 40, 1, MAX_TERRITORY_FLOOR, 220, 80, "Wind", "", "team_territory_wind", "territory_wind", "风属性准入塔"),
-        ("territory_ancient_rock_throne", "古岩王座", 50, 10, MAX_TERRITORY_FLOOR, 360, 110, "", "AncientRockBoss", "team_territory_rock", "territory_rock", "图1保留塔，复刻首领机制，声望解锁"),
-        ("territory_crimson_abyss", "赤焰深渊", 60, 30, MAX_TERRITORY_FLOOR, 520, 130, "", "CrimsonAbyssBoss", "team_territory_crimson", "territory_fire", "图1保留塔，复刻首领机制，声望解锁"),
-        ("territory_soul_sanctum", "冥魂圣所", 70, 50, MAX_TERRITORY_FLOOR, 700, 150, "", "SoulSanctumBoss", "team_territory_soul", "territory_soul", "图1保留塔，复刻首领机制，声望解锁"),
-    ]
-    for territory_id, name, sort_order, unlock_level, max_floor, power_base, power_per_floor, required_element, boss_mechanic, team_id, icon_id, comment in territory_defs:
-        text_rows.append([f"TXT_{territory_id.upper()}_NAME", name, "", "地块名称"])
-        sheets["TerritoryDefinition"].append([
-            territory_id,
-            f"TXT_{territory_id.upper()}_NAME",
-            "Past",
-            sort_order,
-            unlock_level,
-            max_floor,
-            power_base,
-            power_per_floor,
-            required_element,
-            boss_mechanic,
-            team_id,
-            icon_id,
-            "true",
-            comment,
-        ])
-
-    dungeon_defs = [
-        ("dungeon_ancient_rock_throne", "Inscription", 10, 11, "team_dungeon_rock", "dungeon_bg_ancient_rock_throne", "boss_ancient_rock_king", "", "Repeat", "古岩王座，产出祝福/复苏"),
-        ("dungeon_crimson_abyss", "Inscription", 30, 11, "team_dungeon_crimson", "dungeon_bg_crimson_abyss", "boss_crimson_tyrant", "", "Repeat", "赤焰深渊，产出猛攻/刀刃"),
-        ("dungeon_soul_sanctum", "Inscription", 50, 11, "team_dungeon_soul", "dungeon_bg_soul_sanctum", "boss_soul_judicator", "", "Repeat", "冥魂圣所，产出迅速/集中/忍耐/守护/反击/绝望"),
-        ("dungeon_element_tower", "ElementHub", 20, 0, "", "dungeon_bg_element_tower", "", "", "Hub", "属性塔入口"),
-        ("dungeon_element_water_tower", "ElementTower", 20, MAX_TERRITORY_FLOOR, "team_tower_water", "dungeon_bg_element_tower", "", "RequireWind3;EnemyWater3PlusWindLightDark2", "Progress", "水之塔"),
-        ("dungeon_element_fire_tower", "ElementTower", 20, MAX_TERRITORY_FLOOR, "team_tower_fire", "dungeon_bg_element_tower", "", "RequireWater3;EnemyFire3PlusWaterLightDark2", "Progress", "火之塔"),
-        ("dungeon_element_wind_tower", "ElementTower", 20, MAX_TERRITORY_FLOOR, "team_tower_wind", "dungeon_bg_element_tower", "", "RequireFire3;EnemyWind3PlusFireLightDark2", "Progress", "风之塔"),
-    ]
-    for dungeon_id, dungeon_type, unlock_level, max_stage, team_id, background_id, boss_sprite_id, element_rule, reward_mode, comment in dungeon_defs:
-        sheets["DungeonDefinition"].append([
-            dungeon_id,
-            f"TXT_{dungeon_id.upper()}_NAME",
-            dungeon_type,
-            unlock_level,
-            max_stage,
-            team_id,
-            background_id,
-            boss_sprite_id,
-            element_rule,
-            reward_mode,
-            comment,
-        ])
-
-    dungeon_stage_levels = [5, 15, 25, 35, 45, 50, 50, 50, 50, 50, 50]
-    dungeon_quality_chances = [
-        (1000, 0, 0),
-        (950, 50, 0),
-        (900, 100, 0),
-        (800, 200, 0),
-        (700, 280, 20),
-        (600, 360, 40),
-        (500, 440, 60),
-        (400, 500, 100),
-        (300, 560, 140),
-        (200, 640, 160),
-        (100, 700, 200),
-    ]
-    dungeon_book_families = {
-        "dungeon_ancient_rock_throne": ["energy", "resurge"],
-        "dungeon_crimson_abyss": ["fatal", "blade"],
-        "dungeon_soul_sanctum": ["swift", "focus", "endure", "guard", "revenge", "despair"],
-    }
-    dungeon_group_templates = {
-        "dungeon_ancient_rock_throne": {
-            "Monster": ["monster_sw_scenario_wind_defense_forest_keeper", "monster_sw_scenario_wind_attack_monster_flower", "monster_sw_scenario_wind_support_mushroom", "monster_sw_scenario_light_defense_low_elemental", "monster_sw_scenario_dark_support_mimick"],
-            "Elite": ["char_sw_wind_warbear", "monster_sw_scenario_wind_defense_forest_keeper", "monster_sw_scenario_wind_attack_monster_flower"],
-            "Boss": ["char_sw_light_warbear", "monster_sw_scenario_light_defense_low_elemental", "monster_sw_scenario_dark_support_mimick"],
-        },
-        "dungeon_crimson_abyss": {
-            "Monster": ["monster_sw_scenario_fire_defense_sandman", "monster_sw_scenario_fire_attack_battle_scorpion", "monster_sw_scenario_fire_support_mischievous_bat", "monster_sw_scenario_light_support_ghost", "monster_sw_scenario_dark_attack_skull_soldier"],
-            "Elite": ["char_sw_fire_imp", "monster_sw_scenario_fire_defense_sandman", "monster_sw_scenario_fire_attack_battle_scorpion"],
-            "Boss": ["char_sw_fire_yeti", "monster_sw_scenario_fire_support_mischievous_bat", "monster_sw_scenario_dark_attack_skull_soldier"],
-        },
-        "dungeon_soul_sanctum": {
-            "Monster": ["monster_sw_scenario_dark_attack_skull_soldier", "monster_sw_scenario_dark_support_mimick", "monster_sw_scenario_light_support_ghost", "monster_sw_scenario_wind_support_mushroom", "monster_sw_scenario_water_support_mimick"],
-            "Elite": ["char_sw_dark_imp", "monster_sw_scenario_dark_attack_skull_soldier", "monster_sw_scenario_dark_support_mimick"],
-            "Boss": ["char_sw_dark_vagabond", "monster_sw_scenario_dark_attack_skull_soldier", "monster_sw_scenario_light_support_ghost"],
-        },
-    }
-
-    def dungeon_stamina_cost(stage_index):
-        if stage_index <= 3:
-            return 5
-        if stage_index <= 6:
-            return 6
-        if stage_index <= 9:
-            return 7
-        return 8
-
-    def five_substage_level(base_level, substage):
-        offsets = {1: -4, 2: -3, 3: -1, 4: -2, 5: 0}
-        return max(1, min(MAX_CHARACTER_LEVEL, base_level + offsets.get(substage, 0)))
-
-    def current_timespace_equipment_books_for_family(family, quality_id):
+    def equipment_books_for_family(family, quality_id):
         return list(book_ids_by_family_quality_present_slots.get((family, quality_id), []))
-
-    def append_dungeon_group(dungeon_id, stage_index, substage, encounter_type, model_ids, mechanic_icons=""):
-        group_id = f"group_{dungeon_id}_{stage_index}_{substage}"
-        positions = [("Back", 1), ("Back", 2), ("Back", 3)] if encounter_type in {"Elite", "Boss"} else [
-            ("Front", 1), ("Front", 2), ("Front", 3), ("Back", 1), ("Back", 3)
-        ]
-        for slot_index, model_id in enumerate(model_ids[:5], start=1):
-            row, column = positions[min(slot_index - 1, len(positions) - 1)]
-            enemy_type = "首领" if encounter_type == "Boss" and slot_index == 1 else "精英" if encounter_type == "Elite" and slot_index == 1 else "小怪"
-            hp_mult = 2.5 if enemy_type == "首领" else 2.0 if enemy_type == "精英" else 1.0
-            atk_mult = 1.75 if enemy_type == "首领" else 1.5 if enemy_type == "精英" else 1.0
-            sheets["DungeonEnemyGroup"].append([
-                group_id,
-                slot_index,
-                model_id,
-                row,
-                column,
-                enemy_type,
-                hp_mult,
-                atk_mult,
-                "",
-                mechanic_icons if enemy_type == "首领" else "",
-                f"{dungeon_texts.get(dungeon_id, dungeon_id)} {stage_index}-{substage}",
-            ])
-        return group_id
-
-    for dungeon_id, families in dungeon_book_families.items():
-        templates = dungeon_group_templates[dungeon_id]
-        for stage_index, base_level in enumerate(dungeon_stage_levels, start=1):
-            drop_table_id = f"drop_{dungeon_id}_{stage_index}"
-            sheets["DungeonStage"].append([dungeon_id, stage_index, base_level, dungeon_stamina_cost(stage_index), drop_table_id, 0, "", "印记副本层配置"])
-            sheets["DropTable"].append([
-                drop_table_id,
-                f"{dungeon_id}_{stage_index}_permanent_reputation_item",
-                "ReputationItem",
-                "PermanentReputation",
-                1000,
-                1,
-                1,
-                "R",
-                stage_index,
-                stage_index,
-                "现在时空副本每层首次击败最后首领掉落永久声望道具",
-            ])
-            basic_weight, middle_weight, advanced_weight = dungeon_quality_chances[stage_index - 1]
-            for family in families:
-                equipment_books = current_timespace_equipment_books_for_family(family, "SR")
-                if not equipment_books:
-                    continue
-                for quality_id, weight in [("SR", basic_weight), ("SSR", middle_weight), ("UR", advanced_weight)]:
-                    if weight <= 0:
-                        continue
-                    if quality_order_for_inscription[quality_id] < quality_order_for_inscription[inscription_resonance_min_quality.get(family, "R")]:
-                        continue
-                    drop_quality_id = quality_id
-                    books = current_timespace_equipment_books_for_family(family, drop_quality_id)
-                    if not books:
-                        continue
-                    per_type_weight = max(1, weight // len(books))
-                    for book_id in books:
-                        sheets["DropTable"].append([
-                            drop_table_id,
-                            f"{dungeon_id}_{stage_index}_{quality_id.lower()}_{book_id}",
-                            "InscriptionBook",
-                            book_id,
-                            per_type_weight,
-                            1,
-                            1,
-                            drop_quality_id,
-                            stage_index,
-                            stage_index,
-                            "装备副本胜利固定掉落 1 件成品装备，品质、套装和部位按权重，词条实例化随机生成",
-                        ])
-            for substage in range(1, 6):
-                encounter_type = "Boss" if substage == 5 else "Elite" if substage == 3 else "Monster"
-                group_id = append_dungeon_group(
-                    dungeon_id,
-                    stage_index,
-                    substage,
-                    encounter_type,
-                    templates[encounter_type],
-                    "boss_mechanic_core,boss_mechanic_cycle")
-                hp_mult, atk_mult = continuity_multipliers(5, substage, "Dungeon")
-                sheets["DungeonEncounter"].append([
-                    dungeon_id,
-                    stage_index,
-                    substage,
-                    encounter_type,
-                    five_substage_level(base_level, substage),
-                    hp_mult,
-                    atk_mult,
-                    group_id,
-                    "副本连续小关配置",
-                ])
-
-    element_tower_rules = {
-        "dungeon_element_water_tower": ("Water", ["Wind", "Light", "Dark"]),
-        "dungeon_element_fire_tower": ("Fire", ["Water", "Light", "Dark"]),
-        "dungeon_element_wind_tower": ("Wind", ["Fire", "Light", "Dark"]),
-    }
-
-    def pick_model_by_element(element, profession):
-        for character in normal_enemy_characters + monster_characters:
-            if character[IDX_ELEMENT] == element and character[IDX_PROFESSION] == profession:
-                return character[IDX_ID]
-        for character in normal_enemy_characters + monster_characters:
-            if character[IDX_ELEMENT] == element:
-                return character[IDX_ID]
-        return "monster_sw_scenario_water_defense_horned_frog"
-
-    for dungeon_id, (main_element, side_elements) in element_tower_rules.items():
-        for stage_index in range(1, MAX_CHARACTER_LEVEL + 1):
-            gold_formula = f"({stage_index}+9)*20"
-            first_clear_diamond = 200 if stage_index % 5 == 0 else 50
-            drop_table_id = f"drop_{dungeon_id}_{stage_index}"
-            sheets["DungeonStage"].append([dungeon_id, stage_index, stage_index, 0, drop_table_id, first_clear_diamond, gold_formula, "属性塔层配置"])
-            sheets["DropTable"].append([
-                drop_table_id,
-                f"{dungeon_id}_{stage_index}_permanent_reputation_item",
-                "ReputationItem",
-                "PermanentReputation",
-                1000,
-                1,
-                1,
-                "R",
-                stage_index,
-                stage_index,
-                "现在时空属性塔每层首次击败最后首领掉落永久声望道具",
-            ])
-            for substage in range(1, 6):
-                encounter_type = "Boss" if substage == 5 else "Elite" if substage == 3 else "Monster"
-                model_ids = [
-                    pick_model_by_element(main_element, "Defense"),
-                    pick_model_by_element(main_element, "Attack"),
-                    pick_model_by_element(main_element, "Support"),
-                    pick_model_by_element(side_elements[(stage_index + substage) % len(side_elements)], "Attack"),
-                    pick_model_by_element(side_elements[(stage_index + substage + 1) % len(side_elements)], "Support"),
-                ]
-                if encounter_type in {"Elite", "Boss"}:
-                    model_ids = [pick_model_by_element(main_element, "Defense"), model_ids[3], model_ids[4]]
-                group_id = append_dungeon_group(dungeon_id, stage_index, substage, encounter_type, model_ids)
-                hp_mult, atk_mult = continuity_multipliers(5, substage, "Tower")
-                sheets["DungeonEncounter"].append([dungeon_id, stage_index, substage, encounter_type, five_substage_level(stage_index, substage), hp_mult, atk_mult, group_id, "属性塔连续小关配置"])
 
     def main_tower_inscription_quality_weights(stage):
         return [("R", 100), ("SR", 20), ("SSR", 5), ("UR", 1)]
@@ -8417,7 +8155,7 @@ def main():
         for family in families:
             if quality_order_for_inscription[quality_id] < quality_order_for_inscription[inscription_resonance_min_quality.get(family, "R")]:
                 continue
-            result.extend(current_timespace_equipment_books_for_family(family, quality_id))
+            result.extend(equipment_books_for_family(family, quality_id))
         return result
 
     def main_tower_forced_reward_books(stage):
@@ -8752,20 +8490,6 @@ def main():
         ["TXT_UI_GOLD_SUFFIX", "金币", " gold", "奖励单位"],
         ["TXT_UI_DIAMOND_SUFFIX", "钻石", " diamonds", "奖励单位"],
         ["TXT_UI_FAMILY_PRESTIGE_SUFFIX", "家族之力", " family power", "奖励单位"],
-        ["TXT_UI_TERRITORY_TOWER_LIST", "过去时空", "Past Time-Space", "过去时空入口"],
-        ["TXT_UI_TERRITORY_TOWER_HINT", "这里是这张地图的过去；每个地图节点是一座需要消耗活力点挑战的塔，不会遇到其他玩家。每座塔50层，层数等于怪物等级，挑战下一层需满足队伍评分和属性准入。每层首次击败最后首领掉落赛季声望道具，赛季结束后赛季声望清空。", "This is the map's past. Each map node is a vitality-cost tower with no other players. Every tower has 50 floors; floor equals monster level and entry checks team power and element rules. First boss clears drop season reputation items, and season reputation resets at season end.", "过去时空说明"],
-        ["TXT_UI_TERRITORY_CHALLENGE", "挑战", "Challenge", "塔挑战按钮"],
-        ["TXT_UI_TERRITORY_ACCEPT_GUARD", "镇守", "Guard", "接受镇守按钮"],
-        ["TXT_UI_TERRITORY_FLOOR_PROGRESS", "进度 {0}/{1}层", "Progress {0}/{1}F", "塔层进度"],
-        ["TXT_UI_TERRITORY_NEXT_FLOOR", "下一层 {0}", "Next Floor {0}", "下一层"],
-        ["TXT_UI_TERRITORY_POWER_VALUE", "评分 {0}/{1}", "Power {0}/{1}", "塔准入评分"],
-        ["TXT_UI_TERRITORY_NO_ELEMENT_LIMIT", "任意属性", "Any Element", "无元素限制"],
-        ["TXT_UI_TERRITORY_GUARDED", "已镇守", "Guarded", "已镇守状态"],
-        ["TXT_UI_TERRITORY_UNGUARDED", "未镇守", "Unguarded", "未镇守状态"],
-        ["TXT_UI_TERRITORY_REPUTATION_REWARD", "声望+{0}", "Reputation +{0}", "塔层声望奖励"],
-        ["TXT_UI_TERRITORY_CLEAR_LOG", "过去时空第{0}层通关，赛季声望+{1}", "Past time-space floor {0} cleared. Season reputation +{1}", "塔通关日志"],
-        ["TXT_UI_TERRITORY_PENDING_GUARD_LOG", "你已经使用一支队伍镇守此塔，更换队伍挑战胜利后可以选择镇守阵容。", "This tower already has a guard team. After winning with a new team, you may choose the guard lineup.", "待确认镇守提示"],
-        ["TXT_UI_TERRITORY_ACCEPT_GUARD_LOG", "镇守阵容已更新", "Guard lineup updated", "接受镇守日志"],
         ["TXT_UI_CODEX_FAMILY_MODE", "家族模式", "Family Mode", "图鉴家族模式按钮"],
         ["TXT_UI_CODEX_FAMILY_PRESTIGE_VALUE", "家族之力：{0}点", "Family Power: {0}", "图鉴家族之力标题"],
         ["TXT_UI_SETTINGS", "设置", "Settings", "设置页标题"],

@@ -32,11 +32,7 @@ REQUIRED_SHEETS = [
     "TowerBossCharacterReward",
     "TowerEnemyPool",
     "BossGroup",
-    "DungeonDefinition",
-    "DungeonStage",
-    "DungeonEncounter",
     "DungeonEnemyGroup",
-    "TerritoryDefinition",
     "DropTable",
     "InitialPlayerData",
 ]
@@ -232,11 +228,7 @@ def validate_all(data):
         "TowerBossCharacterReward": ["StageSetId", "StageId"],
         "TowerEnemyPool": ["PoolId", "CharacterModelId"],
         "BossGroup": ["GroupId", "SlotIndex"],
-        "DungeonDefinition": ["Id"],
-        "DungeonStage": ["DungeonId", "StageIndex"],
-        "DungeonEncounter": ["DungeonId", "StageIndex", "SubStageIndex"],
         "DungeonEnemyGroup": ["GroupId", "SlotIndex"],
-        "TerritoryDefinition": ["Id"],
         "DropTable": ["DropTableId", "DropItemId"],
         "InitialPlayerData": ["Id"],
     }
@@ -271,11 +263,6 @@ def validate_all(data):
     tower_stage_keys = {
         (as_text(row.get("StageSetId")), int(row.get("StageId") or 0))
         for row in data["TowerStage"]
-    }
-    dungeon_ids = id_set(data, "DungeonDefinition")
-    dungeon_stage_keys = {
-        (as_text(row.get("DungeonId")), int(row.get("StageIndex") or 0))
-        for row in data["DungeonStage"]
     }
     dungeon_group_ids = id_set(data, "DungeonEnemyGroup", "GroupId")
 
@@ -497,27 +484,6 @@ def validate_all(data):
         if count <= 0:
             errors.append(f"BossGroup {group_id} needs at least one unit")
 
-    for row in data["DungeonDefinition"]:
-        validate_ref(errors, row, "DungeonDefinition", "NameTextId", language_ids, "LanguageText")
-        if as_text(row.get("DungeonType")) not in {"Inscription", "ElementHub", "ElementTower"}:
-            errors.append(f"DungeonDefinition row {row['_Row']} invalid DungeonType")
-        if as_text(row.get("RewardMode")) not in {"Repeat", "Progress", "Hub"}:
-            errors.append(f"DungeonDefinition row {row['_Row']} invalid RewardMode")
-
-    for row in data["TerritoryDefinition"]:
-        validate_ref(errors, row, "TerritoryDefinition", "NameTextId", language_ids, "LanguageText")
-        if as_text(row.get("TimeSpaceType")) not in {"Past", "Future"}:
-            errors.append(f"TerritoryDefinition row {row['_Row']} invalid TimeSpaceType")
-        required_element = as_text(row.get("RequiredElement"))
-        if required_element and required_element not in {"Water", "Fire", "Wind"}:
-            errors.append(f"TerritoryDefinition row {row['_Row']} invalid RequiredElement")
-
-    for row in data["DungeonStage"]:
-        validate_ref(errors, row, "DungeonStage", "DungeonId", dungeon_ids, "DungeonDefinition")
-        drop_table_id = as_text(row.get("DropTableId"))
-        if drop_table_id:
-            validate_ref(errors, row, "DungeonStage", "DropTableId", drop_table_ids, "DropTable", allow_empty=True)
-
     for row in data["DungeonEnemyGroup"]:
         validate_ref(errors, row, "DungeonEnemyGroup", "CharacterModelId", character_ids, "CharacterModel")
         if as_text(row.get("Row")) not in {"Front", "Back"}:
@@ -525,14 +491,6 @@ def validate_all(data):
         column = int(row.get("Column") or 0)
         if column < 1 or column > 3:
             errors.append(f"DungeonEnemyGroup row {row['_Row']} invalid Column")
-
-    for row in data["DungeonEncounter"]:
-        key = (as_text(row.get("DungeonId")), int(row.get("StageIndex") or 0))
-        if key not in dungeon_stage_keys:
-            errors.append(f"DungeonEncounter row {row['_Row']} missing DungeonStage {key}")
-        if as_text(row.get("EncounterType")) not in {"Monster", "Elite", "Boss"}:
-            errors.append(f"DungeonEncounter row {row['_Row']} invalid EncounterType")
-        validate_ref(errors, row, "DungeonEncounter", "EnemyGroupId", dungeon_group_ids, "DungeonEnemyGroup")
 
     for row in data["DropTable"]:
         if as_text(row.get("RefId")):
