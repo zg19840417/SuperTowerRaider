@@ -217,7 +217,7 @@ namespace SuperTower.Runtime.Tower
                 return null;
             }
 
-            if (!store.DungeonEnemyGroupsByGroupId.TryGetValue(subStage.EnemyGroupId, out var group) || group.Count == 0)
+            if (!store.FixedEnemyGroupsByGroupId.TryGetValue(subStage.EnemyGroupId, out var group) || group.Count == 0)
             {
                 throw new InvalidOperationException("Missing tower fixed enemy group: " + subStage.EnemyGroupId);
             }

@@ -353,47 +353,7 @@ namespace SuperTower.Runtime.Data
     }
 
     [Serializable]
-    public sealed class DungeonDefinitionRecord
-    {
-        public string Id;
-        public string NameTextId;
-        public string DungeonType;
-        public int UnlockLegionReputation;
-        public int MaxStage;
-        public string TeamPresetId;
-        public string BackgroundId;
-        public string BossSpriteId;
-        public string ElementRule;
-        public string RewardMode;
-    }
-
-    [Serializable]
-    public sealed class DungeonStageRecord
-    {
-        public string DungeonId;
-        public int StageIndex;
-        public int DisplayLevel;
-        public int StaminaCost;
-        public string DropTableId;
-        public int FirstClearDiamond;
-        public string FirstClearGoldFormula;
-    }
-
-    [Serializable]
-    public sealed class DungeonEncounterRecord
-    {
-        public string DungeonId;
-        public int StageIndex;
-        public int SubStageIndex;
-        public string EncounterType;
-        public int EnemyLevel;
-        public float EnemyHpMultiplier;
-        public float EnemyAtkMultiplier;
-        public string EnemyGroupId;
-    }
-
-    [Serializable]
-    public sealed class DungeonEnemyGroupRecord
+    public sealed class FixedEnemyGroupRecord
     {
         public string GroupId;
         public int SlotIndex;
@@ -405,24 +365,6 @@ namespace SuperTower.Runtime.Data
         public float AtkMultiplier;
         public string SkillOverride;
         public string MechanicIconIds;
-    }
-
-    [Serializable]
-    public sealed class TerritoryDefinitionRecord
-    {
-        public string Id;
-        public string NameTextId;
-        public string TimeSpaceType;
-        public int SortOrder;
-        public int UnlockLegionReputation;
-        public int MaxFloor;
-        public int AdmissionPowerBase;
-        public int AdmissionPowerPerFloor;
-        public string RequiredElement;
-        public string BossMechanicGroup;
-        public string TeamPresetId;
-        public string IconId;
-        public bool Enabled;
     }
 
     [Serializable]
@@ -461,11 +403,7 @@ namespace SuperTower.Runtime.Data
         public TextAsset TowerBossCharacterReward;
         public TextAsset TowerEnemyPool;
         public TextAsset BossGroup;
-        public TextAsset DungeonDefinition;
-        public TextAsset DungeonStage;
-        public TextAsset DungeonEncounter;
         public TextAsset DungeonEnemyGroup;
-        public TextAsset TerritoryDefinition;
         public TextAsset DropTable;
         public TextAsset InitialPlayerData;
     }

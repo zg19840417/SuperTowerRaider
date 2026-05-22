@@ -26,11 +26,7 @@ namespace SuperTower.Runtime.Data
         public TowerBossCharacterRewardRecord[] TowerBossCharacterRewards { get; private set; }
         public TowerEnemyPoolRecord[] TowerEnemyPools { get; private set; }
         public BossGroupRecord[] BossGroups { get; private set; }
-        public DungeonDefinitionRecord[] DungeonDefinitions { get; private set; }
-        public DungeonStageRecord[] DungeonStages { get; private set; }
-        public DungeonEncounterRecord[] DungeonEncounters { get; private set; }
-        public DungeonEnemyGroupRecord[] DungeonEnemyGroups { get; private set; }
-        public TerritoryDefinitionRecord[] TerritoryDefinitions { get; private set; }
+        public FixedEnemyGroupRecord[] FixedEnemyGroups { get; private set; }
         public DropTableRecord[] DropTables { get; private set; }
         public InitialPlayerDataRecord[] InitialPlayerData { get; private set; }
 
@@ -59,11 +55,7 @@ namespace SuperTower.Runtime.Data
         public Dictionary<string, TowerBossCharacterRewardRecord> TowerBossCharacterRewardBySetAndStageId { get; private set; }
         public Dictionary<string, List<TowerEnemyPoolRecord>> TowerEnemyPoolsByPoolId { get; private set; }
         public Dictionary<string, List<BossGroupRecord>> BossGroupsByGroupId { get; private set; }
-        public Dictionary<string, DungeonDefinitionRecord> DungeonDefinitionById { get; private set; }
-        public Dictionary<string, DungeonStageRecord> DungeonStageByKey { get; private set; }
-        public Dictionary<string, DungeonEncounterRecord> DungeonEncounterByKey { get; private set; }
-        public Dictionary<string, List<DungeonEnemyGroupRecord>> DungeonEnemyGroupsByGroupId { get; private set; }
-        public Dictionary<string, TerritoryDefinitionRecord> TerritoryDefinitionById { get; private set; }
+        public Dictionary<string, List<FixedEnemyGroupRecord>> FixedEnemyGroupsByGroupId { get; private set; }
         public Dictionary<string, List<DropTableRecord>> DropTablesByTableId { get; private set; }
 
         public static GameDataStore Load(GameDataJsonFiles files)
@@ -95,11 +87,7 @@ namespace SuperTower.Runtime.Data
                 TowerBossCharacterRewards = JsonArrayParser.FromJsonArray<TowerBossCharacterRewardRecord>(files.TowerBossCharacterReward),
                 TowerEnemyPools = JsonArrayParser.FromJsonArray<TowerEnemyPoolRecord>(files.TowerEnemyPool),
                 BossGroups = JsonArrayParser.FromJsonArray<BossGroupRecord>(files.BossGroup),
-                DungeonDefinitions = JsonArrayParser.FromJsonArray<DungeonDefinitionRecord>(files.DungeonDefinition),
-                DungeonStages = JsonArrayParser.FromJsonArray<DungeonStageRecord>(files.DungeonStage),
-                DungeonEncounters = JsonArrayParser.FromJsonArray<DungeonEncounterRecord>(files.DungeonEncounter),
-                DungeonEnemyGroups = JsonArrayParser.FromJsonArray<DungeonEnemyGroupRecord>(files.DungeonEnemyGroup),
-                TerritoryDefinitions = FilterEnabledTerritories(JsonArrayParser.FromJsonArray<TerritoryDefinitionRecord>(files.TerritoryDefinition)),
+                FixedEnemyGroups = JsonArrayParser.FromJsonArray<FixedEnemyGroupRecord>(files.DungeonEnemyGroup),
                 DropTables = JsonArrayParser.FromJsonArray<DropTableRecord>(files.DropTable),
                 InitialPlayerData = JsonArrayParser.FromJsonArray<InitialPlayerDataRecord>(files.InitialPlayerData),
             };
@@ -171,11 +159,7 @@ namespace SuperTower.Runtime.Data
             TowerBossCharacterRewardBySetAndStageId = BuildStringIndex(TowerBossCharacterRewards, item => BuildTowerStageKey(item.StageSetId, item.StageId));
             TowerEnemyPoolsByPoolId = BuildStringGroup(TowerEnemyPools, item => item.PoolId);
             BossGroupsByGroupId = BuildStringGroup(BossGroups, item => item.GroupId);
-            DungeonDefinitionById = BuildStringIndex(DungeonDefinitions, item => item.Id);
-            DungeonStageByKey = BuildStringIndex(DungeonStages, item => item.DungeonId + ":" + item.StageIndex);
-            DungeonEncounterByKey = BuildStringIndex(DungeonEncounters, item => item.DungeonId + ":" + item.StageIndex + ":" + item.SubStageIndex);
-            DungeonEnemyGroupsByGroupId = BuildStringGroup(DungeonEnemyGroups, item => item.GroupId);
-            TerritoryDefinitionById = BuildStringIndex(TerritoryDefinitions, item => item.Id);
+            FixedEnemyGroupsByGroupId = BuildStringGroup(FixedEnemyGroups, item => item.GroupId);
             DropTablesByTableId = BuildStringGroup(DropTables, item => item.DropTableId);
         }
 
@@ -210,26 +194,6 @@ namespace SuperTower.Runtime.Data
                 }
             }
 
-            return result.ToArray();
-        }
-
-        private static TerritoryDefinitionRecord[] FilterEnabledTerritories(TerritoryDefinitionRecord[] items)
-        {
-            if (items == null || items.Length == 0)
-            {
-                return Array.Empty<TerritoryDefinitionRecord>();
-            }
-
-            var result = new List<TerritoryDefinitionRecord>();
-            foreach (var item in items)
-            {
-                if (item != null && item.Enabled)
-                {
-                    result.Add(item);
-                }
-            }
-
-            result.Sort((left, right) => left.SortOrder.CompareTo(right.SortOrder));
             return result.ToArray();
         }
 
