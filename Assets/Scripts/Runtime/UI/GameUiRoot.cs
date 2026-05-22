@@ -3597,7 +3597,7 @@ namespace SuperTower.Runtime.UI
             var result = runtime.TrainCharacter(character.InstanceId);
             if (!result.Success)
             {
-                AddLog("升级失败：" + result.Reason);
+                AddLog("升级失败：" + FormatTrainingReason(result.Reason));
                 ShowCharacterDetailModal(character);
                 return;
             }
@@ -3616,7 +3616,7 @@ namespace SuperTower.Runtime.UI
             var result = runtime.ResetCharacter(character.InstanceId);
             if (!result.Success)
             {
-                AddLog("重置失败：" + result.Reason);
+                AddLog("重置失败：" + FormatTrainingReason(result.Reason));
                 ShowCharacterDetailModal(character);
                 return;
             }
@@ -4006,6 +4006,13 @@ namespace SuperTower.Runtime.UI
         private string FormatRecruitReason(string reason)
         {
             return !string.IsNullOrWhiteSpace(reason) && reason.StartsWith("TXT_RECRUIT_", StringComparison.Ordinal)
+                ? Tr(reason)
+                : reason;
+        }
+
+        private string FormatFamilyPrestigeReason(string reason)
+        {
+            return !string.IsNullOrWhiteSpace(reason) && reason.StartsWith("TXT_FAMILY_PRESTIGE_", StringComparison.Ordinal)
                 ? Tr(reason)
                 : reason;
         }

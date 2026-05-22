@@ -100,12 +100,12 @@ namespace SuperTower.Runtime.Characters
         {
             if (state == null)
             {
-                return Fail("玩家状态为空");
+                return Fail("TXT_FAMILY_PRESTIGE_ERROR_EMPTY_STATE");
             }
 
             if (string.IsNullOrWhiteSpace(familyId))
             {
-                return Fail("家族不存在");
+                return Fail("TXT_FAMILY_PRESTIGE_ERROR_FAMILY_NOT_FOUND");
             }
 
             var entry = EnsurePrestige(state, familyId);
@@ -113,13 +113,13 @@ namespace SuperTower.Runtime.Characters
             entry.Prestige = Math.Max(0, entry.Prestige);
             if (entry.Level >= MaxLevel)
             {
-                return Fail("家族之力已满级");
+                return Fail("TXT_FAMILY_PRESTIGE_ERROR_LEVEL_CAP");
             }
 
             var cost = GetNextLevelCost(entry.Level);
             if (entry.Prestige < cost)
             {
-                return Fail("家族之力不足");
+                return Fail("TXT_FAMILY_PRESTIGE_ERROR_NOT_ENOUGH");
             }
 
             entry.Prestige -= cost;

@@ -509,7 +509,7 @@ namespace SuperTower.Runtime.UI
                 var button = CreateCompactTextButton(row, "升级", 88f, 50f, AccentColor, delegate
                 {
                     var result = runtime.UpgradeFamilyPrestige(group.FamilyId);
-                    AddLog(result.Success ? "家族之力 Lv." + result.NewLevel : result.Reason, false);
+                    AddLog(result.Success ? "家族之力 Lv." + result.NewLevel : FormatFamilyPrestigeReason(result.Reason), false);
                     if (result.Success)
                     {
                         SaveGameSilently();

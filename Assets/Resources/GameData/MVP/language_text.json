@@ -24765,6 +24765,26 @@
     "EnUS": ""
   },
   {
+    "Id": "TXT_FAMILY_PRESTIGE_ERROR_EMPTY_STATE",
+    "ZhCN": "玩家状态为空",
+    "EnUS": ""
+  },
+  {
+    "Id": "TXT_FAMILY_PRESTIGE_ERROR_FAMILY_NOT_FOUND",
+    "ZhCN": "家族不存在",
+    "EnUS": ""
+  },
+  {
+    "Id": "TXT_FAMILY_PRESTIGE_ERROR_LEVEL_CAP",
+    "ZhCN": "家族之力已满级",
+    "EnUS": ""
+  },
+  {
+    "Id": "TXT_FAMILY_PRESTIGE_ERROR_NOT_ENOUGH",
+    "ZhCN": "家族之力不足",
+    "EnUS": ""
+  },
+  {
     "Id": "TXT_UI_CLOSE",
     "ZhCN": "关闭",
     "EnUS": ""
