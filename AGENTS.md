@@ -44,7 +44,8 @@
 - 禁止主动引入 ECS、DOTS、复杂事件总线、过度抽象、接口泛滥、泛型套娃、不必要设计模式和未经确认的大规模重构。
 - UI 新增或修改优先复用既有像素风规则，保持竖屏移动端、单手操作和信息密度适中；不得引入现代高清柔光风格污染像素 UI。
 - 移动端以安卓中低端设备优先，开发时持续控制 GC、Update 滥用、Instantiate 频率、DrawCall、过重 Shader、无意义粒子和长时间 CPU 占用。
-- `GameUiRoot.cs` 只作为历史 UI 总入口和调度入口维护；新增较大 UI 功能时优先拆到独立小模块，避免继续扩大单文件职责。
+- `GameUiRoot.cs` 只作为历史 UI 总入口和调度入口维护；新增一级 / 二级界面、较大弹窗、列表 / 网格、可复用控件时，默认新建 `GameUiXxxPanel.cs` / `GameUiXxxComponents.cs` 这类独立 partial 小模块，`GameUiRoot.cs` 只保留入口调度、状态刷新和少量共享工具方法。
+- 修改 UI 代码后，提交前默认运行 `python tools/check_game_ui_root_growth.py`；若确实必须扩大 `GameUiRoot.cs`，需要先在回复中说明原因、影响和后续拆分计划。
 - 重要开发节点后必须做一次项目健康度复查，检查复杂度、职责污染、耦合、UI 膨胀、命名漂移和 AI 可接手性。
 
 ## 项目专用技能触发
