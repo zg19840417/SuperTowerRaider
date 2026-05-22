@@ -2084,6 +2084,7 @@ namespace SuperTower.Runtime.UI
                     return !IsStageBossCleared(2);
                 case 14:
                     return !IsStageBossCleared(2) || !IsTutorialCharacterEquippedWithInscriptionType("char_sw_fire_hellhound", TutorialInscriptionType(12));
+                case 15:
                 case 16:
                 case 17:
                 case 18:
