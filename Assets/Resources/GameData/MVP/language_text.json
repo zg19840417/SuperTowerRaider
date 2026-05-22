@@ -69265,6 +69265,11 @@
     "EnUS": "Bag"
   },
   {
+    "Id": "TXT_UI_BAG_EQUIPMENT_EMPTY",
+    "ZhCN": "暂无装备，先看看货币页。",
+    "EnUS": "No gear yet. Check the Currency tab first."
+  },
+  {
     "Id": "TXT_UI_BAG_OTHER_EMPTY",
     "ZhCN": "暂无其他道具",
     "EnUS": "No other items"

@@ -49,6 +49,16 @@ namespace SuperTower.Runtime.UI
             {
                 BuildInscriptionBookBagSlot(grid, null);
             }
+
+            if (bag.Count <= 0)
+            {
+                var emptyHint = AddStyledText(grid, Tr("TXT_UI_BAG_EQUIPMENT_EMPTY"), 22, FontStyle.Bold, MutedTextColor, TextAnchor.MiddleCenter, UiTextStyle.Body, UiTextSurface.Dark);
+                emptyHint.rectTransform.anchorMin = new Vector2(0.05f, 0.82f);
+                emptyHint.rectTransform.anchorMax = new Vector2(0.95f, 0.96f);
+                emptyHint.rectTransform.offsetMin = Vector2.zero;
+                emptyHint.rectTransform.offsetMax = Vector2.zero;
+                emptyHint.raycastTarget = false;
+            }
         }
 
         private void BuildInscriptionBookBagSlot(RectTransform parent, InscriptionInstance book)

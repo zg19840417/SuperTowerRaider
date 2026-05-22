@@ -8665,6 +8665,7 @@ def main():
         ["TXT_UI_BAG_TAB_CURRENCY", "货币", "Currency", "背包页签"],
         ["TXT_UI_BAG_TAB_OTHER", "其他", "Other", "背包页签"],
         ["TXT_UI_BAG_TITLE", "背包", "Bag", "背包标题"],
+        ["TXT_UI_BAG_EQUIPMENT_EMPTY", "暂无装备，先看看货币页。", "No gear yet. Check the Currency tab first.", "背包装备页空态"],
         ["TXT_UI_BAG_OTHER_EMPTY", "暂无其他道具", "No other items", "背包其他页空态"],
         ["TXT_UI_BAG_OTHER_EMPTY_HINT", "后续无法归类的道具会放在这里。", "Unclassified future items will appear here.", "背包其他页空态提示"],
         ["TXT_UI_CHARACTER_LEVEL_CAP", "Lv.{0}", "Lv.{0}", "等级上限"],

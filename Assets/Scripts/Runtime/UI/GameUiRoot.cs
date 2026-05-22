@@ -2506,8 +2506,53 @@ namespace SuperTower.Runtime.UI
 
         private void BuildBagPanel(RectTransform parent)
         {
+            NormalizeSelectedBagView();
             AddSectionHeader(parent, Tr("TXT_UI_BAG_TITLE"), "bag");
             BuildBagPanelContent(parent);
+        }
+
+        private void NormalizeSelectedBagView()
+        {
+            if (selectedBagView == BagView.Equipment && !HasBagEquipment() && HasBagCurrency())
+            {
+                selectedBagView = BagView.Currency;
+            }
+        }
+
+        private bool HasBagEquipment()
+        {
+            return runtime != null
+                && runtime.State != null
+                && runtime.State.Inscriptions != null
+                && runtime.State.Inscriptions.Count > 0;
+        }
+
+        private bool HasBagCurrency()
+        {
+            if (runtime == null || runtime.State == null)
+            {
+                return false;
+            }
+
+            if (runtime.State.Diamond > 0 || runtime.State.Gold > 0)
+            {
+                return true;
+            }
+
+            if (runtime.State.StackableItems == null)
+            {
+                return false;
+            }
+
+            foreach (var item in runtime.State.StackableItems)
+            {
+                if (item != null && item.Count > 0)
+                {
+                    return true;
+                }
+            }
+
+            return false;
         }
 
         private void BuildBagPanelContent(RectTransform parent)
