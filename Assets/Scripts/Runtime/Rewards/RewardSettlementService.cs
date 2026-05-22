@@ -613,11 +613,11 @@ namespace SuperTower.Runtime.Rewards
                 {
                     var familyId = FamilyPrestigeService.GetFamilyId(selected.Id);
                     var prestige = FamilyPrestigeService.GetPrestigeGain(store, quality);
-                    var diamond = FamilyPrestigeService.AddDuplicatePrestigeOrConvertToDiamond(state, familyId, prestige, out var addedPrestige, out var addedSeasonPrestige);
+                    var diamond = FamilyPrestigeService.AddDuplicatePrestigeOrConvertToDiamond(state, familyId, prestige, out var addedPrestige);
                     result.Diamond += diamond;
-                    if (addedPrestige > 0 || addedSeasonPrestige > 0)
+                    if (addedPrestige > 0)
                     {
-                        result.FamilyPrestiges.Add(new FamilyPrestigeReward { FamilyId = familyId, Amount = addedPrestige, SeasonAmount = addedSeasonPrestige });
+                        result.FamilyPrestiges.Add(new FamilyPrestigeReward { FamilyId = familyId, Amount = addedPrestige });
                     }
                 }
 

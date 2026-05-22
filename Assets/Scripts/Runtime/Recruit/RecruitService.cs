@@ -190,9 +190,8 @@ namespace SuperTower.Runtime.Recruit
                 {
                     var familyId = FamilyPrestigeService.GetFamilyId(model.Id);
                     var prestige = FamilyPrestigeService.GetPrestigeGain(store, quality);
-                    var diamond = FamilyPrestigeService.AddDuplicatePrestigeOrConvertToDiamond(state, familyId, prestige, out var addedPrestige, out var addedSeasonPrestige);
+                    var diamond = FamilyPrestigeService.AddDuplicatePrestigeOrConvertToDiamond(state, familyId, prestige, out var addedPrestige);
                     reward.FamilyPrestige = addedPrestige;
-                    reward.SeasonFamilyPrestige = addedSeasonPrestige;
                     reward.BonusDiamond = diamond;
                 }
 

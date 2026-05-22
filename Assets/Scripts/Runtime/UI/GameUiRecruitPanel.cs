@@ -398,7 +398,6 @@ namespace SuperTower.Runtime.UI
 
             var newCount = 0;
             var prestige = 0;
-            var seasonPrestige = 0;
             var bonusDiamond = 0;
             var wish = 0;
             foreach (var reward in result.Rewards)
@@ -419,7 +418,6 @@ namespace SuperTower.Runtime.UI
                 }
 
                 prestige += reward.FamilyPrestige;
-                seasonPrestige += reward.SeasonFamilyPrestige;
                 bonusDiamond += reward.BonusDiamond;
             }
 
@@ -434,11 +432,6 @@ namespace SuperTower.Runtime.UI
             if (prestige > 0)
             {
                 text += "  家族之力 +" + prestige;
-            }
-
-            if (seasonPrestige > 0)
-            {
-                text += "  赛季家族之力 +" + seasonPrestige;
             }
 
             if (bonusDiamond > 0)
@@ -540,11 +533,9 @@ namespace SuperTower.Runtime.UI
                 return "钻石+" + reward.BonusDiamond;
             }
 
-            if (reward.FamilyPrestige > 0 || reward.SeasonFamilyPrestige > 0)
+            if (reward.FamilyPrestige > 0)
             {
-                return reward.FamilyPrestige > 0
-                    ? "家族之力+" + reward.FamilyPrestige
-                    : "赛季家族之力+" + reward.SeasonFamilyPrestige;
+                return "家族之力+" + reward.FamilyPrestige;
             }
 
             return "";
@@ -610,7 +601,7 @@ namespace SuperTower.Runtime.UI
             BuildRecruitHelpRow(panel, "单抽", runtime.Recruit.SingleDrawCost + " 钻石");
             BuildRecruitHelpRow(panel, "十连", runtime.Recruit.TenDrawCost + " 钻石，至少获得 1 名 SR 或以上角色");
             BuildRecruitHelpRow(panel, "心愿", "选择水 / 火 / 风 SSR，累计 " + runtime.Recruit.WishTargetDraws + " 抽额外获得当前心愿 SSR");
-            BuildRecruitHelpRow(panel, "重复角色", "家族之力未满级时转化为家族之力，满级后转化为赛季家族之力");
+            BuildRecruitHelpRow(panel, "重复角色", "家族之力未满级时转化为家族之力");
             BuildRecruitHelpRow(panel, "R", "75.5%");
             BuildRecruitHelpRow(panel, "SR", "20.0%");
             BuildRecruitHelpRow(panel, "SSR", "4.0%");

@@ -17,7 +17,6 @@ namespace SuperTower.Runtime.UI
             public int ReleaseOrderId = int.MaxValue;
             public int OwnedCount;
             public int Prestige;
-            public int SeasonPrestige;
             public int PrestigeLevel;
             public readonly List<CharacterModelRecord> Models = new List<CharacterModelRecord>();
         }
@@ -403,7 +402,6 @@ namespace SuperTower.Runtime.UI
             foreach (var group in groups)
             {
                 group.Prestige = FamilyPrestigeService.GetPrestige(runtime.State, group.FamilyId);
-                group.SeasonPrestige = FamilyPrestigeService.GetSeasonPrestige(runtime.State, group.FamilyId);
                 group.PrestigeLevel = FamilyPrestigeService.GetLevel(runtime.State, group.FamilyId);
             }
 
@@ -687,7 +685,7 @@ namespace SuperTower.Runtime.UI
 
             var progressText = group.PrestigeLevel >= FamilyPrestigeService.MaxLevel
                 ? "Max"
-                : group.Prestige + "/" + cost + "  赛季" + group.SeasonPrestige;
+                : group.Prestige + "/" + cost;
             var progress = AddOverlayText(bar, progressText, 21, FontStyle.Bold, TextColor, TextAnchor.MiddleCenter);
             progress.horizontalOverflow = HorizontalWrapMode.Wrap;
             progress.verticalOverflow = VerticalWrapMode.Truncate;

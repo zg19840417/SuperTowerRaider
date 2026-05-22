@@ -24,7 +24,6 @@ namespace SuperTower.Runtime.Rewards
     {
         public string FamilyId;
         public int Amount;
-        public int SeasonAmount;
     }
 
     public sealed class InscriptionReward

@@ -3394,9 +3394,7 @@ namespace SuperTower.Runtime.UI
                 {
                     var familyId = FamilyPrestigeService.GetFamilyId(character.ModelId);
                     var prestigeLevel = FamilyPrestigeService.GetLevel(runtime.State, familyId);
-                    var seasonPrestige = FamilyPrestigeService.GetSeasonPrestige(runtime.State, familyId);
                     BuildInfoTableRow(table, "瀹舵棌涔嬪姏", prestigeLevel >= FamilyPrestigeService.MaxLevel ? "Max" : "Lv." + prestigeLevel);
-                    BuildInfoTableRow(table, "璧涘瀹舵棌涔嬪姏", seasonPrestige.ToString());
                 }
             }
 
@@ -5448,9 +5446,9 @@ namespace SuperTower.Runtime.UI
 
             foreach (var prestige in rewards.FamilyPrestiges)
             {
-                if (prestige != null && (prestige.Amount > 0 || prestige.SeasonAmount > 0))
+                if (prestige != null && prestige.Amount > 0)
                 {
-                    BuildHudRewardIcon(parent, "fusion", PurpleColor, prestige.Amount + "/" + prestige.SeasonAmount);
+                    BuildHudRewardIcon(parent, "fusion", PurpleColor, prestige.Amount.ToString());
                 }
             }
 
