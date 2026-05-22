@@ -8262,7 +8262,7 @@ def main():
                 sheets["DropTable"].append([table_id, f"elite_stage_{stage}_sub_{substage}_diamond", "Currency", "Diamond", 50, 1, 3, "R", stage, stage, "精英 5% 概率掉落钻石"])
             elif encounter_type == "Boss":
                 sheets["DropTable"].append([table_id, f"boss_stage_{stage}_sub_{substage}_diamond", "Currency", "Diamond", 1000, 100, 100, "R", stage, stage, "首领固定掉落钻石"])
-                sheets["DropTable"].append([table_id, f"boss_stage_{stage}_sub_{substage}_permanent_reputation_item", "ReputationItem", "PermanentReputation", 1000, 1, 1, "R", stage, stage, "现在时空主塔每层首次击败最后首领掉落永久声望道具"])
+                sheets["DropTable"].append([table_id, f"boss_stage_{stage}_sub_{substage}_permanent_reputation_item", "ReputationItem", "PermanentReputation", 1000, 1, 1, "R", stage, stage, "起始之塔每层首次击败最后首领掉落永久声望道具"])
                 append_inscription_drops(table_id, f"boss_stage_{stage}_sub_{substage}", stage, 1000, f"首领场首通必掉 1 件成品装备；{repeat_comment}")
 
     story_chapters = [
