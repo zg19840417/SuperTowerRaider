@@ -25,23 +25,23 @@ namespace SuperTower.Runtime.Teams
             var character = FindCharacter(state, characterInstanceId);
             if (character == null)
             {
-                return Fail("小人不存在");
+                return Fail("TXT_TEAM_ERROR_CHARACTER_NOT_FOUND");
             }
 
             if (!IsValidTeamSlot(teamSlot))
             {
-                return Fail("上阵槽位不合法");
+                return Fail("TXT_TEAM_ERROR_INVALID_SLOT");
             }
 
             if (!IsValidPosition(row, column))
             {
-                return Fail("站位不合法");
+                return Fail("TXT_TEAM_ERROR_INVALID_POSITION");
             }
 
             var occupant = state.Characters.Find(item => item.TeamSlot == teamSlot && item != character);
             if (IsPositionOccupied(state, row, column, character, occupant))
             {
-                return Fail("站位已被占用");
+                return Fail("TXT_TEAM_ERROR_POSITION_OCCUPIED");
             }
 
             var oldTeamSlot = character.TeamSlot;
@@ -65,7 +65,7 @@ namespace SuperTower.Runtime.Teams
             var character = FindCharacter(state, characterInstanceId);
             if (character == null)
             {
-                return Fail("小人不存在");
+                return Fail("TXT_TEAM_ERROR_CHARACTER_NOT_FOUND");
             }
 
             character.TeamSlot = 0;
@@ -82,22 +82,22 @@ namespace SuperTower.Runtime.Teams
             var character = FindCharacter(state, characterInstanceId);
             if (character == null)
             {
-                return Fail("小人不存在");
+                return Fail("TXT_TEAM_ERROR_CHARACTER_NOT_FOUND");
             }
 
             if (character.TeamSlot <= 0)
             {
-                return Fail("未上阵小人不能移动站位");
+                return Fail("TXT_TEAM_ERROR_NOT_DEPLOYED");
             }
 
             if (!IsValidPosition(row, column))
             {
-                return Fail("站位不合法");
+                return Fail("TXT_TEAM_ERROR_INVALID_POSITION");
             }
 
             if (IsPositionOccupied(state, row, column, character, null))
             {
-                return Fail("站位已被占用");
+                return Fail("TXT_TEAM_ERROR_POSITION_OCCUPIED");
             }
 
             character.Row = row;
@@ -114,7 +114,7 @@ namespace SuperTower.Runtime.Teams
             var second = FindCharacter(state, secondCharacterId);
             if (first == null || second == null)
             {
-                return Fail("小人不存在");
+                return Fail("TXT_TEAM_ERROR_CHARACTER_NOT_FOUND");
             }
 
             var firstSlot = first.TeamSlot;
@@ -151,22 +151,22 @@ namespace SuperTower.Runtime.Teams
 
                 if (!IsValidTeamSlot(character.TeamSlot))
                 {
-                    return Fail("上阵槽位不合法");
+                    return Fail("TXT_TEAM_ERROR_INVALID_SLOT");
                 }
 
                 if (!usedSlots.Add(character.TeamSlot))
                 {
-                    return Fail("上阵槽位重复");
+                    return Fail("TXT_TEAM_ERROR_DUPLICATE_SLOT");
                 }
 
                 if (!IsValidPosition(character.Row, character.Column))
                 {
-                    return Fail("站位不合法");
+                    return Fail("TXT_TEAM_ERROR_INVALID_POSITION");
                 }
 
                 if (!usedPositions.Add(PositionKey(character.Row, character.Column)))
                 {
-                    return Fail("站位重复");
+                    return Fail("TXT_TEAM_ERROR_DUPLICATE_POSITION");
                 }
             }
 
@@ -202,12 +202,12 @@ namespace SuperTower.Runtime.Teams
         {
             if (state == null)
             {
-                return Fail("玩家状态为空");
+                return Fail("TXT_TEAM_ERROR_EMPTY_STATE");
             }
 
             if (string.IsNullOrWhiteSpace(presetId))
             {
-                return Fail("队伍预设不存在");
+                return Fail("TXT_TEAM_ERROR_PRESET_NOT_FOUND");
             }
 
             slots = slots ?? new List<TeamPresetSlotState>();
@@ -217,27 +217,27 @@ namespace SuperTower.Runtime.Teams
             {
                 if (slot == null || FindCharacter(state, slot.CharacterInstanceId) == null)
                 {
-                    return Fail("队伍中存在无效角色");
+                    return Fail("TXT_TEAM_ERROR_INVALID_CHARACTER");
                 }
 
                 if (!IsValidTeamSlot(slot.TeamSlot))
                 {
-                    return Fail("上阵槽位不合法");
+                    return Fail("TXT_TEAM_ERROR_INVALID_SLOT");
                 }
 
                 if (!IsValidPosition(slot.Row, slot.Column))
                 {
-                    return Fail("站位不合法");
+                    return Fail("TXT_TEAM_ERROR_INVALID_POSITION");
                 }
 
                 if (!usedSlots.Add(slot.TeamSlot))
                 {
-                    return Fail("上阵槽位重复");
+                    return Fail("TXT_TEAM_ERROR_DUPLICATE_SLOT");
                 }
 
                 if (!usedPositions.Add(PositionKey(slot.Row, slot.Column)))
                 {
-                    return Fail("站位重复");
+                    return Fail("TXT_TEAM_ERROR_DUPLICATE_POSITION");
                 }
             }
 

@@ -24675,6 +24675,56 @@
     "EnUS": ""
   },
   {
+    "Id": "TXT_TEAM_ERROR_CHARACTER_NOT_FOUND",
+    "ZhCN": "角色不存在",
+    "EnUS": ""
+  },
+  {
+    "Id": "TXT_TEAM_ERROR_INVALID_SLOT",
+    "ZhCN": "上阵槽位不合法",
+    "EnUS": ""
+  },
+  {
+    "Id": "TXT_TEAM_ERROR_INVALID_POSITION",
+    "ZhCN": "站位不合法",
+    "EnUS": ""
+  },
+  {
+    "Id": "TXT_TEAM_ERROR_POSITION_OCCUPIED",
+    "ZhCN": "站位已被占用",
+    "EnUS": ""
+  },
+  {
+    "Id": "TXT_TEAM_ERROR_NOT_DEPLOYED",
+    "ZhCN": "未上阵角色不能移动站位",
+    "EnUS": ""
+  },
+  {
+    "Id": "TXT_TEAM_ERROR_DUPLICATE_SLOT",
+    "ZhCN": "上阵槽位重复",
+    "EnUS": ""
+  },
+  {
+    "Id": "TXT_TEAM_ERROR_DUPLICATE_POSITION",
+    "ZhCN": "站位重复",
+    "EnUS": ""
+  },
+  {
+    "Id": "TXT_TEAM_ERROR_EMPTY_STATE",
+    "ZhCN": "玩家状态为空",
+    "EnUS": ""
+  },
+  {
+    "Id": "TXT_TEAM_ERROR_PRESET_NOT_FOUND",
+    "ZhCN": "队伍预设不存在",
+    "EnUS": ""
+  },
+  {
+    "Id": "TXT_TEAM_ERROR_INVALID_CHARACTER",
+    "ZhCN": "队伍中存在无效角色",
+    "EnUS": ""
+  },
+  {
     "Id": "TXT_UI_CLOSE",
     "ZhCN": "关闭",
     "EnUS": ""

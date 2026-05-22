@@ -1256,7 +1256,7 @@ namespace SuperTower.Runtime.UI
             selectedRoleCharacterId = character.InstanceId;
             selectedTeamStandbyCharacterId = character.InstanceId;
             var result = runtime.MoveCharacter(character.InstanceId, RuntimeGameRules.RowFront, 2);
-            AddLog(result.Success ? FullCharacterName(character) + " 已移动到中路前排" : "调整阵型失败：" + result.Reason, false);
+            AddLog(result.Success ? FullCharacterName(character) + " 已移动到中路前排" : "调整阵型失败：" + FormatTeamReason(result.Reason), false);
         }
 
         private void CompleteTutorialTeamDragToFrontMiddle(int step, TutorialAction action)

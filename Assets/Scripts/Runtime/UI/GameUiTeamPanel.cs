@@ -147,7 +147,7 @@ namespace SuperTower.Runtime.UI
             }
 
             var result = runtime.SaveTeamPreset(selectedTeamPresetId, slots);
-            AddLog(result.Success ? "已保存玩法队伍" : "保存失败：" + result.Reason);
+            AddLog(result.Success ? "已保存玩法队伍" : "保存失败：" + FormatTeamReason(result.Reason));
             if (result.Success)
             {
                 SaveGameSilently();
@@ -159,7 +159,7 @@ namespace SuperTower.Runtime.UI
         private void ClearSelectedTeamPreset()
         {
             var result = runtime.ClearTeamPreset(selectedTeamPresetId);
-            AddLog(result.Success ? "已解除玩法队伍" : "解除失败：" + result.Reason);
+            AddLog(result.Success ? "已解除玩法队伍" : "解除失败：" + FormatTeamReason(result.Reason));
             if (result.Success)
             {
                 SaveGameSilently();

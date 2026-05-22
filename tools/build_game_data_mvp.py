@@ -5782,6 +5782,16 @@ def main():
         ["TXT_TRAINING_ERROR_GOLD_NOT_ENOUGH", "金币不足", "", "角色升级错误"],
         ["TXT_TRAINING_ERROR_MATERIAL_NOT_ENOUGH", "升级材料不足", "", "角色升级错误"],
         ["TXT_TRAINING_ERROR_ALREADY_LEVEL_ONE", "已经是1级", "", "角色升级错误"],
+        ["TXT_TEAM_ERROR_CHARACTER_NOT_FOUND", "角色不存在", "", "队伍错误"],
+        ["TXT_TEAM_ERROR_INVALID_SLOT", "上阵槽位不合法", "", "队伍错误"],
+        ["TXT_TEAM_ERROR_INVALID_POSITION", "站位不合法", "", "队伍错误"],
+        ["TXT_TEAM_ERROR_POSITION_OCCUPIED", "站位已被占用", "", "队伍错误"],
+        ["TXT_TEAM_ERROR_NOT_DEPLOYED", "未上阵角色不能移动站位", "", "队伍错误"],
+        ["TXT_TEAM_ERROR_DUPLICATE_SLOT", "上阵槽位重复", "", "队伍错误"],
+        ["TXT_TEAM_ERROR_DUPLICATE_POSITION", "站位重复", "", "队伍错误"],
+        ["TXT_TEAM_ERROR_EMPTY_STATE", "玩家状态为空", "", "队伍错误"],
+        ["TXT_TEAM_ERROR_PRESET_NOT_FOUND", "队伍预设不存在", "", "队伍错误"],
+        ["TXT_TEAM_ERROR_INVALID_CHARACTER", "队伍中存在无效角色", "", "队伍错误"],
         ["TXT_UI_CLOSE", "关闭", "", "通用关闭按钮"],
         ["TXT_UI_STAT_MASTERY", "精通", "Mastery", "角色七围属性名"],
         ["TXT_UI_STAT_ELEMENT_ADVANTAGE", "克制效果", "Advantage", "装备属性名"],
@@ -8152,7 +8162,7 @@ def main():
         return list(book_ids_by_family_quality_present_slots.get((family, quality_id), []))
 
     def main_tower_inscription_quality_weights(stage):
-        return [("R", 100), ("SR", 20), ("SSR", 5), ("UR", 1)]
+        return [("R", 100), ("SR", 20)]
 
     def main_tower_inscription_families(stage):
         if stage < 30:
@@ -8242,7 +8252,7 @@ def main():
 
     for stage in range(1, MAX_TOWER_STAGE + 1):
         repeat_ratio = 10 + (stage - 1) * 90 / max(1, MAX_TOWER_STAGE - 1)
-        repeat_comment = f"重复刷精英关和首领关金币和装备按首通约 {repeat_ratio:.1f}:1 衰减"
+        repeat_comment = f"重复刷首领关装备按首通约 {repeat_ratio:.1f}:1 衰减"
         for substage in range(1, tower_substage_count(stage) + 1):
             encounter_type = tower_substage_type(stage, substage)
             table_id = stage_set_drop_table_id("stage_set_origin", encounter_type, stage, substage)
@@ -8250,7 +8260,6 @@ def main():
                 sheets["DropTable"].append([table_id, f"monster_stage_{stage}_sub_{substage}_gold", "Currency", "Gold", 1000, 0, 0, "R", stage, stage, "小怪关仅掉落金币；金币数量由主线基础金币结算"])
             elif encounter_type == "Elite":
                 sheets["DropTable"].append([table_id, f"elite_stage_{stage}_sub_{substage}_diamond", "Currency", "Diamond", 50, 1, 3, "R", stage, stage, "精英 5% 概率掉落钻石"])
-                append_inscription_drops(table_id, f"{encounter_type.lower()}_stage_{stage}_sub_{substage}", stage, 1000, f"{encounter_type} 场首通必掉 1 件成品装备；{repeat_comment}")
             elif encounter_type == "Boss":
                 sheets["DropTable"].append([table_id, f"boss_stage_{stage}_sub_{substage}_diamond", "Currency", "Diamond", 1000, 100, 100, "R", stage, stage, "首领固定掉落钻石"])
                 sheets["DropTable"].append([table_id, f"boss_stage_{stage}_sub_{substage}_permanent_reputation_item", "ReputationItem", "PermanentReputation", 1000, 1, 1, "R", stage, stage, "现在时空主塔每层首次击败最后首领掉落永久声望道具"])

@@ -3674,7 +3674,7 @@ namespace SuperTower.Runtime.UI
         {
             if (result == null || !result.Success)
             {
-                AddLog("队伍调整失败：" + (result == null ? "未知错误" : result.Reason));
+                AddLog("队伍调整失败：" + (result == null ? "未知错误" : FormatTeamReason(result.Reason)));
                 return;
             }
 
@@ -3987,6 +3987,13 @@ namespace SuperTower.Runtime.UI
         private string FormatTrainingReason(string reason)
         {
             return !string.IsNullOrWhiteSpace(reason) && reason.StartsWith("TXT_TRAINING_", StringComparison.Ordinal)
+                ? Tr(reason)
+                : reason;
+        }
+
+        private string FormatTeamReason(string reason)
+        {
+            return !string.IsNullOrWhiteSpace(reason) && reason.StartsWith("TXT_TEAM_", StringComparison.Ordinal)
                 ? Tr(reason)
                 : reason;
         }
