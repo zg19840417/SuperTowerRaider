@@ -3580,6 +3580,11 @@ namespace SuperTower.Runtime.UI
             var cost = runtime.Training.GetUpgradeGoldCost(character.Level);
             var materialId = runtime.Training.GetElementMaterialItemId(character.Element);
             var materialCost = runtime.Training.GetUpgradeMaterialCost(character.Level);
+            if (materialCost <= 0)
+            {
+                return string.Format(Tr("TXT_UI_CHARACTER_UPGRADE_GOLD_COST"), cost);
+            }
+
             return string.Format(Tr("TXT_UI_CHARACTER_UPGRADE_COST"), cost, FormatStackableItemName(materialId), materialCost);
         }
 

@@ -8406,6 +8406,7 @@ def main():
         ["TXT_UI_BAG_OTHER_EMPTY_HINT", "后续无法归类的道具会放在这里。", "Unclassified future items will appear here.", "背包其他页空态提示"],
         ["TXT_UI_CHARACTER_LEVEL_CAP", "Lv.{0}", "Lv.{0}", "等级上限"],
         ["TXT_UI_CHARACTER_UPGRADE_COST", "升级 {0} / {1}×{2}", "Level up {0} / {1} x{2}", "升级消耗按钮"],
+        ["TXT_UI_CHARACTER_UPGRADE_GOLD_COST", "升级 {0}", "Level up {0}", "升级金币消耗按钮"],
         ["TXT_UI_AUTO_TOWER_MAP_TITLE", "世界地图", "World Map", "自动挂机塔地图标题"],
         ["TXT_UI_AUTO_TOWER_CURRENT", "挂机中", "Active", "自动挂机塔状态"],
         ["TXT_UI_AUTO_TOWER_SWITCH", "切换", "Switch", "自动挂机塔切换按钮"],

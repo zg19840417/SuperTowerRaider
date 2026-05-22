@@ -119,6 +119,12 @@ namespace SuperTower.Runtime.Characters
 
         public int GetUpgradeMaterialCost(int currentLevel)
         {
+            var targetLevel = Math.Max(1, currentLevel) + 1;
+            if (targetLevel % 10 != 0)
+            {
+                return 0;
+            }
+
             return Math.Max(0, currentLevel * 2);
         }
 

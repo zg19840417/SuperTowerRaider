@@ -68615,6 +68615,11 @@
     "EnUS": "Level up {0} / {1} x{2}"
   },
   {
+    "Id": "TXT_UI_CHARACTER_UPGRADE_GOLD_COST",
+    "ZhCN": "升级 {0}",
+    "EnUS": "Level up {0}"
+  },
+  {
     "Id": "TXT_UI_AUTO_TOWER_MAP_TITLE",
     "ZhCN": "世界地图",
     "EnUS": "World Map"
