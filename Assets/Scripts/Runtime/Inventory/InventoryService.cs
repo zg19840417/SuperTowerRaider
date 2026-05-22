@@ -670,9 +670,15 @@ namespace SuperTower.Runtime.Inventory
             return (tierRange.Min, tierRange.Max, tier);
         }
 
-        private static (float Min, float Max) GetAffixRollRange(string stat)
+        private (float Min, float Max) GetAffixRollRange(string stat)
         {
-            return stat == "SpdFlat" ? (1f, 8f) : (0.01f, 0.10f);
+            if (stat == "SpdFlat")
+            {
+                return (1f, Math.Max(1f, GetConfigPermille("InscriptionAffixSpeedMax", 5)));
+            }
+
+            var percentMaxPermille = Math.Max(10, GetConfigPermille("InscriptionAffixPercentMaxPermille", 45));
+            return (0.01f, percentMaxPermille / 1000f);
         }
 
         private static (float Min, float Max) SliceTierRange(float min, float max, string tier)

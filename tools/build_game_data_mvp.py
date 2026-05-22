@@ -4401,6 +4401,8 @@ def main():
             ["InscriptionTierRateBPermille", "50", "int", "印记词条 B 档权重"],
             ["InscriptionTierRateAPermille", "30", "int", "印记词条 A 档权重"],
             ["InscriptionTierRateSPermille", "10", "int", "印记词条 S 档权重"],
+            ["InscriptionAffixPercentMaxPermille", "45", "int", "装备百分比附加词条理论上限，45=4.5%"],
+            ["InscriptionAffixSpeedMax", "5", "int", "装备速度附加词条理论上限"],
             ["CharacterStatMaxCritRate", "100", "int", "暴击几率显示上限"],
             ["CharacterStatMaxCritDamage", str(MAX_MASTERY_PERCENT), "int", "精通显示上限（历史字段名CritDamage兼容）"],
             ["CharacterStatMaxAccuracy", "100", "int", "效果命中显示上限"],

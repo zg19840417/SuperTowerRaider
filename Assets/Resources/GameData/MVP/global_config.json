@@ -260,6 +260,16 @@
     "ValueType": "int"
   },
   {
+    "Id": "InscriptionAffixPercentMaxPermille",
+    "Value": "45",
+    "ValueType": "int"
+  },
+  {
+    "Id": "InscriptionAffixSpeedMax",
+    "Value": "5",
+    "ValueType": "int"
+  },
+  {
     "Id": "CharacterStatMaxCritRate",
     "Value": "100",
     "ValueType": "int"
