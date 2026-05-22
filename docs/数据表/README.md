@@ -18,7 +18,7 @@ Excel 是主数据源，JSON 是导出产物。
 - `CharacterAptitudeRange`：60 级目标属性。
 - `CharacterExp`：升级金币消耗。
 - `Skill`：技能。
-- `InscriptionBook` / `InscriptionBookQuality`：印记模板和品质；`InscriptionBook` 是内部历史表名。
+- `InscriptionBook` / `InscriptionBookQuality`：装备模板和品质；`InscriptionBook` 是内部历史表名。
 - `TowerStage`：塔层。
 - `TowerEnemyPool`：小怪池。
 - `BossGroup`：主线每层首领组；运行时使用表内角色、等级、站位、技能覆盖和强度系数。
@@ -35,5 +35,5 @@ Excel 是主数据源，JSON 是导出产物。
 ## 当前示例数据
 
 - 覆盖 300 层主线塔、小怪池、首领组、掉落表。
-- 覆盖角色、怪物、固定 3 技能、印记模板和初始玩家数据。
+- 覆盖角色、怪物、固定 3 技能、装备模板和初始玩家数据。
 
