@@ -611,12 +611,13 @@ namespace SuperTower.Runtime.UI
             BuildCharacterBaseDualStatLine(
                 list,
                 4,
-                "暴击伤害",
+                Tr("TXT_UI_STAT_MASTERY"),
                 finalStats.CritDamage + "%",
                 IsFinalPercentStatCapped("CritDamage", finalStats.CritDamage),
                 "效果抵抗",
                 finalStats.Resistance + "%",
-                IsFinalPercentStatCapped("Resistance", finalStats.Resistance));
+                IsFinalPercentStatCapped("Resistance", finalStats.Resistance),
+                delegate { ShowMasteryStatTip(character, list); });
         }
 
         private static Color CharacterDetailStatsPanelColor()
@@ -639,7 +640,7 @@ namespace SuperTower.Runtime.UI
             return (value >= 0 ? "+" : "") + GameUiDisplayRules.FormatLargeNumber(value);
         }
 
-        private void BuildCharacterBaseDualStatLine(RectTransform parent, int rowIndex, string leftLabel, string leftValue, bool leftCapped, string rightLabel, string rightValue, bool rightCapped)
+        private void BuildCharacterBaseDualStatLine(RectTransform parent, int rowIndex, string leftLabel, string leftValue, bool leftCapped, string rightLabel, string rightValue, bool rightCapped, UnityEngine.Events.UnityAction leftClick = null)
         {
             var row = CreateContainer(parent, "CharacterBaseDualStatLine");
             PositionCharacterBaseStatRow(row, rowIndex);
@@ -648,6 +649,124 @@ namespace SuperTower.Runtime.UI
             BuildCharacterBaseStatCell(row, leftValue, 0.30f, 0.49f, 27, leftCapped ? StatCapTextColor() : TextColor, TextAnchor.MiddleRight, UiTextStyle.StatValue);
             BuildCharacterBaseStatCell(row, rightLabel, 0.55f, 0.84f, 27, TextColor, TextAnchor.MiddleLeft, UiTextStyle.StatLabel);
             BuildCharacterBaseStatCell(row, rightValue, 0.84f, 0.98f, 27, rightCapped ? StatCapTextColor() : TextColor, TextAnchor.MiddleRight, UiTextStyle.StatValue);
+            if (leftClick != null)
+            {
+                var hotZone = CreatePanel(row, "CharacterBaseDualStatLeftHotZone", new Color(1f, 1f, 1f, 0.001f));
+                hotZone.anchorMin = new Vector2(0f, 0f);
+                hotZone.anchorMax = new Vector2(0.50f, 1f);
+                hotZone.offsetMin = Vector2.zero;
+                hotZone.offsetMax = Vector2.zero;
+                AddCardButton(hotZone, leftClick);
+                hotZone.SetAsLastSibling();
+            }
+        }
+
+        private void ShowMasteryStatTip(CharacterInstance character, RectTransform source)
+        {
+            if (modalLayer == null || character == null || source == null)
+            {
+                return;
+            }
+
+            var stats = CalculateDisplayedFinalStats(character);
+            var mastery = Mathf.Clamp(stats.CritDamage, 0, RuntimeGameRules.MaxMasteryPercent);
+            var profession = ResolveCharacterProfession(character);
+            var textId = "TXT_UI_MASTERY_TIP_ATTACK";
+            var currentValue = RuntimeGameRules.DefaultCritDamagePercent + mastery * RuntimeGameRules.AttackMasteryCritDamagePerPercent * 100f;
+            var extraValue = string.Empty;
+            string body;
+            if (string.Equals(profession, RuntimeGameRules.ProfessionAllRound, StringComparison.Ordinal))
+            {
+                var blockChance = (RuntimeGameRules.DefenseBaseBlockChance + mastery * RuntimeGameRules.DefenseMasteryBlockChancePerPercent) * 100f;
+                var chaseChance = (RuntimeGameRules.SupportBaseChaseChance + mastery * RuntimeGameRules.SupportMasteryChaseChancePerPercent) * 100f;
+                body = Tr(
+                    "TXT_UI_MASTERY_TIP_ALLROUND",
+                    FormatPercentNoDecimal(mastery),
+                    FormatPercentNoDecimal(blockChance),
+                    FormatPercentNoDecimal(RuntimeGameRules.DefenseBlockDamageReduction * 100f),
+                    FormatPercentNoDecimal(chaseChance),
+                    FormatPercentNoDecimal(currentValue));
+                ShowCharacterStatTip(Tr("TXT_UI_STAT_MASTERY"), body, source);
+                return;
+            }
+
+            if (RuntimeGameRules.HasDefenseProfessionEffect(profession))
+            {
+                textId = "TXT_UI_MASTERY_TIP_DEFENSE";
+                currentValue = (RuntimeGameRules.DefenseBaseBlockChance + mastery * RuntimeGameRules.DefenseMasteryBlockChancePerPercent) * 100f;
+                extraValue = FormatPercentNoDecimal(RuntimeGameRules.DefenseBlockDamageReduction * 100f);
+            }
+            else if (RuntimeGameRules.HasSupportProfessionEffect(profession))
+            {
+                textId = "TXT_UI_MASTERY_TIP_SUPPORT";
+                currentValue = (RuntimeGameRules.SupportBaseChaseChance + mastery * RuntimeGameRules.SupportMasteryChaseChancePerPercent) * 100f;
+            }
+
+            body = string.IsNullOrEmpty(extraValue)
+                ? Tr(textId, FormatPercentNoDecimal(mastery), FormatPercentNoDecimal(currentValue))
+                : Tr(textId, FormatPercentNoDecimal(mastery), FormatPercentNoDecimal(currentValue), extraValue);
+            ShowCharacterStatTip(Tr("TXT_UI_STAT_MASTERY"), body, source);
+        }
+
+        private void ShowCharacterStatTip(string titleText, string bodyText, RectTransform source)
+        {
+            OpenModalLayer();
+            var mask = CreatePanel(modalLayer, "CharacterStatTipMask", new Color(0f, 0f, 0f, 0.08f));
+            Stretch(mask);
+            AddCardButton(mask, HideDetailModal);
+
+            var tip = CreatePanel(modalLayer, "CharacterStatTip", new Color(0.105f, 0.075f, 0.045f, 0.97f));
+            tip.GetComponent<Image>().raycastTarget = false;
+            tip.anchorMin = new Vector2(0.5f, 0.5f);
+            tip.anchorMax = new Vector2(0.5f, 0.5f);
+            tip.pivot = new Vector2(0.5f, 1f);
+            var tipWidth = 460f;
+            var descWidth = tipWidth - 48f;
+            var titleHeight = 34f;
+            var bodyHeight = CalculateWrappedTextHeight(bodyText, 21, FontStyle.Normal, 1.22f, descWidth);
+            tip.sizeDelta = new Vector2(tipWidth, Mathf.Clamp(26f + titleHeight + bodyHeight + 10f, 132f, 260f));
+            tip.anchoredPosition = ResolveCharacterStatTipPosition(source, tip.sizeDelta);
+
+            var layout = tip.gameObject.AddComponent<VerticalLayoutGroup>();
+            layout.padding = new RectOffset(24, 24, 16, 16);
+            layout.spacing = 8f;
+            layout.childControlWidth = true;
+            layout.childControlHeight = false;
+            layout.childForceExpandHeight = false;
+
+            var title = AddText(tip, titleText, 25, FontStyle.Bold, AccentColor, TextAnchor.MiddleLeft);
+            title.raycastTarget = false;
+            SetLayout(title.rectTransform, -1f, titleHeight, 1f, 0f);
+            var body = AddText(tip, bodyText, 21, FontStyle.Normal, TextColor, TextAnchor.UpperLeft);
+            body.raycastTarget = false;
+            body.horizontalOverflow = HorizontalWrapMode.Wrap;
+            body.verticalOverflow = VerticalWrapMode.Overflow;
+            body.lineSpacing = 1.22f;
+            SetLayout(body.rectTransform, -1f, bodyHeight, 1f, 0f);
+            tip.SetAsLastSibling();
+        }
+
+        private Vector2 ResolveCharacterStatTipPosition(RectTransform source, Vector2 tipSize)
+        {
+            var root = modalLayer;
+            if (root == null || source == null)
+            {
+                return new Vector2(0f, 0f);
+            }
+
+            var worldCorners = new Vector3[4];
+            source.GetWorldCorners(worldCorners);
+            var screenPoint = RectTransformUtility.WorldToScreenPoint(null, worldCorners[2]);
+            RectTransformUtility.ScreenPointToLocalPointInRectangle(root, screenPoint, null, out var localPoint);
+            var rootRect = root.rect;
+            var x = Mathf.Clamp(localPoint.x, rootRect.xMin + tipSize.x * 0.5f + 12f, rootRect.xMax - tipSize.x * 0.5f - 12f);
+            var y = Mathf.Clamp(localPoint.y + tipSize.y + 8f, rootRect.yMin + tipSize.y + 12f, rootRect.yMax - 12f);
+            return new Vector2(x, y);
+        }
+
+        private static string FormatPercentNoDecimal(float value)
+        {
+            return Mathf.RoundToInt(value) + "%";
         }
 
         private bool IsFinalPercentStatCapped(string stat, int value)
@@ -660,7 +779,7 @@ namespace SuperTower.Runtime.UI
             var id = "CharacterStatMax" + stat;
             return runtime != null && runtime.Store != null && runtime.Store.TryGetConfigInt(id, out var max) && max > 0
                 ? max
-                : stat == "CritDamage" ? 999 : 100;
+                : stat == "CritDamage" ? RuntimeGameRules.MaxMasteryPercent : 100;
         }
 
         private static Color StatCapTextColor()

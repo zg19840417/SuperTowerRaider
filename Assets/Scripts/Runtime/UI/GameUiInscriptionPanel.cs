@@ -1141,7 +1141,7 @@ namespace SuperTower.Runtime.UI
                 case "SpdPercent": return "速度";
                 case "SpdFlat": return "速度";
                 case "CritRate": return "暴击";
-                case "CritDamage": return "爆伤";
+                case "CritDamage": return Tr("TXT_UI_STAT_MASTERY");
                 case "Accuracy": return "命中";
                 case "Resistance": return "抵抗";
                 default: return ShortId(stat);
@@ -2186,7 +2186,7 @@ namespace SuperTower.Runtime.UI
                 0,
                 Math.Max(1, RoundStat(aptitudes.Spd)),
                 ResolvePercentStat(RoundStat(aptitudes.CritRate), RuntimeGameRules.DefaultCritRatePercent),
-                ResolvePercentStat(RoundStat(aptitudes.CritDamage), RuntimeGameRules.DefaultCritDamagePercent),
+                ResolvePercentStat(RoundStat(aptitudes.CritDamage), RuntimeGameRules.DefaultMasteryPercent),
                 ResolvePercentStat(RoundStat(aptitudes.Accuracy), RuntimeGameRules.DefaultAccuracyPercent),
                 ResolvePercentStat(RoundStat(aptitudes.Resistance), RuntimeGameRules.DefaultResistancePercent));
         }
@@ -2201,7 +2201,7 @@ namespace SuperTower.Runtime.UI
                     0,
                     model.CodexMaxSpd,
                     RuntimeGameRules.DefaultCritRatePercent,
-                    RuntimeGameRules.DefaultCritDamagePercent,
+                    RuntimeGameRules.DefaultMasteryPercent,
                     RuntimeGameRules.DefaultAccuracyPercent,
                     RuntimeGameRules.DefaultResistancePercent);
                 return true;

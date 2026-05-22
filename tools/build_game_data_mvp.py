@@ -55,6 +55,8 @@ SKILL_DAMAGE_NORMALIZATION_SCALE = 1.291
 RATING_SCORE_SCALE = 0.0001
 DEFAULT_CRIT_RATE_PERCENT = 0
 DEFAULT_CRIT_DAMAGE_PERCENT = 130
+DEFAULT_MASTERY_PERCENT = 0
+MAX_MASTERY_PERCENT = 100
 DEFAULT_ACCURACY_PERCENT = 0
 DEFAULT_RESISTANCE_PERCENT = 0
 CODEX_DISPLAY_LEVEL = MAX_CHARACTER_LEVEL
@@ -1391,13 +1393,20 @@ def rating_score_from_points(
         hp_point,
         atk_point,
         spd,
+        profession="Attack",
         crit_rate=DEFAULT_CRIT_RATE_PERCENT,
-        crit_damage=DEFAULT_CRIT_DAMAGE_PERCENT,
+        mastery=DEFAULT_MASTERY_PERCENT,
         accuracy=DEFAULT_ACCURACY_PERCENT,
         resistance=DEFAULT_RESISTANCE_PERCENT):
-    crit_multiplier = 1 + max(0, min(100, crit_rate)) / 100 * max(0, crit_damage / 100)
+    crit_multiplier = 1 + max(0, min(100, crit_rate)) / 100 * mastery_rating_crit_damage_multiplier(profession, mastery)
     effect_multiplier = 1 + max(0, accuracy) / 100 + max(0, resistance) / 100
     return max(1, hp_point) * max(1, atk_point) * max(1, spd) * crit_multiplier * effect_multiplier * RATING_SCORE_SCALE
+
+
+def mastery_rating_crit_damage_multiplier(profession, mastery):
+    if profession == "Attack":
+        return (DEFAULT_CRIT_DAMAGE_PERCENT + max(0, min(MAX_MASTERY_PERCENT, mastery)) * 0.5) / 100
+    return DEFAULT_CRIT_DAMAGE_PERCENT / 100
 
 
 def clamp(value, lower, upper):
@@ -1438,7 +1447,7 @@ def apply_original_level_one_shape_to_standard_points(
     for hp_candidate in range(max(1, round(hp_point) - 120), round(hp_point) + 121):
         atk_estimate = target_point_product / max(1, hp_candidate)
         for atk_candidate in {max(1, math.floor(atk_estimate)), max(1, round(atk_estimate)), max(1, math.ceil(atk_estimate))}:
-            score = rating_score_from_points(hp_candidate, atk_candidate, original_spd)
+            score = rating_score_from_points(hp_candidate, atk_candidate, original_spd, profession)
             actual_hp_share = hp_candidate / max(1, hp_candidate + atk_candidate)
             range_error = max(0, hp_share_min - actual_hp_share, actual_hp_share - hp_share_max)
             share_error = abs(actual_hp_share - hp_share)
@@ -1567,8 +1576,9 @@ def scale_hp_atk_to_rating(
         level,
         target,
         skill_multiplier,
+        profession="Attack",
         crit_rate=DEFAULT_CRIT_RATE_PERCENT,
-        crit_damage=DEFAULT_CRIT_DAMAGE_PERCENT,
+        mastery=DEFAULT_MASTERY_PERCENT,
         accuracy=DEFAULT_ACCURACY_PERCENT,
         resistance=DEFAULT_RESISTANCE_PERCENT):
     current = calculate_rating_score(
@@ -1577,8 +1587,9 @@ def scale_hp_atk_to_rating(
         spd,
         level,
         skill_multiplier,
+        profession,
         crit_rate,
-        crit_damage,
+        mastery,
         accuracy,
         resistance)
     scale = target / max(0.01, current)
@@ -1592,8 +1603,9 @@ def scale_hp_atk_to_rating(
             spd,
             level,
             skill_multiplier,
+            profession,
             crit_rate,
-            crit_damage,
+            mastery,
             accuracy,
             resistance) < target and guard < 1000:
         hp += max(1, round(calculate_hp_to_atk_ratio(level)))
@@ -1613,15 +1625,16 @@ def calculate_rating_score(
         spd,
         level,
         skill_multiplier=1.0,
+        profession="Attack",
         crit_rate=DEFAULT_CRIT_RATE_PERCENT,
-        crit_damage=DEFAULT_CRIT_DAMAGE_PERCENT,
+        mastery=DEFAULT_MASTERY_PERCENT,
         accuracy=DEFAULT_ACCURACY_PERCENT,
         resistance=DEFAULT_RESISTANCE_PERCENT):
     hp_value = max(1, hp) / max(0.01, calculate_hp_to_atk_ratio(level))
     atk_value = max(1, atk)
     speed_value = max(1, spd)
     base_power = hp_value * atk_value * speed_value
-    crit_multiplier = 1 + max(0, min(100, crit_rate)) / 100 * max(0, crit_damage / 100)
+    crit_multiplier = 1 + max(0, min(100, crit_rate)) / 100 * mastery_rating_crit_damage_multiplier(profession, mastery)
     effect_multiplier = 1 + max(0, accuracy) / 100 + max(0, resistance) / 100
     attribute_score = (
         base_power
@@ -1908,7 +1921,7 @@ def calibrate_player_rating_growth(
         skill_rows_by_id,
         quality_id,
         crit_rate=DEFAULT_CRIT_RATE_PERCENT,
-        crit_damage=DEFAULT_CRIT_DAMAGE_PERCENT,
+        mastery=DEFAULT_MASTERY_PERCENT,
         accuracy=DEFAULT_ACCURACY_PERCENT,
         resistance=DEFAULT_RESISTANCE_PERCENT):
     target = PLAYER_QUALITY_LEVEL_ONE_RATING_FLOOR.get(quality_id)
@@ -1920,8 +1933,9 @@ def calibrate_player_rating_growth(
             1,
             target,
             estimate_skill_rating_multiplier(template_skills, skill_rows_by_id, [1, 0, 0]),
+            "Attack",
             crit_rate,
-            crit_damage,
+            mastery,
             accuracy,
             resistance)
 
@@ -1932,8 +1946,9 @@ def calibrate_player_rating_growth(
         MAX_CHARACTER_LEVEL,
         PLAYER_LEVEL_MAX_BASE_RATING_TARGET,
         estimate_skill_rating_multiplier(template_skills, skill_rows_by_id, [4, 3, 3]),
+        "Attack",
         crit_rate,
-        crit_damage,
+        mastery,
         accuracy,
         resistance)
 
@@ -4388,7 +4403,7 @@ def main():
             ["InscriptionTierRateAPermille", "30", "int", "印记词条 A 档权重"],
             ["InscriptionTierRateSPermille", "10", "int", "印记词条 S 档权重"],
             ["CharacterStatMaxCritRate", "100", "int", "暴击几率显示上限"],
-            ["CharacterStatMaxCritDamage", "230", "int", "暴击伤害显示上限"],
+            ["CharacterStatMaxCritDamage", str(MAX_MASTERY_PERCENT), "int", "精通显示上限（历史字段名CritDamage兼容）"],
             ["CharacterStatMaxAccuracy", "100", "int", "效果命中显示上限"],
             ["CharacterStatMaxResistance", "100", "int", "效果抵抗显示上限"],
         ],
@@ -5684,7 +5699,7 @@ def main():
         "AtkPercent": "攻击",
         "SpdFlat": "速度",
         "CritRate": "暴击",
-        "CritDamage": "爆伤",
+        "CritDamage": "精通",
         "Accuracy": "命中",
         "Resistance": "抵抗",
     }
@@ -5739,7 +5754,7 @@ def main():
     slot_name_by_type = {slot_id: slot_name for slot_id, _, slot_name in rune_slots}
     inscription_resonances = [
         ("energy", "祝福", "HpPercent", 0.15, "BattleStartShieldHp", 0.15, "2件：生命 +15%；4件：战斗开始时获得生命上限 15% 的护盾"),
-        ("resurge", "复苏", "HealingCritRateScale", 0.50, "HealingCritDamageScale", 0.50, "2件：治疗技能享受自身暴击率 50% 的治疗暴击率；4件：治疗技能享受自身暴击伤害 50% 的治疗暴击伤害"),
+        ("resurge", "复苏", "HealingCritRateScale", 0.50, "HealingCritDamageScale", 0.50, "2件：治疗技能享受自身暴击率50%的治疗暴击率；4件：治疗技能享受自身精通换算后治疗暴击伤害50%的治疗暴击伤害"),
         ("fatal", "猛攻", "AtkPercent", 0.15, "HighHpDamageDealtPercent", 0.20, "2件：攻击 +15%；4件：攻击生命高于 70% 的目标时，本次伤害提高 20%"),
         ("blade", "刀刃", "CritRate", 0.12, "CriticalChaseChance", 0.30, "2件：暴击率 +12%；4件：暴击时 30% 概率追加一次低倍率追击，不触发技能效果"),
         ("swift", "迅速", "SpdPercent", 0.12, "OpeningActionGauge", 0.20, "2件：速度 +12%；4件：战斗开始时行动条 +20%"),
@@ -5780,6 +5795,11 @@ def main():
         ["TXT_INSCRIPTION_REPLACE_BUTTON", "更换", "", "装备更换按钮"],
         ["TXT_INSCRIPTION_UPGRADE_SUCCESS", "装备强化成功", "", "装备强化成功提示"],
         ["TXT_UI_CLOSE", "关闭", "", "通用关闭按钮"],
+        ["TXT_UI_STAT_MASTERY", "精通", "Mastery", "角色七围属性名"],
+        ["TXT_UI_MASTERY_TIP_DEFENSE", "当前精通：{0}。防御职业每1%精通提升0.5%格挡概率，当前格挡率为{1}；格挡触发后减免{2}直接伤害。", "Current Mastery: {0}. Defense units gain +0.5% block chance per 1% Mastery. Current block chance: {1}; blocking reduces direct damage by {2}.", "防御职业精通说明"],
+        ["TXT_UI_MASTERY_TIP_SUPPORT", "当前精通：{0}。辅助职业每1%精通获得0.3%追击概率，当前追击率为{1}；每次行动最多触发1次追击。", "Current Mastery: {0}. Support units gain +0.3% chase chance per 1% Mastery. Current chase chance: {1}; chase can trigger at most once per action.", "辅助职业精通说明"],
+        ["TXT_UI_MASTERY_TIP_ATTACK", "当前精通：{0}。攻击职业每1%精通提升0.5%暴击伤害，当前暴击伤害为{1}。", "Current Mastery: {0}. Attack units gain +0.5% critical damage per 1% Mastery. Current critical damage: {1}.", "攻击职业精通说明"],
+        ["TXT_UI_MASTERY_TIP_ALLROUND", "当前精通：{0}。全能职业同时享受三类职业效果：当前格挡率为{1}，格挡减伤{2}；当前追击率为{3}；当前暴击伤害为{4}。", "Current Mastery: {0}. All-round units gain all three profession effects: block chance {1} with {2} damage reduction; chase chance {3}; critical damage {4}.", "全能职业精通说明"],
     ])
     sheets["InscriptionResonance"].append(["resonance_none", "Universal", "TXT_RESONANCE_NONE_NAME", "TXT_RESONANCE_NONE_DESC", "", 0, "", 0, 0, "false", "无套装效果占位"])
 
@@ -5806,7 +5826,7 @@ def main():
         "AtkPercent": "攻击",
         "SpdFlat": "速度",
         "CritRate": "暴击率",
-        "CritDamage": "暴击伤害",
+        "CritDamage": "精通",
         "Accuracy": "效果命中",
         "Resistance": "效果抵抗",
     }
@@ -6315,7 +6335,7 @@ def main():
         player_obtainable = is_player_obtainable_family(char_id, is_monster, enabled)
         enemy_pool_eligible = is_enemy_pool_eligible(char_id, is_monster, enabled)
         crit_rate = DEFAULT_CRIT_RATE_PERCENT
-        crit_damage = DEFAULT_CRIT_DAMAGE_PERCENT
+        mastery = DEFAULT_MASTERY_PERCENT
         accuracy = DEFAULT_ACCURACY_PERCENT
         resistance = DEFAULT_RESISTANCE_PERCENT
         level_one_score = calculate_rating_score(
@@ -6324,14 +6344,15 @@ def main():
             base_spd,
             1,
             0,
+            profession,
             crit_rate,
-            crit_damage,
+            mastery,
             accuracy,
             resistance)
         if abs(level_one_score - LEVEL_ONE_TARGET_RATING) > 1.0:
             raise ValueError(f"Level one rating mismatch for {char_id}: score={level_one_score:.4f}, hp={base_hp}, atk={base_atk}, spd={base_spd}")
-        sheets["CharacterInitRange"].append([f"init_{char_id}", base_hp, base_hp, base_atk, base_atk, base_def, base_def, base_spd, base_spd, crit_rate, crit_rate, crit_damage, crit_damage, accuracy, accuracy, resistance, resistance, "1级属性点反推生命/攻击，防御字段废弃填0，速度使用原作最高觉醒速度"])
-        sheets["CharacterAptitudeRange"].append([f"apt_{char_id}", hp_max, hp_max, atk_max, atk_max, def_max, def_max, spd_max, spd_max, crit_rate, crit_rate, crit_damage, crit_damage, accuracy, accuracy, resistance, resistance, "99级成长后属性点目标，防御字段废弃填0，速度固定"])
+        sheets["CharacterInitRange"].append([f"init_{char_id}", base_hp, base_hp, base_atk, base_atk, base_def, base_def, base_spd, base_spd, crit_rate, crit_rate, mastery, mastery, accuracy, accuracy, resistance, resistance, "1级属性点反推生命/攻击，防御字段废弃填0，CritDamage列兼容存精通，速度使用原作最高觉醒速度"])
+        sheets["CharacterAptitudeRange"].append([f"apt_{char_id}", hp_max, hp_max, atk_max, atk_max, def_max, def_max, spd_max, spd_max, crit_rate, crit_rate, mastery, mastery, accuracy, accuracy, resistance, resistance, "99级成长后属性点目标，防御字段废弃填0，CritDamage列兼容存精通，速度固定"])
         codex_max_hp = max(1, round_away_from_zero(hp_max))
         codex_max_atk = max(1, round_away_from_zero(atk_max))
         codex_max_def = 0

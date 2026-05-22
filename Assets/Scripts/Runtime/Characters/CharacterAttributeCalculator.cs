@@ -62,7 +62,7 @@ namespace SuperTower.Runtime.Characters
                 0,
                 RoundStat(scaledBase.Spd * spdMultiplier),
                 ResolvePercentStat(scaledBase.CritRate, RuntimeGameRules.DefaultCritRatePercent),
-                ResolvePercentStat(scaledBase.CritDamage, RuntimeGameRules.DefaultCritDamagePercent),
+                ResolvePercentStat(scaledBase.CritDamage, RuntimeGameRules.DefaultMasteryPercent),
                 ResolvePercentStat(scaledBase.Accuracy, RuntimeGameRules.DefaultAccuracyPercent),
                 ResolvePercentStat(scaledBase.Resistance, RuntimeGameRules.DefaultResistancePercent));
 
@@ -115,7 +115,7 @@ namespace SuperTower.Runtime.Characters
                 0,
                 RoundStat(stats.Spd * (1f + spdPercent) + spdFlat),
                 Math.Min(100, stats.CritRate + RoundStat(critRate * 100f)),
-                Math.Min(230, stats.CritDamage + RoundStat(critDamage * 100f)),
+                Math.Min(RuntimeGameRules.MaxMasteryPercent, stats.CritDamage + RoundStat(critDamage * 100f)),
                 Math.Min(100, stats.Accuracy + RoundStat(accuracy * 100f)),
                 Math.Min(100, stats.Resistance + RoundStat(resistance * 100f)));
         }
@@ -331,27 +331,27 @@ namespace SuperTower.Runtime.Characters
 
         public static float CalculateAttributePoints(CharacterStats stats, int level)
         {
-            return CalculateRatingScore(stats, level, 0f);
+            return CalculateRatingScore(stats, level, null, 0f);
         }
 
         public static float CalculateRatingScore(CharacterStats stats, int level, CharacterInstance instance)
         {
-            return CalculateRatingScore(stats, level, 0f);
+            return CalculateRatingScore(stats, level, instance, 0f);
         }
 
         private float CalculateInstanceRatingScore(CharacterStats stats, int level, CharacterInstance instance)
         {
-            return CalculateRatingScore(stats, level, 0f);
+            return CalculateRatingScore(stats, level, instance, 0f);
         }
 
-        private static float CalculateRatingScore(CharacterStats stats, int level, float skillMultiplier)
+        private static float CalculateRatingScore(CharacterStats stats, int level, CharacterInstance instance, float skillMultiplier)
         {
             _ = skillMultiplier;
             var hpValue = Math.Max(1f, stats.Hp) / Math.Max(0.01f, CalculateHpToAtkRatio(level));
             var atkValue = Math.Max(1f, stats.Atk);
             var speedValue = Math.Max(1f, stats.Spd);
             var basePower = hpValue * atkValue * speedValue;
-            var critMultiplier = 1f + Clamp01(stats.CritRate / 100f) * Math.Max(0f, stats.CritDamage / 100f);
+            var critMultiplier = 1f + Clamp01(stats.CritRate / 100f) * CalculateRatingCritDamageMultiplier(stats, instance);
             var effectMultiplier = 1f
                 + Math.Max(0f, stats.Accuracy) / 100f
                 + Math.Max(0f, stats.Resistance) / 100f;
@@ -369,6 +369,19 @@ namespace SuperTower.Runtime.Characters
                 + (HpToAttributePointRatioMax - HpToAttributePointRatioLevel1) * t;
         }
 
+        private static float CalculateRatingCritDamageMultiplier(CharacterStats stats, CharacterInstance instance)
+        {
+            var profession = instance == null ? RuntimeGameRules.ProfessionAttack : instance.Profession;
+            var mastery = Math.Max(0f, Math.Min(RuntimeGameRules.MaxMasteryPercent, stats.CritDamage));
+            if (RuntimeGameRules.HasAttackProfessionEffect(profession))
+            {
+                return RuntimeGameRules.DefaultCritDamagePercent / 100f
+                    + mastery * RuntimeGameRules.AttackMasteryCritDamagePerPercent;
+            }
+
+            return RuntimeGameRules.DefaultCritDamagePercent / 100f;
+        }
+
         public static CharacterStats CalculateBaseStatsFromInitRange(CharacterInitRangeRecord initRange)
         {
             if (initRange == null)
@@ -382,7 +395,7 @@ namespace SuperTower.Runtime.Characters
                 0,
                 Math.Max(1, initRange.SpdMax),
                 ResolvePercentStat(initRange.CritRateMax, RuntimeGameRules.DefaultCritRatePercent),
-                ResolvePercentStat(initRange.CritDamageMax, RuntimeGameRules.DefaultCritDamagePercent),
+                ResolvePercentStat(initRange.CritDamageMax, RuntimeGameRules.DefaultMasteryPercent),
                 ResolvePercentStat(initRange.AccuracyMax, RuntimeGameRules.DefaultAccuracyPercent),
                 ResolvePercentStat(initRange.ResistanceMax, RuntimeGameRules.DefaultResistancePercent));
         }
@@ -396,7 +409,7 @@ namespace SuperTower.Runtime.Characters
                 0,
                 RoundStat(baseStats.Spd),
                 ResolvePercentStat(baseStats.CritRate, RuntimeGameRules.DefaultCritRatePercent),
-                ResolvePercentStat(baseStats.CritDamage, RuntimeGameRules.DefaultCritDamagePercent),
+                ResolvePercentStat(baseStats.CritDamage, RuntimeGameRules.DefaultMasteryPercent),
                 ResolvePercentStat(baseStats.Accuracy, RuntimeGameRules.DefaultAccuracyPercent),
                 ResolvePercentStat(baseStats.Resistance, RuntimeGameRules.DefaultResistancePercent));
         }

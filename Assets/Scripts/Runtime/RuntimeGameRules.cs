@@ -7,6 +7,14 @@
         public const int MaxSkillOtherLevel = 3;
         public const int DefaultCritRatePercent = 0;
         public const int DefaultCritDamagePercent = 130;
+        public const int DefaultMasteryPercent = 0;
+        public const int MaxMasteryPercent = 100;
+        public const float DefenseBaseBlockChance = 0.30f;
+        public const float DefenseMasteryBlockChancePerPercent = 0.005f;
+        public const float DefenseBlockDamageReduction = 0.50f;
+        public const float SupportBaseChaseChance = 0.10f;
+        public const float SupportMasteryChaseChancePerPercent = 0.003f;
+        public const float AttackMasteryCritDamagePerPercent = 0.005f;
         public const int DefaultAccuracyPercent = 0;
         public const int DefaultResistancePercent = 0;
 

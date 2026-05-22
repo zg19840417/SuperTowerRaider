@@ -266,7 +266,7 @@
   },
   {
     "Id": "CharacterStatMaxCritDamage",
-    "Value": "230",
+    "Value": "100",
     "ValueType": "int"
   },
   {

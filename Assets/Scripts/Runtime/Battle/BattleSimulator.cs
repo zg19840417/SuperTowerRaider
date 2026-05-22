@@ -750,13 +750,13 @@ namespace SuperTower.Runtime.Battle
             var canCrit = !HasDebuff(actor, "NoCrit");
             if (canCrit && (HasMechanic(skill, "GuaranteedCrit") || HasNaomiGuaranteedCrit(actor, target)))
             {
-                rawDamage *= GetCriticalDamageMultiplier(actorStats) * GetCriticalDamageBonusMultiplier(actor);
+                rawDamage *= GetCriticalDamageMultiplier(actor, actorStats) * GetCriticalDamageBonusMultiplier(actor);
                 displayText = "暴击";
                 critical = true;
             }
             else if (canCrit && RollCritical(actor, actorStats))
             {
-                rawDamage *= GetCriticalDamageMultiplier(actorStats) * GetCriticalDamageBonusMultiplier(actor);
+                rawDamage *= GetCriticalDamageMultiplier(actor, actorStats) * GetCriticalDamageBonusMultiplier(actor);
                 displayText = "暴击";
                 critical = true;
             }
@@ -765,7 +765,7 @@ namespace SuperTower.Runtime.Battle
                 var critSkill = RollCriticalSkill(actor, target, actorStats, targetStats);
                 if (critSkill != null)
                 {
-                    rawDamage *= GetCriticalDamageMultiplier(actorStats) * GetCriticalDamageBonusMultiplier(actor);
+                    rawDamage *= GetCriticalDamageMultiplier(actor, actorStats) * GetCriticalDamageBonusMultiplier(actor);
                     displaySkillId = critSkill.Id;
                     critical = true;
                 }
@@ -1541,7 +1541,19 @@ namespace SuperTower.Runtime.Battle
 
         private static float GetCriticalDamageMultiplier(CharacterStats actorStats)
         {
-            return Math.Max(1f, actorStats.CritDamage / 100f);
+            return RuntimeGameRules.DefaultCritDamagePercent / 100f;
+        }
+
+        private float GetCriticalDamageMultiplier(BattleUnit actor, CharacterStats actorStats)
+        {
+            var mastery = Math.Max(0f, Math.Min(RuntimeGameRules.MaxMasteryPercent, actorStats.CritDamage));
+            var multiplier = RuntimeGameRules.DefaultCritDamagePercent / 100f;
+            if (actor != null && RuntimeGameRules.HasAttackProfessionEffect(ResolveProfession(actor)))
+            {
+                multiplier += mastery * RuntimeGameRules.AttackMasteryCritDamagePerPercent;
+            }
+
+            return Math.Max(1f, multiplier);
         }
 
         private float GetCriticalDamageBonusMultiplier(BattleUnit actor)
@@ -1603,7 +1615,8 @@ namespace SuperTower.Runtime.Battle
             }
 
             var chaseSkill = FindPassiveSkill(actor, "PassiveChase");
-            if (chaseSkill == null)
+            var hasSupportChase = RuntimeGameRules.HasSupportProfessionEffect(ResolveProfession(actor));
+            if (chaseSkill == null && !hasSupportChase)
             {
                 return;
             }
@@ -1614,8 +1627,13 @@ namespace SuperTower.Runtime.Battle
             var target = FindAliveUnit(opponents, lastTargetId) ?? PickDefaultEnemyTarget(actor, opponents);
             var actorStats = GetCurrentStats(actor);
             var targetStats = GetCurrentStats(target);
-            var chance = Math.Max(0f, chaseSkill.Power);
-            if (chaseSkill.SkillTier == "Advanced")
+            var chance = hasSupportChase ? GetSupportMasteryChaseChance(actorStats) : 0f;
+            if (chaseSkill != null)
+            {
+                chance += Math.Max(0f, chaseSkill.Power);
+            }
+
+            if (chaseSkill != null && chaseSkill.SkillTier == "Advanced")
             {
                 chance += GetPercentGapBonus(actorStats.Spd, targetStats.Spd, 0.10f);
             }
@@ -1627,7 +1645,14 @@ namespace SuperTower.Runtime.Battle
 
             chaseTriggeredThisAction = true;
             var hwaChaseTriggeredThisAction = false;
-            logs.Add(BasicAttack(round, actor, opponents, ref chaseTriggeredThisAction, ref hwaChaseTriggeredThisAction, chaseSkill.Id, "Passive", chaseSkill.Id));
+            var sourceSkillId = chaseSkill == null ? "profession_support_chase" : chaseSkill.Id;
+            logs.Add(BasicAttack(round, actor, opponents, ref chaseTriggeredThisAction, ref hwaChaseTriggeredThisAction, sourceSkillId, "Passive", sourceSkillId));
+        }
+
+        private static float GetSupportMasteryChaseChance(CharacterStats actorStats)
+        {
+            var mastery = Math.Max(0f, Math.Min(RuntimeGameRules.MaxMasteryPercent, actorStats.CritDamage));
+            return RuntimeGameRules.SupportBaseChaseChance + mastery * RuntimeGameRules.SupportMasteryChaseChancePerPercent;
         }
 
         private void TryAddHwaChaseLog(
@@ -2532,18 +2557,37 @@ namespace SuperTower.Runtime.Battle
         private float GetBlockDamageMultiplier(BattleUnit actor, BattleUnit target)
         {
             var block = FindPassiveSkill(target, "PassiveBlock");
-            if (block == null || HasSneak(actor))
+            var hasProfessionBlock = RuntimeGameRules.HasDefenseProfessionEffect(ResolveProfession(target));
+            if ((!hasProfessionBlock && block == null) || HasSneak(actor))
             {
                 return 1f;
             }
 
-            var shouldBlock = FindPassiveSkill(actor, "PassiveStrong") != null || random.NextDouble() < Math.Max(0f, block.Power);
+            var chance = hasProfessionBlock ? GetDefenseMasteryBlockChance(GetCurrentStats(target)) : 0f;
+            if (block != null)
+            {
+                chance += Math.Max(0f, block.Power);
+            }
+
+            var shouldBlock = FindPassiveSkill(actor, "PassiveStrong") != null || random.NextDouble() < chance;
             if (!shouldBlock)
             {
                 return 1f;
             }
 
-            return 1f - Math.Max(0f, block.FlatValue) / 100f;
+            var reduction = RuntimeGameRules.DefenseBlockDamageReduction;
+            if (block != null && block.FlatValue > 0)
+            {
+                reduction = Math.Max(reduction, Math.Max(0f, block.FlatValue) / 100f);
+            }
+
+            return 1f - reduction;
+        }
+
+        private static float GetDefenseMasteryBlockChance(CharacterStats targetStats)
+        {
+            var mastery = Math.Max(0f, Math.Min(RuntimeGameRules.MaxMasteryPercent, targetStats.CritDamage));
+            return RuntimeGameRules.DefenseBaseBlockChance + mastery * RuntimeGameRules.DefenseMasteryBlockChancePerPercent;
         }
 
         private void ApplyReflect(BattleUnit actor, BattleUnit target, int damage, List<BattleTargetChangeLog> changes)
@@ -3239,7 +3283,7 @@ namespace SuperTower.Runtime.Battle
                 return 0.5f;
             }
 
-            return Math.Max(0.01f, GetCurrentStats(actor).CritDamage / 100f * scale);
+            return Math.Max(0.01f, GetCriticalDamageMultiplier(actor, GetCurrentStats(actor)) * scale);
         }
 
         private bool HasSneak(BattleUnit actor)
