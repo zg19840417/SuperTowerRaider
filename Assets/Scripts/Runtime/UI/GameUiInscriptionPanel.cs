@@ -230,12 +230,6 @@ namespace SuperTower.Runtime.UI
             var statLines = BuildInscriptionStatLines(inscription);
             AddInscriptionDetailSection(body, "属性", statLines);
 
-            var specialEffect = FormatInscriptionSpecialEffect(inscription);
-            if (!string.IsNullOrWhiteSpace(specialEffect))
-            {
-                AddInscriptionDetailSection(body, "限定特效", new[] { specialEffect });
-            }
-
             if (!hasActions)
             {
                 return;
@@ -612,33 +606,27 @@ namespace SuperTower.Runtime.UI
             };
             if (!string.IsNullOrWhiteSpace(inscription.MainStat))
             {
-                parts.Add(FormatInscriptionStatWithTier(inscription.MainStat, inscription.MainValue, inscription.MainTier));
+                parts.Add(FormatInscriptionStat(inscription.MainStat, inscription.MainValue));
             }
 
             if (!string.IsNullOrWhiteSpace(inscription.SubStat1))
             {
-                parts.Add(FormatInscriptionStatWithTier(inscription.SubStat1, inscription.SubValue1, inscription.SubTier1) + FormatInscriptionConditionSuffix(inscription, 1));
+                parts.Add(FormatInscriptionStat(inscription.SubStat1, inscription.SubValue1));
             }
 
             if (!string.IsNullOrWhiteSpace(inscription.SubStat2))
             {
-                parts.Add(FormatInscriptionStatWithTier(inscription.SubStat2, inscription.SubValue2, inscription.SubTier2) + FormatInscriptionConditionSuffix(inscription, 2));
+                parts.Add(FormatInscriptionStat(inscription.SubStat2, inscription.SubValue2));
             }
 
             if (!string.IsNullOrWhiteSpace(inscription.SubStat3))
             {
-                parts.Add(FormatInscriptionStatWithTier(inscription.SubStat3, inscription.SubValue3, inscription.SubTier3) + FormatInscriptionConditionSuffix(inscription, 3));
+                parts.Add(FormatInscriptionStat(inscription.SubStat3, inscription.SubValue3));
             }
 
             if (!string.IsNullOrWhiteSpace(inscription.SubStat4))
             {
-                parts.Add(FormatInscriptionStatWithTier(inscription.SubStat4, inscription.SubValue4, inscription.SubTier4));
-            }
-
-            var specialEffect = FormatInscriptionSpecialEffect(inscription);
-            if (!string.IsNullOrWhiteSpace(specialEffect))
-            {
-                parts.Add(specialEffect);
+                parts.Add(FormatInscriptionStat(inscription.SubStat4, inscription.SubValue4));
             }
 
             return string.Join("  ", parts);
@@ -705,27 +693,27 @@ namespace SuperTower.Runtime.UI
 
             if (!string.IsNullOrWhiteSpace(inscription.MainStat))
             {
-                lines.Add(FormatInscriptionStatWithTier(inscription.MainStat, inscription.MainValue, inscription.MainTier));
+                lines.Add(FormatInscriptionStat(inscription.MainStat, inscription.MainValue));
             }
 
             if (!string.IsNullOrWhiteSpace(inscription.SubStat1))
             {
-                lines.Add(FormatInscriptionStatWithTier(inscription.SubStat1, inscription.SubValue1, inscription.SubTier1) + FormatInscriptionConditionSuffix(inscription, 1));
+                lines.Add(FormatInscriptionStat(inscription.SubStat1, inscription.SubValue1));
             }
 
             if (!string.IsNullOrWhiteSpace(inscription.SubStat2))
             {
-                lines.Add(FormatInscriptionStatWithTier(inscription.SubStat2, inscription.SubValue2, inscription.SubTier2) + FormatInscriptionConditionSuffix(inscription, 2));
+                lines.Add(FormatInscriptionStat(inscription.SubStat2, inscription.SubValue2));
             }
 
             if (!string.IsNullOrWhiteSpace(inscription.SubStat3))
             {
-                lines.Add(FormatInscriptionStatWithTier(inscription.SubStat3, inscription.SubValue3, inscription.SubTier3) + FormatInscriptionConditionSuffix(inscription, 3));
+                lines.Add(FormatInscriptionStat(inscription.SubStat3, inscription.SubValue3));
             }
 
             if (!string.IsNullOrWhiteSpace(inscription.SubStat4))
             {
-                lines.Add(FormatInscriptionStatWithTier(inscription.SubStat4, inscription.SubValue4, inscription.SubTier4));
+                lines.Add(FormatInscriptionStat(inscription.SubStat4, inscription.SubValue4));
             }
 
             return lines;
@@ -772,86 +760,6 @@ namespace SuperTower.Runtime.UI
         private static string GetInscriptionDisplayQualityId(InscriptionDetailView inscription)
         {
             return string.IsNullOrWhiteSpace(inscription?.QualityId) ? "GREEN" : inscription.QualityId;
-        }
-
-        private string FormatInscriptionSpecialEffect(InscriptionInstance inscription)
-        {
-            return FormatInscriptionSpecialEffect(CreateInscriptionDetailView(inscription, null, false));
-        }
-
-        private string FormatInscriptionSpecialEffect(InscriptionDetailView inscription)
-        {
-            if (inscription == null
-                || !string.Equals(inscription.QualityId, "UR", StringComparison.Ordinal)
-                || ResolveSkillPlusIndex(inscription.SpecialEffectId) <= 0
-                || inscription.SpecialEffectValue <= 0f)
-            {
-                return string.Empty;
-            }
-
-            var skillIndex = ResolveSkillPlusIndex(inscription.SpecialEffectId);
-            var active = inscription.EquippedCharacter != null
-                && string.Equals(inscription.BonusConditionType, "Family", StringComparison.Ordinal)
-                && string.Equals(inscription.BonusConditionValue, FamilyPrestigeService.GetFamilyId(inscription.EquippedCharacter.ModelId), StringComparison.Ordinal);
-            return ColorText(FormatSkillLevelPlusSpecialText(FormatFamilyName(inscription.BonusConditionValue), skillIndex, inscription.SpecialEffectValue), new Color(1f, 0.25f, 0.82f, 1f))
-                + (inscription.EquippedCharacter == null ? string.Empty : active ? Lang("TXT_INSCRIPTION_CONDITION_ACTIVE", "（已激活）") : Lang("TXT_INSCRIPTION_CONDITION_INACTIVE", "（未激活）"));
-        }
-
-        private string FormatInscriptionLandingSlots(CharacterInstance character, string inscriptionInstanceId)
-        {
-            var slots = GetInscriptionLandingSlotIndexes(character, inscriptionInstanceId);
-            if (string.IsNullOrWhiteSpace(inscriptionInstanceId))
-            {
-                return "先选一件装备";
-            }
-
-            if (slots.Count == 0)
-            {
-                return "没有可落入的已激活槽";
-            }
-
-            return "随机落入：" + string.Join("/", slots);
-        }
-
-        private bool CanSelectedBookLandInSlot(string inscriptionInstanceId, string slotType)
-        {
-            var inscription = FindBagInscription(inscriptionInstanceId);
-            if (inscription == null)
-            {
-                return false;
-            }
-
-            return InventoryService.CanWriteToSlot(inscription.InscriptionType, slotType);
-        }
-
-        private List<string> GetInscriptionLandingSlotIndexes(CharacterInstance character, string inscriptionInstanceId)
-        {
-            var result = new List<string>();
-            var inscription = FindBagInscription(inscriptionInstanceId);
-            if (character == null
-                || inscription == null)
-            {
-                return result;
-            }
-
-            character.EnsureInscriptionSlots();
-            foreach (var slot in character.InscriptionSlots)
-            {
-                if (slot == null || !slot.Unlocked)
-                {
-                    continue;
-                }
-
-                var slotType = string.IsNullOrWhiteSpace(slot.SlotType)
-                    ? CharacterSkillService.GetInscriptionSlotType(character.Profession, slot.SlotIndex)
-                    : slot.SlotType;
-                if (InventoryService.CanWriteToSlot(inscription.InscriptionType, slotType))
-                {
-                    result.Add(slot.SlotIndex.ToString());
-                }
-            }
-
-            return result;
         }
 
         private string FormatInscriptionName(string inscriptionInstanceId)
@@ -911,31 +819,25 @@ namespace SuperTower.Runtime.UI
                     lines.Add("装备：" + FormatInscriptionName(slot.InscriptionInstanceId));
                 }
 
-                lines.Add(FormatInscriptionStatWithTier(slot.MainStat, slot.MainValue, slot.MainTier));
+                lines.Add(FormatInscriptionStat(slot.MainStat, slot.MainValue));
                 if (!string.IsNullOrWhiteSpace(slot.SubStat1))
                 {
-                    lines.Add(FormatInscriptionStatWithTier(slot.SubStat1, slot.SubValue1, slot.SubTier1) + FormatInscriptionConditionSuffix(character, slot, 1));
+                    lines.Add(FormatInscriptionStat(slot.SubStat1, slot.SubValue1));
                 }
 
                 if (!string.IsNullOrWhiteSpace(slot.SubStat2))
                 {
-                    lines.Add(FormatInscriptionStatWithTier(slot.SubStat2, slot.SubValue2, slot.SubTier2) + FormatInscriptionConditionSuffix(character, slot, 2));
+                    lines.Add(FormatInscriptionStat(slot.SubStat2, slot.SubValue2));
                 }
 
                 if (!string.IsNullOrWhiteSpace(slot.SubStat3))
                 {
-                    lines.Add(FormatInscriptionStatWithTier(slot.SubStat3, slot.SubValue3, slot.SubTier3) + FormatInscriptionConditionSuffix(character, slot, 3));
+                    lines.Add(FormatInscriptionStat(slot.SubStat3, slot.SubValue3));
                 }
 
                 if (!string.IsNullOrWhiteSpace(slot.SubStat4))
                 {
-                    lines.Add(FormatInscriptionStatWithTier(slot.SubStat4, slot.SubValue4, slot.SubTier4));
-                }
-
-                var specialEffect = FormatInscriptionSpecialEffect(slot, character);
-                if (!string.IsNullOrWhiteSpace(specialEffect))
-                {
-                    lines.Add(specialEffect);
+                    lines.Add(FormatInscriptionStat(slot.SubStat4, slot.SubValue4));
                 }
 
                 lines.Add("穿戴后无法取下，只能被新装备覆盖。");
@@ -986,70 +888,6 @@ namespace SuperTower.Runtime.UI
             return FormatInscriptionStatName(stat) + " +" + FormatInscriptionStatValue(stat, value);
         }
 
-        private string FormatInscriptionStatWithTier(string stat, float value, string tier)
-        {
-            var text = FormatInscriptionStat(stat, value);
-            var tag = FormatInscriptionTierTag(tier);
-            return string.IsNullOrWhiteSpace(tag) ? text : tag + " " + text;
-        }
-
-        private static string FormatInscriptionTierTag(string tier)
-        {
-            var normalized = NormalizeInscriptionTier(tier);
-            if (string.IsNullOrWhiteSpace(normalized))
-            {
-                return string.Empty;
-            }
-
-            return "<color=#" + ColorUtility.ToHtmlStringRGB(InscriptionTierTagColor(normalized)) + ">[" + normalized + "]</color>";
-        }
-
-        private static string NormalizeInscriptionTier(string tier)
-        {
-            if (string.IsNullOrWhiteSpace(tier))
-            {
-                return string.Empty;
-            }
-
-            var normalized = ExtractInscriptionTierName(tier);
-            switch (normalized)
-            {
-                case "S":
-                case "A":
-                case "B":
-                case "C":
-                    return normalized;
-                default:
-                    return string.Empty;
-            }
-        }
-
-        private static Color InscriptionTierTagColor(string tier)
-        {
-            switch (tier)
-            {
-                case "S": return new Color(1f, 0.84f, 0.28f, 1f);
-                case "A": return new Color(0.76f, 0.42f, 1f, 1f);
-                case "B": return new Color(0.28f, 0.72f, 1f, 1f);
-                case "C": return new Color(0.66f, 0.82f, 0.54f, 1f);
-                default: return Color.white;
-            }
-        }
-
-        private static string ColorText(string text, Color color)
-        {
-            return "<color=#" + ColorUtility.ToHtmlStringRGB(color) + ">" + text + "</color>";
-        }
-
-        private string FormatSkillLevelPlusSpecialText(string familyName, int skillIndex, float value)
-        {
-            return string.Format(
-                Tr("TXT_INSCRIPTION_SPECIAL_SKILL_LEVEL_PLUS"),
-                familyName,
-                skillIndex,
-                Math.Max(1, Mathf.RoundToInt(value)));
-        }
-
         private string FormatInscriptionStatName(string stat)
         {
             switch (stat)
@@ -1074,232 +912,6 @@ namespace SuperTower.Runtime.UI
             return stat == "HpFlat" || stat == "AtkFlat" || stat == "SpdFlat"
                 ? Mathf.RoundToInt(value).ToString()
                 : FormatPercentOneDecimal(value);
-        }
-
-        private string FormatInscriptionSpecialEffect(InscriptionSlotState slot, CharacterInstance character)
-        {
-            if (slot == null
-                || !string.Equals(slot.QualityId, "UR", StringComparison.Ordinal)
-                || ResolveSkillPlusIndex(slot.SpecialEffectId) <= 0
-                || slot.SpecialEffectValue <= 0f)
-            {
-                return string.Empty;
-            }
-
-            var skillIndex = ResolveSkillPlusIndex(slot.SpecialEffectId);
-            var active = character != null
-                && string.Equals(slot.BonusConditionType, "Family", StringComparison.Ordinal)
-                && string.Equals(slot.BonusConditionValue, FamilyPrestigeService.GetFamilyId(character.ModelId), StringComparison.Ordinal);
-            return ColorText(FormatSkillLevelPlusSpecialText(FormatFamilyName(slot.BonusConditionValue), skillIndex, slot.SpecialEffectValue), new Color(1f, 0.25f, 0.82f, 1f))
-                + (active ? Lang("TXT_INSCRIPTION_CONDITION_ACTIVE", "（已激活）") : Lang("TXT_INSCRIPTION_CONDITION_INACTIVE", "（未激活）"));
-        }
-
-        private string FormatInscriptionConditionSuffix(CharacterInstance character, InscriptionSlotState slot, int affixIndex)
-        {
-            if (slot == null || !IsConditionalInscriptionAffix(slot, affixIndex))
-            {
-                return string.Empty;
-            }
-
-            var scope = ParseInscriptionAffixScope(GetInscriptionAffixTier(slot, affixIndex));
-            var active = IsInscriptionConditionMatched(character, scope.Type, scope.Value);
-            return "  " + FormatConditionLabel(scope.Type, scope.Value)
-                + (active ? Lang("TXT_INSCRIPTION_CONDITION_ACTIVE", "（已激活）") : character == null ? string.Empty : Lang("TXT_INSCRIPTION_CONDITION_INACTIVE", "（未激活）"));
-        }
-
-        private string FormatInscriptionConditionSuffix(InscriptionInstance inscription, int affixIndex)
-        {
-            return FormatInscriptionConditionSuffix(CreateInscriptionDetailView(inscription, null, false), affixIndex);
-        }
-
-        private string FormatInscriptionConditionSuffix(InscriptionDetailView inscription, int affixIndex)
-        {
-            if (inscription == null || !IsConditionalInscriptionAffix(inscription, affixIndex))
-            {
-                return string.Empty;
-            }
-
-            var scope = ParseInscriptionAffixScope(GetInscriptionAffixTier(inscription, affixIndex));
-            var active = IsInscriptionConditionMatched(inscription.EquippedCharacter, scope.Type, scope.Value);
-            return "  " + FormatConditionLabel(scope.Type, scope.Value)
-                + (active ? Lang("TXT_INSCRIPTION_CONDITION_ACTIVE", "（已激活）") : inscription.EquippedCharacter == null ? string.Empty : Lang("TXT_INSCRIPTION_CONDITION_INACTIVE", "（未激活）"));
-        }
-
-        private static bool IsConditionalInscriptionAffix(InscriptionSlotState slot, int affixIndex)
-        {
-            return IsScopedAffix(GetInscriptionAffixTier(slot, affixIndex));
-        }
-
-        private static bool IsConditionalInscriptionAffix(InscriptionDetailView inscription, int affixIndex)
-        {
-            return IsScopedAffix(GetInscriptionAffixTier(inscription, affixIndex));
-        }
-
-        private static string GetInscriptionAffixTier(InscriptionSlotState slot, int affixIndex)
-        {
-            if (slot == null)
-            {
-                return string.Empty;
-            }
-
-            return affixIndex == 1 ? slot.SubTier1 : affixIndex == 2 ? slot.SubTier2 : affixIndex == 3 ? slot.SubTier3 : slot.SubTier4;
-        }
-
-        private static string GetInscriptionAffixTier(InscriptionDetailView inscription, int affixIndex)
-        {
-            if (inscription == null)
-            {
-                return string.Empty;
-            }
-
-            return affixIndex == 1 ? inscription.SubTier1 : affixIndex == 2 ? inscription.SubTier2 : affixIndex == 3 ? inscription.SubTier3 : inscription.SubTier4;
-        }
-
-        private static bool IsScopedAffix(string tier)
-        {
-            var scope = ParseInscriptionAffixScope(tier);
-            return !string.IsNullOrWhiteSpace(scope.Type);
-        }
-
-        private static (string Type, string Value) ParseInscriptionAffixScope(string tier)
-        {
-            if (string.IsNullOrWhiteSpace(tier))
-            {
-                return (string.Empty, string.Empty);
-            }
-
-            var trimmed = tier.Trim();
-            var splitIndex = trimmed.IndexOf('|');
-            if (splitIndex >= 0 && splitIndex < trimmed.Length - 1)
-            {
-                trimmed = trimmed.Substring(splitIndex + 1);
-            }
-
-            var separator = trimmed.IndexOf(':');
-            if (separator <= 0 || separator >= trimmed.Length - 1)
-            {
-                return (string.Empty, string.Empty);
-            }
-
-            return (trimmed.Substring(0, separator), trimmed.Substring(separator + 1));
-        }
-
-        private static string ExtractInscriptionTierName(string tier)
-        {
-            if (string.IsNullOrWhiteSpace(tier))
-            {
-                return string.Empty;
-            }
-
-            var trimmed = tier.Trim();
-            var splitIndex = trimmed.IndexOf('|');
-            if (splitIndex >= 0)
-            {
-                trimmed = trimmed.Substring(0, splitIndex);
-            }
-
-            return trimmed.ToUpperInvariant();
-        }
-
-        private static int ResolveSkillPlusIndex(string specialEffectId)
-        {
-            switch (specialEffectId)
-            {
-                case "Skill1LevelPlus": return 1;
-                case "Skill2LevelPlus": return 2;
-                case "Skill3LevelPlus": return 3;
-                default: return 0;
-            }
-        }
-
-        private static bool IsInscriptionConditionMatched(CharacterInstance character, InscriptionSlotState slot)
-        {
-            if (character == null || slot == null)
-            {
-                return false;
-            }
-
-            return IsInscriptionConditionMatched(character, slot.BonusConditionType, slot.BonusConditionValue);
-        }
-
-        private static bool IsInscriptionConditionMatched(CharacterInstance character, string conditionType, string conditionValue)
-        {
-            if (character == null)
-            {
-                return false;
-            }
-
-            switch (conditionType)
-            {
-                case "Profession":
-                    return string.Equals(conditionValue, character.Profession, StringComparison.Ordinal);
-                case "Element":
-                    return string.Equals(conditionValue, character.Element, StringComparison.Ordinal);
-                case "Family":
-                    return string.Equals(conditionValue, FamilyPrestigeService.GetFamilyId(character.ModelId), StringComparison.Ordinal);
-                default:
-                    return false;
-            }
-        }
-
-        private string FormatConditionLabel(string conditionType, string conditionValue)
-        {
-            switch (conditionType)
-            {
-                case "Profession":
-                    return FormatProfession(conditionValue);
-                case "Element":
-                    return FormatElement(conditionValue);
-                case "Family":
-                    return FormatFamilyName(conditionValue);
-                default:
-                    return string.IsNullOrWhiteSpace(conditionValue) ? "条件" : ShortId(conditionValue);
-            }
-        }
-
-        private string FormatFamilyName(string familyId)
-        {
-            if (string.IsNullOrWhiteSpace(familyId) || runtime == null || runtime.Store == null)
-            {
-                return string.IsNullOrWhiteSpace(familyId) ? Lang("TXT_INSCRIPTION_CONDITION_FALLBACK_FAMILY", "指定家族") : ShortId(familyId);
-            }
-
-            foreach (var model in runtime.Store.CharacterModels)
-            {
-                if (model == null || model.IsMonster || FamilyPrestigeService.GetFamilyId(model.Id) != familyId)
-                {
-                    continue;
-                }
-
-                var prefix = runtime.Language.Get(model.PrefixTextId);
-                return string.IsNullOrWhiteSpace(prefix) ? ShortId(familyId) : StripElementPrefix(prefix) + Lang("TXT_INSCRIPTION_CONDITION_FAMILY_SUFFIX", "家族");
-            }
-
-            return ShortId(familyId);
-        }
-
-        private string FormatProfession(string profession)
-        {
-            switch (profession)
-            {
-                case RuntimeGameRules.ProfessionDefense: return Lang("TXT_INSCRIPTION_CONDITION_PROFESSION_DEFENSE", "防御职业");
-                case RuntimeGameRules.ProfessionAttack: return Lang("TXT_INSCRIPTION_CONDITION_PROFESSION_ATTACK", "攻击职业");
-                case RuntimeGameRules.ProfessionSupport: return Lang("TXT_INSCRIPTION_CONDITION_PROFESSION_SUPPORT", "辅助职业");
-                default: return Lang("TXT_INSCRIPTION_CONDITION_FALLBACK_PROFESSION", "指定职业");
-            }
-        }
-
-        private string FormatElement(string element)
-        {
-            switch (element)
-            {
-                case RuntimeGameRules.ElementWater: return Lang("TXT_INSCRIPTION_CONDITION_ELEMENT_WATER", "水属性");
-                case RuntimeGameRules.ElementFire: return Lang("TXT_INSCRIPTION_CONDITION_ELEMENT_FIRE", "火属性");
-                case RuntimeGameRules.ElementWind: return Lang("TXT_INSCRIPTION_CONDITION_ELEMENT_WIND", "风属性");
-                case RuntimeGameRules.ElementLight: return Lang("TXT_INSCRIPTION_CONDITION_ELEMENT_LIGHT", "光属性");
-                case RuntimeGameRules.ElementDark: return Lang("TXT_INSCRIPTION_CONDITION_ELEMENT_DARK", "暗属性");
-                default: return Lang("TXT_INSCRIPTION_CONDITION_FALLBACK_ELEMENT", "指定属性");
-            }
         }
 
         private string Lang(string textId, string fallback)
