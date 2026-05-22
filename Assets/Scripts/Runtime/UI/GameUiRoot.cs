@@ -5786,6 +5786,37 @@ namespace SuperTower.Runtime.UI
             }
         }
 
+        private void SaveGame()
+        {
+            SaveGameSilently();
+            RefreshAll();
+        }
+
+        private void LoadGame()
+        {
+            var load = runtime.LoadGame();
+            if (load.Success)
+            {
+                ResetBattleTagStateForNewAccount();
+            }
+            else
+            {
+                AddLog(FormatSaveReason(load.Reason), false);
+            }
+
+            RefreshAll();
+        }
+
+        private void ResetAccount()
+        {
+            StopAutomaticTowerRun();
+            runtime.DeleteSave();
+            runtime.StartNewGame();
+            ResetBattleTagStateForNewAccount();
+            SaveGameSilently();
+            ShowLoginScreen();
+        }
+
         private void AddLog(string text)
         {
             AddLog(text, true);
