@@ -5792,6 +5792,23 @@ namespace SuperTower.Runtime.UI
             RefreshAll();
         }
 
+        private void ResetUiStateForNewAccount()
+        {
+            activePanel = MainPanel.Tower;
+            selectedBattleDetailUnitId = string.Empty;
+            selectedRoleCharacterId = string.Empty;
+            selectedCharacterDetailInfoKind = string.Empty;
+            selectedCharacterDetailInfoId = string.Empty;
+            selectedCharacterDetailSkillIndex = -1;
+            selectedSkillCultivationCharacterId = string.Empty;
+            selectedSkillCultivationSlotIndex = -1;
+            selectedSkillCultivationBookId = string.Empty;
+            pendingDeployCharacterId = null;
+            selectedEventId = string.Empty;
+            selectedEventTeamCharacterIds.Clear();
+            HideDetailModal();
+        }
+
         private void LoadGame()
         {
             var load = runtime.LoadGame();
@@ -5813,6 +5830,7 @@ namespace SuperTower.Runtime.UI
             runtime.DeleteSave();
             runtime.StartNewGame();
             ResetBattleTagStateForNewAccount();
+            ResetUiStateForNewAccount();
             SaveGameSilently();
             ShowLoginScreen();
         }
