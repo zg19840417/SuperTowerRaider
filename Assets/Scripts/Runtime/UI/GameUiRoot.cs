@@ -5310,7 +5310,8 @@ namespace SuperTower.Runtime.UI
             }
 
             displayRound = 0;
-            var canShowTowerTravel = !EnableMainWorldMap
+            var canShowTowerTravel = lastBattlePlayerWon
+                && !wasBossBattle
                 && activePanel == MainPanel.Tower
                 && (modalLayer == null || !modalLayer.gameObject.activeSelf);
             RefreshAutoTowerUi();
