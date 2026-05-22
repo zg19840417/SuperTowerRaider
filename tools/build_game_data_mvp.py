@@ -17,8 +17,7 @@ ORIGINAL_CHARACTER_ARCHIVE_PATH = Path("docs/策划/原作最终形态角色档�
 HP_ATK_GLOBAL_SCALE = 0.2
 HP_ATTRIBUTE_POINT_VALUE_LEVEL_1 = 3.0
 HP_ATTRIBUTE_POINT_VALUE_LEVEL_MAX = 6.0
-LEVEL_ONE_ATTRIBUTE_PRODUCT = 957_600
-LEVEL_ONE_NORMALIZED_SPEEDS = (80, 84, 90, 95, 96, 100, 105, 112, 114, 120)
+LEVEL_ONE_TARGET_RATING = 100.0
 MAX_CHARACTER_LEVEL = 99
 MAX_TOWER_ENEMY_LEVEL = 60
 MAX_TERRITORY_FLOOR = 50
@@ -39,8 +38,8 @@ TOWER_EARLY_ENEMY_POWER_MULTIPLIERS = {
     12: (1.22, 1.14),
 }
 ORIGINAL_MEDIAN_LEVEL_HP_ATK_GROWTH_RATE = 0.0127
-TARGET_MEDIAN_LEVEL_HP_ATK_GROWTH_RATE = 0.02
-DECADE_LEVEL_HP_ATK_GROWTH_RATE = 0.10
+TARGET_MEDIAN_LEVEL_HP_ATK_GROWTH_RATE = 0.03
+DECADE_LEVEL_HP_ATK_GROWTH_RATE = 0.15
 INITIAL_HP_ATK_SCALE = 0.50
 ORIGINAL_SELF_MAX_HP_DAMAGE_HP_ATK_RATIO = 15.0
 SELF_MAX_HP_DAMAGE_RATIO_SCALE = ORIGINAL_SELF_MAX_HP_DAMAGE_HP_ATK_RATIO / HP_ATTRIBUTE_POINT_VALUE_LEVEL_MAX
@@ -53,7 +52,7 @@ CARD_POWER_DISPLAY_SCALE = 0.0001
 ATK_PANEL_SCALE = 3
 ATTACK_POWER_SCALE = 1 / ATK_PANEL_SCALE
 SKILL_DAMAGE_NORMALIZATION_SCALE = 1.291
-RATING_SCORE_SCALE = 0.001
+RATING_SCORE_SCALE = 0.0001
 DEFAULT_CRIT_RATE_PERCENT = 0
 DEFAULT_CRIT_DAMAGE_PERCENT = 130
 DEFAULT_ACCURACY_PERCENT = 0
@@ -106,39 +105,28 @@ ATTRIBUTE_BALANCE = {
     "median_total_points": 1800,
 }
 QUALITY_BASE_RATING_TARGETS = {
-    "R": 200,
-    "SR": 250,
-    "SSR": 300,
-    "UR": 350,
-    "LE": 400,
+    "R": 100,
+    "SR": 100,
+    "SSR": 100,
+    "UR": 100,
+    "LE": 100,
 }
 R_QUALITY_LEVEL_MAX_HP_ATK_POINT_MULTIPLIER = (1 + TARGET_MEDIAN_LEVEL_HP_ATK_GROWTH_RATE) ** (MAX_CHARACTER_LEVEL - 1) * (1 + DECADE_LEVEL_HP_ATK_GROWTH_RATE) ** 9
 QUALITY_LEVEL_MAX_HP_ATK_POINT_MULTIPLIERS = {
     quality_id: R_QUALITY_LEVEL_MAX_HP_ATK_POINT_MULTIPLIER * math.sqrt(QUALITY_BASE_RATING_TARGETS["R"] / target)
     for quality_id, target in QUALITY_BASE_RATING_TARGETS.items()
 }
+PROFESSION_LEVEL_ONE_HP_SHARE_RANGE = {
+    "Defense": (0.60, 0.75),
+    "Support": (0.40, 0.60),
+    "Attack": (0.25, 0.40),
+}
 PROFESSION_QUALITY_LEVEL_ONE_STANDARD_POINTS = {
-    "Defense": {
-        "R": (60, 40),
-        "SR": (60, 40),
-        "SSR": (60, 40),
-        "UR": (60, 40),
-        "LE": (60, 40),
-    },
-    "Support": {
-        "R": (50, 50),
-        "SR": (50, 50),
-        "SSR": (50, 50),
-        "UR": (50, 50),
-        "LE": (50, 50),
-    },
-    "Attack": {
-        "R": (40, 60),
-        "SR": (40, 60),
-        "SSR": (40, 60),
-        "UR": (40, 60),
-        "LE": (40, 60),
-    },
+    profession: {
+        quality_id: (round((low + high) * 50), round((2 - low - high) * 50))
+        for quality_id in QUALITY_BASE_RATING_TARGETS
+    }
+    for profession, (low, high) in PROFESSION_LEVEL_ONE_HP_SHARE_RANGE.items()
 }
 FIRST_RELEASE_ORDER_MAX = 19300
 SWARFARM_MONSTERS_PATH = Path("generated/audit/original_vs_current/swarfarm_monsters.json")
@@ -192,11 +180,11 @@ PLAYER_QUALITY_STAT_VALUE_MULTIPLIER = {
     "LE": 1.0,
 }
 PLAYER_QUALITY_LEVEL_ONE_RATING_FLOOR = {
-    "R": 200,
-    "SR": 250,
-    "SSR": 300,
-    "UR": 350,
-    "LE": 400,
+    "R": 100,
+    "SR": 100,
+    "SSR": 100,
+    "UR": 100,
+    "LE": 100,
 }
 PLAYER_FULL_BUILD_RATING_TARGET = 12000
 PLAYER_LEVEL_MAX_BASE_RATING_TARGET = round(QUALITY_BASE_RATING_TARGETS["R"] * R_QUALITY_LEVEL_MAX_HP_ATK_POINT_MULTIPLIER ** 2)
@@ -1399,21 +1387,21 @@ def configure_attribute_balance(original_stats, skills):
     ATTRIBUTE_BALANCE["median_total_points"] = total_points
 
 
-def target_attribute_rating(quality_id, level):
-    if level <= 1:
-        return PLAYER_QUALITY_LEVEL_ONE_RATING_FLOOR.get(quality_id, PLAYER_QUALITY_LEVEL_ONE_RATING_FLOOR["R"])
-    return PLAYER_LEVEL_MAX_BASE_RATING_TARGET
+def rating_score_from_points(
+        hp_point,
+        atk_point,
+        spd,
+        crit_rate=DEFAULT_CRIT_RATE_PERCENT,
+        crit_damage=DEFAULT_CRIT_DAMAGE_PERCENT,
+        accuracy=DEFAULT_ACCURACY_PERCENT,
+        resistance=DEFAULT_RESISTANCE_PERCENT):
+    crit_multiplier = 1 + max(0, min(100, crit_rate)) / 100 * max(0, crit_damage / 100)
+    effect_multiplier = 1 + max(0, accuracy) / 100 + max(0, resistance) / 100
+    return max(1, hp_point) * max(1, atk_point) * max(1, spd) * crit_multiplier * effect_multiplier * RATING_SCORE_SCALE
 
 
-def base_rating_score_from_points(hp_point, atk_point, spd):
-    return hp_point * atk_point * max(1, spd)
-
-
-def normalize_level_one_speed(original_base_spd):
-    original_base_spd = max(1, round(original_base_spd))
-    return min(
-        LEVEL_ONE_NORMALIZED_SPEEDS,
-        key=lambda speed: (abs(speed - original_base_spd), abs(100 - speed), speed))
+def clamp(value, lower, upper):
+    return max(lower, min(upper, value))
 
 
 def apply_original_level_one_shape_to_standard_points(
@@ -1423,6 +1411,9 @@ def apply_original_level_one_shape_to_standard_points(
         profession,
         quality_id,
         median_points_by_profession_quality):
+    hp_share_min, hp_share_max = PROFESSION_LEVEL_ONE_HP_SHARE_RANGE.get(
+        profession,
+        PROFESSION_LEVEL_ONE_HP_SHARE_RANGE["Attack"])
     standard_hp_ratio, standard_atk_ratio = PROFESSION_QUALITY_LEVEL_ONE_STANDARD_POINTS.get(
         profession,
         PROFESSION_QUALITY_LEVEL_ONE_STANDARD_POINTS["Attack"]).get(
@@ -1433,36 +1424,33 @@ def apply_original_level_one_shape_to_standard_points(
         (standard_hp_ratio, standard_atk_ratio))
     hp_shape = (original_base_hp / HP_ATTRIBUTE_POINT_VALUE_LEVEL_1) / max(1, original_median_hp_point)
     atk_shape = original_base_atk / max(1, original_median_atk_point)
-    normalized_spd = normalize_level_one_speed(original_base_spd)
-    target_product = LEVEL_ONE_ATTRIBUTE_PRODUCT / max(1, normalized_spd)
-    ratio_sum = max(1, standard_hp_ratio + standard_atk_ratio)
-    ratio = max(0.05, (standard_hp_ratio / ratio_sum) / max(0.05, standard_atk_ratio / ratio_sum))
-    ratio *= hp_shape / max(0.05, atk_shape)
-    hp_point = math.sqrt(target_product * ratio)
-    atk_point = target_product / max(1, hp_point)
-    current = base_rating_score_from_points(hp_point, atk_point, normalized_spd)
-    point_scale = math.sqrt(LEVEL_ONE_ATTRIBUTE_PRODUCT / max(0.01, current))
-    hp_point *= point_scale
-    atk_point *= point_scale
-    hp_point = max(1, round(hp_point))
-    target_point_product = LEVEL_ONE_ATTRIBUTE_PRODUCT // normalized_spd
-    if hp_point <= 0 or target_point_product % hp_point != 0:
-        divisors = []
-        limit = int(math.sqrt(target_point_product))
-        for divisor in range(1, limit + 1):
-            if target_point_product % divisor == 0:
-                divisors.append(divisor)
-                paired = target_point_product // divisor
-                if paired != divisor:
-                    divisors.append(paired)
-        hp_point = min(divisors, key=lambda value: abs(value - hp_point))
-    atk_point = target_point_product // hp_point
-    if hp_point * atk_point * normalized_spd != LEVEL_ONE_ATTRIBUTE_PRODUCT:
-        raise ValueError(f"Level one attribute product mismatch: hpPoint={hp_point}, atk={atk_point}, spd={normalized_spd}")
+    original_preference = hp_shape / max(0.05, hp_shape + atk_shape)
+    baseline_share = (hp_share_min + hp_share_max) / 2
+    hp_share = clamp(original_preference, hp_share_min, hp_share_max)
+    hp_share = clamp((hp_share + baseline_share) / 2, hp_share_min, hp_share_max)
+    original_spd = max(1, round(original_base_spd))
+    target_point_product = LEVEL_ONE_TARGET_RATING / max(0.000001, RATING_SCORE_SCALE * original_spd)
+    hp_to_atk_ratio = hp_share / max(0.01, 1 - hp_share)
+    hp_point = max(1, math.sqrt(target_point_product * hp_to_atk_ratio))
+    atk_point = max(1, target_point_product / hp_point)
+
+    best = None
+    for hp_candidate in range(max(1, round(hp_point) - 120), round(hp_point) + 121):
+        atk_estimate = target_point_product / max(1, hp_candidate)
+        for atk_candidate in {max(1, math.floor(atk_estimate)), max(1, round(atk_estimate)), max(1, math.ceil(atk_estimate))}:
+            score = rating_score_from_points(hp_candidate, atk_candidate, original_spd)
+            actual_hp_share = hp_candidate / max(1, hp_candidate + atk_candidate)
+            range_error = max(0, hp_share_min - actual_hp_share, actual_hp_share - hp_share_max)
+            share_error = abs(actual_hp_share - hp_share)
+            score_error = abs(score - LEVEL_ONE_TARGET_RATING)
+            candidate = (range_error, score_error, share_error, abs(hp_candidate - hp_point), hp_candidate, atk_candidate)
+            if best is None or candidate < best:
+                best = candidate
+    _, _, _, _, hp_point, atk_point = best
     return (
         max(1, round(hp_point * HP_ATTRIBUTE_POINT_VALUE_LEVEL_1)),
         max(1, round(atk_point)),
-        normalized_spd,
+        original_spd,
     )
 
 
@@ -1639,6 +1627,7 @@ def calculate_rating_score(
         base_power
         * crit_multiplier
         * effect_multiplier
+        * RATING_SCORE_SCALE
     )
     skill_score_multiplier = 1 + max(0, skill_multiplier)
     return attribute_score * skill_score_multiplier
@@ -4371,11 +4360,11 @@ def main():
             ["RecruitFullSpeedSSR", "3", "float", "SSR 相对吃满速度参数"],
             ["RecruitFullSpeedUR", "1", "float", "UR 相对吃满速度参数"],
             ["RecruitFullSpeedLE", "1", "float", "LE 相对吃满速度参数"],
-            ["RatingLevelOneR", str(QUALITY_BASE_RATING_TARGETS["R"]), "int", "R 1级基础实力评分"],
-            ["RatingLevelOneSR", str(QUALITY_BASE_RATING_TARGETS["SR"]), "int", "SR 1级基础实力评分"],
-            ["RatingLevelOneSSR", str(QUALITY_BASE_RATING_TARGETS["SSR"]), "int", "SSR 1级基础实力评分"],
-            ["RatingLevelOneUR", str(QUALITY_BASE_RATING_TARGETS["UR"]), "int", "UR 1级基础实力评分"],
-            ["RatingLevelOneLE", str(QUALITY_BASE_RATING_TARGETS["LE"]), "int", "LE 1级基础实力评分"],
+            ["RatingLevelOneR", str(QUALITY_BASE_RATING_TARGETS["R"]), "int", "R 1级裸评分"],
+            ["RatingLevelOneSR", str(QUALITY_BASE_RATING_TARGETS["SR"]), "int", "SR 1级裸评分"],
+            ["RatingLevelOneSSR", str(QUALITY_BASE_RATING_TARGETS["SSR"]), "int", "SSR 1级裸评分"],
+            ["RatingLevelOneUR", str(QUALITY_BASE_RATING_TARGETS["UR"]), "int", "UR 1级裸评分"],
+            ["RatingLevelOneLE", str(QUALITY_BASE_RATING_TARGETS["LE"]), "int", "LE 1级裸评分"],
             ["RatingLevelMaxBase", str(PLAYER_LEVEL_MAX_BASE_RATING_TARGET), "int", "满级满技能裸属性统一基础评分"],
             ["RatingFullBuild", str(PLAYER_FULL_BUILD_RATING_TARGET), "int", "满级满培养参考评分"],
             ["RatingScoreScale", str(RATING_SCORE_SCALE), "float", "评分显示缩放系数"],
@@ -6312,9 +6301,11 @@ def main():
             profession,
             stat_quality_id,
             original_level_one_medians_by_profession_quality)
-        hp_max_point_multiplier = hp_attribute_point_value_for_level(MAX_CHARACTER_LEVEL) / HP_ATTRIBUTE_POINT_VALUE_LEVEL_1
-        hp_max = max(base_hp, round(base_hp * hp_max_point_multiplier))
-        atk_max = max(base_atk, round(base_atk * R_QUALITY_LEVEL_MAX_HP_ATK_POINT_MULTIPLIER))
+        level_max_point_multiplier = R_QUALITY_LEVEL_MAX_HP_ATK_POINT_MULTIPLIER
+        hp_max = max(
+            base_hp,
+            round((base_hp / HP_ATTRIBUTE_POINT_VALUE_LEVEL_1) * level_max_point_multiplier * HP_ATTRIBUTE_POINT_VALUE_LEVEL_MAX))
+        atk_max = max(base_atk, round(base_atk * level_max_point_multiplier))
         base_def = 0
         def_max = 0
         spd_max = base_spd
@@ -6327,10 +6318,20 @@ def main():
         crit_damage = DEFAULT_CRIT_DAMAGE_PERCENT
         accuracy = DEFAULT_ACCURACY_PERCENT
         resistance = DEFAULT_RESISTANCE_PERCENT
-        if (round(base_hp / HP_ATTRIBUTE_POINT_VALUE_LEVEL_1) * base_atk * base_spd) != LEVEL_ONE_ATTRIBUTE_PRODUCT:
-            raise ValueError(f"Level one attribute product mismatch for {char_id}: hp={base_hp}, atk={base_atk}, spd={base_spd}")
-        sheets["CharacterInitRange"].append([f"init_{char_id}", base_hp, base_hp, base_atk, base_atk, base_def, base_def, base_spd, base_spd, crit_rate, crit_rate, crit_damage, crit_damage, accuracy, accuracy, resistance, resistance, "1级属性点换算生命/攻击，防御字段废弃填0，速度使用严格归一速度档"])
-        sheets["CharacterAptitudeRange"].append([f"apt_{char_id}", hp_max, hp_max, atk_max, atk_max, def_max, def_max, spd_max, spd_max, crit_rate, crit_rate, crit_damage, crit_damage, accuracy, accuracy, resistance, resistance, "99级属性点目标，防御字段废弃填0，速度固定"])
+        level_one_score = calculate_rating_score(
+            base_hp,
+            base_atk,
+            base_spd,
+            1,
+            0,
+            crit_rate,
+            crit_damage,
+            accuracy,
+            resistance)
+        if abs(level_one_score - LEVEL_ONE_TARGET_RATING) > 1.0:
+            raise ValueError(f"Level one rating mismatch for {char_id}: score={level_one_score:.4f}, hp={base_hp}, atk={base_atk}, spd={base_spd}")
+        sheets["CharacterInitRange"].append([f"init_{char_id}", base_hp, base_hp, base_atk, base_atk, base_def, base_def, base_spd, base_spd, crit_rate, crit_rate, crit_damage, crit_damage, accuracy, accuracy, resistance, resistance, "1级属性点反推生命/攻击，防御字段废弃填0，速度使用原作最高觉醒速度"])
+        sheets["CharacterAptitudeRange"].append([f"apt_{char_id}", hp_max, hp_max, atk_max, atk_max, def_max, def_max, spd_max, spd_max, crit_rate, crit_rate, crit_damage, crit_damage, accuracy, accuracy, resistance, resistance, "99级成长后属性点目标，防御字段废弃填0，速度固定"])
         codex_max_hp = max(1, round_away_from_zero(hp_max))
         codex_max_atk = max(1, round_away_from_zero(atk_max))
         codex_max_def = 0
@@ -6509,7 +6510,7 @@ def main():
     level_max_atk_scale = calculate_level_max_stat_scale([(row[1], row[4]) for row in level_max_stat_source_rows])
     sheets["GlobalConfig"].append(["Level99OriginalMaxHpScale", f"{level_max_hp_scale:.6f}", "float", "历史兼容：当前生命改由属性点生成，不再直接使用原作满级倍率"])
     sheets["GlobalConfig"].append(["Level99OriginalMaxAtkScale", f"{level_max_atk_scale:.6f}", "float", "历史兼容：当前攻击改由属性点生成，不再直接使用原作满级倍率"])
-    sheets["GlobalConfig"].append(["LevelOneAttributeProduct", f"{LEVEL_ONE_ATTRIBUTE_PRODUCT:.4f}", "float", "1级生命属性点*攻击属性点*速度严格统一目标"])
+    sheets["GlobalConfig"].append(["LevelOneTargetRating", f"{LEVEL_ONE_TARGET_RATING:.4f}", "float", "1级裸评分固定目标"])
 
     sw_family_order = []
     seen_sw_families = set()

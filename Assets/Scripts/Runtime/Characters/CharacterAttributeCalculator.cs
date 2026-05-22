@@ -21,7 +21,7 @@ namespace SuperTower.Runtime.Characters
         private const float DecadeLevelHpAtkGrowthRate = 0.15f;
         public const float HpToAttributePointRatioLevel1 = 3.0f;
         public const float HpToAttributePointRatioMax = 6.0f;
-        public const float RatingScoreScale = 0.001f;
+        public const float RatingScoreScale = 0.0001f;
         private readonly GameDataStore store;
 
         public CharacterAttributeCalculator(GameDataStore store)

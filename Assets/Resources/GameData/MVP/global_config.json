@@ -126,32 +126,32 @@
   },
   {
     "Id": "RatingLevelOneR",
-    "Value": "200",
+    "Value": "100",
     "ValueType": "int"
   },
   {
     "Id": "RatingLevelOneSR",
-    "Value": "250",
+    "Value": "100",
     "ValueType": "int"
   },
   {
     "Id": "RatingLevelOneSSR",
-    "Value": "300",
+    "Value": "100",
     "ValueType": "int"
   },
   {
     "Id": "RatingLevelOneUR",
-    "Value": "350",
+    "Value": "100",
     "ValueType": "int"
   },
   {
     "Id": "RatingLevelOneLE",
-    "Value": "400",
+    "Value": "100",
     "ValueType": "int"
   },
   {
     "Id": "RatingLevelMaxBase",
-    "Value": "53918",
+    "Value": "406123",
     "ValueType": "int"
   },
   {
@@ -161,7 +161,7 @@
   },
   {
     "Id": "RatingScoreScale",
-    "Value": "0.001",
+    "Value": "0.0001",
     "ValueType": "float"
   },
   {
@@ -176,27 +176,27 @@
   },
   {
     "Id": "RLevelMaxHpAtkPointMultiplier",
-    "Value": "16.4192",
+    "Value": "63.7277",
     "ValueType": "float"
   },
   {
     "Id": "SRLevelMaxHpAtkPointMultiplier",
-    "Value": "16.4192",
+    "Value": "63.7277",
     "ValueType": "float"
   },
   {
     "Id": "SSRLevelMaxHpAtkPointMultiplier",
-    "Value": "16.4192",
+    "Value": "63.7277",
     "ValueType": "float"
   },
   {
     "Id": "URLevelMaxHpAtkPointMultiplier",
-    "Value": "16.4192",
+    "Value": "63.7277",
     "ValueType": "float"
   },
   {
     "Id": "LELevelMaxHpAtkPointMultiplier",
-    "Value": "16.4192",
+    "Value": "63.7277",
     "ValueType": "float"
   },
   {
@@ -281,17 +281,17 @@
   },
   {
     "Id": "Level99OriginalMaxHpScale",
-    "Value": "4.291646",
+    "Value": "16.657180",
     "ValueType": "float"
   },
   {
     "Id": "Level99OriginalMaxAtkScale",
-    "Value": "4.369245",
+    "Value": "16.958365",
     "ValueType": "float"
   },
   {
-    "Id": "LevelOneAttributeProduct",
-    "Value": "957600.0000",
+    "Id": "LevelOneTargetRating",
+    "Value": "100.0000",
     "ValueType": "float"
   }
 ]
