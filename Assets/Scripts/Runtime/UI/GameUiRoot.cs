@@ -239,7 +239,7 @@ namespace SuperTower.Runtime.UI
         private const float TowerTravelSeconds = 3f;
         private const float BottomNavHeight = 112f;
         private const float TopStatusHeight = 96f;
-        private const float TopStatusLeftWidth = 260f;
+        private const float TopStatusLeftWidth = 0f;
         private const float TopStatusRightWidth = 0f;
         private const float TopStatusContentHeight = TopStatusHeight - 12f;
         private const float TopStatusUnlockButtonWidth = 146f;
@@ -249,6 +249,7 @@ namespace SuperTower.Runtime.UI
         private const float TopStatusStaminaWidth = 202f;
         private const float TopStatusDiamondWidth = 142f;
         private const float TopStatusGoldWidth = 142f;
+        private const float TopStatusReputationWidth = 118f;
         private const float TopStatusResourceIconSize = 32f;
         private const float ShellHorizontalInset = 10f;
         private const float ShellVerticalInset = 24f;
@@ -465,6 +466,7 @@ namespace SuperTower.Runtime.UI
         private Text resourceText;
         private Text diamondText;
         private Text staminaText;
+        private Text legionReputationText;
         private Coroutine diamondCountAnimationCoroutine;
         private Text territoryGoldClaimText;
         private RectTransform territoryGoldProgressFill;
@@ -790,11 +792,22 @@ namespace SuperTower.Runtime.UI
 
         private void AddCurrencyIcons()
         {
-            icons["currency_water_dew"] = GameUiSpriteFactory.CreateElementIconSprite("Water");
-            icons["currency_fire_seed"] = GameUiSpriteFactory.CreateElementIconSprite("Fire");
-            icons["currency_wind_leaf"] = GameUiSpriteFactory.CreateElementIconSprite("Wind");
-            icons["currency_light_sunlight"] = GameUiSpriteFactory.CreateElementIconSprite("Light");
-            icons["currency_dark_energy"] = GameUiSpriteFactory.CreateElementIconSprite("Dark");
+            AddIcon("currency_gold", "currency_gold");
+            AddIcon("currency_diamond", "currency_diamond");
+            AddIcon("currency_water_dew", "currency_water_dew");
+            AddIcon("currency_fire_seed", "currency_fire_seed");
+            AddIcon("currency_wind_leaf", "currency_wind_leaf");
+            AddIcon("currency_light_sunlight", "currency_light_sunlight");
+            AddIcon("currency_dark_energy", "currency_dark_energy");
+            if (icons.ContainsKey("currency_gold"))
+            {
+                icons["gold"] = icons["currency_gold"];
+            }
+
+            if (icons.ContainsKey("currency_diamond"))
+            {
+                icons["diamond"] = icons["currency_diamond"];
+            }
         }
 
         private void AddIcon(string key, string resourceName)
@@ -2006,21 +2019,6 @@ namespace SuperTower.Runtime.UI
             layout.childForceExpandWidth = false;
             layout.childAlignment = TextAnchor.MiddleLeft;
 
-            var left = CreateContainer(parent, "StatusLeft");
-            SetLayout(left, TopStatusLeftWidth, TopStatusContentHeight, 0f, 0f);
-            var leftLayout = left.gameObject.AddComponent<HorizontalLayoutGroup>();
-            leftLayout.childAlignment = TextAnchor.MiddleLeft;
-            leftLayout.childControlHeight = true;
-            leftLayout.childControlWidth = true;
-            statusText = AddText(left, "", 30, FontStyle.Bold, AccentColor, TextAnchor.MiddleLeft);
-            ApplyUiTextStyle(statusText, UiTextStyle.EmphasisValue, UiTextSurface.Dark);
-            statusText.horizontalOverflow = HorizontalWrapMode.Overflow;
-            statusText.verticalOverflow = VerticalWrapMode.Truncate;
-            statusText.resizeTextForBestFit = true;
-            statusText.resizeTextMinSize = 20;
-            statusText.resizeTextMaxSize = 30;
-            SetLayout(statusText.rectTransform, -1f, 48f, 1f, 0f);
-
             var center = CreateContainer(parent, "StatusCenter");
             SetLayout(center, -1f, TopStatusContentHeight, 1f, 0f);
             var centerLayout = center.gameObject.AddComponent<HorizontalLayoutGroup>();
@@ -2029,6 +2027,8 @@ namespace SuperTower.Runtime.UI
             centerLayout.childControlWidth = true;
             centerLayout.childControlHeight = true;
             centerLayout.childForceExpandWidth = false;
+            legionReputationText = BuildStatusResource(center, "legion", TopStatusReputationWidth, 66f);
+            statusText = legionReputationText;
             staminaText = BuildStatusResource(center, "stat_spd", TopStatusStaminaWidth, 148f);
             diamondText = BuildStatusResource(center, "diamond", TopStatusDiamondWidth, 88f);
             resourceText = BuildStatusResource(center, "gold", TopStatusGoldWidth, 88f);
@@ -2332,7 +2332,10 @@ namespace SuperTower.Runtime.UI
         {
             var state = runtime.State;
             runtime.RefreshResources();
-            statusText.text = string.Format(Tr("TXT_UI_REPUTATION_VALUE"), state.LegionReputation + state.SeasonReputation);
+            if (legionReputationText != null)
+            {
+                legionReputationText.text = GameUiDisplayRules.FormatLargeNumber(state.LegionReputation + state.SeasonReputation);
+            }
             staminaText.text = state.Stamina + "/" + runtime.GetTowerStaminaMax();
             resourceText.text = GameUiDisplayRules.FormatLargeNumber(state.Gold);
             if (diamondCountAnimationCoroutine == null)
@@ -2617,8 +2620,8 @@ namespace SuperTower.Runtime.UI
             var panel = CreatePanel(parent, "CurrencyBagPanel", TransparentColor);
             panel.GetComponent<Image>().raycastTarget = false;
             SetLayout(panel, -1f, -1f, 1f, 1f);
-            var grid = CreatePanel(panel, "CurrencyBagGrid", new Color(0.045f, 0.033f, 0.022f, 0.88f));
-            grid.anchorMin = new Vector2(0.02f, 0.10f);
+            var grid = CreatePanel(panel, "CurrencyBagGrid", new Color(0.070f, 0.048f, 0.030f, 0.96f));
+            grid.anchorMin = new Vector2(0.02f, 0.12f);
             grid.anchorMax = new Vector2(0.98f, 0.98f);
             grid.offsetMin = Vector2.zero;
             grid.offsetMax = Vector2.zero;
@@ -2626,11 +2629,9 @@ namespace SuperTower.Runtime.UI
             gridImage.sprite = GetBattleCardShapeSprite();
             gridImage.type = Image.Type.Sliced;
             gridImage.raycastTarget = false;
-            var gridLayout = grid.gameObject.AddComponent<GridLayoutGroup>();
-            gridLayout.constraint = GridLayoutGroup.Constraint.FixedColumnCount;
-            gridLayout.constraintCount = 3;
-            gridLayout.cellSize = new Vector2(230f, 148f);
-            gridLayout.spacing = new Vector2(14f, 14f);
+            var gridLayout = grid.gameObject.AddComponent<BagSquareGridLayout>();
+            gridLayout.Columns = InscriptionBookBagColumns;
+            gridLayout.Spacing = 14f;
             gridLayout.padding = new RectOffset(18, 18, 18, 18);
 
             BuildCurrencyBagSlot(grid, Tr("TXT_UI_CURRENCY_DIAMOND"), "diamond", runtime.State.Diamond, AccentColor);
@@ -2653,45 +2654,50 @@ namespace SuperTower.Runtime.UI
             image.raycastTarget = true;
             AddCardButton(slot, delegate { AddLog(label + "：" + GameUiDisplayRules.FormatLargeNumber(count), false); });
 
-            var iconFrame = CreatePanel(slot, "CurrencyIconFrame", color);
-            iconFrame.anchorMin = new Vector2(0.08f, 0.34f);
-            iconFrame.anchorMax = new Vector2(0.38f, 0.82f);
-            iconFrame.offsetMin = Vector2.zero;
-            iconFrame.offsetMax = Vector2.zero;
-            iconFrame.GetComponent<Image>().raycastTarget = false;
-            AddIconImage(iconFrame, iconKey, 56f);
+            var inset = CreatePanel(slot, "CurrencySlotInset", new Color(0.025f, 0.018f, 0.012f, 0.22f));
+            inset.anchorMin = new Vector2(0.08f, 0.08f);
+            inset.anchorMax = new Vector2(0.92f, 0.92f);
+            inset.offsetMin = Vector2.zero;
+            inset.offsetMax = Vector2.zero;
+            inset.GetComponent<Image>().raycastTarget = false;
 
-            var nameText = AddStyledText(slot, label, 24, FontStyle.Bold, TextColor, TextAnchor.MiddleLeft, UiTextStyle.Body, UiTextSurface.Dark);
-            nameText.rectTransform.anchorMin = new Vector2(0.42f, 0.58f);
-            nameText.rectTransform.anchorMax = new Vector2(0.96f, 0.86f);
-            nameText.rectTransform.offsetMin = Vector2.zero;
-            nameText.rectTransform.offsetMax = Vector2.zero;
-            nameText.horizontalOverflow = HorizontalWrapMode.Wrap;
+            var iconRoot = CreatePanel(slot, "CurrencyIconRoot", Color.clear);
+            iconRoot.anchorMin = new Vector2(0.5f, 0.5f);
+            iconRoot.anchorMax = new Vector2(0.5f, 0.5f);
+            iconRoot.pivot = new Vector2(0.5f, 0.5f);
+            iconRoot.sizeDelta = new Vector2(56f, 56f);
+            iconRoot.anchoredPosition = Vector2.zero;
+            iconRoot.GetComponent<Image>().raycastTarget = false;
+            var icon = AddIconImage(iconRoot, iconKey, 56f);
+            icon.color = icons.ContainsKey(iconKey) ? Color.white : color;
+            icon.raycastTarget = false;
 
-            var countText = AddStyledText(slot, GameUiDisplayRules.FormatLargeNumber(count), 28, FontStyle.Bold, AccentColor, TextAnchor.MiddleLeft, UiTextStyle.EmphasisValue, UiTextSurface.Dark);
-            countText.rectTransform.anchorMin = new Vector2(0.42f, 0.22f);
-            countText.rectTransform.anchorMax = new Vector2(0.96f, 0.54f);
+            var countText = AddStyledText(slot, GameUiDisplayRules.FormatLargeNumber(count), 18, FontStyle.Bold, AccentColor, TextAnchor.LowerRight, UiTextStyle.EmphasisValue, UiTextSurface.Dark);
+            countText.rectTransform.anchorMin = new Vector2(0.08f, 0.05f);
+            countText.rectTransform.anchorMax = new Vector2(0.95f, 0.34f);
             countText.rectTransform.offsetMin = Vector2.zero;
             countText.rectTransform.offsetMax = Vector2.zero;
             countText.horizontalOverflow = HorizontalWrapMode.Overflow;
+            countText.verticalOverflow = VerticalWrapMode.Truncate;
+            countText.raycastTarget = false;
         }
 
         private void BuildBagTabs(RectTransform parent)
         {
             var tabs = CreatePanel(parent, "BagTabs", new Color(0.08f, 0.055f, 0.032f, 0.90f));
-            SetLayout(tabs, -1f, 56f, 1f, 0f);
+            SetLayout(tabs, -1f, 72f, 1f, 0f);
             tabs.anchorMin = new Vector2(0.02f, 0.00f);
             tabs.anchorMax = new Vector2(0.98f, 0.00f);
             tabs.pivot = new Vector2(0.5f, 0f);
             tabs.offsetMin = new Vector2(0f, 8f);
-            tabs.offsetMax = new Vector2(0f, 64f);
+            tabs.offsetMax = new Vector2(0f, 80f);
             var tabsImage = tabs.GetComponent<Image>();
             tabsImage.sprite = GetPixelButtonBodySprite();
             tabsImage.type = Image.Type.Sliced;
             tabsImage.raycastTarget = false;
 
             var layout = tabs.gameObject.AddComponent<HorizontalLayoutGroup>();
-            layout.padding = new RectOffset(12, 12, 5, 5);
+            layout.padding = new RectOffset(12, 12, 8, 8);
             layout.spacing = 8f;
             layout.childControlWidth = true;
             layout.childControlHeight = true;
@@ -2705,12 +2711,12 @@ namespace SuperTower.Runtime.UI
         private void AddBagTabButton(RectTransform parent, BagView view, string label)
         {
             var active = selectedBagView == view;
-            var button = CreateCompactTextButton(parent, label, -1f, 46f, active ? AccentColor : CardColor, delegate
+            var button = CreateCompactTextButton(parent, label, -1f, 56f, active ? AccentColor : CardColor, delegate
             {
                 selectedBagView = view;
                 RefreshAll();
             });
-            SetLayout(button.GetComponent<RectTransform>(), -1f, 46f, 1f, 0f);
+            SetLayout(button.GetComponent<RectTransform>(), -1f, 56f, 1f, 0f);
         }
 
         private static string FormatPermilleRate(int permille)
