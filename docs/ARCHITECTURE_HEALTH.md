@@ -26,7 +26,7 @@
 - `Assets/Scripts/Runtime/UI/GameUiRecruitReveal.cs` 已承接招募翻卡展示逻辑，后续招募结果展示优先在该模块内收敛。
 - `Assets/Scripts/Runtime/UI/GameUiTeamPanel.cs` 已承接队伍页、玩法队伍预设、阵型棋盘、待选角色和队伍拖拽投放逻辑，后续队伍编成展示优先在该模块内收敛。
 - `Assets/Scripts/Runtime/UI/GameUiCharacterDetailPanel.cs` 已承接角色详情、基础信息、技能格、印记槽、印记铭刻弹窗和角色养成操作，后续角色详情展示优先在该模块内收敛。
-- `Assets/Scripts/Runtime/UI/GameUiDungeonPanel.cs` 仅保留历史战斗播放 / 奖励格式化辅助逻辑；旧副本入口、准备面板和播放控制不再作为当前 UI 口径。
+- `Assets/Scripts/Runtime/UI/GameUiBattlePlaybackPanel.cs` 承接战斗播放 / 奖励格式化辅助逻辑；旧副本入口、准备面板和播放控制不再作为当前 UI 口径。
 - `Assets/Scripts/Runtime/Battle/BattleSimulator.cs` 已经偏大，后续新增技能机制时必须控制局部复杂度。
 - 运行时代码中仍存在直接显示文本，需要逐步收敛到 `LanguageText`。
 - 当前完整主数据以 `docs/数据表/templates/GameData_MVP.xlsx` 和 Unity JSON 保持一致；但 `tools/build_game_data_mvp.py` 依赖的原作自动导入源文件不在仓库中，直接重跑生成脚本会丢失大量角色、技能和文本数据。
