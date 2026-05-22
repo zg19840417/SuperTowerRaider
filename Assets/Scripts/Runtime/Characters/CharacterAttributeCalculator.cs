@@ -1,19 +1,10 @@
 using System;
-using System.Collections.Generic;
 using SuperTower.Runtime;
 using SuperTower.Runtime.Data;
 using SuperTower.Runtime.Player;
 
 namespace SuperTower.Runtime.Characters
 {
-    public sealed class InscriptionResonanceBonus
-    {
-        public string ResonanceId;
-        public int PieceCount;
-        public string Effect;
-        public float Value;
-    }
-
     public sealed class CharacterAttributeCalculator
     {
         public const int MaxCharacterLevel = 99;
@@ -118,11 +109,6 @@ namespace SuperTower.Runtime.Characters
                 Math.Min(100, stats.Resistance + RoundStat(resistance * 100f)));
             finalStats.ElementAdvantage = Math.Max(0, stats.ElementAdvantage + RoundStat(elementAdvantage * 100f));
             return finalStats;
-        }
-
-        public List<InscriptionResonanceBonus> GetActiveInscriptionResonanceBonuses(CharacterInstance instance)
-        {
-            return new List<InscriptionResonanceBonus>();
         }
 
         private static void AddInscriptionStat(
