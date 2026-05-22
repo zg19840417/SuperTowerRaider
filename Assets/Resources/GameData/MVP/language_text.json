@@ -24740,6 +24740,31 @@
     "EnUS": ""
   },
   {
+    "Id": "TXT_RECRUIT_ERROR_EMPTY_STATE",
+    "ZhCN": "玩家状态为空",
+    "EnUS": ""
+  },
+  {
+    "Id": "TXT_RECRUIT_ERROR_WISH_PROGRESS_NOT_ENOUGH",
+    "ZhCN": "心愿进度不足",
+    "EnUS": ""
+  },
+  {
+    "Id": "TXT_RECRUIT_ERROR_WISH_NOT_SELECTED",
+    "ZhCN": "未选择心愿角色",
+    "EnUS": ""
+  },
+  {
+    "Id": "TXT_RECRUIT_ERROR_CHARACTER_BAG_FULL",
+    "ZhCN": "角色背包空间不足",
+    "EnUS": ""
+  },
+  {
+    "Id": "TXT_RECRUIT_ERROR_DIAMOND_NOT_ENOUGH",
+    "ZhCN": "钻石不足",
+    "EnUS": ""
+  },
+  {
     "Id": "TXT_UI_CLOSE",
     "ZhCN": "关闭",
     "EnUS": ""

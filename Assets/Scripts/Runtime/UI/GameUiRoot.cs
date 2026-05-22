@@ -4003,6 +4003,13 @@ namespace SuperTower.Runtime.UI
                 : reason;
         }
 
+        private string FormatRecruitReason(string reason)
+        {
+            return !string.IsNullOrWhiteSpace(reason) && reason.StartsWith("TXT_RECRUIT_", StringComparison.Ordinal)
+                ? Tr(reason)
+                : reason;
+        }
+
         private void BuildWorkbenchSlot(RectTransform parent, string title, string iconKey, string value)
         {
             var slot = CreatePanel(parent, "WorkbenchSlot", EmptyCardColor);

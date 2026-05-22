@@ -302,7 +302,7 @@ namespace SuperTower.Runtime.UI
             lastRecruitResult = result;
             if (!result.Success)
             {
-                AddLog("招募失败：" + result.Reason);
+                AddLog("招募失败：" + FormatRecruitReason(result.Reason));
                 return;
             }
 
@@ -318,7 +318,7 @@ namespace SuperTower.Runtime.UI
             lastRecruitResult = result;
             if (!result.Success)
             {
-                AddLog("心愿领取失败：" + result.Reason);
+                AddLog("心愿领取失败：" + FormatRecruitReason(result.Reason));
                 RefreshAll();
                 return;
             }
@@ -369,7 +369,7 @@ namespace SuperTower.Runtime.UI
                 AddIconImage(empty, "diamond", 52f);
                 var titleText = lastRecruitResult != null && !lastRecruitResult.Success ? "招募未完成" : "尚未进行本次招募";
                 var hintText = lastRecruitResult != null && !lastRecruitResult.Success
-                    ? "原因：" + lastRecruitResult.Reason
+                    ? "原因：" + FormatRecruitReason(lastRecruitResult.Reason)
                     : "选择单抽或十连后，获得角色会显示在这里";
                 AddText(empty, titleText, 28, FontStyle.Bold, TextColor, TextAnchor.MiddleCenter);
                 AddText(empty, hintText, 22, FontStyle.Normal, MutedTextColor, TextAnchor.MiddleCenter);

@@ -65,19 +65,19 @@ namespace SuperTower.Runtime.Recruit
         {
             if (state == null)
             {
-                return Fail("玩家状态为空");
+                return Fail("TXT_RECRUIT_ERROR_EMPTY_STATE");
             }
 
             if (state.RecruitWishProgress < WishTargetDraws)
             {
-                return Fail("心愿进度不足");
+                return Fail("TXT_RECRUIT_ERROR_WISH_PROGRESS_NOT_ENOUGH");
             }
 
             if (string.IsNullOrWhiteSpace(state.RecruitWishCharacterModelId)
                 || !store.CharacterModelById.TryGetValue(state.RecruitWishCharacterModelId, out var model)
                 || !IsWishCandidate(model))
             {
-                return Fail("未选择心愿角色");
+                return Fail("TXT_RECRUIT_ERROR_WISH_NOT_SELECTED");
             }
 
             if (state.Characters.Count + 1 > GetMaxCharacterBag())
@@ -85,7 +85,7 @@ namespace SuperTower.Runtime.Recruit
                 return new RecruitResult
                 {
                     Success = false,
-                    Reason = "角色背包空间不足",
+                    Reason = "TXT_RECRUIT_ERROR_CHARACTER_BAG_FULL",
                     CharacterBagFull = true,
                     WishProgress = state.RecruitWishProgress,
                 };
@@ -121,13 +121,13 @@ namespace SuperTower.Runtime.Recruit
         {
             if (state == null)
             {
-                return Fail("玩家状态为空");
+                return Fail("TXT_RECRUIT_ERROR_EMPTY_STATE");
             }
 
             var cost = drawCount >= 10 ? TenDrawCost : SingleDrawCost;
             if (state.Diamond < cost)
             {
-                return Fail("钻石不足");
+                return Fail("TXT_RECRUIT_ERROR_DIAMOND_NOT_ENOUGH");
             }
 
             if (state.Characters.Count + drawCount > GetMaxCharacterBag())
@@ -135,7 +135,7 @@ namespace SuperTower.Runtime.Recruit
                 return new RecruitResult
                 {
                     Success = false,
-                    Reason = "角色背包空间不足",
+                    Reason = "TXT_RECRUIT_ERROR_CHARACTER_BAG_FULL",
                     CharacterBagFull = true,
                     WishProgress = state.RecruitWishProgress,
                 };
