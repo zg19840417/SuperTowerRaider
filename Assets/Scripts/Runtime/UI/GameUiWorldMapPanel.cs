@@ -7,7 +7,7 @@ namespace SuperTower.Runtime.UI
     public sealed partial class GameUiRoot
     {
         private Sprite autoTowerWorldMapSprite;
-        private Sprite autoTowerWorldMapCloudSprite;
+        private Sprite autoTowerWorldMapFogSprite;
 
         private void BuildWorldMapModule(RectTransform parent, TowerStageRecord stage)
         {
@@ -24,6 +24,7 @@ namespace SuperTower.Runtime.UI
             mapFitter.aspectRatio = GetAutoTowerWorldMapAspectRatio();
 
             BuildAutoTowerWorldMapBackground(mapContent);
+            BuildAutoTowerWorldMapLockedFog(mapContent);
             BuildAutoTowerWorldMapTowerNodes(mapContent);
         }
 
@@ -112,6 +113,49 @@ namespace SuperTower.Runtime.UI
             }
         }
 
+        private void BuildAutoTowerWorldMapLockedFog(RectTransform parent)
+        {
+            if (runtime == null || runtime.Store == null || runtime.State == null)
+            {
+                return;
+            }
+
+            foreach (var tower in runtime.Store.AutoTowerDefinitions)
+            {
+                if (tower == null || runtime.AutoTowers.IsUnlocked(runtime.State, tower))
+                {
+                    continue;
+                }
+
+                BuildAutoTowerLockedFog(parent, tower);
+            }
+        }
+
+        private void BuildAutoTowerLockedFog(RectTransform parent, AutoTowerDefinitionRecord tower)
+        {
+            var anchor = ResolveAutoTowerMapAnchor(tower);
+            AddAutoTowerLockedFogLayer(parent, "LockedFogShadow_" + tower.Id, anchor, ResolveAutoTowerFogOffset(tower) + new Vector2(0f, -8f), ResolveAutoTowerFogSize(tower) * 1.08f, new Color(0.10f, 0.12f, 0.12f, 0.42f));
+            AddAutoTowerLockedFogLayer(parent, "LockedFog_" + tower.Id, anchor, ResolveAutoTowerFogOffset(tower), ResolveAutoTowerFogSize(tower), new Color(0.62f, 0.67f, 0.64f, 0.66f));
+            AddAutoTowerLockedFogLayer(parent, "LockedFogLight_" + tower.Id, anchor, ResolveAutoTowerFogOffset(tower) + new Vector2(-18f, 15f), ResolveAutoTowerFogSize(tower) * 0.72f, new Color(0.82f, 0.86f, 0.82f, 0.28f));
+        }
+
+        private void AddAutoTowerLockedFogLayer(RectTransform parent, string name, Vector2 anchor, Vector2 position, Vector2 size, Color color)
+        {
+            var fog = CreatePanel(parent, name, new Color(1f, 1f, 1f, 1f));
+            fog.anchorMin = anchor;
+            fog.anchorMax = anchor;
+            fog.pivot = new Vector2(0.5f, 0.5f);
+            fog.anchoredPosition = position;
+            fog.sizeDelta = size;
+
+            var image = fog.GetComponent<Image>();
+            image.sprite = LoadAutoTowerWorldMapFogSprite();
+            image.type = Image.Type.Simple;
+            image.preserveAspect = false;
+            image.color = color;
+            image.raycastTarget = false;
+        }
+
         private void BuildWorldMapTowerNode(RectTransform parent, AutoTowerDefinitionRecord tower)
         {
             var unlocked = runtime.AutoTowers.IsUnlocked(runtime.State, tower);
@@ -148,46 +192,17 @@ namespace SuperTower.Runtime.UI
             {
                 BuildAutoTowerCurrentMarker(node);
             }
+        }
 
-            if (!unlocked)
+        private Sprite LoadAutoTowerWorldMapFogSprite()
+        {
+            if (autoTowerWorldMapFogSprite != null)
             {
-                BuildAutoTowerLockedCloud(node);
-            }
-        }
-
-        private void BuildAutoTowerLockedCloud(RectTransform node)
-        {
-            AddAutoTowerLockedCloudLayer(node, "LockedCloudShadow", new Vector2(0f, -5f), new Vector2(174f, 116f), new Color(0.30f, 0.31f, 0.29f, 0.45f));
-            AddAutoTowerLockedCloudLayer(node, "LockedCloudMain", new Vector2(0f, 0f), new Vector2(186f, 124f), Color.white);
-            AddAutoTowerLockedCloudLayer(node, "LockedCloudHighlight", new Vector2(-14f, 11f), new Vector2(138f, 82f), new Color(1f, 1f, 1f, 0.62f));
-        }
-
-        private void AddAutoTowerLockedCloudLayer(RectTransform parent, string name, Vector2 position, Vector2 size, Color color)
-        {
-            var cloud = CreatePanel(parent, name, new Color(1f, 1f, 1f, 1f));
-            cloud.anchorMin = new Vector2(0.5f, 0.5f);
-            cloud.anchorMax = new Vector2(0.5f, 0.5f);
-            cloud.pivot = new Vector2(0.5f, 0.5f);
-            cloud.anchoredPosition = position;
-            cloud.sizeDelta = size;
-
-            var image = cloud.GetComponent<Image>();
-            image.sprite = LoadAutoTowerWorldMapCloudSprite();
-            image.type = Image.Type.Simple;
-            image.preserveAspect = false;
-            image.color = color;
-            image.raycastTarget = false;
-        }
-
-        private Sprite LoadAutoTowerWorldMapCloudSprite()
-        {
-            if (autoTowerWorldMapCloudSprite != null)
-            {
-                return autoTowerWorldMapCloudSprite;
+                return autoTowerWorldMapFogSprite;
             }
 
-            const int width = 32;
-            const int height = 20;
+            const int width = 56;
+            const int height = 34;
             var texture = new Texture2D(width, height, TextureFormat.RGBA32, false);
             texture.filterMode = FilterMode.Point;
             texture.wrapMode = TextureWrapMode.Clamp;
@@ -200,17 +215,19 @@ namespace SuperTower.Runtime.UI
                 }
             }
 
-            FillPixelCloudOval(texture, 2, 8, 11, 7, new Color(0.91f, 0.94f, 0.91f, 0.94f));
-            FillPixelCloudOval(texture, 8, 5, 13, 9, new Color(0.96f, 0.98f, 0.95f, 0.98f));
-            FillPixelCloudOval(texture, 17, 7, 12, 8, new Color(0.91f, 0.94f, 0.91f, 0.94f));
-            FillPixelCloudOval(texture, 5, 11, 24, 6, new Color(0.86f, 0.89f, 0.86f, 0.92f));
+            FillPixelFogOval(texture, 1, 9, 24, 14, new Color(1f, 1f, 1f, 0.68f));
+            FillPixelFogOval(texture, 12, 5, 28, 20, new Color(1f, 1f, 1f, 0.82f));
+            FillPixelFogOval(texture, 29, 8, 24, 15, new Color(1f, 1f, 1f, 0.72f));
+            FillPixelFogOval(texture, 6, 17, 42, 10, new Color(1f, 1f, 1f, 0.54f));
+            FillPixelFogOval(texture, 8, 4, 36, 8, new Color(1f, 1f, 1f, 0.42f));
+            DitherPixelFog(texture);
             texture.Apply(false, true);
 
-            autoTowerWorldMapCloudSprite = Sprite.Create(texture, new Rect(0, 0, width, height), new Vector2(0.5f, 0.5f), 100f);
-            return autoTowerWorldMapCloudSprite;
+            autoTowerWorldMapFogSprite = Sprite.Create(texture, new Rect(0, 0, width, height), new Vector2(0.5f, 0.5f), 100f);
+            return autoTowerWorldMapFogSprite;
         }
 
-        private static void FillPixelCloudOval(Texture2D texture, int left, int bottom, int width, int height, Color color)
+        private static void FillPixelFogOval(Texture2D texture, int left, int bottom, int width, int height, Color color)
         {
             var radiusX = width * 0.5f;
             var radiusY = height * 0.5f;
@@ -229,6 +246,75 @@ namespace SuperTower.Runtime.UI
                     }
                 }
             }
+        }
+
+        private static void DitherPixelFog(Texture2D texture)
+        {
+            for (var y = 0; y < texture.height; y++)
+            {
+                for (var x = 0; x < texture.width; x++)
+                {
+                    var color = texture.GetPixel(x, y);
+                    if (color.a <= 0f)
+                    {
+                        continue;
+                    }
+
+                    var pattern = (x * 7 + y * 11) % 9;
+                    color.a *= pattern < 2 ? 0.72f : 1f;
+                    texture.SetPixel(x, y, color);
+                }
+            }
+        }
+
+        private static Vector2 ResolveAutoTowerFogOffset(AutoTowerDefinitionRecord tower)
+        {
+            if (tower == null)
+            {
+                return Vector2.zero;
+            }
+
+            if (tower.Id == "tower_fire_dragon")
+            {
+                return new Vector2(0f, 18f);
+            }
+
+            if (tower.Id == "tower_wind_punisher")
+            {
+                return new Vector2(0f, 6f);
+            }
+
+            if (tower.Id == "tower_light_fortress")
+            {
+                return new Vector2(8f, 0f);
+            }
+
+            if (tower.Id == "tower_dark_necropolis")
+            {
+                return new Vector2(8f, -4f);
+            }
+
+            return Vector2.zero;
+        }
+
+        private static Vector2 ResolveAutoTowerFogSize(AutoTowerDefinitionRecord tower)
+        {
+            if (tower == null)
+            {
+                return new Vector2(270f, 170f);
+            }
+
+            if (tower.Id == "tower_fire_dragon" || tower.Id == "tower_wind_punisher")
+            {
+                return new Vector2(310f, 188f);
+            }
+
+            if (tower.Id == "tower_dark" || tower.Id == "tower_dark_necropolis")
+            {
+                return new Vector2(300f, 176f);
+            }
+
+            return new Vector2(270f, 164f);
         }
 
         private static Vector2 ResolveAutoTowerMapAnchor(AutoTowerDefinitionRecord tower)
