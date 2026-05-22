@@ -5704,6 +5704,12 @@ def main():
         ("PURPLE", "紫装", 2, 180),
         ("ORANGE", "橙装", 3, 500),
     ]
+    equipment_quality_level_offsets = {
+        "GREEN": 0,
+        "BLUE": 3,
+        "PURPLE": 5,
+        "ORANGE": 7,
+    }
     rune_slots = [
         ("Weapon", 1, "武器"),
         ("Top", 2, "上衣"),
@@ -5716,25 +5722,10 @@ def main():
     text_rows.append(["TXT_RESONANCE_NONE_NAME", "无", "", "装备兼容占位名称"])
     text_rows.append(["TXT_RESONANCE_NONE_DESC", "无额外效果。", "", "装备兼容占位描述"])
     text_rows.extend([
-        ["TXT_INSCRIPTION_CONDITION_PROFESSION_DEFENSE", "防御职业", "", "装备条件"],
-        ["TXT_INSCRIPTION_CONDITION_PROFESSION_ATTACK", "攻击职业", "", "装备条件"],
-        ["TXT_INSCRIPTION_CONDITION_PROFESSION_SUPPORT", "辅助职业", "", "装备条件"],
-        ["TXT_INSCRIPTION_CONDITION_ELEMENT_WATER", "水属性", "", "装备条件"],
-        ["TXT_INSCRIPTION_CONDITION_ELEMENT_FIRE", "火属性", "", "装备条件"],
-        ["TXT_INSCRIPTION_CONDITION_ELEMENT_WIND", "风属性", "", "装备条件"],
-        ["TXT_INSCRIPTION_CONDITION_ELEMENT_LIGHT", "光属性", "", "装备条件"],
-        ["TXT_INSCRIPTION_CONDITION_ELEMENT_DARK", "暗属性", "", "装备条件"],
-        ["TXT_INSCRIPTION_CONDITION_FAMILY_SUFFIX", "家族", "", "装备条件"],
-        ["TXT_INSCRIPTION_CONDITION_FALLBACK_PROFESSION", "指定职业", "", "装备条件"],
-        ["TXT_INSCRIPTION_CONDITION_FALLBACK_ELEMENT", "指定属性", "", "装备条件"],
-        ["TXT_INSCRIPTION_CONDITION_FALLBACK_FAMILY", "指定家族", "", "装备条件"],
-        ["TXT_INSCRIPTION_CONDITION_ACTIVE", "（已激活）", "", "装备条件"],
-        ["TXT_INSCRIPTION_CONDITION_INACTIVE", "（未激活）", "", "装备条件"],
         ["TXT_INSCRIPTION_AFFIX_COUNT_0", "基础装备", "", "装备属性数量"],
         ["TXT_INSCRIPTION_AFFIX_COUNT_1", "1条附加属性", "", "装备属性数量"],
         ["TXT_INSCRIPTION_AFFIX_COUNT_2", "2条附加属性", "", "装备属性数量"],
         ["TXT_INSCRIPTION_AFFIX_COUNT_3", "3条附加属性", "", "装备属性数量"],
-        ["TXT_INSCRIPTION_SPECIAL_SKILL_LEVEL_PLUS", "{0}：{1}技能等级 +{2}", "", "装备特效"],
         ["TXT_INSCRIPTION_OVERWRITE_BUTTON", "覆盖", "", "装备覆盖按钮"],
         ["TXT_INSCRIPTION_OVERWRITE_CONFIRM_TITLE", "确认覆盖", "", "装备覆盖确认标题"],
         ["TXT_INSCRIPTION_OVERWRITE_CONFIRM_MESSAGE", "更换后，当前装备不会回到背包内，而是直接消失。", "", "装备覆盖确认提示"],
@@ -5834,24 +5825,33 @@ def main():
 
     def equipment_base_values(profession_id, tier):
         total = equipment_base_total_for_tier(tier)
+        hp_point_value = hp_attribute_point_value_for_level(tier)
         for item in equipment_professions:
             if item[0] == profession_id:
-                return int(round(total * item[2])), int(round(total * item[3]))
-        return int(round(total * 0.5)), int(round(total * 0.5))
+                hp_points = total * item[2]
+                atk_points = total * item[3]
+                return int(round(hp_points * hp_point_value)), int(round(atk_points))
+        hp_points = total * 0.5
+        atk_points = total * 0.5
+        return int(round(hp_points * hp_point_value)), int(round(atk_points))
 
-    def append_inscription_template(profession_id, profession_name, tier, slot_id, slot_number, slot_name, quality_id, sell_gold):
+    def equipment_display_tier(base_tier, quality_id):
+        return base_tier + equipment_quality_level_offsets.get(quality_id, 0)
+
+    def append_inscription_template(profession_id, profession_name, base_tier, slot_id, slot_number, slot_name, quality_id, sell_gold):
+        tier = equipment_display_tier(base_tier, quality_id)
         book_id = f"book_{profession_id.lower()}_t{tier}_{slot_id.lower()}_{quality_id.lower()}"
         upper = book_id.upper()
         base_hp, base_atk = equipment_base_values(profession_id, tier)
         sub_pool = ",".join(equipment_extra_stat_pool_by_profession.get(profession_id, equipment_extra_stat_pool_by_profession["Support"]))
         text_rows.append([f"TXT_{upper}_NAME", f"{tier}级{profession_name}{slot_name}", "", "装备名称"])
-        text_rows.append([f"TXT_{upper}_DESC", f"{profession_name}职业通用的{tier}级{slot_name}装备，穿齐目标等级段6件装备可满足突破条件。", "", "装备描述"])
+        text_rows.append([f"TXT_{upper}_DESC", f"{profession_name}职业通用的{tier}级{slot_name}装备，归属{base_tier}级目标装备段，穿齐目标等级段6件装备可满足突破条件。", "", "装备描述"])
         sheets["InscriptionBook"].append([
             book_id, profession_id, str(tier), slot_id, "resonance_none", f"TXT_{upper}_NAME", f"TXT_{upper}_DESC", quality_id,
-            "", slot_number, "EquipmentBase", base_hp, base_atk, sub_pool, max(0, min(3, quality_order_for_inscription[quality_id] - 1)), sell_gold, f"icon_{book_id}", "true", "新装备模板；FamilyId存职业，Tier存等级段，MainMin/MainMax存基础生命/攻击",
+            "", slot_number, "EquipmentBase", base_hp, base_atk, sub_pool, max(0, min(3, quality_order_for_inscription[quality_id] - 1)), sell_gold, f"icon_{book_id}", "true", f"新装备模板；FamilyId存职业，Tier存实际装备等级，基础目标等级段={base_tier}，MainMin/MainMax存基础生命/攻击",
         ])
 
-        key = (profession_id, quality_id, tier)
+        key = (profession_id, quality_id, base_tier)
         book_ids_by_profession_quality_tier.setdefault(key, []).append(book_id)
 
     for profession_id, profession_name, _, _ in equipment_professions:
