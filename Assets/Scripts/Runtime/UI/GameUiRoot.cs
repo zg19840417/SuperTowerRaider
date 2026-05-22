@@ -7,7 +7,6 @@ using SuperTower.Runtime;
 using SuperTower.Runtime.Battle;
 using SuperTower.Runtime.Characters;
 using SuperTower.Runtime.Data;
-using SuperTower.Runtime.Dungeons;
 using SuperTower.Runtime.Events;
 using SuperTower.Runtime.Inventory;
 using SuperTower.Runtime.Player;
@@ -142,15 +141,6 @@ namespace SuperTower.Runtime.UI
             public bool TargetsGameArea { get; }
         }
 
-        private enum AdventureView
-        {
-            Map,
-            TowerChapterList,
-            TowerPrepare,
-            DungeonPrepare,
-            Territory
-        }
-
         private enum BagView
         {
             Equipment,
@@ -191,22 +181,6 @@ namespace SuperTower.Runtime.UI
             public int NameFontSize { get; }
             public int NameMinFontSize { get; }
             public RectOffset GridPadding { get; }
-        }
-
-        private sealed class DungeonRewardItemView
-        {
-            public readonly string Label;
-            public readonly string IconKey;
-            public readonly Color Color;
-            public readonly string CountText;
-
-            public DungeonRewardItemView(string label, string iconKey, Color color, string countText)
-            {
-                Label = label;
-                IconKey = iconKey;
-                Color = color;
-                CountText = countText;
-            }
         }
 
         private static readonly Color BackgroundColor = new Color(0.075f, 0.055f, 0.04f, 1f);
@@ -556,9 +530,6 @@ namespace SuperTower.Runtime.UI
         private bool lastBattleWasBoss;
         private bool battleStatsPanelVisible;
         private bool dungeonBattlePlaying;
-        private bool dungeonStopRequested;
-        private bool dungeonResultCountdownActive;
-        private float dungeonResultCountdownRemaining;
         private Coroutine dungeonBattleCoroutine;
         private Coroutine worldMapMoveCoroutine;
         private Coroutine worldMapTowerCoroutine;
@@ -621,11 +592,6 @@ namespace SuperTower.Runtime.UI
         private string firstFusionMaterialId;
         private string secondFusionMaterialId;
         private RecruitResult lastRecruitResult;
-        private string selectedDungeonId = "dungeon_ancient_rock_throne";
-        private AdventureView selectedAdventureView = AdventureView.Map;
-        private int selectedDungeonStage = 1;
-        private DungeonRunResult lastDungeonRunResult;
-        private TowerStageRunResult lastTowerStageRunResult;
         private EventRunResult lastEventRunResult;
         private string selectedEventId = string.Empty;
         private readonly List<string> selectedEventTeamCharacterIds = new List<string>();
@@ -698,7 +664,6 @@ namespace SuperTower.Runtime.UI
                     break;
                 case "dungeon":
                     activePanel = MainPanel.Dungeon;
-                    selectedAdventureView = AdventureView.Map;
                     RefreshAll();
                     break;
                 case "codex":
@@ -2100,7 +2065,6 @@ namespace SuperTower.Runtime.UI
                 return;
             }
 
-            CancelDungeonResultCountdown();
             if (panel == MainPanel.Codex && activePanel != MainPanel.Codex)
             {
                 ResetCodexScrollPosition();
@@ -2382,11 +2346,7 @@ namespace SuperTower.Runtime.UI
             {
                 BuildBattleStatsPanel(battleStatsPanelHost);
             }
-            else if (!TryBuildBattleCharacterDetailPanel(battleStatsPanelHost) && lastDungeonRunResult != null)
-            {
-                BuildDungeonLootPanel(battleStatsPanelHost, lastDungeonRunResult);
-            }
-            else if (ShouldShowTowerBottomWorldMap())
+            else if (!TryBuildBattleCharacterDetailPanel(battleStatsPanelHost) && ShouldShowTowerBottomWorldMap())
             {
                 var stage = runtime.GetCurrentAutoTowerStage();
                 BuildWorldMapModule(battleStatsPanelHost, stage);
@@ -4484,7 +4444,6 @@ namespace SuperTower.Runtime.UI
 
             button.onClick.AddListener(delegate
             {
-                CancelDungeonResultCountdown();
                 PlayButtonPressFeedback(button);
                 if (onClick != null)
                 {
@@ -5309,7 +5268,6 @@ namespace SuperTower.Runtime.UI
         private void Update()
         {
             UpdateNextTowerStageHintTimer();
-            UpdateDungeonResultCountdown();
         }
 
         private IEnumerator ShowBattleHudNotice(string message, RewardResult rewards, float seconds)
