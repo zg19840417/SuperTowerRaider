@@ -1374,11 +1374,18 @@ namespace SuperTower.Runtime.UI
             else
             {
                 AddIconImage(ticket, "gold", 20f);
-                var costText = AddText(ticket, GameUiDisplayRules.FormatLargeNumber(cost) + " +" + FormatStackableItemName(materialId) + "×" + materialCost, 18, FontStyle.Bold, canAfford ? TextColor : LockedTextColor(), TextAnchor.MiddleLeft);
+                var costText = AddText(ticket, GameUiDisplayRules.FormatLargeNumber(cost), 18, FontStyle.Bold, runtime.State.Gold >= cost ? TextColor : LockedTextColor(), TextAnchor.MiddleLeft);
                 costText.horizontalOverflow = HorizontalWrapMode.Overflow;
                 costText.verticalOverflow = VerticalWrapMode.Truncate;
-                SetLayout(costText.rectTransform, 162f, 28f, 0f, 0f);
+                SetLayout(costText.rectTransform, 74f, 28f, 0f, 0f);
                 AddTextOutline(costText);
+
+                AddIconImage(ticket, ResolveStackableItemIconKey(materialId), 20f);
+                var materialText = AddText(ticket, GameUiDisplayRules.FormatLargeNumber(materialCost), 18, FontStyle.Bold, canAffordMaterial ? TextColor : LockedTextColor(), TextAnchor.MiddleLeft);
+                materialText.horizontalOverflow = HorizontalWrapMode.Overflow;
+                materialText.verticalOverflow = VerticalWrapMode.Truncate;
+                SetLayout(materialText.rectTransform, 54f, 28f, 0f, 0f);
+                AddTextOutline(materialText);
             }
 
             var labelText = AddText(buttonRect, maxed ? "已达上限" : "升级", 28, FontStyle.Bold, TextColor, TextAnchor.MiddleCenter);

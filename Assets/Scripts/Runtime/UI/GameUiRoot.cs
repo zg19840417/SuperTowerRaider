@@ -772,6 +772,7 @@ namespace SuperTower.Runtime.UI
             icons["element_wind"] = GameUiSpriteFactory.CreateElementIconSprite("Wind");
             icons["element_light"] = GameUiSpriteFactory.CreateElementIconSprite("Light");
             icons["element_dark"] = GameUiSpriteFactory.CreateElementIconSprite("Dark");
+            AddCurrencyIcons();
             icons["profession_defense"] = GameUiSpriteFactory.CreateProfessionIconSprite("Defense");
             icons["profession_attack"] = GameUiSpriteFactory.CreateProfessionIconSprite("Attack");
             icons["profession_support"] = GameUiSpriteFactory.CreateProfessionIconSprite("Support");
@@ -785,6 +786,15 @@ namespace SuperTower.Runtime.UI
             icons["legion"] = GameUiSpriteFactory.CreateTowerFlagSprite();
             AddPartIcons();
             LoadBattleEffectFrames();
+        }
+
+        private void AddCurrencyIcons()
+        {
+            icons["currency_water_dew"] = GameUiSpriteFactory.CreateElementIconSprite("Water");
+            icons["currency_fire_seed"] = GameUiSpriteFactory.CreateElementIconSprite("Fire");
+            icons["currency_wind_leaf"] = GameUiSpriteFactory.CreateElementIconSprite("Wind");
+            icons["currency_light_sunlight"] = GameUiSpriteFactory.CreateElementIconSprite("Light");
+            icons["currency_dark_energy"] = GameUiSpriteFactory.CreateElementIconSprite("Dark");
         }
 
         private void AddIcon(string key, string resourceName)
@@ -10007,6 +10017,29 @@ namespace SuperTower.Runtime.UI
             }
 
             return string.IsNullOrWhiteSpace(itemId) ? "-" : itemId;
+        }
+
+        private string ResolveStackableItemIconKey(string itemId)
+        {
+            if (runtime != null
+                && runtime.Store != null
+                && !string.IsNullOrWhiteSpace(itemId)
+                && runtime.Store.StackableItemDefinitionById.TryGetValue(itemId, out var item)
+                && item != null)
+            {
+                if (!string.IsNullOrWhiteSpace(item.IconId) && icons.ContainsKey(item.IconId))
+                {
+                    return item.IconId;
+                }
+
+                var elementIconKey = ElementIconKey(item.Element);
+                if (!string.IsNullOrWhiteSpace(elementIconKey) && icons.ContainsKey(elementIconKey))
+                {
+                    return elementIconKey;
+                }
+            }
+
+            return "bag";
         }
 
         private int GetStackableItemCount(string itemId)
