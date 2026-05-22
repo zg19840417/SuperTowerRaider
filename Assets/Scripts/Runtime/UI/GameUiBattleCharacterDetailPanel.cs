@@ -134,7 +134,7 @@ namespace SuperTower.Runtime.UI
             }
 
             SaveGameSilently();
-            AddLog("已刷新印记槽状态", false);
+            AddLog("已刷新装备栏位状态", false);
             RefreshAll();
         }
 

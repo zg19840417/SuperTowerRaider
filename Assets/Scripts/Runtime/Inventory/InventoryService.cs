@@ -29,7 +29,7 @@ namespace SuperTower.Runtime.Inventory
             var inscription = FindInscription(state, inscriptionInstanceId);
             if (inscription == null)
             {
-                return Fail("印记不存在");
+                return Fail("装备不存在");
             }
 
             var gold = 0;
@@ -53,7 +53,7 @@ namespace SuperTower.Runtime.Inventory
             var inscription = FindInscription(state, inscriptionInstanceId);
             if (inscription == null)
             {
-                return Fail("印记不存在");
+                return Fail("装备不存在");
             }
 
             var character = FindCharacter(state, characterInstanceId);
@@ -80,7 +80,7 @@ namespace SuperTower.Runtime.Inventory
 
             if (unlocked.Count == 0)
             {
-                return Fail("该角色没有可用印记槽");
+                return Fail("该角色没有可用装备栏位");
             }
 
             var selected = PickWeightedSlot(unlocked);
@@ -137,7 +137,7 @@ namespace SuperTower.Runtime.Inventory
             var inscription = FindInscription(state, inscriptionInstanceId);
             if (inscription == null)
             {
-                return Fail("印记不存在");
+                return Fail("装备不存在");
             }
 
             var character = FindCharacter(state, characterInstanceId);
@@ -150,18 +150,18 @@ namespace SuperTower.Runtime.Inventory
             var selected = FindInscriptionSlot(character, slotIndex);
             if (selected == null)
             {
-                return Fail("印记槽不存在");
+                return Fail("装备栏位不存在");
             }
 
             selected.SlotType = CharacterSkillService.GetInscriptionSlotType(character.Profession, selected.SlotIndex);
             if (!selected.Unlocked)
             {
-                return Fail("印记槽尚未解锁");
+                return Fail("装备栏位尚未解锁");
             }
 
             if (!CanWriteToSlot(inscription.InscriptionType, selected.SlotType))
             {
-                return Fail("印记类型不匹配");
+                return Fail("装备类型不匹配");
             }
 
             var replaced = !string.IsNullOrWhiteSpace(selected.InscriptionInstanceId);
