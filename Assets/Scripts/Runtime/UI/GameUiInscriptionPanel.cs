@@ -762,6 +762,22 @@ namespace SuperTower.Runtime.UI
             return string.IsNullOrWhiteSpace(inscription?.QualityId) ? "GREEN" : inscription.QualityId;
         }
 
+        private string FormatInscriptionLandingSlots(CharacterInstance character, string inscriptionInstanceId)
+        {
+            var slots = GetInscriptionLandingSlotIndexes(character, inscriptionInstanceId);
+            if (string.IsNullOrWhiteSpace(inscriptionInstanceId))
+            {
+                return string.Empty;
+            }
+
+            if (slots.Count == 0)
+            {
+                return Tr("TXT_INVENTORY_ERROR_NO_AVAILABLE_SLOT");
+            }
+
+            return string.Join("/", slots);
+        }
+
         private string FormatInscriptionName(string inscriptionInstanceId)
         {
             var inscription = FindBagInscription(inscriptionInstanceId);

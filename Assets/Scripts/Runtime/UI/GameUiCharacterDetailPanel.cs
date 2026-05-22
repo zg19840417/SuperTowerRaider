@@ -2900,21 +2900,46 @@ namespace SuperTower.Runtime.UI
                 return false;
             }
 
-            var tier = ResolveEquipmentTier(record);
+            var tier = InventoryService.ResolveEquipmentRequirementTier(record);
             var allowedTier = Math.Max(
                 InventoryService.ResolveCurrentEquipmentTier(character.Level),
                 InventoryService.ResolveBreakthroughEquipmentTier(character.Level));
             return tier <= allowedTier;
         }
 
-        private static int ResolveEquipmentTier(InscriptionBookRecord record)
+        private List<string> GetInscriptionLandingSlotIndexes(CharacterInstance character, string inscriptionInstanceId)
         {
-            if (record == null || !int.TryParse(record.Tier, out var tier))
+            var result = new List<string>();
+            if (runtime == null
+                || runtime.State == null
+                || character == null
+                || string.IsNullOrWhiteSpace(inscriptionInstanceId))
             {
-                return 1;
+                return result;
             }
 
-            return Math.Max(1, tier);
+            var inscription = runtime.State.Inscriptions.Find(item => item != null && item.InstanceId == inscriptionInstanceId);
+            if (!CanInscriptionEquipToCharacter(inscription, character))
+            {
+                return result;
+            }
+
+            character.EnsureInscriptionSlots();
+            foreach (var slot in character.InscriptionSlots)
+            {
+                if (slot == null || slot.SlotIndex < 1 || slot.SlotIndex > 6)
+                {
+                    continue;
+                }
+
+                slot.SlotType = CharacterSkillService.GetInscriptionSlotType(character.Profession, slot.SlotIndex);
+                if (InventoryService.CanWriteToSlot(inscription.InscriptionType, slot.SlotType))
+                {
+                    result.Add(slot.SlotIndex.ToString());
+                }
+            }
+
+            return result;
         }
 
         private void SortRecommendedInscriptionCandidates(List<InscriptionInstance> inscriptions, CharacterInstance character)

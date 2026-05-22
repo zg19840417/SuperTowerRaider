@@ -684,7 +684,7 @@ namespace SuperTower.Runtime.Inventory
 
             var allowedTier = Math.Max(ResolveCurrentEquipmentTier(character.Level), ResolveBreakthroughEquipmentTier(character.Level));
             return store.InscriptionBookById.TryGetValue(inscription.TemplateId, out var record)
-                && ResolveEquipmentTier(record) <= allowedTier;
+                && ResolveEquipmentRequirementTier(record) <= allowedTier;
         }
 
         public bool HasFullEquipmentTier(CharacterInstance character, int tier)
@@ -702,7 +702,7 @@ namespace SuperTower.Runtime.Inventory
                     || string.IsNullOrWhiteSpace(slot.TemplateId)
                     || !string.Equals(slot.FamilyId, character.Profession, StringComparison.Ordinal)
                     || !store.InscriptionBookById.TryGetValue(slot.TemplateId, out var record)
-                    || ResolveEquipmentTier(record) < tier)
+                    || ResolveEquipmentRequirementTier(record) < tier)
                 {
                     return false;
                 }
@@ -736,6 +736,23 @@ namespace SuperTower.Runtime.Inventory
             }
 
             return Math.Max(1, tier);
+        }
+
+        public static int ResolveEquipmentRequirementTier(InscriptionBookRecord record)
+        {
+            var tier = ResolveEquipmentTier(record);
+            return Math.Max(1, tier - EquipmentQualityLevelOffset(record?.QualityId));
+        }
+
+        private static int EquipmentQualityLevelOffset(string qualityId)
+        {
+            switch (qualityId)
+            {
+                case "BLUE": return 3;
+                case "PURPLE": return 5;
+                case "ORANGE": return 7;
+                default: return 0;
+            }
         }
 
         private EquipmentRecycleResult RecycleEquippedInscription(PlayerRuntimeState state, InscriptionSlotState slot)
