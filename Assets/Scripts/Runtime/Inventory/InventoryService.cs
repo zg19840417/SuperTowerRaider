@@ -35,7 +35,7 @@ namespace SuperTower.Runtime.Inventory
             var gold = 0;
             if (store.InscriptionBookById.TryGetValue(inscription.TemplateId, out var record))
             {
-                gold = Math.Max(0, record.SellGold);
+                gold = CalculateEquipmentRecycleGold(record);
             }
 
             state.Inscriptions.Remove(inscription);
@@ -72,7 +72,9 @@ namespace SuperTower.Runtime.Inventory
                 }
 
                 slot.SlotType = CharacterSkillService.GetInscriptionSlotType(character.Profession, slot.SlotIndex);
-                if (slot.Unlocked && CanWriteToSlot(inscription.InscriptionType, slot.SlotType))
+                if (slot.SlotIndex >= 1
+                    && slot.SlotIndex <= 6
+                    && CanWriteToSlot(inscription.InscriptionType, slot.SlotType))
                 {
                     unlocked.Add(slot);
                 }
@@ -84,7 +86,13 @@ namespace SuperTower.Runtime.Inventory
             }
 
             var selected = PickWeightedSlot(unlocked);
+            if (!CanEquipByProfession(character, inscription) || !CanEquipByTier(character, inscription))
+            {
+                return Fail("TXT_INVENTORY_ERROR_TYPE_MISMATCH");
+            }
+
             var replaced = !string.IsNullOrWhiteSpace(selected.InscriptionInstanceId);
+            var recycle = RecycleEquippedInscription(state, selected);
 
             selected.InscriptionInstanceId = inscription.InstanceId;
             selected.TemplateId = inscription.TemplateId;
@@ -124,6 +132,9 @@ namespace SuperTower.Runtime.Inventory
                 AppliedInscriptionInstanceId = inscription.InstanceId,
                 SlotIndex = selected.SlotIndex,
                 ReplacedExistingInscription = replaced,
+                GoldChanged = recycle.Gold,
+                FragmentItemId = recycle.FragmentItemId,
+                FragmentChanged = recycle.FragmentCount,
             };
         }
 
@@ -154,17 +165,18 @@ namespace SuperTower.Runtime.Inventory
             }
 
             selected.SlotType = CharacterSkillService.GetInscriptionSlotType(character.Profession, selected.SlotIndex);
-            if (!selected.Unlocked)
-            {
-                return Fail("TXT_INVENTORY_ERROR_SLOT_LOCKED");
-            }
-
             if (!CanWriteToSlot(inscription.InscriptionType, selected.SlotType))
             {
                 return Fail("TXT_INVENTORY_ERROR_TYPE_MISMATCH");
             }
 
+            if (!CanEquipByProfession(character, inscription) || !CanEquipByTier(character, inscription))
+            {
+                return Fail("TXT_INVENTORY_ERROR_TYPE_MISMATCH");
+            }
+
             var replaced = !string.IsNullOrWhiteSpace(selected.InscriptionInstanceId);
+            var recycle = RecycleEquippedInscription(state, selected);
             ApplyInscriptionToSlot(selected, inscription);
             state.Inscriptions.Remove(inscription);
             attributeCalculator.RefreshRating(character);
@@ -175,6 +187,9 @@ namespace SuperTower.Runtime.Inventory
                 AppliedInscriptionInstanceId = inscription.InstanceId,
                 SlotIndex = selected.SlotIndex,
                 ReplacedExistingInscription = replaced,
+                GoldChanged = recycle.Gold,
+                FragmentItemId = recycle.FragmentItemId,
+                FragmentChanged = recycle.FragmentCount,
             };
         }
 
@@ -185,59 +200,7 @@ namespace SuperTower.Runtime.Inventory
                 return Fail("TXT_INVENTORY_ERROR_EMPTY_STATE");
             }
 
-            InscriptionInstance bagInscription = null;
-            InscriptionSlotState equippedSlot = null;
-            CharacterInstance character = null;
-            if (!string.IsNullOrWhiteSpace(characterInstanceId) && slotIndex > 0)
-            {
-                character = FindCharacter(state, characterInstanceId);
-                equippedSlot = FindInscriptionSlot(character, slotIndex);
-            }
-            else
-            {
-                bagInscription = FindInscription(state, inscriptionInstanceId);
-            }
-
-            var currentLevel = bagInscription != null ? bagInscription.UpgradeLevel : equippedSlot != null ? equippedSlot.UpgradeLevel : 0;
-            if (bagInscription == null && equippedSlot == null)
-            {
-                return Fail("TXT_INVENTORY_ERROR_EQUIPMENT_NOT_FOUND");
-            }
-
-            if (currentLevel >= 15)
-            {
-                return Fail("TXT_INVENTORY_ERROR_UPGRADE_MAX");
-            }
-
-            var qualityId = bagInscription != null ? bagInscription.QualityId : equippedSlot.QualityId;
-            var cost = CalculateRuneUpgradeGoldCost(qualityId, currentLevel + 1);
-            if (state.Gold < cost)
-            {
-                return Fail("TXT_INVENTORY_ERROR_GOLD_NOT_ENOUGH");
-            }
-
-            state.Gold -= cost;
-            if (bagInscription != null)
-            {
-                UpgradeInscriptionInstance(bagInscription);
-            }
-            else
-            {
-                UpgradeEquippedInscription(equippedSlot);
-                if (character != null)
-                {
-                    attributeCalculator.RefreshRating(character);
-                }
-            }
-
-            return new InventoryOperationResult
-            {
-                Success = true,
-                GoldChanged = -cost,
-                AppliedInscriptionInstanceId = inscriptionInstanceId,
-                SlotIndex = slotIndex,
-                UpgradeLevel = currentLevel + 1,
-            };
+            return Fail("TXT_INVENTORY_ERROR_UPGRADE_DISABLED");
         }
 
         public InscriptionInstance CreateInscriptionInstance(PlayerRuntimeState state, InscriptionBookRecord template)
@@ -259,9 +222,9 @@ namespace SuperTower.Runtime.Inventory
                 FamilyId = template.FamilyId,
                 InscriptionType = template.InscriptionType,
                 QualityId = template.QualityId,
-                MainStat = ResolveMainAffixStat(template),
-                MainValue = 0f,
-                MainTier = string.Empty,
+                MainStat = "HpFlat",
+                MainValue = Math.Max(0f, template.MainMin),
+                MainTier = "BASE",
                 SubStat1 = string.Empty,
                 SubValue1 = 0f,
                 SubTier1 = string.Empty,
@@ -280,7 +243,6 @@ namespace SuperTower.Runtime.Inventory
             };
 
             RollStructuredAffixes(template, inscription);
-            RollConditionAndSpecialEffect(template, inscription);
             return inscription;
         }
 
@@ -291,223 +253,34 @@ namespace SuperTower.Runtime.Inventory
                 return;
             }
 
-            var quality = template.QualityId ?? string.Empty;
-            var rolledMain = RollBaseAffixValue(quality, inscription.MainStat);
-            inscription.MainValue = rolledMain.Value;
-            inscription.MainTier = "MAIN";
+            inscription.MainStat = "HpFlat";
+            inscription.MainValue = Math.Max(0f, template.MainMin);
+            inscription.MainTier = "BASE";
+            SetSubStat(inscription, 1, "AtkFlat", Math.Max(0f, template.MainMax), "BASE");
 
+            var quality = template.QualityId ?? string.Empty;
             var affixCount = AdditionalAffixCount(quality);
             if (affixCount >= 1)
             {
-                var stat = RollAffixFromPool(GetAffixPool(template.SlotNumber, "Global"));
+                var stat = RollAffixFromPool(ParseAffixPool(template.SubStatPool));
                 var rolled = RollInscriptionStatValue(quality, stat);
-                SetSubStat(inscription, 1, stat, rolled.Value, CombineAffixTierAndScope(rolled.Tier, "Global"));
+                SetSubStat(inscription, 2, stat, rolled.Value, rolled.Tier);
             }
 
             if (affixCount >= 2)
             {
-                var profession = RollProfession();
-                var stat = RollAffixFromPool(GetAffixPool(template.SlotNumber, "Profession"));
+                var stat = RollAffixFromPool(ParseAffixPool(template.SubStatPool));
                 var rolled = RollInscriptionStatValue(quality, stat);
-                SetSubStat(inscription, 2, stat, rolled.Value, CombineAffixTierAndScope(rolled.Tier, "Profession:" + profession));
+                SetSubStat(inscription, 3, stat, rolled.Value, rolled.Tier);
             }
 
             if (affixCount >= 3)
             {
-                var element = RollElement();
-                var stat = RollAffixFromPool(GetAffixPool(template.SlotNumber, "Element"));
+                var stat = RollAffixFromPool(ParseAffixPool(template.SubStatPool));
                 var rolled = RollInscriptionStatValue(quality, stat);
-                SetSubStat(inscription, 3, stat, rolled.Value, CombineAffixTierAndScope(rolled.Tier, "Element:" + element));
+                SetSubStat(inscription, 4, stat, rolled.Value, rolled.Tier);
             }
         }
-
-        private void RollConditionAndSpecialEffect(InscriptionBookRecord template, InscriptionInstance inscription)
-        {
-            if (template == null || inscription == null || !string.Equals(template.QualityId, "UR", StringComparison.Ordinal))
-            {
-                return;
-            }
-
-            var skillIndex = SkillIndexForSlot(template.SlotNumber);
-            if (skillIndex <= 0)
-            {
-                return;
-            }
-
-            var familyId = RollFamilyForUrSlot(template.SlotNumber, skillIndex);
-            if (string.IsNullOrWhiteSpace(familyId))
-            {
-                familyId = RollPlayerFamilyId();
-            }
-
-            if (string.IsNullOrWhiteSpace(familyId))
-            {
-                return;
-            }
-
-            inscription.BonusConditionType = "Family";
-            inscription.BonusConditionValue = familyId;
-            inscription.SpecialEffectId = "Skill" + skillIndex + "LevelPlus";
-            inscription.SpecialEffectValue = 1f;
-        }
-
-        private string RollPlayerFamilyId()
-        {
-            var candidates = new List<string>();
-            foreach (var model in store.CharacterModels)
-            {
-                if (model == null || !model.Enabled || !model.PlayerObtainable || model.IsMonster)
-                {
-                    continue;
-                }
-
-                var familyId = FamilyPrestigeService.GetFamilyId(model.Id);
-                if (!string.IsNullOrWhiteSpace(familyId) && !candidates.Contains(familyId))
-                {
-                    candidates.Add(familyId);
-                }
-            }
-
-            return candidates.Count == 0 ? string.Empty : candidates[random.Next(candidates.Count)];
-        }
-
-        private string RollFamilyForUrSlot(int slotNumber, int skillIndex)
-        {
-            var candidates = new List<string>();
-            foreach (var model in store.CharacterModels)
-            {
-                if (model == null || !model.Enabled || !model.PlayerObtainable || model.IsMonster)
-                {
-                    continue;
-                }
-
-                var familyId = FamilyPrestigeService.GetFamilyId(model.Id);
-                if (string.IsNullOrWhiteSpace(familyId) || candidates.Contains(familyId))
-                {
-                    continue;
-                }
-
-                if (GetFixedUrSkillSlotForFamily(familyId, skillIndex) == slotNumber)
-                {
-                    candidates.Add(familyId);
-                }
-            }
-
-            return candidates.Count == 0 ? string.Empty : candidates[random.Next(candidates.Count)];
-        }
-
-        public static int GetFixedUrSkillSlotForFamily(string familyId, int skillIndex)
-        {
-            var first = skillIndex <= 1 ? 1 : skillIndex == 2 ? 3 : 5;
-            var second = first + 1;
-            var hash = 17;
-            var text = (familyId ?? string.Empty) + "#" + skillIndex;
-            for (var i = 0; i < text.Length; i++)
-            {
-                hash = hash * 31 + text[i];
-            }
-
-            return (hash & 1) == 0 ? first : second;
-        }
-
-        private static int SkillIndexForSlot(int slotNumber)
-        {
-            if (slotNumber <= 2) return 1;
-            if (slotNumber <= 4) return 2;
-            return slotNumber <= 6 ? 3 : 0;
-        }
-
-        private static string ResolveMainAffixStat(InscriptionBookRecord template)
-        {
-            if (template == null)
-            {
-                return "AtkPercent";
-            }
-
-            if (!string.IsNullOrWhiteSpace(template.MainStat))
-            {
-                return template.MainStat;
-            }
-
-            return RollMainStatForSlot(template.SlotNumber);
-        }
-
-        private string RollSecondaryAffixStat(List<string> usedStats)
-        {
-            var pool = new List<string>
-            {
-                "HpPercent",
-                "AtkPercent",
-                "SpdFlat",
-                "CritRate",
-                "CritDamage",
-                "Accuracy",
-                "Resistance",
-            };
-
-            if (usedStats != null)
-            {
-                pool.RemoveAll(stat => usedStats.Contains(stat));
-            }
-
-            return pool.Count == 0 ? "AtkPercent" : pool[random.Next(pool.Count)];
-        }
-
-        private static IReadOnlyList<string> GetAffixPool(int slotNumber, string scope)
-        {
-            var group = slotNumber <= 2 ? 1 : slotNumber <= 4 ? 3 : 5;
-            if (group == 1)
-            {
-                if (scope == "Profession") return new[] { "Resistance", "CritDamage", "HpPercent", "AtkPercent" };
-                if (scope == "Element") return new[] { "Resistance", "CritDamage", "HpPercent", "AtkPercent", "ElementAdvantage" };
-                return new[] { "HpPercent", "AtkPercent" };
-            }
-
-            if (group == 3)
-            {
-                if (scope == "Profession") return new[] { "CritRate", "CritDamage", "AtkPercent", "SpdFlat" };
-                if (scope == "Element") return new[] { "CritRate", "CritDamage", "AtkPercent", "SpdFlat", "ElementAdvantage" };
-                return new[] { "AtkPercent", "SpdFlat" };
-            }
-
-            if (scope == "Profession") return new[] { "Accuracy", "CritDamage", "SpdFlat", "HpPercent" };
-            if (scope == "Element") return new[] { "Accuracy", "CritDamage", "SpdFlat", "HpPercent", "ElementAdvantage" };
-            return new[] { "SpdFlat", "HpPercent" };
-        }
-
-        private string RollAffixFromPool(IReadOnlyList<string> pool)
-        {
-            return pool == null || pool.Count == 0 ? "HpPercent" : pool[random.Next(pool.Count)];
-        }
-
-        private string RollProfession()
-        {
-            var values = new[] { "Defense", "Attack", "Support" };
-            return values[random.Next(values.Length)];
-        }
-
-        private string RollElement()
-        {
-            var values = new[]
-            {
-                RuntimeGameRules.ElementWater,
-                RuntimeGameRules.ElementFire,
-                RuntimeGameRules.ElementWind,
-                RuntimeGameRules.ElementLight,
-                RuntimeGameRules.ElementDark,
-            };
-            return values[random.Next(values.Length)];
-        }
-
-        private static string RollMainStatForSlot(int slotNumber)
-        {
-            switch (slotNumber)
-            {
-                case 1: return "AtkPercent";
-                case 3: return "HpPercent";
-                case 5: return "HpPercent";
-                default: return "AtkPercent";
-            }
         }
 
         private InscriptionSlotState PickWeightedSlot(List<InscriptionSlotState> slots)
@@ -624,71 +397,17 @@ namespace SuperTower.Runtime.Inventory
 
         private (float Value, string Tier) RollInscriptionStatValue(string qualityId, string stat)
         {
-            var range = RollInscriptionTierRange(qualityId, stat);
-            if (stat == "SpdFlat")
-            {
-                return (RollValue(range.Min, range.Max, 1f), range.Tier);
-            }
-
-            return (RollValue(range.Min, range.Max, 0.001f), range.Tier);
-        }
-
-        private (float Value, string Tier) RollBaseAffixValue(string qualityId, string stat)
-        {
-            return (GetBaseAffixValue(qualityId, stat, 0), "MAIN");
-        }
-
-        private void UpgradeInscriptionInstance(InscriptionInstance inscription)
-        {
-            if (inscription == null)
-            {
-                return;
-            }
-
-            var nextLevel = Math.Max(0, Math.Min(15, inscription.UpgradeLevel + 1));
-            inscription.UpgradeLevel = nextLevel;
-            inscription.MainValue = GetBaseAffixValue(inscription.QualityId, inscription.MainStat, nextLevel);
-        }
-
-        private void UpgradeEquippedInscription(InscriptionSlotState slot)
-        {
-            if (slot == null)
-            {
-                return;
-            }
-
-            var nextLevel = Math.Max(0, Math.Min(15, slot.UpgradeLevel + 1));
-            slot.UpgradeLevel = nextLevel;
-            slot.MainValue = GetBaseAffixValue(slot.QualityId, slot.MainStat, nextLevel);
-        }
-
-        private (float Min, float Max, string Tier) RollInscriptionTierRange(string qualityId, string stat)
-        {
-            var range = GetAffixRollRange(stat);
             var tier = RollInscriptionTierName();
-            var tierRange = SliceTierRange(range.Min, range.Max, tier);
-            return (tierRange.Min, tierRange.Max, tier);
-        }
-
-        private (float Min, float Max) GetAffixRollRange(string stat)
-        {
             if (stat == "SpdFlat")
             {
-                return (1f, Math.Max(1f, GetConfigPermille("InscriptionAffixSpeedMax", 5)));
+                var speedRange = SliceTierRange(0f, EquipmentExtraSpeedMax(qualityId), tier);
+                return (RollValue(speedRange.Min, speedRange.Max, 1f), tier);
             }
 
-            var percentMaxPermille = Math.Max(10, GetConfigPermille("InscriptionAffixPercentMaxPermille", 45));
-            return (0.01f, percentMaxPermille / 1000f);
+            var maxPercent = EquipmentExtraPercentMax(qualityId);
+            var percentRange = SliceTierRange(0f, maxPercent, tier);
+            return (RollValue(percentRange.Min, percentRange.Max, 0.001f), tier);
         }
-
-        private static (float Min, float Max) SliceTierRange(float min, float max, string tier)
-        {
-            if (max <= min)
-            {
-                return (min, max);
-            }
-
-            var ratioMin = 0.2f;
             var ratioMax = 0.4f;
             switch (tier)
             {
@@ -709,64 +428,36 @@ namespace SuperTower.Runtime.Inventory
             return (Math.Max(min, max * ratioMin), Math.Max(min, max * ratioMax));
         }
 
-        private static float GetRuneMainStatMaxValue(string qualityId, string stat)
-        {
-            return GetBaseAffixValue(qualityId, stat, 15);
-        }
-
-        private static float GetBaseAffixValue(string qualityId, string stat, int upgradeLevel)
-        {
-            var level = Math.Max(0, Math.Min(15, upgradeLevel));
-            var bounds = GetBaseAffixBounds(qualityId, stat);
-            if (level <= 0)
-            {
-                return bounds.Min;
-            }
-
-            if (level >= 15)
-            {
-                return bounds.Max;
-            }
-
-            var value = bounds.Min + (bounds.Max - bounds.Min) * level / 15f;
-            return stat == "SpdFlat" ? (float)Math.Round(value, MidpointRounding.AwayFromZero) : RoundToStep(value, 0.001f);
-        }
-
-        private static (float Min, float Max) GetBaseAffixBounds(string qualityId, string stat)
-        {
-            var qualityScale = QualitySortValue(qualityId);
-            if (stat == "SpdFlat")
-            {
-                return (qualityScale, qualityScale * 4f);
-            }
-
-            var min = 0.02f + qualityScale * 0.005f;
-            var max = 0.06f + qualityScale * 0.025f;
-            return (RoundToStep(min, 0.001f), RoundToStep(max, 0.001f));
-        }
-
-        private static int QualitySortValue(string qualityId)
-        {
-            switch (qualityId)
-            {
-                case "UR": return 5;
-                case "SSR": return 4;
-                case "SR": return 3;
-                case "R": return 2;
-                default: return 1;
-            }
-        }
-
         private static int AdditionalAffixCount(string qualityId)
         {
             switch (qualityId)
             {
-                case "R": return 1;
-                case "SR": return 2;
-                case "SSR":
-                case "UR":
-                    return 3;
+                case "BLUE": return 1;
+                case "PURPLE": return 2;
+                case "ORANGE": return 3;
                 default: return 0;
+            }
+        }
+
+        private static float EquipmentExtraPercentMax(string qualityId)
+        {
+            switch (qualityId)
+            {
+                case "ORANGE": return 0.12f;
+                case "PURPLE": return 0.09f;
+                case "BLUE": return 0.06f;
+                default: return 0f;
+            }
+        }
+
+        private static float EquipmentExtraSpeedMax(string qualityId)
+        {
+            switch (qualityId)
+            {
+                case "ORANGE": return 13f;
+                case "PURPLE": return 9f;
+                case "BLUE": return 5f;
+                default: return 0f;
             }
         }
 
@@ -868,18 +559,6 @@ namespace SuperTower.Runtime.Inventory
             return count;
         }
 
-        public static int CalculateRuneUpgradeGoldCost(string qualityId, int targetLevel)
-        {
-            var stars = QualitySortValue(qualityId);
-            var level = Math.Max(1, Math.Min(15, targetLevel));
-            var starScale = stars * stars;
-            var levelScale = new[]
-            {
-                0, 1, 1, 2, 3, 4, 6, 9, 13, 19, 28, 42, 63, 95, 145, 220
-            };
-            return Math.Max(10, (int)Math.Round(starScale * levelScale[level] * 12f / 10f) * 10);
-        }
-
         private string RollInscriptionTierName()
         {
             var s = GetConfigPermille("InscriptionTierRateSPermille", 10);
@@ -909,11 +588,6 @@ namespace SuperTower.Runtime.Inventory
 
             return roll < s + a + b ? "B" : "C";
         }
-
-        private static string CombineAffixTierAndScope(string tier, string scope)
-        {
-            var normalizedTier = string.IsNullOrWhiteSpace(tier) ? "C" : tier.Trim().ToUpperInvariant();
-            return string.IsNullOrWhiteSpace(scope) ? normalizedTier : normalizedTier + "|" + scope.Trim();
         }
 
         private int GetConfigPermille(string id, int fallback)
@@ -962,6 +636,148 @@ namespace SuperTower.Runtime.Inventory
             return state.Inscriptions.Find(item => item != null && item.InstanceId == inscriptionInstanceId);
         }
 
+        private static bool CanEquipByProfession(CharacterInstance character, InscriptionInstance inscription)
+        {
+            if (character == null || inscription == null)
+            {
+                return false;
+            }
+
+            return string.IsNullOrWhiteSpace(inscription.FamilyId)
+                || string.Equals(inscription.FamilyId, character.Profession, StringComparison.Ordinal);
+        }
+
+        private bool CanEquipByTier(CharacterInstance character, InscriptionInstance inscription)
+        {
+            if (character == null || inscription == null || string.IsNullOrWhiteSpace(inscription.TemplateId))
+            {
+                return false;
+            }
+
+            var allowedTier = Math.Max(ResolveCurrentEquipmentTier(character.Level), ResolveBreakthroughEquipmentTier(character.Level));
+            return store.InscriptionBookById.TryGetValue(inscription.TemplateId, out var record)
+                && ResolveEquipmentTier(record) <= allowedTier;
+        }
+
+        public bool HasFullEquipmentTier(CharacterInstance character, int tier)
+        {
+            if (character == null)
+            {
+                return false;
+            }
+
+            character.EnsureInscriptionSlots();
+            for (var slotIndex = 1; slotIndex <= 6; slotIndex++)
+            {
+                var slot = FindInscriptionSlot(character, slotIndex);
+                if (slot == null
+                    || string.IsNullOrWhiteSpace(slot.TemplateId)
+                    || !string.Equals(slot.FamilyId, character.Profession, StringComparison.Ordinal)
+                    || !store.InscriptionBookById.TryGetValue(slot.TemplateId, out var record)
+                    || ResolveEquipmentTier(record) < tier)
+                {
+                    return false;
+                }
+            }
+
+            return true;
+        }
+
+        public static int ResolveCurrentEquipmentTier(int characterLevel)
+        {
+            var level = Math.Max(1, characterLevel);
+            if (level < 10)
+            {
+                return 1;
+            }
+
+            return Math.Min(90, (level / 10) * 10);
+        }
+
+        public static int ResolveBreakthroughEquipmentTier(int currentLevel)
+        {
+            var targetLevel = Math.Max(1, currentLevel) + 1;
+            return targetLevel % 10 == 0 ? Math.Min(90, targetLevel) : 0;
+        }
+
+        private static int ResolveEquipmentTier(InscriptionBookRecord record)
+        {
+            if (record == null || !int.TryParse(record.Tier, out var tier))
+            {
+                return 1;
+            }
+
+            return Math.Max(1, tier);
+        }
+
+        private EquipmentRecycleResult RecycleEquippedInscription(PlayerRuntimeState state, InscriptionSlotState slot)
+        {
+            var result = new EquipmentRecycleResult();
+            if (state == null || slot == null || string.IsNullOrWhiteSpace(slot.TemplateId))
+            {
+                return result;
+            }
+
+            if (store.InscriptionBookById.TryGetValue(slot.TemplateId, out var record))
+            {
+                result.Gold = CalculateEquipmentRecycleGold(record);
+                result.FragmentItemId = GetEquipmentFragmentItemId(slot.QualityId);
+                result.FragmentCount = GetEquipmentRecycleFragmentCount(slot.QualityId);
+            }
+
+            state.Gold += Math.Max(0, result.Gold);
+            AddStackableItem(state, result.FragmentItemId, result.FragmentCount);
+            ClearInscriptionSlot(slot);
+            return result;
+        }
+
+        private static int CalculateEquipmentRecycleGold(InscriptionBookRecord record)
+        {
+            return record == null ? 0 : Math.Max(0, record.SellGold);
+        }
+
+        private static string GetEquipmentFragmentItemId(string qualityId)
+        {
+            switch (qualityId)
+            {
+                case "BLUE": return "item_blue_equipment_fragment";
+                case "PURPLE": return "item_purple_equipment_fragment";
+                case "ORANGE": return "item_orange_equipment_fragment";
+                default: return string.Empty;
+            }
+        }
+
+        private static int GetEquipmentRecycleFragmentCount(string qualityId)
+        {
+            switch (qualityId)
+            {
+                case "BLUE": return 1;
+                case "PURPLE": return 3;
+                case "ORANGE": return 10;
+                default: return 0;
+            }
+        }
+
+        private static void AddStackableItem(PlayerRuntimeState state, string itemId, int count)
+        {
+            if (state == null || string.IsNullOrWhiteSpace(itemId) || count <= 0)
+            {
+                return;
+            }
+
+            state.StackableItems = state.StackableItems ?? new List<StackableItemState>();
+            foreach (var item in state.StackableItems)
+            {
+                if (item != null && item.ItemId == itemId)
+                {
+                    item.Count += count;
+                    return;
+                }
+            }
+
+            state.StackableItems.Add(new StackableItemState { ItemId = itemId, Count = count });
+        }
+
         private static InscriptionSlotState FindInscriptionSlot(CharacterInstance character, int slotIndex)
         {
             if (character == null || character.InscriptionSlots == null)
@@ -970,6 +786,48 @@ namespace SuperTower.Runtime.Inventory
             }
 
             return character.InscriptionSlots.Find(slot => slot != null && slot.SlotIndex == slotIndex);
+        }
+
+        private static void ClearInscriptionSlot(InscriptionSlotState slot)
+        {
+            if (slot == null)
+            {
+                return;
+            }
+
+            var slotIndex = slot.SlotIndex;
+            var slotType = slot.SlotType;
+            slot.InscriptionInstanceId = string.Empty;
+            slot.TemplateId = string.Empty;
+            slot.FamilyId = string.Empty;
+            slot.InscriptionType = string.Empty;
+            slot.QualityId = string.Empty;
+            slot.MainStat = string.Empty;
+            slot.MainValue = 0f;
+            slot.MainTier = string.Empty;
+            slot.SubStat1 = string.Empty;
+            slot.SubValue1 = 0f;
+            slot.SubTier1 = string.Empty;
+            slot.SubStat2 = string.Empty;
+            slot.SubValue2 = 0f;
+            slot.SubTier2 = string.Empty;
+            slot.SubStat3 = string.Empty;
+            slot.SubValue3 = 0f;
+            slot.SubTier3 = string.Empty;
+            slot.SubStat4 = string.Empty;
+            slot.SubValue4 = 0f;
+            slot.SubTier4 = string.Empty;
+            slot.RuneRarity = string.Empty;
+            slot.UpgradeLevel = 0;
+            slot.SlotNumber = slotIndex;
+            slot.BonusConditionType = string.Empty;
+            slot.BonusConditionValue = string.Empty;
+            slot.ExclusiveCharacterModelId = string.Empty;
+            slot.SpecialEffectId = string.Empty;
+            slot.SpecialEffectValue = 0f;
+            slot.SlotIndex = slotIndex;
+            slot.SlotType = slotType;
+            slot.Unlocked = true;
         }
 
         private static void ApplyInscriptionToSlot(InscriptionSlotState selected, InscriptionInstance inscription)
@@ -1002,6 +860,7 @@ namespace SuperTower.Runtime.Inventory
             selected.ExclusiveCharacterModelId = inscription.ExclusiveCharacterModelId;
             selected.SpecialEffectId = inscription.SpecialEffectId;
             selected.SpecialEffectValue = inscription.SpecialEffectValue;
+            selected.Unlocked = true;
         }
 
         private static CharacterInstance FindCharacter(PlayerRuntimeState state, string characterInstanceId)
@@ -1048,6 +907,13 @@ namespace SuperTower.Runtime.Inventory
         private static InventoryOperationResult Fail(string reason)
         {
             return new InventoryOperationResult { Success = false, Reason = reason };
+        }
+
+        private sealed class EquipmentRecycleResult
+        {
+            public int Gold;
+            public string FragmentItemId;
+            public int FragmentCount;
         }
     }
 }

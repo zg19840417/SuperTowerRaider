@@ -1311,9 +1311,11 @@ namespace SuperTower.Runtime.UI
             var maxed = character == null || character.Level >= cap;
             var materialId = maxed || character == null ? string.Empty : runtime.Training.GetElementMaterialItemId(character.Element);
             var materialCost = maxed ? 0 : runtime.Training.GetUpgradeMaterialCost(character.Level);
-            var cost = maxed || materialCost > 0 ? 0 : runtime.Training.GetUpgradeGoldCost(character.Level);
+            var requiredEquipmentTier = maxed || character == null ? 0 : runtime.Training.GetRequiredEquipmentTier(character.Level);
+            var cost = maxed || materialCost > 0 || requiredEquipmentTier > 0 ? 0 : runtime.Training.GetUpgradeGoldCost(character.Level);
             var canAffordMaterial = maxed || GetStackableItemCount(materialId) >= materialCost;
-            var canAfford = !maxed && runtime.State.Gold >= cost && canAffordMaterial;
+            var hasRequiredEquipment = maxed || requiredEquipmentTier <= 0 || runtime.Inventory.HasFullEquipmentTier(character, requiredEquipmentTier);
+            var canAfford = !maxed && runtime.State.Gold >= cost && canAffordMaterial && hasRequiredEquipment;
             var buttonObject = new GameObject("CharacterDetailUpgradeButton", typeof(RectTransform), typeof(Image), typeof(Button));
             buttonObject.transform.SetParent(parent, false);
             var buttonRect = buttonObject.GetComponent<RectTransform>();
@@ -1373,7 +1375,16 @@ namespace SuperTower.Runtime.UI
             }
             else
             {
-                if (materialCost > 0)
+                if (requiredEquipmentTier > 0)
+                {
+                    AddIconImage(ticket, "book", 20f);
+                    var equipmentText = AddText(ticket, string.Format(Tr("TXT_UI_CHARACTER_UPGRADE_EQUIPMENT_REQUIREMENT"), requiredEquipmentTier), 17, FontStyle.Bold, hasRequiredEquipment ? TextColor : LockedTextColor(), TextAnchor.MiddleLeft);
+                    equipmentText.horizontalOverflow = HorizontalWrapMode.Overflow;
+                    equipmentText.verticalOverflow = VerticalWrapMode.Truncate;
+                    SetLayout(equipmentText.rectTransform, 112f, 28f, 0f, 0f);
+                    AddTextOutline(equipmentText);
+                }
+                else if (materialCost > 0)
                 {
                     AddIconImage(ticket, ResolveStackableItemIconKey(materialId), 20f);
                     var materialText = AddText(ticket, GameUiDisplayRules.FormatLargeNumber(materialCost), 18, FontStyle.Bold, canAffordMaterial ? TextColor : LockedTextColor(), TextAnchor.MiddleLeft);
@@ -2591,7 +2602,6 @@ namespace SuperTower.Runtime.UI
                 HideDetailModal,
                 new List<InscriptionDetailAction>
                 {
-                    new InscriptionDetailAction(Tr("TXT_INSCRIPTION_UPGRADE_BUTTON"), AccentColor, delegate { UpgradeEquippedInscription(character, slotIndex); }),
                     new InscriptionDetailAction(Tr("TXT_INSCRIPTION_REPLACE_BUTTON"), CardColor, delegate { ShowInscriptionSlotPicker(character, slotIndex, true); }),
                 });
             RequestTutorialOverlayRefresh();
@@ -2702,7 +2712,8 @@ namespace SuperTower.Runtime.UI
             {
                 foreach (var inscription in inscriptions)
                 {
-                    if (!CanInscriptionEquipToSlot(inscription, slot))
+                    if (!CanInscriptionEquipToSlot(inscription, slot)
+                        || !CanInscriptionEquipToCharacter(inscription, character))
                     {
                         continue;
                     }
@@ -2782,7 +2793,6 @@ namespace SuperTower.Runtime.UI
 
                         EquipInscriptionToSlot(character, slotIndex, inscription.InstanceId, false);
                     }),
-                    new InscriptionDetailAction(Tr("TXT_INSCRIPTION_UPGRADE_BUTTON"), CardColor, delegate { UpgradeBagInscription(inscription.InstanceId); }),
                 });
             RequestTutorialOverlayRefresh();
         }
@@ -2881,15 +2891,51 @@ namespace SuperTower.Runtime.UI
             }
 
             tutorialInscription = FindTutorialBagInscriptionForSlot(inscriptionType, slot);
-            return tutorialInscription != null && CanInscriptionEquipToSlot(tutorialInscription, slot);
+            return tutorialInscription != null
+                && CanInscriptionEquipToSlot(tutorialInscription, slot)
+                && CanInscriptionEquipToCharacter(tutorialInscription, character);
         }
 
         private static bool CanInscriptionEquipToSlot(InscriptionInstance inscription, InscriptionSlotState slot)
         {
             return inscription != null
                 && slot != null
-                && slot.Unlocked
                 && InventoryService.CanWriteToSlot(inscription.InscriptionType, slot.SlotType);
+        }
+
+        private bool CanInscriptionEquipToCharacter(InscriptionInstance inscription, CharacterInstance character)
+        {
+            if (runtime == null
+                || runtime.Store == null
+                || inscription == null
+                || character == null
+                || string.IsNullOrWhiteSpace(inscription.TemplateId)
+                || !runtime.Store.InscriptionBookById.TryGetValue(inscription.TemplateId, out var record))
+            {
+                return false;
+            }
+
+            if (!string.IsNullOrWhiteSpace(record.FamilyId)
+                && !string.Equals(record.FamilyId, character.Profession, StringComparison.Ordinal))
+            {
+                return false;
+            }
+
+            var tier = ResolveEquipmentTier(record);
+            var allowedTier = Math.Max(
+                InventoryService.ResolveCurrentEquipmentTier(character.Level),
+                InventoryService.ResolveBreakthroughEquipmentTier(character.Level));
+            return tier <= allowedTier;
+        }
+
+        private static int ResolveEquipmentTier(InscriptionBookRecord record)
+        {
+            if (record == null || !int.TryParse(record.Tier, out var tier))
+            {
+                return 1;
+            }
+
+            return Math.Max(1, tier);
         }
 
         private void SortRecommendedInscriptionCandidates(List<InscriptionInstance> inscriptions, CharacterInstance character)
@@ -3431,7 +3477,9 @@ namespace SuperTower.Runtime.UI
             }
 
             SaveGameSilently();
-            AddLog(result.MaterialCost > 0
+            AddLog(result.RequiredEquipmentTier > 0
+                ? "升级 Lv." + result.NewLevel + " 装备突破"
+                : result.MaterialCost > 0
                 ? "升级 Lv." + result.NewLevel + " 材料 " + result.MaterialCost
                 : "升级 Lv." + result.NewLevel + " 金" + result.GoldCost, false);
             MarkRoleLevelFeedback(character.InstanceId, result.NewLevel);

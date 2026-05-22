@@ -673,10 +673,10 @@ namespace SuperTower.Runtime.Events
         {
             switch (difficulty)
             {
-                case "SSR": return random.Next(100) < 20 ? "SSR" : "SR";
-                case "SR": return random.Next(100) < 40 ? "SR" : "R";
-                case "R": return "R";
-                default: return "R";
+                case "SSR": return random.Next(100) < 20 ? "ORANGE" : "PURPLE";
+                case "SR": return random.Next(100) < 40 ? "PURPLE" : "BLUE";
+                case "R": return "BLUE";
+                default: return "GREEN";
             }
         }
 
@@ -740,7 +740,7 @@ namespace SuperTower.Runtime.Events
 
         private InscriptionBookRecord PickEquipmentTemplate(string qualityId)
         {
-            var quality = string.IsNullOrWhiteSpace(qualityId) ? "R" : qualityId;
+            var quality = string.IsNullOrWhiteSpace(qualityId) ? RuntimeGameRules.InscriptionBookDefaultQualityId : qualityId;
             if (!store.InscriptionBooksByQualityId.TryGetValue(quality, out var books) || books.Count == 0)
             {
                 return null;

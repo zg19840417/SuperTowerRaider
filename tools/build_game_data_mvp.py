@@ -5698,20 +5698,11 @@ def main():
         "Accuracy": "命中",
         "Resistance": "抵抗",
     }
-    def equipment_quality_scale(quality_id):
-        return {"N": 1, "R": 2, "SR": 3, "SSR": 4, "UR": 5}.get(quality_id, 1)
-
-    def equipment_base_stat_range(quality_id, stat):
-        scale = equipment_quality_scale(quality_id)
-        if stat == "SpdFlat":
-            return scale, scale * 4
-        return round(0.02 + scale * 0.005, 3), round(0.06 + scale * 0.025, 3)
     inscription_qualities = [
-        ("N", "N", 0, 20),
-        ("R", "R", 0, 50),
-        ("SR", "SR", 0, 100),
-        ("SSR", "SSR", 0, 500),
-        ("UR", "UR", 0, 2000),
+        ("GREEN", "绿装", 0, 20),
+        ("BLUE", "蓝装", 1, 70),
+        ("PURPLE", "紫装", 2, 180),
+        ("ORANGE", "橙装", 3, 500),
     ]
     rune_slots = [
         ("Weapon", 1, "武器"),
@@ -5774,6 +5765,7 @@ def main():
         ["TXT_INVENTORY_ERROR_SLOT_LOCKED", "装备栏位尚未解锁", "", "背包错误"],
         ["TXT_INVENTORY_ERROR_TYPE_MISMATCH", "装备类型不匹配", "", "背包错误"],
         ["TXT_INVENTORY_ERROR_UPGRADE_MAX", "装备已强化到上限", "", "背包错误"],
+        ["TXT_INVENTORY_ERROR_UPGRADE_DISABLED", "当前装备不能强化", "", "背包错误"],
         ["TXT_INVENTORY_ERROR_GOLD_NOT_ENOUGH", "金币不足", "", "背包错误"],
         ["TXT_INVENTORY_ERROR_DEPLOYED_CHARACTER_CANNOT_SELL", "上阵角色不能出售", "", "背包错误"],
         ["TXT_INVENTORY_ERROR_DEPLOYED_CHARACTER_CANNOT_RELEASE", "上阵角色不能放生", "", "背包错误"],
@@ -5783,6 +5775,7 @@ def main():
         ["TXT_TRAINING_ERROR_MISSING_COST", "缺少升级消耗", "", "角色升级错误"],
         ["TXT_TRAINING_ERROR_GOLD_NOT_ENOUGH", "金币不足", "", "角色升级错误"],
         ["TXT_TRAINING_ERROR_MATERIAL_NOT_ENOUGH", "升级材料不足", "", "角色升级错误"],
+        ["TXT_TRAINING_ERROR_EQUIPMENT_REQUIREMENT", "需要穿齐目标等级段装备", "", "角色升级错误"],
         ["TXT_TRAINING_ERROR_ALREADY_LEVEL_ONE", "已经是1级", "", "角色升级错误"],
         ["TXT_TEAM_ERROR_CHARACTER_NOT_FOUND", "角色不存在", "", "队伍错误"],
         ["TXT_TEAM_ERROR_INVALID_SLOT", "上阵槽位不合法", "", "队伍错误"],
@@ -5833,32 +5826,11 @@ def main():
         text_rows.append([resonance_desc_id, desc, "", "装备套装描述"])
         sheets["InscriptionResonance"].append([resonance_id, "Universal", resonance_text_id, resonance_desc_id, effect2, value2, effect4, value4, 4, "true", "10组装备套装；2件给基础属性，4件给战斗特效"])
 
-    quality_order_for_inscription = {"N": 1, "R": 2, "SR": 3, "SSR": 4, "UR": 5}
-    inscription_resonance_min_quality = {item[0]: "N" for item in inscription_resonances}
-    equipment_base_stat_by_slot = {
-        1: "HpPercent",
-        2: "HpPercent",
-        3: "AtkPercent",
-        4: "AtkPercent",
-        5: "SpdFlat",
-        6: "SpdFlat",
-    }
-    equipment_affix_pool_by_slot_group = {
-        1: {
-            "Global": ["HpPercent", "AtkPercent"],
-            "Profession": ["Resistance", "CritDamage", "HpPercent", "AtkPercent"],
-            "Element": ["Resistance", "CritDamage", "HpPercent", "AtkPercent", "ElementAdvantage"],
-        },
-        3: {
-            "Global": ["AtkPercent", "SpdFlat"],
-            "Profession": ["CritRate", "CritDamage", "AtkPercent", "SpdFlat"],
-            "Element": ["CritRate", "CritDamage", "AtkPercent", "SpdFlat", "ElementAdvantage"],
-        },
-        5: {
-            "Global": ["SpdFlat", "HpPercent"],
-            "Profession": ["Accuracy", "CritDamage", "SpdFlat", "HpPercent"],
-            "Element": ["Accuracy", "CritDamage", "SpdFlat", "HpPercent", "ElementAdvantage"],
-        },
+    quality_order_for_inscription = {"GREEN": 1, "BLUE": 2, "PURPLE": 3, "ORANGE": 4}
+    equipment_extra_stat_pool_by_profession = {
+        "Defense": ["HpPercent", "Resistance", "CritDamage", "AtkPercent", "Accuracy", "CritRate", "SpdFlat"],
+        "Attack": ["AtkPercent", "CritRate", "CritDamage", "HpPercent", "Accuracy", "Resistance", "SpdFlat"],
+        "Support": ["HpPercent", "AtkPercent", "Accuracy", "Resistance", "CritDamage", "CritRate", "SpdFlat"],
     }
     rune_main_stat_names = {
         "HpPercent": "生命",
@@ -5870,34 +5842,46 @@ def main():
         "Resistance": "效果抵抗",
         "ElementAdvantage": "克制效果",
     }
-    book_ids_by_family_quality = {}
-    book_ids_by_family_quality_present_slots = {}
+    book_ids_by_profession_quality_tier = {}
 
-    def append_inscription_template(family_id, family_name, slot_id, slot_number, slot_name, main_stat, resonance_id, quality_id, sell_gold):
-        stat_key = main_stat.lower()
-        book_id = f"book_{family_id}_{slot_id.lower()}_{stat_key}_{quality_id.lower()}"
+    equipment_professions = [
+        ("Defense", "坦克", 0.70, 0.30),
+        ("Attack", "攻击", 0.35, 0.65),
+        ("Support", "辅助", 0.52, 0.48),
+    ]
+    equipment_tiers = [1] + list(range(10, 100, 10))
+
+    def equipment_base_total_for_tier(tier):
+        normalized = max(1, tier)
+        return 18 + normalized * 3
+
+    def equipment_base_values(profession_id, tier):
+        total = equipment_base_total_for_tier(tier)
+        for item in equipment_professions:
+            if item[0] == profession_id:
+                return int(round(total * item[2])), int(round(total * item[3]))
+        return int(round(total * 0.5)), int(round(total * 0.5))
+
+    def append_inscription_template(profession_id, profession_name, tier, slot_id, slot_number, slot_name, quality_id, sell_gold):
+        book_id = f"book_{profession_id.lower()}_t{tier}_{slot_id.lower()}_{quality_id.lower()}"
         upper = book_id.upper()
-        main_min, main_max = equipment_base_stat_range(quality_id, main_stat)
-        slot_group = 1 if slot_number <= 2 else 3 if slot_number <= 4 else 5
-        sub_pool = ";".join(f"{scope}:{','.join(pool)}" for scope, pool in equipment_affix_pool_by_slot_group[slot_group].items())
-        stat_name = rune_main_stat_names.get(main_stat, main_stat)
-        text_rows.append([f"TXT_{upper}_NAME", f"{quality_id}{family_name}{slot_name}", "", "装备名称"])
-        text_rows.append([f"TXT_{upper}_DESC", f"可装备到{slot_name}栏位的{quality_id}装备，基础属性为{stat_name}，附加属性按品质固定生成。", "", "装备描述"])
+        base_hp, base_atk = equipment_base_values(profession_id, tier)
+        sub_pool = ",".join(equipment_extra_stat_pool_by_profession.get(profession_id, equipment_extra_stat_pool_by_profession["Support"]))
+        text_rows.append([f"TXT_{upper}_NAME", f"{tier}级{profession_name}{slot_name}", "", "装备名称"])
+        text_rows.append([f"TXT_{upper}_DESC", f"{profession_name}职业通用的{tier}级{slot_name}装备，穿齐目标等级段6件装备可满足突破条件。", "", "装备描述"])
         sheets["InscriptionBook"].append([
-            book_id, family_id, quality_id, slot_id, resonance_id, f"TXT_{upper}_NAME", f"TXT_{upper}_DESC", quality_id,
-            "", slot_number, main_stat, main_min, main_max, sub_pool, max(0, min(3, quality_order_for_inscription[quality_id] - 1)), sell_gold, f"icon_{book_id}", "true", "装备模板；运行时按品质生成固定数量附加属性",
+            book_id, profession_id, str(tier), slot_id, "resonance_none", f"TXT_{upper}_NAME", f"TXT_{upper}_DESC", quality_id,
+            "", slot_number, "EquipmentBase", base_hp, base_atk, sub_pool, max(0, min(3, quality_order_for_inscription[quality_id] - 1)), sell_gold, f"icon_{book_id}", "true", "新装备模板；FamilyId存职业，Tier存等级段，MainMin/MainMax存基础生命/攻击",
         ])
 
-        key = (family_id, quality_id)
-        book_ids_by_family_quality.setdefault(key, []).append(book_id)
-        if slot_id in {"Weapon", "Top", "Bottom", "Shoes"}:
-            book_ids_by_family_quality_present_slots.setdefault(key, []).append(book_id)
+        key = (profession_id, quality_id, tier)
+        book_ids_by_profession_quality_tier.setdefault(key, []).append(book_id)
 
-    for family_id, family_name, _, _, _, _, _ in inscription_resonances:
-        for quality_id, _, sub_count, sell_gold in inscription_qualities:
-            for slot_id, slot_number, slot_name in rune_slots:
-                main_stat = equipment_base_stat_by_slot.get(slot_number, "HpPercent")
-                append_inscription_template(family_id, family_name, slot_id, slot_number, slot_name, main_stat, f"resonance_{family_id}", quality_id, sell_gold)
+    for profession_id, profession_name, _, _ in equipment_professions:
+        for tier in equipment_tiers:
+            for quality_id, _, sub_count, sell_gold in inscription_qualities:
+                for slot_id, slot_number, slot_name in rune_slots:
+                    append_inscription_template(profession_id, profession_name, tier, slot_id, slot_number, slot_name, quality_id, sell_gold)
     skill_category_by_id = {row[0]: row[4] for row in skills}
 
     def reorder_fixed_skill_slots(skill_list):
@@ -7686,11 +7670,10 @@ def main():
         total_exp += exp_to_next
 
     qualities = [
-        ("N", "N", "#A8A8A8", 0, 20),
-        ("R", "R", "#72DB84", 0, 50),
-        ("SR", "SR", "#4BA3FF", 0, 100),
-        ("SSR", "SSR", "#B26DFF", 0, 500),
-        ("UR", "UR", "#FF9F2E", 0, 2000),
+        ("GREEN", "绿装", "#72DB84", 0, 20),
+        ("BLUE", "蓝装", "#4BA3FF", 0, 70),
+        ("PURPLE", "紫装", "#B26DFF", 0, 180),
+        ("ORANGE", "橙装", "#FF9F2E", 0, 500),
     ]
     for i, (quality_id, name, color, resonance_point, gold) in enumerate(qualities, start=1):
         text_id = f"TXT_inscription_book_QUALITY_{quality_id.upper()}_NAME"
@@ -7703,11 +7686,15 @@ def main():
         ("item_wind_leaf", "绿叶", "Wind", "currency_wind_leaf", 103, "风元素角色升级材料"),
         ("item_light_sunlight", "阳光", "Light", "currency_light_sunlight", 104, "光元素角色升级材料"),
         ("item_dark_energy", "暗能", "Dark", "currency_dark_energy", 105, "暗元素角色升级材料"),
+        ("item_blue_equipment_fragment", "蓝装碎片", "", "equipment_fragment_blue", 201, "蓝装覆盖回收与合成材料"),
+        ("item_purple_equipment_fragment", "紫装碎片", "", "equipment_fragment_purple", 202, "紫装覆盖回收与合成材料"),
+        ("item_orange_equipment_fragment", "橙装碎片", "", "equipment_fragment_orange", 203, "橙装覆盖回收与合成材料"),
     ]
     for item_id, name, element, icon_id, sort_order, comment in stackable_items:
         text_id = f"TXT_{item_id.upper()}_NAME"
         text_rows.append([text_id, name, "", "可堆叠道具名称"])
-        sheets["StackableItemDefinition"].append([item_id, text_id, "Currency", element, icon_id, sort_order, "true", comment])
+        item_type = "EquipmentFragment" if "equipment_fragment" in item_id else "Currency"
+        sheets["StackableItemDefinition"].append([item_id, text_id, item_type, element, icon_id, sort_order, "true", comment])
 
     auto_tower_defs = [
         ("tower_origin", "起始之塔", "Origin", "", "Default", "", 0, 300, "team_tower_origin", "OriginRecover", "", "Origin", "stage_set_origin", 50, 54, "auto_tower_origin", "默认开放训练塔"),
@@ -7716,11 +7703,11 @@ def main():
         ("tower_wind", "翠脉风车塔", "Element", "Wind", "TowerStage", "tower_origin", 20, 300, "team_tower_wind", "ElementCounterBuff", "Fire", "Element", "stage_set_element_wind", 42, 78, "auto_tower_wind", "风元素塔，强化火元素角色"),
         ("tower_light", "晨钟圣塔", "Element", "Light", "TowerStage", "tower_origin", 20, 300, "team_tower_light", "ElementCounterBuff", "Dark", "Element", "stage_set_element_light", 63, 82, "auto_tower_light", "光元素塔，强化暗元素角色"),
         ("tower_dark", "黑曜回廊塔", "Element", "Dark", "TowerStage", "tower_origin", 20, 300, "team_tower_dark", "ElementCounterBuff", "Light", "Element", "stage_set_element_dark", 82, 42, "auto_tower_dark", "暗元素塔，强化光元素角色"),
-        ("tower_water_giant", "水巨人王座", "Trial", "Water", "TowerStage", "tower_water", 20, 60, "team_tower_water_giant", "None", "", "Trial", "stage_set_trial_water_giant", 18, 33, "auto_tower_water_giant", "水考验塔，装备产出：祝福/复苏"),
-        ("tower_fire_dragon", "火龙熔巢", "Trial", "Fire", "TowerStage", "tower_fire", 20, 60, "team_tower_fire_dragon", "None", "", "Trial", "stage_set_trial_fire_dragon", 85, 30, "auto_tower_fire_dragon", "火考验塔，装备产出：猛攻/刀刃"),
-        ("tower_wind_punisher", "风惩罚者尖塔", "Trial", "Wind", "TowerStage", "tower_wind", 20, 60, "team_tower_wind_punisher", "None", "", "Trial", "stage_set_trial_wind_punisher", 35, 24, "auto_tower_wind_punisher", "风考验塔，装备产出：迅速/集中"),
-        ("tower_light_fortress", "光钢铁堡垒", "Trial", "Light", "TowerStage", "tower_light", 20, 60, "team_tower_light_fortress", "None", "", "Trial", "stage_set_trial_light_fortress", 57, 20, "auto_tower_light_fortress", "光考验塔，装备产出：忍耐/守护"),
-        ("tower_dark_necropolis", "暗死亡墓园", "Trial", "Dark", "TowerStage", "tower_dark", 20, 60, "team_tower_dark_necropolis", "None", "", "Trial", "stage_set_trial_dark_necropolis", 74, 18, "auto_tower_dark_necropolis", "暗考验塔，装备产出：反击/绝望"),
+        ("tower_water_giant", "水巨人王座", "Trial", "Water", "TowerStage", "tower_water", 20, 60, "team_tower_water_giant", "None", "", "Trial", "stage_set_trial_water_giant", 18, 33, "auto_tower_water_giant", "水考验塔，产出职业装备"),
+        ("tower_fire_dragon", "火龙熔巢", "Trial", "Fire", "TowerStage", "tower_fire", 20, 60, "team_tower_fire_dragon", "None", "", "Trial", "stage_set_trial_fire_dragon", 85, 30, "auto_tower_fire_dragon", "火考验塔，产出职业装备"),
+        ("tower_wind_punisher", "风惩罚者尖塔", "Trial", "Wind", "TowerStage", "tower_wind", 20, 60, "team_tower_wind_punisher", "None", "", "Trial", "stage_set_trial_wind_punisher", 35, 24, "auto_tower_wind_punisher", "风考验塔，产出职业装备"),
+        ("tower_light_fortress", "光钢铁堡垒", "Trial", "Light", "TowerStage", "tower_light", 20, 60, "team_tower_light_fortress", "None", "", "Trial", "stage_set_trial_light_fortress", 57, 20, "auto_tower_light_fortress", "光考验塔，产出职业装备"),
+        ("tower_dark_necropolis", "暗死亡墓园", "Trial", "Dark", "TowerStage", "tower_dark", 20, 60, "team_tower_dark_necropolis", "None", "", "Trial", "stage_set_trial_dark_necropolis", 74, 18, "auto_tower_dark_necropolis", "暗考验塔，产出职业装备"),
     ]
     for tower_id, name, tower_type, element, unlock_type, unlock_tower_id, unlock_stage, max_stage, team_preset_id, rule_type, rule_element, reward_mode, stage_set_id, map_x, map_y, icon_id, comment in auto_tower_defs:
         text_id = f"TXT_{tower_id.upper()}_NAME"
@@ -8177,43 +8164,39 @@ def main():
         ["stage_set_origin", 10, "char_sw_water_imp", "第5人：水小恶魔，新手引导补充水系输出"],
     ])
 
-    def equipment_books_for_family(family, quality_id):
-        return list(book_ids_by_family_quality_present_slots.get((family, quality_id), []))
-
     def main_tower_inscription_quality_weights(stage):
-        return [("R", 100), ("SR", 20)]
+        if stage < 10:
+            return [("GREEN", 100), ("BLUE", 10)]
+        return [("GREEN", 80), ("BLUE", 25)]
 
-    def main_tower_inscription_families(stage):
-        if stage < 30:
-            return ["fatal", "energy", "swift"]
-        if stage < 50:
-            return ["blade", "endure", "focus"]
-        if stage < 100:
-            return ["fatal", "blade", "energy", "resurge", "endure", "swift", "focus"]
-        return ["fatal", "blade", "energy", "resurge", "guard", "endure", "revenge", "swift", "focus", "despair"]
+    def equipment_tier_for_stage(stage):
+        if stage <= 1:
+            return 1
+        return min(90, max(10, ((stage - 1) // 10 + 1) * 10))
 
     def main_tower_inscription_books(stage, quality_id):
-        families = main_tower_inscription_families(stage)
         result = []
-        for family in families:
-            if quality_order_for_inscription[quality_id] < quality_order_for_inscription[inscription_resonance_min_quality.get(family, "R")]:
-                continue
-            result.extend(equipment_books_for_family(family, quality_id))
+        tier = equipment_tier_for_stage(stage)
+        for profession_id, _, _, _ in equipment_professions:
+            result.extend(book_ids_by_profession_quality_tier.get((profession_id, quality_id, tier), []))
         return result
 
     def main_tower_forced_reward_books(stage):
         forced_by_stage = {
-            3: ("energy", "weapon", "hppercent"),
-            4: ("swift", "weapon", "hppercent"),
-            6: ("fatal", "weapon", "hppercent"),
-            8: ("energy", "weapon", "hppercent"),
-            11: ("fatal", "weapon", "hppercent"),
+            1: [("Defense", 1), ("Attack", 1)],
+            2: [("Support", 1)],
+            3: [("Defense", 10)],
+            4: [("Attack", 10)],
+            5: [("Support", 10)],
+            6: [("Defense", 10), ("Attack", 10), ("Support", 10)],
         }
-        forced = forced_by_stage.get(stage)
-        if not forced:
+        forced_items = forced_by_stage.get(stage)
+        if not forced_items:
             return []
-        family, slot_id, main_stat = forced
-        return [f"book_{family}_{slot_id}_{main_stat}_n"]
+        result = []
+        for profession_id, tier in forced_items:
+            result.extend(book_ids_by_profession_quality_tier.get((profession_id, "GREEN", tier), []))
+        return result
 
     def append_fixed_book_drops(table_id, drop_item_prefix, stage, books, total_weight, comment):
         if not books:
@@ -8450,6 +8433,7 @@ def main():
         ["TXT_UI_CHARACTER_LEVEL_CAP", "Lv.{0}", "Lv.{0}", "等级上限"],
         ["TXT_UI_CHARACTER_UPGRADE_COST", "升级 {0}×{1}", "Level up {0} x{1}", "升级材料消耗按钮"],
         ["TXT_UI_CHARACTER_UPGRADE_GOLD_COST", "升级 {0}", "Level up {0}", "升级金币消耗按钮"],
+        ["TXT_UI_CHARACTER_UPGRADE_EQUIPMENT_REQUIREMENT", "需要{0}级装备", "Need Lv.{0} gear", "升级装备门槛按钮"],
         ["TXT_UI_AUTO_TOWER_MAP_TITLE", "世界地图", "World Map", "自动挂机塔地图标题"],
         ["TXT_UI_AUTO_TOWER_CURRENT", "挂机中", "Active", "自动挂机塔状态"],
         ["TXT_UI_AUTO_TOWER_SWITCH", "切换", "Switch", "自动挂机塔切换按钮"],
@@ -8460,7 +8444,7 @@ def main():
         ["TXT_UI_AUTO_TOWER_RULE_TRIAL", "首领策略模型待补充。", "Boss strategy model pending.", "考验塔规则"],
         ["TXT_UI_AUTO_TOWER_REWARD_ORIGIN", "金币加成，随机元素材料。", "Bonus gold and random element material.", "起始塔奖励"],
         ["TXT_UI_AUTO_TOWER_REWARD_ELEMENT", "对应元素升级材料。", "Matching element upgrade material.", "元素塔奖励"],
-        ["TXT_UI_AUTO_TOWER_REWARD_TRIAL", "装备，最高SSR。", "Gear up to SSR.", "考验塔奖励"],
+        ["TXT_UI_AUTO_TOWER_REWARD_TRIAL", "装备，最高橙装。", "Gear up to orange.", "考验塔奖励"],
         ["TXT_UI_AUTO_TOWER_FIRST_CLEAR_DIAMOND", "首通钻石：50", "First clear diamonds: 50", "自动挂机塔首通奖励"],
         ["TXT_UI_AUTO_TOWER_LOCK_REASON", "通关{0}第{1}层开放", "Clear {0} Floor {1}", "自动挂机塔解锁条件"],
         ["TXT_UI_MATERIAL_COST", "{0}×{1}", "{0} x{1}", "材料消耗"],
@@ -8558,6 +8542,43 @@ def main():
         ["init_item_dark_energy", "StackableItem", "item_dark_energy", 120, "", "", "", "", "初始暗元素升级材料"],
         ["init_tower", "Tower", "", 1, "", "", "", "", "初始塔层"],
     ])
+    starter_equipment_sets = [
+        ("Defense", 1, 2),
+        ("Attack", 1, 2),
+        ("Support", 1, 1),
+        ("Defense", 10, 2),
+        ("Attack", 10, 2),
+        ("Support", 10, 1),
+    ]
+    for profession_id, tier, set_count in starter_equipment_sets:
+        starter_books = book_ids_by_profession_quality_tier.get((profession_id, "GREEN", tier), [])
+        for set_index in range(1, set_count + 1):
+            for book_id in starter_books:
+                sheets["InitialPlayerData"].append([
+                    f"init_equipment_{profession_id.lower()}_t{tier}_set{set_index}_{book_id}",
+                    "InscriptionBook",
+                    book_id,
+                    1,
+                    "",
+                    "",
+                    "",
+                    "",
+                    "新手保底装备，覆盖初始5人1级和10级突破需求",
+                ])
+    quality_id_migration = {
+        "N": "GREEN",
+        "R": "GREEN",
+        "SR": "BLUE",
+        "SSR": "PURPLE",
+        "UR": "ORANGE",
+    }
+    for row in sheets["DropTable"][1:]:
+        drop_type = row[2]
+        quality_id = row[7]
+        if drop_type != "InscriptionBook":
+            row[7] = ""
+        elif quality_id in quality_id_migration:
+            row[7] = quality_id_migration[quality_id]
     sheets["LanguageText"].extend(localize_language_text_rows(text_rows))
 
     OUT_DIR.mkdir(parents=True, exist_ok=True)

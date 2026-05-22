@@ -83,6 +83,8 @@ namespace SuperTower.Runtime.Characters
 
             var hpPercent = 0f;
             var atkPercent = 0f;
+            var hpFlat = 0f;
+            var atkFlat = 0f;
             var spdPercent = 0f;
             var spdFlat = 0f;
             var critRate = 0f;
@@ -98,21 +100,16 @@ namespace SuperTower.Runtime.Characters
                     continue;
                 }
 
-                AddInscriptionStat(slot.MainStat, slot.MainValue, ref hpPercent, ref atkPercent, ref spdPercent, ref spdFlat, ref critRate, ref critDamage, ref accuracy, ref resistance, ref elementAdvantage);
-                AddInscriptionStat(slot.SubStat1, ResolveScopedAffixValue(instance, slot, 1), ref hpPercent, ref atkPercent, ref spdPercent, ref spdFlat, ref critRate, ref critDamage, ref accuracy, ref resistance, ref elementAdvantage);
-                AddInscriptionStat(slot.SubStat2, ResolveScopedAffixValue(instance, slot, 2), ref hpPercent, ref atkPercent, ref spdPercent, ref spdFlat, ref critRate, ref critDamage, ref accuracy, ref resistance, ref elementAdvantage);
-                AddInscriptionStat(slot.SubStat3, ResolveScopedAffixValue(instance, slot, 3), ref hpPercent, ref atkPercent, ref spdPercent, ref spdFlat, ref critRate, ref critDamage, ref accuracy, ref resistance, ref elementAdvantage);
-                AddInscriptionStat(slot.SubStat4, ResolveScopedAffixValue(instance, slot, 4), ref hpPercent, ref atkPercent, ref spdPercent, ref spdFlat, ref critRate, ref critDamage, ref accuracy, ref resistance, ref elementAdvantage);
-            }
-
-            foreach (var resonanceBonus in GetActiveInscriptionResonanceBonuses(instance))
-            {
-                AddInscriptionStat(resonanceBonus.Effect, resonanceBonus.Value, ref hpPercent, ref atkPercent, ref spdPercent, ref spdFlat, ref critRate, ref critDamage, ref accuracy, ref resistance, ref elementAdvantage);
+                AddInscriptionStat(slot.MainStat, slot.MainValue, ref hpFlat, ref atkFlat, ref hpPercent, ref atkPercent, ref spdPercent, ref spdFlat, ref critRate, ref critDamage, ref accuracy, ref resistance, ref elementAdvantage);
+                AddInscriptionStat(slot.SubStat1, ResolveScopedAffixValue(instance, slot, 1), ref hpFlat, ref atkFlat, ref hpPercent, ref atkPercent, ref spdPercent, ref spdFlat, ref critRate, ref critDamage, ref accuracy, ref resistance, ref elementAdvantage);
+                AddInscriptionStat(slot.SubStat2, ResolveScopedAffixValue(instance, slot, 2), ref hpFlat, ref atkFlat, ref hpPercent, ref atkPercent, ref spdPercent, ref spdFlat, ref critRate, ref critDamage, ref accuracy, ref resistance, ref elementAdvantage);
+                AddInscriptionStat(slot.SubStat3, ResolveScopedAffixValue(instance, slot, 3), ref hpFlat, ref atkFlat, ref hpPercent, ref atkPercent, ref spdPercent, ref spdFlat, ref critRate, ref critDamage, ref accuracy, ref resistance, ref elementAdvantage);
+                AddInscriptionStat(slot.SubStat4, ResolveScopedAffixValue(instance, slot, 4), ref hpFlat, ref atkFlat, ref hpPercent, ref atkPercent, ref spdPercent, ref spdFlat, ref critRate, ref critDamage, ref accuracy, ref resistance, ref elementAdvantage);
             }
 
             var finalStats = new CharacterStats(
-                RoundStat(stats.Hp * (1f + hpPercent)),
-                RoundStat(stats.Atk * (1f + atkPercent)),
+                RoundStat(stats.Hp * (1f + hpPercent) + hpFlat),
+                RoundStat(stats.Atk * (1f + atkPercent) + atkFlat),
                 0,
                 RoundStat(stats.Spd * (1f + spdPercent) + spdFlat),
                 Math.Min(100, stats.CritRate + RoundStat(critRate * 100f)),
@@ -177,6 +174,8 @@ namespace SuperTower.Runtime.Characters
         private static void AddInscriptionStat(
             string stat,
             float value,
+            ref float hpFlat,
+            ref float atkFlat,
             ref float hpPercent,
             ref float atkPercent,
             ref float spdPercent,
@@ -194,6 +193,12 @@ namespace SuperTower.Runtime.Characters
 
             switch (stat)
             {
+                case "HpFlat":
+                    hpFlat += value;
+                    break;
+                case "AtkFlat":
+                    atkFlat += value;
+                    break;
                 case "HpPercent":
                 case "TeamHpPercent":
                     hpPercent += value;

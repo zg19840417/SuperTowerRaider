@@ -8,6 +8,8 @@ namespace SuperTower.Runtime.Inventory
         public string AppliedInscriptionInstanceId;
         public int SlotIndex;
         public bool ReplacedExistingInscription;
+        public string FragmentItemId;
+        public int FragmentChanged;
         public int UpgradeLevel;
     }
 }

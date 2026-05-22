@@ -118,7 +118,6 @@ namespace SuperTower.Runtime.UI
                 HideDetailModal,
                 book == null ? null : new List<InscriptionDetailAction>
                 {
-                    new InscriptionDetailAction(Tr("TXT_INSCRIPTION_UPGRADE_BUTTON"), AccentColor, delegate { UpgradeBagInscription(book.InstanceId); }),
                     new InscriptionDetailAction(Tr("TXT_UI_CLOSE"), CardColor, HideDetailModal),
                 });
         }
@@ -710,7 +709,7 @@ namespace SuperTower.Runtime.UI
                 return lines;
             }
 
-            lines.Add("+" + Math.Max(0, inscription.UpgradeLevel) + "  " + FormatRuneRarityText(inscription.RuneRarity));
+            lines.Add(FormatRuneRarityText(inscription.RuneRarity));
 
             if (!string.IsNullOrWhiteSpace(inscription.MainStat))
             {
@@ -827,18 +826,7 @@ namespace SuperTower.Runtime.UI
 
         private static string GetInscriptionDisplayQualityId(InscriptionDetailView inscription)
         {
-            var statCount = CountInscriptionStatLines(inscription);
-            if (statCount <= 1)
-            {
-                return "R";
-            }
-
-            if (statCount == 2)
-            {
-                return "SR";
-            }
-
-            return string.Equals(inscription?.QualityId, "UR", StringComparison.Ordinal) ? "UR" : "SSR";
+            return string.IsNullOrWhiteSpace(inscription?.QualityId) ? "GREEN" : inscription.QualityId;
         }
 
         private string FormatInscriptionResonanceEffect(string pieceLabel, string effect, float value)
@@ -1175,7 +1163,9 @@ namespace SuperTower.Runtime.UI
             switch (stat)
             {
                 case "HpPercent": return "生命";
+                case "HpFlat": return "生命";
                 case "AtkPercent": return "攻击";
+                case "AtkFlat": return "攻击";
                 case "SpdPercent": return "速度";
                 case "SpdFlat": return "速度";
                 case "CritRate": return "暴击";
@@ -1189,7 +1179,9 @@ namespace SuperTower.Runtime.UI
 
         private string FormatInscriptionStatValue(string stat, float value)
         {
-            return stat == "SpdFlat" ? value.ToString("F1") : FormatPercentOneDecimal(value);
+            return stat == "HpFlat" || stat == "AtkFlat" || stat == "SpdFlat"
+                ? Mathf.RoundToInt(value).ToString()
+                : FormatPercentOneDecimal(value);
         }
 
         private string FormatInscriptionSpecialEffect(InscriptionSlotState slot, CharacterInstance character)

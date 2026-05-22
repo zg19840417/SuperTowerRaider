@@ -43,5 +43,32 @@
     "IconId": "currency_dark_energy",
     "SortOrder": 105,
     "Enabled": true
+  },
+  {
+    "Id": "item_blue_equipment_fragment",
+    "NameTextId": "TXT_ITEM_BLUE_EQUIPMENT_FRAGMENT_NAME",
+    "ItemType": "EquipmentFragment",
+    "Element": "",
+    "IconId": "equipment_fragment_blue",
+    "SortOrder": 201,
+    "Enabled": true
+  },
+  {
+    "Id": "item_purple_equipment_fragment",
+    "NameTextId": "TXT_ITEM_PURPLE_EQUIPMENT_FRAGMENT_NAME",
+    "ItemType": "EquipmentFragment",
+    "Element": "",
+    "IconId": "equipment_fragment_purple",
+    "SortOrder": 202,
+    "Enabled": true
+  },
+  {
+    "Id": "item_orange_equipment_fragment",
+    "NameTextId": "TXT_ITEM_ORANGE_EQUIPMENT_FRAGMENT_NAME",
+    "ItemType": "EquipmentFragment",
+    "Element": "",
+    "IconId": "equipment_fragment_orange",
+    "SortOrder": 203,
+    "Enabled": true
   }
 ]

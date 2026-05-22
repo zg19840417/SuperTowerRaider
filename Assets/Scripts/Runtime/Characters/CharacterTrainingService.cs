@@ -1,5 +1,6 @@
 ﻿using System;
 using SuperTower.Runtime.Data;
+using SuperTower.Runtime.Inventory;
 using SuperTower.Runtime.Player;
 
 namespace SuperTower.Runtime.Characters
@@ -8,11 +9,13 @@ namespace SuperTower.Runtime.Characters
     {
         private readonly GameDataStore store;
         private readonly CharacterAttributeCalculator calculator;
+        private readonly InventoryService inventory;
 
         public CharacterTrainingService(GameDataStore store)
         {
             this.store = store ?? throw new ArgumentNullException(nameof(store));
             calculator = new CharacterAttributeCalculator(store);
+            inventory = new InventoryService(store);
         }
 
         public CharacterTrainingResult TrainOneLevel(PlayerRuntimeState state, string characterInstanceId)
@@ -34,10 +37,9 @@ namespace SuperTower.Runtime.Characters
                 return Fail("TXT_TRAINING_ERROR_LEVEL_CAP");
             }
 
-            var materialItemId = GetElementMaterialItemId(character.Element);
-            var materialCost = GetUpgradeMaterialCost(character.Level);
-            var cost = materialCost > 0 ? 0 : GetUpgradeGoldCost(character.Level);
-            if (cost <= 0 && materialCost <= 0)
+            var requiredEquipmentTier = InventoryService.ResolveBreakthroughEquipmentTier(character.Level);
+            var cost = requiredEquipmentTier > 0 ? 0 : GetUpgradeGoldCost(character.Level);
+            if (cost <= 0 && requiredEquipmentTier <= 0)
             {
                 return Fail("TXT_TRAINING_ERROR_MISSING_COST");
             }
@@ -47,13 +49,12 @@ namespace SuperTower.Runtime.Characters
                 return Fail("TXT_TRAINING_ERROR_GOLD_NOT_ENOUGH");
             }
 
-            if (materialCost > 0 && GetStackableItemCount(state, materialItemId) < materialCost)
+            if (requiredEquipmentTier > 0 && !inventory.HasFullEquipmentTier(character, requiredEquipmentTier))
             {
-                return Fail("TXT_TRAINING_ERROR_MATERIAL_NOT_ENOUGH");
+                return Fail("TXT_TRAINING_ERROR_EQUIPMENT_REQUIREMENT");
             }
 
             state.Gold -= cost;
-            SpendStackableItem(state, materialItemId, materialCost);
             character.Level++;
             character.Exp = 0;
             CharacterSkillService.SyncPlayerGrowthToCharacterLevel(character);
@@ -62,8 +63,7 @@ namespace SuperTower.Runtime.Characters
             {
                 Success = true,
                 GoldCost = cost,
-                MaterialItemId = materialItemId,
-                MaterialCost = materialCost,
+                RequiredEquipmentTier = requiredEquipmentTier,
                 NewLevel = character.Level,
                 LevelCap = maxLevel,
             };
@@ -119,13 +119,12 @@ namespace SuperTower.Runtime.Characters
 
         public int GetUpgradeMaterialCost(int currentLevel)
         {
-            var targetLevel = Math.Max(1, currentLevel) + 1;
-            if (targetLevel % 10 != 0)
-            {
-                return 0;
-            }
+            return 0;
+        }
 
-            return Math.Max(0, currentLevel * 2);
+        public int GetRequiredEquipmentTier(int currentLevel)
+        {
+            return InventoryService.ResolveBreakthroughEquipmentTier(currentLevel);
         }
 
         public string GetElementMaterialItemId(string element)
@@ -234,6 +233,7 @@ namespace SuperTower.Runtime.Characters
         public int GoldCost;
         public string MaterialItemId;
         public int MaterialCost;
+        public int RequiredEquipmentTier;
         public int GoldRefund;
         public int NewLevel;
         public int LevelCap;

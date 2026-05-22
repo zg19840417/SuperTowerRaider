@@ -172,28 +172,12 @@ namespace SuperTower.Runtime.Characters
 
         public static int GetUnlockedInscriptionSlots(int characterLevel)
         {
-            var level = Math.Max(1, characterLevel);
-            if (level >= 55) return 6;
-            if (level >= 45) return 5;
-            if (level >= 35) return 4;
-            if (level >= 25) return 3;
-            if (level >= 15) return 2;
-            if (level >= 5) return 1;
-            return 0;
+            return 6;
         }
 
         public static int GetInscriptionSlotUnlockLevel(int slotIndex)
         {
-            switch (slotIndex)
-            {
-                case 1: return 5;
-                case 2: return 15;
-                case 3: return 25;
-                case 4: return 35;
-                case 5: return 45;
-                case 6: return 55;
-                default: return 0;
-            }
+            return slotIndex >= 1 && slotIndex <= 6 ? 1 : 0;
         }
 
         public static string GetInscriptionSlotType(string profession, int slotIndex)
@@ -264,7 +248,7 @@ namespace SuperTower.Runtime.Characters
                 }
 
                 slot.SlotType = GetInscriptionSlotType(character.Profession, slot.SlotIndex);
-                slot.Unlocked = character.Level >= GetInscriptionSlotUnlockLevel(slot.SlotIndex);
+                slot.Unlocked = slot.SlotIndex >= 1 && slot.SlotIndex <= 6;
             }
         }
 

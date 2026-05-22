@@ -381,7 +381,6 @@ namespace SuperTower.Runtime.Rewards
             }
 
             var qualityId = PickTrialInscriptionQuality(stageId);
-            var resonanceIds = GetTrialResonanceIds(tower.Id);
             var candidates = new List<InscriptionBookRecord>();
             foreach (var book in store.InscriptionBooks)
             {
@@ -390,10 +389,7 @@ namespace SuperTower.Runtime.Rewards
                     continue;
                 }
 
-                if (resonanceIds.Count == 0 || resonanceIds.Contains(book.ResonanceId))
-                {
-                    candidates.Add(book);
-                }
+                candidates.Add(book);
             }
 
             if (candidates.Count == 0)
@@ -411,15 +407,15 @@ namespace SuperTower.Runtime.Rewards
         {
             if (stageId >= 45)
             {
-                return "SSR";
+                return "ORANGE";
             }
 
             if (stageId >= 20)
             {
-                return random.Next(100) < 35 ? "SSR" : "SR";
+                return random.Next(100) < 35 ? "ORANGE" : "PURPLE";
             }
 
-            return random.Next(100) < 25 ? "SR" : "R";
+            return random.Next(100) < 25 ? "PURPLE" : "BLUE";
         }
 
         private static HashSet<string> GetTrialResonanceIds(string towerId)

@@ -519,7 +519,7 @@ def validate_all(data):
 
     for row in data["StackableItemDefinition"]:
         validate_ref(errors, row, "StackableItemDefinition", "NameTextId", language_ids, "LanguageText")
-        if as_text(row.get("ItemType")) not in {"Currency", "Other"}:
+        if as_text(row.get("ItemType")) not in {"Currency", "EquipmentFragment", "Other"}:
             errors.append(f"StackableItemDefinition row {row['_Row']} invalid ItemType")
         if as_text(row.get("Element")) and as_text(row.get("Element")) not in {"Water", "Fire", "Wind", "Light", "Dark"}:
             errors.append(f"StackableItemDefinition row {row['_Row']} invalid Element")

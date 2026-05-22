@@ -1,6 +1,7 @@
 using System;
 using SuperTower.Runtime.Characters;
 using SuperTower.Runtime.Data;
+using SuperTower.Runtime.Inventory;
 
 namespace SuperTower.Runtime.Player
 {
@@ -8,11 +9,13 @@ namespace SuperTower.Runtime.Player
     {
         private readonly GameDataStore store;
         private readonly CharacterInstanceFactory characterFactory;
+        private readonly InventoryService inventory;
 
         public PlayerStateFactory(GameDataStore store, int seed = 0)
         {
             this.store = store ?? throw new ArgumentNullException(nameof(store));
             characterFactory = new CharacterInstanceFactory(store, seed);
+            inventory = new InventoryService(store, seed);
         }
 
         public PlayerRuntimeState CreateInitialState()
@@ -37,6 +40,10 @@ namespace SuperTower.Runtime.Player
                 else if (row.DataType == "StackableItem")
                 {
                     AddStackableItem(state, row.RefId, row.Count);
+                }
+                else if (row.DataType == "InscriptionBook")
+                {
+                    AddInscriptionBook(state, row.RefId, Math.Max(1, row.Count));
                 }
                 else if (row.DataType == "Tower")
                 {
@@ -77,6 +84,25 @@ namespace SuperTower.Runtime.Player
             }
 
             state.StackableItems.Add(new StackableItemState { ItemId = itemId, Count = count });
+        }
+
+        private void AddInscriptionBook(PlayerRuntimeState state, string bookId, int count)
+        {
+            if (state == null || string.IsNullOrWhiteSpace(bookId) || count <= 0)
+            {
+                return;
+            }
+
+            if (!store.InscriptionBookById.TryGetValue(bookId, out var template) || template == null || !template.Enabled)
+            {
+                return;
+            }
+
+            state.Inscriptions = state.Inscriptions ?? new System.Collections.Generic.List<InscriptionInstance>();
+            for (var i = 0; i < count; i++)
+            {
+                state.Inscriptions.Add(inventory.CreateInscriptionInstance(state, template));
+            }
         }
 
     }

@@ -2,7 +2,7 @@
   {
     "sheet": "LanguageText",
     "file": "language_text.json",
-    "rows": 13863
+    "rows": 14708
   },
   {
     "sheet": "GlobalConfig",
@@ -62,12 +62,12 @@
   {
     "sheet": "InscriptionBookQuality",
     "file": "inscription_book_quality.json",
-    "rows": 5
+    "rows": 4
   },
   {
     "sheet": "InscriptionBook",
     "file": "inscription_book.json",
-    "rows": 300
+    "rows": 720
   },
   {
     "sheet": "InscriptionResonance",
@@ -77,7 +77,7 @@
   {
     "sheet": "StackableItemDefinition",
     "file": "stackable_item_definition.json",
-    "rows": 5
+    "rows": 8
   },
   {
     "sheet": "AutoTowerDefinition",
@@ -122,11 +122,11 @@
   {
     "sheet": "DropTable",
     "file": "drop_table.json",
-    "rows": 21428
+    "rows": 12125
   },
   {
     "sheet": "InitialPlayerData",
     "file": "initial_player_data.json",
-    "rows": 10
+    "rows": 70
   }
 ]

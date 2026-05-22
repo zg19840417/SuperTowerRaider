@@ -33,7 +33,7 @@
         public const string RowBack = "Back";
 
 
-        public const string InscriptionBookDefaultQualityId = "R";
+        public const string InscriptionBookDefaultQualityId = "GREEN";
 
         public static readonly string[] Elements =
         {

@@ -98,5 +98,605 @@
     "TeamSlot": 0,
     "Row": "",
     "Column": 0
+  },
+  {
+    "Id": "init_equipment_defense_t1_set1_book_defense_t1_weapon_green",
+    "DataType": "InscriptionBook",
+    "RefId": "book_defense_t1_weapon_green",
+    "Count": 1,
+    "Level": 0,
+    "TeamSlot": 0,
+    "Row": "",
+    "Column": 0
+  },
+  {
+    "Id": "init_equipment_defense_t1_set1_book_defense_t1_top_green",
+    "DataType": "InscriptionBook",
+    "RefId": "book_defense_t1_top_green",
+    "Count": 1,
+    "Level": 0,
+    "TeamSlot": 0,
+    "Row": "",
+    "Column": 0
+  },
+  {
+    "Id": "init_equipment_defense_t1_set1_book_defense_t1_bottom_green",
+    "DataType": "InscriptionBook",
+    "RefId": "book_defense_t1_bottom_green",
+    "Count": 1,
+    "Level": 0,
+    "TeamSlot": 0,
+    "Row": "",
+    "Column": 0
+  },
+  {
+    "Id": "init_equipment_defense_t1_set1_book_defense_t1_shoes_green",
+    "DataType": "InscriptionBook",
+    "RefId": "book_defense_t1_shoes_green",
+    "Count": 1,
+    "Level": 0,
+    "TeamSlot": 0,
+    "Row": "",
+    "Column": 0
+  },
+  {
+    "Id": "init_equipment_defense_t1_set1_book_defense_t1_hands_green",
+    "DataType": "InscriptionBook",
+    "RefId": "book_defense_t1_hands_green",
+    "Count": 1,
+    "Level": 0,
+    "TeamSlot": 0,
+    "Row": "",
+    "Column": 0
+  },
+  {
+    "Id": "init_equipment_defense_t1_set1_book_defense_t1_accessory_green",
+    "DataType": "InscriptionBook",
+    "RefId": "book_defense_t1_accessory_green",
+    "Count": 1,
+    "Level": 0,
+    "TeamSlot": 0,
+    "Row": "",
+    "Column": 0
+  },
+  {
+    "Id": "init_equipment_defense_t1_set2_book_defense_t1_weapon_green",
+    "DataType": "InscriptionBook",
+    "RefId": "book_defense_t1_weapon_green",
+    "Count": 1,
+    "Level": 0,
+    "TeamSlot": 0,
+    "Row": "",
+    "Column": 0
+  },
+  {
+    "Id": "init_equipment_defense_t1_set2_book_defense_t1_top_green",
+    "DataType": "InscriptionBook",
+    "RefId": "book_defense_t1_top_green",
+    "Count": 1,
+    "Level": 0,
+    "TeamSlot": 0,
+    "Row": "",
+    "Column": 0
+  },
+  {
+    "Id": "init_equipment_defense_t1_set2_book_defense_t1_bottom_green",
+    "DataType": "InscriptionBook",
+    "RefId": "book_defense_t1_bottom_green",
+    "Count": 1,
+    "Level": 0,
+    "TeamSlot": 0,
+    "Row": "",
+    "Column": 0
+  },
+  {
+    "Id": "init_equipment_defense_t1_set2_book_defense_t1_shoes_green",
+    "DataType": "InscriptionBook",
+    "RefId": "book_defense_t1_shoes_green",
+    "Count": 1,
+    "Level": 0,
+    "TeamSlot": 0,
+    "Row": "",
+    "Column": 0
+  },
+  {
+    "Id": "init_equipment_defense_t1_set2_book_defense_t1_hands_green",
+    "DataType": "InscriptionBook",
+    "RefId": "book_defense_t1_hands_green",
+    "Count": 1,
+    "Level": 0,
+    "TeamSlot": 0,
+    "Row": "",
+    "Column": 0
+  },
+  {
+    "Id": "init_equipment_defense_t1_set2_book_defense_t1_accessory_green",
+    "DataType": "InscriptionBook",
+    "RefId": "book_defense_t1_accessory_green",
+    "Count": 1,
+    "Level": 0,
+    "TeamSlot": 0,
+    "Row": "",
+    "Column": 0
+  },
+  {
+    "Id": "init_equipment_attack_t1_set1_book_attack_t1_weapon_green",
+    "DataType": "InscriptionBook",
+    "RefId": "book_attack_t1_weapon_green",
+    "Count": 1,
+    "Level": 0,
+    "TeamSlot": 0,
+    "Row": "",
+    "Column": 0
+  },
+  {
+    "Id": "init_equipment_attack_t1_set1_book_attack_t1_top_green",
+    "DataType": "InscriptionBook",
+    "RefId": "book_attack_t1_top_green",
+    "Count": 1,
+    "Level": 0,
+    "TeamSlot": 0,
+    "Row": "",
+    "Column": 0
+  },
+  {
+    "Id": "init_equipment_attack_t1_set1_book_attack_t1_bottom_green",
+    "DataType": "InscriptionBook",
+    "RefId": "book_attack_t1_bottom_green",
+    "Count": 1,
+    "Level": 0,
+    "TeamSlot": 0,
+    "Row": "",
+    "Column": 0
+  },
+  {
+    "Id": "init_equipment_attack_t1_set1_book_attack_t1_shoes_green",
+    "DataType": "InscriptionBook",
+    "RefId": "book_attack_t1_shoes_green",
+    "Count": 1,
+    "Level": 0,
+    "TeamSlot": 0,
+    "Row": "",
+    "Column": 0
+  },
+  {
+    "Id": "init_equipment_attack_t1_set1_book_attack_t1_hands_green",
+    "DataType": "InscriptionBook",
+    "RefId": "book_attack_t1_hands_green",
+    "Count": 1,
+    "Level": 0,
+    "TeamSlot": 0,
+    "Row": "",
+    "Column": 0
+  },
+  {
+    "Id": "init_equipment_attack_t1_set1_book_attack_t1_accessory_green",
+    "DataType": "InscriptionBook",
+    "RefId": "book_attack_t1_accessory_green",
+    "Count": 1,
+    "Level": 0,
+    "TeamSlot": 0,
+    "Row": "",
+    "Column": 0
+  },
+  {
+    "Id": "init_equipment_attack_t1_set2_book_attack_t1_weapon_green",
+    "DataType": "InscriptionBook",
+    "RefId": "book_attack_t1_weapon_green",
+    "Count": 1,
+    "Level": 0,
+    "TeamSlot": 0,
+    "Row": "",
+    "Column": 0
+  },
+  {
+    "Id": "init_equipment_attack_t1_set2_book_attack_t1_top_green",
+    "DataType": "InscriptionBook",
+    "RefId": "book_attack_t1_top_green",
+    "Count": 1,
+    "Level": 0,
+    "TeamSlot": 0,
+    "Row": "",
+    "Column": 0
+  },
+  {
+    "Id": "init_equipment_attack_t1_set2_book_attack_t1_bottom_green",
+    "DataType": "InscriptionBook",
+    "RefId": "book_attack_t1_bottom_green",
+    "Count": 1,
+    "Level": 0,
+    "TeamSlot": 0,
+    "Row": "",
+    "Column": 0
+  },
+  {
+    "Id": "init_equipment_attack_t1_set2_book_attack_t1_shoes_green",
+    "DataType": "InscriptionBook",
+    "RefId": "book_attack_t1_shoes_green",
+    "Count": 1,
+    "Level": 0,
+    "TeamSlot": 0,
+    "Row": "",
+    "Column": 0
+  },
+  {
+    "Id": "init_equipment_attack_t1_set2_book_attack_t1_hands_green",
+    "DataType": "InscriptionBook",
+    "RefId": "book_attack_t1_hands_green",
+    "Count": 1,
+    "Level": 0,
+    "TeamSlot": 0,
+    "Row": "",
+    "Column": 0
+  },
+  {
+    "Id": "init_equipment_attack_t1_set2_book_attack_t1_accessory_green",
+    "DataType": "InscriptionBook",
+    "RefId": "book_attack_t1_accessory_green",
+    "Count": 1,
+    "Level": 0,
+    "TeamSlot": 0,
+    "Row": "",
+    "Column": 0
+  },
+  {
+    "Id": "init_equipment_support_t1_set1_book_support_t1_weapon_green",
+    "DataType": "InscriptionBook",
+    "RefId": "book_support_t1_weapon_green",
+    "Count": 1,
+    "Level": 0,
+    "TeamSlot": 0,
+    "Row": "",
+    "Column": 0
+  },
+  {
+    "Id": "init_equipment_support_t1_set1_book_support_t1_top_green",
+    "DataType": "InscriptionBook",
+    "RefId": "book_support_t1_top_green",
+    "Count": 1,
+    "Level": 0,
+    "TeamSlot": 0,
+    "Row": "",
+    "Column": 0
+  },
+  {
+    "Id": "init_equipment_support_t1_set1_book_support_t1_bottom_green",
+    "DataType": "InscriptionBook",
+    "RefId": "book_support_t1_bottom_green",
+    "Count": 1,
+    "Level": 0,
+    "TeamSlot": 0,
+    "Row": "",
+    "Column": 0
+  },
+  {
+    "Id": "init_equipment_support_t1_set1_book_support_t1_shoes_green",
+    "DataType": "InscriptionBook",
+    "RefId": "book_support_t1_shoes_green",
+    "Count": 1,
+    "Level": 0,
+    "TeamSlot": 0,
+    "Row": "",
+    "Column": 0
+  },
+  {
+    "Id": "init_equipment_support_t1_set1_book_support_t1_hands_green",
+    "DataType": "InscriptionBook",
+    "RefId": "book_support_t1_hands_green",
+    "Count": 1,
+    "Level": 0,
+    "TeamSlot": 0,
+    "Row": "",
+    "Column": 0
+  },
+  {
+    "Id": "init_equipment_support_t1_set1_book_support_t1_accessory_green",
+    "DataType": "InscriptionBook",
+    "RefId": "book_support_t1_accessory_green",
+    "Count": 1,
+    "Level": 0,
+    "TeamSlot": 0,
+    "Row": "",
+    "Column": 0
+  },
+  {
+    "Id": "init_equipment_defense_t10_set1_book_defense_t10_weapon_green",
+    "DataType": "InscriptionBook",
+    "RefId": "book_defense_t10_weapon_green",
+    "Count": 1,
+    "Level": 0,
+    "TeamSlot": 0,
+    "Row": "",
+    "Column": 0
+  },
+  {
+    "Id": "init_equipment_defense_t10_set1_book_defense_t10_top_green",
+    "DataType": "InscriptionBook",
+    "RefId": "book_defense_t10_top_green",
+    "Count": 1,
+    "Level": 0,
+    "TeamSlot": 0,
+    "Row": "",
+    "Column": 0
+  },
+  {
+    "Id": "init_equipment_defense_t10_set1_book_defense_t10_bottom_green",
+    "DataType": "InscriptionBook",
+    "RefId": "book_defense_t10_bottom_green",
+    "Count": 1,
+    "Level": 0,
+    "TeamSlot": 0,
+    "Row": "",
+    "Column": 0
+  },
+  {
+    "Id": "init_equipment_defense_t10_set1_book_defense_t10_shoes_green",
+    "DataType": "InscriptionBook",
+    "RefId": "book_defense_t10_shoes_green",
+    "Count": 1,
+    "Level": 0,
+    "TeamSlot": 0,
+    "Row": "",
+    "Column": 0
+  },
+  {
+    "Id": "init_equipment_defense_t10_set1_book_defense_t10_hands_green",
+    "DataType": "InscriptionBook",
+    "RefId": "book_defense_t10_hands_green",
+    "Count": 1,
+    "Level": 0,
+    "TeamSlot": 0,
+    "Row": "",
+    "Column": 0
+  },
+  {
+    "Id": "init_equipment_defense_t10_set1_book_defense_t10_accessory_green",
+    "DataType": "InscriptionBook",
+    "RefId": "book_defense_t10_accessory_green",
+    "Count": 1,
+    "Level": 0,
+    "TeamSlot": 0,
+    "Row": "",
+    "Column": 0
+  },
+  {
+    "Id": "init_equipment_defense_t10_set2_book_defense_t10_weapon_green",
+    "DataType": "InscriptionBook",
+    "RefId": "book_defense_t10_weapon_green",
+    "Count": 1,
+    "Level": 0,
+    "TeamSlot": 0,
+    "Row": "",
+    "Column": 0
+  },
+  {
+    "Id": "init_equipment_defense_t10_set2_book_defense_t10_top_green",
+    "DataType": "InscriptionBook",
+    "RefId": "book_defense_t10_top_green",
+    "Count": 1,
+    "Level": 0,
+    "TeamSlot": 0,
+    "Row": "",
+    "Column": 0
+  },
+  {
+    "Id": "init_equipment_defense_t10_set2_book_defense_t10_bottom_green",
+    "DataType": "InscriptionBook",
+    "RefId": "book_defense_t10_bottom_green",
+    "Count": 1,
+    "Level": 0,
+    "TeamSlot": 0,
+    "Row": "",
+    "Column": 0
+  },
+  {
+    "Id": "init_equipment_defense_t10_set2_book_defense_t10_shoes_green",
+    "DataType": "InscriptionBook",
+    "RefId": "book_defense_t10_shoes_green",
+    "Count": 1,
+    "Level": 0,
+    "TeamSlot": 0,
+    "Row": "",
+    "Column": 0
+  },
+  {
+    "Id": "init_equipment_defense_t10_set2_book_defense_t10_hands_green",
+    "DataType": "InscriptionBook",
+    "RefId": "book_defense_t10_hands_green",
+    "Count": 1,
+    "Level": 0,
+    "TeamSlot": 0,
+    "Row": "",
+    "Column": 0
+  },
+  {
+    "Id": "init_equipment_defense_t10_set2_book_defense_t10_accessory_green",
+    "DataType": "InscriptionBook",
+    "RefId": "book_defense_t10_accessory_green",
+    "Count": 1,
+    "Level": 0,
+    "TeamSlot": 0,
+    "Row": "",
+    "Column": 0
+  },
+  {
+    "Id": "init_equipment_attack_t10_set1_book_attack_t10_weapon_green",
+    "DataType": "InscriptionBook",
+    "RefId": "book_attack_t10_weapon_green",
+    "Count": 1,
+    "Level": 0,
+    "TeamSlot": 0,
+    "Row": "",
+    "Column": 0
+  },
+  {
+    "Id": "init_equipment_attack_t10_set1_book_attack_t10_top_green",
+    "DataType": "InscriptionBook",
+    "RefId": "book_attack_t10_top_green",
+    "Count": 1,
+    "Level": 0,
+    "TeamSlot": 0,
+    "Row": "",
+    "Column": 0
+  },
+  {
+    "Id": "init_equipment_attack_t10_set1_book_attack_t10_bottom_green",
+    "DataType": "InscriptionBook",
+    "RefId": "book_attack_t10_bottom_green",
+    "Count": 1,
+    "Level": 0,
+    "TeamSlot": 0,
+    "Row": "",
+    "Column": 0
+  },
+  {
+    "Id": "init_equipment_attack_t10_set1_book_attack_t10_shoes_green",
+    "DataType": "InscriptionBook",
+    "RefId": "book_attack_t10_shoes_green",
+    "Count": 1,
+    "Level": 0,
+    "TeamSlot": 0,
+    "Row": "",
+    "Column": 0
+  },
+  {
+    "Id": "init_equipment_attack_t10_set1_book_attack_t10_hands_green",
+    "DataType": "InscriptionBook",
+    "RefId": "book_attack_t10_hands_green",
+    "Count": 1,
+    "Level": 0,
+    "TeamSlot": 0,
+    "Row": "",
+    "Column": 0
+  },
+  {
+    "Id": "init_equipment_attack_t10_set1_book_attack_t10_accessory_green",
+    "DataType": "InscriptionBook",
+    "RefId": "book_attack_t10_accessory_green",
+    "Count": 1,
+    "Level": 0,
+    "TeamSlot": 0,
+    "Row": "",
+    "Column": 0
+  },
+  {
+    "Id": "init_equipment_attack_t10_set2_book_attack_t10_weapon_green",
+    "DataType": "InscriptionBook",
+    "RefId": "book_attack_t10_weapon_green",
+    "Count": 1,
+    "Level": 0,
+    "TeamSlot": 0,
+    "Row": "",
+    "Column": 0
+  },
+  {
+    "Id": "init_equipment_attack_t10_set2_book_attack_t10_top_green",
+    "DataType": "InscriptionBook",
+    "RefId": "book_attack_t10_top_green",
+    "Count": 1,
+    "Level": 0,
+    "TeamSlot": 0,
+    "Row": "",
+    "Column": 0
+  },
+  {
+    "Id": "init_equipment_attack_t10_set2_book_attack_t10_bottom_green",
+    "DataType": "InscriptionBook",
+    "RefId": "book_attack_t10_bottom_green",
+    "Count": 1,
+    "Level": 0,
+    "TeamSlot": 0,
+    "Row": "",
+    "Column": 0
+  },
+  {
+    "Id": "init_equipment_attack_t10_set2_book_attack_t10_shoes_green",
+    "DataType": "InscriptionBook",
+    "RefId": "book_attack_t10_shoes_green",
+    "Count": 1,
+    "Level": 0,
+    "TeamSlot": 0,
+    "Row": "",
+    "Column": 0
+  },
+  {
+    "Id": "init_equipment_attack_t10_set2_book_attack_t10_hands_green",
+    "DataType": "InscriptionBook",
+    "RefId": "book_attack_t10_hands_green",
+    "Count": 1,
+    "Level": 0,
+    "TeamSlot": 0,
+    "Row": "",
+    "Column": 0
+  },
+  {
+    "Id": "init_equipment_attack_t10_set2_book_attack_t10_accessory_green",
+    "DataType": "InscriptionBook",
+    "RefId": "book_attack_t10_accessory_green",
+    "Count": 1,
+    "Level": 0,
+    "TeamSlot": 0,
+    "Row": "",
+    "Column": 0
+  },
+  {
+    "Id": "init_equipment_support_t10_set1_book_support_t10_weapon_green",
+    "DataType": "InscriptionBook",
+    "RefId": "book_support_t10_weapon_green",
+    "Count": 1,
+    "Level": 0,
+    "TeamSlot": 0,
+    "Row": "",
+    "Column": 0
+  },
+  {
+    "Id": "init_equipment_support_t10_set1_book_support_t10_top_green",
+    "DataType": "InscriptionBook",
+    "RefId": "book_support_t10_top_green",
+    "Count": 1,
+    "Level": 0,
+    "TeamSlot": 0,
+    "Row": "",
+    "Column": 0
+  },
+  {
+    "Id": "init_equipment_support_t10_set1_book_support_t10_bottom_green",
+    "DataType": "InscriptionBook",
+    "RefId": "book_support_t10_bottom_green",
+    "Count": 1,
+    "Level": 0,
+    "TeamSlot": 0,
+    "Row": "",
+    "Column": 0
+  },
+  {
+    "Id": "init_equipment_support_t10_set1_book_support_t10_shoes_green",
+    "DataType": "InscriptionBook",
+    "RefId": "book_support_t10_shoes_green",
+    "Count": 1,
+    "Level": 0,
+    "TeamSlot": 0,
+    "Row": "",
+    "Column": 0
+  },
+  {
+    "Id": "init_equipment_support_t10_set1_book_support_t10_hands_green",
+    "DataType": "InscriptionBook",
+    "RefId": "book_support_t10_hands_green",
+    "Count": 1,
+    "Level": 0,
+    "TeamSlot": 0,
+    "Row": "",
+    "Column": 0
+  },
+  {
+    "Id": "init_equipment_support_t10_set1_book_support_t10_accessory_green",
+    "DataType": "InscriptionBook",
+    "RefId": "book_support_t10_accessory_green",
+    "Count": 1,
+    "Level": 0,
+    "TeamSlot": 0,
+    "Row": "",
+    "Column": 0
   }
 ]
