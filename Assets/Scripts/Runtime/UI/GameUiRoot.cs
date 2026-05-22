@@ -2574,12 +2574,16 @@ namespace SuperTower.Runtime.UI
         {
             switch (qualityId)
             {
+                case "GREEN":
                 case "R":
                     return new Color(0.45f, 0.86f, 0.52f, 1f);
+                case "BLUE":
                 case "SR":
                     return new Color(0.24f, 0.56f, 0.96f, 1f);
+                case "PURPLE":
                 case "SSR":
                     return new Color(0.62f, 0.32f, 0.96f, 1f);
+                case "ORANGE":
                 case "UR":
                     return new Color(0.96f, 0.56f, 0.18f, 1f);
                 case "blue":
@@ -3223,6 +3227,12 @@ namespace SuperTower.Runtime.UI
             if (materialCost > 0)
             {
                 return string.Format(Tr("TXT_UI_CHARACTER_UPGRADE_COST"), FormatStackableItemName(materialId), materialCost);
+            }
+
+            var requiredEquipmentTier = runtime.Training.GetRequiredEquipmentTier(character.Level);
+            if (requiredEquipmentTier > 0)
+            {
+                return string.Format(Tr("TXT_UI_CHARACTER_UPGRADE_EQUIPMENT_REQUIREMENT"), requiredEquipmentTier);
             }
 
             var cost = runtime.Training.GetUpgradeGoldCost(character.Level);
@@ -4962,244 +4972,6 @@ namespace SuperTower.Runtime.UI
             UpdateNextTowerStageHintTimer();
         }
 
-        private IEnumerator ShowBattleHudNotice(string message, RewardResult rewards, float seconds)
-        {
-            var noticeParent = planeBattleHudRoot != null ? planeBattleHudRoot : statusRoot;
-            if (noticeParent == null)
-            {
-                yield return ShowTowerPerspectiveText(message, seconds);
-                yield break;
-            }
-
-            ClearTopBattleNotice();
-
-            var notice = CreatePanel(noticeParent, "TopBattleNotice", new Color(0.035f, 0.025f, 0.018f, 0.86f));
-            topBattleNotice = notice;
-            ApplyBattleCardShape(notice, new Color(0.035f, 0.025f, 0.018f, 0.86f));
-            var noticeImage = notice.GetComponent<Image>();
-            noticeImage.raycastTarget = false;
-            notice.anchorMin = planeBattleHudRoot != null ? new Vector2(0f, 0.04f) : new Vector2(0.18f, 0.12f);
-            notice.anchorMax = planeBattleHudRoot != null ? new Vector2(1f, 0.96f) : new Vector2(0.82f, 0.88f);
-            notice.offsetMin = planeBattleHudRoot != null ? new Vector2(8f, 0f) : Vector2.zero;
-            notice.offsetMax = planeBattleHudRoot != null ? new Vector2(-8f, 0f) : Vector2.zero;
-            notice.SetAsLastSibling();
-            var layoutElement = notice.gameObject.AddComponent<LayoutElement>();
-            layoutElement.ignoreLayout = true;
-            var canvasGroup = notice.gameObject.AddComponent<CanvasGroup>();
-            canvasGroup.alpha = 0f;
-            canvasGroup.blocksRaycasts = false;
-            canvasGroup.interactable = false;
-
-            if (planeBattleHudRoot != null)
-            {
-                var hasRewards = HasHudRewards(rewards);
-                var text = AddCompactText(notice, message, 27, FontStyle.Bold, TextColor, TextAnchor.MiddleLeft);
-                text.raycastTarget = false;
-                text.rectTransform.anchorMin = new Vector2(0.04f, 0.10f);
-                text.rectTransform.anchorMax = hasRewards ? new Vector2(0.66f, 0.90f) : new Vector2(0.96f, 0.90f);
-                text.rectTransform.offsetMin = Vector2.zero;
-                text.rectTransform.offsetMax = Vector2.zero;
-                text.horizontalOverflow = HorizontalWrapMode.Overflow;
-                text.verticalOverflow = VerticalWrapMode.Truncate;
-                text.resizeTextForBestFit = true;
-                text.resizeTextMinSize = 20;
-                text.resizeTextMaxSize = 27;
-                AddTextOutline(text);
-
-                if (hasRewards)
-                {
-                    var rewardRoot = CreateContainer(notice, "TopBattleNoticeRewards");
-                    rewardRoot.anchorMin = new Vector2(0.66f, 0.10f);
-                    rewardRoot.anchorMax = new Vector2(0.96f, 0.90f);
-                    rewardRoot.offsetMin = Vector2.zero;
-                    rewardRoot.offsetMax = Vector2.zero;
-                    var rewardLayout = rewardRoot.gameObject.AddComponent<HorizontalLayoutGroup>();
-                    rewardLayout.padding = new RectOffset(0, 0, 0, 0);
-                    rewardLayout.spacing = 10f;
-                    rewardLayout.childAlignment = TextAnchor.MiddleRight;
-                    rewardLayout.childControlHeight = true;
-                    rewardLayout.childControlWidth = false;
-                    rewardLayout.childForceExpandHeight = true;
-                    rewardLayout.childForceExpandWidth = false;
-                    BuildHudRewardIcons(rewardRoot, rewards);
-                }
-            }
-            else
-            {
-                var layout = notice.gameObject.AddComponent<HorizontalLayoutGroup>();
-                layout.padding = new RectOffset(18, 18, 8, 8);
-                layout.spacing = 12f;
-                layout.childAlignment = TextAnchor.MiddleLeft;
-                layout.childControlHeight = true;
-                layout.childControlWidth = false;
-                layout.childForceExpandHeight = true;
-                layout.childForceExpandWidth = false;
-
-                var text = AddCompactText(notice, message, 25, FontStyle.Bold, TextColor, TextAnchor.MiddleLeft);
-                SetLayout(text.rectTransform, 360f, -1f, 0f, 1f);
-                text.horizontalOverflow = HorizontalWrapMode.Overflow;
-                text.verticalOverflow = VerticalWrapMode.Truncate;
-                text.resizeTextForBestFit = true;
-                text.resizeTextMinSize = 18;
-                text.resizeTextMaxSize = 25;
-                text.raycastTarget = false;
-                AddTextOutline(text);
-
-                BuildHudRewardIcons(notice, rewards);
-            }
-
-            yield return AnimatePlaneBattleNotice(notice, canvasGroup, Mathf.Max(0.8f, seconds));
-
-            if (notice != null)
-            {
-                Destroy(notice.gameObject);
-            }
-
-            if (topBattleNotice == notice)
-            {
-                topBattleNotice = null;
-            }
-        }
-
-        private IEnumerator AnimatePlaneBattleNotice(RectTransform notice, CanvasGroup canvasGroup, float seconds)
-        {
-            if (notice == null || canvasGroup == null)
-            {
-                yield break;
-            }
-
-            var start = new Vector2(0f, -32f);
-            var middle = Vector2.zero;
-            var end = new Vector2(0f, 22f);
-            var enterSeconds = PlaneBattleNoticeEnterSeconds;
-            var exitSeconds = PlaneBattleNoticeExitSeconds;
-
-            notice.anchoredPosition = start;
-            canvasGroup.alpha = 0f;
-            for (var elapsed = 0f; elapsed < enterSeconds; elapsed += GetTowerPlaybackDelta(Time.deltaTime))
-            {
-                if (notice == null)
-                {
-                    yield break;
-                }
-
-                var t = Mathf.Clamp01(elapsed / enterSeconds);
-                var k = EaseOutCubic(t);
-                notice.anchoredPosition = Vector2.Lerp(start, middle, k);
-                canvasGroup.alpha = Mathf.Lerp(0f, 1f, k);
-                yield return null;
-            }
-
-            if (notice == null)
-            {
-                yield break;
-            }
-
-            notice.anchoredPosition = middle;
-            canvasGroup.alpha = 1f;
-            yield return new WaitForSeconds(GetScaledTowerWaitSeconds(Mathf.Max(0.05f, seconds)));
-
-            for (var elapsed = 0f; elapsed < exitSeconds; elapsed += GetTowerPlaybackDelta(Time.deltaTime))
-            {
-                if (notice == null)
-                {
-                    yield break;
-                }
-
-                var t = Mathf.Clamp01(elapsed / exitSeconds);
-                var k = EaseInCubic(t);
-                notice.anchoredPosition = Vector2.Lerp(middle, end, k);
-                canvasGroup.alpha = 1f - k;
-                yield return null;
-            }
-        }
-
-        private void BuildHudRewardIcons(RectTransform parent, RewardResult rewards)
-        {
-            if (parent == null || rewards == null)
-            {
-                return;
-            }
-
-            if (rewards.Gold > 0)
-            {
-                BuildHudRewardIcon(parent, "gold", AccentColor, GameUiDisplayRules.FormatLargeNumber(rewards.Gold));
-            }
-
-            if (rewards.Diamond > 0)
-            {
-                BuildHudRewardIcon(parent, "diamond", new Color(0.36f, 0.88f, 1f, 1f), GameUiDisplayRules.FormatLargeNumber(rewards.Diamond));
-            }
-
-            if (rewards.PermanentReputation > 0)
-            {
-                BuildHudRewardIcon(parent, "fusion", PurpleColor, GameUiDisplayRules.FormatLargeNumber(rewards.PermanentReputation));
-            }
-
-            foreach (var character in rewards.Characters)
-            {
-                BuildHudRewardIcon(parent, "team", ElementIconColor(character.Element), "1");
-            }
-
-            foreach (var prestige in rewards.FamilyPrestiges)
-            {
-                if (prestige != null && prestige.Amount > 0)
-                {
-                    BuildHudRewardIcon(parent, "fusion", PurpleColor, prestige.Amount.ToString());
-                }
-            }
-
-            foreach (var reward in rewards.Inscriptions)
-            {
-                if (reward != null && reward.Inscription != null)
-                {
-                    BuildHudRewardIcon(parent, ResolveInscriptionBookIconKey(reward.Inscription), QualityColor(reward.Inscription.QualityId), "1");
-                }
-            }
-        }
-
-        private static bool HasHudRewards(RewardResult rewards)
-        {
-            if (rewards == null)
-            {
-                return false;
-            }
-
-            return rewards.Gold > 0
-                || rewards.Diamond > 0
-                || rewards.PermanentReputation > 0
-                || rewards.Characters.Count > 0
-                || rewards.FamilyPrestiges.Count > 0
-                || rewards.Inscriptions.Count > 0;
-        }
-
-        private void BuildHudRewardIcon(RectTransform parent, string iconKey, Color color, string count)
-        {
-            var item = CreateContainer(parent, "HudRewardIcon");
-            SetFixedLayout(item, 74f, 48f);
-            var icon = CreatePanel(item, "Icon", color);
-            icon.GetComponent<Image>().raycastTarget = false;
-            icon.anchorMin = new Vector2(0f, 0.08f);
-            icon.anchorMax = new Vector2(0.58f, 0.92f);
-            icon.offsetMin = Vector2.zero;
-            icon.offsetMax = Vector2.zero;
-            var image = icon.GetComponent<Image>();
-            if (icons.TryGetValue(iconKey, out var sprite))
-            {
-                image.sprite = sprite;
-                image.color = Color.white;
-                image.preserveAspect = true;
-            }
-
-            var amount = AddCompactText(item, count, 24, FontStyle.Bold, TextColor, TextAnchor.MiddleLeft);
-            amount.raycastTarget = false;
-            amount.rectTransform.anchorMin = new Vector2(0.55f, 0f);
-            amount.rectTransform.anchorMax = new Vector2(1f, 1f);
-            amount.rectTransform.offsetMin = Vector2.zero;
-            amount.rectTransform.offsetMax = Vector2.zero;
-            AddTextOutline(amount);
-        }
-
         private IEnumerator ShowPreBattleFaceOffChatter()
         {
             PickFaceOffChatterUnits(out var player, out var enemy);
@@ -5908,15 +5680,6 @@ namespace SuperTower.Runtime.UI
             if (planeBattleHudText != null)
             {
                 planeBattleHudText.text = planeBattleHudDefaultText;
-            }
-        }
-
-        private void ClearTopBattleNotice()
-        {
-            if (topBattleNotice != null)
-            {
-                Destroy(topBattleNotice.gameObject);
-                topBattleNotice = null;
             }
         }
 
