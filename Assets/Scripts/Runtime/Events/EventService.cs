@@ -749,7 +749,7 @@ namespace SuperTower.Runtime.Events
             var candidates = new List<InscriptionBookRecord>();
             foreach (var book in books)
             {
-                if (book != null && book.Enabled && IsNowTimeSpaceEquipmentType(book.InscriptionType))
+                if (book != null && book.Enabled && IsEventEquipmentType(book.InscriptionType))
                 {
                     candidates.Add(book);
                 }
@@ -758,7 +758,7 @@ namespace SuperTower.Runtime.Events
             return candidates.Count == 0 ? books[random.Next(books.Count)] : candidates[random.Next(candidates.Count)];
         }
 
-        private static bool IsNowTimeSpaceEquipmentType(string inscriptionType)
+        private static bool IsEventEquipmentType(string inscriptionType)
         {
             return !string.IsNullOrWhiteSpace(inscriptionType)
                 && (inscriptionType.StartsWith("Weapon", StringComparison.Ordinal)
