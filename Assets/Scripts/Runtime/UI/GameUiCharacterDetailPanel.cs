@@ -1442,6 +1442,7 @@ namespace SuperTower.Runtime.UI
             grid.padding = new RectOffset(0, 0, 6, 4);
             var showInscriptionSlots = character == null || string.IsNullOrWhiteSpace(character.EnemyType);
             grid.IncludeInscription = showInscriptionSlots;
+            grid.IncludeEngraving = showInscriptionSlots;
 
             AddCharacterSkillSectionTitle(parent, "技能");
             for (var i = 0; i < 3; i++)
@@ -1454,6 +1455,8 @@ namespace SuperTower.Runtime.UI
             {
                 AddCharacterSkillSectionTitle(parent, "装备");
                 BuildCharacterInscriptionTab(parent, character, allowCultivation);
+                AddCharacterSkillSectionTitle(parent, Tr("TXT_UI_CHARACTER_SECTION_ENGRAVING"));
+                BuildCharacterEngravingPlaceholders(parent);
             }
         }
 
@@ -1657,6 +1660,43 @@ namespace SuperTower.Runtime.UI
             {
                 BuildInscriptionSlot(parent, character, i, allowCultivation, true);
             }
+        }
+
+        private void BuildCharacterEngravingPlaceholders(RectTransform parent)
+        {
+            for (var i = 0; i < 3; i++)
+            {
+                BuildCharacterEngravingPlaceholderSlot(parent);
+            }
+        }
+
+        private void BuildCharacterEngravingPlaceholderSlot(RectTransform parent)
+        {
+            var slot = CreatePanel(parent, "EngravingSlotPlaceholder", RoleDetailLockedCellColor());
+            ApplyDetailGridCellStyle(slot);
+            AddRoleDetailCellInset(slot, new Color(0.19f, 0.12f, 0.09f, 0.34f));
+
+            var gem = CreatePanel(slot, "EngravingSlotPlaceholderGem", new Color(0.54f, 0.26f, 0.58f, 0.48f));
+            gem.anchorMin = new Vector2(0.5f, 0.54f);
+            gem.anchorMax = new Vector2(0.5f, 0.54f);
+            gem.pivot = new Vector2(0.5f, 0.5f);
+            gem.sizeDelta = new Vector2(34f, 34f);
+            gem.GetComponent<Image>().raycastTarget = false;
+            var gemLayout = gem.gameObject.AddComponent<LayoutElement>();
+            gemLayout.ignoreLayout = true;
+
+            var text = AddCompactText(slot, Tr("TXT_UI_CHARACTER_ENGRAVING_PLACEHOLDER"), 19, FontStyle.Bold, MutedTextColor, TextAnchor.MiddleCenter);
+            text.horizontalOverflow = HorizontalWrapMode.Wrap;
+            text.verticalOverflow = VerticalWrapMode.Truncate;
+            text.resizeTextForBestFit = true;
+            text.resizeTextMinSize = 12;
+            text.resizeTextMaxSize = 19;
+            text.rectTransform.anchorMin = new Vector2(0f, 0f);
+            text.rectTransform.anchorMax = new Vector2(1f, 0f);
+            text.rectTransform.pivot = new Vector2(0.5f, 0f);
+            text.rectTransform.offsetMin = new Vector2(6f, 6f);
+            text.rectTransform.offsetMax = new Vector2(-6f, 28f);
+            AddTextOutline(text);
         }
 
         private static void ApplyInscriptionPreviewGridLayout(RectTransform parent)

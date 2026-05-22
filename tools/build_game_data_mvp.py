@@ -5808,6 +5808,8 @@ def main():
         ["TXT_FUSION_ERROR_SAME_INSTANCE", "不能用同一名角色合成", "", "合成错误"],
         ["TXT_FUSION_ERROR_DEPLOYED_CHARACTER", "上阵角色不能参与合成", "", "合成错误"],
         ["TXT_UI_CLOSE", "关闭", "", "通用关闭按钮"],
+        ["TXT_UI_CHARACTER_SECTION_ENGRAVING", "铭文", "Engraving", "角色详情铭文占位分区标题"],
+        ["TXT_UI_CHARACTER_ENGRAVING_PLACEHOLDER", "待开放", "Coming soon", "角色详情铭文占位格"],
         ["TXT_UI_STAT_MASTERY", "精通", "Mastery", "角色七围属性名"],
         ["TXT_UI_STAT_ELEMENT_ADVANTAGE", "克制效果", "Advantage", "装备属性名"],
         ["TXT_UI_MASTERY_TIP_DEFENSE", "当前精通：{0}。防御职业每1%精通提升0.5%格挡概率，当前格挡率为{1}；格挡触发后减免{2}直接伤害。", "Current Mastery: {0}. Defense units gain +0.5% block chance per 1% Mastery. Current block chance: {1}; blocking reduces direct damage by {2}.", "防御职业精通说明"],

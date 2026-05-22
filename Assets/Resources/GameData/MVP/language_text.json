@@ -24805,6 +24805,16 @@
     "EnUS": ""
   },
   {
+    "Id": "TXT_UI_CHARACTER_SECTION_ENGRAVING",
+    "ZhCN": "铭文",
+    "EnUS": "Engraving"
+  },
+  {
+    "Id": "TXT_UI_CHARACTER_ENGRAVING_PLACEHOLDER",
+    "ZhCN": "待开放",
+    "EnUS": "Coming soon"
+  },
+  {
     "Id": "TXT_UI_STAT_MASTERY",
     "ZhCN": "精通",
     "EnUS": "Mastery"
