@@ -695,6 +695,9 @@ namespace SuperTower.Runtime.Smoke
             var statsNine = CharacterAttributeCalculator.CalculateStatsAtLevel(levelNine);
             var statsTen = CharacterAttributeCalculator.CalculateStatsAtLevel(levelTen);
 
+            Require(statsOne.Hp == 315 && statsOne.Atk == 95, "风流浪者 1 级基础生命/攻击应匹配表内初值");
+            Require(statsTwo.Hp == 324 && statsTwo.Atk == 98, "风流浪者 2 级应按 3% 成长");
+            Require(statsTen.Hp == 473 && statsTen.Atk == 143, "风流浪者 10 级应按 3% 成长并额外提升 15%");
             Require(statsTwo.Hp > statsOne.Hp, "风流浪者 1 级升 2 级生命应提升");
             Require(statsTwo.Atk > statsOne.Atk, "风流浪者 1 级升 2 级攻击应提升");
             Require(statsTen.Hp > statsNine.Hp, "10 的倍数等级生命应有额外成长");

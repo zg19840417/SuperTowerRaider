@@ -17,7 +17,8 @@ namespace SuperTower.Runtime.Characters
     public sealed class CharacterAttributeCalculator
     {
         public const int MaxCharacterLevel = 99;
-        private const float DecadeLevelHpAtkGrowthRate = 0.10f;
+        private const float PerLevelHpAtkGrowthRate = 0.03f;
+        private const float DecadeLevelHpAtkGrowthRate = 0.15f;
         public const float HpToAttributePointRatioLevel1 = 3.0f;
         public const float HpToAttributePointRatioMax = 6.0f;
         public const float RatingScoreScale = 0.001f;
@@ -497,7 +498,7 @@ namespace SuperTower.Runtime.Characters
             }
 
             var decadeBoostCount = CountDecadeBoosts(level);
-            var growth = Math.Pow(1.02f, level - 1f) * Math.Pow(1f + DecadeLevelHpAtkGrowthRate, decadeBoostCount);
+            var growth = Math.Pow(1f + PerLevelHpAtkGrowthRate, level - 1f) * Math.Pow(1f + DecadeLevelHpAtkGrowthRate, decadeBoostCount);
             return (float)(safeBase * growth);
         }
 
