@@ -91,7 +91,6 @@ namespace SuperTower.Runtime.Player
     {
         public string FamilyId;
         public int Prestige;
-        public int SeasonPrestige;
         public int Level;
     }
 

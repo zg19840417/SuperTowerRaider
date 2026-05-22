@@ -14,15 +14,12 @@ namespace SuperTower.Runtime.Save
         public int StageProgress;
         public bool TowerNextStageReady;
         public int LegionReputation;
-        public int SeasonReputation;
         public int AccountLevel;
         public int ExplorationLevel = 1;
         public int ExplorationExperience;
         public string CurrentAutoTowerId = "tower_origin";
         public int Gold;
         public int Diamond;
-        public int Stamina = 100;
-        public long LastStaminaRecoverUnixSeconds;
         public float BattlePlaybackSpeed = 1f;
         public int RecruitWishProgress;
         public string RecruitWishCharacterModelId;
