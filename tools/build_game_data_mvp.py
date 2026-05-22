@@ -5800,6 +5800,10 @@ def main():
         ["TXT_UI_MASTERY_TIP_SUPPORT", "当前精通：{0}。辅助职业每1%精通获得0.3%追击概率，当前追击率为{1}；每次行动最多触发1次追击。", "Current Mastery: {0}. Support units gain +0.3% chase chance per 1% Mastery. Current chase chance: {1}; chase can trigger at most once per action.", "辅助职业精通说明"],
         ["TXT_UI_MASTERY_TIP_ATTACK", "当前精通：{0}。攻击职业每1%精通提升0.5%暴击伤害，当前暴击伤害为{1}。", "Current Mastery: {0}. Attack units gain +0.5% critical damage per 1% Mastery. Current critical damage: {1}.", "攻击职业精通说明"],
         ["TXT_UI_MASTERY_TIP_ALLROUND", "当前精通：{0}。全能职业同时享受三类职业效果：当前格挡率为{1}，格挡减伤{2}；当前追击率为{3}；当前暴击伤害为{4}。", "Current Mastery: {0}. All-round units gain all three profession effects: block chance {1} with {2} damage reduction; chase chance {3}; critical damage {4}.", "全能职业精通说明"],
+        ["TXT_UI_PROFESSION_DESC_DEFENSE", "格挡：默认30%概率触发，触发后减免50%直接伤害。提升精通可以获得额外的触发几率。", "Block: triggers at a base 30% chance and reduces direct damage by 50%. Increasing Mastery grants extra trigger chance.", "防御职业详情说明"],
+        ["TXT_UI_PROFESSION_DESC_SUPPORT", "追击：默认10%概率额外行动1次，每次行动只能触发1次。提升精通可以获得额外的触发几率。", "Chase: has a base 10% chance to act one extra time and can trigger only once per action. Increasing Mastery grants extra trigger chance.", "辅助职业详情说明"],
+        ["TXT_UI_PROFESSION_DESC_ATTACK", "暴击伤害：默认获得20%暴击伤害，提升暴击时的伤害倍率。提升精通可以获得额外的暴击伤害。", "Critical Damage: gains 20% critical damage by default, increasing the damage multiplier on critical hits. Increasing Mastery grants extra critical damage.", "攻击职业详情说明"],
+        ["TXT_UI_PROFESSION_DESC_ALLROUND", "全能职业同时拥有格挡、追击和暴击伤害三类职业特色。", "All-round units have all three profession traits: Block, Chase, and Critical Damage.", "全能职业详情说明"],
     ])
     sheets["InscriptionResonance"].append(["resonance_none", "Universal", "TXT_RESONANCE_NONE_NAME", "TXT_RESONANCE_NONE_DESC", "", 0, "", 0, 0, "false", "无套装效果占位"])
 

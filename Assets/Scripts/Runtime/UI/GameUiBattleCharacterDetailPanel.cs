@@ -260,24 +260,24 @@ namespace SuperTower.Runtime.UI
             return "攻击" + target + "属性目标：+30%伤害\n受" + target + "属性目标攻击：-30%伤害";
         }
 
-        private static string ProfessionInnateDescription(string profession)
+        private string ProfessionInnateDescription(string profession)
         {
             if (profession == "AllRound")
             {
-                return "拥有攻击、辅助和坦克定位规则";
+                return Tr("TXT_UI_PROFESSION_DESC_ALLROUND");
             }
 
             if (profession == "Defense")
             {
-                return "坦克定位，更容易被敌人攻击";
+                return Tr("TXT_UI_PROFESSION_DESC_DEFENSE");
             }
 
             if (profession == "Support")
             {
-                return "15%几率触发精准";
+                return Tr("TXT_UI_PROFESSION_DESC_SUPPORT");
             }
 
-            return "15%几率触发要害";
+            return Tr("TXT_UI_PROFESSION_DESC_ATTACK");
         }
 
         private void HideBattleCharacterDetailPanel()

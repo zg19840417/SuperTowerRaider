@@ -24615,6 +24615,26 @@
     "EnUS": "Current Mastery: {0}. All-round units gain all three profession effects: block chance {1} with {2} damage reduction; chase chance {3}; critical damage {4}."
   },
   {
+    "Id": "TXT_UI_PROFESSION_DESC_DEFENSE",
+    "ZhCN": "格挡：默认30%概率触发，触发后减免50%直接伤害。提升精通可以获得额外的触发几率。",
+    "EnUS": "Block: triggers at a base 30% chance and reduces direct damage by 50%. Increasing Mastery grants extra trigger chance."
+  },
+  {
+    "Id": "TXT_UI_PROFESSION_DESC_SUPPORT",
+    "ZhCN": "追击：默认10%概率额外行动1次，每次行动只能触发1次。提升精通可以获得额外的触发几率。",
+    "EnUS": "Chase: has a base 10% chance to act one extra time and can trigger only once per action. Increasing Mastery grants extra trigger chance."
+  },
+  {
+    "Id": "TXT_UI_PROFESSION_DESC_ATTACK",
+    "ZhCN": "暴击伤害：默认获得20%暴击伤害，提升暴击时的伤害倍率。提升精通可以获得额外的暴击伤害。",
+    "EnUS": "Critical Damage: gains 20% critical damage by default, increasing the damage multiplier on critical hits. Increasing Mastery grants extra critical damage."
+  },
+  {
+    "Id": "TXT_UI_PROFESSION_DESC_ALLROUND",
+    "ZhCN": "全能职业同时拥有格挡、追击和暴击伤害三类职业特色。",
+    "EnUS": "All-round units have all three profession traits: Block, Chase, and Critical Damage."
+  },
+  {
     "Id": "TXT_RESONANCE_ENERGY_NAME",
     "ZhCN": "祝福共鸣",
     "EnUS": ""
