@@ -1510,11 +1510,7 @@ namespace SuperTower.Runtime.UI
 
             var isCritical = IsCriticalDamage(change, isHeal, hasValue);
             var isGaugeChange = change.DisplayEvent == "Gauge";
-            if (change.DisplayText == "鬼火")
-            {
-                StartBattleFeedbackCoroutine(DodgeCardReaction(view));
-            }
-            else if (!suppressDefaultHitFeedback && !isHeal && hasValue && !isGaugeChange && (change.AfterHp > 0 || isEndingFatalDeath))
+            if (!suppressDefaultHitFeedback && !isHeal && hasValue && !isGaugeChange && (change.AfterHp > 0 || isEndingFatalDeath))
             {
                 StartNormalHitCardReaction(view, isEndingFatalDeath);
             }
@@ -2028,10 +2024,6 @@ namespace SuperTower.Runtime.UI
                 return ResolveDebuffFeedbackKind(change);
             }
 
-            if (change.DisplayText == "鬼火" || change.DisplayEvent == "GhostTick" || change.DisplayEvent == "GhostStart")
-            {
-                return "None";
-            }
 
             return "Hit";
         }
@@ -2136,7 +2128,7 @@ namespace SuperTower.Runtime.UI
             {
                 if (change.DisplayEvent == "Gauge")
                 {
-                    return "行动+" + change.Value;
+                    return "琛屽姩+" + change.Value;
                 }
 
                 return (isHeal ? "+" : "-") + change.Value;
@@ -2144,7 +2136,7 @@ namespace SuperTower.Runtime.UI
 
             if (change.DisplayEvent == "Gauge" && change.Value < 0)
             {
-                return "行动" + change.Value;
+                return "琛屽姩" + change.Value;
             }
 
             if (!string.IsNullOrWhiteSpace(change.DisplayTextId))
@@ -2159,7 +2151,7 @@ namespace SuperTower.Runtime.UI
         {
             return !isHeal
                 && hasValue
-                && string.Equals(change.DisplayText, "暴击", StringComparison.Ordinal);
+                && string.Equals(change.DisplayText, "鏆村嚮", StringComparison.Ordinal);
         }
 
         private void UpdateBattleStatusIcons(BattleUnitView view, BattleTargetChangeLog change)
@@ -2260,7 +2252,7 @@ namespace SuperTower.Runtime.UI
 
             if (string.IsNullOrWhiteSpace(text))
             {
-                text = change.DisplayKind == "Buff" ? "增" : "减";
+                text = change.DisplayKind == "Buff" ? "\u589e" : "\u51cf";
             }
 
             return text.Substring(0, 1);
@@ -2327,10 +2319,6 @@ namespace SuperTower.Runtime.UI
                 return new Color(1f, 0.82f, 0.16f, 1f);
             }
 
-            if (change.DisplayText == "精准" || change.DisplayText == "要害")
-            {
-                return new Color(0.25f, 0.55f, 1f, 1f);
-            }
 
             if (change.DisplayKind == "Buff")
             {

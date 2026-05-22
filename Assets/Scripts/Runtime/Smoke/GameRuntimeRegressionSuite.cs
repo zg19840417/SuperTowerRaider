@@ -37,14 +37,13 @@ namespace SuperTower.Runtime.Smoke
             RunCase(result, "World map towers use independent stage sets", TestWorldMapTowersUseIndependentStageSets);
             RunCase(result, "Boss encounter shape", RequireBossEncounterShape);
             RunCase(result, "Tutorial reward characters and battle tags", TestTutorialMilestones);
+            RunCase(result, "Starter equipment drops are fixed one per layer", TestStarterEquipmentDropsAreFixedOnePerLayer);
             RunCase(result, "声望与金币培养", TestLegionReputationAndTraining);
             RunCase(result, "Character level growth increases HP and ATK", TestCharacterLevelGrowthIncreasesHpAndAtk);
             RunCase(result, "鍏冪礌鍏嬪埗浼ゅ", TestElementDamageMultiplier);
             RunCase(result, "Defense profession has no block mitigation", TestDefenseProfessionHasNoBlockMitigation);
             RunCase(result, "职业机制不进入最终七围", TestProfessionMechanicsDoNotChangeFinalStats);
             RunCase(result, "技能等级不进入角色评分", TestSkillLevelsDoNotChangeRatingScore);
-            RunCase(result, "辅助职业精准绕过抵抗", TestSupportPrecisionBypassesResistance);
-            RunCase(result, "攻击职业要害绕过防护", TestAttackVitalStrikeBypassesProtection);
             RunCase(result, "精英和首领使用全能职业", TestProminentEnemiesUseAllRoundProfession);
             RunCase(result, "辅助职业不自带追击", TestSupportProfessionDoesNotSecondAction);
             RunCase(result, "榛樿鐩爣閫夋嫨浼樺厛绾?", TestDefaultTargetPriority);
@@ -265,7 +264,7 @@ namespace SuperTower.Runtime.Smoke
             ClearCurrentTowerStageByBattles(runtime, 3);
             Require(state.CurrentStage == 3, "第3层首领胜利后应停在第3层等待下一层");
             Require(state.TowerNextStageReady, "第3层首领胜利后下一层按钮应可用");
-            Require(state.Inscriptions.Exists(inscription => inscription.TemplateId == "book_energy_weapon_atkpercent_r" && inscription.InscriptionType == "Weapon"), "第3层首通应提供R祝福武器");
+            Require(state.Inscriptions.Exists(inscription => inscription.TemplateId == "book_defense_t1_bottom_green" && inscription.InscriptionType == "Bottom"), "第3层首通应提供固定不重复的1级坦克裤子");
         }
 
         private static void ClearCurrentTowerStageByBattles(GameRuntimeFacade runtime, int expectedStage)
@@ -407,11 +406,11 @@ namespace SuperTower.Runtime.Smoke
             runtime.AdvanceTowerStage();
 
             ClearTowerStage(runtime, 3);
-            Require(state.Inscriptions.Exists(inscription => inscription.TemplateId == "book_energy_weapon_atkpercent_r" && inscription.InscriptionType == "Weapon"), "第3层首通应提供R祝福武器");
+            Require(state.Inscriptions.Exists(inscription => inscription.TemplateId == "book_defense_t1_bottom_green" && inscription.InscriptionType == "Bottom"), "第3层首通应提供固定不重复的1级坦克裤子");
             runtime.AdvanceTowerStage();
 
             ClearTowerStage(runtime, 4);
-            Require(state.Inscriptions.Exists(inscription => inscription.TemplateId == "book_swift_weapon_atkpercent_r" && inscription.InscriptionType == "Weapon"), "第4层首通应提供R迅速武器");
+            Require(state.Inscriptions.Exists(inscription => inscription.TemplateId == "book_defense_t1_shoes_green" && inscription.InscriptionType == "Shoes"), "第4层首通应提供固定不重复的1级坦克鞋子");
             runtime.AdvanceTowerStage();
 
             ClearTowerStage(runtime, 5);
@@ -421,14 +420,14 @@ namespace SuperTower.Runtime.Smoke
             runtime.AdvanceTowerStage();
 
             ClearTowerStage(runtime, 6);
-            Require(state.Inscriptions.Exists(inscription => inscription.TemplateId == "book_fatal_weapon_atkpercent_r" && inscription.InscriptionType == "Weapon"), "第6层首通应提供R猛攻武器");
+            Require(state.Inscriptions.Exists(inscription => inscription.TemplateId == "book_defense_t1_accessory_green" && inscription.InscriptionType == "Accessory"), "第6层首通应提供固定不重复的1级坦克装饰");
             runtime.AdvanceTowerStage();
 
             ClearTowerStage(runtime, 7);
             runtime.AdvanceTowerStage();
 
             ClearTowerStage(runtime, 8);
-            Require(state.Inscriptions.Exists(inscription => inscription.TemplateId == "book_energy_weapon_atkpercent_r" && inscription.InscriptionType == "Weapon"), "第8层首通应再次提供R祝福武器");
+            Require(state.Inscriptions.Exists(inscription => inscription.TemplateId == "book_attack_t1_top_green" && inscription.InscriptionType == "Top"), "第8层首通应提供固定不重复的1级攻击上衣");
             runtime.AdvanceTowerStage();
 
             ClearTowerStage(runtime, 9);
@@ -446,6 +445,58 @@ namespace SuperTower.Runtime.Smoke
             var reward = runtime.SettleBossBattle(new BattleResult { Status = BattleResultStatus.PlayerWin, EncounterType = TowerStageRoute.EncounterBoss });
             Require(reward != null, "首领结算应返回奖励");
             Require(runtime.State.TowerNextStageReady, "第 " + stage + " 层首领结算后应进入可下一层状态");
+        }
+
+        private void TestStarterEquipmentDropsAreFixedOnePerLayer()
+        {
+            var runtime = CreateRuntime();
+            var state = runtime.StartNewGame();
+            var expected = new[]
+            {
+                "book_defense_t1_weapon_green",
+                "book_attack_t1_weapon_green",
+                "book_support_t1_weapon_green",
+                "book_defense_t1_top_green",
+                "book_defense_t1_weapon_green",
+                "book_attack_t1_top_green",
+                "book_attack_t1_weapon_green",
+                "book_support_t1_top_green",
+                "book_defense_t1_bottom_green",
+                "book_attack_t1_bottom_green",
+                "book_support_t1_bottom_green",
+                "book_defense_t1_shoes_green",
+                "book_attack_t1_shoes_green",
+                "book_support_t1_shoes_green",
+                "book_defense_t1_hands_green",
+                "book_attack_t1_hands_green",
+                "book_support_t1_hands_green",
+                "book_defense_t1_accessory_green",
+                "book_attack_t1_accessory_green",
+                "book_support_t1_accessory_green",
+                "book_defense_t1_top_green",
+                "book_attack_t1_top_green",
+                "book_defense_t1_bottom_green",
+                "book_attack_t1_bottom_green",
+                "book_defense_t1_shoes_green",
+                "book_attack_t1_shoes_green",
+                "book_defense_t1_hands_green",
+                "book_attack_t1_hands_green",
+                "book_defense_t1_accessory_green",
+                "book_attack_t1_accessory_green",
+            };
+
+            var previousCount = state.Inscriptions.Count;
+            for (var stage = 1; stage <= expected.Length; stage++)
+            {
+                ClearTowerStage(runtime, stage);
+                Require(state.Inscriptions.Count == previousCount + 1, "前期每层首通应固定掉落 1 件装备");
+                Require(state.Inscriptions[state.Inscriptions.Count - 1].TemplateId == expected[stage - 1], "前期固定装备掉落顺序不应随机");
+                previousCount = state.Inscriptions.Count;
+                if (stage < expected.Length)
+                {
+                    runtime.AdvanceTowerStage();
+                }
+            }
         }
 
         private void RequireFindEliteEncounter()
@@ -903,94 +954,6 @@ namespace SuperTower.Runtime.Smoke
             Require(!debuffApplied, "无敌状态下不应被施加新的减益");
             Require(damage == 0, "无敌状态下不应受到任何直接伤害");
             Require(target.CurrentHp == targetCharacter.BaseStats.Hp, "无敌状态下生命不应变化");
-        }
-
-        private void TestSupportPrecisionBypassesResistance()
-        {
-            var actorCharacter = CreateBattleTestCharacter("precision_actor", RuntimeGameRules.ProfessionSupport, "Wind", 1000, 10, 100);
-            var targetCharacter = CreateBattleTestCharacter("precision_target", RuntimeGameRules.ProfessionDefense, "Water", 1000, 10, 100);
-            targetCharacter.BaseStats = new CharacterStats(1000, 10, 0, 100, 0, 130, 0, 100);
-            var actor = new BattleUnit
-            {
-                Character = actorCharacter,
-                BaseFinalStats = actorCharacter.BaseStats,
-                CurrentHp = actorCharacter.BaseStats.Hp,
-            };
-            var target = new BattleUnit
-            {
-                Character = targetCharacter,
-                BaseFinalStats = targetCharacter.BaseStats,
-                CurrentHp = targetCharacter.BaseStats.Hp,
-            };
-
-            Require(store.SkillEffectById.TryGetValue("effect_atk_down_30", out var attackDown), "精准测试需要减益效果");
-            for (var seed = 1; seed < 1000; seed++)
-            {
-                var simulator = new BattleSimulator(store);
-                simulator.Simulate(
-                    new[] { actorCharacter },
-                    new[] { targetCharacter },
-                    new BattleOptions { RoundLimit = 0, RandomSeed = seed });
-                var tryApply = typeof(BattleSimulator).GetMethod("TryApplySkillEffectById", BindingFlags.Instance | BindingFlags.NonPublic);
-                Require(tryApply != null, "精准测试需要技能效果应用逻辑");
-                var changes = new List<BattleTargetChangeLog>();
-                var applied = (bool)tryApply.Invoke(simulator, new object[] { actor, target, "skill_sw_shannon_1", attackDown.Id, changes, false });
-                if (HasChangeText(changes, "精准"))
-                {
-                    Require(applied, "精准触发时应绕过效果命中和效果抵抗并成功施加减益");
-                    Require(target.Buffs.Exists(buff => buff.EffectId == attackDown.Id), "精准触发后目标应获得对应减益");
-                    return;
-                }
-
-                target.Buffs.Clear();
-            }
-
-            throw new InvalidOperationException("1000 个随机种子内应能观察到精准触发");
-        }
-
-        private void TestAttackVitalStrikeBypassesProtection()
-        {
-            Require(store.SkillEffectById.TryGetValue("effect_invincible_1", out var invincible), "要害测试需要无敌效果");
-            var applyEffectMethod = typeof(BattleSimulator).GetMethod("ApplyEffect", BindingFlags.Instance | BindingFlags.NonPublic);
-            var applyDamageMethod = typeof(BattleSimulator).GetMethod("ApplyDamage", BindingFlags.Instance | BindingFlags.NonPublic);
-            Require(applyEffectMethod != null, "要害测试需要效果应用逻辑");
-            Require(applyDamageMethod != null, "要害测试需要伤害应用逻辑");
-
-            for (var seed = 1; seed < 1000; seed++)
-            {
-                var actorCharacter = CreateBattleTestCharacter("vital_actor_" + seed, RuntimeGameRules.ProfessionAttack, "Fire", 1000, 300, 100);
-                var targetCharacter = CreateBattleTestCharacter("vital_target_" + seed, RuntimeGameRules.ProfessionDefense, "Water", 1000, 10, 100);
-                var actor = new BattleUnit
-                {
-                    Character = actorCharacter,
-                    BaseFinalStats = actorCharacter.BaseStats,
-                    CurrentHp = actorCharacter.BaseStats.Hp,
-                };
-                var target = new BattleUnit
-                {
-                    Character = targetCharacter,
-                    BaseFinalStats = targetCharacter.BaseStats,
-                    CurrentHp = targetCharacter.BaseStats.Hp,
-                };
-                var simulator = new BattleSimulator(store);
-                simulator.Simulate(
-                    new[] { actorCharacter },
-                    new[] { targetCharacter },
-                    new BattleOptions { RoundLimit = 0, RandomSeed = seed });
-                var invincibleApplied = (bool)applyEffectMethod.Invoke(simulator, new object[] { target, target, "invincible", invincible });
-                var changes = new List<BattleTargetChangeLog>();
-                var args = new object[] { actor, target, 1f, 0, "vital_test", null, changes, false, false };
-                var damage = (int)applyDamageMethod.Invoke(simulator, args);
-                Require(invincibleApplied, "要害测试应能先施加无敌");
-                if (HasChangeText(changes, "要害"))
-                {
-                    Require(damage > 0, "要害触发时应绕过无敌并造成生命伤害");
-                    Require(target.CurrentHp < targetCharacter.BaseStats.Hp, "要害触发时目标生命应下降");
-                    return;
-                }
-            }
-
-            throw new InvalidOperationException("1000 个随机种子内应能观察到要害触发");
         }
 
         private static int CountTargetChangesWithText(BattleActionLog log, string text)

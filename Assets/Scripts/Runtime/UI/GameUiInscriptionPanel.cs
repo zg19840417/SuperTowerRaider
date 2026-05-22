@@ -230,12 +230,6 @@ namespace SuperTower.Runtime.UI
             var statLines = BuildInscriptionStatLines(inscription);
             AddInscriptionDetailSection(body, "属性", statLines);
 
-            var resonanceLines = BuildInscriptionResonanceLines(inscription);
-            if (resonanceLines.Count > 0)
-            {
-                AddInscriptionDetailSection(body, "套装效果", resonanceLines);
-            }
-
             var specialEffect = FormatInscriptionSpecialEffect(inscription);
             if (!string.IsNullOrWhiteSpace(specialEffect))
             {
@@ -763,44 +757,7 @@ namespace SuperTower.Runtime.UI
 
         private List<string> BuildInscriptionResonanceLines(InscriptionDetailView inscription)
         {
-            var lines = new List<string>();
-            if (inscription == null
-                || runtime == null
-                || runtime.Store == null
-                || !runtime.Store.InscriptionBookById.TryGetValue(inscription.TemplateId, out var book)
-                || string.IsNullOrWhiteSpace(book.ResonanceId)
-                || !runtime.Store.InscriptionResonanceById.TryGetValue(book.ResonanceId, out var resonance)
-                || resonance == null
-                || !resonance.Enabled)
-            {
-                return lines;
-            }
-
-            var name = runtime.Language.Get(resonance.NameTextId);
-            if (string.IsNullOrWhiteSpace(name))
-            {
-                name = ShortId(resonance.Id);
-            }
-
-            var twoPiece = FormatInscriptionResonanceEffect("2件", resonance.Effect2, resonance.Value2);
-            if (!string.IsNullOrWhiteSpace(twoPiece))
-            {
-                lines.Add(name);
-                lines.Add(twoPiece);
-            }
-
-            var fourPiece = FormatInscriptionResonanceEffect("4件", resonance.Effect4, resonance.Value4);
-            if (!string.IsNullOrWhiteSpace(fourPiece))
-            {
-                if (lines.Count == 0)
-                {
-                    lines.Add(name);
-                }
-
-                lines.Add(fourPiece);
-            }
-
-            return lines.Count > 1 ? lines : new List<string>();
+            return new List<string>();
         }
 
         private static int CountInscriptionStatLines(InscriptionDetailView inscription)
@@ -827,59 +784,6 @@ namespace SuperTower.Runtime.UI
         private static string GetInscriptionDisplayQualityId(InscriptionDetailView inscription)
         {
             return string.IsNullOrWhiteSpace(inscription?.QualityId) ? "GREEN" : inscription.QualityId;
-        }
-
-        private string FormatInscriptionResonanceEffect(string pieceLabel, string effect, float value)
-        {
-            if (string.IsNullOrWhiteSpace(effect) || Mathf.Approximately(value, 0f))
-            {
-                return string.Empty;
-            }
-
-            if (string.Equals(effect, "FinalDamageTakenPercent", StringComparison.Ordinal) && value < 0f)
-            {
-                return pieceLabel + "：" + FormatInscriptionResonanceStatName(effect) + "降低 " + FormatPercentOneDecimal(Mathf.Abs(value));
-            }
-
-            if (IsPlainInscriptionResonanceEffect(effect))
-            {
-                return pieceLabel + "：" + FormatInscriptionResonanceStatName(effect);
-            }
-
-            return pieceLabel + "：" + FormatInscriptionResonanceStatName(effect) + " +" + FormatInscriptionStatValue(effect, value);
-        }
-
-        private static bool IsPlainInscriptionResonanceEffect(string effect)
-        {
-            return string.Equals(effect, "BattleStartImmunity", StringComparison.Ordinal)
-                || string.Equals(effect, "FatalEndureOnce", StringComparison.Ordinal);
-        }
-
-        private string FormatInscriptionResonanceStatName(string effect)
-        {
-            switch (effect)
-            {
-                case "FinalDamageDealtPercent": return "造成伤害";
-                case "LifestealPercent": return "吸血";
-                case "DefensePiercePercent": return "易伤";
-                case "CounterChance": return "反击概率";
-                case "FinalDamageTakenPercent": return "受到伤害";
-                case "ResistShield": return "抵抗护盾";
-                case "StunChance": return "眩晕概率";
-                case "DebuffSuccessHeal": return "减益成功治疗";
-                case "OpeningActionGauge": return "开场行动条";
-                case "BattleStartShieldHp": return "战斗开始获得护盾";
-                case "BattleStartImmunity": return "战斗开始获得免疫";
-                case "HighHpDamageDealtPercent": return "攻击高生命目标伤害";
-                case "CriticalChaseChance": return "暴击后概率追击";
-                case "DebuffResistDamagePower": return "减益被抵抗后追加伤害";
-                case "HealingCritRateScale": return "治疗暴击率继承";
-                case "HealingCritDamageScale": return "治疗暴击伤害继承";
-                case "FatalEndureOnce": return "首次致命伤害保留1点生命";
-                case "CounterAtkDownChance": return "反击后概率弱攻";
-                case "StunChanceOnHit": return "攻击时概率眩晕";
-                default: return FormatInscriptionStatName(effect);
-            }
         }
 
         private string FormatInscriptionSpecialEffect(InscriptionInstance inscription)

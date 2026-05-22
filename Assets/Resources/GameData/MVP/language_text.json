@@ -1251,7 +1251,7 @@
   },
   {
     "Id": "TXT_SKILL_SW_MONSTER_SPINNING_SLASH_DESC",
-    "ZhCN": "旋转攻击全体敌人，命中要害时使目标无法恢复生命。",
+    "ZhCN": "旋转斩击全体敌人，并使目标无法恢复生命。",
     "EnUS": ""
   },
   {
@@ -1591,7 +1591,7 @@
   },
   {
     "Id": "TXT_SKILL_SW_HELLHOUND_1_DESC",
-    "ZhCN": "地狱犬扑向目标要害，用爪牙撕开防护。攻击目标，{desc_param_1}概率施加易伤。",
+    "ZhCN": "地狱犬扑向目标破绽，用爪牙撕开防护。攻击目标，{desc_param_1}概率施加易伤。",
     "EnUS": ""
   },
   {
@@ -2731,7 +2731,7 @@
   },
   {
     "Id": "TXT_SKILL_SW_AUTO_WATER_HELLHOUND_1_DESC",
-    "ZhCN": "地狱犬扑向目标要害，用爪牙撕开防护。攻击目标，并根据本次伤害恢复自身生命。",
+    "ZhCN": "地狱犬扑向目标破绽，用爪牙撕开防护。攻击目标，并根据本次伤害恢复自身生命。",
     "EnUS": ""
   },
   {
@@ -2741,7 +2741,7 @@
   },
   {
     "Id": "TXT_SKILL_SW_AUTO_WATER_HELLHOUND_2_DESC",
-    "ZhCN": "地狱犬扑向目标要害，用爪牙撕开防护。攻击单个敌人，附加加速、易伤。",
+    "ZhCN": "地狱犬扑向目标破绽，用爪牙撕开防护。攻击单个敌人，附加加速、易伤。",
     "EnUS": ""
   },
   {
@@ -2761,7 +2761,7 @@
   },
   {
     "Id": "TXT_SKILL_SW_AUTO_WIND_HELLHOUND_1_DESC",
-    "ZhCN": "地狱犬扑向目标要害，用爪牙撕开防护。攻击目标，并根据本次伤害恢复自身生命。",
+    "ZhCN": "地狱犬扑向目标破绽，用爪牙撕开防护。攻击目标，并根据本次伤害恢复自身生命。",
     "EnUS": ""
   },
   {
@@ -2791,7 +2791,7 @@
   },
   {
     "Id": "TXT_SKILL_SW_AUTO_LIGHT_HELLHOUND_1_DESC",
-    "ZhCN": "地狱犬扑向目标要害，用爪牙撕开防护。攻击单个敌人，附加易伤。",
+    "ZhCN": "地狱犬扑向目标破绽，用爪牙撕开防护。攻击单个敌人，附加易伤。",
     "EnUS": ""
   },
   {
@@ -2821,7 +2821,7 @@
   },
   {
     "Id": "TXT_SKILL_SW_AUTO_DARK_HELLHOUND_1_DESC",
-    "ZhCN": "地狱犬扑向目标要害，用爪牙撕开防护。攻击单个敌人，附加易伤。",
+    "ZhCN": "地狱犬扑向目标破绽，用爪牙撕开防护。攻击单个敌人，附加易伤。",
     "EnUS": ""
   },
   {
@@ -3151,7 +3151,7 @@
   },
   {
     "Id": "TXT_SKILL_SW_AUTO_FIRE_INUGAMI_1_DESC",
-    "ZhCN": "犬神扑向目标要害，用爪牙撕开防护。攻击单个敌人，附加易伤。",
+    "ZhCN": "犬神扑向目标破绽，用爪牙撕开防护。攻击单个敌人，附加易伤。",
     "EnUS": ""
   },
   {
@@ -3181,7 +3181,7 @@
   },
   {
     "Id": "TXT_SKILL_SW_AUTO_WATER_INUGAMI_1_DESC",
-    "ZhCN": "犬神扑向目标要害，用爪牙撕开防护。攻击单个敌人，附加易伤。",
+    "ZhCN": "犬神扑向目标破绽，用爪牙撕开防护。攻击单个敌人，附加易伤。",
     "EnUS": ""
   },
   {
@@ -3211,7 +3211,7 @@
   },
   {
     "Id": "TXT_SKILL_SW_AUTO_WIND_INUGAMI_1_DESC",
-    "ZhCN": "犬神扑向目标要害，用爪牙撕开防护。攻击单个敌人，附加易伤。",
+    "ZhCN": "犬神扑向目标破绽，用爪牙撕开防护。攻击单个敌人，附加易伤。",
     "EnUS": ""
   },
   {
@@ -3241,7 +3241,7 @@
   },
   {
     "Id": "TXT_SKILL_SW_AUTO_LIGHT_INUGAMI_1_DESC",
-    "ZhCN": "犬神扑向目标要害，用爪牙撕开防护。攻击单个敌人，附加易伤。",
+    "ZhCN": "犬神扑向目标破绽，用爪牙撕开防护。攻击单个敌人，附加易伤。",
     "EnUS": ""
   },
   {
@@ -3291,7 +3291,7 @@
   },
   {
     "Id": "TXT_SKILL_SW_AUTO_DARK_INUGAMI_3_DESC",
-    "ZhCN": "犬神扑向目标要害，用爪牙撕开防护。攻击单个敌人，附加易伤。",
+    "ZhCN": "犬神扑向目标破绽，用爪牙撕开防护。攻击单个敌人，附加易伤。",
     "EnUS": ""
   },
   {
@@ -3491,7 +3491,7 @@
   },
   {
     "Id": "TXT_SKILL_SW_AUTO_WATER_GRIFFON_2_DESC",
-    "ZhCN": "格里芬扑向目标要害，用爪牙撕开防护。攻击单个敌人，附加弱攻、易伤。",
+    "ZhCN": "格里芬扑向目标破绽，用爪牙撕开防护。攻击单个敌人，附加弱攻、易伤。",
     "EnUS": ""
   },
   {
@@ -3521,7 +3521,7 @@
   },
   {
     "Id": "TXT_SKILL_SW_AUTO_WIND_GRIFFON_2_DESC",
-    "ZhCN": "格里芬扑向目标要害，用爪牙撕开防护。攻击单个敌人，附加弱攻、易伤。",
+    "ZhCN": "格里芬扑向目标破绽，用爪牙撕开防护。攻击单个敌人，附加弱攻、易伤。",
     "EnUS": ""
   },
   {
@@ -3581,7 +3581,7 @@
   },
   {
     "Id": "TXT_SKILL_SW_AUTO_DARK_GRIFFON_2_DESC",
-    "ZhCN": "格里芬扑向目标要害，用爪牙撕开防护。攻击单个敌人，附加弱攻、易伤。",
+    "ZhCN": "格里芬扑向目标破绽，用爪牙撕开防护。攻击单个敌人，附加弱攻、易伤。",
     "EnUS": ""
   },
   {
@@ -5281,7 +5281,7 @@
   },
   {
     "Id": "TXT_SKILL_SW_AUTO_FIRE_HARPY_1_DESC",
-    "ZhCN": "哈比扑向目标要害，用爪牙撕开防护。攻击单个敌人，附加易伤。",
+    "ZhCN": "哈比扑向目标破绽，用爪牙撕开防护。攻击单个敌人，附加易伤。",
     "EnUS": ""
   },
   {
@@ -5311,7 +5311,7 @@
   },
   {
     "Id": "TXT_SKILL_SW_AUTO_WATER_HARPY_1_DESC",
-    "ZhCN": "哈比扑向目标要害，用爪牙撕开防护。攻击单个敌人，附加易伤。",
+    "ZhCN": "哈比扑向目标破绽，用爪牙撕开防护。攻击单个敌人，附加易伤。",
     "EnUS": ""
   },
   {
@@ -5341,7 +5341,7 @@
   },
   {
     "Id": "TXT_SKILL_SW_AUTO_WIND_HARPY_1_DESC",
-    "ZhCN": "哈比扑向目标要害，用爪牙撕开防护。攻击单个敌人，附加易伤。",
+    "ZhCN": "哈比扑向目标破绽，用爪牙撕开防护。攻击单个敌人，附加易伤。",
     "EnUS": ""
   },
   {
@@ -5351,7 +5351,7 @@
   },
   {
     "Id": "TXT_SKILL_SW_AUTO_WIND_HARPY_2_DESC",
-    "ZhCN": "哈比扑向目标要害，用爪牙撕开防护。攻击单个敌人，附加易伤。",
+    "ZhCN": "哈比扑向目标破绽，用爪牙撕开防护。攻击单个敌人，附加易伤。",
     "EnUS": ""
   },
   {
@@ -5371,7 +5371,7 @@
   },
   {
     "Id": "TXT_SKILL_SW_AUTO_LIGHT_HARPY_1_DESC",
-    "ZhCN": "哈比扑向目标要害，用爪牙撕开防护。攻击单个敌人，附加易伤。",
+    "ZhCN": "哈比扑向目标破绽，用爪牙撕开防护。攻击单个敌人，附加易伤。",
     "EnUS": ""
   },
   {
@@ -5401,7 +5401,7 @@
   },
   {
     "Id": "TXT_SKILL_SW_AUTO_DARK_HARPY_1_DESC",
-    "ZhCN": "哈比扑向目标要害，用爪牙撕开防护。攻击单个敌人，附加易伤。",
+    "ZhCN": "哈比扑向目标破绽，用爪牙撕开防护。攻击单个敌人，附加易伤。",
     "EnUS": ""
   },
   {
@@ -5421,7 +5421,7 @@
   },
   {
     "Id": "TXT_SKILL_SW_AUTO_DARK_HARPY_3_DESC",
-    "ZhCN": "哈比扑向目标要害，用爪牙撕开防护。攻击单个敌人，附加易伤。",
+    "ZhCN": "哈比扑向目标破绽，用爪牙撕开防护。攻击单个敌人，附加易伤。",
     "EnUS": ""
   },
   {
@@ -24446,12 +24446,12 @@
   },
   {
     "Id": "TXT_RESONANCE_NONE_NAME",
-    "ZhCN": "无共鸣",
+    "ZhCN": "无",
     "EnUS": ""
   },
   {
     "Id": "TXT_RESONANCE_NONE_DESC",
-    "ZhCN": "没有套装效果。",
+    "ZhCN": "无额外效果。",
     "EnUS": ""
   },
   {
@@ -24805,21 +24805,6 @@
     "EnUS": ""
   },
   {
-    "Id": "TXT_FUSION_ERROR_CHARACTER_NOT_FOUND",
-    "ZhCN": "角色不存在",
-    "EnUS": ""
-  },
-  {
-    "Id": "TXT_FUSION_ERROR_SAME_INSTANCE",
-    "ZhCN": "不能用同一名角色合成",
-    "EnUS": ""
-  },
-  {
-    "Id": "TXT_FUSION_ERROR_DEPLOYED_CHARACTER",
-    "ZhCN": "上阵角色不能参与合成",
-    "EnUS": ""
-  },
-  {
     "Id": "TXT_UI_CLOSE",
     "ZhCN": "关闭",
     "EnUS": ""
@@ -24888,106 +24873,6 @@
     "Id": "TXT_UI_PROFESSION_DESC_ALLROUND",
     "ZhCN": "全能职业同时拥有格挡、追击和暴击伤害三类职业特色。",
     "EnUS": "All-round units have all three profession traits: Block, Chase, and Critical Damage."
-  },
-  {
-    "Id": "TXT_RESONANCE_ENERGY_NAME",
-    "ZhCN": "祝福共鸣",
-    "EnUS": ""
-  },
-  {
-    "Id": "TXT_RESONANCE_ENERGY_DESC",
-    "ZhCN": "2件：生命 +15%；4件：战斗开始时获得生命上限 15% 的护盾",
-    "EnUS": ""
-  },
-  {
-    "Id": "TXT_RESONANCE_RESURGE_NAME",
-    "ZhCN": "复苏共鸣",
-    "EnUS": ""
-  },
-  {
-    "Id": "TXT_RESONANCE_RESURGE_DESC",
-    "ZhCN": "2件：治疗技能享受自身暴击率50%的治疗暴击率；4件：治疗技能享受自身精通换算后治疗暴击伤害50%的治疗暴击伤害",
-    "EnUS": ""
-  },
-  {
-    "Id": "TXT_RESONANCE_FATAL_NAME",
-    "ZhCN": "猛攻共鸣",
-    "EnUS": ""
-  },
-  {
-    "Id": "TXT_RESONANCE_FATAL_DESC",
-    "ZhCN": "2件：攻击 +15%；4件：攻击生命高于 70% 的目标时，本次伤害提高 20%",
-    "EnUS": ""
-  },
-  {
-    "Id": "TXT_RESONANCE_BLADE_NAME",
-    "ZhCN": "刀刃共鸣",
-    "EnUS": ""
-  },
-  {
-    "Id": "TXT_RESONANCE_BLADE_DESC",
-    "ZhCN": "2件：暴击率 +12%；4件：暴击时 30% 概率追加一次低倍率追击，不触发技能效果",
-    "EnUS": ""
-  },
-  {
-    "Id": "TXT_RESONANCE_SWIFT_NAME",
-    "ZhCN": "迅速共鸣",
-    "EnUS": ""
-  },
-  {
-    "Id": "TXT_RESONANCE_SWIFT_DESC",
-    "ZhCN": "2件：速度 +12%；4件：战斗开始时行动条 +20%",
-    "EnUS": ""
-  },
-  {
-    "Id": "TXT_RESONANCE_FOCUS_NAME",
-    "ZhCN": "集中共鸣",
-    "EnUS": ""
-  },
-  {
-    "Id": "TXT_RESONANCE_FOCUS_DESC",
-    "ZhCN": "2件：效果命中 +20%；4件：自身施加减益被抵抗时，对目标造成一次低倍率伤害，每次行动最多触发 1 次",
-    "EnUS": ""
-  },
-  {
-    "Id": "TXT_RESONANCE_ENDURE_NAME",
-    "ZhCN": "忍耐共鸣",
-    "EnUS": ""
-  },
-  {
-    "Id": "TXT_RESONANCE_ENDURE_DESC",
-    "ZhCN": "2件：效果抵抗 +20%；4件：战斗开始时获得 1 回合免疫",
-    "EnUS": ""
-  },
-  {
-    "Id": "TXT_RESONANCE_GUARD_NAME",
-    "ZhCN": "守护共鸣",
-    "EnUS": ""
-  },
-  {
-    "Id": "TXT_RESONANCE_GUARD_DESC",
-    "ZhCN": "2件：受到伤害 -8%；4件：每场战斗首次受到致命伤害时保留 1 点生命，并获得 1 回合忍耐",
-    "EnUS": ""
-  },
-  {
-    "Id": "TXT_RESONANCE_REVENGE_NAME",
-    "ZhCN": "反击共鸣",
-    "EnUS": ""
-  },
-  {
-    "Id": "TXT_RESONANCE_REVENGE_DESC",
-    "ZhCN": "2件：反击概率 +15%；4件：反击后 50% 概率给目标施加弱攻",
-    "EnUS": ""
-  },
-  {
-    "Id": "TXT_RESONANCE_DESPAIR_NAME",
-    "ZhCN": "绝望共鸣",
-    "EnUS": ""
-  },
-  {
-    "Id": "TXT_RESONANCE_DESPAIR_DESC",
-    "ZhCN": "2件：效果命中 +15%；4件：攻击时有 25% 概率眩晕目标，精英和首领免疫控制",
-    "EnUS": ""
   },
   {
     "Id": "TXT_BOOK_DEFENSE_T1_WEAPON_GREEN_NAME",
@@ -72476,22 +72361,22 @@
   },
   {
     "Id": "TXT_TUTORIAL_STEP_013",
-    "ZhCN": "点下一层，进入第3层。后面会开始教你使用装备。",
+    "ZhCN": "点下一层，进入第3层。前期每层首领都会给一件固定装备，先把5人队的1级装备补齐。",
     "EnUS": ""
   },
   {
     "Id": "TXT_TUTORIAL_STEP_014",
-    "ZhCN": "第3层拿到了祝福武器。点角色页，把风流浪者强化到5级后穿上它。",
+    "ZhCN": "你已经拿到几件坦克装备了。点角色页，把风流浪者强化到5级后先穿上武器。",
     "EnUS": ""
   },
   {
     "Id": "TXT_TUTORIAL_STEP_015",
-    "ZhCN": "选中风流浪者。他到5级后会开启第1个装备栏位。",
+    "ZhCN": "选中风流浪者。他的装备栏位已经全部开放。",
     "EnUS": ""
   },
   {
     "Id": "TXT_TUTORIAL_STEP_016",
-    "ZhCN": "点升级，把风流浪者升到5级，打开第1个装备栏位。",
+    "ZhCN": "点升级，把风流浪者升到5级。前排站稳，我们才能继续爬塔。",
     "EnUS": ""
   },
   {
@@ -72501,7 +72386,7 @@
   },
   {
     "Id": "TXT_TUTORIAL_STEP_017_SELECT",
-    "ZhCN": "背包里会列出能穿戴到这个栏位的装备。选择这件祝福武器，先看看它的词条。",
+    "ZhCN": "背包里会列出能穿戴到这个栏位的装备。选择这件坦克武器，先看看它的属性。",
     "EnUS": ""
   },
   {
@@ -72511,37 +72396,37 @@
   },
   {
     "Id": "TXT_TUTORIAL_STEP_018",
-    "ZhCN": "祝福武器已经生效，回到主界面继续进入第4层。",
+    "ZhCN": "装备已经生效，回到主界面继续进入第4层。",
     "EnUS": ""
   },
   {
     "Id": "TXT_TUTORIAL_STEP_019",
-    "ZhCN": "继续推进到第4层。这一层会给风小仙子准备迅速武器。",
+    "ZhCN": "继续推进到第4层。固定装备会一件件补齐，不需要反复刷随机掉落。",
     "EnUS": ""
   },
   {
     "Id": "TXT_TUTORIAL_STEP_020",
-    "ZhCN": "第4层拿到了迅速武器。打开角色页，把风小仙子升到5级并穿上它。",
+    "ZhCN": "第4层又拿到一件固定装备。打开角色页，把风小仙子升到5级并先穿上武器。",
     "EnUS": ""
   },
   {
     "Id": "TXT_TUTORIAL_STEP_021",
-    "ZhCN": "选中风小仙子。迅速武器会让她更早行动。",
+    "ZhCN": "选中风小仙子。她能给队伍提供辅助和保护。",
     "EnUS": ""
   },
   {
     "Id": "TXT_TUTORIAL_STEP_022",
-    "ZhCN": "点升级，把风小仙子升到5级，打开第1个装备栏位。",
+    "ZhCN": "点升级，把风小仙子升到5级。",
     "EnUS": ""
   },
   {
     "Id": "TXT_TUTORIAL_STEP_023",
-    "ZhCN": "现在给风小仙子穿上迅速武器。",
+    "ZhCN": "现在给风小仙子穿上辅助武器。",
     "EnUS": ""
   },
   {
     "Id": "TXT_TUTORIAL_STEP_024",
-    "ZhCN": "迅速武器已经生效，回到主界面，准备迎接第5层的水战熊。",
+    "ZhCN": "装备已经生效，回到主界面，准备迎接第5层的水战熊。",
     "EnUS": ""
   },
   {
@@ -72566,12 +72451,12 @@
   },
   {
     "Id": "TXT_TUTORIAL_STEP_029",
-    "ZhCN": "继续进入第6层。接下来会给火地狱犬准备猛攻武器。",
+    "ZhCN": "继续进入第6层。接下来会继续补固定装备。",
     "EnUS": ""
   },
   {
     "Id": "TXT_TUTORIAL_STEP_030",
-    "ZhCN": "第6层拿到了猛攻武器。打开角色页，把火地狱犬升到5级并穿上它。",
+    "ZhCN": "第6层拿到了攻击装备。打开角色页，把火地狱犬升到5级并穿上武器。",
     "EnUS": ""
   },
   {
@@ -72586,7 +72471,7 @@
   },
   {
     "Id": "TXT_TUTORIAL_STEP_033",
-    "ZhCN": "现在给火地狱犬穿上猛攻武器，让输出更足。",
+    "ZhCN": "现在给火地狱犬穿上攻击武器，让输出更足。",
     "EnUS": ""
   },
   {
@@ -72611,7 +72496,7 @@
   },
   {
     "Id": "TXT_TUTORIAL_STEP_038",
-    "ZhCN": "第8层又拿到了祝福武器。打开角色页，把水战熊升到5级并穿上它。",
+    "ZhCN": "第8层又拿到了坦克装备。打开角色页，把水战熊升到5级并穿上武器。",
     "EnUS": ""
   },
   {
@@ -72626,7 +72511,7 @@
   },
   {
     "Id": "TXT_TUTORIAL_STEP_041",
-    "ZhCN": "现在给水战熊穿上祝福武器，让前排更厚。",
+    "ZhCN": "现在给水战熊穿上坦克武器，让前排更厚。",
     "EnUS": ""
   },
   {
@@ -72671,22 +72556,22 @@
   },
   {
     "Id": "TXT_TUTORIAL_STEP_050",
-    "ZhCN": "继续进入第11层。最后一步，给水小恶魔穿猛攻武器。",
+    "ZhCN": "继续进入第11层。最后一步，给水小恶魔穿攻击武器。",
     "EnUS": ""
   },
   {
     "Id": "TXT_TUTORIAL_STEP_051",
-    "ZhCN": "第11层拿到了猛攻武器。打开角色页，完成水小恶魔的输出养成。",
+    "ZhCN": "第11层拿到了攻击装备。打开角色页，完成水小恶魔的输出养成。",
     "EnUS": ""
   },
   {
     "Id": "TXT_TUTORIAL_STEP_052",
-    "ZhCN": "选中水小恶魔，给他穿上猛攻武器。",
+    "ZhCN": "选中水小恶魔，给他穿上攻击武器。",
     "EnUS": ""
   },
   {
     "Id": "TXT_TUTORIAL_STEP_053",
-    "ZhCN": "给水小恶魔穿上猛攻武器，5人队伍就完成基础养成了。",
+    "ZhCN": "给水小恶魔穿上武器后，5人队伍就完成基础养成了。后续继续爬塔会逐层补齐所有1级装备。",
     "EnUS": ""
   },
   {

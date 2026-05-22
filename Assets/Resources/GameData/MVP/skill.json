@@ -3447,7 +3447,7 @@
     "Duration": 2,
     "BuffStat": "None",
     "ReleaseChance": 100,
-    "EffectIds": "effect_heal_block_1@30",
+    "EffectIds": "effect_heal_block_1",
     "IconId": "icon_skill_sw_monster_spinning_slash",
     "EffectId": "fx_skill_sw_monster_spinning_slash",
     "Enabled": true,
@@ -3462,7 +3462,7 @@
     "CooldownLevel2": 5,
     "CooldownLevel3": 4,
     "Mechanics": "",
-    "MechanicParams": "effect_unlock_effect_heal_block_1=1;effect_chance_level_effect_heal_block_1=1:15,2:30",
+    "MechanicParams": "effect_unlock_effect_heal_block_1=1;effect_chance_level_effect_heal_block_1=1:50,2:100",
     "SkillVfxMotionTag": "CastDropAoE",
     "SkillVfxThemeTag": "AuraBurst",
     "SkillVfxImpactTag": "MagicBurst"

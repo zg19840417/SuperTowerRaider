@@ -3241,7 +3241,7 @@ def infer_effect_chance_from_desc(desc, effect_id):
             return 30
         if "随机附加" in clause:
             return 50
-        if "命中要害" in clause:
+        if "击中破绽" in clause:
             return 30
 
     return None
@@ -3663,7 +3663,7 @@ def vulnerability_attack_sentence(actor, family_key, target_type, words, profess
     if actor_is_defender(family_key, profession):
         return f"{actor}压上前线，以沉重身躯撞开目标防护。"
     if family_key in {"inugami", "hellhound", "warbear", "harpy", "griffon"}:
-        return f"{actor}扑向目标要害，用爪牙撕开防护。"
+        return f"{actor}扑向目标破绽，用爪牙撕开防护。"
     return f"{actor}贴近目标空门，借{words['trail']}撕开防护。"
 
 
@@ -4742,7 +4742,7 @@ def main():
         ["skill_sw_monster_crushing_rocks", "岩石粉碎", "连续4次打击目标，每击30%概率降低防御2回合。", "Advanced", "Active", "Damage", "SingleEnemy", 5.20, 0, 3, 0, "None", 100, "effect_def_down_35", "icon_skill_sw_monster_crushing_rocks", "fx_skill_sw_monster_crushing_rocks", "true", "魔灵主线怪物固定技能"],
         ["skill_sw_monster_bully", "欺压", "附身攻击目标，50%概率施加弱攻1回合。", "Advanced", "Active", "Damage", "SingleEnemy", 3.40, 0, 0, 0, "None", 100, "effect_atk_down_30", "icon_skill_sw_monster_bully", "fx_skill_sw_monster_bully", "true", "魔灵主线怪物固定技能"],
         ["skill_sw_monster_slashing_air", "劈空斩", "用钝刃攻击目标，50%概率降低攻击2回合。", "Advanced", "Active", "Damage", "SingleEnemy", 3.80, 0, 0, 0, "None", 100, "effect_atk_down_30", "icon_skill_sw_monster_slashing_air", "fx_skill_sw_monster_slashing_air", "true", "魔灵主线怪物固定技能"],
-        ["skill_sw_monster_spinning_slash", "旋转斩", "旋转攻击全体敌人，命中要害时使目标无法恢复生命。", "Advanced", "Active", "Damage", "AllEnemy", 2.40, 0, 4, 0, "None", 100, "effect_heal_block_1", "icon_skill_sw_monster_spinning_slash", "fx_skill_sw_monster_spinning_slash", "true", "魔灵主线怪物固定技能"],
+        ["skill_sw_monster_spinning_slash", "旋转斩", "旋转斩击全体敌人，并使目标无法恢复生命。", "Advanced", "Active", "Damage", "AllEnemy", 2.40, 0, 4, 0, "None", 100, "effect_heal_block_1", "icon_skill_sw_monster_spinning_slash", "fx_skill_sw_monster_spinning_slash", "true", "魔灵主线怪物固定技能"],
     ]
     skills.extend(scenario_monster_skills)
     low_star_skills = [
@@ -5713,21 +5713,8 @@ def main():
         ("Accessory", 6, "装饰"),
     ]
     slot_name_by_type = {slot_id: slot_name for slot_id, _, slot_name in rune_slots}
-    inscription_resonances = [
-        ("energy", "祝福", "HpPercent", 0.15, "BattleStartShieldHp", 0.15, "2件：生命 +15%；4件：战斗开始时获得生命上限 15% 的护盾"),
-        ("resurge", "复苏", "HealingCritRateScale", 0.50, "HealingCritDamageScale", 0.50, "2件：治疗技能享受自身暴击率50%的治疗暴击率；4件：治疗技能享受自身精通换算后治疗暴击伤害50%的治疗暴击伤害"),
-        ("fatal", "猛攻", "AtkPercent", 0.15, "HighHpDamageDealtPercent", 0.20, "2件：攻击 +15%；4件：攻击生命高于 70% 的目标时，本次伤害提高 20%"),
-        ("blade", "刀刃", "CritRate", 0.12, "CriticalChaseChance", 0.30, "2件：暴击率 +12%；4件：暴击时 30% 概率追加一次低倍率追击，不触发技能效果"),
-        ("swift", "迅速", "SpdPercent", 0.12, "OpeningActionGauge", 0.20, "2件：速度 +12%；4件：战斗开始时行动条 +20%"),
-        ("focus", "集中", "Accuracy", 0.20, "DebuffResistDamagePower", 0.60, "2件：效果命中 +20%；4件：自身施加减益被抵抗时，对目标造成一次低倍率伤害，每次行动最多触发 1 次"),
-        ("endure", "忍耐", "Resistance", 0.20, "BattleStartImmunity", 1.00, "2件：效果抵抗 +20%；4件：战斗开始时获得 1 回合免疫"),
-        ("guard", "守护", "FinalDamageTakenPercent", -0.08, "FatalEndureOnce", 1.00, "2件：受到伤害 -8%；4件：每场战斗首次受到致命伤害时保留 1 点生命，并获得 1 回合忍耐"),
-        ("revenge", "反击", "CounterChance", 0.15, "CounterAtkDownChance", 0.50, "2件：反击概率 +15%；4件：反击后 50% 概率给目标施加弱攻"),
-        ("despair", "绝望", "Accuracy", 0.15, "StunChanceOnHit", 0.25, "2件：效果命中 +15%；4件：攻击时有 25% 概率眩晕目标，精英和首领免疫控制"),
-    ]
-
-    text_rows.append(["TXT_RESONANCE_NONE_NAME", "无共鸣", "", "装备套装名称"])
-    text_rows.append(["TXT_RESONANCE_NONE_DESC", "没有套装效果。", "", "装备套装描述"])
+    text_rows.append(["TXT_RESONANCE_NONE_NAME", "无", "", "装备兼容占位名称"])
+    text_rows.append(["TXT_RESONANCE_NONE_DESC", "无额外效果。", "", "装备兼容占位描述"])
     text_rows.extend([
         ["TXT_INSCRIPTION_CONDITION_PROFESSION_DEFENSE", "防御职业", "", "装备条件"],
         ["TXT_INSCRIPTION_CONDITION_PROFESSION_ATTACK", "攻击职业", "", "装备条件"],
@@ -5814,15 +5801,7 @@ def main():
         ["TXT_UI_PROFESSION_DESC_ATTACK", "暴击伤害：默认获得20%暴击伤害，提升暴击时的伤害倍率。提升精通可以获得额外的暴击伤害。", "Critical Damage: gains 20% critical damage by default, increasing the damage multiplier on critical hits. Increasing Mastery grants extra critical damage.", "攻击职业详情说明"],
         ["TXT_UI_PROFESSION_DESC_ALLROUND", "全能职业同时拥有格挡、追击和暴击伤害三类职业特色。", "All-round units have all three profession traits: Block, Chase, and Critical Damage.", "全能职业详情说明"],
     ])
-    sheets["InscriptionResonance"].append(["resonance_none", "Universal", "TXT_RESONANCE_NONE_NAME", "TXT_RESONANCE_NONE_DESC", "", 0, "", 0, 0, "false", "无套装效果占位"])
-
-    for family_id, family_name, effect2, value2, effect4, value4, desc in inscription_resonances:
-        resonance_id = f"resonance_{family_id}"
-        resonance_text_id = f"TXT_RESONANCE_{family_id.upper()}_NAME"
-        resonance_desc_id = f"TXT_RESONANCE_{family_id.upper()}_DESC"
-        text_rows.append([resonance_text_id, f"{family_name}共鸣", "", "装备套装名称"])
-        text_rows.append([resonance_desc_id, desc, "", "装备套装描述"])
-        sheets["InscriptionResonance"].append([resonance_id, "Universal", resonance_text_id, resonance_desc_id, effect2, value2, effect4, value4, 4, "true", "10组装备套装；2件给基础属性，4件给战斗特效"])
+    sheets["InscriptionResonance"].append(["resonance_none", "Universal", "TXT_RESONANCE_NONE_NAME", "TXT_RESONANCE_NONE_DESC", "", 0, "", 0, 0, "false", "新装备无额外组合效果；仅保留字段兼容"])
 
     quality_order_for_inscription = {"GREEN": 1, "BLUE": 2, "PURPLE": 3, "ORANGE": 4}
     equipment_extra_stat_pool_by_profession = {
@@ -8180,25 +8159,46 @@ def main():
         return result
 
     starter_equipment_reward_order = [
-        ("Defense", 1),
-        ("Attack", 1),
-        ("Support", 1),
-        ("Defense", 1),
-        ("Attack", 1),
+        ("Defense", "Weapon"),
+        ("Attack", "Weapon"),
+        ("Support", "Weapon"),
+        ("Defense", "Top"),
+        ("Defense", "Weapon"),
+        ("Attack", "Top"),
+        ("Attack", "Weapon"),
+        ("Support", "Top"),
+        ("Defense", "Bottom"),
+        ("Attack", "Bottom"),
+        ("Support", "Bottom"),
+        ("Defense", "Shoes"),
+        ("Attack", "Shoes"),
+        ("Support", "Shoes"),
+        ("Defense", "Hands"),
+        ("Attack", "Hands"),
+        ("Support", "Hands"),
+        ("Defense", "Accessory"),
+        ("Attack", "Accessory"),
+        ("Support", "Accessory"),
+        ("Defense", "Top"),
+        ("Attack", "Top"),
+        ("Defense", "Bottom"),
+        ("Attack", "Bottom"),
+        ("Defense", "Shoes"),
+        ("Attack", "Shoes"),
+        ("Defense", "Hands"),
+        ("Attack", "Hands"),
+        ("Defense", "Accessory"),
+        ("Attack", "Accessory"),
     ]
 
     def main_tower_forced_reward_books(stage):
         if stage < 1:
             return []
         reward_index = stage - 1
-        slots_per_set = len(rune_slots)
-        set_index = reward_index // slots_per_set
-        slot_index = reward_index % slots_per_set
-        if set_index >= len(starter_equipment_reward_order):
+        if reward_index >= len(starter_equipment_reward_order):
             return []
-        profession_id, tier = starter_equipment_reward_order[set_index]
-        slot_id = rune_slots[slot_index][0]
-        book_id = f"book_{profession_id.lower()}_t{tier}_{slot_id.lower()}_green"
+        profession_id, slot_id = starter_equipment_reward_order[reward_index]
+        book_id = f"book_{profession_id.lower()}_t1_{slot_id.lower()}_green"
         return [book_id] if any(row[0] == book_id for row in sheets["InscriptionBook"][1:]) else []
 
     def append_fixed_book_drops(table_id, drop_item_prefix, stage, books, total_weight, comment):
@@ -8318,37 +8318,37 @@ def main():
         ["TXT_TUTORIAL_STEP_010", "选中风小仙子。她能给队伍提供辅助和保护。", "", "强制新手引导第 10 步"],
         ["TXT_TUTORIAL_STEP_011", "点升级，把风小仙子升到3级。辅助站稳，队伍会更安全。", "", "强制新手引导第 11 步"],
         ["TXT_TUTORIAL_STEP_012", "风小仙子已经准备好了，回到主界面继续推进训练塔。", "", "强制新手引导第 12 步"],
-        ["TXT_TUTORIAL_STEP_013", "点下一层，进入第3层。后面会开始教你使用装备。", "", "强制新手引导第 13 步"],
-        ["TXT_TUTORIAL_STEP_014", "第3层拿到了祝福武器。点角色页，把风流浪者强化到5级后穿上它。", "", "强制新手引导第 14 步"],
-        ["TXT_TUTORIAL_STEP_015", "选中风流浪者。他到5级后会开启第1个装备栏位。", "", "强制新手引导第 15 步"],
-        ["TXT_TUTORIAL_STEP_016", "点升级，把风流浪者升到5级，打开第1个装备栏位。", "", "强制新手引导第 16 步"],
+        ["TXT_TUTORIAL_STEP_013", "点下一层，进入第3层。前期每层首领都会给一件固定装备，先把5人队的1级装备补齐。", "", "强制新手引导第 13 步"],
+        ["TXT_TUTORIAL_STEP_014", "你已经拿到几件坦克装备了。点角色页，把风流浪者强化到5级后先穿上武器。", "", "强制新手引导第 14 步"],
+        ["TXT_TUTORIAL_STEP_015", "选中风流浪者。他的装备栏位已经全部开放。", "", "强制新手引导第 15 步"],
+        ["TXT_TUTORIAL_STEP_016", "点升级，把风流浪者升到5级。前排站稳，我们才能继续爬塔。", "", "强制新手引导第 16 步"],
         ["TXT_TUTORIAL_STEP_017", "现在教你真正穿戴装备。先点风流浪者已解锁的装备栏位。", "", "强制新手引导第 17 步"],
-        ["TXT_TUTORIAL_STEP_017_SELECT", "背包里会列出能穿戴到这个栏位的装备。选择这件祝福武器，先看看它的词条。", "", "强制新手引导第 17 步：选择装备"],
+        ["TXT_TUTORIAL_STEP_017_SELECT", "背包里会列出能穿戴到这个栏位的装备。选择这件坦克武器，先看看它的属性。", "", "强制新手引导第 17 步：选择装备"],
         ["TXT_TUTORIAL_STEP_017_CONFIRM", "确认词条后，点穿戴把这件装备放到栏位里。", "", "强制新手引导第 17 步：确认穿戴"],
-        ["TXT_TUTORIAL_STEP_018", "祝福武器已经生效，回到主界面继续进入第4层。", "", "强制新手引导第 18 步"],
-        ["TXT_TUTORIAL_STEP_019", "继续推进到第4层。这一层会给风小仙子准备迅速武器。", "", "强制新手引导第 19 步"],
-        ["TXT_TUTORIAL_STEP_020", "第4层拿到了迅速武器。打开角色页，把风小仙子升到5级并穿上它。", "", "强制新手引导第 20 步"],
-        ["TXT_TUTORIAL_STEP_021", "选中风小仙子。迅速武器会让她更早行动。", "", "强制新手引导第 21 步"],
-        ["TXT_TUTORIAL_STEP_022", "点升级，把风小仙子升到5级，打开第1个装备栏位。", "", "强制新手引导第 22 步"],
-        ["TXT_TUTORIAL_STEP_023", "现在给风小仙子穿上迅速武器。", "", "强制新手引导第 23 步"],
-        ["TXT_TUTORIAL_STEP_024", "迅速武器已经生效，回到主界面，准备迎接第5层的水战熊。", "", "强制新手引导第 24 步"],
+        ["TXT_TUTORIAL_STEP_018", "装备已经生效，回到主界面继续进入第4层。", "", "强制新手引导第 18 步"],
+        ["TXT_TUTORIAL_STEP_019", "继续推进到第4层。固定装备会一件件补齐，不需要反复刷随机掉落。", "", "强制新手引导第 19 步"],
+        ["TXT_TUTORIAL_STEP_020", "第4层又拿到一件固定装备。打开角色页，把风小仙子升到5级并先穿上武器。", "", "强制新手引导第 20 步"],
+        ["TXT_TUTORIAL_STEP_021", "选中风小仙子。她能给队伍提供辅助和保护。", "", "强制新手引导第 21 步"],
+        ["TXT_TUTORIAL_STEP_022", "点升级，把风小仙子升到5级。", "", "强制新手引导第 22 步"],
+        ["TXT_TUTORIAL_STEP_023", "现在给风小仙子穿上辅助武器。", "", "强制新手引导第 23 步"],
+        ["TXT_TUTORIAL_STEP_024", "装备已经生效，回到主界面，准备迎接第5层的水战熊。", "", "强制新手引导第 24 步"],
         ["TXT_TUTORIAL_STEP_025", "继续进入第5层。击败首领后，水战熊会加入队伍。", "", "强制新手引导第 25 步"],
         ["TXT_TUTORIAL_STEP_026", "水战熊加入啦。点队伍页，我带你调整他的站位。", "", "强制新手引导第 26 步"],
         ["TXT_TUTORIAL_STEP_027", "点小手，把水战熊放到中路前排。双前排会让队伍更稳。", "", "强制新手引导第 27 步"],
         ["TXT_TUTORIAL_STEP_028", "阵型调整好了，回到主界面继续推进第6层。", "", "强制新手引导第 28 步"],
-        ["TXT_TUTORIAL_STEP_029", "继续进入第6层。接下来会给火地狱犬准备猛攻武器。", "", "强制新手引导第 29 步"],
-        ["TXT_TUTORIAL_STEP_030", "第6层拿到了猛攻武器。打开角色页，把火地狱犬升到5级并穿上它。", "", "强制新手引导第 30 步"],
+        ["TXT_TUTORIAL_STEP_029", "继续进入第6层。接下来会继续补固定装备。", "", "强制新手引导第 29 步"],
+        ["TXT_TUTORIAL_STEP_030", "第6层拿到了攻击装备。打开角色页，把火地狱犬升到5级并穿上武器。", "", "强制新手引导第 30 步"],
         ["TXT_TUTORIAL_STEP_031", "选中火地狱犬。他是前期重要输出。", "", "强制新手引导第 31 步"],
         ["TXT_TUTORIAL_STEP_032", "点升级，把火地狱犬升到5级，打开第1个装备栏位。", "", "强制新手引导第 32 步"],
-        ["TXT_TUTORIAL_STEP_033", "现在给火地狱犬穿上猛攻武器，让输出更足。", "", "强制新手引导第 33 步"],
+        ["TXT_TUTORIAL_STEP_033", "现在给火地狱犬穿上攻击武器，让输出更足。", "", "强制新手引导第 33 步"],
         ["TXT_TUTORIAL_STEP_034", "火地狱犬已经强化好了，回到主界面继续进入第7层。", "", "强制新手引导第 34 步"],
         ["TXT_TUTORIAL_STEP_035", "继续进入第7层。这一层会解锁战斗统计。", "", "强制新手引导第 35 步"],
         ["TXT_TUTORIAL_STEP_036", "这里是战斗统计。点开它，看看谁在输出、承伤和治疗。", "", "强制新手引导第 36 步"],
         ["TXT_TUTORIAL_STEP_037", "看完统计后继续前进，进入第8层。", "", "强制新手引导第 37 步"],
-        ["TXT_TUTORIAL_STEP_038", "第8层又拿到了祝福武器。打开角色页，把水战熊升到5级并穿上它。", "", "强制新手引导第 38 步"],
+        ["TXT_TUTORIAL_STEP_038", "第8层又拿到了坦克装备。打开角色页，把水战熊升到5级并穿上武器。", "", "强制新手引导第 38 步"],
         ["TXT_TUTORIAL_STEP_039", "选中水战熊。他会成为队伍的第二个前排。", "", "强制新手引导第 39 步"],
         ["TXT_TUTORIAL_STEP_040", "点升级，把水战熊升到5级，打开第1个装备栏位。", "", "强制新手引导第 40 步"],
-        ["TXT_TUTORIAL_STEP_041", "现在给水战熊穿上祝福武器，让前排更厚。", "", "强制新手引导第 41 步"],
+        ["TXT_TUTORIAL_STEP_041", "现在给水战熊穿上坦克武器，让前排更厚。", "", "强制新手引导第 41 步"],
         ["TXT_TUTORIAL_STEP_042", "水战熊也准备好了，回到主界面继续进入第9层。", "", "强制新手引导第 42 步"],
         ["TXT_TUTORIAL_STEP_043", "继续进入第9层。这一层会开放2倍速。", "", "强制新手引导第 43 步"],
         ["TXT_TUTORIAL_STEP_044", "现在可以使用 2 倍速了。点这里加快战斗节奏。", "", "强制新手引导第 44 步"],
@@ -8357,10 +8357,10 @@ def main():
         ["TXT_TUTORIAL_STEP_047", "选中水小恶魔。他是水系输出，会补足队伍打火系敌人的能力。", "", "强制新手引导第 47 步"],
         ["TXT_TUTORIAL_STEP_048", "点升级，把水小恶魔升到5级，打开第1个装备栏位。", "", "强制新手引导第 48 步"],
         ["TXT_TUTORIAL_STEP_049", "水小恶魔已经强化好了，回到主界面继续进入第11层。", "", "强制新手引导第 49 步"],
-        ["TXT_TUTORIAL_STEP_050", "继续进入第11层。最后一步，给水小恶魔穿猛攻武器。", "", "强制新手引导第 50 步"],
-        ["TXT_TUTORIAL_STEP_051", "第11层拿到了猛攻武器。打开角色页，完成水小恶魔的输出养成。", "", "强制新手引导第 51 步"],
-        ["TXT_TUTORIAL_STEP_052", "选中水小恶魔，给他穿上猛攻武器。", "", "强制新手引导第 52 步"],
-        ["TXT_TUTORIAL_STEP_053", "给水小恶魔穿上猛攻武器，5人队伍就完成基础养成了。", "", "强制新手引导第 53 步"],
+        ["TXT_TUTORIAL_STEP_050", "继续进入第11层。最后一步，给水小恶魔穿攻击武器。", "", "强制新手引导第 50 步"],
+        ["TXT_TUTORIAL_STEP_051", "第11层拿到了攻击装备。打开角色页，完成水小恶魔的输出养成。", "", "强制新手引导第 51 步"],
+        ["TXT_TUTORIAL_STEP_052", "选中水小恶魔，给他穿上攻击武器。", "", "强制新手引导第 52 步"],
+        ["TXT_TUTORIAL_STEP_053", "给水小恶魔穿上武器后，5人队伍就完成基础养成了。后续继续爬塔会逐层补齐所有1级装备。", "", "强制新手引导第 53 步"],
         ["TXT_BATTLE_SPEED_1", "1倍", "1x", "战斗倍速按钮：1倍"],
         ["TXT_BATTLE_SPEED_2", "2倍", "2x", "战斗倍速按钮：2倍"],
         ["TXT_BATTLE_STATS", "统计", "Stats", "战斗统计按钮"],

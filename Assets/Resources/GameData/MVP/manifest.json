@@ -2,7 +2,7 @@
   {
     "sheet": "LanguageText",
     "file": "language_text.json",
-    "rows": 14709
+    "rows": 14686
   },
   {
     "sheet": "GlobalConfig",
@@ -72,7 +72,7 @@
   {
     "sheet": "InscriptionResonance",
     "file": "inscription_resonance.json",
-    "rows": 11
+    "rows": 1
   },
   {
     "sheet": "StackableItemDefinition",
@@ -122,11 +122,11 @@
   {
     "sheet": "DropTable",
     "file": "drop_table.json",
-    "rows": 12125
+    "rows": 11237
   },
   {
     "sheet": "InitialPlayerData",
     "file": "initial_player_data.json",
-    "rows": 70
+    "rows": 10
   }
 ]

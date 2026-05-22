@@ -418,38 +418,6 @@ namespace SuperTower.Runtime.Rewards
             return random.Next(100) < 25 ? "PURPLE" : "BLUE";
         }
 
-        private static HashSet<string> GetTrialResonanceIds(string towerId)
-        {
-            var result = new HashSet<string>(StringComparer.Ordinal);
-            if (towerId == "tower_water_giant")
-            {
-                result.Add("resonance_energy");
-                result.Add("resonance_resurge");
-            }
-            else if (towerId == "tower_fire_dragon")
-            {
-                result.Add("resonance_fatal");
-                result.Add("resonance_blade");
-            }
-            else if (towerId == "tower_wind_punisher")
-            {
-                result.Add("resonance_swift");
-                result.Add("resonance_focus");
-            }
-            else if (towerId == "tower_light_fortress")
-            {
-                result.Add("resonance_endure");
-                result.Add("resonance_guard");
-            }
-            else if (towerId == "tower_dark_necropolis")
-            {
-                result.Add("resonance_revenge");
-                result.Add("resonance_despair");
-            }
-
-            return result;
-        }
-
         private void TryGrantCurrencyDrops(PlayerRuntimeState state, RewardResult result, string dropTableId)
         {
             if (state == null || result == null || string.IsNullOrWhiteSpace(dropTableId)

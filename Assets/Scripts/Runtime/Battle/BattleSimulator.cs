@@ -9,7 +9,6 @@ namespace SuperTower.Runtime.Battle
     public sealed class BattleSimulator
     {
         private const double DefaultTargetTankPriorityChance = 0.65;
-        private const double ProfessionSpecialTriggerChance = 0.15;
         private const float ActionGaugeThreshold = 1000f;
         private const float BasicAttackPower = 1f / 3f;
         private const float ComboHitPowerMultiplier = 0.7f;
@@ -702,8 +701,7 @@ namespace SuperTower.Runtime.Battle
 
             var targetStats = GetCurrentStats(target);
             TryDispelTargetBuff(actor, target, changes);
-            var vitalStrike = RollVitalStrike(actor);
-            if (HasBuff(target, "Invincible") && !vitalStrike)
+            if (HasBuff(target, "Invincible"))
             {
                 changes.Add(new BattleTargetChangeLog
                 {
@@ -773,12 +771,9 @@ namespace SuperTower.Runtime.Battle
             }
 
             rawDamage *= GetSummonersWarDamageTakenMultiplier(actor, target);
-            if (!vitalStrike)
-            {
-                rawDamage *= GetPassiveDamageMultiplier(actor, target, actorStats, targetStats);
-            }
+            rawDamage *= GetPassiveDamageMultiplier(actor, target, actorStats, targetStats);
 
-            if (!vitalStrike && !HasMechanic(skill, "IgnoreDamageReduction") && FindPassiveSkill(actor, "PassiveLivingArmorLava") == null)
+            if (!HasMechanic(skill, "IgnoreDamageReduction") && FindPassiveSkill(actor, "PassiveLivingArmorLava") == null)
             {
                 var blockTriggered = false;
                 rawDamage *= GetBlockDamageMultiplier(actor, target, out blockTriggered);
@@ -812,9 +807,9 @@ namespace SuperTower.Runtime.Battle
             }
 
             var before = target.CurrentHp;
-            var shieldDamage = vitalStrike ? 0 : ApplyShieldDamage(target, damage);
-            var hpDamage = vitalStrike ? damage : Math.Max(0, damage - shieldDamage);
-            var fatalDamage = !vitalStrike && hpDamage > 0 && target.CurrentHp - hpDamage <= 0;
+            var shieldDamage = ApplyShieldDamage(target, damage);
+            var hpDamage = Math.Max(0, damage - shieldDamage);
+            var fatalDamage = hpDamage > 0 && target.CurrentHp - hpDamage <= 0;
             var endured = fatalDamage && (HasBuff(target, "Endure") || TryTriggerInscriptionFatalEndure(target));
             target.CurrentHp = endured ? 1 : Math.Max(0, target.CurrentHp - hpDamage);
             var actualDamage = before - target.CurrentHp;
@@ -828,8 +823,7 @@ namespace SuperTower.Runtime.Battle
                 MaxHp = targetStats.Hp,
                 Value = actualDamage,
                 DisplaySkillId = displaySkillId,
-                DisplayKind = vitalStrike ? "Buff" : null,
-                DisplayText = vitalStrike ? "要害" : !string.IsNullOrWhiteSpace(displayText) ? displayText : isCounterDamage ? "反击" : string.Empty,
+                DisplayText = !string.IsNullOrWhiteSpace(displayText) ? displayText : isCounterDamage ? "反击" : string.Empty,
             });
             if (scheduledGhostRevive)
             {
@@ -3557,12 +3551,6 @@ namespace SuperTower.Runtime.Battle
                 return false;
             }
 
-            if (RollPrecision(actor, target, skillId, effectId, harmful))
-            {
-                AddProfessionTriggerChange(changes, target, skillId, "精准");
-                return true;
-            }
-
             var resistChance = Math.Max(0.15f, (resistance - accuracy) / 100f);
             if (random.NextDouble() < Math.Min(1f, resistChance))
             {
@@ -3635,24 +3623,6 @@ namespace SuperTower.Runtime.Battle
                 DisplaySkillId = sourceSkillId,
             });
             return actualDamage;
-        }
-
-        private bool RollPrecision(BattleUnit actor, BattleUnit target, string skillId, string effectId, bool harmful)
-        {
-            if (actor == null || target == null || !harmful || string.IsNullOrWhiteSpace(effectId))
-            {
-                return false;
-            }
-
-            return RuntimeGameRules.HasSupportProfessionEffect(ResolveProfession(actor))
-                && random.NextDouble() < ProfessionSpecialTriggerChance;
-        }
-
-        private bool RollVitalStrike(BattleUnit actor)
-        {
-            return actor != null
-                && RuntimeGameRules.HasAttackProfessionEffect(ResolveProfession(actor))
-                && random.NextDouble() < ProfessionSpecialTriggerChance;
         }
 
         private void AddProfessionTriggerChange(List<BattleTargetChangeLog> changes, BattleUnit target, string sourceSkillId, string text)

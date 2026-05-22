@@ -122,53 +122,7 @@ namespace SuperTower.Runtime.Characters
 
         public List<InscriptionResonanceBonus> GetActiveInscriptionResonanceBonuses(CharacterInstance instance)
         {
-            var result = new List<InscriptionResonanceBonus>();
-            if (instance == null || instance.InscriptionSlots == null)
-            {
-                return result;
-            }
-
-            var countsByResonanceId = new Dictionary<string, int>(StringComparer.Ordinal);
-            foreach (var slot in instance.InscriptionSlots)
-            {
-                if (slot == null || string.IsNullOrWhiteSpace(slot.InscriptionInstanceId) || string.IsNullOrWhiteSpace(slot.TemplateId))
-                {
-                    continue;
-                }
-
-                if (!store.InscriptionBookById.TryGetValue(slot.TemplateId, out var book)
-                    || book == null
-                    || string.IsNullOrWhiteSpace(book.ResonanceId)
-                    || !store.InscriptionResonanceById.TryGetValue(book.ResonanceId, out var resonance)
-                    || resonance == null
-                    || !resonance.Enabled)
-                {
-                    continue;
-                }
-
-                countsByResonanceId.TryGetValue(book.ResonanceId, out var count);
-                countsByResonanceId[book.ResonanceId] = count + 1;
-            }
-
-            foreach (var pair in countsByResonanceId)
-            {
-                if (!store.InscriptionResonanceById.TryGetValue(pair.Key, out var resonance) || resonance == null || !resonance.Enabled)
-                {
-                    continue;
-                }
-
-                if (pair.Value >= 2 && !string.IsNullOrWhiteSpace(resonance.Effect2))
-                {
-                    result.Add(new InscriptionResonanceBonus { ResonanceId = resonance.Id, PieceCount = 2, Effect = resonance.Effect2, Value = resonance.Value2 });
-                }
-
-                if (pair.Value >= 4 && !string.IsNullOrWhiteSpace(resonance.Effect4))
-                {
-                    result.Add(new InscriptionResonanceBonus { ResonanceId = resonance.Id, PieceCount = 4, Effect = resonance.Effect4, Value = resonance.Value4 });
-                }
-            }
-
-            return result;
+            return new List<InscriptionResonanceBonus>();
         }
 
         private static void AddInscriptionStat(
