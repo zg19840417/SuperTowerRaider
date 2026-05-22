@@ -164,11 +164,12 @@ namespace SuperTower.Runtime.UI
             var verticalPadding = 28f;
             var rowHeight = 26f;
             var spacing = 4f;
+            var descLineSpacing = 1.35f;
             var descWidth = tipWidth - horizontalPadding;
-            var elementDescHeight = CalculateWrappedTextHeight(elementDescText, 17, FontStyle.Normal, 1.18f, descWidth);
-            var professionDescHeight = CalculateWrappedTextHeight(professionDescText, 17, FontStyle.Normal, 1.18f, descWidth);
+            var elementDescHeight = CalculateWrappedTextHeight(elementDescText, 17, FontStyle.Normal, descLineSpacing, descWidth);
+            var professionDescHeight = CalculateWrappedTextHeight(professionDescText, 17, FontStyle.Normal, descLineSpacing, descWidth);
             var contentHeight = verticalPadding + rowHeight * 3f + elementDescHeight + professionDescHeight + spacing * 4f;
-            var tipHeight = Mathf.Clamp(contentHeight, 178f, 320f);
+            var tipHeight = Mathf.Max(178f, contentHeight);
             tip.sizeDelta = new Vector2(tipWidth, tipHeight);
             tip.anchoredPosition = ResolveRoleTriTagTipPosition(source, tip.sizeDelta);
             var layout = tip.gameObject.AddComponent<VerticalLayoutGroup>();
@@ -188,8 +189,8 @@ namespace SuperTower.Runtime.UI
             elementDesc.raycastTarget = false;
             elementDesc.horizontalOverflow = HorizontalWrapMode.Wrap;
             elementDesc.verticalOverflow = VerticalWrapMode.Overflow;
-            elementDesc.lineSpacing = 1.18f;
-            SetLayout(elementDesc.rectTransform, -1f, elementDescHeight, 1f, 0f);
+            elementDesc.lineSpacing = descLineSpacing;
+            SetFixedHeightLayout(elementDesc.rectTransform, elementDescHeight);
             var profession = AddText(tip, "职业：" + ProfessionDisplayName(professionId), 22, FontStyle.Bold, TextColor, TextAnchor.MiddleLeft);
             profession.raycastTarget = false;
             SetLayout(profession.rectTransform, -1f, rowHeight, 1f, 0f);
@@ -197,8 +198,8 @@ namespace SuperTower.Runtime.UI
             professionDesc.raycastTarget = false;
             professionDesc.horizontalOverflow = HorizontalWrapMode.Wrap;
             professionDesc.verticalOverflow = VerticalWrapMode.Overflow;
-            professionDesc.lineSpacing = 1.18f;
-            SetLayout(professionDesc.rectTransform, -1f, professionDescHeight, 1f, 0f);
+            professionDesc.lineSpacing = descLineSpacing;
+            SetFixedHeightLayout(professionDesc.rectTransform, professionDescHeight);
             tip.SetAsLastSibling();
         }
 
@@ -227,7 +228,7 @@ namespace SuperTower.Runtime.UI
             };
             var generator = new TextGenerator();
             var height = generator.GetPreferredHeight(text ?? string.Empty, settings);
-            return Mathf.Clamp(Mathf.Ceil(height) + 4f, 24f, 130f);
+            return Mathf.Max(24f, Mathf.Ceil(height) + 8f);
         }
 
         private Vector2 ResolveRoleTriTagTipPosition(RectTransform source, Vector2 tipSize)
