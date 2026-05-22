@@ -248,25 +248,6 @@ namespace SuperTower.Runtime
             return AutoTowers.SwitchTower(State, towerId, out reason);
         }
 
-        private int GetMaxTowerStage()
-        {
-            var max = 1;
-            if (Store == null || Store.TowerStages == null)
-            {
-                return max;
-            }
-
-            foreach (var stage in Store.TowerStages)
-            {
-                if (stage != null && stage.StageId > max)
-                {
-                    max = stage.StageId;
-                }
-            }
-
-            return max;
-        }
-
         public CharacterTrainingResult TrainCharacter(string characterInstanceId)
         {
             EnsureState();
@@ -577,16 +558,6 @@ namespace SuperTower.Runtime
             {
                 throw new InvalidOperationException("请先开始新游戏或读取存档");
             }
-        }
-
-        private int GetRequiredConfigInt(string id)
-        {
-            if (!Store.TryGetConfigInt(id, out var value) || value <= 0)
-            {
-                throw new InvalidOperationException("Missing or invalid global config: " + id);
-            }
-
-            return value;
         }
 
         private static long CurrentUnixSeconds()

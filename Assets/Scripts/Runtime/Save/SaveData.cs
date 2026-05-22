@@ -40,12 +40,5 @@ namespace SuperTower.Runtime.Save
         public EventListState EventList = new EventListState();
         public List<EventGarrisonState> EventGarrisons = new List<EventGarrisonState>();
     }
-
-    [Serializable]
-    public sealed class StringIntPair
-    {
-        public string Key;
-        public int Value;
-    }
 }
 
