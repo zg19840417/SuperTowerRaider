@@ -281,7 +281,6 @@ namespace SuperTower.Runtime.Inventory
                 SetSubStat(inscription, 4, stat, rolled.Value, rolled.Tier);
             }
         }
-        }
 
         private InscriptionSlotState PickWeightedSlot(List<InscriptionSlotState> slots)
         {
@@ -408,6 +407,10 @@ namespace SuperTower.Runtime.Inventory
             var percentRange = SliceTierRange(0f, maxPercent, tier);
             return (RollValue(percentRange.Min, percentRange.Max, 0.001f), tier);
         }
+
+        private static (float Min, float Max) SliceTierRange(float min, float max, string tier)
+        {
+            var ratioMin = 0.2f;
             var ratioMax = 0.4f;
             switch (tier)
             {
@@ -587,7 +590,6 @@ namespace SuperTower.Runtime.Inventory
             }
 
             return roll < s + a + b ? "B" : "C";
-        }
         }
 
         private int GetConfigPermille(string id, int fallback)
