@@ -1,6 +1,6 @@
 # 美术资源索引
 
-当前美术资源服务自动战斗爬塔、副本、角色详情和背包界面。
+当前美术资源服务自动战斗爬塔、事件、角色详情和背包界面。
 
 ## 范围
 
@@ -9,7 +9,7 @@
 - Buff / Debuff 图标。
 - 战斗像素立绘。
 - 2D 平面战斗背景。
-- 副本入口图标、专属战斗背景和首领半身像。
+- 自动塔世界地图、塔节点立绘、事件入口图标和事件首领展示资源。
 
 ## 自动塔战斗背景
 
@@ -18,22 +18,13 @@
 - 自动塔战斗背景必须服务战斗演示可读性：清晰地面、左右站位、中间施法位、少前景遮挡、不画角色 / 怪物 / UI / 文字。
 - 后续使用 Image2 生成自动塔背景时，先按 `自动塔战斗背景设计规范.md` 的统一骨架生成，再按每座塔的主题差异调整。
 
-## 副本资源
+## 历史副本资源
 
-- 副本专属背景放在 `Assets/Resources/UI/BattleBackgrounds`，资源 ID 写入 `DungeonDefinition.BackgroundId`。
-- 印记副本首领半身像放在 `Assets/Resources/UI/BattleSprites`，资源 ID 写入 `DungeonDefinition.BossSpriteId`。
-- 古岩王座、赤焰深渊、冥魂圣所的最终首领使用透明 PNG 半身像，占位方向为宽 256-300、高约 640，底部锚点居中偏下，视觉可占据后排纵向 3 格高度，但判定仍是后排中间 1 个单位。
-- 旧属性塔共享背景 `dungeon_bg_element_tower` 仅作为未替换前的历史占位；当前自动塔美术口径要求 11 座自动塔各自拥有独立塔内战斗背景。
+旧副本、旧属性塔和过去时空入口已经退出当前玩法和 UI 口径。历史副本背景、首领半身像和旧属性塔共享背景不再作为新增或替换资源目标；后续资源制作优先服务 11 座自动挂机塔、事件首领和角色 / 怪物战斗立绘。
 
 ## 当前占位资源
 
-- `dungeon_bg_ancient_rock_throne.png`：古岩王座背景。
-- `dungeon_bg_crimson_abyss.png`：赤焰深渊背景。
-- `dungeon_bg_soul_sanctum.png`：冥魂圣所背景。
-- `dungeon_bg_element_tower.png`：属性塔背景。
-- `boss_ancient_rock_king.png`：古岩君王半身像。
-- `boss_crimson_tyrant.png`：赤焰暴君半身像。
-- `boss_soul_judicator.png`：冥魂裁决者半身像。
+历史副本占位资源若仍存在于资源目录，仅作为旧素材保留，不作为当前验收目标。
 
 ## 当前战斗立绘缺口
 
