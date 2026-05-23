@@ -183,21 +183,21 @@ namespace SuperTower.Runtime.UI
             public RectOffset GridPadding { get; }
         }
 
-        private static readonly Color BackgroundColor = new Color(0.075f, 0.055f, 0.04f, 1f);
-        private static readonly Color PanelColor = new Color(0.19f, 0.14f, 0.09f, 0.96f);
-        private static readonly Color CardColor = new Color(0.34f, 0.27f, 0.17f, 1f);
-        private static readonly Color EmptyCardColor = new Color(0.20f, 0.18f, 0.14f, 1f);
-        private static readonly Color RoleNotebookBoardBaseColor = new Color(0.255f, 0.175f, 0.092f, 0.96f);
-        private static readonly Color RoleNotebookPaperBaseColor = new Color(0.50f, 0.36f, 0.19f, 0.96f);
+        private static readonly Color BackgroundColor = new Color(0.125f, 0.092f, 0.058f, 1f);
+        private static readonly Color PanelColor = new Color(0.30f, 0.235f, 0.145f, 0.94f);
+        private static readonly Color CardColor = new Color(0.53f, 0.38f, 0.19f, 1f);
+        private static readonly Color EmptyCardColor = new Color(0.30f, 0.255f, 0.185f, 1f);
+        private static readonly Color RoleNotebookBoardBaseColor = new Color(0.42f, 0.285f, 0.135f, 0.94f);
+        private static readonly Color RoleNotebookPaperBaseColor = new Color(0.68f, 0.52f, 0.29f, 0.96f);
         private static readonly Color TransparentColor = new Color(0f, 0f, 0f, 0f);
-        private static readonly Color HudTrayColor = new Color(0.15f, 0.11f, 0.07f, 0.74f);
-        private static readonly Color NavTrayColor = new Color(0.12f, 0.09f, 0.06f, 0.70f);
-        private static readonly Color AccentColor = new Color(0.91f, 0.67f, 0.25f, 1f);
-        private static readonly Color MainSectionBorderColor = new Color(0.56f, 0.42f, 0.18f, 1f);
-        private static readonly Color MainSectionInnerBorderColor = new Color(0.08f, 0.055f, 0.035f, 1f);
-        private static readonly Color PurpleColor = new Color(0.55f, 0.38f, 0.83f, 1f);
-        private static readonly Color TextColor = new Color(0.98f, 0.91f, 0.76f, 1f);
-        private static readonly Color MutedTextColor = new Color(0.74f, 0.66f, 0.51f, 1f);
+        private static readonly Color HudTrayColor = new Color(0.24f, 0.17f, 0.095f, 0.76f);
+        private static readonly Color NavTrayColor = new Color(0.20f, 0.145f, 0.085f, 0.72f);
+        private static readonly Color AccentColor = new Color(0.95f, 0.72f, 0.30f, 1f);
+        private static readonly Color MainSectionBorderColor = new Color(0.68f, 0.50f, 0.23f, 0.92f);
+        private static readonly Color MainSectionInnerBorderColor = new Color(0.20f, 0.145f, 0.080f, 0.78f);
+        private static readonly Color PurpleColor = new Color(0.58f, 0.42f, 0.78f, 1f);
+        private static readonly Color TextColor = new Color(1.00f, 0.93f, 0.76f, 1f);
+        private static readonly Color MutedTextColor = new Color(0.80f, 0.70f, 0.52f, 1f);
         private static Font cachedUiFont;
         private const int MinReadableFontSize = 30;
         private const int BattlePrepareSeconds = 2;
@@ -4077,42 +4077,42 @@ namespace SuperTower.Runtime.UI
                 case PixelButtonStyle.Primary:
                     return new PixelButtonPalette
                     {
-                        Body = new Color(0.68f, 0.34f, 0.12f, 1f),
-                        TopSheen = new Color(1f, 0.78f, 0.30f, 0.34f),
-                        BottomShade = new Color(0.20f, 0.10f, 0.045f, 0.42f),
-                        Border = new Color(1f, 0.77f, 0.30f, 0.98f),
-                        InnerRim = new Color(0.16f, 0.075f, 0.03f, 0.72f),
-                        DropShadow = new Color(0.055f, 0.032f, 0.018f, 0.95f),
+                        Body = new Color(0.66f, 0.48f, 0.18f, 1f),
+                        TopSheen = new Color(1f, 0.86f, 0.44f, 0.26f),
+                        BottomShade = new Color(0.24f, 0.15f, 0.055f, 0.30f),
+                        Border = new Color(0.96f, 0.74f, 0.34f, 0.86f),
+                        InnerRim = new Color(0.22f, 0.135f, 0.050f, 0.48f),
+                        DropShadow = new Color(0.08f, 0.05f, 0.025f, 0.48f),
                     };
                 case PixelButtonStyle.Disabled:
                     return new PixelButtonPalette
                     {
-                        Body = new Color(0.20f, 0.145f, 0.09f, 0.86f),
-                        TopSheen = new Color(0.64f, 0.48f, 0.30f, 0.14f),
-                        BottomShade = new Color(0.045f, 0.032f, 0.022f, 0.50f),
-                        Border = new Color(0.45f, 0.34f, 0.20f, 0.82f),
-                        InnerRim = new Color(0.06f, 0.045f, 0.03f, 0.70f),
-                        DropShadow = new Color(0.02f, 0.014f, 0.01f, 0.78f),
+                        Body = new Color(0.30f, 0.245f, 0.165f, 0.82f),
+                        TopSheen = new Color(0.72f, 0.58f, 0.36f, 0.12f),
+                        BottomShade = new Color(0.09f, 0.065f, 0.040f, 0.34f),
+                        Border = new Color(0.52f, 0.40f, 0.24f, 0.58f),
+                        InnerRim = new Color(0.13f, 0.095f, 0.060f, 0.42f),
+                        DropShadow = new Color(0.04f, 0.028f, 0.016f, 0.36f),
                     };
                 case PixelButtonStyle.Danger:
                     return new PixelButtonPalette
                     {
-                        Body = new Color(0.58f, 0.16f, 0.09f, 1f),
-                        TopSheen = new Color(1f, 0.54f, 0.30f, 0.26f),
-                        BottomShade = new Color(0.12f, 0.028f, 0.018f, 0.48f),
-                        Border = new Color(0.95f, 0.54f, 0.24f, 0.95f),
-                        InnerRim = new Color(0.12f, 0.028f, 0.018f, 0.72f),
-                        DropShadow = new Color(0.045f, 0.014f, 0.008f, 0.92f),
+                        Body = new Color(0.58f, 0.22f, 0.13f, 0.96f),
+                        TopSheen = new Color(1f, 0.62f, 0.34f, 0.22f),
+                        BottomShade = new Color(0.18f, 0.052f, 0.030f, 0.34f),
+                        Border = new Color(0.88f, 0.48f, 0.23f, 0.78f),
+                        InnerRim = new Color(0.16f, 0.045f, 0.026f, 0.48f),
+                        DropShadow = new Color(0.07f, 0.022f, 0.012f, 0.46f),
                     };
                 default:
                     return new PixelButtonPalette
                     {
-                        Body = new Color(0.31f, 0.19f, 0.095f, 0.98f),
-                        TopSheen = new Color(0.95f, 0.66f, 0.30f, 0.18f),
-                        BottomShade = new Color(0.07f, 0.045f, 0.026f, 0.48f),
-                        Border = new Color(0.77f, 0.52f, 0.25f, 0.92f),
-                        InnerRim = new Color(0.08f, 0.052f, 0.03f, 0.72f),
-                        DropShadow = new Color(0.025f, 0.016f, 0.010f, 0.90f),
+                        Body = new Color(0.58f, 0.39f, 0.18f, 0.96f),
+                        TopSheen = new Color(1f, 0.75f, 0.36f, 0.16f),
+                        BottomShade = new Color(0.18f, 0.105f, 0.050f, 0.32f),
+                        Border = new Color(0.82f, 0.58f, 0.27f, 0.74f),
+                        InnerRim = new Color(0.20f, 0.120f, 0.055f, 0.46f),
+                        DropShadow = new Color(0.06f, 0.036f, 0.018f, 0.42f),
                     };
             }
         }
