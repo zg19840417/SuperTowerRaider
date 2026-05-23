@@ -425,11 +425,11 @@ namespace SuperTower.Runtime.Inventory
             var tier = RollInscriptionTierName();
             if (stat == "SpdFlat")
             {
-                var speedRange = SliceTierRange(0f, EquipmentExtraSpeedMax(qualityId), tier);
+                var speedRange = SliceTierRange(0f, EquipmentExtraSpeedMax(), tier);
                 return (RollValue(speedRange.Min, speedRange.Max, 1f), tier);
             }
 
-            var maxPercent = EquipmentExtraPercentMax(qualityId);
+            var maxPercent = EquipmentExtraPercentMax();
             var percentRange = SliceTierRange(0f, maxPercent, tier);
             return (RollValue(percentRange.Min, percentRange.Max, 0.001f), tier);
         }
@@ -468,26 +468,14 @@ namespace SuperTower.Runtime.Inventory
             }
         }
 
-        private static float EquipmentExtraPercentMax(string qualityId)
+        private float EquipmentExtraPercentMax()
         {
-            switch (qualityId)
-            {
-                case "ORANGE": return 0.12f;
-                case "PURPLE": return 0.09f;
-                case "BLUE": return 0.06f;
-                default: return 0f;
-            }
+            return GetConfigPermille("InscriptionAffixPercentMaxPermille", 180) / 1000f;
         }
 
-        private static float EquipmentExtraSpeedMax(string qualityId)
+        private float EquipmentExtraSpeedMax()
         {
-            switch (qualityId)
-            {
-                case "ORANGE": return 13f;
-                case "PURPLE": return 9f;
-                case "BLUE": return 5f;
-                default: return 0f;
-            }
+            return GetConfigPermille("InscriptionAffixSpeedMax", 13);
         }
 
         private static string QualityAffixTier(string qualityId)
