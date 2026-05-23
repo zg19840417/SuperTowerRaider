@@ -4450,8 +4450,7 @@ def main():
         "OriginalFinalFormReference": [["CharacterModelId", "FamilyKey", "Element", "OriginalMonsterId", "OriginalMonsterName", "OriginalBestiarySlug", "SkillSlot", "OriginalSkillId", "OriginalSkillName", "OriginalMultiplierFormula", "OriginalCooldown", "OriginalMaxLevel", "OriginalLevelProgress", "OriginalDescription", "Comment"]],
         "SkillEffect": [["Id", "NameTextId", "EffectKind", "EffectType", "Value", "Duration", "Enabled", "DispelType", "IsMechanic", "Comment"]],
         "InscriptionBookQuality": [["Id", "NameTextId", "Color", "ResonancePoint", "SellGoldBase", "SortOrder", "Comment"]],
-        "InscriptionBook": [["Id", "FamilyId", "Tier", "InscriptionType", "ResonanceId", "NameTextId", "DescTextId", "QualityId", "RuneRarity", "SlotNumber", "MainStat", "MainMin", "MainMax", "SubStatPool", "SubStatCount", "SellGold", "IconId", "Enabled", "Comment"]],
-        "InscriptionResonance": [["Id", "InscriptionType", "NameTextId", "DescTextId", "Effect2", "Value2", "Effect4", "Value4", "RequiredPieces", "Enabled", "Comment"]],
+        "InscriptionBook": [["Id", "FamilyId", "Tier", "InscriptionType", "NameTextId", "DescTextId", "QualityId", "RuneRarity", "SlotNumber", "MainStat", "MainMin", "MainMax", "SubStatPool", "SubStatCount", "SellGold", "IconId", "Enabled", "Comment"]],
         "StackableItemDefinition": [["Id", "NameTextId", "ItemType", "Element", "IconId", "SortOrder", "Enabled", "Comment"]],
         "AutoTowerDefinition": [["Id", "NameTextId", "TowerType", "Element", "UnlockType", "UnlockTowerId", "UnlockStage", "MaxStage", "TeamPresetId", "RuleType", "RuleElement", "RewardMode", "StageSetId", "MapNodeX", "MapNodeY", "IconId", "Enabled", "Comment"]],
         "TowerStage": [["StageSetId", "StageId", "NameTextId", "ProgressRequired", "EnemyPoolId", "BossGroupId", "RoundLimit", "Comment"]],
@@ -5719,8 +5718,6 @@ def main():
         ("Accessory", 6, "装饰"),
     ]
     slot_name_by_type = {slot_id: slot_name for slot_id, _, slot_name in rune_slots}
-    text_rows.append(["TXT_RESONANCE_NONE_NAME", "无", "", "装备兼容占位名称"])
-    text_rows.append(["TXT_RESONANCE_NONE_DESC", "无额外效果。", "", "装备兼容占位描述"])
     text_rows.extend([
         ["TXT_INSCRIPTION_AFFIX_COUNT_0", "基础装备", "", "装备属性数量"],
         ["TXT_INSCRIPTION_AFFIX_COUNT_1", "1条附加属性", "", "装备属性数量"],
@@ -5792,8 +5789,6 @@ def main():
         ["TXT_UI_PROFESSION_DESC_ATTACK", "暴击伤害：默认获得20%暴击伤害，提升暴击时的伤害倍率。提升精通可以获得额外的暴击伤害。", "Critical Damage: gains 20% critical damage by default, increasing the damage multiplier on critical hits. Increasing Mastery grants extra critical damage.", "攻击职业详情说明"],
         ["TXT_UI_PROFESSION_DESC_ALLROUND", "全能职业同时拥有格挡、追击和暴击伤害三类职业特色。", "All-round units have all three profession traits: Block, Chase, and Critical Damage.", "全能职业详情说明"],
     ])
-    sheets["InscriptionResonance"].append(["resonance_none", "Universal", "TXT_RESONANCE_NONE_NAME", "TXT_RESONANCE_NONE_DESC", "", 0, "", 0, 0, "false", "新装备无额外组合效果；仅保留字段兼容"])
-
     quality_order_for_inscription = {"GREEN": 1, "BLUE": 2, "PURPLE": 3, "ORANGE": 4}
     equipment_extra_stat_pool_by_profession = {
         "Defense": ["HpPercent", "Resistance", "CritDamage", "AtkPercent", "Accuracy", "CritRate", "SpdFlat"],
@@ -5847,7 +5842,7 @@ def main():
         text_rows.append([f"TXT_{upper}_NAME", f"{tier}级{profession_name}{slot_name}", "", "装备名称"])
         text_rows.append([f"TXT_{upper}_DESC", f"{profession_name}职业通用的{tier}级{slot_name}装备，归属{base_tier}级目标装备段，穿齐目标等级段6件装备可满足突破条件。", "", "装备描述"])
         sheets["InscriptionBook"].append([
-            book_id, profession_id, str(tier), slot_id, "resonance_none", f"TXT_{upper}_NAME", f"TXT_{upper}_DESC", quality_id,
+            book_id, profession_id, str(tier), slot_id, f"TXT_{upper}_NAME", f"TXT_{upper}_DESC", quality_id,
             "", slot_number, "EquipmentBase", base_hp, base_atk, sub_pool, max(0, min(3, quality_order_for_inscription[quality_id] - 1)), sell_gold, f"icon_{book_id}", "true", f"新装备模板；FamilyId存职业，Tier存实际装备等级，基础目标等级段={base_tier}，MainMin/MainMax存基础生命/攻击",
         ])
 

@@ -2,7 +2,7 @@
   {
     "sheet": "LanguageText",
     "file": "language_text.json",
-    "rows": 14673
+    "rows": 14671
   },
   {
     "sheet": "GlobalConfig",
@@ -68,11 +68,6 @@
     "sheet": "InscriptionBook",
     "file": "inscription_book.json",
     "rows": 720
-  },
-  {
-    "sheet": "InscriptionResonance",
-    "file": "inscription_resonance.json",
-    "rows": 1
   },
   {
     "sheet": "StackableItemDefinition",

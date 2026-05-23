@@ -23,7 +23,6 @@ REQUIRED_SHEETS = [
     "SkillEffect",
     "InscriptionBookQuality",
     "InscriptionBook",
-    "InscriptionResonance",
     "StackableItemDefinition",
     "AutoTowerDefinition",
     "TowerStage",
@@ -219,7 +218,6 @@ def validate_all(data):
         "SkillEffect": ["Id"],
         "InscriptionBookQuality": ["Id"],
         "InscriptionBook": ["Id"],
-        "InscriptionResonance": ["Id"],
         "StackableItemDefinition": ["Id"],
         "AutoTowerDefinition": ["Id"],
         "TowerStage": ["StageSetId", "StageId"],
@@ -251,7 +249,6 @@ def validate_all(data):
     skill_effect_ids = id_set(data, "SkillEffect")
     inscription_book_quality_ids = id_set(data, "InscriptionBookQuality")
     inscription_book_ids = id_set(data, "InscriptionBook")
-    inscription_resonance_ids = id_set(data, "InscriptionResonance")
     stackable_item_ids = id_set(data, "StackableItemDefinition")
     auto_tower_ids = id_set(data, "AutoTowerDefinition")
     drop_table_ids = id_set(data, "DropTable", "DropTableId")
@@ -511,11 +508,6 @@ def validate_all(data):
         validate_ref(errors, row, "InscriptionBook", "NameTextId", language_ids, "LanguageText")
         validate_ref(errors, row, "InscriptionBook", "DescTextId", language_ids, "LanguageText")
         validate_ref(errors, row, "InscriptionBook", "QualityId", inscription_book_quality_ids, "InscriptionBookQuality")
-        validate_ref(errors, row, "InscriptionBook", "ResonanceId", inscription_resonance_ids, "InscriptionResonance")
-
-    for row in data["InscriptionResonance"]:
-        validate_ref(errors, row, "InscriptionResonance", "NameTextId", language_ids, "LanguageText")
-        validate_ref(errors, row, "InscriptionResonance", "DescTextId", language_ids, "LanguageText")
 
     for row in data["StackableItemDefinition"]:
         validate_ref(errors, row, "StackableItemDefinition", "NameTextId", language_ids, "LanguageText")

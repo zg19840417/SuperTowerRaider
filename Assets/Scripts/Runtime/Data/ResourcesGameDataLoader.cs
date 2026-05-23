@@ -25,7 +25,6 @@ namespace SuperTower.Runtime.Data
                 SkillEffect = LoadAsset(root, "skill_effect"),
                 InscriptionBookQuality = LoadAsset(root, "inscription_book_quality"),
                 InscriptionBook = LoadAsset(root, "inscription_book"),
-                InscriptionResonance = LoadAsset(root, "inscription_resonance"),
                 StackableItemDefinition = LoadAsset(root, "stackable_item_definition"),
                 AutoTowerDefinition = LoadAsset(root, "auto_tower_definition"),
                 TowerStage = LoadAsset(root, "tower_stage"),

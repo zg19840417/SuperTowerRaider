@@ -185,7 +185,6 @@ namespace SuperTower.Runtime.Data
         public string FamilyId;
         public string Tier;
         public string InscriptionType;
-        public string ResonanceId;
         public string NameTextId;
         public string DescTextId;
         public string QualityId;
@@ -198,21 +197,6 @@ namespace SuperTower.Runtime.Data
         public int SubStatCount;
         public int SellGold;
         public string IconId;
-        public bool Enabled;
-    }
-
-    [Serializable]
-    public sealed class InscriptionResonanceRecord
-    {
-        public string Id;
-        public string InscriptionType;
-        public string NameTextId;
-        public string DescTextId;
-        public string Effect2;
-        public float Value2;
-        public string Effect4;
-        public float Value4;
-        public int RequiredPieces;
         public bool Enabled;
     }
 
@@ -394,7 +378,6 @@ namespace SuperTower.Runtime.Data
         public TextAsset SkillEffect;
         public TextAsset InscriptionBookQuality;
         public TextAsset InscriptionBook;
-        public TextAsset InscriptionResonance;
         public TextAsset StackableItemDefinition;
         public TextAsset AutoTowerDefinition;
         public TextAsset TowerStage;

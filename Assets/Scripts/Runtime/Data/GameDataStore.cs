@@ -17,7 +17,6 @@ namespace SuperTower.Runtime.Data
         public SkillEffectRecord[] SkillEffects { get; private set; }
         public InscriptionBookQualityRecord[] InscriptionBookQualities { get; private set; }
         public InscriptionBookRecord[] InscriptionBooks { get; private set; }
-        public InscriptionResonanceRecord[] InscriptionResonances { get; private set; }
         public StackableItemDefinitionRecord[] StackableItemDefinitions { get; private set; }
         public AutoTowerDefinitionRecord[] AutoTowerDefinitions { get; private set; }
         public TowerStageRecord[] TowerStages { get; private set; }
@@ -42,7 +41,6 @@ namespace SuperTower.Runtime.Data
         public Dictionary<string, InscriptionBookQualityRecord> InscriptionBookQualityById { get; private set; }
         public Dictionary<string, InscriptionBookRecord> InscriptionBookById { get; private set; }
         public Dictionary<string, List<InscriptionBookRecord>> InscriptionBooksByQualityId { get; private set; }
-        public Dictionary<string, InscriptionResonanceRecord> InscriptionResonanceById { get; private set; }
         public Dictionary<string, StackableItemDefinitionRecord> StackableItemDefinitionById { get; private set; }
         public Dictionary<string, AutoTowerDefinitionRecord> AutoTowerDefinitionById { get; private set; }
         public Dictionary<int, TowerStageRecord> TowerStageById { get; private set; }
@@ -78,7 +76,6 @@ namespace SuperTower.Runtime.Data
                 SkillEffects = JsonArrayParser.FromJsonArray<SkillEffectRecord>(files.SkillEffect),
                 InscriptionBookQualities = JsonArrayParser.FromJsonArray<InscriptionBookQualityRecord>(files.InscriptionBookQuality),
                 InscriptionBooks = JsonArrayParser.FromJsonArray<InscriptionBookRecord>(files.InscriptionBook),
-                InscriptionResonances = JsonArrayParser.FromJsonArray<InscriptionResonanceRecord>(files.InscriptionResonance),
                 StackableItemDefinitions = FilterEnabledStackableItems(JsonArrayParser.FromJsonArray<StackableItemDefinitionRecord>(files.StackableItemDefinition)),
                 AutoTowerDefinitions = FilterEnabledAutoTowers(JsonArrayParser.FromJsonArray<AutoTowerDefinitionRecord>(files.AutoTowerDefinition)),
                 TowerStages = JsonArrayParser.FromJsonArray<TowerStageRecord>(files.TowerStage),
@@ -146,7 +143,6 @@ namespace SuperTower.Runtime.Data
             InscriptionBookQualityById = BuildStringIndex(InscriptionBookQualities, item => item.Id);
             InscriptionBookById = BuildStringIndex(InscriptionBooks, item => item.Id);
             InscriptionBooksByQualityId = BuildStringGroup(InscriptionBooks, item => item.QualityId);
-            InscriptionResonanceById = BuildStringIndex(InscriptionResonances, item => item.Id);
             StackableItemDefinitionById = BuildStringIndex(StackableItemDefinitions, item => item.Id);
             AutoTowerDefinitionById = BuildStringIndex(AutoTowerDefinitions, item => item.Id);
             TowerStageById = BuildIntIndex(FilterDefaultStageSet(TowerStages), item => item.StageId);
