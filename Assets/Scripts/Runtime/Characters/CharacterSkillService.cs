@@ -109,47 +109,7 @@ namespace SuperTower.Runtime.Characters
                 return 0;
             }
 
-            var level = character.GetSkillLevel(skillId);
-            return Math.Min(RuntimeGameRules.MaxSkillLevel, level + GetActiveSkillLevelInscriptionBonus(character, skillId));
-        }
-
-        public static bool HasActiveSkill3InscriptionBonus(CharacterInstance character)
-        {
-            return character != null && GetActiveSkillLevelInscriptionBonus(character, character.SkillIds != null && character.SkillIds.Length >= 3 ? character.SkillIds[2] : string.Empty) > 0;
-        }
-
-        public static bool HasActiveSkillLevelInscriptionBonus(CharacterInstance character, string skillId)
-        {
-            return GetActiveSkillLevelInscriptionBonus(character, skillId) > 0;
-        }
-
-        private static int GetActiveSkillLevelInscriptionBonus(CharacterInstance character, string skillId)
-        {
-            var skillIndex = GetSkillIndex(character, skillId);
-            if (skillIndex <= 0 || character.InscriptionSlots == null)
-            {
-                return 0;
-            }
-
-            var expectedEffectId = "Skill" + skillIndex + "LevelPlus";
-            var familyId = FamilyPrestigeService.GetFamilyId(character.ModelId);
-            var bonus = 0;
-            foreach (var slot in character.InscriptionSlots)
-            {
-                if (slot == null
-                    || string.IsNullOrWhiteSpace(slot.InscriptionInstanceId)
-                    || !string.Equals(slot.SpecialEffectId, expectedEffectId, StringComparison.Ordinal)
-                    || slot.SpecialEffectValue <= 0f
-                    || !string.Equals(slot.BonusConditionType, "Family", StringComparison.Ordinal)
-                    || !string.Equals(slot.BonusConditionValue, familyId, StringComparison.Ordinal))
-                {
-                    continue;
-                }
-
-                bonus += Math.Max(1, (int)Math.Round(slot.SpecialEffectValue));
-            }
-
-            return bonus;
+            return Math.Min(RuntimeGameRules.MaxSkillLevel, character.GetSkillLevel(skillId));
         }
 
         private static int GetSkillIndex(CharacterInstance character, string skillId)
