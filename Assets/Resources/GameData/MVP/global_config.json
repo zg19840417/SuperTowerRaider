@@ -21,7 +21,7 @@
   },
   {
     "Id": "TowerMaxStage",
-    "Value": "300",
+    "Value": "200",
     "ValueType": "int"
   },
   {

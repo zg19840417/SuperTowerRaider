@@ -210,11 +210,11 @@ namespace SuperTower.Runtime.Smoke
             var maxEnemy = factory.CreateEnemyBattleCharacter(model.Id, 99, "Front", 1);
 
             Require(Math.Abs(minEnemy.StatMultiplier - 1f) <= 0.001f, "1级怪物修正系数应为 100%");
-            Require(Math.Abs(maxEnemy.StatMultiplier - 1f) <= 0.001f, "60级怪物不再使用等级线性修正");
-            Require(maxEnemy.Level == 60, "敌方等级应被限制到 60 级");
-            Require(maxEnemy.GetSkillLevel(maxEnemy.SkillIds[0]) == 3, "60级敌方1技能应达到3级上限");
-            Require(maxEnemy.GetSkillLevel(maxEnemy.SkillIds[1]) == 3, "60级敌方2技能应达到3级上限");
-            Require(maxEnemy.GetSkillLevel(maxEnemy.SkillIds[2]) == 2, "60级敌方3技能应通过角色等级达到2级");
+            Require(Math.Abs(maxEnemy.StatMultiplier - 1f) <= 0.001f, "99级怪物不再使用等级线性修正");
+            Require(maxEnemy.Level == 99, "敌方等级应允许到 99 级");
+            Require(maxEnemy.GetSkillLevel(maxEnemy.SkillIds[0]) == 3, "99级敌方1技能应达到3级上限");
+            Require(maxEnemy.GetSkillLevel(maxEnemy.SkillIds[1]) == 3, "99级敌方2技能应达到3级上限");
+            Require(maxEnemy.GetSkillLevel(maxEnemy.SkillIds[2]) == 2, "99级敌方3技能应通过角色等级达到2级");
             Require(CharacterSkillService.GetSkillLevelUnlockText(2, 3) == "暂未开放", "3技能3级应显示暂未开放");
         }
 
@@ -223,21 +223,19 @@ namespace SuperTower.Runtime.Smoke
             var player = CreateBattleTestCharacter("early_count_player", "Defense", "Water", 1000, 100, 100);
             var players = new System.Collections.Generic.List<CharacterInstance> { player };
             var factory = new TowerBattleFactory(store, 1001);
-            for (var stage = 1; stage <= 5; stage++)
+            var expectedCounts = new[] { 1, 2, 3, 3, 3, 3, 3, 5 };
+            for (var stage = 1; stage <= expectedCounts.Length; stage++)
             {
                 var setup = factory.CreateMonsterBattle(stage, players);
-                Require(GetEnemyUnitBudget(setup.Enemies) == stage, "第 " + stage + " 层小怪单位预算应等于层数");
-                var eliteCount = CountEliteEnemies(setup.Enemies);
-                if (stage <= 2)
-                {
-                    Require(eliteCount == 0, "前 2 层不应出现精英怪");
-                }
-
-                Require(eliteCount <= 1, "前 5 层最多只能出现 1 只精英怪");
+                Require(GetEnemyUnitBudget(setup.Enemies) == expectedCounts[stage - 1], "第 " + stage + " 层小怪单位预算应匹配起始塔参考表");
             }
 
-            var stageSix = factory.CreateMonsterBattle(6, players);
-            Require(GetEnemyUnitBudget(stageSix.Enemies) == 5, "第 6 层开始小怪战应固定 5 单位预算");
+            Require(TowerStageRoute.GetEnemyLevelForUnit(4, 0) == 3, "第4层1号位敌人应为3级");
+            Require(TowerStageRoute.GetEnemyLevelForUnit(4, 1) == 2, "第4层2号位敌人应为2级");
+            Require(TowerStageRoute.GetEnemyLevelForUnit(8, 4) == 4, "第8层应铺满5只4级敌人");
+            Require(TowerStageRoute.GetEnemyLevelForUnit(199, 0) == 99, "第199层前两只敌人应为99级");
+            Require(TowerStageRoute.GetEnemyLevelForUnit(199, 2) == 99, "第199层后三只敌人应为99级");
+            Require(TowerStageRoute.GetEnemyLevelForUnit(200, 0) == 99, "第200层敌人等级按角色上限限制到99级");
         }
 
         private void TestNewAccountFirstThreeTowerStages()

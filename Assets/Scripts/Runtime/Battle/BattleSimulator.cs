@@ -2288,6 +2288,7 @@ namespace SuperTower.Runtime.Battle
                 MaxHp = maxHp,
                 Value = actualHeal,
                 DisplaySkillId = skill.Id,
+                DisplayKind = "Heal",
             });
         }
 

@@ -247,7 +247,7 @@ namespace SuperTower.Runtime.Rewards
             string encounterType,
             bool firstClearReward)
         {
-            var tower = autoTowers.GetCurrentTower(state);
+            var tower = autoTowers.GetCurrentTower(null);
             var gold = RollAutoTowerGold(tower, stage.StageId);
             var result = new RewardResult
             {
@@ -282,7 +282,7 @@ namespace SuperTower.Runtime.Rewards
             if (tower.RewardMode == "Origin")
             {
                 TryGrantReputationDrops(state, result, subStage.DropTableId, firstClearReward);
-                TryGrantInscriptionDrop(state, result, subStage.DropTableId, stage.StageId, firstClearReward);
+                TryGrantInscriptionDrop(state, result, tower, subStage.DropTableId, stage.StageId, firstClearReward);
             }
             else if (tower.RewardMode == "Trial")
             {
@@ -487,10 +487,10 @@ namespace SuperTower.Runtime.Rewards
         {
             TryGrantCurrencyDrops(state, result, dropTableId);
             TryGrantReputationDrops(state, result, dropTableId, firstClearReward);
-            TryGrantInscriptionDrop(state, result, dropTableId, 1, true);
+            TryGrantInscriptionDrop(state, result, null, dropTableId, 1, true);
         }
 
-        private void TryGrantInscriptionDrop(PlayerRuntimeState state, RewardResult result, string dropTableId, int stageId, bool firstClearReward)
+        private void TryGrantInscriptionDrop(PlayerRuntimeState state, RewardResult result, AutoTowerDefinitionRecord tower, string dropTableId, int stageId, bool firstClearReward)
         {
             if (state == null || result == null || string.IsNullOrWhiteSpace(dropTableId)
                 || !store.DropTablesByTableId.TryGetValue(dropTableId, out var entries))
@@ -511,7 +511,7 @@ namespace SuperTower.Runtime.Rewards
                 totalWeight += entry.Weight;
             }
 
-            if (candidates.Count == 0 || totalWeight <= 0 || !RollInscriptionDrop(stageId, firstClearReward))
+            if (candidates.Count == 0 || totalWeight <= 0 || !RollInscriptionDrop(stageId, tower, firstClearReward))
             {
                 return;
             }
@@ -776,7 +776,7 @@ namespace SuperTower.Runtime.Rewards
         {
             var repeatGold = Math.Max(1, stageId) + 9;
             return firstClearReward
-                ? Math.Max(repeatGold, (int)Math.Round(repeatGold * GetTowerFirstRepeatRewardRatio(stageId)))
+                ? Math.Max(repeatGold, (int)Math.Round(repeatGold * GetTowerFirstRepeatRewardRatio(stageId, null)))
                 : Math.Max(1, (int)Math.Round(repeatGold * RollRewardVariance()));
         }
 
@@ -785,14 +785,14 @@ namespace SuperTower.Runtime.Rewards
             return 0.8f + (float)random.NextDouble() * 0.4f;
         }
 
-        private float GetTowerFirstRepeatRewardRatio(int stageId)
+        private float GetTowerFirstRepeatRewardRatio(int stageId, AutoTowerDefinitionRecord tower)
         {
-            var maxStage = Math.Max(1, GetMaxStage());
+            var maxStage = Math.Max(1, tower == null || tower.MaxStage <= 0 ? GetMaxStage() : tower.MaxStage);
             var progress = maxStage <= 1 ? 0f : (Math.Max(1, Math.Min(maxStage, stageId)) - 1f) / (maxStage - 1f);
             return 10f + progress * 90f;
         }
 
-        private bool RollInscriptionDrop(int stageId, bool firstClearReward)
+        private bool RollInscriptionDrop(int stageId, AutoTowerDefinitionRecord tower, bool firstClearReward)
         {
             if (firstClearReward)
             {
@@ -800,7 +800,7 @@ namespace SuperTower.Runtime.Rewards
             }
 
             const int precision = 1000000;
-            var threshold = precision / GetTowerFirstRepeatRewardRatio(stageId);
+            var threshold = precision / GetTowerFirstRepeatRewardRatio(stageId, tower);
             return threshold > 0f && random.Next(precision) < threshold;
         }
 

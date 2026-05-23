@@ -19,8 +19,9 @@ HP_ATTRIBUTE_POINT_VALUE_LEVEL_1 = 3.0
 HP_ATTRIBUTE_POINT_VALUE_LEVEL_MAX = 6.0
 LEVEL_ONE_TARGET_RATING = 100.0
 MAX_CHARACTER_LEVEL = 99
-MAX_TOWER_ENEMY_LEVEL = 60
-MAX_TOWER_STAGE = 300
+MAX_TOWER_ENEMY_LEVEL = MAX_CHARACTER_LEVEL
+ORIGIN_TOWER_MAX_STAGE = 200
+ELEMENT_TOWER_MAX_STAGE = 300
 TOWER_MIN_ENEMY_POWER_MULTIPLIER = 0.5
 TOWER_EARLY_ENEMY_POWER_MULTIPLIERS = {
     1: (0.78, 0.70),
@@ -1804,40 +1805,37 @@ def main_tower_enemy_pressure_scale(stage):
     return 0.36 + min(0.08, (stage - 250) * 0.0016)
 
 
-def main_tower_enemy_level(stage, unit_index):
+def main_tower_enemy_levels(stage):
     stage = max(1, int(stage or 1))
-    unit_index = max(0, min(4, int(unit_index or 0)))
-    early_levels = {
-        1: [1],
-        2: [2, 2],
-        3: [2, 2, 2],
-        4: [3, 3, 3],
-        5: [4, 4, 4],
-        6: [4, 4, 4, 4],
-        7: [5, 5, 5, 5],
-        8: [5, 5, 5, 5, 5],
-        9: [6, 6, 6, 6, 6],
-        10: [7, 7, 7, 7, 7],
-        11: [8, 8, 8, 8, 8],
-        12: [9, 9, 9, 9, 9],
-        13: [10, 10, 10, 10, 10],
-        14: [11, 11, 11, 11, 11],
-    }.get(stage)
-    if early_levels and unit_index < len(early_levels):
-        return early_levels[unit_index]
-    levels = [11, 11, 11, 11, 11]
-    priority = [0, 1, 2, 3, 4]
-    for _ in range(stage - 14):
-        candidates = [slot for slot in priority if levels[slot] < MAX_TOWER_ENEMY_LEVEL]
-        if not candidates:
-            break
-        slot = min(candidates, key=lambda value: levels[value])
-        levels[slot] += 1
+    if stage == 1:
+        levels = [1]
+    elif stage == 2:
+        levels = [2, 2]
+    elif stage == 3:
+        levels = [2, 2, 2]
+    elif stage == 4:
+        levels = [3, 2, 2]
+    elif stage == 5:
+        levels = [3, 3, 3]
+    elif stage == 6:
+        levels = [4, 4, 3]
+    elif stage == 7:
+        levels = [4, 4, 4]
+    else:
+        leading_level = (stage + 1) // 2
+        trailing_level = stage // 2
+        levels = [leading_level, leading_level, trailing_level, trailing_level, trailing_level]
+    return [min(MAX_TOWER_ENEMY_LEVEL, max(1, level)) for level in levels]
+
+
+def main_tower_enemy_level(stage, unit_index):
+    levels = main_tower_enemy_levels(stage)
+    unit_index = max(0, min(len(levels) - 1, int(unit_index or 0)))
     return levels[unit_index]
 
 
 def main_tower_max_enemy_level(stage):
-    return max(main_tower_enemy_level(stage, i) for i in range(5))
+    return max(main_tower_enemy_levels(stage))
 
 
 def overlevel_gate_multiplier(enemy_level):
@@ -4359,7 +4357,7 @@ def main():
             ["MaxCharacterBag", "100", "int", "小人背包上限"],
             ["MaxInscriptionBookBag", "300", "int", "装备背包实例上限；配置名保留内部历史命名"],
             ["MaxCharacterLevel", str(MAX_CHARACTER_LEVEL), "int", "角色等级上限"],
-            ["TowerMaxStage", str(MAX_TOWER_STAGE), "int", "爬塔最大层数"],
+            ["TowerMaxStage", str(ORIGIN_TOWER_MAX_STAGE), "int", "起始之塔最大层数"],
             ["StageProgressRequired", "4", "int", "每层最多 4 个连续小关"],
             ["MaxSkillSlot", "3", "int", "固定常规技能数量"],
             ["RecruitSingleDiamondCost", "100", "int", "招募单抽钻石消耗"],
@@ -5834,17 +5832,98 @@ def main():
     def equipment_base_total_for_tier(base_tier):
         return equipment_breakthrough_budget_points(base_tier) * equipment_base_budget_ratio / 6.0
 
-    def equipment_base_values(profession_id, base_tier):
-        total = equipment_base_total_for_tier(base_tier)
-        hp_point_value = hp_attribute_point_value_for_level(base_tier)
+    equipment_slot_hp_ratio_kind = {
+        1: "Attack",
+        2: "Hp",
+        3: "Hp",
+        4: "Balanced",
+        5: "Attack",
+        6: "Balanced",
+    }
+    equipment_base_distribution_cache = {}
+
+    def equipment_profession_hp_ratio(profession_id):
         for item in equipment_professions:
             if item[0] == profession_id:
-                hp_points = total * item[2]
-                atk_points = total * item[3]
-                return int(round(hp_points * hp_point_value)), int(round(atk_points))
-        hp_points = total * 0.5
-        atk_points = total * 0.5
-        return int(round(hp_points * hp_point_value)), int(round(atk_points))
+                return item[2]
+        return 0.5
+
+    def equipment_profession_base_totals(profession_id, base_tier):
+        total = equipment_base_total_for_tier(base_tier)
+        hp_point_value = hp_attribute_point_value_for_level(base_tier)
+        hp_ratio = equipment_profession_hp_ratio(profession_id)
+        per_slot_hp = int(round(total * hp_ratio * hp_point_value))
+        per_slot_atk = int(round(total * (1.0 - hp_ratio)))
+        return per_slot_hp * 6, per_slot_atk * 6
+
+    def equipment_slot_hp_ratios(profession_id):
+        base_hp_ratio = equipment_profession_hp_ratio(profession_id)
+        attack_slot_hp_ratio = max(0.15, min(0.85, base_hp_ratio - 0.20))
+        hp_slot_hp_ratio = max(0.15, min(0.85, base_hp_ratio + 0.20))
+        return {
+            "Attack": attack_slot_hp_ratio,
+            "Balanced": base_hp_ratio,
+            "Hp": hp_slot_hp_ratio,
+        }
+
+    def distribute_integer_delta(values, delta, preferred_indexes):
+        if delta == 0:
+            return values
+        step = 1 if delta > 0 else -1
+        remaining = abs(delta)
+        groups = [list(preferred_indexes), list(range(len(values)))]
+        for indexes in groups:
+            if not indexes:
+                continue
+            cursor = 0
+            idle = 0
+            while remaining > 0 and idle < len(indexes):
+                index = indexes[cursor % len(indexes)]
+                if step > 0 or values[index] > 1:
+                    values[index] += step
+                    remaining -= 1
+                    idle = 0
+                else:
+                    idle += 1
+                cursor += 1
+        return values
+
+    def equipment_base_distribution(profession_id, base_tier):
+        key = (profession_id, base_tier)
+        if key in equipment_base_distribution_cache:
+            return equipment_base_distribution_cache[key]
+        total = equipment_base_total_for_tier(base_tier)
+        hp_point_value = hp_attribute_point_value_for_level(base_tier)
+        profession_hp_ratio = equipment_profession_hp_ratio(profession_id)
+        target_hp_total, target_atk_total = equipment_profession_base_totals(profession_id, base_tier)
+        ratios = equipment_slot_hp_ratios(profession_id)
+        rows = []
+        for slot_id, slot_number, _ in rune_slots:
+            ratio = ratios[equipment_slot_hp_ratio_kind.get(slot_number, "Balanced")]
+            rows.append([
+                slot_id,
+                slot_number,
+                int(round(total * ratio * hp_point_value)),
+                int(round(total * (1.0 - ratio))),
+            ])
+        hp_values = [row[2] for row in rows]
+        atk_values = [row[3] for row in rows]
+        hp_preferred = [index for index, row in enumerate(rows) if equipment_slot_hp_ratio_kind.get(row[1]) == "Hp"]
+        atk_preferred = [index for index, row in enumerate(rows) if equipment_slot_hp_ratio_kind.get(row[1]) == "Attack"]
+        hp_values = distribute_integer_delta(hp_values, target_hp_total - sum(hp_values), hp_preferred)
+        atk_values = distribute_integer_delta(atk_values, target_atk_total - sum(atk_values), atk_preferred)
+        distribution = {}
+        for index, row in enumerate(rows):
+            distribution[row[1]] = (hp_values[index], atk_values[index])
+        if sum(item[0] for item in distribution.values()) != target_hp_total:
+            raise ValueError(f"Equipment HP total drift: profession={profession_id}, base_tier={base_tier}")
+        if sum(item[1] for item in distribution.values()) != target_atk_total:
+            raise ValueError(f"Equipment ATK total drift: profession={profession_id}, base_tier={base_tier}")
+        equipment_base_distribution_cache[key] = distribution
+        return distribution
+
+    def equipment_base_values(profession_id, base_tier, slot_number):
+        return equipment_base_distribution(profession_id, base_tier).get(slot_number, (0, 0))
 
     def equipment_display_tier(base_tier, quality_id):
         return base_tier + equipment_quality_level_offsets.get(quality_id, 0)
@@ -5853,7 +5932,7 @@ def main():
         tier = equipment_display_tier(base_tier, quality_id)
         book_id = f"book_{profession_id.lower()}_t{tier}_{slot_id.lower()}_{quality_id.lower()}"
         upper = book_id.upper()
-        base_hp, base_atk = equipment_base_values(profession_id, base_tier)
+        base_hp, base_atk = equipment_base_values(profession_id, base_tier, slot_number)
         sub_pool = ",".join(equipment_extra_stat_pool_by_profession.get(profession_id, equipment_extra_stat_pool_by_profession["Support"]))
         text_rows.append([f"TXT_{upper}_NAME", f"{tier}级{profession_name}{slot_name}", "", "装备名称"])
         text_rows.append([f"TXT_{upper}_DESC", f"{profession_name}职业通用的{tier}级{slot_name}装备，归属{base_tier}级目标装备段，穿齐目标等级段6件装备可满足突破条件。", "", "装备描述"])
@@ -7685,12 +7764,12 @@ def main():
         sheets["StackableItemDefinition"].append([item_id, text_id, item_type, element, icon_id, sort_order, "true", comment])
 
     auto_tower_defs = [
-        ("tower_origin", "起始之塔", "Origin", "", "Default", "", 0, 300, "team_tower_origin", "OriginRecover", "", "Origin", "stage_set_origin", 50, 54, "auto_tower_origin", "默认开放训练塔"),
-        ("tower_water", "水晶潮汐塔", "Element", "Water", "TowerStage", "tower_origin", 20, 300, "team_tower_water", "ElementCounterBuff", "Wind", "Element", "stage_set_element_water", 25, 62, "auto_tower_water", "水元素塔，强化风元素角色"),
-        ("tower_fire", "赤炉烽火塔", "Element", "Fire", "TowerStage", "tower_origin", 20, 300, "team_tower_fire", "ElementCounterBuff", "Water", "Element", "stage_set_element_fire", 74, 65, "auto_tower_fire", "火元素塔，强化水元素角色"),
-        ("tower_wind", "翠脉风车塔", "Element", "Wind", "TowerStage", "tower_origin", 20, 300, "team_tower_wind", "ElementCounterBuff", "Fire", "Element", "stage_set_element_wind", 42, 78, "auto_tower_wind", "风元素塔，强化火元素角色"),
-        ("tower_light", "晨钟圣塔", "Element", "Light", "TowerStage", "tower_origin", 20, 300, "team_tower_light", "ElementCounterBuff", "Dark", "Element", "stage_set_element_light", 63, 82, "auto_tower_light", "光元素塔，强化暗元素角色"),
-        ("tower_dark", "黑曜回廊塔", "Element", "Dark", "TowerStage", "tower_origin", 20, 300, "team_tower_dark", "ElementCounterBuff", "Light", "Element", "stage_set_element_dark", 82, 42, "auto_tower_dark", "暗元素塔，强化光元素角色"),
+        ("tower_origin", "起始之塔", "Origin", "", "Default", "", 0, ORIGIN_TOWER_MAX_STAGE, "team_tower_origin", "OriginRecover", "", "Origin", "stage_set_origin", 50, 54, "auto_tower_origin", "默认开放训练塔"),
+        ("tower_water", "水晶潮汐塔", "Element", "Water", "TowerStage", "tower_origin", 20, ELEMENT_TOWER_MAX_STAGE, "team_tower_water", "ElementCounterBuff", "Wind", "Element", "stage_set_element_water", 25, 62, "auto_tower_water", "水元素塔，强化风元素角色"),
+        ("tower_fire", "赤炉烽火塔", "Element", "Fire", "TowerStage", "tower_origin", 20, ELEMENT_TOWER_MAX_STAGE, "team_tower_fire", "ElementCounterBuff", "Water", "Element", "stage_set_element_fire", 74, 65, "auto_tower_fire", "火元素塔，强化水元素角色"),
+        ("tower_wind", "翠脉风车塔", "Element", "Wind", "TowerStage", "tower_origin", 20, ELEMENT_TOWER_MAX_STAGE, "team_tower_wind", "ElementCounterBuff", "Fire", "Element", "stage_set_element_wind", 42, 78, "auto_tower_wind", "风元素塔，强化火元素角色"),
+        ("tower_light", "晨钟圣塔", "Element", "Light", "TowerStage", "tower_origin", 20, ELEMENT_TOWER_MAX_STAGE, "team_tower_light", "ElementCounterBuff", "Dark", "Element", "stage_set_element_light", 63, 82, "auto_tower_light", "光元素塔，强化暗元素角色"),
+        ("tower_dark", "黑曜回廊塔", "Element", "Dark", "TowerStage", "tower_origin", 20, ELEMENT_TOWER_MAX_STAGE, "team_tower_dark", "ElementCounterBuff", "Light", "Element", "stage_set_element_dark", 82, 42, "auto_tower_dark", "暗元素塔，强化光元素角色"),
         ("tower_water_giant", "水巨人王座", "Trial", "Water", "TowerStage", "tower_water", 20, 60, "team_tower_water_giant", "None", "", "Trial", "stage_set_trial_water_giant", 18, 33, "auto_tower_water_giant", "水考验塔，产出职业装备"),
         ("tower_fire_dragon", "火龙熔巢", "Trial", "Fire", "TowerStage", "tower_fire", 20, 60, "team_tower_fire_dragon", "None", "", "Trial", "stage_set_trial_fire_dragon", 85, 30, "auto_tower_fire_dragon", "火考验塔，产出职业装备"),
         ("tower_wind_punisher", "风惩罚者尖塔", "Trial", "Wind", "TowerStage", "tower_wind", 20, 60, "team_tower_wind_punisher", "None", "", "Trial", "stage_set_trial_wind_punisher", 35, 24, "auto_tower_wind_punisher", "风考验塔，产出职业装备"),
@@ -7787,26 +7866,26 @@ def main():
     ]
 
     stage_boss_plan = []
-    for stage_index in range(MAX_TOWER_STAGE):
+    for stage_index in range(ELEMENT_TOWER_MAX_STAGE):
         element, _, boss_model_id = formation_elements[stage_index % len(formation_elements)]
         stage_boss_plan.append(("复刻首领", element, boss_model_id, [], [], []))
-    stage_boss_plan = stage_boss_plan[:MAX_TOWER_STAGE]
+    stage_boss_plan = stage_boss_plan[:ELEMENT_TOWER_MAX_STAGE]
 
     early_tower_stage_plan = {
-        1: {"count": 2, "levels": [1]},
-        2: {"count": 2, "levels": [2, 2]},
-        3: {"count": 2, "levels": [2, 2, 2]},
-        4: {"count": 2, "levels": [3, 3, 3]},
-        5: {"count": 2, "levels": [4, 4, 4]},
-        6: {"count": 2, "levels": [4, 4, 4, 4]},
-        7: {"count": 3, "levels": [5, 5, 5, 5]},
-        8: {"count": 3, "levels": [5, 5, 5, 5, 5]},
-        9: {"count": 3, "levels": [6, 6, 6, 6, 6]},
-        10: {"count": 3, "levels": [7, 7, 7, 7, 7]},
-        11: {"count": 3, "levels": [8, 8, 8, 8, 8]},
-        12: {"count": 3, "levels": [9, 9, 9, 9, 9]},
-        13: {"count": 4, "levels": [10, 10, 10, 10, 10]},
-        14: {"count": 4, "levels": [11, 11, 11, 11, 11]},
+        1: {"count": 2, "levels": main_tower_enemy_levels(1)},
+        2: {"count": 2, "levels": main_tower_enemy_levels(2)},
+        3: {"count": 2, "levels": main_tower_enemy_levels(3)},
+        4: {"count": 2, "levels": main_tower_enemy_levels(4)},
+        5: {"count": 2, "levels": main_tower_enemy_levels(5)},
+        6: {"count": 2, "levels": main_tower_enemy_levels(6)},
+        7: {"count": 3, "levels": main_tower_enemy_levels(7)},
+        8: {"count": 3, "levels": main_tower_enemy_levels(8)},
+        9: {"count": 3, "levels": main_tower_enemy_levels(9)},
+        10: {"count": 3, "levels": main_tower_enemy_levels(10)},
+        11: {"count": 3, "levels": main_tower_enemy_levels(11)},
+        12: {"count": 3, "levels": main_tower_enemy_levels(12)},
+        13: {"count": 4, "levels": main_tower_enemy_levels(13)},
+        14: {"count": 4, "levels": main_tower_enemy_levels(14)},
     }
 
     def tower_substage_count(stage):
@@ -7828,7 +7907,7 @@ def main():
     def tower_stage_slot_levels(stage):
         if stage in early_tower_stage_plan:
             return early_tower_stage_plan[stage]["levels"]
-        return [main_tower_enemy_level(stage, i) for i in range(5)]
+        return main_tower_enemy_levels(stage)
 
     def tower_boss_group_stat_multiplier(stage):
         if stage <= 4:
@@ -8060,12 +8139,12 @@ def main():
         return default_boss_model_id
 
     tower_stage_sets = [
-        ("stage_set_origin", "", MAX_TOWER_STAGE, "Origin", None, [], True, 1.0, "起始之塔"),
-        ("stage_set_element_water", "Water", MAX_TOWER_STAGE, "Element", "Water", ["Fire", "Wind"], False, 1.08, "水元素塔"),
-        ("stage_set_element_fire", "Fire", MAX_TOWER_STAGE, "Element", "Fire", ["Water", "Wind"], False, 1.08, "火元素塔"),
-        ("stage_set_element_wind", "Wind", MAX_TOWER_STAGE, "Element", "Wind", ["Water", "Fire"], False, 1.08, "风元素塔"),
-        ("stage_set_element_light", "Light", MAX_TOWER_STAGE, "Element", "Light", ["Water", "Fire", "Wind"], False, 1.10, "光元素塔"),
-        ("stage_set_element_dark", "Dark", MAX_TOWER_STAGE, "Element", "Dark", ["Water", "Fire", "Wind"], False, 1.10, "暗元素塔"),
+        ("stage_set_origin", "", ORIGIN_TOWER_MAX_STAGE, "Origin", None, [], True, 1.0, "起始之塔"),
+        ("stage_set_element_water", "Water", ELEMENT_TOWER_MAX_STAGE, "Element", "Water", ["Fire", "Wind"], False, 1.08, "水元素塔"),
+        ("stage_set_element_fire", "Fire", ELEMENT_TOWER_MAX_STAGE, "Element", "Fire", ["Water", "Wind"], False, 1.08, "火元素塔"),
+        ("stage_set_element_wind", "Wind", ELEMENT_TOWER_MAX_STAGE, "Element", "Wind", ["Water", "Fire"], False, 1.08, "风元素塔"),
+        ("stage_set_element_light", "Light", ELEMENT_TOWER_MAX_STAGE, "Element", "Light", ["Water", "Fire", "Wind"], False, 1.10, "光元素塔"),
+        ("stage_set_element_dark", "Dark", ELEMENT_TOWER_MAX_STAGE, "Element", "Dark", ["Water", "Fire", "Wind"], False, 1.10, "暗元素塔"),
         ("stage_set_trial_water_giant", "Water", 60, "Trial", "Water", ["Wind"], True, 1.16, "水巨人考验塔"),
         ("stage_set_trial_fire_dragon", "Fire", 60, "Trial", "Fire", ["Water"], True, 1.18, "火龙考验塔"),
         ("stage_set_trial_wind_punisher", "Wind", 60, "Trial", "Wind", ["Fire"], True, 1.17, "风惩罚者考验塔"),
@@ -8265,8 +8344,8 @@ def main():
                     comment,
                 ])
 
-    for stage in range(1, MAX_TOWER_STAGE + 1):
-        repeat_ratio = 10 + (stage - 1) * 90 / max(1, MAX_TOWER_STAGE - 1)
+    for stage in range(1, ORIGIN_TOWER_MAX_STAGE + 1):
+        repeat_ratio = 10 + (stage - 1) * 90 / max(1, ORIGIN_TOWER_MAX_STAGE - 1)
         forced_books = main_tower_forced_reward_books(stage)
         repeat_comment = "前期首通固定 1 级装备；同层不重复，教程层可一次掉落多件" if forced_books else f"重复刷首领关装备按首通约 {repeat_ratio:.1f}:1 衰减"
         for substage in range(1, tower_substage_count(stage) + 1):
@@ -8293,7 +8372,7 @@ def main():
         ("塔心外壳", "塔壁开始像活物一样收缩，逼迫队伍踏进更窄的通道。", "通道尽头裂开一只巨眼，守门人从瞳孔中落下。", "守门人：塔已经注意到你们了。"),
         ("结算之门", "第九十九层没有天空，只有一扇等待开启的黑门。", "门缝中传出第一层的风声，最后的守门人拔出钥印。", "守门人：通关不是离开，是被允许看见下一座塔。"),
     ]
-    for stage in range(1, MAX_TOWER_STAGE + 1):
+    for stage in range(1, ORIGIN_TOWER_MAX_STAGE + 1):
         chapter = story_chapters[min((stage - 1) // 10, len(story_chapters) - 1)]
         text_rows.append([
             f"TXT_TOWER_STORY_STAGE_{stage}_ENTRY",

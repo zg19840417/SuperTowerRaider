@@ -51,6 +51,7 @@ namespace SuperTower.Runtime.UI
 
             if (ShouldWaitForTutorialGate(step))
             {
+                ResumeTowerAutomationForTutorialGate(step);
                 return;
             }
 
@@ -2111,6 +2112,55 @@ namespace SuperTower.Runtime.UI
                     return !IsStageBossCleared(6) || !IsTutorialCharacterEquippedWithInscriptionType("char_sw_wind_imp", "Weapon") || !IsTutorialCharacterEquippedWithInscriptionType("char_sw_wind_imp", "Top");
                 case 39:
                     return runtime.State.CurrentStage < 7;
+                default:
+                    return false;
+            }
+        }
+
+        private void ResumeTowerAutomationForTutorialGate(int step)
+        {
+            if (!ShouldRunTowerWhileWaitingForTutorialGate(step))
+            {
+                return;
+            }
+
+            EnsureTowerAutomationRunning();
+        }
+
+        private static bool ShouldRunTowerWhileWaitingForTutorialGate(int step)
+        {
+            switch (step)
+            {
+                case 2:
+                case 3:
+                case 4:
+                case 5:
+                case 6:
+                case 7:
+                case 9:
+                case 10:
+                case 11:
+                case 12:
+                case 14:
+                case 15:
+                case 16:
+                case 17:
+                case 19:
+                case 20:
+                case 21:
+                case 22:
+                case 27:
+                case 28:
+                case 29:
+                case 30:
+                case 31:
+                case 32:
+                case 34:
+                case 35:
+                case 36:
+                case 37:
+                case 39:
+                    return true;
                 default:
                     return false;
             }

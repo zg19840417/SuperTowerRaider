@@ -890,13 +890,30 @@ namespace SuperTower.Runtime.UI
 
         private Text AddSkillDetailParagraph(RectTransform parent, string text, Color color, float height)
         {
-            var label = AddText(parent, ColorizeSkillAttributeKeywords(text), 22, FontStyle.Bold, color, TextAnchor.UpperLeft);
+            var label = AddText(parent, KeepSkillFormulaUnitsTogether(ColorizeSkillAttributeKeywords(text)), 22, FontStyle.Bold, color, TextAnchor.UpperLeft);
             label.supportRichText = true;
             label.horizontalOverflow = HorizontalWrapMode.Wrap;
             label.verticalOverflow = VerticalWrapMode.Overflow;
             label.lineSpacing = 1.24f;
             SetFixedHeightLayout(label.rectTransform, height);
             return label;
+        }
+
+        private static string KeepSkillFormulaUnitsTogether(string text)
+        {
+            if (string.IsNullOrWhiteSpace(text))
+            {
+                return text;
+            }
+
+            text = Regex.Replace(
+                text,
+                @"<color=#FF5A4A>(\d+(?:\.\d+)?%)</color><color=#FF5A4A>(ATK)</color>",
+                "<color=#FF5A4A>$1$2</color>");
+            return Regex.Replace(
+                text,
+                @"<color=#55D86A>(\d+(?:\.\d+)?%)</color><color=#55D86A>(MaxHP)</color>",
+                "<color=#55D86A>$1$2</color>");
         }
 
         private static float EstimateSkillDetailTextHeight(string text, float minHeight, float maxHeight)

@@ -2,7 +2,7 @@
   {
     "sheet": "LanguageText",
     "file": "language_text.json",
-    "rows": 14685
+    "rows": 14285
   },
   {
     "sheet": "GlobalConfig",
@@ -82,17 +82,17 @@
   {
     "sheet": "TowerStage",
     "file": "tower_stage.json",
-    "rows": 2100
+    "rows": 2000
   },
   {
     "sheet": "TowerPowerTarget",
     "file": "tower_power_target.json",
-    "rows": 2100
+    "rows": 2000
   },
   {
     "sheet": "TowerSubStage",
     "file": "tower_sub_stage.json",
-    "rows": 8202
+    "rows": 7802
   },
   {
     "sheet": "TowerBossCharacterReward",
@@ -107,17 +107,17 @@
   {
     "sheet": "BossGroup",
     "file": "boss_group.json",
-    "rows": 2100
+    "rows": 2000
   },
   {
     "sheet": "FixedEnemyGroup",
     "file": "fixed_enemy_group.json",
-    "rows": 408
+    "rows": 248
   },
   {
     "sheet": "DropTable",
     "file": "drop_table.json",
-    "rows": 11238
+    "rows": 7138
   },
   {
     "sheet": "InitialPlayerData",

@@ -1152,10 +1152,11 @@ namespace SuperTower.Runtime.UI
                 return false;
             }
 
+            var detachedHealPlayed = PlayDetachedHealVfx(log, skillVfx, applyState);
             var targets = FindSkillVfxTargets(log);
             if (targets.Count == 0)
             {
-                return false;
+                return detachedHealPlayed;
             }
 
             var start = BattleAnimationLayerCenter(actorRoot);
@@ -1206,7 +1207,10 @@ namespace SuperTower.Runtime.UI
             {
                 foreach (var change in log.TargetChanges)
                 {
-                    if (change == null || string.IsNullOrWhiteSpace(change.TargetId) || !seen.Add(change.TargetId))
+                    if (change == null
+                        || string.IsNullOrWhiteSpace(change.TargetId)
+                        || IsPureHealTargetChange(change)
+                        || !seen.Add(change.TargetId))
                     {
                         continue;
                     }
@@ -1237,6 +1241,60 @@ namespace SuperTower.Runtime.UI
             }
 
             return result;
+        }
+
+        private bool PlayDetachedHealVfx(BattleActionLog log, SkillBattleVfx sourceVfx, BattleActionApplyState applyState)
+        {
+            if (log == null || log.TargetChanges == null || battleAnimationLayer == null)
+            {
+                return false;
+            }
+
+            var played = false;
+            var seen = new HashSet<string>(StringComparer.Ordinal);
+            foreach (var change in log.TargetChanges)
+            {
+                if (change == null
+                    || string.IsNullOrWhiteSpace(change.TargetId)
+                    || !IsPureHealTargetChange(change)
+                    || !seen.Add(change.TargetId))
+                {
+                    continue;
+                }
+
+                if (!battleUnitViews.TryGetValue(change.TargetId, out var view) || view == null || view.Root == null)
+                {
+                    continue;
+                }
+
+                var healVfx = new SkillBattleVfx
+                {
+                    MotionTag = "SupportInstant",
+                    ThemeTag = "AuraBurst",
+                    ImpactTag = "HealGlow",
+                    Element = sourceVfx == null ? RuntimeGameRules.ElementWater : sourceVfx.Element,
+                };
+                var target = BattleAnimationLayerCenter(GetBattleCardFeedbackRoot(view));
+                StartBattleFeedbackCoroutine(DetachedHealImpactVfx(target, healVfx, view, applyState));
+                played = true;
+            }
+
+            return played;
+        }
+
+        private IEnumerator DetachedHealImpactVfx(Vector2 target, SkillBattleVfx vfx, BattleUnitView impactTarget, BattleActionApplyState applyState)
+        {
+            yield return WaitBattleTimerSeconds(0.10f);
+            ApplyTargetChangesForTarget(applyState, impactTarget == null ? string.Empty : impactTarget.UnitId);
+            yield return SkillImpactVfx(target, vfx, impactTarget);
+        }
+
+        private static bool IsPureHealTargetChange(BattleTargetChangeLog change)
+        {
+            return change != null
+                && string.IsNullOrWhiteSpace(change.DisplayEvent)
+                && (string.Equals(change.DisplayKind, "Heal", StringComparison.Ordinal)
+                    || change.Value > 0 && change.AfterHp > change.BeforeHp);
         }
 
         private Vector2 BattleAnimationLayerCenter(RectTransform rect)

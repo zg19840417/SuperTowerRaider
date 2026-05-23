@@ -7,7 +7,7 @@
     "UnlockType": "Default",
     "UnlockTowerId": "",
     "UnlockStage": 0,
-    "MaxStage": 300,
+    "MaxStage": 200,
     "TeamPresetId": "team_tower_origin",
     "RuleType": "OriginRecover",
     "RuleElement": "",
