@@ -482,6 +482,7 @@ namespace SuperTower.Runtime.UI
         private readonly Dictionary<string, Coroutine> battleActionGaugeCoroutines = new Dictionary<string, Coroutine>(StringComparer.Ordinal);
         private readonly Dictionary<RectTransform, Coroutine> activeShakeCoroutines = new Dictionary<RectTransform, Coroutine>();
         private readonly Dictionary<RectTransform, Vector2> shakeStartPositions = new Dictionary<RectTransform, Vector2>();
+        private readonly Dictionary<RectTransform, Vector3> buttonFeedbackBaseScaleByRect = new Dictionary<RectTransform, Vector3>();
         private readonly List<RectTransform> planeBattleBackgroundLayers = new List<RectTransform>();
         private readonly List<Coroutine> floatingNumberCoroutines = new List<Coroutine>();
         private readonly List<Coroutine> battleFeedbackCoroutines = new List<Coroutine>();
@@ -4123,9 +4124,9 @@ namespace SuperTower.Runtime.UI
                 return;
             }
 
+            ConfigureButtonPressFeedback(button);
             button.onClick.AddListener(delegate
             {
-                PlayButtonPressFeedback(button);
                 if (onClick != null)
                 {
                     onClick.Invoke();
@@ -4133,7 +4134,7 @@ namespace SuperTower.Runtime.UI
             });
         }
 
-        private void PlayButtonPressFeedback(Button button)
+        private void ConfigureButtonPressFeedback(Button button)
         {
             if (button == null)
             {
@@ -4146,7 +4147,54 @@ namespace SuperTower.Runtime.UI
                 return;
             }
 
-            StartCoroutine(ButtonPressFeedback(rect));
+            var trigger = button.gameObject.GetComponent<EventTrigger>();
+            if (trigger == null)
+            {
+                trigger = button.gameObject.AddComponent<EventTrigger>();
+            }
+
+            AddButtonFeedbackEvent(trigger, EventTriggerType.PointerDown, delegate { PressButtonFeedback(button, rect); });
+            AddButtonFeedbackEvent(trigger, EventTriggerType.PointerUp, delegate { ReleaseButtonFeedback(rect); });
+            AddButtonFeedbackEvent(trigger, EventTriggerType.PointerExit, delegate { ReleaseButtonFeedback(rect); });
+            AddButtonFeedbackEvent(trigger, EventTriggerType.Cancel, delegate { ReleaseButtonFeedback(rect); });
+        }
+
+        private static void AddButtonFeedbackEvent(EventTrigger trigger, EventTriggerType eventType, UnityEngine.Events.UnityAction action)
+        {
+            if (trigger == null || action == null)
+            {
+                return;
+            }
+
+            var entry = new EventTrigger.Entry { eventID = eventType };
+            entry.callback.AddListener(delegate(BaseEventData _) { action.Invoke(); });
+            trigger.triggers.Add(entry);
+        }
+
+        private void PressButtonFeedback(Button button, RectTransform rect)
+        {
+            if (button == null || rect == null || !button.interactable)
+            {
+                return;
+            }
+
+            if (!buttonFeedbackBaseScaleByRect.ContainsKey(rect))
+            {
+                buttonFeedbackBaseScaleByRect[rect] = rect.localScale;
+            }
+
+            rect.localScale = buttonFeedbackBaseScaleByRect[rect] * 0.94f;
+        }
+
+        private void ReleaseButtonFeedback(RectTransform rect)
+        {
+            if (rect == null || !buttonFeedbackBaseScaleByRect.TryGetValue(rect, out var baseScale))
+            {
+                return;
+            }
+
+            buttonFeedbackBaseScaleByRect.Remove(rect);
+            StartCoroutine(ButtonReleaseFeedback(rect, baseScale));
         }
 
         private void MarkRoleLevelFeedback(string characterId, int level)
@@ -4160,25 +4208,23 @@ namespace SuperTower.Runtime.UI
             pendingRoleLevelFeedbackLevel = level;
         }
 
-        private IEnumerator ButtonPressFeedback(RectTransform rect)
+        private IEnumerator ButtonReleaseFeedback(RectTransform rect, Vector3 baseScale)
         {
             if (rect == null)
             {
                 yield break;
             }
 
-            var startScale = rect.localScale;
-            rect.localScale = startScale * 0.94f;
             yield return null;
             if (rect != null)
             {
-                rect.localScale = startScale * 1.03f;
+                rect.localScale = baseScale * 1.03f;
             }
 
             yield return null;
             if (rect != null)
             {
-                rect.localScale = startScale;
+                rect.localScale = baseScale;
             }
         }
 

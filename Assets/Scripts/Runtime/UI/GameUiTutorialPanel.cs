@@ -586,7 +586,7 @@ namespace SuperTower.Runtime.UI
             var button = hotZone.gameObject.AddComponent<Button>();
             button.targetGraphic = image;
             button.transition = Selectable.Transition.None;
-            button.onClick.AddListener(UnlockAllTutorialFeatures);
+            AddButtonClick(button, UnlockAllTutorialFeatures);
             var rect = hotZone.GetComponent<RectTransform>();
             rect.anchorMin = new Vector2(1f, 1f);
             rect.anchorMax = new Vector2(1f, 1f);
