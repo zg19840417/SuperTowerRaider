@@ -880,6 +880,7 @@ namespace SuperTower.Runtime.UI
             SaveGameSilently();
             RefreshAutoTowerUi();
             yield return AnimateTowerSearchBeforeBattle();
+            skipNextBattleSearchAnimation = true;
             EnsureTowerAutomationRunning();
             towerAdvanceCoroutine = null;
         }

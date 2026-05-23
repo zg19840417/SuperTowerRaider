@@ -537,6 +537,7 @@ namespace SuperTower.Runtime.UI
         private string selectedBattleDetailUnitId;
         private TowerBottomDefaultContent towerBottomDefaultContent = TowerBottomDefaultContent.WorldMap;
         private bool pendingMonsterTravel;
+        private bool skipNextBattleSearchAnimation;
         private int lastEntryStoryStage;
         private bool suppressEntryStory;
         private int hiddenTutorialStep;
@@ -4851,6 +4852,17 @@ namespace SuperTower.Runtime.UI
             RefreshAutoTowerUi();
             EnsureActiveBattleViews(run.Battle);
 
+            var enemiesHiddenForEntry = HideEnemiesAtBattleEntryStart();
+            if (skipNextBattleSearchAnimation)
+            {
+                skipNextBattleSearchAnimation = false;
+            }
+            else
+            {
+                yield return AnimateTowerSearchBeforeBattle();
+            }
+
+            RestoreEnemiesAtBattleEntryStart(enemiesHiddenForEntry);
             var entryNotice = StartCoroutine(ShowBattleHudNotice(Tr("TXT_UI_BATTLE_ENTER"), null, 1.25f));
             yield return AnimateEnemyBattleEntry();
             yield return entryNotice;
@@ -4921,20 +4933,9 @@ namespace SuperTower.Runtime.UI
             }
 
             displayRound = 0;
-            var canShowTowerTravel = lastBattlePlayerWon
-                && !wasBossBattle
-                && activePanel == MainPanel.Tower
-                && (modalLayer == null || !modalLayer.gameObject.activeSelf);
             RefreshAutoTowerUi();
 
-            if (canShowTowerTravel)
-            {
-                yield return AnimateTowerForwardStepWithChatter(TowerTravelSeconds);
-            }
-            else
-            {
-                yield return new WaitForSeconds(GetScaledTowerWaitSeconds(TowerTravelSeconds));
-            }
+            yield return new WaitForSeconds(GetScaledTowerWaitSeconds(TowerTravelSeconds));
 
             if (showBossResult)
             {
@@ -5080,6 +5081,45 @@ namespace SuperTower.Runtime.UI
             }
 
             foreach (var pair in startPositions)
+            {
+                if (pair.Key != null && pair.Key.Root != null)
+                {
+                    pair.Key.Root.anchoredPosition = pair.Value;
+                }
+            }
+        }
+
+        private Dictionary<BattleUnitView, Vector2> HideEnemiesAtBattleEntryStart()
+        {
+            EnsureActiveBattleViews(activeBattle == null ? null : activeBattle.Battle);
+            var hidden = new Dictionary<BattleUnitView, Vector2>();
+            foreach (var pair in battleUnitViews)
+            {
+                var view = pair.Value;
+                if (view == null
+                    || view.Side != BattleSide.Enemy
+                    || view.Root == null
+                    || view.CurrentHp <= 0)
+                {
+                    continue;
+                }
+
+                var start = view.Root.anchoredPosition;
+                hidden[view] = start;
+                view.Root.anchoredPosition = start + new Vector2(EnemyBattleEntryOffsetX, 0f);
+            }
+
+            return hidden;
+        }
+
+        private static void RestoreEnemiesAtBattleEntryStart(Dictionary<BattleUnitView, Vector2> hidden)
+        {
+            if (hidden == null)
+            {
+                return;
+            }
+
+            foreach (var pair in hidden)
             {
                 if (pair.Key != null && pair.Key.Root != null)
                 {
