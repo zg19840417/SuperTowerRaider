@@ -142,7 +142,7 @@ namespace SuperTower.Runtime.UI
             text.supportRichText = true;
             text.resizeTextForBestFit = false;
             text.raycastTarget = false;
-            ApplyUiTextStyle(text, UiTextStyle.StatLabel, UiTextSurface.Light);
+            ApplyTutorialBubbleTextStyle(text);
         }
 
         private void BuildTutorialDragOverlay(int step, TutorialAction action, RectTransform overlay, Vector2 tapAnchorMin, Vector2 tapAnchorMax, string displayText)
@@ -212,7 +212,30 @@ namespace SuperTower.Runtime.UI
             text.supportRichText = true;
             text.resizeTextForBestFit = false;
             text.raycastTarget = false;
-            ApplyUiTextStyle(text, UiTextStyle.StatLabel, UiTextSurface.Light);
+            ApplyTutorialBubbleTextStyle(text);
+        }
+
+        private static void ApplyTutorialBubbleTextStyle(Text text)
+        {
+            if (text == null)
+            {
+                return;
+            }
+
+            text.color = TutorialBubbleTextColor;
+            text.fontStyle = FontStyle.Bold;
+            var effect = text.gameObject.GetComponent<PixelTextEffect>();
+            if (effect == null)
+            {
+                effect = text.gameObject.AddComponent<PixelTextEffect>();
+            }
+
+            effect.OutlineColor = new Color(1f, 0.91f, 0.62f, 0.36f);
+            effect.OutlineDistance = new Vector2(1f, 1f);
+            effect.ShadowColor = new Color(0.08f, 0.045f, 0.018f, 0.18f);
+            effect.ShadowDistance = new Vector2(1f, -1f);
+            effect.UseShadow = true;
+            effect.Refresh();
         }
 
         private void RequestTutorialOverlayRefresh()
