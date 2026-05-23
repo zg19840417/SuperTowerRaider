@@ -617,8 +617,8 @@ namespace SuperTower.Runtime.UI
         private void BuildBattleRouteLabel(RectTransform parent, TowerStageRecord stage)
         {
             var state = runtime.State;
-            var labelRoot = CreatePanel(parent, "BattleRouteLabel", new Color(0.035f, 0.025f, 0.018f, 0.74f));
-            labelRoot.GetComponent<Image>().raycastTarget = false;
+            var labelRoot = CreatePanel(parent, "BattleRouteLabel", Color.white);
+            ApplyBattleHudChipStyle(labelRoot, false);
             labelRoot.anchorMin = new Vector2(0f, BattleHudBottomAnchorY);
             labelRoot.anchorMax = new Vector2(0f, BattleHudBottomAnchorY);
             labelRoot.pivot = new Vector2(0f, 0f);
@@ -645,8 +645,8 @@ namespace SuperTower.Runtime.UI
             var count = TowerStageRoute.GetSubStageCount(runtime.State.CurrentStage);
             var currentIndex = ResolveCurrentSubStageIndex(stage);
             var chainWidth = Mathf.Max(160f, count * 48f + Mathf.Max(0, count - 1) * 12f);
-            var chainRoot = CreatePanel(parent, "BattleProgressChain", new Color(0.035f, 0.025f, 0.018f, 0.64f));
-            chainRoot.GetComponent<Image>().raycastTarget = false;
+            var chainRoot = CreatePanel(parent, "BattleProgressChain", Color.white);
+            ApplyBattleHudChipStyle(chainRoot, true);
             chainRoot.anchorMin = new Vector2(0.5f, BattleHudBottomAnchorY);
             chainRoot.anchorMax = new Vector2(0.5f, BattleHudBottomAnchorY);
             chainRoot.pivot = new Vector2(0.5f, 0f);
@@ -704,8 +704,8 @@ namespace SuperTower.Runtime.UI
 
         private void BuildBattleTimerLabel(RectTransform parent)
         {
-            var timerRoot = CreatePanel(parent, "BattleTimerLabel", new Color(0.035f, 0.025f, 0.018f, 0.72f));
-            timerRoot.GetComponent<Image>().raycastTarget = false;
+            var timerRoot = CreatePanel(parent, "BattleTimerLabel", Color.white);
+            ApplyBattleHudChipStyle(timerRoot, false);
             timerRoot.anchorMin = new Vector2(1f, BattleHudBottomAnchorY);
             timerRoot.anchorMax = new Vector2(1f, BattleHudBottomAnchorY);
             timerRoot.pivot = new Vector2(1f, 0f);
@@ -736,6 +736,34 @@ namespace SuperTower.Runtime.UI
             AddTextOutline(battleRoundText);
         }
 
+        private void ApplyBattleHudChipStyle(RectTransform chip, bool compact)
+        {
+            if (chip == null)
+            {
+                return;
+            }
+
+            var image = chip.GetComponent<Image>();
+            if (image != null)
+            {
+                image.sprite = GetBattleCardShapeSprite();
+                image.type = Image.Type.Sliced;
+                image.color = compact
+                    ? new Color(0.18f, 0.12f, 0.065f, 0.64f)
+                    : new Color(0.22f, 0.145f, 0.075f, 0.70f);
+                image.raycastTarget = false;
+            }
+
+            var outline = chip.gameObject.GetComponent<Outline>();
+            if (outline == null)
+            {
+                outline = chip.gameObject.AddComponent<Outline>();
+            }
+
+            outline.effectColor = new Color(0.60f, 0.38f, 0.16f, compact ? 0.34f : 0.42f);
+            outline.effectDistance = new Vector2(1f, -1f);
+        }
+
         private void BuildBattleCornerTags(RectTransform parent)
         {
             ApplyBattleTagUnlockState();
@@ -762,6 +790,7 @@ namespace SuperTower.Runtime.UI
             {
                 var speedButton = CreateBattleTagButton(tagRoot, GetBattleSpeedLabel(), CardColor, ToggleBattlePlaybackSpeed);
                 speedButton.GetComponent<RectTransform>().name = "BattleSpeedButton";
+                ApplyBattleHudTagButtonStyle(speedButton.GetComponent<Image>(), false);
                 battleSpeedText = speedButton.GetComponentInChildren<Text>();
             }
 
@@ -770,6 +799,7 @@ namespace SuperTower.Runtime.UI
                 var statsButton = CreateBattleTagButton(tagRoot, Tr("TXT_BATTLE_STATS"), battleStatsPanelVisible ? AccentColor : CardColor, ToggleBattleStatsPanel);
                 statsButton.GetComponent<RectTransform>().name = "BattleStatsButton";
                 battleStatsTagImage = statsButton.GetComponent<Image>();
+                ApplyBattleHudTagButtonStyle(battleStatsTagImage, battleStatsPanelVisible);
             }
 
             if (runtime.CanAdvanceTowerStage())
@@ -792,6 +822,7 @@ namespace SuperTower.Runtime.UI
             var image = AddImage(buttonObject, AccentColor);
             image.sprite = GetBattleCardShapeSprite();
             image.type = Image.Type.Sliced;
+            image.color = new Color(0.78f, 0.45f, 0.14f, 0.95f);
 
             var button = buttonObject.GetComponent<Button>();
             button.targetGraphic = image;
@@ -878,8 +909,9 @@ namespace SuperTower.Runtime.UI
 
         private void CreateNextTowerStagePlaceholder(RectTransform parent)
         {
-            var placeholder = CreateContainer(parent, "NextTowerStageButtonPlaceholder");
+            var placeholder = CreatePanel(parent, "NextTowerStageButtonPlaceholder", new Color(0.11f, 0.07f, 0.04f, 0.42f));
             SetFixedLayout(placeholder, BattleHudNextStageButtonWidth, BattleHudTagButtonSize);
+            ApplyBattleHudChipStyle(placeholder, false);
         }
 
         private void AdvanceTowerStageFromButton()
@@ -933,9 +965,21 @@ namespace SuperTower.Runtime.UI
                 return;
             }
 
-            var color = battleStatsPanelVisible ? AccentColor : CardColor;
-            battleStatsTagImage.color = color;
-            battleStatsTagImage.sprite = CreateCircleSprite(color, new Color(0.08f, 0.05f, 0.03f, 1f));
+            ApplyBattleHudTagButtonStyle(battleStatsTagImage, battleStatsPanelVisible);
+        }
+
+        private void ApplyBattleHudTagButtonStyle(Image image, bool active)
+        {
+            if (image == null)
+            {
+                return;
+            }
+
+            image.sprite = GetBattleCardShapeSprite();
+            image.type = Image.Type.Sliced;
+            image.color = active
+                ? new Color(0.92f, 0.62f, 0.24f, 0.94f)
+                : new Color(0.22f, 0.145f, 0.075f, 0.76f);
         }
 
         private void BuildPlaneClimbField(RectTransform parent, TowerStageRecord stage)
