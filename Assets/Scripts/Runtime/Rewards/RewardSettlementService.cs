@@ -699,7 +699,7 @@ namespace SuperTower.Runtime.Rewards
 
         private static void AssignFirstOpenBattlePosition(PlayerRuntimeState state, CharacterInstance character)
         {
-            if (TryAssignWaterWarbearTutorialPosition(state, character))
+            if (TryAssignTutorialRewardPosition(state, character))
             {
                 return;
             }
@@ -721,16 +721,28 @@ namespace SuperTower.Runtime.Rewards
             throw new InvalidOperationException("No available formation position for rewarded character: " + character.InstanceId);
         }
 
-        private static bool TryAssignWaterWarbearTutorialPosition(PlayerRuntimeState state, CharacterInstance character)
+        private static bool TryAssignTutorialRewardPosition(PlayerRuntimeState state, CharacterInstance character)
         {
-            if (state == null || character == null || character.ModelId != "char_sw_water_warbear")
+            if (state == null || character == null)
             {
                 return false;
             }
 
-            character.Row = RuntimeGameRules.RowBack;
-            character.Column = 3;
-            return true;
+            if (character.ModelId == "char_sw_fire_warbear")
+            {
+                character.Row = RuntimeGameRules.RowBack;
+                character.Column = 3;
+                return true;
+            }
+
+            if (character.ModelId == "char_sw_water_warbear")
+            {
+                character.Row = RuntimeGameRules.RowBack;
+                character.Column = 3;
+                return true;
+            }
+
+            return false;
         }
 
         private static Tuple<string, int>[] GetAutoDeployPositionPriority(CharacterInstance character)
