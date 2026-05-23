@@ -3,7 +3,6 @@
     "Id": "GREEN",
     "NameTextId": "TXT_inscription_book_QUALITY_GREEN_NAME",
     "Color": "#72DB84",
-    "ResonancePoint": 0,
     "SellGoldBase": 20,
     "SortOrder": 1
   },
@@ -11,7 +10,6 @@
     "Id": "BLUE",
     "NameTextId": "TXT_inscription_book_QUALITY_BLUE_NAME",
     "Color": "#4BA3FF",
-    "ResonancePoint": 0,
     "SellGoldBase": 70,
     "SortOrder": 2
   },
@@ -19,7 +17,6 @@
     "Id": "PURPLE",
     "NameTextId": "TXT_inscription_book_QUALITY_PURPLE_NAME",
     "Color": "#B26DFF",
-    "ResonancePoint": 0,
     "SellGoldBase": 180,
     "SortOrder": 3
   },
@@ -27,7 +24,6 @@
     "Id": "ORANGE",
     "NameTextId": "TXT_inscription_book_QUALITY_ORANGE_NAME",
     "Color": "#FF9F2E",
-    "ResonancePoint": 0,
     "SellGoldBase": 500,
     "SortOrder": 4
   }

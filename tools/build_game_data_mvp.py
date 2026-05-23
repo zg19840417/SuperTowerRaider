@@ -4449,7 +4449,7 @@ def main():
         "Skill": [["Id", "NameTextId", "DescTextId", "SkillTier", "SkillCategory", "SkillType", "TargetType", "Power", "FlatValue", "Cooldown", "Duration", "BuffStat", "ReleaseChance", "EffectIds", "IconId", "EffectId", "Enabled", "Tags", "ExclusiveGroup", "AcquireType", "PowerSource", "PowerLevel1", "PowerLevel2", "PowerLevel3", "CooldownLevel1", "CooldownLevel2", "CooldownLevel3", "Mechanics", "MechanicParams", "SkillVfxMotionTag", "SkillVfxThemeTag", "SkillVfxImpactTag", "Comment"]],
         "OriginalFinalFormReference": [["CharacterModelId", "FamilyKey", "Element", "OriginalMonsterId", "OriginalMonsterName", "OriginalBestiarySlug", "SkillSlot", "OriginalSkillId", "OriginalSkillName", "OriginalMultiplierFormula", "OriginalCooldown", "OriginalMaxLevel", "OriginalLevelProgress", "OriginalDescription", "Comment"]],
         "SkillEffect": [["Id", "NameTextId", "EffectKind", "EffectType", "Value", "Duration", "Enabled", "DispelType", "IsMechanic", "Comment"]],
-        "InscriptionBookQuality": [["Id", "NameTextId", "Color", "ResonancePoint", "SellGoldBase", "SortOrder", "Comment"]],
+        "InscriptionBookQuality": [["Id", "NameTextId", "Color", "SellGoldBase", "SortOrder", "Comment"]],
         "InscriptionBook": [["Id", "FamilyId", "Tier", "InscriptionType", "NameTextId", "DescTextId", "QualityId", "RuneRarity", "SlotNumber", "MainStat", "MainMin", "MainMax", "SubStatPool", "SubStatCount", "SellGold", "IconId", "Enabled", "Comment"]],
         "StackableItemDefinition": [["Id", "NameTextId", "ItemType", "Element", "IconId", "SortOrder", "Enabled", "Comment"]],
         "AutoTowerDefinition": [["Id", "NameTextId", "TowerType", "Element", "UnlockType", "UnlockTowerId", "UnlockStage", "MaxStage", "TeamPresetId", "RuleType", "RuleElement", "RewardMode", "StageSetId", "MapNodeX", "MapNodeY", "IconId", "Enabled", "Comment"]],
@@ -7642,15 +7642,15 @@ def main():
         total_exp += exp_to_next
 
     qualities = [
-        ("GREEN", "绿装", "#72DB84", 0, 20),
-        ("BLUE", "蓝装", "#4BA3FF", 0, 70),
-        ("PURPLE", "紫装", "#B26DFF", 0, 180),
-        ("ORANGE", "橙装", "#FF9F2E", 0, 500),
+        ("GREEN", "绿装", "#72DB84", 20),
+        ("BLUE", "蓝装", "#4BA3FF", 70),
+        ("PURPLE", "紫装", "#B26DFF", 180),
+        ("ORANGE", "橙装", "#FF9F2E", 500),
     ]
-    for i, (quality_id, name, color, resonance_point, gold) in enumerate(qualities, start=1):
+    for i, (quality_id, name, color, gold) in enumerate(qualities, start=1):
         text_id = f"TXT_inscription_book_QUALITY_{quality_id.upper()}_NAME"
         text_rows.append([text_id, name, "", "装备品质"])
-        sheets["InscriptionBookQuality"].append([quality_id, text_id, color, resonance_point, gold, i, "装备品质"])
+        sheets["InscriptionBookQuality"].append([quality_id, text_id, color, gold, i, "装备品质"])
 
     stackable_items = [
         ("item_water_dew", "露珠", "Water", "currency_water_dew", 101, "水元素角色升级材料"),

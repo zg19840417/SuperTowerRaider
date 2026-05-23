@@ -16,7 +16,7 @@ Excel 是游戏主数据源。新增或修改游戏数据时，先改 `tools/bui
 - `Skill` 使用 `Mechanics` / `MechanicParams` 承载原作专属机制扩展；`Mechanics` 为逗号分隔标签，`MechanicParams` 为分号分隔的 `key=value` 参数。
 - `SkillEffect`：Buff / Debuff / 特殊效果。普通技能施加的 Buff / Debuff 只在这里定义类型和数值，持续回合由 `Skill.Duration` 定义。
 - `InscriptionBook`：装备模板；表名保留内部历史命名。配置装备品质、实际装备类型、出售金币和图标。运行时掉落会实例化为成品装备，并按当前品质结构生成属性和档位。
-- `InscriptionBookQuality`：装备品质、主题色、出售基准和排序；历史字段 `ResonancePoint` 当前不参与玩法。
+- `InscriptionBookQuality`：装备品质、主题色、出售基准和排序。
 - `TowerStage`：塔层。
 - `TowerPowerTarget`：主线成长标准和强度目标；按层记录玩家预期等级、预期人数、技能等级与技能倍率、预期开启装备栏位、预期装备数量和品质、预期永久家族之力等级和倍率、单人成长实力、队伍成长实力，以及小怪 / 精英 / 首领战验收评分。
 - `TowerSubStage`：层内连续小关，配置小关序号、战斗类型、怪物等级、按玩家最多越 3 级打怪目标反推后的敌方生命 / 攻击倍率、可选固定敌阵和掉落表。

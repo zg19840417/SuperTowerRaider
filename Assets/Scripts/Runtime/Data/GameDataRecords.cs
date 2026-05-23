@@ -173,7 +173,6 @@ namespace SuperTower.Runtime.Data
         public string Id;
         public string NameTextId;
         public string Color;
-        public int ResonancePoint;
         public int SellGoldBase;
         public int SortOrder;
     }
