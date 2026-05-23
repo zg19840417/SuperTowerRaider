@@ -100,6 +100,7 @@ namespace SuperTower.Runtime.UI
             OpenRolePanel,
             OpenTeamPanel,
             SelectCharacter,
+            SelectBattleCharacter,
             UpgradeCharacter,
             EquipInscription,
             OpenInscriptionSlotPicker,
@@ -110,6 +111,7 @@ namespace SuperTower.Runtime.UI
             OpenBattleStats,
             UseBattleSpeed,
             AdvanceNextStage,
+            OpenQuestPanel,
             ContinueBattle
         }
 
@@ -385,7 +387,7 @@ namespace SuperTower.Runtime.UI
         private const float TutorialBubbleTextLineHeight = 36f;
         private const float TutorialReferenceScreenWidth = 1080f;
         private const float TutorialReferenceScreenHeight = 1920f;
-        private const int TutorialCompletionStep = 50;
+        private const int TutorialCompletionStep = 41;
         private const float RoleDetailPanelHeight = 645f;
         private const float CharacterSummaryLeftWeight = 50f;
         private const float CharacterSummaryRightWeight = 50f;
@@ -403,6 +405,8 @@ namespace SuperTower.Runtime.UI
         private static readonly Vector2 TutorialTeamNavAnchorMax = new Vector2(0.33f, 0.10f);
         private static readonly Vector2 TutorialTeamFrontMiddleAnchorMin = new Vector2(0.56f, 0.53f);
         private static readonly Vector2 TutorialTeamFrontMiddleAnchorMax = new Vector2(0.76f, 0.69f);
+        private static readonly Vector2 TutorialBattleCharacterAnchorMin = new Vector2(0.08f, 0.34f);
+        private static readonly Vector2 TutorialBattleCharacterAnchorMax = new Vector2(0.30f, 0.52f);
         private static readonly Vector2 TutorialWindVagabondCardAnchorMin = new Vector2(0.03f, 0.40f);
         private static readonly Vector2 TutorialWindVagabondCardAnchorMax = new Vector2(0.20f, 0.49f);
         private static readonly Vector2 TutorialRoleUpgradeButtonAnchorMin = new Vector2(0.62f, 0.47f);
@@ -567,6 +571,7 @@ namespace SuperTower.Runtime.UI
         private float roleRosterScrollPosition = 1f;
         private string selectedRoleCharacterId;
         private readonly Dictionary<string, RectTransform> roleRosterCardByModelId = new Dictionary<string, RectTransform>();
+        private readonly Dictionary<string, RectTransform> tutorialBattleCharacterRectByModelId = new Dictionary<string, RectTransform>();
         private readonly List<Vector2Int> worldMapPartyTiles = new List<Vector2Int>();
         private readonly List<RectTransform> worldMapPartyPieceRects = new List<RectTransform>();
         private readonly Dictionary<string, RectTransform> tutorialInscriptionSlotRectByKey = new Dictionary<string, RectTransform>();
@@ -2110,11 +2115,12 @@ namespace SuperTower.Runtime.UI
             switch (panel)
             {
                 case MainPanel.Role:
-                    return step >= 4;
+                    return false;
                 case MainPanel.Team:
-                    return step >= 26;
-                case MainPanel.Event:
+                    return step >= 24;
                 case MainPanel.Quest:
+                    return step >= 39;
+                case MainPanel.Event:
                 case MainPanel.Bag:
                 case MainPanel.Recruit:
                 case MainPanel.Codex:
@@ -2178,6 +2184,7 @@ namespace SuperTower.Runtime.UI
             topBattleNotice = null;
             battleUnitViews.Clear();
             roleRosterCardByModelId.Clear();
+            tutorialBattleCharacterRectByModelId.Clear();
             tutorialInscriptionSlotRectByKey.Clear();
             tutorialInscriptionCandidateRect = null;
             tutorialInscriptionEquipButtonRect = null;

@@ -37,7 +37,7 @@ namespace SuperTower.Runtime.Smoke
             RunCase(result, "World map towers use independent stage sets", TestWorldMapTowersUseIndependentStageSets);
             RunCase(result, "Boss encounter shape", RequireBossEncounterShape);
             RunCase(result, "Tutorial reward characters and battle tags", TestTutorialMilestones);
-            RunCase(result, "Starter equipment drops are fixed one per layer", TestStarterEquipmentDropsAreFixedOnePerLayer);
+            RunCase(result, "Starter equipment drops satisfy tutorial", TestStarterEquipmentDropsSatisfyTutorial);
             RunCase(result, "声望与金币培养", TestLegionReputationAndTraining);
             RunCase(result, "Character level growth increases HP and ATK", TestCharacterLevelGrowthIncreasesHpAndAtk);
             RunCase(result, "鍏冪礌鍏嬪埗浼ゅ", TestElementDamageMultiplier);
@@ -250,21 +250,26 @@ namespace SuperTower.Runtime.Smoke
             Require(state.CurrentStage == 1, "第1层首领胜利后应停在第1层等待下一层");
             Require(state.StageProgress == 0, "第1层首领胜利后本层进度应重置");
             Require(state.TowerNextStageReady, "第1层首领胜利后下一层按钮应可用");
-            Require(!state.Characters.Exists(character => character.ModelId == "char_sw_wind_pixie"), "第1层不应奖励风小仙子");
+            Require(!state.Characters.Exists(character => character.ModelId == "char_sw_water_howl"), "第1层不应奖励水霍尔");
+            Require(HasInscription(state, "book_defense_t1_weapon_green", "Weapon"), "第1层首通应提供防御武器");
+            Require(HasInscription(state, "book_defense_t1_top_green", "Top"), "第1层首通应提供防御上衣");
             Require(runtime.AdvanceTowerStage(), "第1层应能手动进入第2层");
             Require(state.CurrentStage == 2 && state.StageProgress == 0 && !state.TowerNextStageReady, "进入第2层后应从第1小关重新开始");
 
             ClearCurrentTowerStageByBattles(runtime, 2);
             Require(state.CurrentStage == 2, "第2层首领胜利后应停在第2层等待下一层");
             Require(state.TowerNextStageReady, "第2层首领胜利后下一层按钮应可用");
-            Require(state.Characters.Exists(character => character.ModelId == "char_sw_wind_pixie"), "第2层首领应奖励风小仙子");
+            Require(state.Characters.Exists(character => character.ModelId == "char_sw_water_howl"), "第2层首领应奖励水霍尔");
+            Require(HasInscription(state, "book_support_t1_weapon_green", "Weapon"), "第2层首通应提供辅助武器");
+            Require(HasInscription(state, "book_support_t1_top_green", "Top"), "第2层首通应提供辅助上衣");
             Require(runtime.AdvanceTowerStage(), "第2层应能手动进入第3层");
             Require(state.CurrentStage == 3 && state.StageProgress == 0 && !state.TowerNextStageReady, "进入第3层后应从第1小关重新开始");
 
             ClearCurrentTowerStageByBattles(runtime, 3);
             Require(state.CurrentStage == 3, "第3层首领胜利后应停在第3层等待下一层");
             Require(state.TowerNextStageReady, "第3层首领胜利后下一层按钮应可用");
-            Require(state.Inscriptions.Exists(inscription => inscription.TemplateId == "book_defense_t1_bottom_green" && inscription.InscriptionType == "Bottom"), "第3层首通应提供固定不重复的1级坦克裤子");
+            Require(HasInscription(state, "book_attack_t1_weapon_green", "Weapon"), "第3层首通应提供攻击武器");
+            Require(HasInscription(state, "book_attack_t1_top_green", "Top"), "第3层首通应提供攻击上衣");
         }
 
         private static void ClearCurrentTowerStageByBattles(GameRuntimeFacade runtime, int expectedStage)
@@ -397,46 +402,55 @@ namespace SuperTower.Runtime.Smoke
             var state = runtime.StartNewGame();
 
             ClearTowerStage(runtime, 1);
-            Require(state.TowerNextStageReady, "第1层首领胜利后下一层按钮应可用");
-            Require(!state.Characters.Exists(character => character.ModelId == "char_sw_wind_pixie"), "第1层不应奖励风小仙子");
+            Require(state.TowerNextStageReady, "stage 1 boss clear should enable next-stage button");
+            Require(!state.Characters.Exists(character => character.ModelId == "char_sw_water_howl"), "stage 1 should not reward water howl");
+            Require(HasInscription(state, "book_defense_t1_weapon_green", "Weapon"), "stage 1 should drop defense weapon");
+            Require(HasInscription(state, "book_defense_t1_top_green", "Top"), "stage 1 should drop defense top");
             runtime.AdvanceTowerStage();
 
             ClearTowerStage(runtime, 2);
-            Require(state.Characters.Exists(character => character.ModelId == "char_sw_wind_pixie"), "第2层首领应奖励风小仙子");
+            Require(state.Characters.Exists(character => character.ModelId == "char_sw_water_howl"), "stage 2 should reward water howl");
+            Require(HasInscription(state, "book_support_t1_weapon_green", "Weapon"), "stage 2 should drop support weapon");
+            Require(HasInscription(state, "book_support_t1_top_green", "Top"), "stage 2 should drop support top");
             runtime.AdvanceTowerStage();
 
             ClearTowerStage(runtime, 3);
-            Require(state.Inscriptions.Exists(inscription => inscription.TemplateId == "book_defense_t1_bottom_green" && inscription.InscriptionType == "Bottom"), "第3层首通应提供固定不重复的1级坦克裤子");
+            Require(HasInscription(state, "book_attack_t1_weapon_green", "Weapon"), "stage 3 should drop attack weapon");
+            Require(HasInscription(state, "book_attack_t1_top_green", "Top"), "stage 3 should drop attack top");
             runtime.AdvanceTowerStage();
 
             ClearTowerStage(runtime, 4);
-            Require(state.Inscriptions.Exists(inscription => inscription.TemplateId == "book_defense_t1_shoes_green" && inscription.InscriptionType == "Shoes"), "第4层首通应提供固定不重复的1级坦克鞋子");
+            var fireWarbear = state.Characters.Find(character => character.ModelId == "char_sw_fire_warbear");
+            Require(fireWarbear != null, "stage 4 should reward fire warbear");
+            Require(fireWarbear.Row == "Back" && fireWarbear.Column == 3, "fire warbear should start from back slot for tutorial drag");
+            Require(HasInscription(state, "book_defense_t1_weapon_green", "Weapon"), "stage 4 should drop second defense weapon");
+            Require(HasInscription(state, "book_defense_t1_top_green", "Top"), "stage 4 should drop second defense top");
             runtime.AdvanceTowerStage();
 
             ClearTowerStage(runtime, 5);
-            var waterWarbear = state.Characters.Find(character => character.ModelId == "char_sw_water_warbear");
-            Require(waterWarbear != null, "第5层首领应奖励水战熊");
-            Require(waterWarbear.Row == "Back" && waterWarbear.Column == 3, "水战熊默认应放在下路后排，供新手引导调整");
+            Require(HasInscription(state, "book_defense_t1_bottom_green", "Bottom"), "stage 5 should drop defense bottom");
+            Require(HasInscription(state, "book_defense_t1_shoes_green", "Shoes"), "stage 5 should drop defense shoes");
             runtime.AdvanceTowerStage();
 
             ClearTowerStage(runtime, 6);
-            Require(state.Inscriptions.Exists(inscription => inscription.TemplateId == "book_defense_t1_accessory_green" && inscription.InscriptionType == "Accessory"), "第6层首通应提供固定不重复的1级坦克装饰");
+            Require(state.Characters.Exists(character => character.ModelId == "char_sw_wind_imp"), "stage 6 should reward wind imp");
+            Require(HasInscription(state, "book_attack_t1_weapon_green", "Weapon"), "stage 6 should drop second attack weapon");
+            Require(HasInscription(state, "book_attack_t1_top_green", "Top"), "stage 6 should drop second attack top");
             runtime.AdvanceTowerStage();
 
             ClearTowerStage(runtime, 7);
             runtime.AdvanceTowerStage();
 
             ClearTowerStage(runtime, 8);
-            Require(state.Inscriptions.Exists(inscription => inscription.TemplateId == "book_attack_t1_top_green" && inscription.InscriptionType == "Top"), "第8层首通应提供固定不重复的1级攻击上衣");
+            Require(HasInscription(state, "book_support_t1_shoes_green", "Shoes"), "stage 8 should continue support equipment fill");
             runtime.AdvanceTowerStage();
 
             ClearTowerStage(runtime, 9);
             runtime.AdvanceTowerStage();
 
             ClearTowerStage(runtime, 10);
-            Require(state.Characters.Exists(character => character.ModelId == "char_sw_wind_imp"), "第10层首领应奖励风小恶魔");
+            Require(!state.Characters.Exists(character => character.ModelId == "char_sw_water_imp"), "stage 10 should no longer reward old water imp tutorial character");
         }
-
         private static void ClearTowerStage(GameRuntimeFacade runtime, int stage)
         {
             runtime.State.CurrentStage = stage;
@@ -447,52 +461,33 @@ namespace SuperTower.Runtime.Smoke
             Require(runtime.State.TowerNextStageReady, "第 " + stage + " 层首领结算后应进入可下一层状态");
         }
 
-        private void TestStarterEquipmentDropsAreFixedOnePerLayer()
+        private void TestStarterEquipmentDropsSatisfyTutorial()
         {
             var runtime = CreateRuntime();
             var state = runtime.StartNewGame();
-            var expected = new[]
+            var expectedByStage = new Dictionary<int, string[]>
             {
-                "book_defense_t1_weapon_green",
-                "book_attack_t1_weapon_green",
-                "book_support_t1_weapon_green",
-                "book_defense_t1_top_green",
-                "book_defense_t1_weapon_green",
-                "book_attack_t1_top_green",
-                "book_attack_t1_weapon_green",
-                "book_support_t1_top_green",
-                "book_defense_t1_bottom_green",
-                "book_attack_t1_bottom_green",
-                "book_support_t1_bottom_green",
-                "book_defense_t1_shoes_green",
-                "book_attack_t1_shoes_green",
-                "book_support_t1_shoes_green",
-                "book_defense_t1_hands_green",
-                "book_attack_t1_hands_green",
-                "book_support_t1_hands_green",
-                "book_defense_t1_accessory_green",
-                "book_attack_t1_accessory_green",
-                "book_support_t1_accessory_green",
-                "book_defense_t1_top_green",
-                "book_attack_t1_top_green",
-                "book_defense_t1_bottom_green",
-                "book_attack_t1_bottom_green",
-                "book_defense_t1_shoes_green",
-                "book_attack_t1_shoes_green",
-                "book_defense_t1_hands_green",
-                "book_attack_t1_hands_green",
-                "book_defense_t1_accessory_green",
-                "book_attack_t1_accessory_green",
+                { 1, new[] { "book_defense_t1_weapon_green", "book_defense_t1_top_green" } },
+                { 2, new[] { "book_support_t1_weapon_green", "book_support_t1_top_green" } },
+                { 3, new[] { "book_attack_t1_weapon_green", "book_attack_t1_top_green" } },
+                { 4, new[] { "book_defense_t1_weapon_green", "book_defense_t1_top_green" } },
+                { 5, new[] { "book_defense_t1_bottom_green", "book_defense_t1_shoes_green" } },
+                { 6, new[] { "book_attack_t1_weapon_green", "book_attack_t1_top_green" } },
             };
 
             var previousCount = state.Inscriptions.Count;
-            for (var stage = 1; stage <= expected.Length; stage++)
+            for (var stage = 1; stage <= 6; stage++)
             {
                 ClearTowerStage(runtime, stage);
-                Require(state.Inscriptions.Count == previousCount + 1, "前期每层首通应固定掉落 1 件装备");
-                Require(state.Inscriptions[state.Inscriptions.Count - 1].TemplateId == expected[stage - 1], "前期固定装备掉落顺序不应随机");
+                var expected = expectedByStage[stage];
+                Require(state.Inscriptions.Count == previousCount + expected.Length, "前期教程层首通应掉落该层配置的全部固定装备");
+                for (var i = 0; i < expected.Length; i++)
+                {
+                    Require(state.Inscriptions[previousCount + i].TemplateId == expected[i], "starter tutorial drop mismatch: " + expected[i]);
+                }
+
                 previousCount = state.Inscriptions.Count;
-                if (stage < expected.Length)
+                if (stage < 6)
                 {
                     runtime.AdvanceTowerStage();
                 }
@@ -533,6 +528,44 @@ namespace SuperTower.Runtime.Smoke
             }
 
             throw new InvalidOperationException("未能在固定种子范围内生成精英单位");
+        }
+
+        private static bool HasInscription(PlayerRuntimeState state, string templateId)
+        {
+            if (state == null || state.Inscriptions == null)
+            {
+                return false;
+            }
+
+            foreach (var inscription in state.Inscriptions)
+            {
+                if (inscription != null && inscription.TemplateId == templateId)
+                {
+                    return true;
+                }
+            }
+
+            return false;
+        }
+
+        private static bool HasInscription(PlayerRuntimeState state, string templateId, string inscriptionType)
+        {
+            if (state == null || state.Inscriptions == null)
+            {
+                return false;
+            }
+
+            foreach (var inscription in state.Inscriptions)
+            {
+                if (inscription != null
+                    && inscription.TemplateId == templateId
+                    && inscription.InscriptionType == inscriptionType)
+                {
+                    return true;
+                }
+            }
+
+            return false;
         }
 
         private void RequireBossEncounterShape()
@@ -1249,7 +1282,3 @@ namespace SuperTower.Runtime.Smoke
 
     }
 }
-
-
-
-

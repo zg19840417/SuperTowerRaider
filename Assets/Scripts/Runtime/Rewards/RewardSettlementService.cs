@@ -516,6 +516,11 @@ namespace SuperTower.Runtime.Rewards
                 return;
             }
 
+            if (firstClearReward && GrantFixedInscriptionDrops(state, result, candidates))
+            {
+                return;
+            }
+
             var roll = random.Next(1, totalWeight + 1);
             var cursor = 0;
             DropTableRecord selectedDrop = null;
@@ -544,6 +549,34 @@ namespace SuperTower.Runtime.Rewards
                 state.Inscriptions.Add(inscription);
                 result.Inscriptions.Add(new InscriptionReward { Inscription = inscription });
             }
+        }
+
+        private bool GrantFixedInscriptionDrops(PlayerRuntimeState state, RewardResult result, List<DropTableRecord> candidates)
+        {
+            var granted = false;
+            foreach (var entry in candidates)
+            {
+                if (entry == null
+                    || string.IsNullOrWhiteSpace(entry.RefId)
+                    || entry.RefId == "InscriptionBook"
+                    || !store.InscriptionBookById.TryGetValue(entry.RefId, out var template)
+                    || template == null
+                    || !template.Enabled)
+                {
+                    continue;
+                }
+
+                var count = RollCount(entry.MinCount, entry.MaxCount);
+                for (var i = 0; i < Math.Max(1, count); i++)
+                {
+                    var inscription = inventory.CreateInscriptionInstance(state, template);
+                    state.Inscriptions.Add(inscription);
+                    result.Inscriptions.Add(new InscriptionReward { Inscription = inscription });
+                    granted = true;
+                }
+            }
+
+            return granted;
         }
 
         private InscriptionBookRecord ResolveInscriptionDrop(DropTableRecord selectedDrop, string qualityId)

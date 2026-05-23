@@ -2,7 +2,7 @@
   {
     "sheet": "LanguageText",
     "file": "language_text.json",
-    "rows": 14671
+    "rows": 14685
   },
   {
     "sheet": "GlobalConfig",
@@ -92,7 +92,7 @@
   {
     "sheet": "TowerSubStage",
     "file": "tower_sub_stage.json",
-    "rows": 8257
+    "rows": 8202
   },
   {
     "sheet": "TowerBossCharacterReward",
@@ -117,7 +117,7 @@
   {
     "sheet": "DropTable",
     "file": "drop_table.json",
-    "rows": 11237
+    "rows": 11238
   },
   {
     "sheet": "InitialPlayerData",

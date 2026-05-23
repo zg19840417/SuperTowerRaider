@@ -1296,6 +1296,13 @@ namespace SuperTower.Runtime.UI
         private void BuildPlaneBattleUnit(RectTransform parent, BattleDisplayUnit unit, PlaneBattleBarRefs externalBars = null)
         {
             var root = CreatePanel(parent, unit.UnitId, TransparentColor);
+            var character = unit == null ? null : FindBattleUnit(unit.UnitId, unit.Side);
+            if (unit != null && unit.Side == BattleSide.Player && character != null)
+            {
+                root.name = "BattleCharacter_" + SanitizeRectName(character.ModelId);
+                tutorialBattleCharacterRectByModelId[character.ModelId] = root;
+            }
+
             UseCenterScalePivot(root);
             var anchor = PlaneBattleUnitAnchor(unit);
             root.anchorMin = anchor;

@@ -26,6 +26,41 @@ namespace SuperTower.Runtime.UI
             BuildAutoTowerWorldMapBackground(mapContent);
             BuildAutoTowerWorldMapLockedFog(mapContent);
             BuildAutoTowerWorldMapTowerNodes(mapContent);
+            BuildWorldMapAdventureDiaryHint(mapContent);
+        }
+
+        private void BuildWorldMapAdventureDiaryHint(RectTransform parent)
+        {
+            if (!IsAdventureDiaryUnlocked())
+            {
+                return;
+            }
+
+            var hint = CreatePanel(parent, "WorldMapAdventureDiaryHint", new Color(0.045f, 0.034f, 0.021f, 0.90f));
+            hint.anchorMin = new Vector2(0.03f, 0.03f);
+            hint.anchorMax = new Vector2(0.97f, 0.16f);
+            hint.offsetMin = Vector2.zero;
+            hint.offsetMax = Vector2.zero;
+            ApplyBattleCardShape(hint, new Color(0.045f, 0.034f, 0.021f, 0.90f));
+            var layout = hint.gameObject.AddComponent<HorizontalLayoutGroup>();
+            layout.padding = new RectOffset(18, 18, 8, 8);
+            layout.spacing = 12f;
+            layout.childAlignment = TextAnchor.MiddleLeft;
+            layout.childControlWidth = false;
+            layout.childControlHeight = true;
+            layout.childForceExpandWidth = false;
+            layout.childForceExpandHeight = true;
+
+            var icon = AddIconImage(hint, "tower", 42f);
+            SetLayout(icon.rectTransform, 42f, 42f, 0f, 0f);
+            var text = AddCompactText(hint, FormatAdventureDiaryCurrentGoal(), 22, FontStyle.Bold, TextColor, TextAnchor.MiddleLeft);
+            SetLayout(text.rectTransform, -1f, -1f, 1f, 1f);
+            text.horizontalOverflow = HorizontalWrapMode.Wrap;
+            text.verticalOverflow = VerticalWrapMode.Truncate;
+            text.resizeTextForBestFit = true;
+            text.resizeTextMinSize = 15;
+            text.resizeTextMaxSize = 22;
+            AddTextOutline(text);
         }
 
         private void BuildAutoTowerWorldMapBackground(RectTransform parent)

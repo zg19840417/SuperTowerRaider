@@ -2,16 +2,16 @@
   {
     "StageSetId": "stage_set_origin",
     "StageId": 2,
-    "CharacterModelId": "char_sw_wind_pixie"
+    "CharacterModelId": "char_sw_water_howl"
   },
   {
     "StageSetId": "stage_set_origin",
-    "StageId": 5,
-    "CharacterModelId": "char_sw_water_warbear"
+    "StageId": 4,
+    "CharacterModelId": "char_sw_fire_warbear"
   },
   {
     "StageSetId": "stage_set_origin",
-    "StageId": 10,
-    "CharacterModelId": "char_sw_water_imp"
+    "StageId": 6,
+    "CharacterModelId": "char_sw_wind_imp"
   }
 ]
