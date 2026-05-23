@@ -2880,11 +2880,11 @@ namespace SuperTower.Runtime.UI
 
             var candidates = new[]
             {
-                new Vector2(targetCenter.x, targetMax.y + halfHeight + gapY),
+                ResolveTutorialBubbleCandidateAboveTarget(targetMin, targetMax, halfWidth, halfHeight, gapY),
+                ResolveTutorialBubbleCandidateBesideTarget(targetMin, targetMax, targetCenter, halfWidth, gapX),
                 new Vector2(targetCenter.x, targetMin.y - halfHeight - gapY),
-                new Vector2(targetMax.x + halfWidth + gapX, targetCenter.y),
-                new Vector2(targetMin.x - halfWidth - gapX, targetCenter.y),
-                TutorialPanelAnchor(step),
+                ResolveTutorialBubbleCandidateOppositeSide(targetMin, targetMax, targetCenter, halfWidth, gapX),
+                ResolveTutorialBubbleFallbackAnchor(step, targetMin, targetMax, halfWidth, halfHeight),
             };
 
             for (var i = 0; i < candidates.Length; i++)
@@ -2899,9 +2899,47 @@ namespace SuperTower.Runtime.UI
             return ClampTutorialBubbleAnchor(ReserveTutorialNpcSpace(candidates[0], targetMin, targetMax, halfWidth), halfWidth, halfHeight);
         }
 
+        private static Vector2 ResolveTutorialBubbleCandidateAboveTarget(Vector2 targetMin, Vector2 targetMax, float halfWidth, float halfHeight, float gapY)
+        {
+            var x = (targetMin.x + targetMax.x) * 0.5f;
+            if (x > 0.58f)
+            {
+                x = Math.Max(halfWidth + 0.02f, targetMin.x - halfWidth * 0.72f);
+            }
+
+            return new Vector2(x, targetMax.y + halfHeight + gapY);
+        }
+
+        private static Vector2 ResolveTutorialBubbleCandidateBesideTarget(Vector2 targetMin, Vector2 targetMax, Vector2 targetCenter, float halfWidth, float gapX)
+        {
+            return targetCenter.x > 0.5f
+                ? new Vector2(targetMin.x - halfWidth - gapX, targetCenter.y)
+                : new Vector2(targetMax.x + halfWidth + gapX, targetCenter.y);
+        }
+
+        private static Vector2 ResolveTutorialBubbleCandidateOppositeSide(Vector2 targetMin, Vector2 targetMax, Vector2 targetCenter, float halfWidth, float gapX)
+        {
+            return targetCenter.x > 0.5f
+                ? new Vector2(targetMax.x + halfWidth + gapX, targetCenter.y)
+                : new Vector2(targetMin.x - halfWidth - gapX, targetCenter.y);
+        }
+
+        private static Vector2 ResolveTutorialBubbleFallbackAnchor(int step, Vector2 targetMin, Vector2 targetMax, float halfWidth, float halfHeight)
+        {
+            var anchor = TutorialPanelAnchor(step);
+            var targetCenter = new Vector2((targetMin.x + targetMax.x) * 0.5f, (targetMin.y + targetMax.y) * 0.5f);
+            if (targetCenter.x > 0.58f && targetCenter.y < 0.62f)
+            {
+                anchor = new Vector2(0.38f, Math.Max(anchor.y, 0.54f + halfHeight * 0.25f));
+            }
+
+            return anchor;
+        }
+
         private static bool ShouldMirrorTutorialBubble(Vector2 targetMin, Vector2 targetMax)
         {
-            return (targetMin.x + targetMax.x) * 0.5f < 0.5f;
+            var targetCenterX = (targetMin.x + targetMax.x) * 0.5f;
+            return targetCenterX < 0.5f || targetCenterX > 0.58f;
         }
 
         private static Vector2 ResolveTutorialNpcAnchor(Vector2 panelAnchor, Vector2 bubbleSize, bool mirror)

@@ -47,35 +47,35 @@ namespace SuperTower.Runtime.UI
         {
             var element = unit == null ? Color.white : ElementIconColor(unit.Element);
             return new Color(
-                RoleNotebookPaperBaseColor.r + element.r * 0.055f,
-                RoleNotebookPaperBaseColor.g + element.g * 0.045f,
-                RoleNotebookPaperBaseColor.b + element.b * 0.035f,
+                RoleNotebookPaperBaseColor.r + element.r * 0.025f,
+                RoleNotebookPaperBaseColor.g + element.g * 0.020f,
+                RoleNotebookPaperBaseColor.b + element.b * 0.016f,
                 RoleNotebookPaperBaseColor.a);
         }
 
         private static Color RoleDetailStoragePanelColor()
         {
-            return new Color(0.38f, 0.270f, 0.145f, 0.74f);
+            return new Color(0.46f, 0.34f, 0.18f, 0.56f);
         }
 
         private static Color RoleDetailSectionTitleColor()
         {
-            return new Color(0.50f, 0.34f, 0.145f, 0.88f);
+            return new Color(0.60f, 0.43f, 0.19f, 0.74f);
         }
 
         private static Color RoleDetailStorageCellColor()
         {
-            return new Color(0.275f, 0.190f, 0.095f, 0.96f);
+            return new Color(0.42f, 0.31f, 0.17f, 0.78f);
         }
 
         private static Color RoleDetailSelectedCellColor()
         {
-            return new Color(0.56f, 0.38f, 0.145f, 1f);
+            return new Color(0.68f, 0.49f, 0.22f, 0.92f);
         }
 
         private static Color RoleDetailLockedCellColor()
         {
-            return new Color(0.20f, 0.165f, 0.115f, 0.82f);
+            return new Color(0.34f, 0.29f, 0.20f, 0.62f);
         }
 
         private void SelectRoleCharacter(CharacterInstance character)
@@ -622,7 +622,7 @@ namespace SuperTower.Runtime.UI
 
         private static Color CharacterDetailStatsPanelColor()
         {
-            return new Color(0.28f, 0.205f, 0.118f, 0.76f);
+            return new Color(0.36f, 0.265f, 0.145f, 0.58f);
         }
 
         private void BuildCharacterBaseStatLine(RectTransform parent, int rowIndex, string label, string value, string bonus)
@@ -1584,27 +1584,27 @@ namespace SuperTower.Runtime.UI
         {
             if (selected)
             {
-                return new Color(0.74f, 0.52f, 0.21f, 0.34f);
+                return new Color(0.82f, 0.62f, 0.28f, 0.26f);
             }
 
             return string.IsNullOrWhiteSpace(skillId)
-                ? new Color(0.18f, 0.145f, 0.095f, 0.32f)
-                : new Color(0.58f, 0.42f, 0.205f, 0.26f);
+                ? new Color(0.28f, 0.225f, 0.150f, 0.22f)
+                : new Color(0.64f, 0.48f, 0.245f, 0.18f);
         }
 
         private static Color ResolveInscriptionSlotInsetColor(string slotType, bool selected, bool levelReady, bool activated)
         {
             if (!levelReady)
             {
-                return new Color(0.16f, 0.14f, 0.105f, 0.28f);
+                return new Color(0.27f, 0.23f, 0.16f, 0.20f);
             }
 
             var color = ResolveInscriptionSlotTypeColor(slotType);
-            var alpha = selected ? 0.28f : activated ? 0.20f : 0.12f;
+            var alpha = selected ? 0.22f : activated ? 0.16f : 0.10f;
             return new Color(
-                0.44f + color.r * 0.18f,
-                0.32f + color.g * 0.14f,
-                0.16f + color.b * 0.10f,
+                0.52f + color.r * 0.12f,
+                0.39f + color.g * 0.10f,
+                0.20f + color.b * 0.08f,
                 alpha);
         }
 
@@ -1653,7 +1653,7 @@ namespace SuperTower.Runtime.UI
                 return;
             }
 
-            var strip = CreatePanel(parent, "SkillNameLevelStrip", new Color(0.10f, 0.065f, 0.035f, 0.72f));
+            var strip = CreatePanel(parent, "SkillNameLevelStrip", new Color(0.18f, 0.115f, 0.055f, 0.58f));
             strip.anchorMin = new Vector2(0f, 0f);
             strip.anchorMax = new Vector2(1f, 0f);
             strip.pivot = new Vector2(0.5f, 0f);
@@ -1698,7 +1698,7 @@ namespace SuperTower.Runtime.UI
         {
             var slot = CreatePanel(parent, "EngravingSlotPlaceholder", RoleDetailLockedCellColor());
             ApplyDetailGridCellStyle(slot);
-            AddRoleDetailCellInset(slot, new Color(0.19f, 0.12f, 0.09f, 0.34f));
+            AddRoleDetailCellInset(slot, new Color(0.30f, 0.22f, 0.15f, 0.22f));
 
             var gem = CreatePanel(slot, "EngravingSlotPlaceholderGem", new Color(0.54f, 0.26f, 0.58f, 0.48f));
             gem.anchorMin = new Vector2(0.5f, 0.54f);
@@ -1833,7 +1833,7 @@ namespace SuperTower.Runtime.UI
                 return;
             }
 
-            var back = CreatePanel(parent, "EmptyInscriptionSlotPartBack", new Color(0.018f, 0.014f, 0.010f, 0.58f));
+            var back = CreatePanel(parent, "EmptyInscriptionSlotPartBack", new Color(0.18f, 0.12f, 0.055f, 0.36f));
             back.anchorMin = new Vector2(0.50f, 0.50f);
             back.anchorMax = new Vector2(0.50f, 0.50f);
             back.pivot = new Vector2(0.50f, 0.50f);
@@ -1904,20 +1904,20 @@ namespace SuperTower.Runtime.UI
 
             var alpha = activated ? 0.18f : 0.12f;
             return new Color(
-                0.28f + color.r * alpha,
-                0.20f + color.g * alpha,
-                0.108f + color.b * alpha,
-                1f);
+                0.42f + color.r * alpha,
+                0.31f + color.g * alpha,
+                0.17f + color.b * alpha,
+                0.82f);
         }
 
         private static Color ResolveSelectedInscriptionSlotBackgroundColor(string slotType)
         {
             var color = ResolveInscriptionSlotTypeColor(slotType);
             return new Color(
-                0.46f + color.r * 0.15f,
-                0.31f + color.g * 0.12f,
-                0.13f + color.b * 0.10f,
-                1f);
+                0.60f + color.r * 0.11f,
+                0.42f + color.g * 0.09f,
+                0.20f + color.b * 0.07f,
+                0.94f);
         }
 
         private void ApplyInscriptionSlotTypeFrame(RectTransform slot, string slotType, bool selected, bool levelReady)
