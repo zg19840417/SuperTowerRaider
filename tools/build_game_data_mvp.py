@@ -611,6 +611,13 @@ def infer_skill_tags(row):
 
 def infer_skill_vfx_tags(row, desc):
     skill_id = row[0]
+    skill_vfx_overrides = {
+        "skill_sw_belladeon_1": ("MeleeDashSingle", "BladeWave", "SlashHit"),
+        "skill_sw_belladeon_2": ("MeleeDashSingle", "ClawMark", "SlashHit"),
+    }
+    if skill_id in skill_vfx_overrides:
+        return skill_vfx_overrides[skill_id]
+
     slot_index = skill_slot_index(skill_id)
     skill_category = row[4]
     skill_type = row[5]

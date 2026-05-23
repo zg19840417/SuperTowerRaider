@@ -335,9 +335,9 @@
     "CooldownLevel3": 0,
     "Mechanics": "",
     "MechanicParams": "desc_param_1=2;effect_unlock_effect_def_down_35=1;effect_unlock_effect_gauge_down_15=2;effect_chance_level_effect_def_down_35=1:50,3:100",
-    "SkillVfxMotionTag": "CastProjectileSingle",
-    "SkillVfxThemeTag": "ElementOrb",
-    "SkillVfxImpactTag": "ElementBurst"
+    "SkillVfxMotionTag": "MeleeDashSingle",
+    "SkillVfxThemeTag": "BladeWave",
+    "SkillVfxImpactTag": "SlashHit"
   },
   {
     "Id": "skill_sw_belladeon_2",
@@ -369,9 +369,9 @@
     "CooldownLevel3": 3,
     "Mechanics": "",
     "MechanicParams": "effect_unlock_effect_dispel_buff_1=1;effect_unlock_effect_gauge_up_30=2",
-    "SkillVfxMotionTag": "CastDropAoE",
-    "SkillVfxThemeTag": "AuraBurst",
-    "SkillVfxImpactTag": "MagicBurst"
+    "SkillVfxMotionTag": "MeleeDashSingle",
+    "SkillVfxThemeTag": "ClawMark",
+    "SkillVfxImpactTag": "SlashHit"
   },
   {
     "Id": "skill_sw_belladeon_3",
