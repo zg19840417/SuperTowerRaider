@@ -392,7 +392,7 @@ namespace SuperTower.Runtime.UI
         private const float TutorialBubbleTextLineHeight = 36f;
         private const float TutorialReferenceScreenWidth = 1080f;
         private const float TutorialReferenceScreenHeight = 1920f;
-        private const int TutorialCompletionStep = 41;
+        private const int TutorialCompletionStep = 43;
         private const float RoleDetailPanelHeight = 645f;
         private const float CharacterSummaryLeftWeight = 50f;
         private const float CharacterSummaryRightWeight = 50f;

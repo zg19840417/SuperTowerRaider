@@ -1715,7 +1715,7 @@ namespace SuperTower.Runtime.UI
 
             if (unit.Side == BattleSide.Player && !string.IsNullOrWhiteSpace(unit.ModelId))
             {
-                badge.name = "BattleProfessionTag_" + SanitizeRectName(unit.ModelId);
+                badge.name = "BattleOverheadProfessionTag_" + SanitizeRectName(unit.ModelId);
             }
         }
 
