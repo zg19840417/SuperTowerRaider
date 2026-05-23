@@ -113,12 +113,12 @@ namespace SuperTower.Runtime.UI
             panelHost.anchoredPosition = Vector2.zero;
             StartTutorialBubbleFloat(panelHost);
 
-            var panel = CreatePanel(panelHost, "TutorialTipPanel", new Color(0.055f, 0.040f, 0.026f, 0.97f));
+            var panel = CreatePanel(panelHost, "TutorialTipPanel", TutorialBubbleColor);
             Stretch(panel);
             var panelImage = panel.GetComponent<Image>();
             panelImage.sprite = GameUiSpriteFactory.CreateRoundedRectSprite(64, 8);
             panelImage.type = Image.Type.Sliced;
-            panelImage.color = new Color(0.055f, 0.040f, 0.026f, 0.97f);
+            panelImage.color = TutorialBubbleColor;
             panelImage.raycastTarget = false;
             BuildTutorialBubbleFrame(panel);
             BuildTutorialSpeechTail(panel, mirrorBubble);
@@ -131,7 +131,7 @@ namespace SuperTower.Runtime.UI
                 unlockAllHotZone.transform.SetAsLastSibling();
             }
 
-            var text = AddText(panel, displayText, 28, FontStyle.Bold, new Color(1f, 0.92f, 0.74f, 1f), TextAnchor.UpperLeft);
+            var text = AddText(panel, displayText, 28, FontStyle.Bold, TutorialBubbleTextColor, TextAnchor.UpperLeft);
             text.rectTransform.anchorMin = Vector2.zero;
             text.rectTransform.anchorMax = Vector2.one;
             text.rectTransform.offsetMin = new Vector2(TutorialBubbleHorizontalPadding, TutorialBubbleBottomPadding);
@@ -142,7 +142,7 @@ namespace SuperTower.Runtime.UI
             text.supportRichText = true;
             text.resizeTextForBestFit = false;
             text.raycastTarget = false;
-            AddTextOutline(text);
+            ApplyUiTextStyle(text, UiTextStyle.StatLabel, UiTextSurface.Light);
         }
 
         private void BuildTutorialDragOverlay(int step, TutorialAction action, RectTransform overlay, Vector2 tapAnchorMin, Vector2 tapAnchorMax, string displayText)
@@ -187,12 +187,12 @@ namespace SuperTower.Runtime.UI
             panelHost.anchoredPosition = Vector2.zero;
             StartTutorialBubbleFloat(panelHost);
 
-            var panel = CreatePanel(panelHost, "TutorialTipPanel", new Color(0.055f, 0.040f, 0.026f, 0.97f));
+            var panel = CreatePanel(panelHost, "TutorialTipPanel", TutorialBubbleColor);
             Stretch(panel);
             var panelImage = panel.GetComponent<Image>();
             panelImage.sprite = GameUiSpriteFactory.CreateRoundedRectSprite(64, 8);
             panelImage.type = Image.Type.Sliced;
-            panelImage.color = new Color(0.055f, 0.040f, 0.026f, 0.97f);
+            panelImage.color = TutorialBubbleColor;
             panelImage.raycastTarget = false;
             BuildTutorialBubbleFrame(panel);
             BuildTutorialSpeechTail(panel, mirrorBubble);
@@ -201,7 +201,7 @@ namespace SuperTower.Runtime.UI
             target.SetAsLastSibling();
             handHost.SetAsLastSibling();
 
-            var text = AddText(panel, displayText, 28, FontStyle.Bold, new Color(1f, 0.92f, 0.74f, 1f), TextAnchor.UpperLeft);
+            var text = AddText(panel, displayText, 28, FontStyle.Bold, TutorialBubbleTextColor, TextAnchor.UpperLeft);
             text.rectTransform.anchorMin = Vector2.zero;
             text.rectTransform.anchorMax = Vector2.one;
             text.rectTransform.offsetMin = new Vector2(TutorialBubbleHorizontalPadding, TutorialBubbleBottomPadding);
@@ -212,7 +212,7 @@ namespace SuperTower.Runtime.UI
             text.supportRichText = true;
             text.resizeTextForBestFit = false;
             text.raycastTarget = false;
-            AddTextOutline(text);
+            ApplyUiTextStyle(text, UiTextStyle.StatLabel, UiTextSurface.Light);
         }
 
         private void RequestTutorialOverlayRefresh()
@@ -775,14 +775,14 @@ namespace SuperTower.Runtime.UI
                 return;
             }
 
-            var border = CreatePanel(panel, "TutorialTipBorder", new Color(0.96f, 0.68f, 0.22f, 1f));
+            var border = CreatePanel(panel, "TutorialTipBorder", TutorialBubbleBorderColor);
             Stretch(border);
             var borderImage = border.GetComponent<Image>();
             borderImage.sprite = GetBattleCardBorderSprite();
             borderImage.type = Image.Type.Sliced;
             borderImage.raycastTarget = false;
 
-            var warmEdge = CreatePanel(panel, "TutorialTipWarmInnerEdge", new Color(1f, 0.86f, 0.42f, 0.22f));
+            var warmEdge = CreatePanel(panel, "TutorialTipWarmInnerEdge", TutorialBubbleInnerEdgeColor);
             Stretch(warmEdge);
             SetOffset(warmEdge, 5f, 5f, -5f, -5f);
             var warmImage = warmEdge.GetComponent<Image>();
@@ -790,7 +790,7 @@ namespace SuperTower.Runtime.UI
             warmImage.type = Image.Type.Sliced;
             warmImage.raycastTarget = false;
 
-            var darkEdge = CreatePanel(panel, "TutorialTipDarkOuterEdge", new Color(0.018f, 0.013f, 0.010f, 0.92f));
+            var darkEdge = CreatePanel(panel, "TutorialTipDarkOuterEdge", TutorialBubbleOuterEdgeColor);
             Stretch(darkEdge);
             SetOffset(darkEdge, -3f, -3f, 3f, 3f);
             var darkImage = darkEdge.GetComponent<Image>();
@@ -807,7 +807,7 @@ namespace SuperTower.Runtime.UI
                 return;
             }
 
-            var border = CreatePanel(panel, "TutorialTipTail", new Color(0.96f, 0.68f, 0.22f, 1f));
+            var border = CreatePanel(panel, "TutorialTipTail", TutorialBubbleBorderColor);
             var tailX = mirror ? 1f : 0f;
             var borderOffsetX = mirror ? 3f : -3f;
             var fillOffsetX = mirror ? 2f : -2f;
@@ -819,7 +819,7 @@ namespace SuperTower.Runtime.UI
             border.localRotation = Quaternion.Euler(0f, 0f, 45f);
             border.SetAsFirstSibling();
 
-            var fill = CreatePanel(panel, "TutorialTipTailFill", new Color(0.055f, 0.040f, 0.026f, 0.97f));
+            var fill = CreatePanel(panel, "TutorialTipTailFill", TutorialBubbleColor);
             fill.anchorMin = new Vector2(tailX, 0.5f);
             fill.anchorMax = new Vector2(tailX, 0.5f);
             fill.pivot = new Vector2(0.5f, 0.5f);
@@ -831,7 +831,7 @@ namespace SuperTower.Runtime.UI
             var image = border.GetComponent<Image>();
             image.raycastTarget = false;
             image = fill.GetComponent<Image>();
-            image.color = new Color(0.055f, 0.040f, 0.026f, 0.97f);
+            image.color = TutorialBubbleColor;
             image.raycastTarget = false;
         }
 
