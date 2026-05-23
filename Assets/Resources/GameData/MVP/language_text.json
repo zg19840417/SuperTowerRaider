@@ -72605,11 +72605,6 @@
     "EnUS": "Loot collected"
   },
   {
-    "Id": "TXT_UI_ADVENTURE",
-    "ZhCN": "探险",
-    "EnUS": "Adventure"
-  },
-  {
     "Id": "TXT_UI_EVENT",
     "ZhCN": "事件",
     "EnUS": "Events"
@@ -72818,6 +72813,21 @@
     "Id": "TXT_UI_EVENT_STATUS_FREE",
     "ZhCN": "空闲",
     "EnUS": "Free"
+  },
+  {
+    "Id": "TXT_UI_QUEST_TITLE",
+    "ZhCN": "任务",
+    "EnUS": "Quests"
+  },
+  {
+    "Id": "TXT_UI_QUEST_UNAVAILABLE_TITLE",
+    "ZhCN": "任务暂未开放",
+    "EnUS": "Quests locked"
+  },
+  {
+    "Id": "TXT_UI_QUEST_UNAVAILABLE_BODY",
+    "ZhCN": "任务系统还在整理中，当前成长目标以主线塔、事件和角色养成为准。",
+    "EnUS": "Quest system is being organized. For now, progress through towers, events, and character growth."
   },
   {
     "Id": "TXT_UI_CONFIRM",
@@ -73141,8 +73151,8 @@
   },
   {
     "Id": "TXT_UI_TOWER_CHAPTER_LIST_HINT",
-    "ZhCN": "主线塔从默认主界面发起；探险页签只承载非主线玩法入口。",
-    "EnUS": "Main tower starts from the default home screen. Adventure only contains non-mainline modes."
+    "ZhCN": "主线塔从默认主界面发起；底部事件入口承载随机事件和驻扎队伍。",
+    "EnUS": "Main tower starts from the default home screen. Events contain random encounters and garrison teams."
   },
   {
     "Id": "TXT_UI_RECOMMENDED",
