@@ -879,8 +879,6 @@ namespace SuperTower.Runtime.UI
             activePanel = MainPanel.Tower;
             SaveGameSilently();
             RefreshAutoTowerUi();
-            yield return AnimateTowerSearchBeforeBattle();
-            skipNextBattleSearchAnimation = true;
             EnsureTowerAutomationRunning();
             towerAdvanceCoroutine = null;
         }

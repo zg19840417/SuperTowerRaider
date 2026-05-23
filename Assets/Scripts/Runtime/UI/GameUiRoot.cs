@@ -537,7 +537,6 @@ namespace SuperTower.Runtime.UI
         private string selectedBattleDetailUnitId;
         private TowerBottomDefaultContent towerBottomDefaultContent = TowerBottomDefaultContent.WorldMap;
         private bool pendingMonsterTravel;
-        private bool skipNextBattleSearchAnimation;
         private int lastEntryStoryStage;
         private bool suppressEntryStory;
         private int hiddenTutorialStep;
@@ -4853,15 +4852,7 @@ namespace SuperTower.Runtime.UI
             EnsureActiveBattleViews(run.Battle);
 
             var enemiesHiddenForEntry = HideEnemiesAtBattleEntryStart();
-            if (skipNextBattleSearchAnimation)
-            {
-                skipNextBattleSearchAnimation = false;
-            }
-            else
-            {
-                yield return AnimateTowerSearchBeforeBattle();
-            }
-
+            yield return AnimateTowerSearchBeforeBattle();
             RestoreEnemiesAtBattleEntryStart(enemiesHiddenForEntry);
             var entryNotice = StartCoroutine(ShowBattleHudNotice(Tr("TXT_UI_BATTLE_ENTER"), null, 1.25f));
             yield return AnimateEnemyBattleEntry();
