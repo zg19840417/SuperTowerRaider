@@ -3146,7 +3146,7 @@ namespace SuperTower.Runtime.UI
 
             for (var i = 0; i < terms.Length; i++)
             {
-                highlighted = highlighted.Replace(terms[i], "<color=#F4B23A>" + terms[i] + "</color>");
+                highlighted = highlighted.Replace(terms[i], "<color=#6B2408>" + terms[i] + "</color>");
             }
 
             return highlighted;
