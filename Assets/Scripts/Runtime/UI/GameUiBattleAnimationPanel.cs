@@ -2763,7 +2763,7 @@ namespace SuperTower.Runtime.UI
                 yield break;
             }
 
-            if (impactTarget != null)
+            if (impactTarget != null && !IsSupportImpactVfx(vfx))
             {
                 StartNormalHitCardReaction(impactTarget);
             }
