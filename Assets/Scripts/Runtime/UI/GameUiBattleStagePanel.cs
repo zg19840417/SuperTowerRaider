@@ -1706,6 +1706,11 @@ namespace SuperTower.Runtime.UI
             {
                 return;
             }
+
+            if (unit.Side == BattleSide.Player && !string.IsNullOrWhiteSpace(unit.ModelId))
+            {
+                badge.name = "BattleProfessionTag_" + SanitizeRectName(unit.ModelId);
+            }
         }
 
         private RectTransform BuildRoleLevelBadge(RectTransform parent, BattleDisplayUnit unit, Vector2 anchor, float size, int fontSize)

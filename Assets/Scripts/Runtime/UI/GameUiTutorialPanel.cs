@@ -1699,11 +1699,11 @@ namespace SuperTower.Runtime.UI
                     {
                         return new TutorialAction(
                             TutorialActionKind.ContinueBattle,
-                            TutorialFreeTapAnchorMin,
-                            TutorialFreeTapAnchorMax,
-                            "TXT_TUTORIAL_STEP_009_ELEMENT",
+                            TutorialBattleCharacterAnchorMin,
+                            TutorialBattleCharacterAnchorMax,
+                            "TXT_TUTORIAL_STEP_009_PROFESSION",
                             true,
-                            false);
+                            true);
                     }
 
                     return new TutorialAction(
@@ -2323,6 +2323,18 @@ namespace SuperTower.Runtime.UI
             if (actionKind == TutorialActionKind.SelectBattleCharacter)
             {
                 TryResolveTutorialBattleCharacterAnchors(step, ref anchorMin, ref anchorMax);
+                return;
+            }
+
+            if (step == 9
+                && actionKind == TutorialActionKind.ContinueBattle
+                && TryResolveNamedRectAnchors(
+                    "BattleProfessionTag_" + SanitizeRectName("char_sw_wind_vagabond"),
+                    ref anchorMin,
+                    ref anchorMax,
+                    16f,
+                    16f))
+            {
                 return;
             }
 
