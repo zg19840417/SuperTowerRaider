@@ -1201,7 +1201,7 @@ namespace SuperTower.Runtime.UI
 
             var hpBack = CreatePanel(segment, "ProminentHpBack", new Color(0.035f, 0.025f, 0.018f, 0.94f));
             hpBack.GetComponent<Image>().raycastTarget = false;
-            hpBack.anchorMin = new Vector2(0.18f, 0.50f);
+            hpBack.anchorMin = new Vector2(0.25f, 0.50f);
             hpBack.anchorMax = new Vector2(0.96f, 0.72f);
             hpBack.offsetMin = Vector2.zero;
             hpBack.offsetMax = Vector2.zero;
@@ -1222,7 +1222,7 @@ namespace SuperTower.Runtime.UI
 
             var gaugeBack = CreatePanel(segment, "ProminentGaugeBack", new Color(0.02f, 0.018f, 0.014f, 0.88f));
             gaugeBack.GetComponent<Image>().raycastTarget = false;
-            gaugeBack.anchorMin = new Vector2(0.18f, 0.40f);
+            gaugeBack.anchorMin = new Vector2(0.25f, 0.40f);
             gaugeBack.anchorMax = new Vector2(0.96f, 0.47f);
             gaugeBack.offsetMin = Vector2.zero;
             gaugeBack.offsetMax = Vector2.zero;
@@ -1238,7 +1238,7 @@ namespace SuperTower.Runtime.UI
             badgeHost.pivot = new Vector2(0.5f, 0.5f);
             badgeHost.sizeDelta = new Vector2(76f, 76f);
             badgeHost.anchoredPosition = Vector2.zero;
-            BuildPlaneLevelBadge(badgeHost, unit, 0.5f, 0.5f, 72f, 26);
+            BuildPlaneLevelBadge(badgeHost, unit, 0.5f, 0.5f, 66f, 24);
             badgeHost.SetAsLastSibling();
 
             return new PlaneBattleBarRefs
@@ -1346,7 +1346,7 @@ namespace SuperTower.Runtime.UI
             {
                 BuildBattleOverheadBounds(overhead);
                 BuildPlaneHpBars(overhead, unit, out fill, out delayFill, out hpText, out actionGaugeFill);
-                BuildPlaneLevelBadge(overhead, unit, 0.36f, 0.23f);
+                BuildPlaneLevelBadge(overhead, unit, 0.36f, 0.21f, 42f, 18);
             }
             else
             {
@@ -1882,7 +1882,7 @@ namespace SuperTower.Runtime.UI
         {
             var hpBack = CreatePanel(parent, "PlaneHpBack", new Color(0.035f, 0.025f, 0.018f, 0.92f));
             hpBack.GetComponent<Image>().raycastTarget = false;
-            hpBack.anchorMin = new Vector2(0.23f, 0.35f);
+            hpBack.anchorMin = new Vector2(0.30f, 0.35f);
             hpBack.anchorMax = new Vector2(0.96f, 0.53f);
             hpBack.offsetMin = Vector2.zero;
             hpBack.offsetMax = Vector2.zero;
@@ -1906,7 +1906,7 @@ namespace SuperTower.Runtime.UI
 
             var gaugeBack = CreatePanel(parent, "PlaneGaugeBack", new Color(0.02f, 0.018f, 0.014f, 0.9f));
             gaugeBack.GetComponent<Image>().raycastTarget = false;
-            gaugeBack.anchorMin = new Vector2(0.23f, 0.21f);
+            gaugeBack.anchorMin = new Vector2(0.30f, 0.21f);
             gaugeBack.anchorMax = new Vector2(0.96f, 0.31f);
             gaugeBack.offsetMin = Vector2.zero;
             gaugeBack.offsetMax = Vector2.zero;
