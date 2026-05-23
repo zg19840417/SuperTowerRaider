@@ -247,7 +247,7 @@ namespace SuperTower.Runtime.Rewards
             string encounterType,
             bool firstClearReward)
         {
-            var tower = autoTowers.GetCurrentTower(null);
+            var tower = autoTowers.GetCurrentTower(state);
             var gold = RollAutoTowerGold(tower, stage.StageId);
             var result = new RewardResult
             {
