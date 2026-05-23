@@ -54,6 +54,11 @@ namespace SuperTower.Runtime.Characters
                 return Fail("TXT_TRAINING_ERROR_EQUIPMENT_REQUIREMENT");
             }
 
+            if (requiredEquipmentTier > 0)
+            {
+                inventory.ClearEquippedEquipmentTier(state, character, requiredEquipmentTier);
+            }
+
             state.Gold -= cost;
             character.Level++;
             character.Exp = 0;

@@ -37,8 +37,9 @@ TOWER_EARLY_ENEMY_POWER_MULTIPLIERS = {
     12: (1.22, 1.14),
 }
 ORIGINAL_MEDIAN_LEVEL_HP_ATK_GROWTH_RATE = 0.0127
-TARGET_MEDIAN_LEVEL_HP_ATK_GROWTH_RATE = 0.03
-DECADE_LEVEL_HP_ATK_GROWTH_RATE = 0.15
+TARGET_MEDIAN_LEVEL_HP_ATK_GROWTH_RATE = 0.02
+FIRST_DECADE_LEVEL_HP_ATK_GROWTH_RATE = 0.50
+LAST_DECADE_LEVEL_HP_ATK_GROWTH_RATE = 1.00
 INITIAL_HP_ATK_SCALE = 0.50
 ORIGINAL_SELF_MAX_HP_DAMAGE_HP_ATK_RATIO = 15.0
 SELF_MAX_HP_DAMAGE_RATIO_SCALE = ORIGINAL_SELF_MAX_HP_DAMAGE_HP_ATK_RATIO / HP_ATTRIBUTE_POINT_VALUE_LEVEL_MAX
@@ -112,7 +113,25 @@ QUALITY_BASE_RATING_TARGETS = {
     "UR": 100,
     "LE": 100,
 }
-R_QUALITY_LEVEL_MAX_HP_ATK_POINT_MULTIPLIER = (1 + TARGET_MEDIAN_LEVEL_HP_ATK_GROWTH_RATE) ** (MAX_CHARACTER_LEVEL - 1) * (1 + DECADE_LEVEL_HP_ATK_GROWTH_RATE) ** 9
+def decade_growth_rate_for_level(target_level):
+    target_level = max(10, min(90, int(target_level)))
+    progress = (target_level - 10) / 80
+    return FIRST_DECADE_LEVEL_HP_ATK_GROWTH_RATE + (
+        LAST_DECADE_LEVEL_HP_ATK_GROWTH_RATE - FIRST_DECADE_LEVEL_HP_ATK_GROWTH_RATE) * progress
+
+
+def decade_growth_multiplier_for_level(level):
+    level = max(1, min(MAX_CHARACTER_LEVEL, int(level)))
+    multiplier = 1.0
+    for target_level in range(10, level + 1, 10):
+        multiplier *= 1 + decade_growth_rate_for_level(target_level)
+    return multiplier
+
+
+R_QUALITY_LEVEL_MAX_HP_ATK_POINT_MULTIPLIER = (
+    (1 + TARGET_MEDIAN_LEVEL_HP_ATK_GROWTH_RATE) ** (MAX_CHARACTER_LEVEL - 1)
+    * decade_growth_multiplier_for_level(MAX_CHARACTER_LEVEL)
+)
 QUALITY_LEVEL_MAX_HP_ATK_POINT_MULTIPLIERS = {
     quality_id: R_QUALITY_LEVEL_MAX_HP_ATK_POINT_MULTIPLIER * math.sqrt(QUALITY_BASE_RATING_TARGETS["R"] / target)
     for quality_id, target in QUALITY_BASE_RATING_TARGETS.items()
@@ -1490,14 +1509,8 @@ def derive_level_max_hp_atk_from_level_one(base_hp, base_atk, quality_id):
     )
 
 
-def decade_level_boost_count(level):
-    level = max(1, min(MAX_CHARACTER_LEVEL, int(level)))
-    return sum(1 for current_level in range(2, level + 1) if current_level % 10 == 0)
-
-
 def target_median_level_growth_multiplier():
-    return (1 + TARGET_MEDIAN_LEVEL_HP_ATK_GROWTH_RATE) ** (MAX_CHARACTER_LEVEL - 1) * (
-        1 + DECADE_LEVEL_HP_ATK_GROWTH_RATE) ** decade_level_boost_count(MAX_CHARACTER_LEVEL)
+    return level_growth_multiplier(MAX_CHARACTER_LEVEL)
 
 
 def median_or_one(values):
@@ -1520,15 +1533,10 @@ def calculate_new_level_max_stat(original_base, original_max, max_stat_scale):
 
 def calculate_growth_stat_for_level(base_value, max_value, level):
     safe_base = max(1.0, float(base_value))
-    safe_max = max(safe_base, float(max_value))
     level = max(1, min(MAX_CHARACTER_LEVEL, int(level)))
-    if level <= 1 or abs(safe_max - safe_base) < 0.001:
+    if level <= 1:
         return safe_base
-    full_decade_boost_count = decade_level_boost_count(MAX_CHARACTER_LEVEL)
-    decade_boost_count = decade_level_boost_count(level)
-    regular_target = safe_max / safe_base / ((1 + DECADE_LEVEL_HP_ATK_GROWTH_RATE) ** full_decade_boost_count)
-    regular_multiplier = max(1.0, regular_target) ** (1 / max(1, MAX_CHARACTER_LEVEL - 1))
-    return safe_base * (regular_multiplier ** (level - 1)) * ((1 + DECADE_LEVEL_HP_ATK_GROWTH_RATE) ** decade_boost_count)
+    return safe_base * level_growth_multiplier(level)
 
 
 def hp_attribute_point_value_for_level(level):
@@ -1648,7 +1656,7 @@ def calculate_rating_score(
 def level_growth_multiplier(level):
     level = max(1, min(MAX_CHARACTER_LEVEL, int(level)))
     multiplier = (1 + TARGET_MEDIAN_LEVEL_HP_ATK_GROWTH_RATE) ** (level - 1)
-    multiplier *= (1 + DECADE_LEVEL_HP_ATK_GROWTH_RATE) ** decade_level_boost_count(level)
+    multiplier *= decade_growth_multiplier_for_level(level)
     return multiplier
 
 
@@ -5813,14 +5821,24 @@ def main():
         ("Support", "辅助", 0.52, 0.48),
     ]
     equipment_tiers = [1] + list(range(10, 100, 10))
+    equipment_base_budget_ratio = 0.90
 
-    def equipment_base_total_for_tier(tier):
-        normalized = max(1, tier)
-        return 18 + normalized * 3
+    def equipment_breakthrough_target_level(base_tier):
+        return 10 if base_tier <= 1 else min(90, base_tier + 10)
 
-    def equipment_base_values(profession_id, tier):
-        total = equipment_base_total_for_tier(tier)
-        hp_point_value = hp_attribute_point_value_for_level(tier)
+    def equipment_breakthrough_budget_points(base_tier):
+        level_one_attribute_points = 230.0
+        target_level = equipment_breakthrough_target_level(base_tier)
+        before_level = max(1, target_level - 1)
+        breakthrough_delta = level_growth_multiplier(target_level) - level_growth_multiplier(before_level)
+        return level_one_attribute_points * breakthrough_delta
+
+    def equipment_base_total_for_tier(base_tier):
+        return equipment_breakthrough_budget_points(base_tier) * equipment_base_budget_ratio / 6.0
+
+    def equipment_base_values(profession_id, base_tier):
+        total = equipment_base_total_for_tier(base_tier)
+        hp_point_value = hp_attribute_point_value_for_level(base_tier)
         for item in equipment_professions:
             if item[0] == profession_id:
                 hp_points = total * item[2]
@@ -5837,7 +5855,7 @@ def main():
         tier = equipment_display_tier(base_tier, quality_id)
         book_id = f"book_{profession_id.lower()}_t{tier}_{slot_id.lower()}_{quality_id.lower()}"
         upper = book_id.upper()
-        base_hp, base_atk = equipment_base_values(profession_id, tier)
+        base_hp, base_atk = equipment_base_values(profession_id, base_tier)
         sub_pool = ",".join(equipment_extra_stat_pool_by_profession.get(profession_id, equipment_extra_stat_pool_by_profession["Support"]))
         text_rows.append([f"TXT_{upper}_NAME", f"{tier}级{profession_name}{slot_name}", "", "装备名称"])
         text_rows.append([f"TXT_{upper}_DESC", f"{profession_name}职业通用的{tier}级{slot_name}装备，归属{base_tier}级目标装备段，穿齐目标等级段6件装备可满足突破条件。", "", "装备描述"])

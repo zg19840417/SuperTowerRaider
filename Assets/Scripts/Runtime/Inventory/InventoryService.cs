@@ -682,9 +682,9 @@ namespace SuperTower.Runtime.Inventory
                 return false;
             }
 
-            var allowedTier = Math.Max(ResolveCurrentEquipmentTier(character.Level), ResolveBreakthroughEquipmentTier(character.Level));
             return store.InscriptionBookById.TryGetValue(inscription.TemplateId, out var record)
-                && ResolveEquipmentRequirementTier(record) <= allowedTier;
+                && ResolveEquipmentTier(record) <= character.Level
+                && ResolveEquipmentRequirementTier(record) == ResolveCurrentEquipmentTier(character.Level);
         }
 
         public bool HasFullEquipmentTier(CharacterInstance character, int tier)
@@ -702,13 +702,35 @@ namespace SuperTower.Runtime.Inventory
                     || string.IsNullOrWhiteSpace(slot.TemplateId)
                     || !string.Equals(slot.FamilyId, character.Profession, StringComparison.Ordinal)
                     || !store.InscriptionBookById.TryGetValue(slot.TemplateId, out var record)
-                    || ResolveEquipmentRequirementTier(record) < tier)
+                    || ResolveEquipmentRequirementTier(record) != tier)
                 {
                     return false;
                 }
             }
 
             return true;
+        }
+
+        public void ClearEquippedEquipmentTier(PlayerRuntimeState state, CharacterInstance character, int tier)
+        {
+            if (state == null || character == null)
+            {
+                return;
+            }
+
+            character.EnsureInscriptionSlots();
+            foreach (var slot in character.InscriptionSlots)
+            {
+                if (slot == null
+                    || string.IsNullOrWhiteSpace(slot.TemplateId)
+                    || !store.InscriptionBookById.TryGetValue(slot.TemplateId, out var record)
+                    || ResolveEquipmentRequirementTier(record) != tier)
+                {
+                    continue;
+                }
+
+                ClearInscriptionSlot(slot);
+            }
         }
 
         public static int ResolveCurrentEquipmentTier(int characterLevel)
@@ -725,10 +747,15 @@ namespace SuperTower.Runtime.Inventory
         public static int ResolveBreakthroughEquipmentTier(int currentLevel)
         {
             var targetLevel = Math.Max(1, currentLevel) + 1;
-            return targetLevel % 10 == 0 ? Math.Min(90, targetLevel) : 0;
+            if (targetLevel % 10 != 0)
+            {
+                return 0;
+            }
+
+            return currentLevel < 10 ? 1 : Math.Min(90, (currentLevel / 10) * 10);
         }
 
-        private static int ResolveEquipmentTier(InscriptionBookRecord record)
+        public static int ResolveEquipmentTier(InscriptionBookRecord record)
         {
             if (record == null || !int.TryParse(record.Tier, out var tier))
             {

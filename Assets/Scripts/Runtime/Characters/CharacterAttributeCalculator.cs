@@ -8,8 +8,9 @@ namespace SuperTower.Runtime.Characters
     public sealed class CharacterAttributeCalculator
     {
         public const int MaxCharacterLevel = 99;
-        private const float PerLevelHpAtkGrowthRate = 0.03f;
-        private const float DecadeLevelHpAtkGrowthRate = 0.15f;
+        private const float PerLevelHpAtkGrowthRate = 0.02f;
+        private const float FirstDecadeLevelHpAtkGrowthRate = 0.50f;
+        private const float LastDecadeLevelHpAtkGrowthRate = 1.00f;
         public const float HpToAttributePointRatioLevel1 = 3.0f;
         public const float HpToAttributePointRatioMax = 6.0f;
         public const float RatingScoreScale = 0.0001f;
@@ -483,24 +484,28 @@ namespace SuperTower.Runtime.Characters
                 return safeBase;
             }
 
-            var decadeBoostCount = CountDecadeBoosts(level);
-            var growth = Math.Pow(1f + PerLevelHpAtkGrowthRate, level - 1f) * Math.Pow(1f + DecadeLevelHpAtkGrowthRate, decadeBoostCount);
+            var growth = Math.Pow(1f + PerLevelHpAtkGrowthRate, level - 1f) * CalculateDecadeGrowthMultiplier(level);
             return (float)(safeBase * growth);
         }
 
-        private static int CountDecadeBoosts(int level)
+        private static double CalculateDecadeGrowthMultiplier(int level)
         {
             var clampedLevel = Math.Max(1, Math.Min(MaxCharacterLevel, level));
-            var count = 0;
-            for (var currentLevel = 2; currentLevel <= clampedLevel; currentLevel++)
+            var multiplier = 1.0;
+            for (var currentLevel = 10; currentLevel <= clampedLevel; currentLevel += 10)
             {
-                if (currentLevel % 10 == 0)
-                {
-                    count++;
-                }
+                multiplier *= 1.0 + DecadeGrowthRateForLevel(currentLevel);
             }
 
-            return count;
+            return multiplier;
+        }
+
+        private static float DecadeGrowthRateForLevel(int targetLevel)
+        {
+            var clamped = Math.Max(10, Math.Min(90, targetLevel));
+            var progress = (clamped - 10f) / 80f;
+            return FirstDecadeLevelHpAtkGrowthRate
+                + (LastDecadeLevelHpAtkGrowthRate - FirstDecadeLevelHpAtkGrowthRate) * progress;
         }
 
         private static float ResolveSkillPower(SkillRecord skill, int level)
