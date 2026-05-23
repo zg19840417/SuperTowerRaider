@@ -11,7 +11,7 @@ namespace SuperTower.Runtime.UI
 
         private void BuildWorldMapModule(RectTransform parent, TowerStageRecord stage)
         {
-            var module = CreatePanel(parent, "WorldMapModule", new Color(0.065f, 0.095f, 0.070f, 1f));
+            var module = CreatePanel(parent, "WorldMapModule", new Color(0.15f, 0.11f, 0.065f, 1f));
             SetLayout(module, -1f, 0f, 1f, 1f);
             Stretch(module);
             module.gameObject.AddComponent<Mask>().showMaskGraphic = true;
@@ -25,8 +25,30 @@ namespace SuperTower.Runtime.UI
 
             BuildAutoTowerWorldMapBackground(mapContent);
             BuildAutoTowerWorldMapLockedFog(mapContent);
+            BuildAutoTowerWorldMapIdleWash(mapContent);
             BuildAutoTowerWorldMapTowerNodes(mapContent);
             BuildWorldMapAdventureDiaryHint(mapContent);
+        }
+
+        private void BuildAutoTowerWorldMapIdleWash(RectTransform parent)
+        {
+            var wash = CreatePanel(parent, "WorldMapIdleWash", new Color(0.86f, 0.70f, 0.43f, 0.15f));
+            Stretch(wash);
+            wash.GetComponent<Image>().raycastTarget = false;
+
+            var topShade = CreatePanel(parent, "WorldMapIdleTopShade", new Color(0.06f, 0.04f, 0.025f, 0.10f));
+            topShade.anchorMin = new Vector2(0f, 0.72f);
+            topShade.anchorMax = new Vector2(1f, 1f);
+            topShade.offsetMin = Vector2.zero;
+            topShade.offsetMax = Vector2.zero;
+            topShade.GetComponent<Image>().raycastTarget = false;
+
+            var bottomShade = CreatePanel(parent, "WorldMapIdleBottomShade", new Color(0.04f, 0.03f, 0.02f, 0.08f));
+            bottomShade.anchorMin = new Vector2(0f, 0f);
+            bottomShade.anchorMax = new Vector2(1f, 0.18f);
+            bottomShade.offsetMin = Vector2.zero;
+            bottomShade.offsetMax = Vector2.zero;
+            bottomShade.GetComponent<Image>().raycastTarget = false;
         }
 
         private void BuildWorldMapAdventureDiaryHint(RectTransform parent)

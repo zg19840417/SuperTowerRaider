@@ -96,15 +96,15 @@ namespace SuperTower.Runtime.UI
 
             ClearTopBattleNotice();
 
-            var notice = CreatePanel(noticeParent, "TopBattleNotice", new Color(0.035f, 0.025f, 0.018f, 0.86f));
+            var notice = CreatePanel(noticeParent, "TopBattleNotice", new Color(0.37f, 0.25f, 0.13f, 0.84f));
             topBattleNotice = notice;
-            ApplyBattleCardShape(notice, new Color(0.035f, 0.025f, 0.018f, 0.86f));
+            ApplyBattleCardShape(notice, new Color(0.52f, 0.37f, 0.18f, 0.82f));
             var noticeImage = notice.GetComponent<Image>();
             noticeImage.raycastTarget = false;
             notice.anchorMin = planeBattleHudRoot != null ? new Vector2(0f, 0.04f) : new Vector2(0.18f, 0.12f);
             notice.anchorMax = planeBattleHudRoot != null ? new Vector2(1f, 0.96f) : new Vector2(0.82f, 0.88f);
-            notice.offsetMin = planeBattleHudRoot != null ? new Vector2(8f, 0f) : Vector2.zero;
-            notice.offsetMax = planeBattleHudRoot != null ? new Vector2(-8f, 0f) : Vector2.zero;
+            notice.offsetMin = planeBattleHudRoot != null ? new Vector2(20f, 2f) : Vector2.zero;
+            notice.offsetMax = planeBattleHudRoot != null ? new Vector2(-20f, -2f) : Vector2.zero;
             notice.SetAsLastSibling();
             var layoutElement = notice.gameObject.AddComponent<LayoutElement>();
             layoutElement.ignoreLayout = true;
@@ -116,28 +116,34 @@ namespace SuperTower.Runtime.UI
             if (planeBattleHudRoot != null)
             {
                 var hasRewards = HasHudRewards(rewards);
-                var text = AddCompactText(notice, message, 27, FontStyle.Bold, TextColor, TextAnchor.MiddleLeft);
+                var paperTint = CreatePanel(notice, "TopBattleNoticePaperTint", new Color(0.90f, 0.66f, 0.34f, 0.14f));
+                Stretch(paperTint);
+                paperTint.GetComponent<Image>().raycastTarget = false;
+
+                var text = AddCompactText(notice, message, 25, FontStyle.Bold, TextColor, TextAnchor.MiddleLeft);
                 text.raycastTarget = false;
-                text.rectTransform.anchorMin = new Vector2(0.04f, 0.10f);
-                text.rectTransform.anchorMax = hasRewards ? new Vector2(0.66f, 0.90f) : new Vector2(0.96f, 0.90f);
+                text.rectTransform.anchorMin = new Vector2(0.045f, 0.12f);
+                text.rectTransform.anchorMax = hasRewards ? new Vector2(0.64f, 0.88f) : new Vector2(0.955f, 0.88f);
                 text.rectTransform.offsetMin = Vector2.zero;
                 text.rectTransform.offsetMax = Vector2.zero;
                 text.horizontalOverflow = HorizontalWrapMode.Overflow;
                 text.verticalOverflow = VerticalWrapMode.Truncate;
                 text.resizeTextForBestFit = true;
                 text.resizeTextMinSize = 20;
-                text.resizeTextMaxSize = 27;
+                text.resizeTextMaxSize = 25;
                 AddTextOutline(text);
 
                 if (hasRewards)
                 {
-                    var rewardRoot = CreateContainer(notice, "TopBattleNoticeRewards");
-                    rewardRoot.anchorMin = new Vector2(0.66f, 0.10f);
-                    rewardRoot.anchorMax = new Vector2(0.96f, 0.90f);
+                    var rewardRoot = CreatePanel(notice, "TopBattleNoticeRewards", new Color(0.12f, 0.075f, 0.04f, 0.30f));
+                    rewardRoot.anchorMin = new Vector2(0.66f, 0.16f);
+                    rewardRoot.anchorMax = new Vector2(0.955f, 0.84f);
                     rewardRoot.offsetMin = Vector2.zero;
                     rewardRoot.offsetMax = Vector2.zero;
+                    ApplyBattleCardShape(rewardRoot, new Color(0.24f, 0.15f, 0.07f, 0.34f));
+                    rewardRoot.GetComponent<Image>().raycastTarget = false;
                     var rewardLayout = rewardRoot.gameObject.AddComponent<HorizontalLayoutGroup>();
-                    rewardLayout.padding = new RectOffset(0, 0, 0, 0);
+                    rewardLayout.padding = new RectOffset(8, 8, 3, 3);
                     rewardLayout.spacing = 10f;
                     rewardLayout.childAlignment = TextAnchor.MiddleRight;
                     rewardLayout.childControlHeight = true;

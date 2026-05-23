@@ -3834,6 +3834,7 @@ namespace SuperTower.Runtime.UI
             SetLayout(buttonRect, -1f, -1f, 1f, 1f);
             var image = AddImage(buttonObject, isActive ? AccentColor : CardColor);
             ApplyPixelButtonSkin(buttonRect, image, isActive ? PixelButtonStyle.Primary : PixelButtonStyle.Secondary, PixelButtonSurface.Navigation);
+            image.color = isActive ? Color.white : new Color(0.78f, 0.72f, 0.60f, 0.84f);
             var button = buttonObject.GetComponent<Button>();
             button.targetGraphic = buttonObject.GetComponent<Image>();
             AddButtonClick(button, onClick);
@@ -3849,6 +3850,7 @@ namespace SuperTower.Runtime.UI
             if (icon != null)
             {
                 icon.preserveAspect = true;
+                icon.color = isActive ? Color.white : new Color(0.82f, 0.78f, 0.66f, 0.78f);
             }
 
             if (isActive)
