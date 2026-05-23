@@ -917,7 +917,7 @@ namespace SuperTower.Runtime.UI
                 return 3;
             }
 
-            if (current == 5 && IsTutorialCharacterAtLeastLevel("char_sw_wind_vagabond", 3))
+            if (current == 5 && IsTutorialCharacterAtLeastLevel("char_sw_wind_vagabond", TutorialTargetLevel(current)))
             {
                 return 6;
             }
@@ -937,7 +937,7 @@ namespace SuperTower.Runtime.UI
                 return 9;
             }
 
-            if (current == 10 && IsTutorialCharacterAtLeastLevel("char_sw_water_howl", 3))
+            if (current == 10 && IsTutorialCharacterAtLeastLevel("char_sw_water_howl", TutorialTargetLevel(current)))
             {
                 return 11;
             }
@@ -957,7 +957,7 @@ namespace SuperTower.Runtime.UI
                 return 14;
             }
 
-            if (current == 15 && IsTutorialCharacterAtLeastLevel("char_sw_fire_hellhound", 3))
+            if (current == 15 && IsTutorialCharacterAtLeastLevel("char_sw_fire_hellhound", TutorialTargetLevel(current)))
             {
                 return 16;
             }
@@ -977,7 +977,7 @@ namespace SuperTower.Runtime.UI
                 return 19;
             }
 
-            if (current == 20 && IsTutorialCharacterAtLeastLevel("char_sw_fire_warbear", 3))
+            if (current == 20 && IsTutorialCharacterAtLeastLevel("char_sw_fire_warbear", TutorialTargetLevel(current)))
             {
                 return 21;
             }
@@ -997,7 +997,7 @@ namespace SuperTower.Runtime.UI
                 return 27;
             }
 
-            if (current == 30 && IsTutorialCharacterAtLeastLevel("char_sw_wind_vagabond", 9))
+            if (current == 30 && IsTutorialCharacterAtLeastLevel("char_sw_wind_vagabond", TutorialTargetLevel(current)))
             {
                 return 31;
             }
@@ -1017,7 +1017,7 @@ namespace SuperTower.Runtime.UI
                 return 34;
             }
 
-            if (current == 35 && IsTutorialCharacterAtLeastLevel("char_sw_wind_imp", 3))
+            if (current == 35 && IsTutorialCharacterAtLeastLevel("char_sw_wind_imp", TutorialTargetLevel(current)))
             {
                 return 36;
             }
@@ -2011,7 +2011,7 @@ namespace SuperTower.Runtime.UI
                 case 15:
                 case 20:
                 case 35:
-                    return 3;
+                    return 5;
                 case 30:
                     return 9;
                 default:
