@@ -18,7 +18,6 @@
 | 数据主链路 | `scan_mojibake.py` | 定位玩家可见文本乱码源头。 | 当前可用 |
 | UI 健康检查 | `check_game_ui_root_growth.py` | 检查 `GameUiRoot.cs` 是否继续膨胀。 | 当前可用 |
 | 数值审计 | `audit_tower_balance.py` | 审计自动挂机塔数值、奖励和装备掉落预期。 | 当前审计 |
-| 数值审计 | `audit_character_balance.py` | 审计角色属性成长和评分口径。 | 当前审计 |
 | 数值审计 | `audit_skill_balance.py` | 审计技能倍率和效果强度。 | 当前审计 |
 | 数值审计 | `audit_available_skill_decomposition.py` / `audit_r_skill_decomposition.py` / `audit_original_skill_replication.py` | 审计原作技能拆分和复刻参考。 | 当前审计，结果需人工判断 |
 | 数值审计 | `summarize_character_battle_audit.py` | 汇总角色战斗审计 CSV。 | 辅助审计 |
