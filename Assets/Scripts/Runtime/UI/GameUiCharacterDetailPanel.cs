@@ -1802,10 +1802,56 @@ namespace SuperTower.Runtime.UI
 
             if (string.IsNullOrWhiteSpace(inscriptionBookId))
             {
+                AddEmptyInscriptionSlotPlaceholder(slot, slotType);
                 return;
             }
 
             AddDetailGridCellIcon(slot, ResolveInscriptionIconKey(inscriptionBookId));
+        }
+
+        private void AddEmptyInscriptionSlotPlaceholder(RectTransform parent, string slotType)
+        {
+            if (parent == null)
+            {
+                return;
+            }
+
+            var back = CreatePanel(parent, "EmptyInscriptionSlotPartBack", new Color(0.018f, 0.014f, 0.010f, 0.58f));
+            back.anchorMin = new Vector2(0.50f, 0.50f);
+            back.anchorMax = new Vector2(0.50f, 0.50f);
+            back.pivot = new Vector2(0.50f, 0.50f);
+            back.sizeDelta = new Vector2(58f, 58f);
+            var backImage = back.GetComponent<Image>();
+            backImage.sprite = GetPixelButtonBodySprite();
+            backImage.type = Image.Type.Sliced;
+            backImage.raycastTarget = false;
+
+            var icon = AddIconImage(back, ResolveInscriptionSlotPartIconKey(slotType), 40f);
+            if (icon != null)
+            {
+                icon.color = new Color(0f, 0f, 0f, 0.72f);
+            }
+        }
+
+        private static string ResolveInscriptionSlotPartIconKey(string slotType)
+        {
+            switch (slotType)
+            {
+                case "Weapon":
+                    return "part_weapon";
+                case "Top":
+                    return "part_armor";
+                case "Bottom":
+                    return "part_leggings";
+                case "Shoes":
+                    return "part_boots";
+                case "Hands":
+                    return "part_bracer";
+                case "Accessory":
+                    return "part_necklace";
+                default:
+                    return "part_talisman";
+            }
         }
 
         private void HandleInscriptionSlotClick(CharacterInstance character, int slotIndex, bool activated)
