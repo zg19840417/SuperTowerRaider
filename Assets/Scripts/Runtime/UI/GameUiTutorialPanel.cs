@@ -555,14 +555,13 @@ namespace SuperTower.Runtime.UI
             switch (GetTutorialAction(step).Kind)
             {
                 case TutorialActionKind.SelectCharacter:
-                    SelectTutorialCharacter(TutorialCharacterModelId(step), false);
-                    break;
+                case TutorialActionKind.SelectBattleCharacter:
+                    return;
                 case TutorialActionKind.UpgradeCharacter:
                 case TutorialActionKind.EquipInscription:
                 case TutorialActionKind.OpenInscriptionSlotPicker:
                 case TutorialActionKind.SelectInscriptionCandidate:
                 case TutorialActionKind.ConfirmInscriptionEquip:
-                case TutorialActionKind.SelectBattleCharacter:
                     SelectTutorialBattleCharacter(TutorialCharacterModelId(step), false);
                     break;
                 case TutorialActionKind.MoveCharacterToFrontMiddle:
