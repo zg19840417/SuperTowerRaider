@@ -1695,6 +1695,17 @@ namespace SuperTower.Runtime.UI
                         false,
                         true);
                 case 9:
+                    if (!IsStageBossCleared(2))
+                    {
+                        return new TutorialAction(
+                            TutorialActionKind.ContinueBattle,
+                            TutorialFreeTapAnchorMin,
+                            TutorialFreeTapAnchorMax,
+                            "TXT_TUTORIAL_STEP_009_ELEMENT",
+                            true,
+                            false);
+                    }
+
                     return new TutorialAction(
                         TutorialActionKind.SelectBattleCharacter,
                         TutorialBattleCharacterAnchorMin,
@@ -2068,6 +2079,7 @@ namespace SuperTower.Runtime.UI
                 case 7:
                     return !IsFirstStageBossCleared();
                 case 9:
+                    return runtime.State.CurrentStage < 2;
                 case 11:
                 case 12:
                     return !IsStageBossCleared(2);
@@ -2184,6 +2196,11 @@ namespace SuperTower.Runtime.UI
             if (IsTutorialFullyUnlocked() || runtime == null || runtime.State == null || hiddenTutorialStep != step)
             {
                 return false;
+            }
+
+            if (step == 9 && runtime.State.CurrentStage == 2 && !IsStageBossCleared(2))
+            {
+                return true;
             }
 
             return runtime.State.CurrentStage == hiddenTutorialStage
