@@ -118,7 +118,7 @@ namespace SuperTower.Runtime.UI
             }
             displayRound = 0;
             RefreshAutoTowerUi();
-            yield return new WaitForSeconds(GetScaledTowerWaitSeconds(TowerTravelSeconds));
+            yield return WaitAfterBattleUnlessTutorialActive();
         }
     }
 }

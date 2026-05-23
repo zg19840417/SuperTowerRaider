@@ -4885,6 +4885,7 @@ namespace SuperTower.Runtime.UI
             towerBottomDefaultContent = EnableMainWorldMap
                 ? TowerBottomDefaultContent.WorldMap
                 : TowerBottomDefaultContent.Empty;
+            ClearBattleCharacterDetailForBattleTransition();
             ClearPersistentCorpseLootDrops();
             CaptureBattleHpSnapshot(run.Battle);
             ResetBattleRuntimeStats(run.Battle);
@@ -4972,12 +4973,22 @@ namespace SuperTower.Runtime.UI
             displayRound = 0;
             RefreshAutoTowerUi();
 
-            yield return new WaitForSeconds(GetScaledTowerWaitSeconds(TowerTravelSeconds));
+            yield return WaitAfterBattleUnlessTutorialActive();
 
             if (showBossResult)
             {
                 RefreshAutoTowerUi();
             }
+        }
+
+        private IEnumerator WaitAfterBattleUnlessTutorialActive()
+        {
+            if (IsTutorialOverlayActive())
+            {
+                yield break;
+            }
+
+            yield return new WaitForSeconds(GetScaledTowerWaitSeconds(TowerTravelSeconds));
         }
 
         private void Update()
@@ -5093,6 +5104,8 @@ namespace SuperTower.Runtime.UI
                 var start = enemy.Root.anchoredPosition;
                 startPositions[enemy] = start;
                 enemy.Root.anchoredPosition = start + new Vector2(EnemyBattleEntryOffsetX, 0f);
+                enemy.Root.gameObject.SetActive(true);
+                SetEnemyEntryExternalBarsVisible(enemy, false);
             }
 
             var totalSeconds = EnemyBattleEntrySeconds + EnemyBattleEntryStaggerSeconds * Math.Max(0, enemies.Count - 1);
@@ -5121,9 +5134,21 @@ namespace SuperTower.Runtime.UI
             {
                 if (pair.Key != null && pair.Key.Root != null)
                 {
+                    pair.Key.Root.gameObject.SetActive(true);
                     pair.Key.Root.anchoredPosition = pair.Value;
+                    SetEnemyEntryExternalBarsVisible(pair.Key, true);
                 }
             }
+        }
+
+        private static void SetEnemyEntryExternalBarsVisible(BattleUnitView view, bool visible)
+        {
+            if (view == null || view.ExternalBarRoot == null)
+            {
+                return;
+            }
+
+            view.ExternalBarRoot.gameObject.SetActive(visible);
         }
 
         private Dictionary<BattleUnitView, Vector2> HideEnemiesAtBattleEntryStart()
@@ -5144,6 +5169,8 @@ namespace SuperTower.Runtime.UI
                 var start = view.Root.anchoredPosition;
                 hidden[view] = start;
                 view.Root.anchoredPosition = start + new Vector2(EnemyBattleEntryOffsetX, 0f);
+                view.Root.gameObject.SetActive(false);
+                SetEnemyEntryExternalBarsVisible(view, false);
             }
 
             return hidden;
@@ -5160,7 +5187,9 @@ namespace SuperTower.Runtime.UI
             {
                 if (pair.Key != null && pair.Key.Root != null)
                 {
+                    pair.Key.Root.gameObject.SetActive(true);
                     pair.Key.Root.anchoredPosition = pair.Value;
+                    SetEnemyEntryExternalBarsVisible(pair.Key, false);
                 }
             }
         }
@@ -8921,6 +8950,7 @@ namespace SuperTower.Runtime.UI
             public Vector3 RestingAnimationScale;
             public RectTransform MotionFollowerRoot;
             public RectTransform StatusBar;
+            public RectTransform ExternalBarRoot;
             public readonly List<BattleStatusIcon> StatusIcons = new List<BattleStatusIcon>();
             public RectTransform Fill;
             public RectTransform DelayFill;
@@ -8933,6 +8963,7 @@ namespace SuperTower.Runtime.UI
 
         private sealed class PlaneBattleBarRefs
         {
+            public RectTransform Root;
             public RectTransform Fill;
             public RectTransform DelayFill;
             public RectTransform ActionGaugeFill;

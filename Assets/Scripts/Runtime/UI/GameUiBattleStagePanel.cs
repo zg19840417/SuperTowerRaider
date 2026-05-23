@@ -1242,6 +1242,7 @@ namespace SuperTower.Runtime.UI
 
             return new PlaneBattleBarRefs
             {
+                Root = segment,
                 Fill = fill,
                 DelayFill = delayFill,
                 ActionGaugeFill = gaugeFill,
@@ -1377,6 +1378,7 @@ namespace SuperTower.Runtime.UI
                 RestingAnimationScale = pawn.localScale,
                 MotionFollowerRoot = externalBars == null ? root : null,
                 StatusBar = statusBar,
+                ExternalBarRoot = externalBars == null ? null : externalBars.Root,
                 Fill = fill,
                 DelayFill = delayFill,
                 ActionGaugeFill = actionGaugeFill,

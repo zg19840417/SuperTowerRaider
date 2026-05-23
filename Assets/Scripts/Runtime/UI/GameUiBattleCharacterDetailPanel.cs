@@ -304,6 +304,19 @@ namespace SuperTower.Runtime.UI
             }
         }
 
+        private void ClearBattleCharacterDetailForBattleTransition()
+        {
+            selectedBattleDetailUnitId = string.Empty;
+            ClearSelectedCharacterDetailInfo();
+            if (battleCharacterDetailPanel == null)
+            {
+                return;
+            }
+
+            Destroy(battleCharacterDetailPanel.gameObject);
+            battleCharacterDetailPanel = null;
+        }
+
     }
 }
 
