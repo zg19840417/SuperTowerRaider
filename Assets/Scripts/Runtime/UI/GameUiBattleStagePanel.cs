@@ -67,10 +67,31 @@ namespace SuperTower.Runtime.UI
 
         private void BuildBattleBottomHud(RectTransform parent, TowerStageRecord stage)
         {
+            BuildBattleStageFooterShade(parent);
             BuildBattleRouteLabel(parent, stage);
             BuildBattleProgressChain(parent, stage);
             BuildBattleTimerLabel(parent);
             BuildBattleCornerTags(parent);
+        }
+
+        private void BuildBattleStageFooterShade(RectTransform parent)
+        {
+            var shade = CreatePanel(parent, "BattleStageFooterShade", new Color(0.055f, 0.035f, 0.020f, 0.58f));
+            shade.GetComponent<Image>().raycastTarget = false;
+            shade.anchorMin = new Vector2(0f, 0f);
+            shade.anchorMax = new Vector2(1f, 0.12f);
+            shade.offsetMin = Vector2.zero;
+            shade.offsetMax = Vector2.zero;
+            var layoutElement = shade.gameObject.AddComponent<LayoutElement>();
+            layoutElement.ignoreLayout = true;
+
+            var trim = CreatePanel(shade, "BattleStageFooterTrim", new Color(0.88f, 0.60f, 0.25f, 0.38f));
+            trim.GetComponent<Image>().raycastTarget = false;
+            trim.anchorMin = new Vector2(0f, 1f);
+            trim.anchorMax = new Vector2(1f, 1f);
+            trim.pivot = new Vector2(0.5f, 1f);
+            trim.anchoredPosition = Vector2.zero;
+            trim.sizeDelta = new Vector2(0f, 4f);
         }
 
         private void UpdateNextTowerStageHintTimer()
