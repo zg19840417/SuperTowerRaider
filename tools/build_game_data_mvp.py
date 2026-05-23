@@ -98,9 +98,9 @@ SKILL_BUDGET_AUDIT_LEVELS = (1, 3, 5, 10, 99)
 SKILL_BUDGET_STARTER_CORE_IDS = {
     "char_sw_wind_vagabond",
     "char_sw_fire_hellhound",
-    "char_sw_wind_pixie",
-    "char_sw_water_warbear",
-    "char_sw_water_imp",
+    "char_sw_water_howl",
+    "char_sw_fire_warbear",
+    "char_sw_wind_imp",
 }
 ATTRIBUTE_BALANCE = {
     "hp_attribute_point_value_level_max": HP_ATTRIBUTE_POINT_VALUE_LEVEL_MAX,
@@ -1809,27 +1809,25 @@ def main_tower_enemy_level(stage, unit_index):
     unit_index = max(0, min(4, int(unit_index or 0)))
     early_levels = {
         1: [1],
-        2: [1, 1],
-        3: [1, 1, 2],
-        4: [1, 2, 2],
-        5: [2, 2, 2],
-        6: [2, 2, 2, 2],
-        7: [3, 2, 2, 2],
-        8: [3, 3, 2, 2],
-        9: [3, 3, 3, 2],
-        10: [3, 3, 3, 3],
-        11: [3, 3, 3, 3, 3],
-        12: [4, 3, 3, 3, 3],
-        13: [4, 4, 3, 3, 3],
-        14: [4, 4, 4, 3, 3],
-        15: [4, 4, 4, 4, 3],
-        16: [4, 4, 4, 4, 4],
+        2: [2, 2],
+        3: [2, 2, 2],
+        4: [3, 3, 3],
+        5: [4, 4, 4],
+        6: [4, 4, 4, 4],
+        7: [5, 5, 5, 5],
+        8: [5, 5, 5, 5, 5],
+        9: [6, 6, 6, 6, 6],
+        10: [7, 7, 7, 7, 7],
+        11: [8, 8, 8, 8, 8],
+        12: [9, 9, 9, 9, 9],
+        13: [10, 10, 10, 10, 10],
+        14: [11, 11, 11, 11, 11],
     }.get(stage)
     if early_levels and unit_index < len(early_levels):
         return early_levels[unit_index]
-    levels = [4, 4, 4, 4, 4]
+    levels = [11, 11, 11, 11, 11]
     priority = [0, 1, 2, 3, 4]
-    for _ in range(stage - 16):
+    for _ in range(stage - 14):
         candidates = [slot for slot in priority if levels[slot] < MAX_TOWER_ENEMY_LEVEL]
         if not candidates:
             break
@@ -7796,21 +7794,19 @@ def main():
 
     early_tower_stage_plan = {
         1: {"count": 2, "levels": [1]},
-        2: {"count": 2, "levels": [1, 1]},
-        3: {"count": 2, "levels": [1, 1, 2]},
-        4: {"count": 2, "levels": [1, 2, 2]},
-        5: {"count": 3, "levels": [2, 2, 2]},
-        6: {"count": 3, "levels": [2, 2, 2, 2]},
-        7: {"count": 3, "levels": [3, 2, 2, 2]},
-        8: {"count": 3, "levels": [3, 3, 2, 2]},
-        9: {"count": 3, "levels": [3, 3, 3, 2]},
-        10: {"count": 4, "levels": [3, 3, 3, 3]},
-        11: {"count": 4, "levels": [3, 3, 3, 3, 3]},
-        12: {"count": 4, "levels": [4, 3, 3, 3, 3]},
-        13: {"count": 4, "levels": [4, 4, 3, 3, 3]},
-        14: {"count": 4, "levels": [4, 4, 4, 3, 3]},
-        15: {"count": 4, "levels": [4, 4, 4, 4, 3]},
-        16: {"count": 4, "levels": [4, 4, 4, 4, 4]},
+        2: {"count": 2, "levels": [2, 2]},
+        3: {"count": 2, "levels": [2, 2, 2]},
+        4: {"count": 2, "levels": [3, 3, 3]},
+        5: {"count": 2, "levels": [4, 4, 4]},
+        6: {"count": 2, "levels": [4, 4, 4, 4]},
+        7: {"count": 3, "levels": [5, 5, 5, 5]},
+        8: {"count": 3, "levels": [5, 5, 5, 5, 5]},
+        9: {"count": 3, "levels": [6, 6, 6, 6, 6]},
+        10: {"count": 3, "levels": [7, 7, 7, 7, 7]},
+        11: {"count": 3, "levels": [8, 8, 8, 8, 8]},
+        12: {"count": 3, "levels": [9, 9, 9, 9, 9]},
+        13: {"count": 4, "levels": [10, 10, 10, 10, 10]},
+        14: {"count": 4, "levels": [11, 11, 11, 11, 11]},
     }
 
     def tower_substage_count(stage):
