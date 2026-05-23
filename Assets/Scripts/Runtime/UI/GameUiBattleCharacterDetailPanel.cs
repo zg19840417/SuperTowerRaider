@@ -293,6 +293,9 @@ namespace SuperTower.Runtime.UI
             battleCharacterDetailPanel = null;
             if (battleStatsPanelHost != null && activePanel == MainPanel.Tower)
             {
+                towerBottomDefaultContent = EnableMainWorldMap
+                    ? TowerBottomDefaultContent.WorldMap
+                    : TowerBottomDefaultContent.Empty;
                 ClearChildren(battleStatsPanelHost);
                 if (ShouldShowTowerBottomWorldMap())
                 {
