@@ -104,7 +104,7 @@ namespace SuperTower.Runtime.UI
 
             var bubbleSize = new Vector2(TutorialBubbleWidth, EstimateTutorialBubbleHeight(displayText));
             var panelAnchor = ResolveTutorialPanelAnchor(action.Kind, step, tapAnchorMin, tapAnchorMax, bubbleSize);
-            var mirrorBubble = ShouldMirrorTutorialBubble(tapAnchorMin, tapAnchorMax);
+            var npcOnRight = ShouldPlaceTutorialNpcOnRight(tapAnchorMin, tapAnchorMax);
             var panelHost = CreateContainer(overlay, "TutorialTipHost");
             panelHost.anchorMin = panelAnchor;
             panelHost.anchorMax = panelAnchor;
@@ -121,9 +121,9 @@ namespace SuperTower.Runtime.UI
             panelImage.color = TutorialBubbleColor;
             panelImage.raycastTarget = false;
             BuildTutorialBubbleFrame(panel);
-            BuildTutorialSpeechTail(panel, mirrorBubble);
+            BuildTutorialSpeechTail(panel, npcOnRight);
 
-            BuildTutorialNpcPortrait(overlay, panelAnchor, bubbleSize, mirrorBubble);
+            BuildTutorialNpcPortrait(overlay, panelAnchor, bubbleSize, npcOnRight);
             target.SetAsLastSibling();
             handHost.SetAsLastSibling();
             if (unlockAllHotZone != null)
@@ -178,7 +178,7 @@ namespace SuperTower.Runtime.UI
 
             var bubbleSize = new Vector2(TutorialBubbleWidth, EstimateTutorialBubbleHeight(displayText));
             var panelAnchor = ResolveTutorialPanelAnchor(action.Kind, step, tapAnchorMin, tapAnchorMax, bubbleSize);
-            var mirrorBubble = ShouldMirrorTutorialBubble(tapAnchorMin, tapAnchorMax);
+            var npcOnRight = ShouldPlaceTutorialNpcOnRight(tapAnchorMin, tapAnchorMax);
             var panelHost = CreateContainer(overlay, "TutorialTipHost");
             panelHost.anchorMin = panelAnchor;
             panelHost.anchorMax = panelAnchor;
@@ -195,9 +195,9 @@ namespace SuperTower.Runtime.UI
             panelImage.color = TutorialBubbleColor;
             panelImage.raycastTarget = false;
             BuildTutorialBubbleFrame(panel);
-            BuildTutorialSpeechTail(panel, mirrorBubble);
+            BuildTutorialSpeechTail(panel, npcOnRight);
 
-            BuildTutorialNpcPortrait(overlay, panelAnchor, bubbleSize, mirrorBubble);
+            BuildTutorialNpcPortrait(overlay, panelAnchor, bubbleSize, npcOnRight);
             target.SetAsLastSibling();
             handHost.SetAsLastSibling();
 
@@ -822,7 +822,7 @@ namespace SuperTower.Runtime.UI
             darkEdge.SetAsFirstSibling();
         }
 
-        private void BuildTutorialSpeechTail(RectTransform panel, bool mirror)
+        private void BuildTutorialSpeechTail(RectTransform panel, bool npcOnRight)
         {
             if (panel == null)
             {
@@ -830,9 +830,9 @@ namespace SuperTower.Runtime.UI
             }
 
             var border = CreatePanel(panel, "TutorialTipTail", TutorialBubbleBorderColor);
-            var tailX = mirror ? 1f : 0f;
-            var borderOffsetX = mirror ? 3f : -3f;
-            var fillOffsetX = mirror ? 2f : -2f;
+            var tailX = npcOnRight ? 1f : 0f;
+            var borderOffsetX = npcOnRight ? 3f : -3f;
+            var fillOffsetX = npcOnRight ? 2f : -2f;
             border.anchorMin = new Vector2(tailX, 0.5f);
             border.anchorMax = new Vector2(tailX, 0.5f);
             border.pivot = new Vector2(0.5f, 0.5f);
@@ -857,7 +857,7 @@ namespace SuperTower.Runtime.UI
             image.raycastTarget = false;
         }
 
-        private void BuildTutorialNpcPortrait(RectTransform overlay, Vector2 panelAnchor, Vector2 bubbleSize, bool mirror)
+        private void BuildTutorialNpcPortrait(RectTransform overlay, Vector2 panelAnchor, Vector2 bubbleSize, bool npcOnRight)
         {
             if (overlay == null)
             {
@@ -865,10 +865,10 @@ namespace SuperTower.Runtime.UI
             }
 
             var frame = CreateContainer(overlay, "TutorialNpcPortrait");
-            var npcAnchor = ResolveTutorialNpcAnchor(panelAnchor, bubbleSize, mirror);
+            var npcAnchor = ResolveTutorialNpcAnchor(panelAnchor, bubbleSize, npcOnRight);
             frame.anchorMin = npcAnchor;
             frame.anchorMax = npcAnchor;
-            frame.pivot = new Vector2(mirror ? 1f : 0f, 0.5f);
+            frame.pivot = new Vector2(npcOnRight ? 1f : 0f, 0.5f);
             frame.sizeDelta = new Vector2(TutorialNpcSpriteSize, TutorialNpcSpriteSize);
             frame.anchoredPosition = Vector2.zero;
             frame.SetAsLastSibling();
@@ -887,7 +887,7 @@ namespace SuperTower.Runtime.UI
                 image.sprite = sprite;
                 image.preserveAspect = true;
                 image.raycastTarget = false;
-                imageRect.localScale = new Vector3(mirror ? -1f : 1f, 1f, 1f);
+                imageRect.localScale = new Vector3(npcOnRight ? -1f : 1f, 1f, 1f);
             }
             else
             {
@@ -3006,22 +3006,22 @@ namespace SuperTower.Runtime.UI
             return anchor;
         }
 
-        private static bool ShouldMirrorTutorialBubble(Vector2 targetMin, Vector2 targetMax)
+        private static bool ShouldPlaceTutorialNpcOnRight(Vector2 targetMin, Vector2 targetMax)
         {
             var targetCenterX = (targetMin.x + targetMax.x) * 0.5f;
-            return targetCenterX < 0.5f || targetCenterX > 0.58f;
+            return targetCenterX < 0.5f;
         }
 
-        private static Vector2 ResolveTutorialNpcAnchor(Vector2 panelAnchor, Vector2 bubbleSize, bool mirror)
+        private static Vector2 ResolveTutorialNpcAnchor(Vector2 panelAnchor, Vector2 bubbleSize, bool npcOnRight)
         {
             var halfWidth = TutorialBubbleAnchorWidth(bubbleSize) * 0.5f;
             var npcWidth = TutorialNpcSpriteSize / TutorialReferenceScreenWidth;
             var npcHalfHeight = TutorialNpcSpriteSize / TutorialReferenceScreenHeight * 0.5f;
-            var anchor = mirror
+            var anchor = npcOnRight
                 ? new Vector2(panelAnchor.x + halfWidth + npcWidth * 0.86f, panelAnchor.y)
                 : new Vector2(panelAnchor.x - halfWidth - npcWidth * 0.86f, panelAnchor.y);
 
-            anchor.x = mirror
+            anchor.x = npcOnRight
                 ? Mathf.Clamp(anchor.x, npcWidth + 0.02f, 0.98f)
                 : Mathf.Clamp(anchor.x, 0.02f, 1f - npcWidth - 0.02f);
             anchor.y = Mathf.Clamp(anchor.y, npcHalfHeight + 0.02f, 1f - npcHalfHeight - 0.02f);
@@ -3030,9 +3030,9 @@ namespace SuperTower.Runtime.UI
 
         private static Vector2 ReserveTutorialNpcSpace(Vector2 anchor, Vector2 targetMin, Vector2 targetMax, float halfWidth)
         {
-            var mirror = ShouldMirrorTutorialBubble(targetMin, targetMax);
+            var npcOnRight = ShouldPlaceTutorialNpcOnRight(targetMin, targetMax);
             var npcWidth = TutorialNpcSpriteSize / TutorialReferenceScreenWidth;
-            if (mirror)
+            if (npcOnRight)
             {
                 anchor.x = Mathf.Min(anchor.x, 1f - halfWidth - npcWidth - 0.02f);
             }
