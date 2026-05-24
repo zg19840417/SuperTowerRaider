@@ -76,22 +76,22 @@ namespace SuperTower.Runtime.UI
 
         private void BuildBattleStageFooterShade(RectTransform parent)
         {
-            var shade = CreatePanel(parent, "BattleStageFooterShade", new Color(0.055f, 0.035f, 0.020f, 0.58f));
+            var shade = CreatePanel(parent, "BattleStageFooterShade", new Color(0.055f, 0.035f, 0.020f, 0.42f));
             shade.GetComponent<Image>().raycastTarget = false;
             shade.anchorMin = new Vector2(0f, 0f);
-            shade.anchorMax = new Vector2(1f, 0.12f);
+            shade.anchorMax = new Vector2(1f, 0.10f);
             shade.offsetMin = Vector2.zero;
             shade.offsetMax = Vector2.zero;
             var layoutElement = shade.gameObject.AddComponent<LayoutElement>();
             layoutElement.ignoreLayout = true;
 
-            var trim = CreatePanel(shade, "BattleStageFooterTrim", new Color(0.88f, 0.60f, 0.25f, 0.38f));
+            var trim = CreatePanel(shade, "BattleStageFooterTrim", new Color(0.88f, 0.60f, 0.25f, 0.26f));
             trim.GetComponent<Image>().raycastTarget = false;
             trim.anchorMin = new Vector2(0f, 1f);
             trim.anchorMax = new Vector2(1f, 1f);
             trim.pivot = new Vector2(0.5f, 1f);
             trim.anchoredPosition = Vector2.zero;
-            trim.sizeDelta = new Vector2(0f, 4f);
+            trim.sizeDelta = new Vector2(0f, 3f);
         }
 
         private void UpdateNextTowerStageHintTimer()
@@ -749,8 +749,8 @@ namespace SuperTower.Runtime.UI
                 image.sprite = GetBattleCardShapeSprite();
                 image.type = Image.Type.Sliced;
                 image.color = compact
-                    ? new Color(0.18f, 0.12f, 0.065f, 0.64f)
-                    : new Color(0.22f, 0.145f, 0.075f, 0.70f);
+                    ? new Color(0.18f, 0.12f, 0.065f, 0.50f)
+                    : new Color(0.22f, 0.145f, 0.075f, 0.58f);
                 image.raycastTarget = false;
             }
 
@@ -760,8 +760,8 @@ namespace SuperTower.Runtime.UI
                 outline = chip.gameObject.AddComponent<Outline>();
             }
 
-            outline.effectColor = new Color(0.60f, 0.38f, 0.16f, compact ? 0.34f : 0.42f);
-            outline.effectDistance = new Vector2(1f, -1f);
+            outline.effectColor = new Color(0.60f, 0.38f, 0.16f, compact ? 0.24f : 0.30f);
+            outline.effectDistance = new Vector2(0.7f, -0.7f);
         }
 
         private void BuildBattleCornerTags(RectTransform parent)
@@ -979,8 +979,8 @@ namespace SuperTower.Runtime.UI
             image.sprite = GetBattleCardShapeSprite();
             image.type = Image.Type.Sliced;
             image.color = active
-                ? new Color(0.92f, 0.62f, 0.24f, 0.94f)
-                : new Color(0.22f, 0.145f, 0.075f, 0.76f);
+                ? new Color(0.92f, 0.62f, 0.24f, 0.90f)
+                : new Color(0.22f, 0.145f, 0.075f, 0.62f);
         }
 
         private void BuildPlaneClimbField(RectTransform parent, TowerStageRecord stage)

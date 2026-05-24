@@ -137,7 +137,7 @@ namespace SuperTower.Runtime.UI
 
         private void BuildBattleStatsPanel(RectTransform parent)
         {
-            battleStatsPanel = CreatePanel(parent, "BattleStatsPanel", new Color(0.090f, 0.064f, 0.038f, 0.98f));
+            battleStatsPanel = CreatePanel(parent, "BattleStatsPanel", new Color(0.090f, 0.064f, 0.038f, 0.92f));
             var layoutElement = battleStatsPanel.gameObject.AddComponent<LayoutElement>();
             layoutElement.ignoreLayout = true;
             battleStatsPanel.anchorMin = Vector2.zero;
@@ -192,8 +192,8 @@ namespace SuperTower.Runtime.UI
             {
                 rootLayout = battleStatsPanel.gameObject.AddComponent<VerticalLayoutGroup>();
             }
-            rootLayout.padding = new RectOffset(14, 14, 10, 12);
-            rootLayout.spacing = 5f;
+            rootLayout.padding = new RectOffset(12, 12, 8, 10);
+            rootLayout.spacing = 4f;
             rootLayout.childControlWidth = true;
             rootLayout.childControlHeight = true;
             rootLayout.childForceExpandWidth = true;
@@ -328,12 +328,12 @@ namespace SuperTower.Runtime.UI
             var row = CreateContainer(parent, "StatsTitleRow");
             SetLayout(row, -1f, BattleStatsTitleRowHeight, 1f, 0f);
             var layout = row.gameObject.AddComponent<HorizontalLayoutGroup>();
-            layout.spacing = 3f;
+            layout.spacing = 4f;
             layout.childControlWidth = true;
             layout.childControlHeight = true;
             layout.childForceExpandWidth = false;
 
-            var titleCell = CreatePanel(row, "StatsTitleCell", new Color(0.055f, 0.040f, 0.026f, 1f));
+            var titleCell = CreatePanel(row, "StatsTitleCell", new Color(0.055f, 0.040f, 0.026f, 0.78f));
             titleCell.GetComponent<Image>().raycastTarget = false;
             SetLayout(titleCell, -1f, BattleStatsTitleRowHeight, 1f, 0f);
             var text = AddCompactText(titleCell, "实时统计", BattleStatsTitleFontSize, FontStyle.Bold, AccentColor, TextAnchor.MiddleCenter);
@@ -348,7 +348,7 @@ namespace SuperTower.Runtime.UI
         private void BuildBattleStatsColumnHeader(RectTransform parent)
         {
             var row = CreateContainer(parent, "StatsColumnHeader");
-            SetLayout(row, -1f, 46f, 1f, 0f);
+            SetLayout(row, -1f, 44f, 1f, 0f);
             AddBattleStatsTableLayout(row);
             BuildBattleStatsTextCell(row, "", BattleStatsNameColumnWidth, TextColor, TextAnchor.MiddleCenter, false, BattleStatsHeaderFontSize);
             BuildBattleStatsTextCell(row, "伤害", -1f, AccentColor, TextAnchor.MiddleCenter, true, BattleStatsHeaderFontSize);
@@ -359,7 +359,7 @@ namespace SuperTower.Runtime.UI
 
         private void BuildBattleStatsTableRow(RectTransform parent, BattleRuntimeStats stats, int maxValue)
         {
-            var row = CreatePanel(parent, "StatsRow_" + stats.UnitId.Replace(':', '_'), new Color(0.105f, 0.074f, 0.044f, 0.92f));
+            var row = CreatePanel(parent, "StatsRow_" + stats.UnitId.Replace(':', '_'), new Color(0.105f, 0.074f, 0.044f, stats.IsTotal ? 0.86f : 0.72f));
             row.GetComponent<Image>().raycastTarget = false;
             SetLayout(row, -1f, BattleStatsRowHeight, 1f, 0f);
             AddBattleStatsTableLayout(row);
@@ -375,7 +375,7 @@ namespace SuperTower.Runtime.UI
 
         private void BuildBattleStatsEmptyRow(RectTransform parent, int index, bool separator)
         {
-            var row = CreatePanel(parent, "StatsEmptyRow_" + index, separator ? new Color(0.075f, 0.052f, 0.032f, 0.76f) : new Color(0.095f, 0.066f, 0.040f, 0.70f));
+            var row = CreatePanel(parent, "StatsEmptyRow_" + index, separator ? new Color(0.075f, 0.052f, 0.032f, 0.44f) : new Color(0.095f, 0.066f, 0.040f, 0.44f));
             row.GetComponent<Image>().raycastTarget = false;
             SetLayout(row, -1f, BattleStatsRowHeight, 1f, 0f);
             AddBattleStatsTableLayout(row);
@@ -399,7 +399,7 @@ namespace SuperTower.Runtime.UI
 
         private void BuildBattleStatsTextCell(RectTransform parent, string value, float width, Color color, TextAnchor anchor, bool outline, int fontSize)
         {
-            var cell = CreatePanel(parent, "StatsTextCell", new Color(0.125f, 0.086f, 0.052f, 0.60f));
+            var cell = CreatePanel(parent, "StatsTextCell", new Color(0.125f, 0.086f, 0.052f, 0.42f));
             cell.GetComponent<Image>().raycastTarget = false;
             SetLayout(cell, width, -1f, width < 0f ? 1f : 0f, 1f);
             var text = AddCompactText(cell, value, fontSize, FontStyle.Bold, color, anchor);
@@ -420,7 +420,7 @@ namespace SuperTower.Runtime.UI
 
         private void BuildBattleStatsNameCell(RectTransform parent, BattleRuntimeStats stats, Color color)
         {
-            var cell = CreatePanel(parent, "StatsNameCell", new Color(0.125f, 0.086f, 0.052f, 0.60f));
+            var cell = CreatePanel(parent, "StatsNameCell", new Color(0.125f, 0.086f, 0.052f, 0.42f));
             cell.GetComponent<Image>().raycastTarget = false;
             SetLayout(cell, BattleStatsNameColumnWidth, -1f, 0f, 1f);
             var layout = cell.gameObject.AddComponent<HorizontalLayoutGroup>();
@@ -466,15 +466,15 @@ namespace SuperTower.Runtime.UI
 
         private void BuildBattleStatsMetric(RectTransform parent, string unitId, string label, int value, int maxValue, Color color)
         {
-            var cell = CreatePanel(parent, "Metric_" + label, new Color(0.125f, 0.086f, 0.052f, 0.60f));
+            var cell = CreatePanel(parent, "Metric_" + label, new Color(0.125f, 0.086f, 0.052f, 0.42f));
             cell.GetComponent<Image>().raycastTarget = false;
             SetLayout(cell, -1f, -1f, 1f, 1f);
-            var track = CreatePanel(cell, "MetricTrack", new Color(0.040f, 0.028f, 0.018f, 0.96f));
+            var track = CreatePanel(cell, "MetricTrack", new Color(0.040f, 0.028f, 0.018f, 0.74f));
             track.GetComponent<Image>().raycastTarget = false;
             track.anchorMin = Vector2.zero;
             track.anchorMax = Vector2.one;
-            track.offsetMin = new Vector2(7f, 8f);
-            track.offsetMax = new Vector2(-7f, -8f);
+            track.offsetMin = new Vector2(7f, 9f);
+            track.offsetMax = new Vector2(-7f, -9f);
             var fill = CreatePanel(track, "MetricFill", color);
             fill.GetComponent<Image>().raycastTarget = false;
             fill.anchorMin = Vector2.zero;

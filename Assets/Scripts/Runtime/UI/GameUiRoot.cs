@@ -184,14 +184,14 @@ namespace SuperTower.Runtime.UI
         }
 
         private static readonly Color BackgroundColor = new Color(0.16f, 0.12f, 0.075f, 1f);
-        private static readonly Color PanelColor = new Color(0.36f, 0.285f, 0.17f, 0.90f);
+        private static readonly Color PanelColor = new Color(0.33f, 0.255f, 0.145f, 0.86f);
         private static readonly Color CardColor = new Color(0.58f, 0.42f, 0.21f, 1f);
         private static readonly Color EmptyCardColor = new Color(0.35f, 0.30f, 0.22f, 0.90f);
         private static readonly Color RoleNotebookBoardBaseColor = new Color(0.58f, 0.42f, 0.21f, 0.88f);
         private static readonly Color RoleNotebookPaperBaseColor = new Color(0.74f, 0.59f, 0.36f, 0.96f);
         private static readonly Color TransparentColor = new Color(0f, 0f, 0f, 0f);
-        private static readonly Color HudTrayColor = new Color(0.32f, 0.225f, 0.12f, 0.70f);
-        private static readonly Color NavTrayColor = new Color(0.30f, 0.205f, 0.105f, 0.66f);
+        private static readonly Color HudTrayColor = new Color(0.31f, 0.215f, 0.115f, 0.58f);
+        private static readonly Color NavTrayColor = new Color(0.29f, 0.195f, 0.095f, 0.54f);
         private static readonly Color AccentColor = new Color(0.95f, 0.72f, 0.30f, 1f);
         private static readonly Color MainSectionBorderColor = new Color(0.78f, 0.58f, 0.28f, 0.68f);
         private static readonly Color MainSectionInnerBorderColor = new Color(0.36f, 0.255f, 0.14f, 0.44f);
@@ -224,13 +224,13 @@ namespace SuperTower.Runtime.UI
         private const float BattleBaseAnimationSpeed = 1.3f;
         private const int FamilyBattleChatterLineCount = 6;
         private const float TowerTravelSeconds = 3f;
-        private const float BottomNavHeight = 112f;
-        private const float TopStatusHeight = 96f;
+        private const float BottomNavHeight = 108f;
+        private const float TopStatusHeight = 90f;
         private const float TopStatusLeftWidth = 0f;
         private const float TopStatusRightWidth = 0f;
         private const float TopStatusContentHeight = TopStatusHeight - 12f;
-        private const float TopStatusUnlockButtonWidth = 146f;
-        private const float TopStatusSettingsButtonSize = 72f;
+        private const float TopStatusUnlockButtonWidth = 140f;
+        private const float TopStatusSettingsButtonSize = 64f;
         private const float TopStatusButtonSpacing = 8f;
         private const float TopStatusResourceSpacing = 14f;
         private const float TopStatusDiamondWidth = 142f;
@@ -261,12 +261,12 @@ namespace SuperTower.Runtime.UI
         private const bool ShowBattleHpBarBounds = false;
         private const int BattleStatsFixedRows = 10;
         private const int BattleStatsFixedRowsPerSide = BattleStatsFixedRows / 2;
-        private const float BattleStatsRowHeight = 42f;
+        private const float BattleStatsRowHeight = 44f;
         private const float BattleStatsNameColumnWidth = 238f;
         private const float BattleStatsColumnSpacing = 10f;
         private const float BattleStatsRoleTagSize = 38f;
-        private const float BattleStatsTitleRowHeight = 64f;
-        private const float BattleStatsCloseButtonWidth = 66f;
+        private const float BattleStatsTitleRowHeight = 58f;
+        private const float BattleStatsCloseButtonWidth = 58f;
         private const int BattleStatsTitleFontSize = UiFontSizeTitle;
         private const float RecruitPoolHeroHeight = 208f;
         private const float RecruitActionHeight = 124f;
@@ -321,10 +321,10 @@ namespace SuperTower.Runtime.UI
         private const float EnemyBattleEntryStaggerSeconds = 0.08f;
         private const float PlaneBattlefieldFlex = 0.56f;
         private const float BattleHudBottomAnchorY = 0f;
-        private const float BattleHudBottomOffsetY = 8f;
+        private const float BattleHudBottomOffsetY = 10f;
         private const float BattleHudNextStageButtonWidth = 84f;
         private const float BattleHudTagButtonSize = 58f;
-        private const float BattleHudTagSpacing = 12f;
+        private const float BattleHudTagSpacing = 10f;
         private const float BattleHudRightInset = 18f;
         private const float BattleHudCornerReservedWidth = BattleHudTagButtonSize * 2f + BattleHudTagSpacing * 2f + BattleHudNextStageButtonWidth;
         private const float BattleHudRouteLabelWidth = 246f;
@@ -1944,7 +1944,7 @@ namespace SuperTower.Runtime.UI
             navRoot.offsetMin = new Vector2(ShellHorizontalInset, ShellVerticalInset);
             navRoot.offsetMax = new Vector2(-ShellHorizontalInset, ShellVerticalInset + BottomNavHeight);
             var navLayout = navRoot.gameObject.AddComponent<HorizontalLayoutGroup>();
-            navLayout.padding = new RectOffset(12, 12, 10, 12);
+            navLayout.padding = new RectOffset(14, 14, 8, 10);
             navLayout.spacing = 8f;
             navLayout.childControlHeight = true;
             navLayout.childControlWidth = true;
@@ -1975,7 +1975,7 @@ namespace SuperTower.Runtime.UI
         private void BuildStatusBar(RectTransform parent)
         {
             var layout = parent.gameObject.AddComponent<HorizontalLayoutGroup>();
-            layout.padding = new RectOffset(10, 10, 6, 6);
+            layout.padding = new RectOffset(10, 10, 5, 5);
             layout.spacing = 0f;
             layout.childControlHeight = true;
             layout.childControlWidth = true;
@@ -2018,7 +2018,7 @@ namespace SuperTower.Runtime.UI
         private Text BuildStatusResource(RectTransform parent, string iconKey, float groupWidth, float textWidth)
         {
             var group = CreateContainer(parent, iconKey + "Resource");
-            SetLayout(group, groupWidth, 54f, 0f, 0f);
+            SetLayout(group, groupWidth, 50f, 0f, 0f);
             var layout = group.gameObject.AddComponent<HorizontalLayoutGroup>();
             layout.spacing = 8f;
             layout.childAlignment = TextAnchor.MiddleCenter;
@@ -2032,9 +2032,9 @@ namespace SuperTower.Runtime.UI
             text.horizontalOverflow = HorizontalWrapMode.Overflow;
             text.verticalOverflow = VerticalWrapMode.Truncate;
             text.resizeTextForBestFit = true;
-            text.resizeTextMinSize = 16;
+            text.resizeTextMinSize = UiFontSizeCompactMin;
             text.resizeTextMaxSize = 30;
-            SetLayout(text.rectTransform, textWidth, 48f, 0f, 0f);
+            SetLayout(text.rectTransform, textWidth, 46f, 0f, 0f);
             return text;
         }
 
@@ -3842,13 +3842,13 @@ namespace SuperTower.Runtime.UI
             AddButtonClick(button, onClick);
 
             var layout = buttonObject.AddComponent<VerticalLayoutGroup>();
-            layout.padding = new RectOffset(6, 6, 6, 8);
-            layout.spacing = 2f;
+            layout.padding = new RectOffset(6, 6, 6, 7);
+            layout.spacing = 1f;
             layout.childAlignment = TextAnchor.MiddleCenter;
             layout.childControlWidth = true;
             layout.childControlHeight = false;
 
-            var icon = AddIconImage(buttonRect, iconKey, 58f, 58f);
+            var icon = AddIconImage(buttonRect, iconKey, 50f, 50f);
             if (icon != null)
             {
                 icon.preserveAspect = true;
