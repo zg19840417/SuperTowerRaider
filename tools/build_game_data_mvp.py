@@ -645,6 +645,8 @@ def infer_skill_vfx_tags(row, desc):
 
     active_slot2_or_3 = skill_category == "Active" and slot_index in {2, 3}
     is_melee_skill = any(word in text for word in melee_words)
+    if "warbear" in skill_id and is_enemy and not is_aoe and skill_type == "Damage":
+        is_melee_skill = True
 
     if not is_aoe and is_melee_skill:
         if active_slot2_or_3:

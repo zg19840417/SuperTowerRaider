@@ -6217,9 +6217,9 @@
     "CooldownLevel3": 4,
     "Mechanics": "MissingHpDamage",
     "MechanicParams": "missing_hp=0.75;effect_unlock_effect_def_down_35=1;effect_chance_level_effect_def_down_35=1:50,2:100",
-    "SkillVfxMotionTag": "CastProjectileSingle",
-    "SkillVfxThemeTag": "ElementOrb",
-    "SkillVfxImpactTag": "ElementBurst"
+    "SkillVfxMotionTag": "MeleeDashSingle",
+    "SkillVfxThemeTag": "ClawMark",
+    "SkillVfxImpactTag": "SlashHit"
   },
   {
     "Id": "skill_sw_yeti_1",
@@ -8903,9 +8903,9 @@
     "CooldownLevel3": 0,
     "Mechanics": "SelfMaxHpDamage,LifestealDamage",
     "MechanicParams": "self_max_hp_unlock_level=3;self_max_hp_level3=0.08;lifesteal_unlock_level=3;lifesteal_level3=0.45;effect_unlock_effect_gauge_down_25=1;effect_chance_level_effect_gauge_down_25=1:42,2:85",
-    "SkillVfxMotionTag": "CastProjectileSingle",
-    "SkillVfxThemeTag": "ElementOrb",
-    "SkillVfxImpactTag": "ElementBurst"
+    "SkillVfxMotionTag": "MeleeDashSingle",
+    "SkillVfxThemeTag": "BladeWave",
+    "SkillVfxImpactTag": "SlashHit"
   },
   {
     "Id": "skill_sw_auto_fire_warbear_2",
@@ -9005,9 +9005,9 @@
     "CooldownLevel3": 0,
     "Mechanics": "SelfMaxHpDamage",
     "MechanicParams": "self_max_hp_unlock_level=2;self_max_hp_level2=0.05625;self_max_hp_level3=0.08;effect_unlock_effect_gauge_down_25=1;effect_chance_level_effect_gauge_down_25=1:50,2:100",
-    "SkillVfxMotionTag": "CastProjectileSingle",
-    "SkillVfxThemeTag": "ElementOrb",
-    "SkillVfxImpactTag": "ElementBurst"
+    "SkillVfxMotionTag": "MeleeDashSingle",
+    "SkillVfxThemeTag": "BladeWave",
+    "SkillVfxImpactTag": "SlashHit"
   },
   {
     "Id": "skill_sw_auto_wind_warbear_2",
@@ -9073,9 +9073,9 @@
     "CooldownLevel3": 4,
     "Mechanics": "",
     "MechanicParams": "effect_unlock_effect_shield_wall_30=1;effect_unlock_effect_atk_down_30=2",
-    "SkillVfxMotionTag": "CastProjectileSingle",
-    "SkillVfxThemeTag": "ElementOrb",
-    "SkillVfxImpactTag": "ElementBurst"
+    "SkillVfxMotionTag": "MeleeDashSingle",
+    "SkillVfxThemeTag": "ClawMark",
+    "SkillVfxImpactTag": "SlashHit"
   },
   {
     "Id": "skill_sw_auto_dark_warbear_1",
@@ -9107,9 +9107,9 @@
     "CooldownLevel3": 0,
     "Mechanics": "SelfMaxHpDamage",
     "MechanicParams": "self_max_hp=0.075;effect_unlock_effect_gauge_down_25=1;effect_chance_level_effect_gauge_down_25=1:42,2:85;self_max_hp_unlock_level=3",
-    "SkillVfxMotionTag": "CastProjectileSingle",
-    "SkillVfxThemeTag": "ElementOrb",
-    "SkillVfxImpactTag": "ElementBurst"
+    "SkillVfxMotionTag": "MeleeDashSingle",
+    "SkillVfxThemeTag": "BladeWave",
+    "SkillVfxImpactTag": "SlashHit"
   },
   {
     "Id": "skill_sw_auto_dark_warbear_2",
@@ -9209,9 +9209,9 @@
     "CooldownLevel3": 0,
     "Mechanics": "SelfMaxHpDamage",
     "MechanicParams": "self_max_hp=0.035;self_max_hp_unlock_level=3;effect_chance_level_effect_gauge_down_25=1:50,2:85;effect_unlock_effect_gauge_down_25=1",
-    "SkillVfxMotionTag": "CastProjectileSingle",
-    "SkillVfxThemeTag": "ElementOrb",
-    "SkillVfxImpactTag": "ElementBurst"
+    "SkillVfxMotionTag": "MeleeDashSingle",
+    "SkillVfxThemeTag": "BladeWave",
+    "SkillVfxImpactTag": "SlashHit"
   },
   {
     "Id": "skill_sw_auto_water_warbear_2",
@@ -9311,9 +9311,9 @@
     "CooldownLevel3": 0,
     "Mechanics": "SelfMaxHpDamage",
     "MechanicParams": "self_max_hp=0.075;effect_unlock_effect_gauge_down_25=1;effect_chance_level_effect_gauge_down_25=1:42,2:85;self_max_hp_unlock_level=3",
-    "SkillVfxMotionTag": "CastProjectileSingle",
-    "SkillVfxThemeTag": "ElementOrb",
-    "SkillVfxImpactTag": "ElementBurst"
+    "SkillVfxMotionTag": "MeleeDashSingle",
+    "SkillVfxThemeTag": "BladeWave",
+    "SkillVfxImpactTag": "SlashHit"
   },
   {
     "Id": "skill_sw_auto_light_warbear_2",
@@ -9379,9 +9379,9 @@
     "CooldownLevel3": 4,
     "Mechanics": "",
     "MechanicParams": "effect_unlock_effect_shield_wall_30=1;effect_unlock_effect_atk_down_30=2",
-    "SkillVfxMotionTag": "CastProjectileSingle",
-    "SkillVfxThemeTag": "ElementOrb",
-    "SkillVfxImpactTag": "ElementBurst"
+    "SkillVfxMotionTag": "MeleeDashSingle",
+    "SkillVfxThemeTag": "ClawMark",
+    "SkillVfxImpactTag": "SlashHit"
   },
   {
     "Id": "skill_sw_auto_fire_garuda_1",
