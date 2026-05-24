@@ -275,40 +275,54 @@ namespace SuperTower.Runtime.UI
 
         private RectTransform AddLoginActionTray(RectTransform parent)
         {
-            var tray = CreatePanel(parent, "LoginActionTray", new Color(0.035f, 0.026f, 0.018f, 0.68f));
-            tray.anchorMin = new Vector2(0.04f, 0.005f);
-            tray.anchorMax = new Vector2(0.96f, 0.255f);
+            var tray = CreatePanel(parent, "LoginActionTray", new Color(0.22f, 0.145f, 0.075f, 0.74f));
+            tray.anchorMin = new Vector2(0.11f, 0.025f);
+            tray.anchorMax = new Vector2(0.89f, 0.245f);
             tray.offsetMin = Vector2.zero;
             tray.offsetMax = Vector2.zero;
 
             var image = tray.GetComponent<Image>();
-            image.sprite = LoadUiSkinSprite("ui_panel_dark", new Vector4(48f, 48f, 48f, 48f));
+            image.sprite = GetBattleCardShapeSprite();
             image.type = image.sprite != null ? Image.Type.Sliced : Image.Type.Simple;
-            image.color = image.sprite != null ? new Color(1f, 1f, 1f, 0.78f) : new Color(0.035f, 0.026f, 0.018f, 0.68f);
+            image.color = new Color(0.22f, 0.145f, 0.075f, 0.74f);
             image.raycastTarget = false;
+
+            AddLoginTrayTrim(tray, "TopTrim", 1f, new Color(0.92f, 0.62f, 0.25f, 0.42f));
+            AddLoginTrayTrim(tray, "BottomTrim", 0f, new Color(0.055f, 0.030f, 0.014f, 0.42f));
 
             return tray;
         }
 
+        private void AddLoginTrayTrim(RectTransform parent, string name, float anchorY, Color color)
+        {
+            var trim = CreatePanel(parent, "LoginActionTray" + name, color);
+            trim.anchorMin = new Vector2(0.035f, anchorY);
+            trim.anchorMax = new Vector2(0.965f, anchorY);
+            trim.pivot = new Vector2(0.5f, anchorY);
+            trim.anchoredPosition = Vector2.zero;
+            trim.sizeDelta = new Vector2(0f, 4f);
+            trim.GetComponent<Image>().raycastTarget = false;
+        }
+
         private void AddLoginStartButton(RectTransform parent)
         {
-            var button = CreateTextButton(parent, "开始游戏", 520f, 110f, new Color(0.78f, 0.20f, 0.055f, 1f), EnterGameFromLogin);
+            var button = CreateTextButton(parent, "开始游戏", 500f, 96f, new Color(0.72f, 0.39f, 0.13f, 1f), EnterGameFromLogin);
             var rect = button.GetComponent<RectTransform>();
-            rect.anchorMin = new Vector2(0.5f, 0.40f);
-            rect.anchorMax = new Vector2(0.5f, 0.40f);
+            rect.anchorMin = new Vector2(0.5f, 0.37f);
+            rect.anchorMax = new Vector2(0.5f, 0.37f);
             rect.pivot = new Vector2(0.5f, 0.5f);
-            rect.sizeDelta = new Vector2(520f, 110f);
+            rect.sizeDelta = new Vector2(500f, 96f);
             rect.anchoredPosition = Vector2.zero;
             ApplyLoginFlatButtonSkin(rect, button.GetComponent<Image>(), true);
             RemoveLoginButtonTexts(rect);
-            var text = AddText(rect, "开始游戏", 44, FontStyle.Bold, new Color(1f, 0.86f, 0.48f, 1f), TextAnchor.MiddleCenter);
+            var text = AddText(rect, "开始游戏", 40, FontStyle.Bold, new Color(1f, 0.91f, 0.58f, 1f), TextAnchor.MiddleCenter);
             if (text != null)
             {
-                text.fontSize = 44;
+                text.fontSize = 40;
                 text.resizeTextForBestFit = true;
                 text.resizeTextMinSize = 32;
-                text.resizeTextMaxSize = 44;
-                text.color = new Color(1f, 0.86f, 0.48f, 1f);
+                text.resizeTextMaxSize = 40;
+                text.color = new Color(1f, 0.91f, 0.58f, 1f);
                 Stretch(text.rectTransform);
                 SetOffset(text.rectTransform, 28f, 8f, -28f, -8f);
                 AddTextOutline(text);
@@ -318,35 +332,47 @@ namespace SuperTower.Runtime.UI
         private void AddLoginTowerRecord(RectTransform parent)
         {
             var currentStage = runtime != null && runtime.State != null ? Mathf.Max(1, runtime.State.CurrentStage) : 1;
-            var record = AddText(parent, "主塔记录：第" + currentStage + "层", 30, FontStyle.Bold, TextColor, TextAnchor.MiddleCenter);
-            record.rectTransform.anchorMin = new Vector2(0.08f, 0.68f);
-            record.rectTransform.anchorMax = new Vector2(0.92f, 0.90f);
+            var plate = CreatePanel(parent, "LoginTowerRecordPlate", new Color(0.10f, 0.060f, 0.030f, 0.48f));
+            plate.anchorMin = new Vector2(0.18f, 0.66f);
+            plate.anchorMax = new Vector2(0.82f, 0.88f);
+            plate.offsetMin = Vector2.zero;
+            plate.offsetMax = Vector2.zero;
+            var plateImage = plate.GetComponent<Image>();
+            plateImage.sprite = GetBattleCardShapeSprite();
+            plateImage.type = Image.Type.Sliced;
+            plateImage.raycastTarget = false;
+
+            var record = AddText(plate, "主塔记录：第" + currentStage + "层", 28, FontStyle.Bold, TextColor, TextAnchor.MiddleCenter);
+            Stretch(record.rectTransform);
             record.rectTransform.offsetMin = Vector2.zero;
             record.rectTransform.offsetMax = Vector2.zero;
             record.horizontalOverflow = HorizontalWrapMode.Wrap;
             record.verticalOverflow = VerticalWrapMode.Truncate;
+            record.resizeTextForBestFit = true;
+            record.resizeTextMinSize = 22;
+            record.resizeTextMaxSize = 28;
             AddTextOutline(record);
         }
 
         private void AddLoginResetButton(RectTransform parent)
         {
-            var button = CreateTextButton(parent, "重置账号", 240f, 52f, new Color(0.18f, 0.12f, 0.09f, 0.92f), ResetAccount);
+            var button = CreateTextButton(parent, "重置账号", 232f, 50f, new Color(0.34f, 0.095f, 0.055f, 0.92f), ResetAccount);
             var rect = button.GetComponent<RectTransform>();
-            rect.anchorMin = new Vector2(0.5f, 0.13f);
-            rect.anchorMax = new Vector2(0.5f, 0.13f);
+            rect.anchorMin = new Vector2(0.5f, 0.115f);
+            rect.anchorMax = new Vector2(0.5f, 0.115f);
             rect.pivot = new Vector2(0.5f, 0.5f);
-            rect.sizeDelta = new Vector2(240f, 52f);
+            rect.sizeDelta = new Vector2(232f, 50f);
             rect.anchoredPosition = Vector2.zero;
             ApplyLoginFlatButtonSkin(rect, button.GetComponent<Image>(), false);
             RemoveLoginButtonTexts(rect);
-            var text = AddText(rect, "重置账号", 24, FontStyle.Bold, MutedTextColor, TextAnchor.MiddleCenter);
+            var text = AddText(rect, "重置账号", 23, FontStyle.Bold, new Color(0.95f, 0.70f, 0.54f, 1f), TextAnchor.MiddleCenter);
             if (text != null)
             {
-                text.fontSize = 24;
+                text.fontSize = 23;
                 text.resizeTextForBestFit = true;
-                text.resizeTextMinSize = 24;
-                text.resizeTextMaxSize = 24;
-                text.color = MutedTextColor;
+                text.resizeTextMinSize = 20;
+                text.resizeTextMaxSize = 23;
+                text.color = new Color(0.95f, 0.70f, 0.54f, 1f);
                 Stretch(text.rectTransform);
                 SetOffset(text.rectTransform, 18f, 4f, -18f, -4f);
                 AddTextOutline(text);
@@ -364,13 +390,13 @@ namespace SuperTower.Runtime.UI
             image.sprite = GetPixelButtonBodySprite();
             image.type = Image.Type.Sliced;
             image.color = primary
-                ? new Color(0.74f, 0.22f, 0.070f, 0.96f)
-                : new Color(0.19f, 0.12f, 0.075f, 0.82f);
+                ? new Color(0.74f, 0.43f, 0.15f, 0.96f)
+                : new Color(0.34f, 0.095f, 0.055f, 0.86f);
 
             var top = CreateButtonSkinLayer(
                 buttonRect,
                 "LoginButtonTopSheen",
-                primary ? new Color(1f, 0.55f, 0.22f, 0.28f) : new Color(0.78f, 0.48f, 0.24f, 0.14f));
+                primary ? new Color(1f, 0.70f, 0.28f, 0.24f) : new Color(0.95f, 0.33f, 0.20f, 0.14f));
             top.anchorMin = new Vector2(0f, 0.58f);
             top.anchorMax = Vector2.one;
             top.offsetMin = new Vector2(8f, 0f);
@@ -379,7 +405,7 @@ namespace SuperTower.Runtime.UI
             var bottom = CreateButtonSkinLayer(
                 buttonRect,
                 "LoginButtonBottomShade",
-                primary ? new Color(0.18f, 0.040f, 0.020f, 0.38f) : new Color(0.035f, 0.020f, 0.014f, 0.42f));
+                primary ? new Color(0.16f, 0.070f, 0.025f, 0.32f) : new Color(0.09f, 0.022f, 0.014f, 0.44f));
             bottom.anchorMin = Vector2.zero;
             bottom.anchorMax = new Vector2(1f, 0.42f);
             bottom.offsetMin = new Vector2(8f, 8f);
