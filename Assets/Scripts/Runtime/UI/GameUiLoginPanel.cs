@@ -275,20 +275,20 @@ namespace SuperTower.Runtime.UI
 
         private RectTransform AddLoginActionTray(RectTransform parent)
         {
-            var tray = CreatePanel(parent, "LoginActionTray", new Color(0.22f, 0.145f, 0.075f, 0.74f));
-            tray.anchorMin = new Vector2(0.11f, 0.025f);
-            tray.anchorMax = new Vector2(0.89f, 0.245f);
+            var tray = CreatePanel(parent, "LoginActionTray", new Color(0.20f, 0.12f, 0.055f, 0.46f));
+            tray.anchorMin = new Vector2(0.15f, 0.025f);
+            tray.anchorMax = new Vector2(0.85f, 0.225f);
             tray.offsetMin = Vector2.zero;
             tray.offsetMax = Vector2.zero;
 
             var image = tray.GetComponent<Image>();
             image.sprite = GetBattleCardShapeSprite();
             image.type = image.sprite != null ? Image.Type.Sliced : Image.Type.Simple;
-            image.color = new Color(0.22f, 0.145f, 0.075f, 0.74f);
+            image.color = new Color(0.20f, 0.12f, 0.055f, 0.46f);
             image.raycastTarget = false;
 
-            AddLoginTrayTrim(tray, "TopTrim", 1f, new Color(0.92f, 0.62f, 0.25f, 0.42f));
-            AddLoginTrayTrim(tray, "BottomTrim", 0f, new Color(0.055f, 0.030f, 0.014f, 0.42f));
+            AddLoginTrayTrim(tray, "TopTrim", 1f, new Color(0.92f, 0.62f, 0.25f, 0.30f));
+            AddLoginTrayTrim(tray, "BottomTrim", 0f, new Color(0.055f, 0.030f, 0.014f, 0.30f));
 
             return tray;
         }
@@ -411,14 +411,30 @@ namespace SuperTower.Runtime.UI
             bottom.offsetMin = new Vector2(8f, 8f);
             bottom.offsetMax = new Vector2(-8f, 0f);
 
+            var calmCenter = CreateButtonSkinLayer(
+                buttonRect,
+                "LoginButtonCalmCenter",
+                primary ? new Color(0.82f, 0.48f, 0.17f, 0.52f) : new Color(0.28f, 0.075f, 0.040f, 0.34f));
+            calmCenter.anchorMin = new Vector2(0f, 0.20f);
+            calmCenter.anchorMax = new Vector2(1f, 0.78f);
+            calmCenter.offsetMin = new Vector2(18f, 0f);
+            calmCenter.offsetMax = new Vector2(-18f, 0f);
+            var calmImage = calmCenter.GetComponent<Image>();
+            if (calmImage != null)
+            {
+                calmImage.sprite = null;
+                calmImage.type = Image.Type.Simple;
+            }
+
             var shadow = buttonRect.gameObject.AddComponent<Shadow>();
             shadow.effectColor = primary
                 ? new Color(0.08f, 0.020f, 0.010f, 0.62f)
                 : new Color(0.020f, 0.012f, 0.008f, 0.54f);
             shadow.effectDistance = primary ? new Vector2(0f, -3f) : new Vector2(0f, -2f);
 
-            bottom.SetAsFirstSibling();
-            top.SetAsFirstSibling();
+            calmCenter.SetAsFirstSibling();
+            bottom.SetAsLastSibling();
+            top.SetAsLastSibling();
         }
 
         private void RemoveLoginInheritedButtonSkin(RectTransform buttonRect)
@@ -427,6 +443,7 @@ namespace SuperTower.Runtime.UI
             RemoveLoginButtonSkinChild(buttonRect, "PixelButtonInnerRim");
             RemoveLoginButtonSkinChild(buttonRect, "PixelButtonBottomShade");
             RemoveLoginButtonSkinChild(buttonRect, "PixelButtonTopSheen");
+            RemoveLoginButtonSkinChild(buttonRect, "LoginButtonCalmCenter");
 
             var outline = buttonRect.GetComponent<Outline>();
             if (outline != null)
