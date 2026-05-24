@@ -195,11 +195,11 @@ namespace SuperTower.Runtime.UI
         private static readonly Color AccentColor = new Color(0.95f, 0.72f, 0.30f, 1f);
         private static readonly Color MainSectionBorderColor = new Color(0.78f, 0.58f, 0.28f, 0.68f);
         private static readonly Color MainSectionInnerBorderColor = new Color(0.36f, 0.255f, 0.14f, 0.44f);
-        private static readonly Color TutorialBubbleColor = new Color(0.78f, 0.59f, 0.34f, 0.97f);
-        private static readonly Color TutorialBubbleBorderColor = new Color(0.98f, 0.76f, 0.34f, 0.88f);
-        private static readonly Color TutorialBubbleInnerEdgeColor = new Color(1f, 0.88f, 0.52f, 0.28f);
-        private static readonly Color TutorialBubbleOuterEdgeColor = new Color(0.22f, 0.14f, 0.07f, 0.36f);
-        private static readonly Color TutorialBubbleTextColor = new Color(0.16f, 0.095f, 0.040f, 1f);
+        private static readonly Color TutorialBubbleColor = new Color(0.035f, 0.032f, 0.030f, 0.88f);
+        private static readonly Color TutorialBubbleBorderColor = new Color(0.98f, 0.76f, 0.34f, 0.94f);
+        private static readonly Color TutorialBubbleInnerEdgeColor = new Color(1f, 0.92f, 0.62f, 0.20f);
+        private static readonly Color TutorialBubbleOuterEdgeColor = new Color(0f, 0f, 0f, 0.62f);
+        private static readonly Color TutorialBubbleTextColor = new Color(0.88f, 0.86f, 0.78f, 1f);
         private static readonly Color PurpleColor = new Color(0.58f, 0.42f, 0.78f, 1f);
         private static readonly Color TextColor = new Color(1.00f, 0.93f, 0.76f, 1f);
         private static readonly Color MutedTextColor = new Color(0.80f, 0.70f, 0.52f, 1f);
