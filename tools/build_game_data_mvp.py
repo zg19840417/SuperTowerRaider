@@ -22,6 +22,7 @@ MAX_CHARACTER_LEVEL = 99
 MAX_TOWER_ENEMY_LEVEL = MAX_CHARACTER_LEVEL
 ORIGIN_TOWER_MAX_STAGE = 200
 ELEMENT_TOWER_MAX_STAGE = 300
+LEVEL_ONE_TOTAL_ATTRIBUTE_POINTS = 230.0
 TOWER_MIN_ENEMY_POWER_MULTIPLIER = 0.5
 TOWER_EARLY_ENEMY_POWER_MULTIPLIERS = {
     1: (0.78, 0.70),
@@ -5763,7 +5764,6 @@ def main():
         ["TXT_TRAINING_ERROR_MISSING_COST", "缺少升级消耗", "", "角色升级错误"],
         ["TXT_TRAINING_ERROR_GOLD_NOT_ENOUGH", "金币不足", "", "角色升级错误"],
         ["TXT_TRAINING_ERROR_MATERIAL_NOT_ENOUGH", "升级材料不足", "", "角色升级错误"],
-        ["TXT_TRAINING_ERROR_EQUIPMENT_REQUIREMENT", "需要穿齐目标等级段装备", "", "角色升级错误"],
         ["TXT_TRAINING_ERROR_ALREADY_LEVEL_ONE", "已经是1级", "", "角色升级错误"],
         ["TXT_TEAM_ERROR_CHARACTER_NOT_FOUND", "角色不存在", "", "队伍错误"],
         ["TXT_TEAM_ERROR_INVALID_SLOT", "上阵槽位不合法", "", "队伍错误"],
@@ -5828,18 +5828,17 @@ def main():
     equipment_tiers = [1] + list(range(10, 100, 10))
     equipment_base_budget_ratio = 0.90
 
-    def equipment_breakthrough_target_level(base_tier):
+    def equipment_stage_target_level(base_tier):
         return 10 if base_tier <= 1 else min(90, base_tier + 10)
 
-    def equipment_breakthrough_budget_points(base_tier):
-        level_one_attribute_points = 230.0
-        target_level = equipment_breakthrough_target_level(base_tier)
+    def equipment_stage_budget_points(base_tier):
+        target_level = equipment_stage_target_level(base_tier)
         before_level = max(1, target_level - 1)
-        breakthrough_delta = level_growth_multiplier(target_level) - level_growth_multiplier(before_level)
-        return level_one_attribute_points * breakthrough_delta
+        stage_delta = level_growth_multiplier(target_level) - level_growth_multiplier(before_level)
+        return LEVEL_ONE_TOTAL_ATTRIBUTE_POINTS * stage_delta
 
     def equipment_base_total_for_tier(base_tier):
-        return equipment_breakthrough_budget_points(base_tier) * equipment_base_budget_ratio / 6.0
+        return equipment_stage_budget_points(base_tier) * equipment_base_budget_ratio / 6.0
 
     equipment_slot_hp_ratio_kind = {
         1: "Attack",
@@ -5944,7 +5943,7 @@ def main():
         base_hp, base_atk = equipment_base_values(profession_id, base_tier, slot_number)
         sub_pool = ",".join(equipment_extra_stat_pool_by_profession.get(profession_id, equipment_extra_stat_pool_by_profession["Support"]))
         text_rows.append([f"TXT_{upper}_NAME", f"{tier}级{profession_name}{slot_name}", "", "装备名称"])
-        text_rows.append([f"TXT_{upper}_DESC", f"{profession_name}职业通用的{tier}级{slot_name}装备，归属{base_tier}级目标装备段，穿齐目标等级段6件装备可满足突破条件。", "", "装备描述"])
+        text_rows.append([f"TXT_{upper}_DESC", f"{profession_name}职业通用的{tier}级{slot_name}装备，归属{base_tier}级目标装备段，可通过覆盖追求更高品质和附加属性。", "", "装备描述"])
         sheets["InscriptionBook"].append([
             book_id, profession_id, str(tier), slot_id, f"TXT_{upper}_NAME", f"TXT_{upper}_DESC", quality_id,
             "", slot_number, "EquipmentBase", base_hp, base_atk, sub_pool, max(0, min(3, quality_order_for_inscription[quality_id] - 1)), sell_gold, f"icon_{book_id}", "true", f"新装备模板；FamilyId存职业，Tier存实际装备等级，基础目标等级段={base_tier}，MainMin/MainMax存基础生命/攻击",
@@ -7741,8 +7740,16 @@ def main():
 
     total_exp = 0
     for level in range(1, MAX_CHARACTER_LEVEL + 1):
-        exp_to_next = 0 if level == MAX_CHARACTER_LEVEL else 10 * level * min(level, 10)
-        sheets["CharacterExp"].append([level, exp_to_next, total_exp, "满级" if level == MAX_CHARACTER_LEVEL else "升级金币"])
+        if level == MAX_CHARACTER_LEVEL or (level + 1) % 10 == 0:
+            exp_to_next = 0
+            exp_comment = "满级" if level == MAX_CHARACTER_LEVEL else "元素材料"
+        else:
+            gained_attribute_points = LEVEL_ONE_TOTAL_ATTRIBUTE_POINTS * (
+                level_growth_multiplier(level + 1) - level_growth_multiplier(level)
+            )
+            exp_to_next = max(0, int(round(gained_attribute_points * 10 * (level + 9))))
+            exp_comment = "升级金币"
+        sheets["CharacterExp"].append([level, exp_to_next, total_exp, exp_comment])
         total_exp += exp_to_next
 
     qualities = [
@@ -8553,7 +8560,6 @@ def main():
         ["TXT_UI_CHARACTER_LEVEL_CAP", "Lv.{0}", "Lv.{0}", "等级上限"],
         ["TXT_UI_CHARACTER_UPGRADE_COST", "升级 {0}×{1}", "Level up {0} x{1}", "升级材料消耗按钮"],
         ["TXT_UI_CHARACTER_UPGRADE_GOLD_COST", "升级 {0}", "Level up {0}", "升级金币消耗按钮"],
-        ["TXT_UI_CHARACTER_UPGRADE_EQUIPMENT_REQUIREMENT", "需要{0}级装备", "Need Lv.{0} gear", "升级装备门槛按钮"],
         ["TXT_UI_AUTO_TOWER_MAP_TITLE", "世界地图", "World Map", "自动挂机塔地图标题"],
         ["TXT_UI_AUTO_TOWER_CURRENT", "挂机中", "Active", "自动挂机塔状态"],
         ["TXT_UI_AUTO_TOWER_SWITCH", "切换", "Switch", "自动挂机塔切换按钮"],
@@ -8653,7 +8659,7 @@ def main():
     sheets["InitialPlayerData"].extend([
         ["init_char_wind_vagabond", "Character", "char_sw_wind_vagabond", 1, 1, 1, "Front", 1, "原作初始三角色之一：风 R 防御流浪者"],
         ["init_char_fire_hellhound", "Character", "char_sw_fire_hellhound", 1, 1, 2, "Back", 1, "原作初始三角色之一：火 R 攻击地狱犬"],
-        ["init_gold", "Gold", "", 1000, "", "", "", "", "初始金币"],
+        ["init_gold", "Gold", "", 2000, "", "", "", "", "初始金币"],
         ["init_diamond", "Diamond", "", 100000, "", "", "", "", "初始钻石"],
         ["init_item_water_dew", "StackableItem", "item_water_dew", 120, "", "", "", "", "初始水元素升级材料"],
         ["init_item_fire_seed", "StackableItem", "item_fire_seed", 120, "", "", "", "", "初始火元素升级材料"],

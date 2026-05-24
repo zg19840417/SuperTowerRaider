@@ -46,11 +46,13 @@ namespace SuperTower.Runtime.UI
             var step = ResolveTutorialStep();
             if (step <= 0)
             {
+                ConfigureOverlayLayer(tutorialLayer, false, false);
                 return;
             }
 
             if (ShouldWaitForTutorialGate(step))
             {
+                ConfigureOverlayLayer(tutorialLayer, false, false);
                 ResumeTowerAutomationForTutorialGate(step);
                 return;
             }
@@ -58,10 +60,16 @@ namespace SuperTower.Runtime.UI
             runtime.State.TutorialStep = step;
             if (IsTutorialStepTemporarilyHidden(step))
             {
+                ConfigureOverlayLayer(tutorialLayer, false, false);
                 return;
             }
 
             var action = GetTutorialAction(step);
+            if (action.Kind == TutorialActionKind.UpgradeCharacter)
+            {
+                EnsureTutorialUpgradeGold(step);
+            }
+
             var displayText = HighlightTutorialText(WrapTutorialText(Tr(action.TextId)));
             var tapAnchorMin = TutorialTapAnchorMin(action);
             var tapAnchorMax = TutorialTapAnchorMax(action);
@@ -1024,6 +1032,11 @@ namespace SuperTower.Runtime.UI
                 return 29;
             }
 
+            if (current >= 31 && current <= 34)
+            {
+                return 35;
+            }
+
             if (current == 32 && IsTutorialCharacterAtLeastLevel("char_sw_wind_vagabond", TutorialTargetLevel(current)))
             {
                 return 33;
@@ -1135,6 +1148,7 @@ namespace SuperTower.Runtime.UI
                     activePanel = MainPanel.Tower;
                     var upgradeModelId = TutorialCharacterModelId(step);
                     SelectTutorialBattleCharacter(upgradeModelId);
+                    EnsureTutorialUpgradeGold(step);
                     TrainTutorialCharacterOnceTowardLevel(upgradeModelId, TutorialTargetLevel(step));
                     if (IsTutorialCharacterAtLeastLevel(upgradeModelId, TutorialTargetLevel(step)))
                     {
@@ -1208,7 +1222,7 @@ namespace SuperTower.Runtime.UI
                     battleStatsPanelVisible = true;
                     SaveBattleStatsTagPreference(true);
                     HideBattleCharacterDetailPanel();
-                    runtime.State.TutorialStep = step + 1;
+                    runtime.State.TutorialStep = step == 30 ? 35 : step + 1;
                     SaveGameSilently();
                     RequestRefreshAll();
                     EnsureTowerAutomationRunning();
@@ -1360,6 +1374,41 @@ namespace SuperTower.Runtime.UI
             }
 
             AddLog(result.Success ? FullCharacterName(character) + " 升级 Lv." + result.NewLevel : "升级失败：" + FormatTrainingReason(result.Reason), false);
+        }
+
+        private void EnsureTutorialUpgradeGold(int step)
+        {
+            if (runtime == null || runtime.State == null || runtime.Training == null)
+            {
+                return;
+            }
+
+            var character = FindPlayerCharacterByModel(TutorialCharacterModelId(step));
+            var targetLevel = TutorialTargetLevel(step);
+            if (character == null || targetLevel <= character.Level)
+            {
+                return;
+            }
+
+            var requiredGold = 0;
+            for (var level = character.Level; level < targetLevel; level++)
+            {
+                if (runtime.Training.GetUpgradeMaterialCost(level) > 0)
+                {
+                    continue;
+                }
+
+                requiredGold += runtime.Training.GetUpgradeGoldCost(level);
+            }
+
+            var goldAfterCurrentSpend = runtime.State.Gold - requiredGold;
+            if (goldAfterCurrentSpend >= 0)
+            {
+                return;
+            }
+
+            runtime.State.Gold += -goldAfterCurrentSpend;
+            SaveGameSilently();
         }
 
         private bool IsTutorialCharacterAtLeastLevel(string modelId, int level)
@@ -1832,8 +1881,8 @@ namespace SuperTower.Runtime.UI
                 case 27:
                     return new TutorialAction(
                         TutorialActionKind.ReturnTower,
-                        TutorialTowerNavAnchorMin,
-                        TutorialTowerNavAnchorMax,
+                        TutorialTeamNavAnchorMin,
+                        TutorialTeamNavAnchorMax,
                         "TXT_TUTORIAL_STEP_027",
                         false,
                         true);
@@ -2141,13 +2190,8 @@ namespace SuperTower.Runtime.UI
                 case 29:
                 case 30:
                     return runtime.State.CurrentStage != 5 || runtime.State.TowerNextStageReady;
-                case 31:
-                case 32:
-                case 33:
-                case 34:
-                    return !IsStageBossCleared(5);
                 case 35:
-                    return !IsStageBossCleared(5) || !IsTutorialCharacterAtLeastLevel("char_sw_wind_vagabond", 9) || !IsTutorialCharacterEquippedWithInscriptionType("char_sw_wind_vagabond", "Bottom") || !IsTutorialCharacterEquippedWithInscriptionType("char_sw_wind_vagabond", "Shoes");
+                    return !IsStageBossCleared(5);
                 case 36:
                     return !IsStageBossCleared(6) || FindPlayerCharacterByModel("char_sw_wind_imp") == null;
                 case 37:
@@ -2302,7 +2346,7 @@ namespace SuperTower.Runtime.UI
 
             if (actionKind == TutorialActionKind.ReturnTower)
             {
-                TryResolveBottomNavButtonAnchors(MainPanel.Tower, ref anchorMin, ref anchorMax);
+                TryResolveBottomNavButtonAnchors(TutorialReturnTowerSourcePanel(step), ref anchorMin, ref anchorMax);
                 return;
             }
 

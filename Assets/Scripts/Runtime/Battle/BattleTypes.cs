@@ -100,6 +100,7 @@ namespace SuperTower.Runtime.Battle
         public int AfterHp;
         public int MaxHp;
         public int Value;
+        public int DisplayValue;
         public string DisplaySkillId;
         public string DisplayEffectId;
         public string DisplayTextId;

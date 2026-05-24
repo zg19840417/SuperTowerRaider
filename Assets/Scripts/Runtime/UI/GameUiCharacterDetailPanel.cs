@@ -1326,11 +1326,9 @@ namespace SuperTower.Runtime.UI
             var maxed = character == null || character.Level >= cap;
             var materialId = maxed || character == null ? string.Empty : runtime.Training.GetElementMaterialItemId(character.Element);
             var materialCost = maxed ? 0 : runtime.Training.GetUpgradeMaterialCost(character.Level);
-            var requiredEquipmentTier = maxed || character == null ? 0 : runtime.Training.GetRequiredEquipmentTier(character.Level);
-            var cost = maxed || materialCost > 0 || requiredEquipmentTier > 0 ? 0 : runtime.Training.GetUpgradeGoldCost(character.Level);
+            var cost = maxed || materialCost > 0 ? 0 : runtime.Training.GetUpgradeGoldCost(character.Level);
             var canAffordMaterial = maxed || GetStackableItemCount(materialId) >= materialCost;
-            var hasRequiredEquipment = maxed || requiredEquipmentTier <= 0 || runtime.Inventory.HasFullEquipmentTier(character, requiredEquipmentTier);
-            var canAfford = !maxed && runtime.State.Gold >= cost && canAffordMaterial && hasRequiredEquipment;
+            var canAfford = !maxed && runtime.State.Gold >= cost && canAffordMaterial;
             var buttonObject = new GameObject("CharacterDetailUpgradeButton", typeof(RectTransform), typeof(Image), typeof(Button));
             buttonObject.transform.SetParent(parent, false);
             var buttonRect = buttonObject.GetComponent<RectTransform>();
@@ -1390,16 +1388,7 @@ namespace SuperTower.Runtime.UI
             }
             else
             {
-                if (requiredEquipmentTier > 0)
-                {
-                    AddIconImage(ticket, "book", 20f);
-                    var equipmentText = AddText(ticket, string.Format(Tr("TXT_UI_CHARACTER_UPGRADE_EQUIPMENT_REQUIREMENT"), requiredEquipmentTier), 17, FontStyle.Bold, hasRequiredEquipment ? TextColor : LockedTextColor(), TextAnchor.MiddleLeft);
-                    equipmentText.horizontalOverflow = HorizontalWrapMode.Overflow;
-                    equipmentText.verticalOverflow = VerticalWrapMode.Truncate;
-                    SetLayout(equipmentText.rectTransform, 112f, 28f, 0f, 0f);
-                    AddTextOutline(equipmentText);
-                }
-                else if (materialCost > 0)
+                if (materialCost > 0)
                 {
                     AddIconImage(ticket, ResolveStackableItemIconKey(materialId), 20f);
                     var materialText = AddText(ticket, GameUiDisplayRules.FormatLargeNumber(materialCost), 18, FontStyle.Bold, canAffordMaterial ? TextColor : LockedTextColor(), TextAnchor.MiddleLeft);
@@ -2345,9 +2334,7 @@ namespace SuperTower.Runtime.UI
             }
 
             SaveGameSilently();
-            AddLog(result.RequiredEquipmentTier > 0
-                ? "升级 Lv." + result.NewLevel + " 装备突破"
-                : result.MaterialCost > 0
+            AddLog(result.MaterialCost > 0
                 ? "升级 Lv." + result.NewLevel + " 材料 " + result.MaterialCost
                 : "升级 Lv." + result.NewLevel + " 金" + result.GoldCost, false);
             MarkRoleLevelFeedback(character.InstanceId, result.NewLevel);

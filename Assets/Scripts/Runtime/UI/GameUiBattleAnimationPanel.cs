@@ -1537,7 +1537,8 @@ namespace SuperTower.Runtime.UI
                 view.HpText.text = change.AfterHp + "/" + change.MaxHp;
             }
             UpdateBattleStatusIcons(view, change);
-            var hasValue = change.Value > 0;
+            var floatingValue = ResolveTargetFloatingValue(change);
+            var hasValue = floatingValue > 0;
             var isHeal = actionType == "Heal" && (hasValue || change.DisplayKind == "Heal") || change.AfterHp > change.BeforeHp;
             var feedbackKind = ResolveCombatFeedbackKind(change, isHeal);
             var color = ResolveFloatingTextColor(change, isHeal);
@@ -2182,14 +2183,15 @@ namespace SuperTower.Runtime.UI
                 return string.Empty;
             }
 
-            if (change.Value > 0)
+            var floatingValue = ResolveTargetFloatingValue(change);
+            if (floatingValue > 0)
             {
                 if (change.DisplayEvent == "Gauge")
                 {
-                    return "琛屽姩+" + change.Value;
+                    return "琛屽姩+" + floatingValue;
                 }
 
-                return (isHeal ? "+" : "-") + change.Value;
+                return (isHeal ? "+" : "-") + floatingValue;
             }
 
             if (change.DisplayEvent == "Gauge" && change.Value < 0)
@@ -2203,6 +2205,16 @@ namespace SuperTower.Runtime.UI
             }
 
             return change.DisplayText ?? string.Empty;
+        }
+
+        private static int ResolveTargetFloatingValue(BattleTargetChangeLog change)
+        {
+            if (change == null)
+            {
+                return 0;
+            }
+
+            return change.DisplayValue > 0 ? change.DisplayValue : change.Value;
         }
 
         private static bool IsCriticalDamage(BattleTargetChangeLog change, bool isHeal, bool hasValue)

@@ -737,6 +737,7 @@ namespace SuperTower.Runtime.Battle
                 AfterHp = target.CurrentHp,
                 MaxHp = targetStats.Hp,
                 Value = actualDamage,
+                DisplayValue = actualDamage > 0 && damage > actualDamage ? damage : 0,
                 DisplaySkillId = displaySkillId,
                 DisplayText = !string.IsNullOrWhiteSpace(displayText) ? displayText : isCounterDamage ? "反击" : string.Empty,
             });

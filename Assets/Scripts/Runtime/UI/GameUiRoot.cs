@@ -3232,12 +3232,6 @@ namespace SuperTower.Runtime.UI
                 return string.Format(Tr("TXT_UI_CHARACTER_UPGRADE_COST"), FormatStackableItemName(materialId), materialCost);
             }
 
-            var requiredEquipmentTier = runtime.Training.GetRequiredEquipmentTier(character.Level);
-            if (requiredEquipmentTier > 0)
-            {
-                return string.Format(Tr("TXT_UI_CHARACTER_UPGRADE_EQUIPMENT_REQUIREMENT"), requiredEquipmentTier);
-            }
-
             var cost = runtime.Training.GetUpgradeGoldCost(character.Level);
             return string.Format(Tr("TXT_UI_CHARACTER_UPGRADE_GOLD_COST"), cost);
         }
