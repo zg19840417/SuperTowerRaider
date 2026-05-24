@@ -414,7 +414,7 @@ namespace SuperTower.Runtime.UI
             text.horizontalOverflow = HorizontalWrapMode.Wrap;
             text.verticalOverflow = VerticalWrapMode.Truncate;
             text.resizeTextForBestFit = true;
-            text.resizeTextMinSize = 12;
+            text.resizeTextMinSize = UiFontSizeCompactMin;
             text.resizeTextMaxSize = fontSize;
         }
 
@@ -458,7 +458,7 @@ namespace SuperTower.Runtime.UI
             text.horizontalOverflow = HorizontalWrapMode.Wrap;
             text.verticalOverflow = VerticalWrapMode.Truncate;
             text.resizeTextForBestFit = true;
-            text.resizeTextMinSize = 12;
+            text.resizeTextMinSize = UiFontSizeCompactMin;
             text.resizeTextMaxSize = BattleStatsNameFontSize;
             SetLayout(text.rectTransform, -1f, BattleStatsRowHeight, 1f, 0f);
             AddTextOutline(text);
@@ -487,6 +487,9 @@ namespace SuperTower.Runtime.UI
             var text = AddCompactText(cell, value > 0 ? GameUiDisplayRules.FormatLargeNumber(value) : "", BattleStatsValueFontSize, FontStyle.Bold, TextColor, TextAnchor.MiddleCenter);
             AddTextOutline(text);
             Stretch(text.rectTransform);
+            text.resizeTextForBestFit = true;
+            text.resizeTextMinSize = UiFontSizeCompactMin;
+            text.resizeTextMaxSize = BattleStatsValueFontSize;
             battleStatsMetricRatios[metricKey] = targetRatio;
             StartCoroutine(AnimateBattleStatsMetricFill(fill, previousRatio, targetRatio));
         }

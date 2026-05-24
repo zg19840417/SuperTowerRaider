@@ -205,6 +205,14 @@ namespace SuperTower.Runtime.UI
         private static readonly Color MutedTextColor = new Color(0.80f, 0.70f, 0.52f, 1f);
         private static Font cachedUiFont;
         private const int MinReadableFontSize = 30;
+        private const int UiFontSizeTitle = 40;
+        private const int UiFontSizeModuleTitle = 34;
+        private const int UiFontSizeBody = 28;
+        private const int UiFontSizeButton = 24;
+        private const int UiFontSizeNavigation = 24;
+        private const int UiFontSizeHudLabel = 23;
+        private const int UiFontSizeCompactMin = 22;
+        private const int UiFontSizeBadgeMin = 18;
         private const int BattlePrepareSeconds = 2;
         private const float BattleTimeLimitSeconds = 180f;
         private const float BattleAttackActionSeconds = 1.93f;
@@ -259,7 +267,7 @@ namespace SuperTower.Runtime.UI
         private const float BattleStatsRoleTagSize = 38f;
         private const float BattleStatsTitleRowHeight = 64f;
         private const float BattleStatsCloseButtonWidth = 66f;
-        private const int BattleStatsTitleFontSize = 40;
+        private const int BattleStatsTitleFontSize = UiFontSizeTitle;
         private const float RecruitPoolHeroHeight = 208f;
         private const float RecruitActionHeight = 124f;
         private const float RecruitResultCardGap = 18f;
@@ -268,9 +276,9 @@ namespace SuperTower.Runtime.UI
         private const float RecruitResultPanelPaddingHorizontal = 10f;
         private const float RecruitResultGridPaddingHorizontal = 10f;
         private const float RecruitResultGridPaddingVertical = 10f;
-        private const int BattleStatsHeaderFontSize = 28;
-        private const int BattleStatsNameFontSize = 30;
-        private const int BattleStatsValueFontSize = 23;
+        private const int BattleStatsHeaderFontSize = UiFontSizeBody;
+        private const int BattleStatsNameFontSize = UiFontSizeBody;
+        private const int BattleStatsValueFontSize = 24;
         private const float TeamPresetTabsHeight = 54f;
         private const float TeamSectionHeaderHeight = 34f;
         private const float CastInPlaceLiftHeight = 24f;
@@ -2778,7 +2786,7 @@ namespace SuperTower.Runtime.UI
 
             AddIconImage(buttonRect, iconKey, 34f);
             var text = AddText(buttonRect, label, 28, FontStyle.Bold, TextColor, TextAnchor.MiddleLeft);
-            ApplyButtonTextFit(text, 28, 14);
+            ApplyButtonTextFit(text, 28, 20);
             SetLayout(text.rectTransform, -1f, 48f, 1f, 0f);
             return button;
         }
@@ -3691,10 +3699,10 @@ namespace SuperTower.Runtime.UI
             layout.childControlHeight = true;
             layout.childForceExpandHeight = false;
             AddIconImage(card, "bag", 30f);
-            var titleText = AddCompactText(card, title, 15, FontStyle.Bold, TextColor, TextAnchor.MiddleCenter);
-            SetLayout(titleText.rectTransform, -1f, 20f, 1f, 0f);
-            var hintText = AddCompactText(card, hint, 12, FontStyle.Normal, MutedTextColor, TextAnchor.MiddleCenter);
-            SetLayout(hintText.rectTransform, -1f, 16f, 1f, 0f);
+            var titleText = AddCompactText(card, title, UiFontSizeCompactMin, FontStyle.Bold, TextColor, TextAnchor.MiddleCenter);
+            SetLayout(titleText.rectTransform, -1f, 26f, 1f, 0f);
+            var hintText = AddCompactText(card, hint, UiFontSizeBadgeMin, FontStyle.Normal, MutedTextColor, TextAnchor.MiddleCenter);
+            SetLayout(hintText.rectTransform, -1f, 22f, 1f, 0f);
         }
 
         private void AddSectionHeader(RectTransform parent, string title, string iconKey)
@@ -3803,7 +3811,7 @@ namespace SuperTower.Runtime.UI
             layout.childControlHeight = false;
 
             AddIconImage(buttonRect, iconKey, 38f);
-            AddText(buttonRect, label, 30, FontStyle.Bold, TextColor, TextAnchor.MiddleCenter);
+            AddText(buttonRect, label, UiFontSizeModuleTitle, FontStyle.Bold, TextColor, TextAnchor.MiddleCenter);
             return button;
         }
 
@@ -3834,13 +3842,13 @@ namespace SuperTower.Runtime.UI
             AddButtonClick(button, onClick);
 
             var layout = buttonObject.AddComponent<VerticalLayoutGroup>();
-            layout.padding = new RectOffset(6, 6, 8, 8);
-            layout.spacing = 0f;
+            layout.padding = new RectOffset(6, 6, 6, 8);
+            layout.spacing = 2f;
             layout.childAlignment = TextAnchor.MiddleCenter;
             layout.childControlWidth = true;
             layout.childControlHeight = false;
 
-            var icon = AddIconImage(buttonRect, iconKey, 72f, 72f);
+            var icon = AddIconImage(buttonRect, iconKey, 58f, 58f);
             if (icon != null)
             {
                 icon.preserveAspect = true;
@@ -3851,6 +3859,10 @@ namespace SuperTower.Runtime.UI
             {
                 AddNavSelectionLight(buttonRect);
             }
+
+            var text = AddStyledCompactText(buttonRect, label, UiFontSizeNavigation, FontStyle.Bold, TextColor, TextAnchor.MiddleCenter, UiTextStyle.Button, UiTextSurface.Button);
+            ApplyButtonTextFit(text, UiFontSizeNavigation, UiFontSizeCompactMin);
+            SetLayout(text.rectTransform, -1f, 30f, 1f, 0f);
 
             return button;
         }
@@ -3907,8 +3919,8 @@ namespace SuperTower.Runtime.UI
             var button = buttonObject.GetComponent<Button>();
             button.targetGraphic = buttonObject.GetComponent<Image>();
             AddButtonClick(button, onClick);
-            var text = AddStyledText(buttonRect, label, 22, FontStyle.Bold, TextColor, TextAnchor.MiddleCenter, UiTextStyle.Button, UiTextSurface.Button);
-            ApplyButtonTextFit(text, 22, 14);
+            var text = AddStyledText(buttonRect, label, UiFontSizeButton, FontStyle.Bold, TextColor, TextAnchor.MiddleCenter, UiTextStyle.Button, UiTextSurface.Button);
+            ApplyButtonTextFit(text, UiFontSizeButton, 20);
             return button;
         }
 
@@ -3923,8 +3935,8 @@ namespace SuperTower.Runtime.UI
             var button = buttonObject.GetComponent<Button>();
             button.targetGraphic = buttonObject.GetComponent<Image>();
             AddButtonClick(button, onClick);
-            var text = AddStyledText(buttonRect, label, 18, FontStyle.Bold, TextColor, TextAnchor.MiddleCenter, UiTextStyle.Button, UiTextSurface.Button);
-            ApplyButtonTextFit(text, 18, 12);
+            var text = AddStyledText(buttonRect, label, 20, FontStyle.Bold, TextColor, TextAnchor.MiddleCenter, UiTextStyle.Button, UiTextSurface.Button);
+            ApplyButtonTextFit(text, 20, UiFontSizeBadgeMin);
             return button;
         }
 
@@ -3942,9 +3954,10 @@ namespace SuperTower.Runtime.UI
             button.targetGraphic = image;
             AddButtonClick(button, onClick);
 
-            var text = AddCompactText(buttonRect, label, 19, FontStyle.Bold, TextColor, TextAnchor.MiddleCenter);
+            var text = AddCompactText(buttonRect, label, UiFontSizeHudLabel, FontStyle.Bold, TextColor, TextAnchor.MiddleCenter);
             Stretch(text.rectTransform);
             ApplyUiTextStyle(text, UiTextStyle.Button, UiTextSurface.Button);
+            ApplyButtonTextFit(text, UiFontSizeHudLabel, UiFontSizeBadgeMin);
             return button;
         }
 

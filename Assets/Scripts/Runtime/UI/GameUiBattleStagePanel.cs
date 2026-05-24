@@ -627,7 +627,7 @@ namespace SuperTower.Runtime.UI
             var layoutElement = labelRoot.gameObject.AddComponent<LayoutElement>();
             layoutElement.ignoreLayout = true;
 
-            var text = AddCompactText(labelRoot, "主线塔 第" + state.CurrentStage + "层", 23, FontStyle.Bold, TextColor, TextAnchor.MiddleLeft);
+            var text = AddCompactText(labelRoot, "主线塔 第" + state.CurrentStage + "层", UiFontSizeHudLabel, FontStyle.Bold, TextColor, TextAnchor.MiddleLeft);
             text.raycastTarget = false;
             Stretch(text.rectTransform);
             text.rectTransform.offsetMin = new Vector2(14f, 0f);
@@ -635,8 +635,8 @@ namespace SuperTower.Runtime.UI
             text.horizontalOverflow = HorizontalWrapMode.Wrap;
             text.verticalOverflow = VerticalWrapMode.Truncate;
             text.resizeTextForBestFit = true;
-            text.resizeTextMinSize = 18;
-            text.resizeTextMaxSize = 23;
+            text.resizeTextMinSize = UiFontSizeCompactMin;
+            text.resizeTextMaxSize = UiFontSizeHudLabel;
             AddTextOutline(text);
         }
 
@@ -722,7 +722,7 @@ namespace SuperTower.Runtime.UI
             icon.rectTransform.anchoredPosition = new Vector2(14f, 0f);
             icon.rectTransform.sizeDelta = new Vector2(28f, 28f);
 
-            battleRoundText = AddCompactText(timerRoot, GetBattleRoundLabel(), 23, FontStyle.Bold, TextColor, TextAnchor.MiddleRight);
+            battleRoundText = AddCompactText(timerRoot, GetBattleRoundLabel(), UiFontSizeHudLabel, FontStyle.Bold, TextColor, TextAnchor.MiddleRight);
             battleRoundText.raycastTarget = false;
             battleRoundText.rectTransform.anchorMin = new Vector2(0f, 0f);
             battleRoundText.rectTransform.anchorMax = new Vector2(1f, 1f);
@@ -731,8 +731,8 @@ namespace SuperTower.Runtime.UI
             battleRoundText.horizontalOverflow = HorizontalWrapMode.Wrap;
             battleRoundText.verticalOverflow = VerticalWrapMode.Truncate;
             battleRoundText.resizeTextForBestFit = true;
-            battleRoundText.resizeTextMinSize = 18;
-            battleRoundText.resizeTextMaxSize = 23;
+            battleRoundText.resizeTextMinSize = UiFontSizeCompactMin;
+            battleRoundText.resizeTextMaxSize = UiFontSizeHudLabel;
             AddTextOutline(battleRoundText);
         }
 
@@ -828,9 +828,10 @@ namespace SuperTower.Runtime.UI
             button.targetGraphic = image;
             AddButtonClick(button, AdvanceTowerStageFromButton);
 
-            var text = AddCompactText(buttonRect, "下一层", 19, FontStyle.Bold, TextColor, TextAnchor.MiddleCenter);
+            var text = AddCompactText(buttonRect, "下一层", UiFontSizeHudLabel, FontStyle.Bold, TextColor, TextAnchor.MiddleCenter);
             Stretch(text.rectTransform);
             ApplyUiTextStyle(text, UiTextStyle.Button, UiTextSurface.Button);
+            ApplyButtonTextFit(text, UiFontSizeHudLabel, UiFontSizeBadgeMin);
             TryBuildNextTowerStageHintArrow(buttonRect);
         }
 
@@ -2701,14 +2702,14 @@ namespace SuperTower.Runtime.UI
 
         private void BuildBattleCardTopText(RectTransform parent, BattleDisplayUnit unit)
         {
-            var level = AddCompactText(parent, "Lv." + unit.Level, 18, FontStyle.Bold, TextColor, TextAnchor.MiddleLeft);
+            var level = AddCompactText(parent, "Lv." + unit.Level, UiFontSizeCompactMin, FontStyle.Bold, TextColor, TextAnchor.MiddleLeft);
             level.rectTransform.anchorMin = new Vector2(0f, 0f);
             level.rectTransform.anchorMax = new Vector2(0f, 1f);
             level.rectTransform.offsetMin = new Vector2(8f, 0f);
             level.rectTransform.offsetMax = new Vector2(76f, 0f);
             AddTextOutline(level);
 
-            var name = AddCompactText(parent, unit.Name, 18, FontStyle.Bold, TextColor, TextAnchor.MiddleCenter);
+            var name = AddCompactText(parent, unit.Name, UiFontSizeCompactMin, FontStyle.Bold, TextColor, TextAnchor.MiddleCenter);
             name.rectTransform.anchorMin = new Vector2(0f, 0f);
             name.rectTransform.anchorMax = new Vector2(1f, 1f);
             name.rectTransform.offsetMin = new Vector2(72f, 0f);
