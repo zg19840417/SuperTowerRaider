@@ -17,29 +17,11 @@ namespace SuperTower.Runtime.UI
             var panel = CreatePanel(parent, "InscriptionBookBagPanel", TransparentColor);
             panel.GetComponent<Image>().raycastTarget = false;
             SetLayout(panel, -1f, -1f, 1f, 1f);
-            var layout = panel.gameObject.AddComponent<VerticalLayoutGroup>();
-            layout.padding = new RectOffset(12, 12, 8, 8);
-            layout.spacing = 0f;
-            layout.childControlWidth = true;
-            layout.childControlHeight = true;
-            layout.childForceExpandWidth = true;
-            layout.childForceExpandHeight = true;
 
             var bag = runtime.State.Inscriptions ?? new List<InscriptionInstance>();
-            var grid = CreatePanel(panel, "InscriptionBookBagGrid", new Color(0.045f, 0.033f, 0.022f, 0.88f));
-            SetLayout(grid, -1f, -1f, 1f, 1f);
-            var gridElement = grid.GetComponent<LayoutElement>();
-            gridElement.minHeight = 760f;
-            var gridImage = grid.GetComponent<Image>();
-            gridImage.sprite = GetBattleCardShapeSprite();
-            gridImage.type = Image.Type.Sliced;
-            gridImage.raycastTarget = false;
-            var gridLayout = grid.gameObject.AddComponent<BagSquareGridLayout>();
-            gridLayout.Columns = InscriptionBookBagColumns;
-            gridLayout.Spacing = InscriptionBookBagSpacing;
-            gridLayout.padding = new RectOffset((int)InscriptionBookBagHorizontalPadding, (int)InscriptionBookBagHorizontalPadding, 18, 18);
+            var grid = CreateBagGrid(panel, "InscriptionBookBagGrid");
 
-            var visibleSlotCount = Math.Max(30, Mathf.CeilToInt(Math.Max(1, bag.Count) / (float)InscriptionBookBagColumns) * InscriptionBookBagColumns);
+            var visibleSlotCount = Math.Max(BagGridVisibleSlotMinimum, Mathf.CeilToInt(Math.Max(1, bag.Count) / (float)InscriptionBookBagColumns) * InscriptionBookBagColumns);
             foreach (var book in bag)
             {
                 BuildInscriptionBookBagSlot(grid, book);
@@ -65,30 +47,24 @@ namespace SuperTower.Runtime.UI
         {
             var qualityId = ResolveInscriptionBookQualityId(book);
             var hasBook = book != null;
-            var slot = CreatePanel(parent, "InscriptionBookBagSlot", hasBook ? new Color(0.145f, 0.098f, 0.055f, 1f) : new Color(0.105f, 0.074f, 0.043f, 0.96f));
-            var slotImage = slot.GetComponent<Image>();
-            slotImage.sprite = GetBattleCardShapeSprite();
-            slotImage.type = Image.Type.Sliced;
-            slotImage.raycastTarget = hasBook;
+            var slot = CreateBagItemSlot(parent, "InscriptionBookBagSlot", hasBook, hasBook ? QualityColor(qualityId) : MutedTextColor);
             if (hasBook)
             {
                 AddCardButton(slot, delegate { ShowInscriptionBookDetail(book); });
             }
 
             var iconKey = ResolveInscriptionBookIconKey(book);
-            var inset = CreatePanel(slot, "InscriptionBookSlotInset", new Color(0.025f, 0.018f, 0.012f, hasBook ? 0.20f : 0.34f));
-            inset.anchorMin = new Vector2(0.08f, 0.08f);
-            inset.anchorMax = new Vector2(0.92f, 0.92f);
-            inset.offsetMin = Vector2.zero;
-            inset.offsetMax = Vector2.zero;
-            inset.GetComponent<Image>().raycastTarget = false;
+            if (hasBook)
+            {
+                AddBagSlotLabel(slot, FormatInscriptionType(book.InscriptionType));
+            }
 
             var icon = CreatePanel(slot, "InscriptionBookIcon", hasBook ? QualityColor(qualityId) : new Color(0f, 0f, 0f, 0f));
             icon.anchorMin = new Vector2(0.5f, 0.5f);
             icon.anchorMax = new Vector2(0.5f, 0.5f);
             icon.pivot = new Vector2(0.5f, 0.5f);
             icon.sizeDelta = new Vector2(56f, 56f);
-            icon.anchoredPosition = Vector2.zero;
+            icon.anchoredPosition = hasBook ? new Vector2(0f, -2f) : Vector2.zero;
             icon.offsetMin = Vector2.zero;
             icon.offsetMax = Vector2.zero;
             var iconImage = icon.GetComponent<Image>();
@@ -102,7 +78,6 @@ namespace SuperTower.Runtime.UI
                 iconImage.preserveAspect = true;
                 iconImage.type = Image.Type.Simple;
             }
-
         }
 
         private string ResolveInscriptionBookIconKey(InscriptionInstance book)
