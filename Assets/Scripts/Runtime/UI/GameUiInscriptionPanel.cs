@@ -54,17 +54,13 @@ namespace SuperTower.Runtime.UI
             }
 
             var iconKey = ResolveInscriptionBookIconKey(book);
-            if (hasBook)
-            {
-                AddBagSlotLabel(slot, FormatInscriptionType(book.InscriptionType));
-            }
 
             var icon = CreatePanel(slot, "InscriptionBookIcon", hasBook ? QualityColor(qualityId) : new Color(0f, 0f, 0f, 0f));
             icon.anchorMin = new Vector2(0.5f, 0.5f);
             icon.anchorMax = new Vector2(0.5f, 0.5f);
             icon.pivot = new Vector2(0.5f, 0.5f);
-            icon.sizeDelta = new Vector2(56f, 56f);
-            icon.anchoredPosition = hasBook ? new Vector2(0f, -2f) : Vector2.zero;
+            icon.sizeDelta = new Vector2(BagItemIconSize, BagItemIconSize);
+            icon.anchoredPosition = hasBook ? new Vector2(0f, 2f) : Vector2.zero;
             icon.offsetMin = Vector2.zero;
             icon.offsetMax = Vector2.zero;
             var iconImage = icon.GetComponent<Image>();

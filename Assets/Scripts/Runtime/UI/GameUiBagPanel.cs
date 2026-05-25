@@ -6,8 +6,9 @@ namespace SuperTower.Runtime.UI
     public sealed partial class GameUiRoot
     {
         private const int BagGridVisibleSlotMinimum = 30;
-        private const float BagTabBarHeight = 72f;
-        private const float BagTabButtonHeight = 56f;
+        private const float BagTabBarHeight = 92f;
+        private const float BagTabButtonHeight = 74f;
+        private const float BagItemIconSize = 76f;
         private const float BagPanelPaddingHorizontal = 18f;
         private const float BagGridPaddingHorizontal = 22f;
         private const float BagGridPaddingVertical = 20f;
@@ -29,7 +30,7 @@ namespace SuperTower.Runtime.UI
             SetLayout(board, -1f, -1f, 1f, 1f);
             var layout = board.gameObject.AddComponent<VerticalLayoutGroup>();
             layout.padding = new RectOffset((int)BagPanelPaddingHorizontal, (int)BagPanelPaddingHorizontal, 16, 14);
-            layout.spacing = 12f;
+            layout.spacing = 14f;
             layout.childControlWidth = true;
             layout.childControlHeight = true;
             layout.childForceExpandWidth = true;
@@ -139,16 +140,14 @@ namespace SuperTower.Runtime.UI
             var slot = CreateBagItemSlot(parent, "CurrencyBagSlot", true, color);
             AddCardButton(slot, delegate { AddLog(label + "：" + GameUiDisplayRules.FormatLargeNumber(count), false); });
 
-            AddBagSlotLabel(slot, label);
-
             var iconRoot = CreatePanel(slot, "CurrencyIconRoot", Color.clear);
             iconRoot.anchorMin = new Vector2(0.5f, 0.5f);
             iconRoot.anchorMax = new Vector2(0.5f, 0.5f);
             iconRoot.pivot = new Vector2(0.5f, 0.5f);
-            iconRoot.sizeDelta = new Vector2(56f, 56f);
-            iconRoot.anchoredPosition = new Vector2(0f, -2f);
+            iconRoot.sizeDelta = new Vector2(BagItemIconSize, BagItemIconSize);
+            iconRoot.anchoredPosition = new Vector2(0f, 2f);
             iconRoot.GetComponent<Image>().raycastTarget = false;
-            var icon = AddIconImage(iconRoot, iconKey, 56f);
+            var icon = AddIconImage(iconRoot, iconKey, BagItemIconSize);
             icon.color = icons.ContainsKey(iconKey) ? Color.white : color;
             icon.raycastTarget = false;
 
@@ -207,33 +206,18 @@ namespace SuperTower.Runtime.UI
             return slot;
         }
 
-        private void AddBagSlotLabel(RectTransform slot, string label)
-        {
-            var labelText = AddStyledText(slot, label, 18, FontStyle.Bold, TextColor, TextAnchor.UpperCenter, UiTextStyle.Body, UiTextSurface.Dark);
-            labelText.rectTransform.anchorMin = new Vector2(0.08f, 0.66f);
-            labelText.rectTransform.anchorMax = new Vector2(0.92f, 0.96f);
-            labelText.rectTransform.offsetMin = Vector2.zero;
-            labelText.rectTransform.offsetMax = Vector2.zero;
-            labelText.horizontalOverflow = HorizontalWrapMode.Wrap;
-            labelText.verticalOverflow = VerticalWrapMode.Truncate;
-            labelText.resizeTextForBestFit = true;
-            labelText.resizeTextMinSize = 14;
-            labelText.resizeTextMaxSize = 18;
-            labelText.raycastTarget = false;
-        }
-
         private void AddBagSlotCount(RectTransform slot, string count)
         {
-            var countText = AddStyledText(slot, count, 20, FontStyle.Bold, AccentColor, TextAnchor.LowerRight, UiTextStyle.EmphasisValue, UiTextSurface.Dark);
-            countText.rectTransform.anchorMin = new Vector2(0.08f, 0.05f);
+            var countText = AddStyledText(slot, count, 22, FontStyle.Bold, AccentColor, TextAnchor.LowerRight, UiTextStyle.EmphasisValue, UiTextSurface.Dark);
+            countText.rectTransform.anchorMin = new Vector2(0.08f, 0.04f);
             countText.rectTransform.anchorMax = new Vector2(0.95f, 0.34f);
             countText.rectTransform.offsetMin = Vector2.zero;
             countText.rectTransform.offsetMax = Vector2.zero;
             countText.horizontalOverflow = HorizontalWrapMode.Overflow;
             countText.verticalOverflow = VerticalWrapMode.Truncate;
             countText.resizeTextForBestFit = true;
-            countText.resizeTextMinSize = 16;
-            countText.resizeTextMaxSize = 20;
+            countText.resizeTextMinSize = 18;
+            countText.resizeTextMaxSize = 22;
             countText.raycastTarget = false;
         }
 
@@ -279,8 +263,8 @@ namespace SuperTower.Runtime.UI
             tabsImage.raycastTarget = false;
 
             var layout = tabs.gameObject.AddComponent<HorizontalLayoutGroup>();
-            layout.padding = new RectOffset(10, 10, 8, 8);
-            layout.spacing = 8f;
+            layout.padding = new RectOffset(12, 12, 9, 9);
+            layout.spacing = 10f;
             layout.childControlWidth = true;
             layout.childControlHeight = true;
             layout.childForceExpandWidth = true;
