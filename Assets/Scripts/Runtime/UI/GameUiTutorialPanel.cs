@@ -67,7 +67,11 @@ namespace SuperTower.Runtime.UI
             var action = GetTutorialAction(step);
             if (action.Kind == TutorialActionKind.UpgradeCharacter)
             {
-                EnsureTutorialUpgradeGold(step);
+                if (EnsureTutorialUpgradeGold(step))
+                {
+                    RequestRefreshAll();
+                    return;
+                }
             }
 
             var displayText = HighlightTutorialText(WrapTutorialText(Tr(action.TextId)));
@@ -1376,18 +1380,18 @@ namespace SuperTower.Runtime.UI
             AddLog(result.Success ? FullCharacterName(character) + " 升级 Lv." + result.NewLevel : "升级失败：" + FormatTrainingReason(result.Reason), false);
         }
 
-        private void EnsureTutorialUpgradeGold(int step)
+        private bool EnsureTutorialUpgradeGold(int step)
         {
             if (runtime == null || runtime.State == null || runtime.Training == null)
             {
-                return;
+                return false;
             }
 
             var character = FindPlayerCharacterByModel(TutorialCharacterModelId(step));
             var targetLevel = TutorialTargetLevel(step);
             if (character == null || targetLevel <= character.Level)
             {
-                return;
+                return false;
             }
 
             var requiredGold = 0;
@@ -1404,11 +1408,12 @@ namespace SuperTower.Runtime.UI
             var goldAfterCurrentSpend = runtime.State.Gold - requiredGold;
             if (goldAfterCurrentSpend >= 0)
             {
-                return;
+                return false;
             }
 
             runtime.State.Gold += -goldAfterCurrentSpend;
             SaveGameSilently();
+            return true;
         }
 
         private bool IsTutorialCharacterAtLeastLevel(string modelId, int level)
