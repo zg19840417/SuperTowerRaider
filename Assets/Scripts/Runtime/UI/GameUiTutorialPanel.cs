@@ -1228,7 +1228,24 @@ namespace SuperTower.Runtime.UI
                     HideBattleCharacterDetailPanel();
                     runtime.State.TutorialStep = step == 30 ? 35 : step + 1;
                     SaveGameSilently();
-                    RequestRefreshAll();
+                    UpdateBattleStatsTagVisual();
+                    if (battleStatsPanelHost != null)
+                    {
+                        if (battleStatsPanel == null)
+                        {
+                            BuildBattleStatsPanel(battleStatsPanelHost);
+                        }
+                        else
+                        {
+                            RenderBattleStatsPanel();
+                        }
+                    }
+                    else
+                    {
+                        RequestRefreshAll();
+                    }
+
+                    BuildTutorialOverlay();
                     EnsureTowerAutomationRunning();
                     return;
                 case TutorialActionKind.UseBattleSpeed:
@@ -1238,7 +1255,16 @@ namespace SuperTower.Runtime.UI
                     runtime.State.BattlePlaybackSpeed = battlePlaybackSpeed;
                     runtime.State.TutorialStep = step + 1;
                     SaveGameSilently();
-                    RequestRefreshAll();
+                    if (battleSpeedText != null)
+                    {
+                        battleSpeedText.text = GetBattleSpeedLabel();
+                    }
+                    else
+                    {
+                        RequestRefreshAll();
+                    }
+
+                    BuildTutorialOverlay();
                     EnsureTowerAutomationRunning();
                     return;
                 case TutorialActionKind.ContinueBattle:

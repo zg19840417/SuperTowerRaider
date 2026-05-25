@@ -625,7 +625,6 @@ namespace SuperTower.Runtime.UI
 
             LoadIcons();
             BuildShell();
-            RefreshAll();
             ShowLoginScreen();
         }
 
@@ -4662,9 +4661,13 @@ namespace SuperTower.Runtime.UI
 
         private bool IsTutorialOverlayActive()
         {
-            return tutorialLayer != null
-                && tutorialLayer.gameObject.activeInHierarchy
-                && tutorialLayer.childCount > 0;
+            if (tutorialLayer == null || !tutorialLayer.gameObject.activeInHierarchy || tutorialLayer.childCount <= 0)
+            {
+                return false;
+            }
+
+            var group = tutorialLayer.GetComponent<CanvasGroup>();
+            return group != null && group.blocksRaycasts && group.interactable;
         }
 
         private bool TickBattleTimer(float deltaSeconds)
@@ -5852,13 +5855,6 @@ namespace SuperTower.Runtime.UI
         private void StopBattlePlayback()
         {
             autoMonsterRunning = false;
-            bossBattleActive = false;
-            battlePlaying = false;
-            battlePreparing = false;
-            battleInterrupted = false;
-            ClearTowerStageTimer();
-            pendingMonsterTravel = false;
-            activeBattle = null;
             if (towerAdvanceCoroutine != null)
             {
                 StopCoroutine(towerAdvanceCoroutine);
@@ -5874,17 +5870,13 @@ namespace SuperTower.Runtime.UI
                 StopCoroutine(worldMapTowerCoroutine);
                 worldMapTowerCoroutine = null;
             }
-            displayRound = 0;
-            battleCurrentHpByUnitId.Clear();
-            battleActionGaugeByUnitId.Clear();
-            StopBattleActionGaugeAnimations();
-            StopIdleChatterLoop();
-            StopFloatingNumbers();
             if (battleCoroutine != null)
             {
                 StopCoroutine(battleCoroutine);
                 battleCoroutine = null;
             }
+
+            ClearBattlePlaybackRuntimeState();
         }
 
         private void StopAutomaticTowerRun()
@@ -5907,6 +5899,26 @@ namespace SuperTower.Runtime.UI
                 StopCoroutine(battleCoroutine);
                 battleCoroutine = null;
             }
+
+            ClearBattlePlaybackRuntimeState();
+        }
+
+        private void ClearBattlePlaybackRuntimeState()
+        {
+            bossBattleActive = false;
+            battlePlaying = false;
+            battlePreparing = false;
+            battleInterrupted = false;
+            ClearTowerStageTimer();
+            pendingMonsterTravel = false;
+            activeBattle = null;
+            displayRound = 0;
+            battleCurrentHpByUnitId.Clear();
+            battleActionGaugeByUnitId.Clear();
+            battleStatsByUnitId.Clear();
+            StopBattleActionGaugeAnimations();
+            StopIdleChatterLoop();
+            StopFloatingNumbers();
         }
 
         private void SaveGameSilently()

@@ -31,6 +31,7 @@ namespace SuperTower.Runtime.Smoke
             RunCase(result, "Early monster count ramp", TestEarlyMonsterCountRamp);
             RunCase(result, "New account first three tower stages", TestNewAccountFirstThreeTowerStages);
             RunCase(result, "Manual tower battle flow advances to boss", TestManualTowerBattleFlowAdvancesToBoss);
+            RunCase(result, "Stage five third progress resolves boss", TestStageFiveThirdProgressResolvesBoss);
             RunCase(result, "Defense monsters stay front row", TestDefenseMonstersStayFrontRow);
             RunCase(result, "Enemy unit scaling", TestEnemyUnitScaling);
             RunCase(result, "Encounter generation and rewards", TestEncounterGenerationAndRewards);
@@ -336,6 +337,30 @@ namespace SuperTower.Runtime.Smoke
                     }
                 }
             }
+        }
+
+        private void TestStageFiveThirdProgressResolvesBoss()
+        {
+            var runtime = CreateRuntime();
+            var state = runtime.StartNewGame();
+            state.CurrentStage = 5;
+            state.StageProgress = Math.Max(0, TowerStageRoute.GetSubStageCount(5) - 1);
+            state.TowerNextStageReady = false;
+
+            Require(state.StageProgress == 2, "第5层第三进度前应表示已完成2个小关");
+            Require(runtime.CanChallengeBoss(), "第5层第三进度应允许挑战首领");
+
+            var boss = runtime.CreateBossBattle();
+            Require(!boss.BossLocked, "第5层第三进度不应锁住首领战");
+            Require(boss.Setup != null && boss.Setup.SubStageIndex == 3, "第5层第三进度应创建第3小关首领战");
+            Require(boss.Battle != null && boss.Battle.Status == BattleResultStatus.PlayerWin, "第5层首领战应能被当前教程队伍击败");
+
+            var reward = runtime.SettleBossBattle(boss.Battle);
+            Require(reward != null, "第5层首领战结算应返回奖励");
+            Require(state.CurrentStage == 5, "第5层首领战胜利后应停留本层等待下一层按钮");
+            Require(state.StageProgress == 0, "第5层首领战胜利后本层进度应清零");
+            Require(state.TowerNextStageReady, "第5层首领战胜利后应显示下一层按钮");
+            Require(runtime.CanAdvanceTowerStage(), "第5层首领战胜利后应允许点击下一层");
         }
 
         private void TestEncounterGenerationAndRewards()
