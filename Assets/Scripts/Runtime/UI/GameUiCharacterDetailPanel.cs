@@ -818,6 +818,7 @@ namespace SuperTower.Runtime.UI
             var overlay = CreatePanel(parent, "CharacterDetailInfoOverlay", new Color(0.13f, 0.095f, 0.055f, 1f));
             Stretch(overlay);
             overlay.GetComponent<Image>().raycastTarget = false;
+            overlay.SetAsLastSibling();
 
             var titleFontSize = selectedCharacterDetailInfoKind == "CharacterSkill" ? 28 : 24;
             var title = AddText(overlay, ResolveSelectedCharacterDetailTitle(character), titleFontSize, FontStyle.Bold, AccentColor, TextAnchor.MiddleCenter);
@@ -825,11 +826,19 @@ namespace SuperTower.Runtime.UI
             title.rectTransform.anchorMax = new Vector2(1f, 1f);
             title.rectTransform.pivot = new Vector2(0.5f, 1f);
             title.rectTransform.offsetMin = new Vector2(12f, -46f);
-            title.rectTransform.offsetMax = new Vector2(-12f, -8f);
+            title.rectTransform.offsetMax = new Vector2(-58f, -8f);
+
+            BuildCharacterDetailInfoCloseButton(overlay);
 
             if (selectedCharacterDetailInfoKind == "CharacterSkill")
             {
                 BuildCharacterSkillDetailOverlayBody(overlay, character);
+                return;
+            }
+
+            if (selectedCharacterDetailInfoKind == "RoleTriTag")
+            {
+                BuildRoleTriTagDetailOverlayBody(overlay, character);
                 return;
             }
 
@@ -841,6 +850,79 @@ namespace SuperTower.Runtime.UI
             desc.rectTransform.anchorMax = new Vector2(1f, 1f);
             desc.rectTransform.offsetMin = new Vector2(14f, 14f);
             desc.rectTransform.offsetMax = new Vector2(-14f, -54f);
+        }
+
+        private void BuildCharacterDetailInfoCloseButton(RectTransform parent)
+        {
+            var close = CreatePanel(parent, "CharacterDetailInfoClose", new Color(0.46f, 0.30f, 0.14f, 0.92f));
+            close.anchorMin = new Vector2(1f, 1f);
+            close.anchorMax = new Vector2(1f, 1f);
+            close.pivot = new Vector2(1f, 1f);
+            close.sizeDelta = new Vector2(42f, 42f);
+            close.anchoredPosition = new Vector2(-12f, -8f);
+            AddCardButton(close, delegate
+            {
+                ClearSelectedCharacterDetailInfo();
+                RefreshAll();
+            });
+
+            var label = AddText(close, "×", 24, FontStyle.Bold, TextColor, TextAnchor.MiddleCenter);
+            label.raycastTarget = false;
+            Stretch(label.rectTransform);
+            label.rectTransform.offsetMin = Vector2.zero;
+            label.rectTransform.offsetMax = Vector2.zero;
+        }
+
+        private void BuildRoleTriTagDetailOverlayBody(RectTransform overlay, CharacterInstance character)
+        {
+            var body = CreateContainer(overlay, "RoleTriTagDetailBody");
+            body.anchorMin = new Vector2(0f, 0f);
+            body.anchorMax = new Vector2(1f, 1f);
+            body.offsetMin = new Vector2(20f, 18f);
+            body.offsetMax = new Vector2(-20f, -62f);
+
+            var layout = body.gameObject.AddComponent<VerticalLayoutGroup>();
+            layout.padding = new RectOffset(0, 0, 0, 0);
+            layout.spacing = 12f;
+            layout.childControlWidth = true;
+            layout.childControlHeight = false;
+            layout.childForceExpandWidth = true;
+            layout.childForceExpandHeight = false;
+
+            var elementId = ResolveCharacterElement(character);
+            var professionId = ResolveCharacterProfession(character);
+            BuildRoleTriTagDetailLine(body, "等级", character == null ? string.Empty : character.Level.ToString(), string.Empty, 36f);
+            BuildRoleTriTagDetailLine(body, "元素", ElementDisplayName(elementId), ElementAdvantageDescription(elementId), 86f);
+            BuildRoleTriTagDetailLine(body, "职业", ProfessionDisplayName(professionId), ProfessionInnateDescription(professionId), 116f);
+        }
+
+        private void BuildRoleTriTagDetailLine(RectTransform parent, string labelText, string valueText, string bodyText, float height)
+        {
+            var block = CreateContainer(parent, "RoleTriTagDetailLine");
+            SetFixedHeightLayout(block, height);
+
+            var label = AddText(block, labelText + "：" + valueText, 24, FontStyle.Bold, AccentColor, TextAnchor.UpperLeft);
+            label.raycastTarget = false;
+            label.rectTransform.anchorMin = new Vector2(0f, 1f);
+            label.rectTransform.anchorMax = new Vector2(1f, 1f);
+            label.rectTransform.pivot = new Vector2(0f, 1f);
+            label.rectTransform.offsetMin = new Vector2(0f, -28f);
+            label.rectTransform.offsetMax = Vector2.zero;
+
+            if (string.IsNullOrWhiteSpace(bodyText))
+            {
+                return;
+            }
+
+            var body = AddText(block, bodyText, 21, FontStyle.Bold, TextColor, TextAnchor.UpperLeft);
+            body.raycastTarget = false;
+            body.horizontalOverflow = HorizontalWrapMode.Wrap;
+            body.verticalOverflow = VerticalWrapMode.Truncate;
+            body.lineSpacing = 1.22f;
+            body.rectTransform.anchorMin = new Vector2(0f, 0f);
+            body.rectTransform.anchorMax = new Vector2(1f, 1f);
+            body.rectTransform.offsetMin = new Vector2(0f, 0f);
+            body.rectTransform.offsetMax = new Vector2(0f, -32f);
         }
 
         private void BuildCharacterSkillDetailOverlayBody(RectTransform overlay, CharacterInstance character)
@@ -2096,6 +2178,26 @@ namespace SuperTower.Runtime.UI
             RefreshAll();
         }
 
+        private void SelectRoleTriTagDetail(CharacterInstance character)
+        {
+            if (character == null)
+            {
+                return;
+            }
+
+            if (selectedCharacterDetailInfoKind == "RoleTriTag")
+            {
+                ClearSelectedCharacterDetailInfo();
+                RefreshAll();
+                return;
+            }
+
+            selectedCharacterDetailInfoKind = "RoleTriTag";
+            selectedCharacterDetailInfoId = string.Empty;
+            selectedCharacterDetailSkillIndex = -1;
+            RefreshAll();
+        }
+
         private void ClearSelectedCharacterDetailInfo()
         {
             selectedCharacterDetailInfoKind = string.Empty;
@@ -2108,6 +2210,11 @@ namespace SuperTower.Runtime.UI
             if (selectedCharacterDetailInfoKind == "CharacterSkill")
             {
                 return FormatSkillTitleWithType(selectedCharacterDetailInfoId);
+            }
+
+            if (selectedCharacterDetailInfoKind == "RoleTriTag")
+            {
+                return FullCharacterName(character);
             }
 
             if (selectedCharacterDetailInfoKind == "Inscription")

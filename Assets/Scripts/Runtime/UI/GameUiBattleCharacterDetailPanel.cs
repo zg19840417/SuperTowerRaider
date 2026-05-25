@@ -140,67 +140,7 @@ namespace SuperTower.Runtime.UI
 
         private void ShowRoleTriTagTip(CharacterInstance character, RectTransform source)
         {
-            if (modalLayer == null || character == null || source == null)
-            {
-                return;
-            }
-
-            OpenModalLayer();
-            var mask = CreatePanel(modalLayer, "TriTagTipMask", new Color(0f, 0f, 0f, 0.06f));
-            Stretch(mask);
-            AddCardButton(mask, HideDetailModal);
-
-            var tip = CreatePanel(modalLayer, "TriTagTip", new Color(0.105f, 0.075f, 0.045f, 0.97f));
-            tip.GetComponent<Image>().raycastTarget = false;
-            tip.anchorMin = new Vector2(0.5f, 0.5f);
-            tip.anchorMax = new Vector2(0.5f, 0.5f);
-            tip.pivot = new Vector2(0.5f, 1f);
-            var elementId = ResolveCharacterElement(character);
-            var professionId = ResolveCharacterProfession(character);
-            var elementDescText = ElementAdvantageDescription(elementId);
-            var professionDescText = ProfessionInnateDescription(professionId);
-            var tipWidth = 480f;
-            var horizontalPadding = 48f;
-            var verticalPadding = 28f;
-            var rowHeight = 26f;
-            var spacing = 4f;
-            var descLineSpacing = 1.35f;
-            var descWidth = tipWidth - horizontalPadding;
-            var elementDescHeight = CalculateWrappedTextHeight(elementDescText, 17, FontStyle.Normal, descLineSpacing, descWidth);
-            var professionDescHeight = CalculateWrappedTextHeight(professionDescText, 17, FontStyle.Normal, descLineSpacing, descWidth);
-            var contentHeight = verticalPadding + rowHeight * 3f + elementDescHeight + professionDescHeight + spacing * 4f;
-            var tipHeight = Mathf.Max(178f, contentHeight);
-            tip.sizeDelta = new Vector2(tipWidth, tipHeight);
-            tip.anchoredPosition = ResolveRoleTriTagTipPosition(source, tip.sizeDelta);
-            var layout = tip.gameObject.AddComponent<VerticalLayoutGroup>();
-            layout.padding = new RectOffset(24, 24, 14, 14);
-            layout.spacing = spacing;
-            layout.childControlWidth = true;
-            layout.childControlHeight = false;
-            layout.childForceExpandHeight = false;
-
-            var level = AddText(tip, "等级：" + character.Level, 22, FontStyle.Bold, TextColor, TextAnchor.MiddleLeft);
-            level.raycastTarget = false;
-            SetLayout(level.rectTransform, -1f, rowHeight, 1f, 0f);
-            var element = AddText(tip, "元素：" + ElementDisplayName(elementId), 22, FontStyle.Bold, TextColor, TextAnchor.MiddleLeft);
-            element.raycastTarget = false;
-            SetLayout(element.rectTransform, -1f, rowHeight, 1f, 0f);
-            var elementDesc = AddText(tip, elementDescText, 17, FontStyle.Normal, MutedTextColor, TextAnchor.UpperLeft);
-            elementDesc.raycastTarget = false;
-            elementDesc.horizontalOverflow = HorizontalWrapMode.Wrap;
-            elementDesc.verticalOverflow = VerticalWrapMode.Overflow;
-            elementDesc.lineSpacing = descLineSpacing;
-            SetFixedHeightLayout(elementDesc.rectTransform, elementDescHeight);
-            var profession = AddText(tip, "职业：" + ProfessionDisplayName(professionId), 22, FontStyle.Bold, TextColor, TextAnchor.MiddleLeft);
-            profession.raycastTarget = false;
-            SetLayout(profession.rectTransform, -1f, rowHeight, 1f, 0f);
-            var professionDesc = AddText(tip, professionDescText, 17, FontStyle.Normal, MutedTextColor, TextAnchor.UpperLeft);
-            professionDesc.raycastTarget = false;
-            professionDesc.horizontalOverflow = HorizontalWrapMode.Wrap;
-            professionDesc.verticalOverflow = VerticalWrapMode.Overflow;
-            professionDesc.lineSpacing = descLineSpacing;
-            SetFixedHeightLayout(professionDesc.rectTransform, professionDescHeight);
-            tip.SetAsLastSibling();
+            SelectRoleTriTagDetail(character);
         }
 
         private static float CalculateWrappedTextHeight(string text, int fontSize, FontStyle fontStyle, float lineSpacing, float width)
