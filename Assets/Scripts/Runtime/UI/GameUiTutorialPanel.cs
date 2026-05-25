@@ -589,14 +589,12 @@ namespace SuperTower.Runtime.UI
                 return;
             }
 
-            if (runtime == null || runtime.State == null)
+            if (runtime == null || runtime.State == null || runtime.State.TutorialFullyUnlocked)
             {
                 return;
             }
 
-            var unlocked = runtime.State.TutorialFullyUnlocked;
-            var button = CreateCompactTextButton(parent, "全解锁", TopStatusUnlockButtonWidth, TopStatusSettingsButtonSize, unlocked ? EmptyCardColor : AccentColor, unlocked ? null : UnlockAllTutorialFeatures);
-            button.interactable = !unlocked;
+            var button = CreateCompactTextButton(parent, "全解锁", TopStatusUnlockButtonWidth, TopStatusSettingsButtonSize, AccentColor, UnlockAllTutorialFeatures);
             var rect = button.GetComponent<RectTransform>();
             rect.anchorMin = new Vector2(1f, 0.5f);
             rect.anchorMax = new Vector2(1f, 0.5f);
