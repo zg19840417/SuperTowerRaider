@@ -24,6 +24,7 @@ REQUIRED_SHEETS = [
     "InscriptionBookQuality",
     "InscriptionBook",
     "StackableItemDefinition",
+    "RedDotRule",
     "AutoTowerDefinition",
     "TowerStage",
     "TowerPowerTarget",
@@ -219,6 +220,7 @@ def validate_all(data):
         "InscriptionBookQuality": ["Id"],
         "InscriptionBook": ["Id"],
         "StackableItemDefinition": ["Id"],
+        "RedDotRule": ["Id"],
         "AutoTowerDefinition": ["Id"],
         "TowerStage": ["StageSetId", "StageId"],
         "TowerPowerTarget": ["StageSetId", "StageId"],
@@ -575,6 +577,16 @@ def validate_all(data):
     if tower_stages != set(range(1, 301)):
         errors.append("TowerStage must cover stages 1-300")
 
+    origin_boss_equipment_qualities = {
+        as_text(row.get("QualityId"))
+        for row in data["DropTable"]
+        if as_text(row.get("DropType")) == "InscriptionBook"
+        and as_text(row.get("DropTableId")).startswith("drop_stage_set_origin_boss_")
+    }
+    for quality_id in {"GREEN", "BLUE", "PURPLE", "ORANGE"}:
+        if quality_id not in origin_boss_equipment_qualities:
+            errors.append(f"Origin tower boss equipment drops must include {quality_id}")
+
     return errors
 
 
@@ -603,12 +615,11 @@ def export_json(data, output_dir):
 
 def write_json_with_retry(out_path, rows):
     content = json.dumps(rows, ensure_ascii=False, indent=2) + "\n"
-    tmp_path = out_path.with_suffix(out_path.suffix + ".tmp")
     last_error = None
     for attempt in range(5):
         try:
-            tmp_path.write_text(content, encoding="utf-8")
-            tmp_path.replace(out_path)
+            with out_path.open("w", encoding="utf-8", newline="\n") as handle:
+                handle.write(content)
             return
         except OSError as error:
             last_error = error

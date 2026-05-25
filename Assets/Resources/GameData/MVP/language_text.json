@@ -24495,6 +24495,21 @@
     "EnUS": ""
   },
   {
+    "Id": "TXT_INSCRIPTION_EQUIP_BUTTON",
+    "ZhCN": "装备",
+    "EnUS": ""
+  },
+  {
+    "Id": "TXT_INSCRIPTION_EQUIP_SUCCESS",
+    "ZhCN": "装备已穿戴",
+    "EnUS": ""
+  },
+  {
+    "Id": "TXT_INSCRIPTION_REPLACE_SUCCESS",
+    "ZhCN": "装备已更换，原装备已消失",
+    "EnUS": ""
+  },
+  {
     "Id": "TXT_INSCRIPTION_UPGRADE_BUTTON",
     "ZhCN": "强化",
     "EnUS": ""
@@ -24597,6 +24612,11 @@
   {
     "Id": "TXT_TRAINING_ERROR_MATERIAL_NOT_ENOUGH",
     "ZhCN": "升级材料不足",
+    "EnUS": ""
+  },
+  {
+    "Id": "TXT_TRAINING_ERROR_BREAKTHROUGH_EQUIPMENT_REQUIRED",
+    "ZhCN": "突破需要穿齐本阶段6件装备",
     "EnUS": ""
   },
   {
@@ -70221,7 +70241,7 @@
   },
   {
     "Id": "TXT_TUTORIAL_STEP_003",
-    "ZhCN": "击败首领后不会自动进入下一层。这一层掉了两件防御装备，先给前排补起来。",
+    "ZhCN": "击败首领后不会自动进入下一层。这一层掉了三件防御装备，先给前排补起来。",
     "EnUS": ""
   },
   {
@@ -70261,72 +70281,62 @@
   },
   {
     "Id": "TXT_TUTORIAL_STEP_007_CONFIRM",
-    "ZhCN": "点穿戴，风流浪者就有两件基础装备了。",
+    "ZhCN": "点穿戴，风流浪者已经有两件基础装备了。",
     "EnUS": ""
   },
   {
     "Id": "TXT_TUTORIAL_STEP_008",
-    "ZhCN": "很好。点下一层，进入第2层。",
+    "ZhCN": "再点裤子栏位，把第1层掉落的防御裤子也穿上。",
+    "EnUS": ""
+  },
+  {
+    "Id": "TXT_TUTORIAL_STEP_008_SELECT",
+    "ZhCN": "选择这件防御裤子。",
+    "EnUS": ""
+  },
+  {
+    "Id": "TXT_TUTORIAL_STEP_008_CONFIRM",
+    "ZhCN": "点穿戴，第一次手动穿装完成。后面会用一键装备。",
     "EnUS": ""
   },
   {
     "Id": "TXT_TUTORIAL_STEP_009",
-    "ZhCN": "这是防御图标。流浪者是防御职业，负责站前排扛伤，保护后排。",
+    "ZhCN": "很好。点下一层，进入第2层。",
     "EnUS": ""
   },
   {
     "Id": "TXT_TUTORIAL_STEP_010",
-    "ZhCN": "这是攻击图标。地狱犬是攻击职业，负责尽快击倒敌人。",
+    "ZhCN": "这是防御图标。流浪者是防御职业，负责站前排扛伤，保护后排。",
     "EnUS": ""
   },
   {
     "Id": "TXT_TUTORIAL_STEP_011",
-    "ZhCN": "这是辅助图标。水霍尔加入啦，辅助负责治疗和推进队友行动。点战场里的水霍尔，继续升级和穿装备。",
+    "ZhCN": "这是攻击图标。地狱犬是攻击职业，负责尽快击倒敌人。",
     "EnUS": ""
   },
   {
     "Id": "TXT_TUTORIAL_STEP_012",
-    "ZhCN": "把水霍尔升到5级。辅助站得住，队伍会更安全。",
+    "ZhCN": "这是辅助图标。水霍尔加入啦，辅助负责治疗和推进队友行动。点战场里的水霍尔，继续升级和穿装备。",
     "EnUS": ""
   },
   {
     "Id": "TXT_TUTORIAL_STEP_013",
-    "ZhCN": "点武器栏位，穿上第2层掉落的辅助武器。",
-    "EnUS": ""
-  },
-  {
-    "Id": "TXT_TUTORIAL_STEP_013_SELECT",
-    "ZhCN": "选择这件辅助武器。",
-    "EnUS": ""
-  },
-  {
-    "Id": "TXT_TUTORIAL_STEP_013_CONFIRM",
-    "ZhCN": "点穿戴，把辅助武器放进栏位。",
+    "ZhCN": "把水霍尔升到5级。辅助站得住，队伍会更安全。",
     "EnUS": ""
   },
   {
     "Id": "TXT_TUTORIAL_STEP_014",
-    "ZhCN": "再点上衣栏位，穿上第2层掉落的辅助上衣。",
-    "EnUS": ""
-  },
-  {
-    "Id": "TXT_TUTORIAL_STEP_014_SELECT",
-    "ZhCN": "选择这件辅助上衣。",
-    "EnUS": ""
-  },
-  {
-    "Id": "TXT_TUTORIAL_STEP_014_CONFIRM",
-    "ZhCN": "点穿戴，水霍尔的基础装备也补好了。",
+    "ZhCN": "点一键装备。它会把排序最靠前的可用装备，自动穿到对应的6个装备槽里。",
     "EnUS": ""
   },
   {
     "Id": "TXT_TUTORIAL_STEP_015",
-    "ZhCN": "继续进入第3层。这一层会给输出角色两件攻击装备。",
+    "ZhCN": "继续进入第3层。这一层会给输出角色三件攻击装备。",
     "EnUS": ""
   },
   {
     "Id": "TXT_TUTORIAL_STEP_016",
-    "ZhCN": "点战场里的火地狱犬，给他升到5级并穿两件攻击装备。",
+    "ZhCN": "点战场里的火地狱犬，给他升到5级并用一键装备补上攻击装备。",
     "EnUS": ""
   },
   {
@@ -70336,206 +70346,111 @@
   },
   {
     "Id": "TXT_TUTORIAL_STEP_018",
-    "ZhCN": "点武器栏位，穿上第3层掉落的攻击武器。",
-    "EnUS": ""
-  },
-  {
-    "Id": "TXT_TUTORIAL_STEP_018_SELECT",
-    "ZhCN": "选择这件攻击武器。",
-    "EnUS": ""
-  },
-  {
-    "Id": "TXT_TUTORIAL_STEP_018_CONFIRM",
-    "ZhCN": "点穿戴，把攻击武器放进栏位。",
+    "ZhCN": "点一键装备，把第3层掉落的攻击装备一次穿好。",
     "EnUS": ""
   },
   {
     "Id": "TXT_TUTORIAL_STEP_019",
-    "ZhCN": "再点上衣栏位，穿上第3层掉落的攻击上衣。",
-    "EnUS": ""
-  },
-  {
-    "Id": "TXT_TUTORIAL_STEP_019_SELECT",
-    "ZhCN": "选择这件攻击上衣。",
-    "EnUS": ""
-  },
-  {
-    "Id": "TXT_TUTORIAL_STEP_019_CONFIRM",
-    "ZhCN": "点穿戴。前三层的基础穿装完成了。",
-    "EnUS": ""
-  },
-  {
-    "Id": "TXT_TUTORIAL_STEP_020",
     "ZhCN": "继续进入第4层。第二个前排会在这一层加入。",
     "EnUS": ""
   },
   {
-    "Id": "TXT_TUTORIAL_STEP_021",
-    "ZhCN": "火战熊加入啦。点战场里的火战熊，给他升到5级并穿两件防御装备。",
+    "Id": "TXT_TUTORIAL_STEP_020",
+    "ZhCN": "火战熊加入啦。点战场里的火战熊，给他升到5级并用一键装备补上防御装备。",
     "EnUS": ""
   },
   {
-    "Id": "TXT_TUTORIAL_STEP_022",
+    "Id": "TXT_TUTORIAL_STEP_021",
     "ZhCN": "把火战熊升到5级。双前排会让队伍更稳。",
     "EnUS": ""
   },
   {
+    "Id": "TXT_TUTORIAL_STEP_022",
+    "ZhCN": "点一键装备，把第4层掉落的防御装备一次穿好。",
+    "EnUS": ""
+  },
+  {
     "Id": "TXT_TUTORIAL_STEP_023",
-    "ZhCN": "点武器栏位，穿上第4层掉落的防御武器。",
-    "EnUS": ""
-  },
-  {
-    "Id": "TXT_TUTORIAL_STEP_023_SELECT",
-    "ZhCN": "选择这件防御武器。",
-    "EnUS": ""
-  },
-  {
-    "Id": "TXT_TUTORIAL_STEP_023_CONFIRM",
-    "ZhCN": "点穿戴，把防御武器给火战熊。",
-    "EnUS": ""
-  },
-  {
-    "Id": "TXT_TUTORIAL_STEP_024",
-    "ZhCN": "再点上衣栏位，穿上第4层掉落的防御上衣。",
-    "EnUS": ""
-  },
-  {
-    "Id": "TXT_TUTORIAL_STEP_024_SELECT",
-    "ZhCN": "选择这件防御上衣。",
-    "EnUS": ""
-  },
-  {
-    "Id": "TXT_TUTORIAL_STEP_024_CONFIRM",
-    "ZhCN": "点穿戴，火战熊也能扛住了。",
-    "EnUS": ""
-  },
-  {
-    "Id": "TXT_TUTORIAL_STEP_025",
     "ZhCN": "现在去队伍页，把火战熊挪到中路前排。",
     "EnUS": ""
   },
   {
-    "Id": "TXT_TUTORIAL_STEP_026",
+    "Id": "TXT_TUTORIAL_STEP_024",
     "ZhCN": "按小手提示拖动火战熊，放到中路前排。",
     "EnUS": ""
   },
   {
-    "Id": "TXT_TUTORIAL_STEP_027",
-    "ZhCN": "站位调整好了，回到主线战斗。",
+    "Id": "TXT_TUTORIAL_STEP_025",
+    "ZhCN": "站位调整好了，点队伍按钮关闭队伍界面，回到主线战斗。",
     "EnUS": ""
   },
   {
-    "Id": "TXT_TUTORIAL_STEP_028",
+    "Id": "TXT_TUTORIAL_STEP_026",
     "ZhCN": "继续进入第5层。这一层开始看战斗节奏和统计。",
     "EnUS": ""
   },
   {
-    "Id": "TXT_TUTORIAL_STEP_029",
+    "Id": "TXT_TUTORIAL_STEP_027",
     "ZhCN": "点这里开启2倍速，让战斗推进更快。",
     "EnUS": ""
   },
   {
-    "Id": "TXT_TUTORIAL_STEP_030",
+    "Id": "TXT_TUTORIAL_STEP_028",
     "ZhCN": "再点统计，看输出、承伤和治疗表现。",
     "EnUS": ""
   },
   {
+    "Id": "TXT_TUTORIAL_STEP_029",
+    "ZhCN": "第5层又掉了三件防御装备。点风流浪者，准备突破。",
+    "EnUS": ""
+  },
+  {
+    "Id": "TXT_TUTORIAL_STEP_030",
+    "ZhCN": "先把风流浪者升到9级。9升10正式叫突破，突破前要穿齐本阶段6件装备。",
+    "EnUS": ""
+  },
+  {
     "Id": "TXT_TUTORIAL_STEP_031",
-    "ZhCN": "第5层又掉了两件防御装备。点风流浪者，继续补裤子和鞋子。",
+    "ZhCN": "点一键装备，把剩下的鞋子、手部和装饰补齐。穿齐6件后才能突破到10级。",
     "EnUS": ""
   },
   {
     "Id": "TXT_TUTORIAL_STEP_032",
-    "ZhCN": "把风流浪者升到9级。前排核心要先拉开等级。",
+    "ZhCN": "现在按钮变成突破了。点突破，让风流浪者从9级突破到10级。",
     "EnUS": ""
   },
   {
     "Id": "TXT_TUTORIAL_STEP_033",
-    "ZhCN": "点裤子栏位，穿上第5层掉落的防御裤子。",
-    "EnUS": ""
-  },
-  {
-    "Id": "TXT_TUTORIAL_STEP_033_SELECT",
-    "ZhCN": "选择这件防御裤子。",
-    "EnUS": ""
-  },
-  {
-    "Id": "TXT_TUTORIAL_STEP_033_CONFIRM",
-    "ZhCN": "点穿戴，把防御裤子放进栏位。",
-    "EnUS": ""
-  },
-  {
-    "Id": "TXT_TUTORIAL_STEP_034",
-    "ZhCN": "再点鞋子栏位，穿上第5层掉落的防御鞋子。",
-    "EnUS": ""
-  },
-  {
-    "Id": "TXT_TUTORIAL_STEP_034_SELECT",
-    "ZhCN": "选择这件防御鞋子。",
-    "EnUS": ""
-  },
-  {
-    "Id": "TXT_TUTORIAL_STEP_034_CONFIRM",
-    "ZhCN": "点穿戴，风流浪者的前四个部位补齐了。",
-    "EnUS": ""
-  },
-  {
-    "Id": "TXT_TUTORIAL_STEP_035",
     "ZhCN": "继续进入第6层。第五名伙伴会在这一层加入。",
     "EnUS": ""
   },
   {
-    "Id": "TXT_TUTORIAL_STEP_036",
-    "ZhCN": "风小恶魔加入啦。点战场里的风小恶魔，给他升到5级并穿两件攻击装备。",
+    "Id": "TXT_TUTORIAL_STEP_034",
+    "ZhCN": "风小恶魔加入啦。点战场里的风小恶魔，给他升到5级并用一键装备补上攻击装备。",
     "EnUS": ""
   },
   {
-    "Id": "TXT_TUTORIAL_STEP_037",
+    "Id": "TXT_TUTORIAL_STEP_035",
     "ZhCN": "把风小恶魔升到5级。第二个输出也要能立刻上场。",
     "EnUS": ""
   },
   {
-    "Id": "TXT_TUTORIAL_STEP_038",
-    "ZhCN": "点武器栏位，穿上第6层掉落的攻击武器。",
+    "Id": "TXT_TUTORIAL_STEP_036",
+    "ZhCN": "点一键装备，把第6层掉落的攻击装备一次穿好。",
     "EnUS": ""
   },
   {
-    "Id": "TXT_TUTORIAL_STEP_038_SELECT",
-    "ZhCN": "选择这件攻击武器。",
-    "EnUS": ""
-  },
-  {
-    "Id": "TXT_TUTORIAL_STEP_038_CONFIRM",
-    "ZhCN": "点穿戴，把攻击武器给风小恶魔。",
-    "EnUS": ""
-  },
-  {
-    "Id": "TXT_TUTORIAL_STEP_039",
-    "ZhCN": "再点上衣栏位，穿上第6层掉落的攻击上衣。",
-    "EnUS": ""
-  },
-  {
-    "Id": "TXT_TUTORIAL_STEP_039_SELECT",
-    "ZhCN": "选择这件攻击上衣。",
-    "EnUS": ""
-  },
-  {
-    "Id": "TXT_TUTORIAL_STEP_039_CONFIRM",
-    "ZhCN": "点穿戴，五人队的基础养成完成。",
-    "EnUS": ""
-  },
-  {
-    "Id": "TXT_TUTORIAL_STEP_040",
+    "Id": "TXT_TUTORIAL_STEP_037",
     "ZhCN": "进入第7层后，强制教学结束，后续目标会交给冒险日记。",
     "EnUS": ""
   },
   {
-    "Id": "TXT_TUTORIAL_STEP_041",
+    "Id": "TXT_TUTORIAL_STEP_038",
     "ZhCN": "这里是冒险日记。主线任务会一直提醒你当前该推进哪一层。",
     "EnUS": ""
   },
   {
-    "Id": "TXT_TUTORIAL_STEP_042",
+    "Id": "TXT_TUTORIAL_STEP_039",
     "ZhCN": "后面继续按冒险日记爬塔，装备会逐层补齐。出发吧。",
     "EnUS": ""
   },
@@ -70950,9 +70865,44 @@
     "EnUS": "Level up {0} x{1}"
   },
   {
+    "Id": "TXT_UI_CHARACTER_BREAKTHROUGH_COST",
+    "ZhCN": "突破 {0}×{1}",
+    "EnUS": "Breakthrough {0} x{1}"
+  },
+  {
     "Id": "TXT_UI_CHARACTER_UPGRADE_GOLD_COST",
     "ZhCN": "升级 {0}",
     "EnUS": "Level up {0}"
+  },
+  {
+    "Id": "TXT_UI_CHARACTER_UPGRADE_BUTTON",
+    "ZhCN": "升级",
+    "EnUS": "Upgrade"
+  },
+  {
+    "Id": "TXT_UI_CHARACTER_BREAKTHROUGH_BUTTON",
+    "ZhCN": "突破",
+    "EnUS": "Breakthrough"
+  },
+  {
+    "Id": "TXT_UI_CHARACTER_LEVEL_MAX_BUTTON",
+    "ZhCN": "已满级",
+    "EnUS": "Max"
+  },
+  {
+    "Id": "TXT_UI_CHARACTER_AUTO_EQUIP",
+    "ZhCN": "一键装备",
+    "EnUS": "Auto Gear"
+  },
+  {
+    "Id": "TXT_UI_CHARACTER_AUTO_EQUIP_DONE",
+    "ZhCN": "已自动装备{0}件装备",
+    "EnUS": "Equipped {0} gear items"
+  },
+  {
+    "Id": "TXT_UI_CHARACTER_AUTO_EQUIP_NONE",
+    "ZhCN": "没有可一键装备的装备",
+    "EnUS": "No gear can be auto-equipped"
   },
   {
     "Id": "TXT_UI_AUTO_TOWER_MAP_TITLE",
@@ -71338,6 +71288,11 @@
     "Id": "TXT_UI_ACTION_GAUGE",
     "ZhCN": "行动条",
     "EnUS": "Action gauge"
+  },
+  {
+    "Id": "TXT_UI_BREAKTHROUGH_SUCCESS",
+    "ZhCN": "突破成功",
+    "EnUS": "Breakthrough"
   },
   {
     "Id": "TXT_UI_GOLD_SUFFIX",

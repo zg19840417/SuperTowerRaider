@@ -541,6 +541,7 @@ namespace SuperTower.Runtime.UI
                 case TutorialActionKind.OpenQuestPanel:
                 case TutorialActionKind.SelectBattleCharacter:
                 case TutorialActionKind.UpgradeCharacter:
+                case TutorialActionKind.AutoEquipInscription:
                 case TutorialActionKind.EquipInscription:
                 case TutorialActionKind.OpenInscriptionSlotPicker:
                 case TutorialActionKind.SelectInscriptionCandidate:
@@ -559,7 +560,7 @@ namespace SuperTower.Runtime.UI
 
         private static MainPanel TutorialReturnTowerSourcePanel(int step)
         {
-            return step == 27 ? MainPanel.Team : MainPanel.Tower;
+            return step == 25 ? MainPanel.Team : MainPanel.Tower;
         }
 
         private void RestoreTutorialStepSelection(int step)
@@ -570,6 +571,7 @@ namespace SuperTower.Runtime.UI
                 case TutorialActionKind.SelectBattleCharacter:
                     return;
                 case TutorialActionKind.UpgradeCharacter:
+                case TutorialActionKind.AutoEquipInscription:
                 case TutorialActionKind.EquipInscription:
                 case TutorialActionKind.OpenInscriptionSlotPicker:
                 case TutorialActionKind.SelectInscriptionCandidate:
@@ -964,27 +966,27 @@ namespace SuperTower.Runtime.UI
                 return 8;
             }
 
-            if (current == 8 && state.CurrentStage > 1)
+            if (current == 8 && IsTutorialCharacterEquippedWithInscriptionType("char_sw_wind_vagabond", TutorialInscriptionType(current)))
             {
                 return 9;
             }
 
-            if (current == 10 && IsStageBossCleared(2))
+            if (current == 9 && state.CurrentStage > 1)
             {
-                return 11;
+                return 10;
             }
 
-            if (current == 12 && IsTutorialCharacterAtLeastLevel("char_sw_water_howl", TutorialTargetLevel(current)))
+            if (current == 11 && IsStageBossCleared(2))
             {
-                return 13;
+                return 12;
             }
 
-            if (current == 13 && IsTutorialCharacterEquippedWithInscriptionType("char_sw_water_howl", TutorialInscriptionType(current)))
+            if (current == 13 && IsTutorialCharacterAtLeastLevel("char_sw_water_howl", TutorialTargetLevel(current)))
             {
                 return 14;
             }
 
-            if (current == 14 && IsTutorialCharacterEquippedWithInscriptionType("char_sw_water_howl", TutorialInscriptionType(current)))
+            if (current == 14 && IsTutorialCharacterEquippedSlotCountAtLeast("char_sw_water_howl", 3))
             {
                 return 15;
             }
@@ -999,44 +1001,39 @@ namespace SuperTower.Runtime.UI
                 return 18;
             }
 
-            if (current == 18 && IsTutorialCharacterEquippedWithInscriptionType("char_sw_fire_hellhound", TutorialInscriptionType(current)))
+            if (current == 18 && IsTutorialCharacterEquippedSlotCountAtLeast("char_sw_fire_hellhound", 3))
             {
                 return 19;
             }
 
-            if (current == 19 && IsTutorialCharacterEquippedWithInscriptionType("char_sw_fire_hellhound", TutorialInscriptionType(current)))
+            if (current == 19 && state.CurrentStage > 3)
             {
                 return 20;
             }
 
-            if (current == 20 && state.CurrentStage > 3)
+            if (current == 21 && IsTutorialCharacterAtLeastLevel("char_sw_fire_warbear", TutorialTargetLevel(current)))
             {
-                return 21;
+                return 22;
             }
 
-            if (current == 22 && IsTutorialCharacterAtLeastLevel("char_sw_fire_warbear", TutorialTargetLevel(current)))
+            if (current == 22 && IsTutorialCharacterEquippedSlotCountAtLeast("char_sw_fire_warbear", 3))
             {
                 return 23;
             }
 
-            if (current == 23 && IsTutorialCharacterEquippedWithInscriptionType("char_sw_fire_warbear", TutorialInscriptionType(current)))
+            if (current == 26 && state.CurrentStage > 4)
             {
-                return 24;
+                return 27;
             }
 
-            if (current == 24 && IsTutorialCharacterEquippedWithInscriptionType("char_sw_fire_warbear", TutorialInscriptionType(current)))
+            if (current == 30 && IsTutorialCharacterAtLeastLevel("char_sw_wind_vagabond", TutorialTargetLevel(current)))
             {
-                return 25;
+                return 31;
             }
 
-            if (current == 28 && state.CurrentStage > 4)
+            if (current == 31 && IsTutorialCharacterFullEquipmentTier("char_sw_wind_vagabond", 1))
             {
-                return 29;
-            }
-
-            if (current >= 31 && current <= 34)
-            {
-                return 35;
+                return 32;
             }
 
             if (current == 32 && IsTutorialCharacterAtLeastLevel("char_sw_wind_vagabond", TutorialTargetLevel(current)))
@@ -1044,39 +1041,24 @@ namespace SuperTower.Runtime.UI
                 return 33;
             }
 
-            if (current == 33 && IsTutorialCharacterEquippedWithInscriptionType("char_sw_wind_vagabond", TutorialInscriptionType(current)))
+            if (current == 33 && state.CurrentStage > 5)
             {
                 return 34;
             }
 
-            if (current == 34 && IsTutorialCharacterEquippedWithInscriptionType("char_sw_wind_vagabond", TutorialInscriptionType(current)))
-            {
-                return 35;
-            }
-
-            if (current == 35 && state.CurrentStage > 5)
+            if (current == 35 && IsTutorialCharacterAtLeastLevel("char_sw_wind_imp", TutorialTargetLevel(current)))
             {
                 return 36;
             }
 
-            if (current == 37 && IsTutorialCharacterAtLeastLevel("char_sw_wind_imp", TutorialTargetLevel(current)))
+            if (current == 36 && IsTutorialCharacterEquippedSlotCountAtLeast("char_sw_wind_imp", 3))
+            {
+                return 37;
+            }
+
+            if (current == 37 && state.CurrentStage > 6)
             {
                 return 38;
-            }
-
-            if (current == 38 && IsTutorialCharacterEquippedWithInscriptionType("char_sw_wind_imp", TutorialInscriptionType(current)))
-            {
-                return 39;
-            }
-
-            if (current == 39 && IsTutorialCharacterEquippedWithInscriptionType("char_sw_wind_imp", TutorialInscriptionType(current)))
-            {
-                return 40;
-            }
-
-            if (current == 40 && state.CurrentStage > 6)
-            {
-                return 41;
             }
 
             return current;
@@ -1170,6 +1152,19 @@ namespace SuperTower.Runtime.UI
                     SaveGameSilently();
                     RequestRefreshAll();
                     return;
+                case TutorialActionKind.AutoEquipInscription:
+                    activePanel = MainPanel.Tower;
+                    var autoEquipModelId = TutorialCharacterModelId(step);
+                    SelectTutorialBattleCharacter(autoEquipModelId, false);
+                    AutoEquipBestInscriptions(FindPlayerCharacterByModel(autoEquipModelId));
+                    if (IsTutorialAutoEquipComplete(step))
+                    {
+                        runtime.State.TutorialStep = step + 1;
+                    }
+
+                    SaveGameSilently();
+                    RequestRefreshAll();
+                    return;
                 case TutorialActionKind.OpenInscriptionSlotPicker:
                     activePanel = MainPanel.Tower;
                     SelectTutorialBattleCharacter(TutorialCharacterModelId(step), false);
@@ -1224,7 +1219,7 @@ namespace SuperTower.Runtime.UI
                     battleStatsPanelVisible = true;
                     SaveBattleStatsTagPreference(true);
                     HideBattleCharacterDetailPanel();
-                    runtime.State.TutorialStep = step == 30 ? 35 : step + 1;
+                    runtime.State.TutorialStep = step + 1;
                     SaveGameSilently();
                     UpdateBattleStatsTagVisual();
                     if (battleStatsPanelHost != null)
@@ -1389,7 +1384,7 @@ namespace SuperTower.Runtime.UI
             var result = runtime.TrainCharacter(character.InstanceId);
             if (result.Success)
             {
-                MarkRoleLevelFeedback(character.InstanceId, result.NewLevel);
+                MarkRoleLevelFeedback(character.InstanceId, result.NewLevel, result.BreakthroughEquipmentTier > 0);
             }
 
             AddLog(result.Success ? FullCharacterName(character) + " 升级 Lv." + result.NewLevel : "升级失败：" + FormatTrainingReason(result.Reason), false);
@@ -1410,10 +1405,18 @@ namespace SuperTower.Runtime.UI
             }
 
             var requiredGold = 0;
+            var requiredItems = new Dictionary<string, int>(StringComparer.Ordinal);
             for (var level = character.Level; level < targetLevel; level++)
             {
-                if (runtime.Training.GetUpgradeMaterialCost(level) > 0)
+                var materialCost = runtime.Training.GetUpgradeMaterialCost(level);
+                if (materialCost > 0)
                 {
+                    var materialId = runtime.Training.GetElementMaterialItemId(character.Element);
+                    if (!string.IsNullOrWhiteSpace(materialId))
+                    {
+                        requiredItems[materialId] = requiredItems.TryGetValue(materialId, out var existing) ? existing + materialCost : materialCost;
+                    }
+
                     continue;
                 }
 
@@ -1423,10 +1426,37 @@ namespace SuperTower.Runtime.UI
             var goldAfterCurrentSpend = runtime.State.Gold - requiredGold;
             if (goldAfterCurrentSpend >= 0)
             {
-                return false;
+                var addedItem = false;
+                foreach (var item in requiredItems)
+                {
+                    var missing = item.Value - GetStackableItemCount(item.Key);
+                    if (missing <= 0)
+                    {
+                        continue;
+                    }
+
+                    AddStackableItem(item.Key, missing);
+                    addedItem = true;
+                }
+
+                if (addedItem)
+                {
+                    SaveGameSilently();
+                }
+
+                return addedItem;
             }
 
             runtime.State.Gold += -goldAfterCurrentSpend;
+            foreach (var item in requiredItems)
+            {
+                var missing = item.Value - GetStackableItemCount(item.Key);
+                if (missing > 0)
+                {
+                    AddStackableItem(item.Key, missing);
+                }
+            }
+
             SaveGameSilently();
             return true;
         }
@@ -1435,6 +1465,56 @@ namespace SuperTower.Runtime.UI
         {
             var character = FindPlayerCharacterByModel(modelId);
             return character != null && character.Level >= level;
+        }
+
+        private bool IsTutorialAutoEquipComplete(int step)
+        {
+            switch (step)
+            {
+                case 14:
+                    return IsTutorialCharacterEquippedSlotCountAtLeast("char_sw_water_howl", 3);
+                case 18:
+                    return IsTutorialCharacterEquippedSlotCountAtLeast("char_sw_fire_hellhound", 3);
+                case 22:
+                    return IsTutorialCharacterEquippedSlotCountAtLeast("char_sw_fire_warbear", 3);
+                case 31:
+                    return IsTutorialCharacterFullEquipmentTier("char_sw_wind_vagabond", 1);
+                case 36:
+                    return IsTutorialCharacterEquippedSlotCountAtLeast("char_sw_wind_imp", 3);
+                default:
+                    return false;
+            }
+        }
+
+        private bool IsTutorialCharacterEquippedSlotCountAtLeast(string modelId, int count)
+        {
+            var character = FindPlayerCharacterByModel(modelId);
+            if (character == null)
+            {
+                return false;
+            }
+
+            character.EnsureInscriptionSlots();
+            var equipped = 0;
+            foreach (var slot in character.InscriptionSlots)
+            {
+                if (slot != null && !string.IsNullOrWhiteSpace(slot.TemplateId))
+                {
+                    equipped++;
+                }
+            }
+
+            return equipped >= count;
+        }
+
+        private bool IsTutorialCharacterFullEquipmentTier(string modelId, int tier)
+        {
+            if (runtime == null || runtime.Inventory == null)
+            {
+                return false;
+            }
+
+            return runtime.Inventory.HasFullEquipmentTier(FindPlayerCharacterByModel(modelId), tier);
         }
 
         private bool IsTutorialCharacterAtPosition(string modelId, string row, int column)
@@ -1783,18 +1863,12 @@ namespace SuperTower.Runtime.UI
                 case 7:
                     return GetInscriptionTutorialAction(step);
                 case 8:
+                    return GetInscriptionTutorialAction(step);
+                case 9:
                     return new TutorialAction(
                         TutorialActionKind.AdvanceNextStage,
                         TutorialNextStageButtonAnchorMin,
                         TutorialNextStageButtonAnchorMax,
-                        "TXT_TUTORIAL_STEP_008",
-                        false,
-                        true);
-                case 9:
-                    return new TutorialAction(
-                        TutorialActionKind.ContinueBattle,
-                        TutorialBattleCharacterAnchorMin,
-                        TutorialBattleCharacterAnchorMax,
                         "TXT_TUTORIAL_STEP_009",
                         false,
                         true);
@@ -1808,7 +1882,7 @@ namespace SuperTower.Runtime.UI
                         true);
                 case 11:
                     return new TutorialAction(
-                        TutorialActionKind.SelectBattleCharacter,
+                        TutorialActionKind.ContinueBattle,
                         TutorialBattleCharacterAnchorMin,
                         TutorialBattleCharacterAnchorMax,
                         "TXT_TUTORIAL_STEP_011",
@@ -1816,16 +1890,28 @@ namespace SuperTower.Runtime.UI
                         true);
                 case 12:
                     return new TutorialAction(
-                        TutorialActionKind.UpgradeCharacter,
-                        TutorialRoleUpgradeButtonAnchorMin,
-                        TutorialRoleUpgradeButtonAnchorMax,
+                        TutorialActionKind.SelectBattleCharacter,
+                        TutorialBattleCharacterAnchorMin,
+                        TutorialBattleCharacterAnchorMax,
                         "TXT_TUTORIAL_STEP_012",
                         false,
                         true);
                 case 13:
-                    return GetInscriptionTutorialAction(step);
+                    return new TutorialAction(
+                        TutorialActionKind.UpgradeCharacter,
+                        TutorialRoleUpgradeButtonAnchorMin,
+                        TutorialRoleUpgradeButtonAnchorMax,
+                        "TXT_TUTORIAL_STEP_013",
+                        false,
+                        true);
                 case 14:
-                    return GetInscriptionTutorialAction(step);
+                    return new TutorialAction(
+                        TutorialActionKind.AutoEquipInscription,
+                        TutorialRoleUpgradeButtonAnchorMin,
+                        TutorialRoleUpgradeButtonAnchorMax,
+                        "TXT_TUTORIAL_STEP_014",
+                        false,
+                        true);
                 case 15:
                     return new TutorialAction(
                         TutorialActionKind.AdvanceNextStage,
@@ -1851,40 +1937,64 @@ namespace SuperTower.Runtime.UI
                         false,
                         true);
                 case 18:
-                    return GetInscriptionTutorialAction(step);
+                    return new TutorialAction(
+                        TutorialActionKind.AutoEquipInscription,
+                        TutorialRoleUpgradeButtonAnchorMin,
+                        TutorialRoleUpgradeButtonAnchorMax,
+                        "TXT_TUTORIAL_STEP_018",
+                        false,
+                        true);
                 case 19:
-                    return GetInscriptionTutorialAction(step);
-                case 20:
                     return new TutorialAction(
                         TutorialActionKind.AdvanceNextStage,
                         TutorialNextStageButtonAnchorMin,
                         TutorialNextStageButtonAnchorMax,
+                        "TXT_TUTORIAL_STEP_019",
+                        false,
+                        true);
+                case 20:
+                    return new TutorialAction(
+                        TutorialActionKind.SelectBattleCharacter,
+                        TutorialBattleCharacterAnchorMin,
+                        TutorialBattleCharacterAnchorMax,
                         "TXT_TUTORIAL_STEP_020",
                         false,
                         true);
                 case 21:
                     return new TutorialAction(
-                        TutorialActionKind.SelectBattleCharacter,
-                        TutorialBattleCharacterAnchorMin,
-                        TutorialBattleCharacterAnchorMax,
+                        TutorialActionKind.UpgradeCharacter,
+                        TutorialRoleUpgradeButtonAnchorMin,
+                        TutorialRoleUpgradeButtonAnchorMax,
                         "TXT_TUTORIAL_STEP_021",
                         false,
                         true);
                 case 22:
                     return new TutorialAction(
-                        TutorialActionKind.UpgradeCharacter,
+                        TutorialActionKind.AutoEquipInscription,
                         TutorialRoleUpgradeButtonAnchorMin,
                         TutorialRoleUpgradeButtonAnchorMax,
                         "TXT_TUTORIAL_STEP_022",
                         false,
                         true);
                 case 23:
-                    return GetInscriptionTutorialAction(step);
-                case 24:
-                    return GetInscriptionTutorialAction(step);
-                case 25:
                     return new TutorialAction(
                         TutorialActionKind.OpenTeamPanel,
+                        TutorialTeamNavAnchorMin,
+                        TutorialTeamNavAnchorMax,
+                        "TXT_TUTORIAL_STEP_023",
+                        false,
+                        true);
+                case 24:
+                    return new TutorialAction(
+                        TutorialActionKind.MoveCharacterToFrontMiddle,
+                        TutorialTeamFrontMiddleAnchorMin,
+                        TutorialTeamFrontMiddleAnchorMax,
+                        "TXT_TUTORIAL_STEP_024",
+                        false,
+                        true);
+                case 25:
+                    return new TutorialAction(
+                        TutorialActionKind.ReturnTower,
                         TutorialTeamNavAnchorMin,
                         TutorialTeamNavAnchorMax,
                         "TXT_TUTORIAL_STEP_025",
@@ -1892,49 +2002,49 @@ namespace SuperTower.Runtime.UI
                         true);
                 case 26:
                     return new TutorialAction(
-                        TutorialActionKind.MoveCharacterToFrontMiddle,
-                        TutorialTeamFrontMiddleAnchorMin,
-                        TutorialTeamFrontMiddleAnchorMax,
+                        TutorialActionKind.AdvanceNextStage,
+                        TutorialNextStageButtonAnchorMin,
+                        TutorialNextStageButtonAnchorMax,
                         "TXT_TUTORIAL_STEP_026",
                         false,
                         true);
                 case 27:
                     return new TutorialAction(
-                        TutorialActionKind.ReturnTower,
-                        TutorialTeamNavAnchorMin,
-                        TutorialTeamNavAnchorMax,
+                        TutorialActionKind.UseBattleSpeed,
+                        TutorialBattleSpeedAnchorMin,
+                        TutorialBattleSpeedAnchorMax,
                         "TXT_TUTORIAL_STEP_027",
                         false,
                         true);
                 case 28:
                     return new TutorialAction(
-                        TutorialActionKind.AdvanceNextStage,
-                        TutorialNextStageButtonAnchorMin,
-                        TutorialNextStageButtonAnchorMax,
+                        TutorialActionKind.OpenBattleStats,
+                        TutorialBattleStatsAnchorMin,
+                        TutorialBattleStatsAnchorMax,
                         "TXT_TUTORIAL_STEP_028",
                         false,
                         true);
                 case 29:
                     return new TutorialAction(
-                        TutorialActionKind.UseBattleSpeed,
-                        TutorialBattleSpeedAnchorMin,
-                        TutorialBattleSpeedAnchorMax,
+                        TutorialActionKind.SelectBattleCharacter,
+                        TutorialBattleCharacterAnchorMin,
+                        TutorialBattleCharacterAnchorMax,
                         "TXT_TUTORIAL_STEP_029",
                         false,
                         true);
                 case 30:
                     return new TutorialAction(
-                        TutorialActionKind.OpenBattleStats,
-                        TutorialBattleStatsAnchorMin,
-                        TutorialBattleStatsAnchorMax,
+                        TutorialActionKind.UpgradeCharacter,
+                        TutorialRoleUpgradeButtonAnchorMin,
+                        TutorialRoleUpgradeButtonAnchorMax,
                         "TXT_TUTORIAL_STEP_030",
                         false,
                         true);
                 case 31:
                     return new TutorialAction(
-                        TutorialActionKind.SelectBattleCharacter,
-                        TutorialBattleCharacterAnchorMin,
-                        TutorialBattleCharacterAnchorMax,
+                        TutorialActionKind.AutoEquipInscription,
+                        TutorialRoleUpgradeButtonAnchorMin,
+                        TutorialRoleUpgradeButtonAnchorMax,
                         "TXT_TUTORIAL_STEP_031",
                         false,
                         true);
@@ -1947,59 +2057,59 @@ namespace SuperTower.Runtime.UI
                         false,
                         true);
                 case 33:
-                    return GetInscriptionTutorialAction(step);
-                case 34:
-                    return GetInscriptionTutorialAction(step);
-                case 35:
                     return new TutorialAction(
                         TutorialActionKind.AdvanceNextStage,
                         TutorialNextStageButtonAnchorMin,
                         TutorialNextStageButtonAnchorMax,
+                        "TXT_TUTORIAL_STEP_033",
+                        false,
+                        true);
+                case 34:
+                    return new TutorialAction(
+                        TutorialActionKind.SelectBattleCharacter,
+                        TutorialBattleCharacterAnchorMin,
+                        TutorialBattleCharacterAnchorMax,
+                        "TXT_TUTORIAL_STEP_034",
+                        false,
+                        true);
+                case 35:
+                    return new TutorialAction(
+                        TutorialActionKind.UpgradeCharacter,
+                        TutorialRoleUpgradeButtonAnchorMin,
+                        TutorialRoleUpgradeButtonAnchorMax,
                         "TXT_TUTORIAL_STEP_035",
                         false,
                         true);
                 case 36:
                     return new TutorialAction(
-                        TutorialActionKind.SelectBattleCharacter,
-                        TutorialBattleCharacterAnchorMin,
-                        TutorialBattleCharacterAnchorMax,
+                        TutorialActionKind.AutoEquipInscription,
+                        TutorialRoleUpgradeButtonAnchorMin,
+                        TutorialRoleUpgradeButtonAnchorMax,
                         "TXT_TUTORIAL_STEP_036",
                         false,
                         true);
                 case 37:
                     return new TutorialAction(
-                        TutorialActionKind.UpgradeCharacter,
-                        TutorialRoleUpgradeButtonAnchorMin,
-                        TutorialRoleUpgradeButtonAnchorMax,
+                        TutorialActionKind.AdvanceNextStage,
+                        TutorialNextStageButtonAnchorMin,
+                        TutorialNextStageButtonAnchorMax,
                         "TXT_TUTORIAL_STEP_037",
                         false,
                         true);
                 case 38:
-                    return GetInscriptionTutorialAction(step);
-                case 39:
-                    return GetInscriptionTutorialAction(step);
-                case 40:
-                    return new TutorialAction(
-                        TutorialActionKind.AdvanceNextStage,
-                        TutorialNextStageButtonAnchorMin,
-                        TutorialNextStageButtonAnchorMax,
-                        "TXT_TUTORIAL_STEP_040",
-                        false,
-                        true);
-                case 41:
                     return new TutorialAction(
                         TutorialActionKind.OpenQuestPanel,
                         TutorialFreeTapAnchorMin,
                         TutorialFreeTapAnchorMax,
-                        "TXT_TUTORIAL_STEP_041",
+                        "TXT_TUTORIAL_STEP_038",
                         false,
                         false);
-                case 42:
+                case 39:
                     return new TutorialAction(
                         TutorialActionKind.ContinueBattle,
                         TutorialFreeTapAnchorMin,
                         TutorialFreeTapAnchorMax,
-                        "TXT_TUTORIAL_STEP_042",
+                        "TXT_TUTORIAL_STEP_039",
                         false,
                         false);
                 default:
@@ -2083,12 +2193,12 @@ namespace SuperTower.Runtime.UI
                 case 5:
                 case 6:
                 case 7:
+                case 8:
+                case 29:
+                case 30:
                 case 31:
                 case 32:
-                case 33:
-                case 34:
                     return "char_sw_wind_vagabond";
-                case 11:
                 case 12:
                 case 13:
                 case 14:
@@ -2096,18 +2206,15 @@ namespace SuperTower.Runtime.UI
                 case 16:
                 case 17:
                 case 18:
-                case 19:
                     return "char_sw_fire_hellhound";
+                case 20:
                 case 21:
                 case 22:
-                case 23:
                 case 24:
-                case 26:
                     return "char_sw_fire_warbear";
+                case 34:
+                case 35:
                 case 36:
-                case 37:
-                case 38:
-                case 39:
                     return "char_sw_wind_imp";
                 default:
                     return string.Empty;
@@ -2119,13 +2226,15 @@ namespace SuperTower.Runtime.UI
             switch (step)
             {
                 case 5:
-                case 12:
+                case 13:
                 case 17:
-                case 22:
-                case 37:
+                case 21:
+                case 35:
                     return 5;
-                case 32:
+                case 30:
                     return 9;
+                case 32:
+                    return 10;
                 default:
                     return 1;
             }
@@ -2136,21 +2245,11 @@ namespace SuperTower.Runtime.UI
             switch (step)
             {
                 case 6:
-                case 13:
-                case 18:
-                case 23:
-                case 38:
                     return "Weapon";
                 case 7:
-                case 14:
-                case 19:
-                case 24:
-                case 39:
                     return "Top";
-                case 33:
+                case 8:
                     return "Bottom";
-                case 34:
-                    return "Shoes";
                 default:
                     return string.Empty;
             }
@@ -2178,13 +2277,13 @@ namespace SuperTower.Runtime.UI
                 case 5:
                 case 6:
                 case 7:
+                case 8:
                     return !IsFirstStageBossCleared();
-                case 9:
                 case 10:
-                    return runtime.State.CurrentStage < 2;
                 case 11:
-                    return !IsStageBossCleared(2) || FindPlayerCharacterByModel("char_sw_water_howl") == null;
+                    return runtime.State.CurrentStage < 2;
                 case 12:
+                    return !IsStageBossCleared(2) || FindPlayerCharacterByModel("char_sw_water_howl") == null;
                 case 13:
                 case 14:
                     return !IsStageBossCleared(2) || FindPlayerCharacterByModel("char_sw_water_howl") == null;
@@ -2192,35 +2291,38 @@ namespace SuperTower.Runtime.UI
                     return !IsStageBossCleared(3);
                 case 17:
                 case 18:
-                case 19:
                     return !IsStageBossCleared(3);
+                case 19:
+                    return !IsStageBossCleared(3) || !IsTutorialCharacterEquippedSlotCountAtLeast("char_sw_fire_hellhound", 3);
                 case 20:
-                    return !IsStageBossCleared(3) || !IsTutorialCharacterEquippedWithInscriptionType("char_sw_fire_hellhound", "Weapon") || !IsTutorialCharacterEquippedWithInscriptionType("char_sw_fire_hellhound", "Top");
-                case 21:
                     return !IsStageBossCleared(4) || FindPlayerCharacterByModel("char_sw_fire_warbear") == null;
+                case 21:
                 case 22:
+                    return !IsStageBossCleared(4) || FindPlayerCharacterByModel("char_sw_fire_warbear") == null;
                 case 23:
                 case 24:
-                    return !IsStageBossCleared(4) || FindPlayerCharacterByModel("char_sw_fire_warbear") == null;
-                case 25:
+                    return !IsStageBossCleared(4) || !IsTutorialCharacterEquippedSlotCountAtLeast("char_sw_fire_warbear", 3);
                 case 26:
-                    return !IsStageBossCleared(4) || !IsTutorialCharacterEquippedWithInscriptionType("char_sw_fire_warbear", "Weapon") || !IsTutorialCharacterEquippedWithInscriptionType("char_sw_fire_warbear", "Top");
-                case 28:
                     return !IsStageBossCleared(4) || !IsTutorialCharacterAtPosition("char_sw_fire_warbear", RuntimeGameRules.RowFront, 2);
+                case 27:
+                case 28:
+                    return runtime.State.CurrentStage != 5 || runtime.State.TowerNextStageReady;
                 case 29:
                 case 30:
-                    return runtime.State.CurrentStage != 5 || runtime.State.TowerNextStageReady;
+                case 31:
+                case 32:
+                    return !IsStageBossCleared(5)
+                        || (step == 32 && !IsTutorialCharacterFullEquipmentTier("char_sw_wind_vagabond", 1));
+                case 33:
+                    return !IsStageBossCleared(5) || !IsTutorialCharacterAtLeastLevel("char_sw_wind_vagabond", 10);
+                case 34:
+                    return !IsStageBossCleared(6) || FindPlayerCharacterByModel("char_sw_wind_imp") == null;
                 case 35:
-                    return !IsStageBossCleared(5);
                 case 36:
                     return !IsStageBossCleared(6) || FindPlayerCharacterByModel("char_sw_wind_imp") == null;
                 case 37:
+                    return !IsStageBossCleared(6) || !IsTutorialCharacterEquippedSlotCountAtLeast("char_sw_wind_imp", 3);
                 case 38:
-                case 39:
-                    return !IsStageBossCleared(6) || FindPlayerCharacterByModel("char_sw_wind_imp") == null;
-                case 40:
-                    return !IsStageBossCleared(6) || !IsTutorialCharacterEquippedWithInscriptionType("char_sw_wind_imp", "Weapon") || !IsTutorialCharacterEquippedWithInscriptionType("char_sw_wind_imp", "Top");
-                case 41:
                     return runtime.State.CurrentStage < 7;
                 default:
                     return false;
@@ -2247,6 +2349,7 @@ namespace SuperTower.Runtime.UI
                 case 5:
                 case 6:
                 case 7:
+                case 8:
                 case 9:
                 case 10:
                 case 11:
@@ -2278,7 +2381,6 @@ namespace SuperTower.Runtime.UI
                 case 37:
                 case 38:
                 case 39:
-                case 41:
                     return true;
                 default:
                     return false;
@@ -2388,6 +2490,12 @@ namespace SuperTower.Runtime.UI
                 return;
             }
 
+            if (actionKind == TutorialActionKind.AutoEquipInscription)
+            {
+                TryResolveNamedRectAnchors("CharacterDetailAutoEquipButton", ref anchorMin, ref anchorMax, 8f, 8f);
+                return;
+            }
+
             if (actionKind == TutorialActionKind.OpenInscriptionSlotPicker)
             {
                 TryResolveTutorialInscriptionSlotAnchors(step, ref anchorMin, ref anchorMax);
@@ -2449,19 +2557,19 @@ namespace SuperTower.Runtime.UI
                     "BattleOverheadProfessionTag_" + SanitizeRectName(modelId),
                     ref anchorMin,
                     ref anchorMax,
-                    16f,
-                    16f);
+                    4f,
+                    4f);
         }
 
         private static string TutorialProfessionTagModelId(int step)
         {
             switch (step)
             {
-                case 9:
-                    return "char_sw_wind_vagabond";
                 case 10:
-                    return "char_sw_fire_hellhound";
+                    return "char_sw_wind_vagabond";
                 case 11:
+                    return "char_sw_fire_hellhound";
+                case 12:
                     return "char_sw_water_howl";
                 default:
                     return string.Empty;
@@ -3192,8 +3300,10 @@ namespace SuperTower.Runtime.UI
             var terms = new[]
             {
                 "升级",
+                "突破",
                 "下一层",
-                "装备",
+                "一键装备",
+                "穿齐",
                 "装备",
                 "返回主界面",
                 "角色",

@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.IO;
 using System.Collections.Generic;
 using System.Reflection;
@@ -23,11 +23,11 @@ namespace SuperTower.Runtime.Smoke
         public RuntimeRegressionResult Run()
         {
             var result = new RuntimeRegressionResult();
-            RunCase(result, "鏂版父鎴忓垵濮嬪寲", TestNewGame);
+            RunCase(result, "New game initializes", TestNewGame);
             RunCase(result, "Replica characters use fixed skills", TestBirthSkillPoolRules);
-            RunCase(result, "闃熶紞涓婇樀澶辫触涓嶆薄鏌撶姸鎬?", TestDeployFailureKeepsState);
-            RunCase(result, "瀛樻。鍚庡疄渚?ID 涓嶉噸澶?", TestPersistentInstanceIndexes);
-            RunCase(result, "灏忔€垬閾捐矾鍙墽琛?", TestMonsterBattle);
+            RunCase(result, "Deploy failure keeps state", TestDeployFailureKeepsState);
+            RunCase(result, "Persistent instance indexes", TestPersistentInstanceIndexes);
+            RunCase(result, "Monster battle chain runs", TestMonsterBattle);
             RunCase(result, "Early monster count ramp", TestEarlyMonsterCountRamp);
             RunCase(result, "New account first three tower stages", TestNewAccountFirstThreeTowerStages);
             RunCase(result, "Manual tower battle flow advances to boss", TestManualTowerBattleFlowAdvancesToBoss);
@@ -39,16 +39,17 @@ namespace SuperTower.Runtime.Smoke
             RunCase(result, "Boss encounter shape", RequireBossEncounterShape);
             RunCase(result, "Tutorial reward characters and battle tags", TestTutorialMilestones);
             RunCase(result, "Starter equipment drops satisfy tutorial", TestStarterEquipmentDropsSatisfyTutorial);
+            RunCase(result, "Breakthrough requires full equipment tier", TestBreakthroughRequiresFullEquipmentTier);
             RunCase(result, "Forced tutorial stages are always winnable", TestForcedTutorialStagesAreWinnable);
-            RunCase(result, "声望与金币培养", TestLegionReputationAndTraining);
+            RunCase(result, "Training and gold economy", TestLegionReputationAndTraining);
             RunCase(result, "Character level growth increases HP and ATK", TestCharacterLevelGrowthIncreasesHpAndAtk);
-            RunCase(result, "鍏冪礌鍏嬪埗浼ゅ", TestElementDamageMultiplier);
+            RunCase(result, "Element damage multiplier", TestElementDamageMultiplier);
             RunCase(result, "Defense profession has no block mitigation", TestDefenseProfessionHasNoBlockMitigation);
-            RunCase(result, "职业机制不进入最终七围", TestProfessionMechanicsDoNotChangeFinalStats);
-            RunCase(result, "技能等级不进入角色评分", TestSkillLevelsDoNotChangeRatingScore);
-            RunCase(result, "精英和首领使用全能职业", TestProminentEnemiesUseAllRoundProfession);
-            RunCase(result, "辅助职业不自带追击", TestSupportProfessionDoesNotSecondAction);
-            RunCase(result, "榛樿鐩爣閫夋嫨浼樺厛绾?", TestDefaultTargetPriority);
+            RunCase(result, "Profession mechanics do not change final stats", TestProfessionMechanicsDoNotChangeFinalStats);
+            RunCase(result, "Skill levels do not change rating", TestSkillLevelsDoNotChangeRatingScore);
+            RunCase(result, "Prominent enemies use all-round profession", TestProminentEnemiesUseAllRoundProfession);
+            RunCase(result, "Support profession does not second action", TestSupportProfessionDoesNotSecondAction);
+            RunCase(result, "Default target priority", TestDefaultTargetPriority);
             RunCase(result, "Battle unit ids include side", TestBattleUnitIdsIncludeSide);
             RunCase(result, "Speed controls action frequency", TestSpeedControlsActionFrequency);
             RunCase(result, "Skill cooldown persists across battles", TestSkillCooldownPersistsAcrossBattles);
@@ -253,6 +254,7 @@ namespace SuperTower.Runtime.Smoke
             Require(!state.Characters.Exists(character => character.ModelId == "char_sw_water_howl"), "第1层不应奖励水霍尔");
             Require(HasInscription(state, "book_defense_t1_weapon_green", "Weapon"), "第1层首通应提供防御武器");
             Require(HasInscription(state, "book_defense_t1_top_green", "Top"), "第1层首通应提供防御上衣");
+            Require(HasInscription(state, "book_defense_t1_bottom_green", "Bottom"), "stage 1 should drop defense bottom");
             Require(runtime.AdvanceTowerStage(), "第1层应能手动进入第2层");
             Require(state.CurrentStage == 2 && state.StageProgress == 0 && !state.TowerNextStageReady, "进入第2层后应从第1小关重新开始");
 
@@ -262,6 +264,7 @@ namespace SuperTower.Runtime.Smoke
             Require(state.Characters.Exists(character => character.ModelId == "char_sw_water_howl"), "第2层首领应奖励水霍尔");
             Require(HasInscription(state, "book_support_t1_weapon_green", "Weapon"), "第2层首通应提供辅助武器");
             Require(HasInscription(state, "book_support_t1_top_green", "Top"), "第2层首通应提供辅助上衣");
+            Require(HasInscription(state, "book_support_t1_bottom_green", "Bottom"), "stage 2 should drop support bottom");
             Require(runtime.AdvanceTowerStage(), "第2层应能手动进入第3层");
             Require(state.CurrentStage == 3 && state.StageProgress == 0 && !state.TowerNextStageReady, "进入第3层后应从第1小关重新开始");
 
@@ -270,6 +273,7 @@ namespace SuperTower.Runtime.Smoke
             Require(state.TowerNextStageReady, "第3层首领胜利后下一层按钮应可用");
             Require(HasInscription(state, "book_attack_t1_weapon_green", "Weapon"), "第3层首通应提供攻击武器");
             Require(HasInscription(state, "book_attack_t1_top_green", "Top"), "第3层首通应提供攻击上衣");
+            Require(HasInscription(state, "book_attack_t1_bottom_green", "Bottom"), "stage 3 should drop attack bottom");
         }
 
         private static void ClearCurrentTowerStageByBattles(GameRuntimeFacade runtime, int expectedStage)
@@ -345,6 +349,12 @@ namespace SuperTower.Runtime.Smoke
             var runtime = CreateRuntime();
             var state = runtime.StartNewGame();
             state.CurrentStage = 5;
+            Require(TowerStageRoute.GetSubStageCount(5) == 3, "Stage 5 should have 3 substages");
+            Require(TowerStageRoute.GetEncounterType(5, 0) == TowerStageRoute.EncounterMonster, "Stage 5-1 should be a monster encounter");
+            Require(TowerStageRoute.GetEncounterType(5, 1) == TowerStageRoute.EncounterMonster, "Stage 5-2 should be a monster encounter");
+            Require(TowerStageRoute.GetEncounterType(5, 2) == TowerStageRoute.EncounterBoss, "Stage 5-3 should be a boss encounter");
+            Require(TowerStageRoute.GetSubStageCount(10) == 4, "Stage 10 should have 4 substages");
+            Require(TowerStageRoute.GetEncounterType(10, 1) == TowerStageRoute.EncounterElite, "Only 4-substage routes should place an elite at the second substage");
             state.StageProgress = Math.Max(0, TowerStageRoute.GetSubStageCount(5) - 1);
             state.TowerNextStageReady = false;
 
@@ -430,17 +440,20 @@ namespace SuperTower.Runtime.Smoke
             Require(!state.Characters.Exists(character => character.ModelId == "char_sw_water_howl"), "stage 1 should not reward water howl");
             Require(HasInscription(state, "book_defense_t1_weapon_green", "Weapon"), "stage 1 should drop defense weapon");
             Require(HasInscription(state, "book_defense_t1_top_green", "Top"), "stage 1 should drop defense top");
+            Require(HasInscription(state, "book_defense_t1_bottom_green", "Bottom"), "stage 1 should drop defense bottom");
             runtime.AdvanceTowerStage();
 
             ClearTowerStage(runtime, 2);
             Require(state.Characters.Exists(character => character.ModelId == "char_sw_water_howl"), "stage 2 should reward water howl");
             Require(HasInscription(state, "book_support_t1_weapon_green", "Weapon"), "stage 2 should drop support weapon");
             Require(HasInscription(state, "book_support_t1_top_green", "Top"), "stage 2 should drop support top");
+            Require(HasInscription(state, "book_support_t1_bottom_green", "Bottom"), "stage 2 should drop support bottom");
             runtime.AdvanceTowerStage();
 
             ClearTowerStage(runtime, 3);
             Require(HasInscription(state, "book_attack_t1_weapon_green", "Weapon"), "stage 3 should drop attack weapon");
             Require(HasInscription(state, "book_attack_t1_top_green", "Top"), "stage 3 should drop attack top");
+            Require(HasInscription(state, "book_attack_t1_bottom_green", "Bottom"), "stage 3 should drop attack bottom");
             runtime.AdvanceTowerStage();
 
             ClearTowerStage(runtime, 4);
@@ -449,17 +462,20 @@ namespace SuperTower.Runtime.Smoke
             Require(fireWarbear.Row == "Back" && fireWarbear.Column == 3, "fire warbear should start from back slot for tutorial drag");
             Require(HasInscription(state, "book_defense_t1_weapon_green", "Weapon"), "stage 4 should drop second defense weapon");
             Require(HasInscription(state, "book_defense_t1_top_green", "Top"), "stage 4 should drop second defense top");
+            Require(HasInscription(state, "book_defense_t1_bottom_green", "Bottom"), "stage 4 should drop second defense bottom");
             runtime.AdvanceTowerStage();
 
             ClearTowerStage(runtime, 5);
-            Require(HasInscription(state, "book_defense_t1_bottom_green", "Bottom"), "stage 5 should drop defense bottom");
             Require(HasInscription(state, "book_defense_t1_shoes_green", "Shoes"), "stage 5 should drop defense shoes");
+            Require(HasInscription(state, "book_defense_t1_hands_green", "Hands"), "stage 5 should drop defense hands");
+            Require(HasInscription(state, "book_defense_t1_accessory_green", "Accessory"), "stage 5 should drop defense accessory");
             runtime.AdvanceTowerStage();
 
             ClearTowerStage(runtime, 6);
             Require(state.Characters.Exists(character => character.ModelId == "char_sw_wind_imp"), "stage 6 should reward wind imp");
             Require(HasInscription(state, "book_attack_t1_weapon_green", "Weapon"), "stage 6 should drop second attack weapon");
             Require(HasInscription(state, "book_attack_t1_top_green", "Top"), "stage 6 should drop second attack top");
+            Require(HasInscription(state, "book_attack_t1_bottom_green", "Bottom"), "stage 6 should drop second attack bottom");
             runtime.AdvanceTowerStage();
 
             ClearTowerStage(runtime, 7);
@@ -491,12 +507,12 @@ namespace SuperTower.Runtime.Smoke
             var state = runtime.StartNewGame();
             var expectedByStage = new Dictionary<int, string[]>
             {
-                { 1, new[] { "book_defense_t1_weapon_green", "book_defense_t1_top_green" } },
-                { 2, new[] { "book_support_t1_weapon_green", "book_support_t1_top_green" } },
-                { 3, new[] { "book_attack_t1_weapon_green", "book_attack_t1_top_green" } },
-                { 4, new[] { "book_defense_t1_weapon_green", "book_defense_t1_top_green" } },
-                { 5, new[] { "book_defense_t1_bottom_green", "book_defense_t1_shoes_green" } },
-                { 6, new[] { "book_attack_t1_weapon_green", "book_attack_t1_top_green" } },
+                { 1, new[] { "book_defense_t1_weapon_green", "book_defense_t1_top_green", "book_defense_t1_bottom_green" } },
+                { 2, new[] { "book_support_t1_weapon_green", "book_support_t1_top_green", "book_support_t1_bottom_green" } },
+                { 3, new[] { "book_attack_t1_weapon_green", "book_attack_t1_top_green", "book_attack_t1_bottom_green" } },
+                { 4, new[] { "book_defense_t1_weapon_green", "book_defense_t1_top_green", "book_defense_t1_bottom_green" } },
+                { 5, new[] { "book_defense_t1_shoes_green", "book_defense_t1_hands_green", "book_defense_t1_accessory_green" } },
+                { 6, new[] { "book_attack_t1_weapon_green", "book_attack_t1_top_green", "book_attack_t1_bottom_green" } },
             };
 
             var previousCount = state.Inscriptions.Count;
@@ -542,6 +558,28 @@ namespace SuperTower.Runtime.Smoke
             }
         }
 
+        private void TestBreakthroughRequiresFullEquipmentTier()
+        {
+            var runtime = CreateRuntime();
+            var state = runtime.StartNewGame();
+            var character = state.Characters.Find(item => item.ModelId == "char_sw_wind_vagabond");
+            Require(character != null, "starter wind vagabond should exist");
+            PrepareTutorialCharacter(runtime, "char_sw_wind_vagabond", 9, new[] { "book_defense_t1_weapon_green", "book_defense_t1_top_green", "book_defense_t1_bottom_green" });
+
+            state.StackableItems.RemoveAll(item => item != null && item.ItemId == runtime.Training.GetElementMaterialItemId(character.Element));
+            AddStackableItem(state, runtime.Training.GetElementMaterialItemId(character.Element), 1);
+            var blocked = runtime.TrainCharacter(character.InstanceId);
+            Require(!blocked.Success && blocked.Reason == "TXT_TRAINING_ERROR_BREAKTHROUGH_EQUIPMENT_REQUIRED", "9 to 10 breakthrough should require all six tier-1 equipment pieces");
+
+            EquipTutorialTemplates(runtime, character, new[] { "book_defense_t1_shoes_green", "book_defense_t1_hands_green", "book_defense_t1_accessory_green" });
+            AddStackableItem(state, runtime.Training.GetElementMaterialItemId(character.Element), 1);
+            var breakthrough = runtime.TrainCharacter(character.InstanceId);
+            Require(breakthrough.Success, "full tier-1 equipment should allow 9 to 10 breakthrough");
+            Require(breakthrough.BreakthroughEquipmentTier == 1, "breakthrough result should report absorbed tier-1 equipment");
+            Require(character.Level == 10, "breakthrough should raise character to level 10");
+            Require(!runtime.Inventory.HasFullEquipmentTier(character, 1), "breakthrough should absorb and clear old tier equipment");
+        }
+
         private static void ApplyForcedTutorialPreparation(GameRuntimeFacade runtime, int stage)
         {
             var state = runtime.State;
@@ -552,29 +590,29 @@ namespace SuperTower.Runtime.Smoke
 
             if (stage >= 2)
             {
-                PrepareTutorialCharacter(runtime, "char_sw_wind_vagabond", 5, new[] { "book_defense_t1_weapon_green", "book_defense_t1_top_green" });
+                PrepareTutorialCharacter(runtime, "char_sw_wind_vagabond", 5, new[] { "book_defense_t1_weapon_green", "book_defense_t1_top_green", "book_defense_t1_bottom_green" });
             }
 
             if (stage >= 3)
             {
                 EnsureTutorialCharacter(runtime, "char_sw_water_howl");
-                PrepareTutorialCharacter(runtime, "char_sw_water_howl", 5, new[] { "book_support_t1_weapon_green", "book_support_t1_top_green" });
+                PrepareTutorialCharacter(runtime, "char_sw_water_howl", 5, new[] { "book_support_t1_weapon_green", "book_support_t1_top_green", "book_support_t1_bottom_green" });
             }
 
             if (stage >= 4)
             {
-                PrepareTutorialCharacter(runtime, "char_sw_fire_hellhound", 5, new[] { "book_attack_t1_weapon_green", "book_attack_t1_top_green" });
+                PrepareTutorialCharacter(runtime, "char_sw_fire_hellhound", 5, new[] { "book_attack_t1_weapon_green", "book_attack_t1_top_green", "book_attack_t1_bottom_green" });
             }
 
             if (stage >= 5)
             {
                 EnsureTutorialCharacter(runtime, "char_sw_fire_warbear");
-                PrepareTutorialCharacter(runtime, "char_sw_fire_warbear", 5, new[] { "book_defense_t1_weapon_green", "book_defense_t1_top_green" });
+                PrepareTutorialCharacter(runtime, "char_sw_fire_warbear", 5, new[] { "book_defense_t1_weapon_green", "book_defense_t1_top_green", "book_defense_t1_bottom_green" });
             }
 
             if (stage >= 6)
             {
-                PrepareTutorialCharacter(runtime, "char_sw_wind_vagabond", 9, new[] { "book_defense_t1_bottom_green", "book_defense_t1_shoes_green" });
+                PrepareTutorialCharacter(runtime, "char_sw_wind_vagabond", 10, new[] { "book_defense_t1_weapon_green", "book_defense_t1_top_green", "book_defense_t1_bottom_green", "book_defense_t1_shoes_green", "book_defense_t1_hands_green", "book_defense_t1_accessory_green" });
             }
         }
 
@@ -600,6 +638,28 @@ namespace SuperTower.Runtime.Smoke
         private static void PrepareTutorialCharacter(GameRuntimeFacade runtime, string modelId, int targetLevel, string[] equipmentTemplateIds)
         {
             var character = EnsureTutorialCharacter(runtime, modelId);
+            var preBreakthroughTarget = targetLevel % 10 == 0 ? Math.Max(character.Level, targetLevel - 1) : targetLevel;
+            while (character.Level < preBreakthroughTarget)
+            {
+                var materialCost = runtime.Training.GetUpgradeMaterialCost(character.Level);
+                if (materialCost > 0)
+                {
+                    AddStackableItem(runtime.State, runtime.Training.GetElementMaterialItemId(character.Element), materialCost);
+                }
+                else
+                {
+                    runtime.State.Gold += runtime.Training.GetUpgradeGoldCost(character.Level);
+                }
+
+                var train = runtime.TrainCharacter(character.InstanceId);
+                Require(train.Success, "tutorial character should level to target: " + modelId + " Lv." + preBreakthroughTarget);
+            }
+
+            if (equipmentTemplateIds != null)
+            {
+                EquipTutorialTemplates(runtime, character, equipmentTemplateIds);
+            }
+
             while (character.Level < targetLevel)
             {
                 var materialCost = runtime.Training.GetUpgradeMaterialCost(character.Level);
@@ -613,10 +673,13 @@ namespace SuperTower.Runtime.Smoke
                 }
 
                 var train = runtime.TrainCharacter(character.InstanceId);
-                Require(train.Success, "教程角色应能升级到目标等级：" + modelId + " Lv." + targetLevel);
+                Require(train.Success, "tutorial character should level to target: " + modelId + " Lv." + targetLevel);
             }
+        }
 
-            if (equipmentTemplateIds == null)
+        private static void EquipTutorialTemplates(GameRuntimeFacade runtime, CharacterInstance character, string[] equipmentTemplateIds)
+        {
+            if (runtime == null || character == null || equipmentTemplateIds == null)
             {
                 return;
             }
@@ -678,19 +741,19 @@ namespace SuperTower.Runtime.Smoke
             for (var seed = 1; seed <= 200; seed++)
             {
                 var factory = new TowerBattleFactory(store, seed);
-                var setup = factory.CreateMonsterBattle(6, 1, new System.Collections.Generic.List<CharacterInstance> { player });
+                var setup = factory.CreateMonsterBattle(10, 1, new System.Collections.Generic.List<CharacterInstance> { player });
                 var elite = setup.Enemies.Find(enemy => enemy.EnemyType == "精英");
                 if (elite == null)
                 {
                     continue;
                 }
 
-                Require(setup.EncounterType == "Monster", "精英单位仍属于小怪战斗");
-                Require(GetEnemyUnitBudget(setup.Enemies) == 5, "含精英的小怪战仍应保持 5 单位预算");
+                Require(setup.EncounterType == TowerStageRoute.EncounterElite, "精英单位应出现在精英战");
+                Require(GetEnemyUnitBudget(setup.Enemies) == 5, "含精英的精英战仍应保持 5 单位预算");
                 Require(elite.Element == "Light" || elite.Element == "Dark", "精英怪应来自光/暗元素");
-                RequireTryGetDefaultTowerSubStage(6, 2, out var stageSixEliteSubStage);
-                Require(Math.Abs(elite.HpStatMultiplier - stageSixEliteSubStage.EnemyHpMultiplier * 2f) <= 0.001f, "精英生命修正应为 2倍身份倍率乘第 6 层小关系数");
-                Require(Math.Abs(elite.AtkStatMultiplier - stageSixEliteSubStage.EnemyAtkMultiplier * 1.5f) <= 0.001f, "精英攻击修正应为 1.5倍身份倍率乘第 6 层小关系数");
+                RequireTryGetDefaultTowerSubStage(10, 2, out var stageTenEliteSubStage);
+                Require(Math.Abs(elite.HpStatMultiplier - stageTenEliteSubStage.EnemyHpMultiplier * 2f) <= 0.001f, "精英生命修正应为 2倍身份倍率乘第 10 层第 2 小关系数");
+                Require(Math.Abs(elite.AtkStatMultiplier - stageTenEliteSubStage.EnemyAtkMultiplier * 1.5f) <= 0.001f, "精英攻击修正应为 1.5倍身份倍率乘第 10 层第 2 小关系数");
                 Require(Math.Abs(elite.DefStatMultiplier - 1f) <= 0.001f, "精英历史防御倍率兼容字段应保持默认值");
                 Require(Math.Abs(elite.SpdStatMultiplier - 1f) <= 0.001f, "精英速度不应额外修正");
                 foreach (var enemy in setup.Enemies)

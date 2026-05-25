@@ -1,5 +1,6 @@
 ﻿using System;
 using SuperTower.Runtime.Data;
+using SuperTower.Runtime.Inventory;
 using SuperTower.Runtime.Player;
 
 namespace SuperTower.Runtime.Characters
@@ -42,6 +43,12 @@ namespace SuperTower.Runtime.Characters
                 return Fail("TXT_TRAINING_ERROR_MISSING_COST");
             }
 
+            var breakthroughEquipmentTier = InventoryService.ResolveBreakthroughEquipmentTier(character.Level);
+            if (breakthroughEquipmentTier > 0 && !HasFullEquipmentTier(character, breakthroughEquipmentTier))
+            {
+                return Fail("TXT_TRAINING_ERROR_BREAKTHROUGH_EQUIPMENT_REQUIRED");
+            }
+
             if (state.Gold < cost)
             {
                 return Fail("TXT_TRAINING_ERROR_GOLD_NOT_ENOUGH");
@@ -57,6 +64,11 @@ namespace SuperTower.Runtime.Characters
             character.Level++;
             character.Exp = 0;
             CharacterSkillService.SyncPlayerGrowthToCharacterLevel(character);
+            if (breakthroughEquipmentTier > 0)
+            {
+                ClearEquippedEquipmentTier(character, breakthroughEquipmentTier);
+            }
+
             calculator.RefreshRating(character);
             return new CharacterTrainingResult
             {
@@ -64,6 +76,7 @@ namespace SuperTower.Runtime.Characters
                 GoldCost = cost,
                 MaterialItemId = materialId,
                 MaterialCost = materialCost,
+                BreakthroughEquipmentTier = breakthroughEquipmentTier,
                 NewLevel = character.Level,
                 LevelCap = maxLevel,
             };
@@ -216,6 +229,79 @@ namespace SuperTower.Runtime.Characters
             return value;
         }
 
+        private bool HasFullEquipmentTier(CharacterInstance character, int tier)
+        {
+            if (character == null)
+            {
+                return false;
+            }
+
+            character.EnsureInscriptionSlots();
+            for (var slotIndex = 1; slotIndex <= 6; slotIndex++)
+            {
+                var slot = character.InscriptionSlots.Find(item => item != null && item.SlotIndex == slotIndex);
+                if (slot == null
+                    || string.IsNullOrWhiteSpace(slot.TemplateId)
+                    || !string.Equals(slot.FamilyId, character.Profession, StringComparison.Ordinal)
+                    || !store.InscriptionBookById.TryGetValue(slot.TemplateId, out var record)
+                    || InventoryService.ResolveEquipmentRequirementTier(record) != tier)
+                {
+                    return false;
+                }
+            }
+
+            return true;
+        }
+
+        private void ClearEquippedEquipmentTier(CharacterInstance character, int tier)
+        {
+            if (character == null || tier <= 0)
+            {
+                return;
+            }
+
+            character.EnsureInscriptionSlots();
+            foreach (var slot in character.InscriptionSlots)
+            {
+                if (slot == null
+                    || string.IsNullOrWhiteSpace(slot.TemplateId)
+                    || !store.InscriptionBookById.TryGetValue(slot.TemplateId, out var record)
+                    || InventoryService.ResolveEquipmentRequirementTier(record) != tier)
+                {
+                    continue;
+                }
+
+                slot.InscriptionInstanceId = string.Empty;
+                slot.TemplateId = string.Empty;
+                slot.FamilyId = string.Empty;
+                slot.InscriptionType = CharacterSkillService.GetInscriptionSlotType(character.Profession, slot.SlotIndex);
+                slot.QualityId = string.Empty;
+                slot.MainStat = string.Empty;
+                slot.MainValue = 0f;
+                slot.MainTier = string.Empty;
+                slot.SubStat1 = string.Empty;
+                slot.SubValue1 = 0f;
+                slot.SubTier1 = string.Empty;
+                slot.SubStat2 = string.Empty;
+                slot.SubValue2 = 0f;
+                slot.SubTier2 = string.Empty;
+                slot.SubStat3 = string.Empty;
+                slot.SubValue3 = 0f;
+                slot.SubTier3 = string.Empty;
+                slot.SubStat4 = string.Empty;
+                slot.SubValue4 = 0f;
+                slot.SubTier4 = string.Empty;
+                slot.RuneRarity = string.Empty;
+                slot.UpgradeLevel = 0;
+                slot.SlotNumber = slot.SlotIndex;
+                slot.BonusConditionType = string.Empty;
+                slot.BonusConditionValue = string.Empty;
+                slot.ExclusiveCharacterModelId = string.Empty;
+                slot.SpecialEffectId = string.Empty;
+                slot.SpecialEffectValue = 0f;
+            }
+        }
+
         private static CharacterTrainingResult Fail(string reason)
         {
             return new CharacterTrainingResult { Success = false, Reason = reason };
@@ -229,6 +315,7 @@ namespace SuperTower.Runtime.Characters
         public int GoldCost;
         public string MaterialItemId;
         public int MaterialCost;
+        public int BreakthroughEquipmentTier;
         public int GoldRefund;
         public int NewLevel;
         public int LevelCap;

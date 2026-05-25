@@ -212,6 +212,18 @@ namespace SuperTower.Runtime.Data
     }
 
     [Serializable]
+    public sealed class RedDotRuleRecord
+    {
+        public string Id;
+        public string AppearRule;
+        public string DisappearRule;
+        public string TargetControl;
+        public string Scope;
+        public bool Enabled;
+        public string Comment;
+    }
+
+    [Serializable]
     public sealed class AutoTowerDefinitionRecord
     {
         public string Id;
@@ -378,6 +390,7 @@ namespace SuperTower.Runtime.Data
         public TextAsset InscriptionBookQuality;
         public TextAsset InscriptionBook;
         public TextAsset StackableItemDefinition;
+        public TextAsset RedDotRule;
         public TextAsset AutoTowerDefinition;
         public TextAsset TowerStage;
         public TextAsset TowerPowerTarget;

@@ -102,6 +102,7 @@ namespace SuperTower.Runtime.UI
             SelectCharacter,
             SelectBattleCharacter,
             UpgradeCharacter,
+            AutoEquipInscription,
             EquipInscription,
             OpenInscriptionSlotPicker,
             SelectInscriptionCandidate,
@@ -223,7 +224,7 @@ namespace SuperTower.Runtime.UI
         private const float BattleEndingDeathMaxWaitSeconds = 4.2f;
         private const float BattleBaseAnimationSpeed = 1.3f;
         private const int FamilyBattleChatterLineCount = 6;
-        private const float TowerTravelSeconds = 3f;
+        private const float TowerTravelSeconds = 1.5f;
         private const float BottomNavHeight = 112f;
         private const float TopStatusHeight = 90f;
         private const float TopStatusLeftWidth = 0f;
@@ -400,7 +401,7 @@ namespace SuperTower.Runtime.UI
         private const float TutorialBubbleTextLineHeight = 36f;
         private const float TutorialReferenceScreenWidth = 1080f;
         private const float TutorialReferenceScreenHeight = 1920f;
-        private const int TutorialCompletionStep = 43;
+        private const int TutorialCompletionStep = 40;
         private const float RoleDetailPanelHeight = 645f;
         private const float CharacterSummaryLeftWeight = 50f;
         private const float CharacterSummaryRightWeight = 50f;
@@ -569,6 +570,7 @@ namespace SuperTower.Runtime.UI
         private bool tutorialTeamDragMoved;
         private string pendingRoleLevelFeedbackCharacterId;
         private int pendingRoleLevelFeedbackLevel;
+        private bool pendingRoleLevelFeedbackBreakthrough;
         private Coroutine narrativeBannerCoroutine;
         private Coroutine idleChatterCoroutine;
         private Coroutine activeChatterBubbleCoroutine;
@@ -3241,7 +3243,7 @@ namespace SuperTower.Runtime.UI
             var materialCost = runtime.Training.GetUpgradeMaterialCost(character.Level);
             if (materialCost > 0)
             {
-                return string.Format(Tr("TXT_UI_CHARACTER_UPGRADE_COST"), FormatStackableItemName(materialId), materialCost);
+                return string.Format(Tr("TXT_UI_CHARACTER_BREAKTHROUGH_COST"), FormatStackableItemName(materialId), materialCost);
             }
 
             var cost = runtime.Training.GetUpgradeGoldCost(character.Level);
@@ -3268,7 +3270,7 @@ namespace SuperTower.Runtime.UI
             AddLog(result.MaterialCost > 0
                 ? "升级 Lv." + result.NewLevel + " 材料 " + result.MaterialCost
                 : "升级 Lv." + result.NewLevel + " 金币 " + result.GoldCost, false);
-            MarkRoleLevelFeedback(character.InstanceId, result.NewLevel);
+            MarkRoleLevelFeedback(character.InstanceId, result.NewLevel, result.BreakthroughEquipmentTier > 0);
             RefreshAll();
             ShowCharacterDetailModal(character);
         }
@@ -4215,7 +4217,7 @@ namespace SuperTower.Runtime.UI
             StartCoroutine(ButtonReleaseFeedback(rect, baseScale));
         }
 
-        private void MarkRoleLevelFeedback(string characterId, int level)
+        private void MarkRoleLevelFeedback(string characterId, int level, bool breakthrough = false)
         {
             if (string.IsNullOrWhiteSpace(characterId))
             {
@@ -4224,6 +4226,7 @@ namespace SuperTower.Runtime.UI
 
             pendingRoleLevelFeedbackCharacterId = characterId;
             pendingRoleLevelFeedbackLevel = level;
+            pendingRoleLevelFeedbackBreakthrough = breakthrough;
         }
 
         private IEnumerator ButtonReleaseFeedback(RectTransform rect, Vector3 baseScale)
@@ -8940,6 +8943,26 @@ namespace SuperTower.Runtime.UI
             }
 
             return 0;
+        }
+
+        private void AddStackableItem(string itemId, int count)
+        {
+            if (runtime == null || runtime.State == null || string.IsNullOrWhiteSpace(itemId) || count <= 0)
+            {
+                return;
+            }
+
+            runtime.State.StackableItems = runtime.State.StackableItems ?? new List<StackableItemState>();
+            foreach (var item in runtime.State.StackableItems)
+            {
+                if (item != null && item.ItemId == itemId)
+                {
+                    item.Count += count;
+                    return;
+                }
+            }
+
+            runtime.State.StackableItems.Add(new StackableItemState { ItemId = itemId, Count = count });
         }
 
         private sealed class BattleDisplayUnit

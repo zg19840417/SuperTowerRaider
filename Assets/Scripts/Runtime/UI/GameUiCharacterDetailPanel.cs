@@ -329,8 +329,10 @@ namespace SuperTower.Runtime.UI
             }
 
             var level = pendingRoleLevelFeedbackLevel;
+            var breakthrough = pendingRoleLevelFeedbackBreakthrough;
             pendingRoleLevelFeedbackCharacterId = null;
             pendingRoleLevelFeedbackLevel = 0;
+            pendingRoleLevelFeedbackBreakthrough = false;
 
             var overlay = CreateContainer(parent, "RoleLevelUpFeedback");
             Stretch(overlay);
@@ -339,10 +341,11 @@ namespace SuperTower.Runtime.UI
             group.alpha = 1f;
 
             var particles = BuildRoleLevelUpEffectParticles(overlay);
+            var absorbedEquipment = breakthrough ? BuildBreakthroughAbsorbEquipmentParticles(overlay) : null;
 
             var text = AddStyledCompactText(
                 overlay,
-                BuildRoleLevelUpFeedbackText(level),
+                BuildRoleLevelUpFeedbackText(level, breakthrough),
                 36,
                 FontStyle.Bold,
                 AccentColor,
@@ -357,13 +360,81 @@ namespace SuperTower.Runtime.UI
             text.raycastTarget = false;
             AddTextOutline(text);
 
-            StartCoroutine(AnimateRoleLevelUpFeedback(overlay, group, particles, text.rectTransform));
+            StartCoroutine(AnimateRoleLevelUpFeedback(overlay, group, particles, absorbedEquipment, text.rectTransform));
         }
 
-        private string BuildRoleLevelUpFeedbackText(int level)
+        private string BuildRoleLevelUpFeedbackText(int level, bool breakthrough)
         {
-            var text = Tr("TXT_UI_LEVEL_UP_SUCCESS");
+            var text = breakthrough ? Tr("TXT_UI_BREAKTHROUGH_SUCCESS") : Tr("TXT_UI_LEVEL_UP_SUCCESS");
             return level > 0 ? text + "  Lv." + level : text;
+        }
+
+        private List<RoleLevelUpParticle> BuildBreakthroughAbsorbEquipmentParticles(RectTransform parent)
+        {
+            var result = new List<RoleLevelUpParticle>();
+            var colors = new[]
+            {
+                new Color(0.46f, 0.86f, 0.32f, 0.95f),
+                new Color(0.40f, 0.72f, 1f, 0.95f),
+                new Color(0.84f, 0.48f, 1f, 0.95f),
+                new Color(1f, 0.64f, 0.22f, 0.95f),
+                new Color(1f, 0.88f, 0.34f, 0.95f),
+                new Color(0.72f, 1f, 0.86f, 0.95f),
+            };
+            var starts = new[]
+            {
+                new Vector2(-142f, -86f),
+                new Vector2(-142f, 8f),
+                new Vector2(-92f, 96f),
+                new Vector2(92f, 96f),
+                new Vector2(142f, 8f),
+                new Vector2(142f, -86f),
+            };
+
+            for (var i = 0; i < 6; i++)
+            {
+                result.Add(CreateBreakthroughEquipmentParticle(parent, "BreakthroughEquipmentAbsorb" + i, starts[i], colors[i], i * 0.055f));
+            }
+
+            return result;
+        }
+
+        private RoleLevelUpParticle CreateBreakthroughEquipmentParticle(RectTransform parent, string name, Vector2 start, Color color, float delay)
+        {
+            var rect = CreatePanel(parent, name, color);
+            rect.anchorMin = new Vector2(0.5f, 0.5f);
+            rect.anchorMax = new Vector2(0.5f, 0.5f);
+            rect.pivot = new Vector2(0.5f, 0.5f);
+            rect.sizeDelta = new Vector2(30f, 30f);
+            rect.anchoredPosition = start;
+            rect.localEulerAngles = new Vector3(0f, 0f, 45f);
+            var image = rect.GetComponent<Image>();
+            image.raycastTarget = false;
+            var layout = rect.gameObject.AddComponent<LayoutElement>();
+            layout.ignoreLayout = true;
+
+            var shine = CreatePanel(rect, "BreakthroughEquipmentShine", new Color(1f, 1f, 0.72f, 0.88f));
+            shine.anchorMin = new Vector2(0.5f, 0.5f);
+            shine.anchorMax = new Vector2(0.5f, 0.5f);
+            shine.pivot = new Vector2(0.5f, 0.5f);
+            shine.sizeDelta = new Vector2(10f, 10f);
+            shine.anchoredPosition = Vector2.zero;
+            shine.GetComponent<Image>().raycastTarget = false;
+
+            return new RoleLevelUpParticle
+            {
+                Rect = rect,
+                Image = image,
+                Start = start,
+                End = new Vector2(0f, -16f),
+                Color = color,
+                Delay = delay,
+                Lifetime = 0.72f,
+                Rotation = 45f,
+                StartScale = 1.1f,
+                EndScale = 0.2f,
+                IsAbsorbedEquipment = true,
+            };
         }
 
         private List<RoleLevelUpParticle> BuildRoleLevelUpEffectParticles(RectTransform parent)
@@ -506,9 +577,9 @@ namespace SuperTower.Runtime.UI
             };
         }
 
-        private IEnumerator AnimateRoleLevelUpFeedback(RectTransform overlay, CanvasGroup group, List<RoleLevelUpParticle> particles, RectTransform label)
+        private IEnumerator AnimateRoleLevelUpFeedback(RectTransform overlay, CanvasGroup group, List<RoleLevelUpParticle> particles, List<RoleLevelUpParticle> absorbedEquipment, RectTransform label)
         {
-            const float duration = 0.92f;
+            var duration = absorbedEquipment != null && absorbedEquipment.Count > 0 ? 1.22f : 0.92f;
             var elapsed = 0f;
             var labelStart = label != null ? label.anchoredPosition : Vector2.zero;
 
@@ -1381,14 +1452,28 @@ namespace SuperTower.Runtime.UI
 
             if (!showActions)
             {
-                var close = CreateCompactTextButton(actions, "关闭", -1f, 50f, EmptyCardColor, upgradeAction);
+                var close = CreateCompactTextButton(actions, Tr("TXT_UI_CLOSE"), -1f, 50f, EmptyCardColor, upgradeAction);
                 ApplyDetailActionButtonFrame(close.GetComponent<RectTransform>());
                 SetLayout(close.GetComponent<RectTransform>(), 244f, 112f, 0f, 0f);
                 return;
             }
 
+            actionLayout.spacing = 8f;
+            var canAutoEquip = CanAutoEquipAnyInscription(character);
+            var autoEquip = CreateCompactTextButton(
+                actions,
+                Tr("TXT_UI_CHARACTER_AUTO_EQUIP"),
+                -1f,
+                50f,
+                canAutoEquip ? CardColor : EmptyCardColor,
+                delegate { AutoEquipCharacterFromDetail(character); });
+            autoEquip.gameObject.name = "CharacterDetailAutoEquipButton";
+            autoEquip.interactable = canAutoEquip;
+            ApplyDetailActionButtonFrame(autoEquip.GetComponent<RectTransform>());
+            SetLayout(autoEquip.GetComponent<RectTransform>(), 112f, 112f, 0f, 0f);
+
             var upgrade = CreateDetailUpgradeButton(actions, character, upgradeAction);
-            SetLayout(upgrade.GetComponent<RectTransform>(), 244f, 112f, 0f, 0f);
+            SetLayout(upgrade.GetComponent<RectTransform>(), 214f, 112f, 0f, 0f);
         }
 
         private string GetDetailLevelButtonLabel(CharacterInstance character)
@@ -1414,7 +1499,7 @@ namespace SuperTower.Runtime.UI
             var buttonObject = new GameObject("CharacterDetailUpgradeButton", typeof(RectTransform), typeof(Image), typeof(Button));
             buttonObject.transform.SetParent(parent, false);
             var buttonRect = buttonObject.GetComponent<RectTransform>();
-            SetLayout(buttonRect, 244f, 112f, 0f, 0f);
+            SetLayout(buttonRect, 214f, 112f, 0f, 0f);
             var buttonImage = AddImage(buttonObject, maxed || !canAfford ? EmptyCardColor : AccentColor);
             ApplyPixelButtonSkin(buttonRect, buttonImage, ResolvePixelButtonStyle(maxed || !canAfford ? EmptyCardColor : AccentColor), PixelButtonSurface.Standard);
             var button = buttonObject.GetComponent<Button>();
@@ -1439,7 +1524,7 @@ namespace SuperTower.Runtime.UI
             costRowLayout.childForceExpandWidth = false;
 
             var ticketFrame = CreatePanel(costRow, "UpgradeGoldTicketFrame", new Color(0.43f, 0.24f, 0.07f, 1f));
-            SetLayout(ticketFrame, 208f, 38f, 0f, 0f);
+            SetLayout(ticketFrame, 176f, 38f, 0f, 0f);
             var ticketFrameImage = ticketFrame.GetComponent<Image>();
             ticketFrameImage.sprite = GetPixelButtonBodySprite();
             ticketFrameImage.type = Image.Type.Sliced;
@@ -1464,7 +1549,7 @@ namespace SuperTower.Runtime.UI
             costLayout.childForceExpandWidth = false;
             if (maxed)
             {
-                var maxText = AddText(ticket, "等级已满", 22, FontStyle.Bold, TextColor, TextAnchor.MiddleCenter);
+                var maxText = AddText(ticket, Tr("TXT_UI_CHARACTER_LEVEL_MAX_BUTTON"), 22, FontStyle.Bold, TextColor, TextAnchor.MiddleCenter);
                 SetLayout(maxText.rectTransform, 124f, 28f, 0f, 0f);
                 AddTextOutline(maxText);
             }
@@ -1479,6 +1564,35 @@ namespace SuperTower.Runtime.UI
                     SetLayout(materialText.rectTransform, 54f, 28f, 0f, 0f);
                     AddTextOutline(materialText);
                 }
+
+                if (absorbedEquipment != null)
+                {
+                    foreach (var particle in absorbedEquipment)
+                    {
+                        if (particle == null || particle.Rect == null || particle.Image == null)
+                        {
+                            continue;
+                        }
+
+                        var localT = Mathf.Clamp01((elapsed - particle.Delay) / Math.Max(0.01f, particle.Lifetime));
+                        if (localT >= 1f)
+                        {
+                            particle.Rect.localScale = Vector3.zero;
+                            particle.Image.color = new Color(particle.Color.r, particle.Color.g, particle.Color.b, 0f);
+                            continue;
+                        }
+
+                        var absorbEase = localT < 0.22f
+                            ? Mathf.Lerp(0f, 0.12f, localT / 0.22f)
+                            : 0.12f + (1f - Mathf.Pow(1f - ((localT - 0.22f) / 0.78f), 3f)) * 0.88f;
+                        var arc = Mathf.Sin(localT * Mathf.PI) * 34f;
+                        particle.Rect.anchoredPosition = Vector2.Lerp(particle.Start, particle.End, absorbEase) + new Vector2(0f, arc);
+                        particle.Rect.localScale = Vector3.one * Mathf.Lerp(particle.StartScale, particle.EndScale, absorbEase);
+                        particle.Rect.localEulerAngles = new Vector3(0f, 0f, particle.Rotation + localT * 180f);
+                        var alpha = localT < 0.78f ? 1f : Mathf.Lerp(1f, 0f, (localT - 0.78f) / 0.22f);
+                        particle.Image.color = new Color(particle.Color.r, particle.Color.g, particle.Color.b, particle.Color.a * alpha);
+                    }
+                }
                 else
                 {
                     AddIconImage(ticket, "gold", 20f);
@@ -1490,7 +1604,10 @@ namespace SuperTower.Runtime.UI
                 }
             }
 
-            var labelText = AddText(buttonRect, maxed ? "已达上限" : "升级", 28, FontStyle.Bold, TextColor, TextAnchor.MiddleCenter);
+            var buttonLabel = maxed
+                ? Tr("TXT_UI_CHARACTER_LEVEL_MAX_BUTTON")
+                : materialCost > 0 ? Tr("TXT_UI_CHARACTER_BREAKTHROUGH_BUTTON") : Tr("TXT_UI_CHARACTER_UPGRADE_BUTTON");
+            var labelText = AddText(buttonRect, buttonLabel, 28, FontStyle.Bold, TextColor, TextAnchor.MiddleCenter);
             SetLayout(labelText.rectTransform, -1f, 36f, 1f, 0f);
             AddTextOutline(labelText);
             return button;
@@ -1891,10 +2008,12 @@ namespace SuperTower.Runtime.UI
             if (string.IsNullOrWhiteSpace(inscriptionBookId))
             {
                 AddEmptyInscriptionSlotPlaceholder(slot, slotType);
+                AddRedDotIfActive(slot, RedDotRuleCharacterEquipmentSlotUpgradeAvailable, character, slotIndex);
                 return;
             }
 
             AddDetailGridCellIcon(slot, ResolveInscriptionIconKey(inscriptionBookId));
+            AddRedDotIfActive(slot, RedDotRuleCharacterEquipmentSlotUpgradeAvailable, character, slotIndex);
         }
 
         private void AddEmptyInscriptionSlotPlaceholder(RectTransform parent, string slotType)
@@ -2444,7 +2563,7 @@ namespace SuperTower.Runtime.UI
             AddLog(result.MaterialCost > 0
                 ? "升级 Lv." + result.NewLevel + " 材料 " + result.MaterialCost
                 : "升级 Lv." + result.NewLevel + " 金" + result.GoldCost, false);
-            MarkRoleLevelFeedback(character.InstanceId, result.NewLevel);
+            MarkRoleLevelFeedback(character.InstanceId, result.NewLevel, result.BreakthroughEquipmentTier > 0);
             RefreshAll();
         }
 
@@ -2568,6 +2687,7 @@ namespace SuperTower.Runtime.UI
             public float StartScale;
             public float EndScale;
             public bool IsSpiralLight;
+            public bool IsAbsorbedEquipment;
             public float SpiralPhase;
             public float SpiralRadius;
         }

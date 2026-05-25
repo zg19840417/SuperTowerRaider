@@ -4468,6 +4468,7 @@ def main():
         "InscriptionBookQuality": [["Id", "NameTextId", "Color", "SellGoldBase", "SortOrder", "Comment"]],
         "InscriptionBook": [["Id", "FamilyId", "Tier", "InscriptionType", "NameTextId", "DescTextId", "QualityId", "RuneRarity", "SlotNumber", "MainStat", "MainMin", "MainMax", "SubStatPool", "SubStatCount", "SellGold", "IconId", "Enabled", "Comment"]],
         "StackableItemDefinition": [["Id", "NameTextId", "ItemType", "Element", "IconId", "SortOrder", "Enabled", "Comment"]],
+        "RedDotRule": [["Id", "AppearRule", "DisappearRule", "TargetControl", "Scope", "Enabled", "Comment"]],
         "AutoTowerDefinition": [["Id", "NameTextId", "TowerType", "Element", "UnlockType", "UnlockTowerId", "UnlockStage", "MaxStage", "TeamPresetId", "RuleType", "RuleElement", "RewardMode", "StageSetId", "MapNodeX", "MapNodeY", "IconId", "Enabled", "Comment"]],
         "TowerStage": [["StageSetId", "StageId", "NameTextId", "ProgressRequired", "EnemyPoolId", "BossGroupId", "RoundLimit", "Comment"]],
         "TowerPowerTarget": [[
@@ -5745,6 +5746,9 @@ def main():
         ["TXT_INSCRIPTION_OVERWRITE_SKIP_THIS_LOGIN", "本次登录不再提示", "", "装备覆盖确认复选框"],
         ["TXT_INSCRIPTION_OVERWRITE_CONFIRM_OK", "覆盖", "", "装备覆盖确认按钮"],
         ["TXT_INSCRIPTION_OVERWRITE_CONFIRM_CANCEL", "取消", "", "装备覆盖取消按钮"],
+        ["TXT_INSCRIPTION_EQUIP_BUTTON", "装备", "", "装备穿戴按钮"],
+        ["TXT_INSCRIPTION_EQUIP_SUCCESS", "装备已穿戴", "", "装备穿戴成功提示"],
+        ["TXT_INSCRIPTION_REPLACE_SUCCESS", "装备已更换，原装备已消失", "", "装备更换成功提示"],
         ["TXT_INSCRIPTION_UPGRADE_BUTTON", "强化", "", "装备强化按钮"],
         ["TXT_INSCRIPTION_REPLACE_BUTTON", "更换", "", "装备更换按钮"],
         ["TXT_INSCRIPTION_UPGRADE_SUCCESS", "装备强化成功", "", "装备强化成功提示"],
@@ -5766,6 +5770,7 @@ def main():
         ["TXT_TRAINING_ERROR_MISSING_COST", "缺少升级消耗", "", "角色升级错误"],
         ["TXT_TRAINING_ERROR_GOLD_NOT_ENOUGH", "金币不足", "", "角色升级错误"],
         ["TXT_TRAINING_ERROR_MATERIAL_NOT_ENOUGH", "升级材料不足", "", "角色升级错误"],
+        ["TXT_TRAINING_ERROR_BREAKTHROUGH_EQUIPMENT_REQUIRED", "突破需要穿齐本阶段6件装备", "", "角色升级错误"],
         ["TXT_TRAINING_ERROR_ALREADY_LEVEL_ONE", "已经是1级", "", "角色升级错误"],
         ["TXT_TEAM_ERROR_CHARACTER_NOT_FOUND", "角色不存在", "", "队伍错误"],
         ["TXT_TEAM_ERROR_INVALID_SLOT", "上阵槽位不合法", "", "队伍错误"],
@@ -7791,6 +7796,16 @@ def main():
         item_type = "EquipmentFragment" if "equipment_fragment" in item_id else "Currency"
         sheets["StackableItemDefinition"].append([item_id, text_id, item_type, element, icon_id, sort_order, "true", comment])
 
+    sheets["RedDotRule"].append([
+        "reddot_character_equipment_slot_upgrade_available",
+        "CharacterEquipmentSlotHasBetterCandidate",
+        "CharacterEquipmentSlotHasNoBetterCandidate",
+        "CharacterDetailEquipmentSlot",
+        "CharacterInstance:SlotIndex",
+        "true",
+        "非1级玩家角色的对应装备槽存在排序优先级高于当前装备的可穿戴装备时显示；装备穿戴后重新计算并自然消失",
+    ])
+
     auto_tower_defs = [
         ("tower_origin", "起始之塔", "Origin", "", "Default", "", 0, ORIGIN_TOWER_MAX_STAGE, "team_tower_origin", "OriginRecover", "", "Origin", "stage_set_origin", 50, 54, "auto_tower_origin", "默认开放训练塔"),
         ("tower_water", "水晶潮汐塔", "Element", "Water", "TowerStage", "tower_origin", 20, ELEMENT_TOWER_MAX_STAGE, "team_tower_water", "ElementCounterBuff", "Wind", "Element", "stage_set_element_water", 25, 62, "auto_tower_water", "水元素塔，强化风元素角色"),
@@ -7925,7 +7940,7 @@ def main():
         count = tower_substage_count(stage)
         if index == count:
             return "Boss"
-        if (5 <= stage <= 9 and index == 2) or (stage >= 10 and index == 2):
+        if count == 4 and index == 2:
             return "Elite"
         return "Monster"
 
@@ -8259,8 +8274,14 @@ def main():
 
     def main_tower_inscription_quality_weights(stage):
         if stage < 10:
-            return [("GREEN", 100), ("BLUE", 10)]
-        return [("GREEN", 80), ("BLUE", 25)]
+            return [("GREEN", 100)]
+        if stage < 30:
+            return [("GREEN", 85), ("BLUE", 15)]
+        if stage < 60:
+            return [("GREEN", 65), ("BLUE", 30), ("PURPLE", 5)]
+        if stage < 100:
+            return [("GREEN", 45), ("BLUE", 35), ("PURPLE", 15), ("ORANGE", 5)]
+        return [("GREEN", 30), ("BLUE", 40), ("PURPLE", 22), ("ORANGE", 8)]
 
     def equipment_tier_for_stage(stage):
         if stage <= 1:
@@ -8275,12 +8296,12 @@ def main():
         return result
 
     starter_equipment_reward_order_by_stage = {
-        1: [("Defense", "Weapon"), ("Defense", "Top")],
-        2: [("Support", "Weapon"), ("Support", "Top")],
-        3: [("Attack", "Weapon"), ("Attack", "Top")],
-        4: [("Defense", "Weapon"), ("Defense", "Top")],
-        5: [("Defense", "Bottom"), ("Defense", "Shoes")],
-        6: [("Attack", "Weapon"), ("Attack", "Top")],
+        1: [("Defense", "Weapon"), ("Defense", "Top"), ("Defense", "Bottom")],
+        2: [("Support", "Weapon"), ("Support", "Top"), ("Support", "Bottom")],
+        3: [("Attack", "Weapon"), ("Attack", "Top"), ("Attack", "Bottom")],
+        4: [("Defense", "Weapon"), ("Defense", "Top"), ("Defense", "Bottom")],
+        5: [("Defense", "Shoes"), ("Defense", "Hands"), ("Defense", "Accessory")],
+        6: [("Attack", "Weapon"), ("Attack", "Top"), ("Attack", "Bottom")],
         7: [("Support", "Bottom")],
         8: [("Support", "Shoes")],
         9: [("Attack", "Bottom")],
@@ -8309,6 +8330,8 @@ def main():
 
     def main_tower_forced_reward_books(stage):
         if stage < 1:
+            return []
+        if stage >= 10:
             return []
         rewards = []
         available = {row[0] for row in sheets["InscriptionBook"][1:]}
@@ -8425,7 +8448,7 @@ def main():
         ["TXT_TUTORIAL_EMPTY", "", "", "强制新手引导空文本"],
         ["TXT_TUTORIAL_STEP_001", "我是风小仙子，会陪你熟悉训练塔。先看完这场战斗，点小手后继续。", "", "强制新手引导第 1 步"],
         ["TXT_TUTORIAL_STEP_002", "一层训练塔里会有多个小关。刚才只是第 1 小关，继续打完本层首领才算真正通关这一层。", "", "强制新手引导第 2 步"],
-        ["TXT_TUTORIAL_STEP_003", "击败首领后不会自动进入下一层。这一层掉了两件防御装备，先给前排补起来。", "", "强制新手引导第 3 步"],
+        ["TXT_TUTORIAL_STEP_003", "击败首领后不会自动进入下一层。这一层掉了三件防御装备，先给前排补起来。", "", "强制新手引导第 3 步"],
         ["TXT_TUTORIAL_STEP_004", "点战场里的风流浪者，我会直接在战斗详情里带你升级和穿装备。", "", "强制新手引导第 4 步"],
         ["TXT_TUTORIAL_STEP_005", "把风流浪者升到5级。前排站稳，我们才能继续爬塔。", "", "强制新手引导第 5 步"],
         ["TXT_TUTORIAL_STEP_006", "先点武器栏位，穿上第1层掉落的防御武器。", "", "强制新手引导第 6 步"],
@@ -8433,62 +8456,41 @@ def main():
         ["TXT_TUTORIAL_STEP_006_CONFIRM", "点穿戴，把防御武器放进栏位。", "", "强制新手引导第 6 步：确认穿戴"],
         ["TXT_TUTORIAL_STEP_007", "再点上衣栏位，把第1层掉落的防御上衣也穿上。", "", "强制新手引导第 7 步"],
         ["TXT_TUTORIAL_STEP_007_SELECT", "选择这件防御上衣。", "", "强制新手引导第 7 步：选择装备"],
-        ["TXT_TUTORIAL_STEP_007_CONFIRM", "点穿戴，风流浪者就有两件基础装备了。", "", "强制新手引导第 7 步：确认穿戴"],
-        ["TXT_TUTORIAL_STEP_008", "很好。点下一层，进入第2层。", "", "强制新手引导第 8 步"],
-        ["TXT_TUTORIAL_STEP_009", "这是防御图标。流浪者是防御职业，负责站前排扛伤，保护后排。", "", "强制新手引导第 9 步：防御职业图标"],
-        ["TXT_TUTORIAL_STEP_010", "这是攻击图标。地狱犬是攻击职业，负责尽快击倒敌人。", "", "强制新手引导第 10 步：攻击职业图标"],
-        ["TXT_TUTORIAL_STEP_011", "这是辅助图标。水霍尔加入啦，辅助负责治疗和推进队友行动。点战场里的水霍尔，继续升级和穿装备。", "", "强制新手引导第 11 步：辅助职业图标"],
-        ["TXT_TUTORIAL_STEP_012", "把水霍尔升到5级。辅助站得住，队伍会更安全。", "", "强制新手引导第 12 步"],
-        ["TXT_TUTORIAL_STEP_013", "点武器栏位，穿上第2层掉落的辅助武器。", "", "强制新手引导第 13 步"],
-        ["TXT_TUTORIAL_STEP_013_SELECT", "选择这件辅助武器。", "", "强制新手引导第 13 步：选择装备"],
-        ["TXT_TUTORIAL_STEP_013_CONFIRM", "点穿戴，把辅助武器放进栏位。", "", "强制新手引导第 13 步：确认穿戴"],
-        ["TXT_TUTORIAL_STEP_014", "再点上衣栏位，穿上第2层掉落的辅助上衣。", "", "强制新手引导第 14 步"],
-        ["TXT_TUTORIAL_STEP_014_SELECT", "选择这件辅助上衣。", "", "强制新手引导第 14 步：选择装备"],
-        ["TXT_TUTORIAL_STEP_014_CONFIRM", "点穿戴，水霍尔的基础装备也补好了。", "", "强制新手引导第 14 步：确认穿戴"],
-        ["TXT_TUTORIAL_STEP_015", "继续进入第3层。这一层会给输出角色两件攻击装备。", "", "强制新手引导第 15 步"],
-        ["TXT_TUTORIAL_STEP_016", "点战场里的火地狱犬，给他升到5级并穿两件攻击装备。", "", "强制新手引导第 16 步"],
+        ["TXT_TUTORIAL_STEP_007_CONFIRM", "点穿戴，风流浪者已经有两件基础装备了。", "", "强制新手引导第 7 步：确认穿戴"],
+        ["TXT_TUTORIAL_STEP_008", "再点裤子栏位，把第1层掉落的防御裤子也穿上。", "", "强制新手引导第 8 步"],
+        ["TXT_TUTORIAL_STEP_008_SELECT", "选择这件防御裤子。", "", "强制新手引导第 8 步：选择装备"],
+        ["TXT_TUTORIAL_STEP_008_CONFIRM", "点穿戴，第一次手动穿装完成。后面会用一键装备。", "", "强制新手引导第 8 步：确认穿戴"],
+        ["TXT_TUTORIAL_STEP_009", "很好。点下一层，进入第2层。", "", "强制新手引导第 9 步"],
+        ["TXT_TUTORIAL_STEP_010", "这是防御图标。流浪者是防御职业，负责站前排扛伤，保护后排。", "", "强制新手引导第 10 步：防御职业图标"],
+        ["TXT_TUTORIAL_STEP_011", "这是攻击图标。地狱犬是攻击职业，负责尽快击倒敌人。", "", "强制新手引导第 11 步：攻击职业图标"],
+        ["TXT_TUTORIAL_STEP_012", "这是辅助图标。水霍尔加入啦，辅助负责治疗和推进队友行动。点战场里的水霍尔，继续升级和穿装备。", "", "强制新手引导第 12 步：辅助职业图标"],
+        ["TXT_TUTORIAL_STEP_013", "把水霍尔升到5级。辅助站得住，队伍会更安全。", "", "强制新手引导第 13 步"],
+        ["TXT_TUTORIAL_STEP_014", "点一键装备。它会把排序最靠前的可用装备，自动穿到对应的6个装备槽里。", "", "强制新手引导第 14 步"],
+        ["TXT_TUTORIAL_STEP_015", "继续进入第3层。这一层会给输出角色三件攻击装备。", "", "强制新手引导第 15 步"],
+        ["TXT_TUTORIAL_STEP_016", "点战场里的火地狱犬，给他升到5级并用一键装备补上攻击装备。", "", "强制新手引导第 16 步"],
         ["TXT_TUTORIAL_STEP_017", "把火地狱犬升到5级。输出提高后，首领会倒得更快。", "", "强制新手引导第 17 步"],
-        ["TXT_TUTORIAL_STEP_018", "点武器栏位，穿上第3层掉落的攻击武器。", "", "强制新手引导第 18 步"],
-        ["TXT_TUTORIAL_STEP_018_SELECT", "选择这件攻击武器。", "", "强制新手引导第 18 步：选择装备"],
-        ["TXT_TUTORIAL_STEP_018_CONFIRM", "点穿戴，把攻击武器放进栏位。", "", "强制新手引导第 18 步：确认穿戴"],
-        ["TXT_TUTORIAL_STEP_019", "再点上衣栏位，穿上第3层掉落的攻击上衣。", "", "强制新手引导第 19 步"],
-        ["TXT_TUTORIAL_STEP_019_SELECT", "选择这件攻击上衣。", "", "强制新手引导第 19 步：选择装备"],
-        ["TXT_TUTORIAL_STEP_019_CONFIRM", "点穿戴。前三层的基础穿装完成了。", "", "强制新手引导第 19 步：确认穿戴"],
-        ["TXT_TUTORIAL_STEP_020", "继续进入第4层。第二个前排会在这一层加入。", "", "强制新手引导第 20 步"],
-        ["TXT_TUTORIAL_STEP_021", "火战熊加入啦。点战场里的火战熊，给他升到5级并穿两件防御装备。", "", "强制新手引导第 21 步"],
-        ["TXT_TUTORIAL_STEP_022", "把火战熊升到5级。双前排会让队伍更稳。", "", "强制新手引导第 22 步"],
-        ["TXT_TUTORIAL_STEP_023", "点武器栏位，穿上第4层掉落的防御武器。", "", "强制新手引导第 23 步"],
-        ["TXT_TUTORIAL_STEP_023_SELECT", "选择这件防御武器。", "", "强制新手引导第 23 步：选择装备"],
-        ["TXT_TUTORIAL_STEP_023_CONFIRM", "点穿戴，把防御武器给火战熊。", "", "强制新手引导第 23 步：确认穿戴"],
-        ["TXT_TUTORIAL_STEP_024", "再点上衣栏位，穿上第4层掉落的防御上衣。", "", "强制新手引导第 24 步"],
-        ["TXT_TUTORIAL_STEP_024_SELECT", "选择这件防御上衣。", "", "强制新手引导第 24 步：选择装备"],
-        ["TXT_TUTORIAL_STEP_024_CONFIRM", "点穿戴，火战熊也能扛住了。", "", "强制新手引导第 24 步：确认穿戴"],
-        ["TXT_TUTORIAL_STEP_025", "现在去队伍页，把火战熊挪到中路前排。", "", "强制新手引导第 25 步"],
-        ["TXT_TUTORIAL_STEP_026", "按小手提示拖动火战熊，放到中路前排。", "", "强制新手引导第 26 步"],
-        ["TXT_TUTORIAL_STEP_027", "站位调整好了，回到主线战斗。", "", "强制新手引导第 27 步"],
-        ["TXT_TUTORIAL_STEP_028", "继续进入第5层。这一层开始看战斗节奏和统计。", "", "强制新手引导第 28 步"],
-        ["TXT_TUTORIAL_STEP_029", "点这里开启2倍速，让战斗推进更快。", "", "强制新手引导第 29 步"],
-        ["TXT_TUTORIAL_STEP_030", "再点统计，看输出、承伤和治疗表现。", "", "强制新手引导第 30 步"],
-        ["TXT_TUTORIAL_STEP_031", "第5层又掉了两件防御装备。点风流浪者，继续补裤子和鞋子。", "", "强制新手引导第 31 步"],
-        ["TXT_TUTORIAL_STEP_032", "把风流浪者升到9级。前排核心要先拉开等级。", "", "强制新手引导第 32 步"],
-        ["TXT_TUTORIAL_STEP_033", "点裤子栏位，穿上第5层掉落的防御裤子。", "", "强制新手引导第 33 步"],
-        ["TXT_TUTORIAL_STEP_033_SELECT", "选择这件防御裤子。", "", "强制新手引导第 33 步：选择装备"],
-        ["TXT_TUTORIAL_STEP_033_CONFIRM", "点穿戴，把防御裤子放进栏位。", "", "强制新手引导第 33 步：确认穿戴"],
-        ["TXT_TUTORIAL_STEP_034", "再点鞋子栏位，穿上第5层掉落的防御鞋子。", "", "强制新手引导第 34 步"],
-        ["TXT_TUTORIAL_STEP_034_SELECT", "选择这件防御鞋子。", "", "强制新手引导第 34 步：选择装备"],
-        ["TXT_TUTORIAL_STEP_034_CONFIRM", "点穿戴，风流浪者的前四个部位补齐了。", "", "强制新手引导第 34 步：确认穿戴"],
-        ["TXT_TUTORIAL_STEP_035", "继续进入第6层。第五名伙伴会在这一层加入。", "", "强制新手引导第 35 步"],
-        ["TXT_TUTORIAL_STEP_036", "风小恶魔加入啦。点战场里的风小恶魔，给他升到5级并穿两件攻击装备。", "", "强制新手引导第 36 步"],
-        ["TXT_TUTORIAL_STEP_037", "把风小恶魔升到5级。第二个输出也要能立刻上场。", "", "强制新手引导第 37 步"],
-        ["TXT_TUTORIAL_STEP_038", "点武器栏位，穿上第6层掉落的攻击武器。", "", "强制新手引导第 38 步"],
-        ["TXT_TUTORIAL_STEP_038_SELECT", "选择这件攻击武器。", "", "强制新手引导第 38 步：选择装备"],
-        ["TXT_TUTORIAL_STEP_038_CONFIRM", "点穿戴，把攻击武器给风小恶魔。", "", "强制新手引导第 38 步：确认穿戴"],
-        ["TXT_TUTORIAL_STEP_039", "再点上衣栏位，穿上第6层掉落的攻击上衣。", "", "强制新手引导第 39 步"],
-        ["TXT_TUTORIAL_STEP_039_SELECT", "选择这件攻击上衣。", "", "强制新手引导第 39 步：选择装备"],
-        ["TXT_TUTORIAL_STEP_039_CONFIRM", "点穿戴，五人队的基础养成完成。", "", "强制新手引导第 39 步：确认穿戴"],
-        ["TXT_TUTORIAL_STEP_040", "进入第7层后，强制教学结束，后续目标会交给冒险日记。", "", "强制新手引导第 40 步"],
-        ["TXT_TUTORIAL_STEP_041", "这里是冒险日记。主线任务会一直提醒你当前该推进哪一层。", "", "强制新手引导第 41 步"],
-        ["TXT_TUTORIAL_STEP_042", "后面继续按冒险日记爬塔，装备会逐层补齐。出发吧。", "", "强制新手引导第 42 步"],
+        ["TXT_TUTORIAL_STEP_018", "点一键装备，把第3层掉落的攻击装备一次穿好。", "", "强制新手引导第 18 步"],
+        ["TXT_TUTORIAL_STEP_019", "继续进入第4层。第二个前排会在这一层加入。", "", "强制新手引导第 19 步"],
+        ["TXT_TUTORIAL_STEP_020", "火战熊加入啦。点战场里的火战熊，给他升到5级并用一键装备补上防御装备。", "", "强制新手引导第 20 步"],
+        ["TXT_TUTORIAL_STEP_021", "把火战熊升到5级。双前排会让队伍更稳。", "", "强制新手引导第 21 步"],
+        ["TXT_TUTORIAL_STEP_022", "点一键装备，把第4层掉落的防御装备一次穿好。", "", "强制新手引导第 22 步"],
+        ["TXT_TUTORIAL_STEP_023", "现在去队伍页，把火战熊挪到中路前排。", "", "强制新手引导第 23 步"],
+        ["TXT_TUTORIAL_STEP_024", "按小手提示拖动火战熊，放到中路前排。", "", "强制新手引导第 24 步"],
+        ["TXT_TUTORIAL_STEP_025", "站位调整好了，点队伍按钮关闭队伍界面，回到主线战斗。", "", "强制新手引导第 25 步"],
+        ["TXT_TUTORIAL_STEP_026", "继续进入第5层。这一层开始看战斗节奏和统计。", "", "强制新手引导第 26 步"],
+        ["TXT_TUTORIAL_STEP_027", "点这里开启2倍速，让战斗推进更快。", "", "强制新手引导第 27 步"],
+        ["TXT_TUTORIAL_STEP_028", "再点统计，看输出、承伤和治疗表现。", "", "强制新手引导第 28 步"],
+        ["TXT_TUTORIAL_STEP_029", "第5层又掉了三件防御装备。点风流浪者，准备突破。", "", "强制新手引导第 29 步"],
+        ["TXT_TUTORIAL_STEP_030", "先把风流浪者升到9级。9升10正式叫突破，突破前要穿齐本阶段6件装备。", "", "强制新手引导第 30 步"],
+        ["TXT_TUTORIAL_STEP_031", "点一键装备，把剩下的鞋子、手部和装饰补齐。穿齐6件后才能突破到10级。", "", "强制新手引导第 31 步"],
+        ["TXT_TUTORIAL_STEP_032", "现在按钮变成突破了。点突破，让风流浪者从9级突破到10级。", "", "强制新手引导第 32 步"],
+        ["TXT_TUTORIAL_STEP_033", "继续进入第6层。第五名伙伴会在这一层加入。", "", "强制新手引导第 33 步"],
+        ["TXT_TUTORIAL_STEP_034", "风小恶魔加入啦。点战场里的风小恶魔，给他升到5级并用一键装备补上攻击装备。", "", "强制新手引导第 34 步"],
+        ["TXT_TUTORIAL_STEP_035", "把风小恶魔升到5级。第二个输出也要能立刻上场。", "", "强制新手引导第 35 步"],
+        ["TXT_TUTORIAL_STEP_036", "点一键装备，把第6层掉落的攻击装备一次穿好。", "", "强制新手引导第 36 步"],
+        ["TXT_TUTORIAL_STEP_037", "进入第7层后，强制教学结束，后续目标会交给冒险日记。", "", "强制新手引导第 37 步"],
+        ["TXT_TUTORIAL_STEP_038", "这里是冒险日记。主线任务会一直提醒你当前该推进哪一层。", "", "强制新手引导第 38 步"],
+        ["TXT_TUTORIAL_STEP_039", "后面继续按冒险日记爬塔，装备会逐层补齐。出发吧。", "", "强制新手引导第 39 步"],
         ["TXT_BATTLE_SPEED_1", "1倍", "1x", "战斗倍速按钮：1倍"],
         ["TXT_BATTLE_SPEED_2", "2倍", "2x", "战斗倍速按钮：2倍"],
         ["TXT_BATTLE_STATS", "统计", "Stats", "战斗统计按钮"],
@@ -8571,7 +8573,14 @@ def main():
         ["TXT_UI_BAG_OTHER_EMPTY_HINT", "后续无法归类的道具会放在这里。", "Unclassified future items will appear here.", "背包其他页空态提示"],
         ["TXT_UI_CHARACTER_LEVEL_CAP", "Lv.{0}", "Lv.{0}", "等级上限"],
         ["TXT_UI_CHARACTER_UPGRADE_COST", "升级 {0}×{1}", "Level up {0} x{1}", "升级材料消耗按钮"],
+        ["TXT_UI_CHARACTER_BREAKTHROUGH_COST", "突破 {0}×{1}", "Breakthrough {0} x{1}", "突破材料消耗按钮"],
         ["TXT_UI_CHARACTER_UPGRADE_GOLD_COST", "升级 {0}", "Level up {0}", "升级金币消耗按钮"],
+        ["TXT_UI_CHARACTER_UPGRADE_BUTTON", "升级", "Upgrade", "角色详情升级按钮"],
+        ["TXT_UI_CHARACTER_BREAKTHROUGH_BUTTON", "突破", "Breakthrough", "角色详情突破按钮"],
+        ["TXT_UI_CHARACTER_LEVEL_MAX_BUTTON", "已满级", "Max", "角色详情满级按钮"],
+        ["TXT_UI_CHARACTER_AUTO_EQUIP", "一键装备", "Auto Gear", "角色详情一键装备按钮"],
+        ["TXT_UI_CHARACTER_AUTO_EQUIP_DONE", "已自动装备{0}件装备", "Equipped {0} gear items", "一键装备成功提示"],
+        ["TXT_UI_CHARACTER_AUTO_EQUIP_NONE", "没有可一键装备的装备", "No gear can be auto-equipped", "一键装备无可用装备提示"],
         ["TXT_UI_AUTO_TOWER_MAP_TITLE", "世界地图", "World Map", "自动挂机塔地图标题"],
         ["TXT_UI_AUTO_TOWER_CURRENT", "挂机中", "Active", "自动挂机塔状态"],
         ["TXT_UI_AUTO_TOWER_SWITCH", "切换", "Switch", "自动挂机塔切换按钮"],
@@ -8649,6 +8658,7 @@ def main():
         ["TXT_UI_BATTLE_CHAT_ENEMY_2", "你们走不到上面。", "You will not reach the top.", "战斗泡泡"],
         ["TXT_UI_BATTLE_CHAT_ENEMY_3", "这里不是给你们的路。", "This path is not yours.", "战斗泡泡"],
         ["TXT_UI_ACTION_GAUGE", "行动条", "Action gauge", "战斗飘字前缀"],
+        ["TXT_UI_BREAKTHROUGH_SUCCESS", "突破成功", "Breakthrough", "角色突破反馈"],
         ["TXT_UI_GOLD_SUFFIX", "金币", " gold", "奖励单位"],
         ["TXT_UI_DIAMOND_SUFFIX", "钻石", " diamonds", "奖励单位"],
         ["TXT_UI_FAMILY_PRESTIGE_SUFFIX", "家族之力", " family power", "奖励单位"],

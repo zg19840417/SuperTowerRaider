@@ -18,6 +18,7 @@ namespace SuperTower.Runtime.Data
         public InscriptionBookQualityRecord[] InscriptionBookQualities { get; private set; }
         public InscriptionBookRecord[] InscriptionBooks { get; private set; }
         public StackableItemDefinitionRecord[] StackableItemDefinitions { get; private set; }
+        public RedDotRuleRecord[] RedDotRules { get; private set; }
         public AutoTowerDefinitionRecord[] AutoTowerDefinitions { get; private set; }
         public TowerStageRecord[] TowerStages { get; private set; }
         public TowerPowerTargetRecord[] TowerPowerTargets { get; private set; }
@@ -42,6 +43,7 @@ namespace SuperTower.Runtime.Data
         public Dictionary<string, InscriptionBookRecord> InscriptionBookById { get; private set; }
         public Dictionary<string, List<InscriptionBookRecord>> InscriptionBooksByQualityId { get; private set; }
         public Dictionary<string, StackableItemDefinitionRecord> StackableItemDefinitionById { get; private set; }
+        public Dictionary<string, RedDotRuleRecord> RedDotRuleById { get; private set; }
         public Dictionary<string, AutoTowerDefinitionRecord> AutoTowerDefinitionById { get; private set; }
         public Dictionary<int, TowerStageRecord> TowerStageById { get; private set; }
         public Dictionary<string, TowerStageRecord> TowerStageBySetAndId { get; private set; }
@@ -77,6 +79,7 @@ namespace SuperTower.Runtime.Data
                 InscriptionBookQualities = JsonArrayParser.FromJsonArray<InscriptionBookQualityRecord>(files.InscriptionBookQuality),
                 InscriptionBooks = JsonArrayParser.FromJsonArray<InscriptionBookRecord>(files.InscriptionBook),
                 StackableItemDefinitions = FilterEnabledStackableItems(JsonArrayParser.FromJsonArray<StackableItemDefinitionRecord>(files.StackableItemDefinition)),
+                RedDotRules = FilterEnabledRedDotRules(JsonArrayParser.FromJsonArray<RedDotRuleRecord>(files.RedDotRule)),
                 AutoTowerDefinitions = FilterEnabledAutoTowers(JsonArrayParser.FromJsonArray<AutoTowerDefinitionRecord>(files.AutoTowerDefinition)),
                 TowerStages = JsonArrayParser.FromJsonArray<TowerStageRecord>(files.TowerStage),
                 TowerPowerTargets = JsonArrayParser.FromJsonArray<TowerPowerTargetRecord>(files.TowerPowerTarget),
@@ -144,6 +147,7 @@ namespace SuperTower.Runtime.Data
             InscriptionBookById = BuildStringIndex(InscriptionBooks, item => item.Id);
             InscriptionBooksByQualityId = BuildStringGroup(InscriptionBooks, item => item.QualityId);
             StackableItemDefinitionById = BuildStringIndex(StackableItemDefinitions, item => item.Id);
+            RedDotRuleById = BuildStringIndex(RedDotRules, item => item.Id);
             AutoTowerDefinitionById = BuildStringIndex(AutoTowerDefinitions, item => item.Id);
             TowerStageById = BuildIntIndex(FilterDefaultStageSet(TowerStages), item => item.StageId);
             TowerStageBySetAndId = BuildStringIndex(TowerStages, item => BuildTowerStageKey(item.StageSetId, item.StageId));
@@ -210,6 +214,25 @@ namespace SuperTower.Runtime.Data
             }
 
             result.Sort((left, right) => left.SortOrder.CompareTo(right.SortOrder));
+            return result.ToArray();
+        }
+
+        private static RedDotRuleRecord[] FilterEnabledRedDotRules(RedDotRuleRecord[] items)
+        {
+            if (items == null || items.Length == 0)
+            {
+                return Array.Empty<RedDotRuleRecord>();
+            }
+
+            var result = new List<RedDotRuleRecord>();
+            foreach (var item in items)
+            {
+                if (item != null && item.Enabled)
+                {
+                    result.Add(item);
+                }
+            }
+
             return result.ToArray();
         }
 

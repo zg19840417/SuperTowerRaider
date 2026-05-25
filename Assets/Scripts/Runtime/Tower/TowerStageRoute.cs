@@ -41,8 +41,7 @@ namespace SuperTower.Runtime.Tower
                 return EncounterBoss;
             }
 
-            if ((stageId >= 5 && stageId <= 9 && index == 2)
-                || (stageId >= 10 && index == 2))
+            if (count == 4 && index == 2)
             {
                 return EncounterElite;
             }

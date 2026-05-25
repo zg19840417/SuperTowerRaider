@@ -12,6 +12,29 @@ namespace SuperTower.Runtime.UI
 {
     public sealed partial class GameUiRoot
     {
+        private struct InscriptionSortScore
+        {
+            public readonly int RecommendedMatchCount;
+            public readonly int QualitySortOrder;
+            public readonly int EquipmentTier;
+            public readonly float MainValue;
+            public readonly float SubValueTotal;
+
+            public InscriptionSortScore(
+                int recommendedMatchCount,
+                int qualitySortOrder,
+                int equipmentTier,
+                float mainValue,
+                float subValueTotal)
+            {
+                RecommendedMatchCount = recommendedMatchCount;
+                QualitySortOrder = qualitySortOrder;
+                EquipmentTier = equipmentTier;
+                MainValue = mainValue;
+                SubValueTotal = subValueTotal;
+            }
+        }
+
         private void BuildInscriptionBookWriteSection(RectTransform parent, CharacterInstance character)
         {
             var panel = CreatePanel(parent, "InscriptionBookWriteSection", EmptyCardColor);
@@ -135,7 +158,7 @@ namespace SuperTower.Runtime.UI
                 }
 
                 var result = runtime.UseInscription(selectedSkillCultivationBookId, selectedSkillCultivationCharacterId);
-                AddLog(result.Success ? "装备已穿戴" : FormatInventoryReason(result.Reason));
+                AddLog(result.Success ? Tr("TXT_INSCRIPTION_EQUIP_SUCCESS") : FormatInventoryReason(result.Reason));
                 if (result.Success)
                 {
                     selectedSkillCultivationBookId = string.Empty;
@@ -511,7 +534,7 @@ namespace SuperTower.Runtime.UI
                 delegate { ShowInscriptionSlotPicker(character, slotIndex, replacing); },
                 new List<InscriptionDetailAction>
                 {
-                    new InscriptionDetailAction(replacing ? Tr("TXT_INSCRIPTION_OVERWRITE_BUTTON") : "装备", AccentColor, delegate
+                    new InscriptionDetailAction(replacing ? Tr("TXT_INSCRIPTION_OVERWRITE_BUTTON") : Tr("TXT_INSCRIPTION_EQUIP_BUTTON"), AccentColor, delegate
                     {
                         if (replacing)
                         {
@@ -541,9 +564,123 @@ namespace SuperTower.Runtime.UI
             }
 
             SaveGameSilently();
-            AddLog(result.ReplacedExistingInscription ? "装备已更换，原装备已消失" : "装备已穿戴", false);
+            AddLog(result.ReplacedExistingInscription ? Tr("TXT_INSCRIPTION_REPLACE_SUCCESS") : Tr("TXT_INSCRIPTION_EQUIP_SUCCESS"), false);
             HideDetailModal();
             RefreshAll();
+        }
+
+        private int AutoEquipBestInscriptions(CharacterInstance character)
+        {
+            if (runtime == null || runtime.State == null || character == null)
+            {
+                return 0;
+            }
+
+            character.EnsureInscriptionSlots();
+            CharacterSkillService.RefreshInscriptionSlotStates(character);
+            var equippedCount = 0;
+            for (var slotIndex = 1; slotIndex <= 6; slotIndex++)
+            {
+                var slot = FindInscriptionSlot(character, slotIndex);
+                if (slot == null)
+                {
+                    continue;
+                }
+
+                slot.SlotType = CharacterSkillService.GetInscriptionSlotType(character.Profession, slotIndex);
+                var best = FindBetterAutoEquipInscription(character, slot);
+                if (best == null)
+                {
+                    continue;
+                }
+
+                var result = runtime.UseInscriptionInSlot(best.InstanceId, character.InstanceId, slotIndex);
+                if (result.Success)
+                {
+                    equippedCount++;
+                }
+            }
+
+            return equippedCount;
+        }
+
+        private InscriptionInstance FindBetterAutoEquipInscription(CharacterInstance character, InscriptionSlotState slot)
+        {
+            var best = FindBestAutoEquipInscription(character, slot);
+            return IsInscriptionBetterThanEquippedSlot(character, slot, best) ? best : null;
+        }
+
+        private InscriptionInstance FindBestAutoEquipInscription(CharacterInstance character, InscriptionSlotState slot)
+        {
+            var candidates = FindAutoEquipCandidates(character, slot);
+            return candidates.Count > 0 ? candidates[0] : null;
+        }
+
+        private List<InscriptionInstance> FindAutoEquipCandidates(CharacterInstance character, InscriptionSlotState slot)
+        {
+            var candidates = new List<InscriptionInstance>();
+            if (runtime == null || runtime.State == null || character == null || slot == null)
+            {
+                return candidates;
+            }
+
+            var inscriptions = runtime.State.Inscriptions ?? new List<InscriptionInstance>();
+            foreach (var inscription in inscriptions)
+            {
+                if (!CanInscriptionEquipToSlot(inscription, slot)
+                    || !CanInscriptionEquipToCharacter(inscription, character))
+                {
+                    continue;
+                }
+
+                candidates.Add(inscription);
+            }
+
+            SortRecommendedInscriptionCandidates(candidates, character);
+            return candidates;
+        }
+
+        private bool CanAutoEquipAnyInscription(CharacterInstance character)
+        {
+            if (runtime == null || runtime.State == null || character == null)
+            {
+                return false;
+            }
+
+            character.EnsureInscriptionSlots();
+            CharacterSkillService.RefreshInscriptionSlotStates(character);
+            for (var slotIndex = 1; slotIndex <= 6; slotIndex++)
+            {
+                var slot = FindInscriptionSlot(character, slotIndex);
+                if (slot == null)
+                {
+                    continue;
+                }
+
+                slot.SlotType = CharacterSkillService.GetInscriptionSlotType(character.Profession, slotIndex);
+                if (FindBetterAutoEquipInscription(character, slot) != null)
+                {
+                    return true;
+                }
+            }
+
+            return false;
+        }
+
+        private void AutoEquipCharacterFromDetail(CharacterInstance character)
+        {
+            var equippedCount = AutoEquipBestInscriptions(character);
+            if (equippedCount <= 0)
+            {
+                AddLog(Tr("TXT_UI_CHARACTER_AUTO_EQUIP_NONE"), false);
+                ShowCharacterDetailModal(character);
+                return;
+            }
+
+            SaveGameSilently();
+            AddLog(string.Format(Tr("TXT_UI_CHARACTER_AUTO_EQUIP_DONE"), equippedCount), false);
+            RefreshAll();
+            ShowCharacterDetailModal(character);
         }
 
         private bool IsTutorialInscriptionCandidate(CharacterInstance character, int slotIndex, InscriptionInstance inscription)
@@ -717,6 +854,72 @@ namespace SuperTower.Runtime.UI
             return GetInscriptionRecommendedStatMatchCount(character, inscription) > 0;
         }
 
+        private bool IsInscriptionBetterThanEquippedSlot(CharacterInstance character, InscriptionSlotState slot, InscriptionInstance candidate)
+        {
+            if (character == null || slot == null || candidate == null)
+            {
+                return false;
+            }
+
+            if (string.IsNullOrWhiteSpace(slot.TemplateId))
+            {
+                return true;
+            }
+
+            var candidateScore = ResolveInscriptionCandidateScore(character, candidate);
+            var currentScore = ResolveEquippedInscriptionScore(character, slot);
+            return CompareInscriptionScores(candidateScore, currentScore) > 0;
+        }
+
+        private InscriptionSortScore ResolveInscriptionCandidateScore(CharacterInstance character, InscriptionInstance inscription)
+        {
+            return new InscriptionSortScore(
+                GetInscriptionRecommendedStatMatchCount(character, inscription),
+                ResolveInscriptionQualitySortOrder(inscription),
+                ResolveInscriptionTemplateTier(inscription == null ? string.Empty : inscription.TemplateId),
+                inscription == null ? 0f : inscription.MainValue,
+                inscription == null ? 0f : inscription.SubValue1 + inscription.SubValue2 + inscription.SubValue3 + inscription.SubValue4);
+        }
+
+        private InscriptionSortScore ResolveEquippedInscriptionScore(CharacterInstance character, InscriptionSlotState slot)
+        {
+            return new InscriptionSortScore(
+                GetInscriptionRecommendedStatMatchCount(character, slot),
+                ResolveInscriptionQualitySortOrder(slot == null ? string.Empty : slot.QualityId),
+                ResolveInscriptionTemplateTier(slot == null ? string.Empty : slot.TemplateId),
+                slot == null ? 0f : slot.MainValue,
+                slot == null ? 0f : slot.SubValue1 + slot.SubValue2 + slot.SubValue3 + slot.SubValue4);
+        }
+
+        private static int CompareInscriptionScores(InscriptionSortScore left, InscriptionSortScore right)
+        {
+            var match = left.RecommendedMatchCount.CompareTo(right.RecommendedMatchCount);
+            if (match != 0)
+            {
+                return match;
+            }
+
+            var quality = left.QualitySortOrder.CompareTo(right.QualitySortOrder);
+            if (quality != 0)
+            {
+                return quality;
+            }
+
+            var tier = left.EquipmentTier.CompareTo(right.EquipmentTier);
+            if (tier != 0)
+            {
+                return tier;
+            }
+
+            var main = left.MainValue.CompareTo(right.MainValue);
+            if (main != 0)
+            {
+                return main;
+            }
+
+            return left.SubValueTotal.CompareTo(right.SubValueTotal);
+        }
+
         private int GetInscriptionRecommendedStatMatchCount(CharacterInstance character, InscriptionInstance inscription)
         {
             var recommendedStats = GetRecommendedInscriptionStats(character);
@@ -729,6 +932,21 @@ namespace SuperTower.Runtime.UI
             AddRecommendedInscriptionStatMatch(matchedStats, recommendedStats, inscription.MainStat);
             AddRecommendedInscriptionStatMatch(matchedStats, recommendedStats, inscription.SubStat1);
             AddRecommendedInscriptionStatMatch(matchedStats, recommendedStats, inscription.SubStat2);
+            return matchedStats.Count;
+        }
+
+        private int GetInscriptionRecommendedStatMatchCount(CharacterInstance character, InscriptionSlotState slot)
+        {
+            var recommendedStats = GetRecommendedInscriptionStats(character);
+            if (recommendedStats.Count == 0 || slot == null)
+            {
+                return 0;
+            }
+
+            var matchedStats = new HashSet<string>(StringComparer.Ordinal);
+            AddRecommendedInscriptionStatMatch(matchedStats, recommendedStats, slot.MainStat);
+            AddRecommendedInscriptionStatMatch(matchedStats, recommendedStats, slot.SubStat1);
+            AddRecommendedInscriptionStatMatch(matchedStats, recommendedStats, slot.SubStat2);
             return matchedStats.Count;
         }
 
@@ -781,14 +999,32 @@ namespace SuperTower.Runtime.UI
             }
         }
 
+        private int ResolveInscriptionTemplateTier(string templateId)
+        {
+            if (runtime == null
+                || runtime.Store == null
+                || string.IsNullOrWhiteSpace(templateId)
+                || !runtime.Store.InscriptionBookById.TryGetValue(templateId, out var record))
+            {
+                return 0;
+            }
+
+            return InventoryService.ResolveEquipmentTier(record);
+        }
+
         private static int ResolveInscriptionQualitySortOrder(InscriptionInstance inscription)
         {
-            switch (inscription == null ? string.Empty : inscription.QualityId)
+            return ResolveInscriptionQualitySortOrder(inscription == null ? string.Empty : inscription.QualityId);
+        }
+
+        private static int ResolveInscriptionQualitySortOrder(string qualityId)
+        {
+            switch (qualityId)
             {
-                case "UR": return 4;
-                case "SSR": return 3;
-                case "SR": return 2;
-                case "R": return 1;
+                case "ORANGE": return 4;
+                case "PURPLE": return 3;
+                case "BLUE": return 2;
+                case "GREEN": return 1;
                 default: return 0;
             }
         }

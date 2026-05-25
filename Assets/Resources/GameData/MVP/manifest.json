@@ -2,7 +2,7 @@
   {
     "sheet": "LanguageText",
     "file": "language_text.json",
-    "rows": 14285
+    "rows": 14276
   },
   {
     "sheet": "GlobalConfig",
@@ -75,6 +75,11 @@
     "rows": 8
   },
   {
+    "sheet": "RedDotRule",
+    "file": "red_dot_rule.json",
+    "rows": 1
+  },
+  {
     "sheet": "AutoTowerDefinition",
     "file": "auto_tower_definition.json",
     "rows": 11
@@ -117,7 +122,7 @@
   {
     "sheet": "DropTable",
     "file": "drop_table.json",
-    "rows": 7143
+    "rows": 13500
   },
   {
     "sheet": "InitialPlayerData",

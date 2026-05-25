@@ -26,6 +26,7 @@ namespace SuperTower.Runtime.Data
                 InscriptionBookQuality = LoadAsset(root, "inscription_book_quality"),
                 InscriptionBook = LoadAsset(root, "inscription_book"),
                 StackableItemDefinition = LoadAsset(root, "stackable_item_definition"),
+                RedDotRule = LoadAsset(root, "red_dot_rule"),
                 AutoTowerDefinition = LoadAsset(root, "auto_tower_definition"),
                 TowerStage = LoadAsset(root, "tower_stage"),
                 TowerPowerTarget = LoadAsset(root, "tower_power_target"),

@@ -1,0 +1,10 @@
+[
+  {
+    "Id": "reddot_character_equipment_slot_upgrade_available",
+    "AppearRule": "CharacterEquipmentSlotHasBetterCandidate",
+    "DisappearRule": "CharacterEquipmentSlotHasNoBetterCandidate",
+    "TargetControl": "CharacterDetailEquipmentSlot",
+    "Scope": "CharacterInstance:SlotIndex",
+    "Enabled": true
+  }
+]
