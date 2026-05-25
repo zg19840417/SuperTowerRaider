@@ -76,16 +76,16 @@ namespace SuperTower.Runtime.UI
 
         private void BuildBattleStageFooterShade(RectTransform parent)
         {
-            var shade = CreatePanel(parent, "BattleStageFooterShade", new Color(0.055f, 0.035f, 0.020f, 0.42f));
+            var shade = CreatePanel(parent, "BattleStageFooterShade", new Color(0.070f, 0.045f, 0.024f, 0.48f));
             shade.GetComponent<Image>().raycastTarget = false;
             shade.anchorMin = new Vector2(0f, 0f);
-            shade.anchorMax = new Vector2(1f, 0.10f);
+            shade.anchorMax = new Vector2(1f, 0.105f);
             shade.offsetMin = Vector2.zero;
             shade.offsetMax = Vector2.zero;
             var layoutElement = shade.gameObject.AddComponent<LayoutElement>();
             layoutElement.ignoreLayout = true;
 
-            var trim = CreatePanel(shade, "BattleStageFooterTrim", new Color(0.88f, 0.60f, 0.25f, 0.26f));
+            var trim = CreatePanel(shade, "BattleStageFooterTrim", new Color(0.88f, 0.60f, 0.25f, 0.20f));
             trim.GetComponent<Image>().raycastTarget = false;
             trim.anchorMin = new Vector2(0f, 1f);
             trim.anchorMax = new Vector2(1f, 1f);
@@ -749,8 +749,8 @@ namespace SuperTower.Runtime.UI
                 image.sprite = GetBattleCardShapeSprite();
                 image.type = Image.Type.Sliced;
                 image.color = compact
-                    ? new Color(0.18f, 0.12f, 0.065f, 0.50f)
-                    : new Color(0.22f, 0.145f, 0.075f, 0.58f);
+                    ? new Color(0.18f, 0.12f, 0.065f, 0.46f)
+                    : new Color(0.22f, 0.145f, 0.075f, 0.54f);
                 image.raycastTarget = false;
             }
 
@@ -760,7 +760,7 @@ namespace SuperTower.Runtime.UI
                 outline = chip.gameObject.AddComponent<Outline>();
             }
 
-            outline.effectColor = new Color(0.60f, 0.38f, 0.16f, compact ? 0.24f : 0.30f);
+            outline.effectColor = new Color(0.60f, 0.38f, 0.16f, compact ? 0.20f : 0.26f);
             outline.effectDistance = new Vector2(0.7f, -0.7f);
         }
 

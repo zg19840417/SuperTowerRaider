@@ -137,7 +137,7 @@ namespace SuperTower.Runtime.UI
 
         private void BuildBattleStatsPanel(RectTransform parent)
         {
-            battleStatsPanel = CreatePanel(parent, "BattleStatsPanel", new Color(0.090f, 0.064f, 0.038f, 0.92f));
+            battleStatsPanel = CreatePanel(parent, "BattleStatsPanel", new Color(0.090f, 0.064f, 0.038f, 0.88f));
             var layoutElement = battleStatsPanel.gameObject.AddComponent<LayoutElement>();
             layoutElement.ignoreLayout = true;
             battleStatsPanel.anchorMin = Vector2.zero;
@@ -375,14 +375,15 @@ namespace SuperTower.Runtime.UI
 
         private void BuildBattleStatsEmptyRow(RectTransform parent, int index, bool separator)
         {
-            var row = CreatePanel(parent, "StatsEmptyRow_" + index, separator ? new Color(0.075f, 0.052f, 0.032f, 0.44f) : new Color(0.095f, 0.066f, 0.040f, 0.44f));
+            var row = CreatePanel(parent, "StatsEmptyRow_" + index, separator ? new Color(0.075f, 0.052f, 0.032f, 0.20f) : new Color(0.095f, 0.066f, 0.040f, 0.14f));
             row.GetComponent<Image>().raycastTarget = false;
             SetLayout(row, -1f, BattleStatsRowHeight, 1f, 0f);
             AddBattleStatsTableLayout(row);
-            BuildBattleStatsTextCell(row, "", BattleStatsNameColumnWidth, MutedTextColor, TextAnchor.MiddleLeft, false, BattleStatsNameFontSize);
+            var cellAlpha = separator ? 0.14f : 0.08f;
+            BuildBattleStatsTextCell(row, "", BattleStatsNameColumnWidth, MutedTextColor, TextAnchor.MiddleLeft, false, BattleStatsNameFontSize, cellAlpha);
             for (var i = 0; i < 4; i++)
             {
-                BuildBattleStatsTextCell(row, "", -1f, MutedTextColor, TextAnchor.MiddleCenter, false, BattleStatsValueFontSize);
+                BuildBattleStatsTextCell(row, "", -1f, MutedTextColor, TextAnchor.MiddleCenter, false, BattleStatsValueFontSize, cellAlpha);
             }
         }
 
@@ -397,9 +398,9 @@ namespace SuperTower.Runtime.UI
             layout.childForceExpandHeight = true;
         }
 
-        private void BuildBattleStatsTextCell(RectTransform parent, string value, float width, Color color, TextAnchor anchor, bool outline, int fontSize)
+        private void BuildBattleStatsTextCell(RectTransform parent, string value, float width, Color color, TextAnchor anchor, bool outline, int fontSize, float cellAlpha = 0.38f)
         {
-            var cell = CreatePanel(parent, "StatsTextCell", new Color(0.125f, 0.086f, 0.052f, 0.42f));
+            var cell = CreatePanel(parent, "StatsTextCell", new Color(0.125f, 0.086f, 0.052f, cellAlpha));
             cell.GetComponent<Image>().raycastTarget = false;
             SetLayout(cell, width, -1f, width < 0f ? 1f : 0f, 1f);
             var text = AddCompactText(cell, value, fontSize, FontStyle.Bold, color, anchor);

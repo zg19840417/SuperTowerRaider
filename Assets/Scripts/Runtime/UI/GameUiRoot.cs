@@ -224,7 +224,7 @@ namespace SuperTower.Runtime.UI
         private const float BattleBaseAnimationSpeed = 1.3f;
         private const int FamilyBattleChatterLineCount = 6;
         private const float TowerTravelSeconds = 3f;
-        private const float BottomNavHeight = 108f;
+        private const float BottomNavHeight = 112f;
         private const float TopStatusHeight = 90f;
         private const float TopStatusLeftWidth = 0f;
         private const float TopStatusRightWidth = 0f;
@@ -233,9 +233,9 @@ namespace SuperTower.Runtime.UI
         private const float TopStatusSettingsButtonSize = 64f;
         private const float TopStatusButtonSpacing = 8f;
         private const float TopStatusResourceSpacing = 14f;
-        private const float TopStatusDiamondWidth = 142f;
-        private const float TopStatusGoldWidth = 142f;
-        private const float TopStatusReputationWidth = 118f;
+        private const float TopStatusDiamondWidth = 152f;
+        private const float TopStatusGoldWidth = 152f;
+        private const float TopStatusReputationWidth = 124f;
         private const float TopStatusResourceIconSize = 32f;
         private const float ShellHorizontalInset = 10f;
         private const float ShellVerticalInset = 24f;
@@ -1944,7 +1944,7 @@ namespace SuperTower.Runtime.UI
             navRoot.offsetMin = new Vector2(ShellHorizontalInset, ShellVerticalInset);
             navRoot.offsetMax = new Vector2(-ShellHorizontalInset, ShellVerticalInset + BottomNavHeight);
             var navLayout = navRoot.gameObject.AddComponent<HorizontalLayoutGroup>();
-            navLayout.padding = new RectOffset(14, 14, 8, 10);
+            navLayout.padding = new RectOffset(14, 14, 8, 12);
             navLayout.spacing = 8f;
             navLayout.childControlHeight = true;
             navLayout.childControlWidth = true;
@@ -1990,10 +1990,10 @@ namespace SuperTower.Runtime.UI
             centerLayout.childControlWidth = true;
             centerLayout.childControlHeight = true;
             centerLayout.childForceExpandWidth = false;
-            legionReputationText = BuildStatusResource(center, "legion", TopStatusReputationWidth, 66f);
+            legionReputationText = BuildStatusResource(center, "legion", TopStatusReputationWidth, 70f);
             statusText = legionReputationText;
-            diamondText = BuildStatusResource(center, "diamond", TopStatusDiamondWidth, 88f);
-            resourceText = BuildStatusResource(center, "gold", TopStatusGoldWidth, 88f);
+            diamondText = BuildStatusResource(center, "diamond", TopStatusDiamondWidth, 94f);
+            resourceText = BuildStatusResource(center, "gold", TopStatusGoldWidth, 94f);
 
             BuildTopStatusOverlayButtons(parent);
         }
@@ -2017,10 +2017,15 @@ namespace SuperTower.Runtime.UI
 
         private Text BuildStatusResource(RectTransform parent, string iconKey, float groupWidth, float textWidth)
         {
-            var group = CreateContainer(parent, iconKey + "Resource");
-            SetLayout(group, groupWidth, 50f, 0f, 0f);
+            var group = CreatePanel(parent, iconKey + "Resource", new Color(0.16f, 0.105f, 0.055f, 0.28f));
+            var groupImage = group.GetComponent<Image>();
+            groupImage.sprite = GetBattleCardShapeSprite();
+            groupImage.type = Image.Type.Sliced;
+            groupImage.raycastTarget = false;
+            SetLayout(group, groupWidth, 52f, 0f, 0f);
             var layout = group.gameObject.AddComponent<HorizontalLayoutGroup>();
-            layout.spacing = 8f;
+            layout.padding = new RectOffset(8, 8, 0, 0);
+            layout.spacing = 7f;
             layout.childAlignment = TextAnchor.MiddleCenter;
             layout.childControlWidth = true;
             layout.childControlHeight = true;
@@ -3842,13 +3847,13 @@ namespace SuperTower.Runtime.UI
             AddButtonClick(button, onClick);
 
             var layout = buttonObject.AddComponent<VerticalLayoutGroup>();
-            layout.padding = new RectOffset(6, 6, 6, 7);
-            layout.spacing = 1f;
+            layout.padding = new RectOffset(6, 6, 7, 12);
+            layout.spacing = 2f;
             layout.childAlignment = TextAnchor.MiddleCenter;
             layout.childControlWidth = true;
             layout.childControlHeight = false;
 
-            var icon = AddIconImage(buttonRect, iconKey, 50f, 50f);
+            var icon = AddIconImage(buttonRect, iconKey, 44f, 44f);
             if (icon != null)
             {
                 icon.preserveAspect = true;
@@ -3862,7 +3867,7 @@ namespace SuperTower.Runtime.UI
 
             var text = AddStyledCompactText(buttonRect, label, UiFontSizeNavigation, FontStyle.Bold, TextColor, TextAnchor.MiddleCenter, UiTextStyle.Button, UiTextSurface.Button);
             ApplyButtonTextFit(text, UiFontSizeNavigation, UiFontSizeCompactMin);
-            SetLayout(text.rectTransform, -1f, 30f, 1f, 0f);
+            SetLayout(text.rectTransform, -1f, 32f, 1f, 0f);
 
             return button;
         }
