@@ -5,8 +5,8 @@
     "SubStageIndex": 1,
     "EncounterType": "Monster",
     "EnemyLevel": 1,
-    "EnemyHpMultiplier": 0.78,
-    "EnemyAtkMultiplier": 0.7,
+    "EnemyHpMultiplier": 0.7,
+    "EnemyAtkMultiplier": 0.6,
     "EnemyGroupId": "",
     "DropTableId": "drop_stage_set_origin_monster_stage_1_sub_1"
   },
@@ -16,8 +16,8 @@
     "SubStageIndex": 2,
     "EncounterType": "Boss",
     "EnemyLevel": 1,
-    "EnemyHpMultiplier": 0.78,
-    "EnemyAtkMultiplier": 0.7,
+    "EnemyHpMultiplier": 0.7,
+    "EnemyAtkMultiplier": 0.6,
     "EnemyGroupId": "",
     "DropTableId": "drop_stage_set_origin_boss_stage_1_sub_2"
   },
@@ -27,8 +27,8 @@
     "SubStageIndex": 1,
     "EncounterType": "Monster",
     "EnemyLevel": 2,
-    "EnemyHpMultiplier": 0.82,
-    "EnemyAtkMultiplier": 0.74,
+    "EnemyHpMultiplier": 0.72,
+    "EnemyAtkMultiplier": 0.62,
     "EnemyGroupId": "",
     "DropTableId": "drop_stage_set_origin_monster_stage_2_sub_1"
   },
@@ -38,8 +38,8 @@
     "SubStageIndex": 2,
     "EncounterType": "Boss",
     "EnemyLevel": 2,
-    "EnemyHpMultiplier": 0.82,
-    "EnemyAtkMultiplier": 0.74,
+    "EnemyHpMultiplier": 0.72,
+    "EnemyAtkMultiplier": 0.62,
     "EnemyGroupId": "",
     "DropTableId": "drop_stage_set_origin_boss_stage_2_sub_2"
   },
@@ -49,8 +49,8 @@
     "SubStageIndex": 1,
     "EncounterType": "Monster",
     "EnemyLevel": 2,
-    "EnemyHpMultiplier": 0.86,
-    "EnemyAtkMultiplier": 0.78,
+    "EnemyHpMultiplier": 0.74,
+    "EnemyAtkMultiplier": 0.64,
     "EnemyGroupId": "",
     "DropTableId": "drop_stage_set_origin_monster_stage_3_sub_1"
   },
@@ -60,8 +60,8 @@
     "SubStageIndex": 2,
     "EncounterType": "Boss",
     "EnemyLevel": 2,
-    "EnemyHpMultiplier": 0.86,
-    "EnemyAtkMultiplier": 0.78,
+    "EnemyHpMultiplier": 0.74,
+    "EnemyAtkMultiplier": 0.64,
     "EnemyGroupId": "",
     "DropTableId": "drop_stage_set_origin_boss_stage_3_sub_2"
   },
@@ -71,8 +71,8 @@
     "SubStageIndex": 1,
     "EncounterType": "Monster",
     "EnemyLevel": 3,
-    "EnemyHpMultiplier": 0.9,
-    "EnemyAtkMultiplier": 0.82,
+    "EnemyHpMultiplier": 0.76,
+    "EnemyAtkMultiplier": 0.66,
     "EnemyGroupId": "",
     "DropTableId": "drop_stage_set_origin_monster_stage_4_sub_1"
   },
@@ -82,8 +82,8 @@
     "SubStageIndex": 2,
     "EncounterType": "Boss",
     "EnemyLevel": 3,
-    "EnemyHpMultiplier": 0.9,
-    "EnemyAtkMultiplier": 0.82,
+    "EnemyHpMultiplier": 0.76,
+    "EnemyAtkMultiplier": 0.66,
     "EnemyGroupId": "",
     "DropTableId": "drop_stage_set_origin_boss_stage_4_sub_2"
   },
@@ -93,8 +93,8 @@
     "SubStageIndex": 1,
     "EncounterType": "Monster",
     "EnemyLevel": 3,
-    "EnemyHpMultiplier": 0.94,
-    "EnemyAtkMultiplier": 0.86,
+    "EnemyHpMultiplier": 0.8,
+    "EnemyAtkMultiplier": 0.7,
     "EnemyGroupId": "",
     "DropTableId": "drop_stage_set_origin_monster_stage_5_sub_1"
   },
@@ -102,12 +102,23 @@
     "StageSetId": "stage_set_origin",
     "StageId": 5,
     "SubStageIndex": 2,
+    "EncounterType": "Elite",
+    "EnemyLevel": 3,
+    "EnemyHpMultiplier": 0.8,
+    "EnemyAtkMultiplier": 0.7,
+    "EnemyGroupId": "",
+    "DropTableId": "drop_stage_set_origin_elite_stage_5_sub_2"
+  },
+  {
+    "StageSetId": "stage_set_origin",
+    "StageId": 5,
+    "SubStageIndex": 3,
     "EncounterType": "Boss",
     "EnemyLevel": 3,
-    "EnemyHpMultiplier": 0.94,
-    "EnemyAtkMultiplier": 0.86,
+    "EnemyHpMultiplier": 0.8,
+    "EnemyAtkMultiplier": 0.7,
     "EnemyGroupId": "",
-    "DropTableId": "drop_stage_set_origin_boss_stage_5_sub_2"
+    "DropTableId": "drop_stage_set_origin_boss_stage_5_sub_3"
   },
   {
     "StageSetId": "stage_set_origin",
@@ -115,8 +126,8 @@
     "SubStageIndex": 1,
     "EncounterType": "Monster",
     "EnemyLevel": 4,
-    "EnemyHpMultiplier": 0.98,
-    "EnemyAtkMultiplier": 0.9,
+    "EnemyHpMultiplier": 0.84,
+    "EnemyAtkMultiplier": 0.74,
     "EnemyGroupId": "",
     "DropTableId": "drop_stage_set_origin_monster_stage_6_sub_1"
   },
@@ -124,12 +135,23 @@
     "StageSetId": "stage_set_origin",
     "StageId": 6,
     "SubStageIndex": 2,
+    "EncounterType": "Elite",
+    "EnemyLevel": 4,
+    "EnemyHpMultiplier": 0.84,
+    "EnemyAtkMultiplier": 0.74,
+    "EnemyGroupId": "",
+    "DropTableId": "drop_stage_set_origin_elite_stage_6_sub_2"
+  },
+  {
+    "StageSetId": "stage_set_origin",
+    "StageId": 6,
+    "SubStageIndex": 3,
     "EncounterType": "Boss",
     "EnemyLevel": 4,
-    "EnemyHpMultiplier": 0.98,
-    "EnemyAtkMultiplier": 0.9,
+    "EnemyHpMultiplier": 0.84,
+    "EnemyAtkMultiplier": 0.74,
     "EnemyGroupId": "",
-    "DropTableId": "drop_stage_set_origin_boss_stage_6_sub_2"
+    "DropTableId": "drop_stage_set_origin_boss_stage_6_sub_3"
   },
   {
     "StageSetId": "stage_set_origin",
@@ -256,12 +278,23 @@
     "StageSetId": "stage_set_origin",
     "StageId": 10,
     "SubStageIndex": 3,
+    "EncounterType": "Monster",
+    "EnemyLevel": 5,
+    "EnemyHpMultiplier": 1.14,
+    "EnemyAtkMultiplier": 1.06,
+    "EnemyGroupId": "",
+    "DropTableId": "drop_stage_set_origin_monster_stage_10_sub_3"
+  },
+  {
+    "StageSetId": "stage_set_origin",
+    "StageId": 10,
+    "SubStageIndex": 4,
     "EncounterType": "Boss",
     "EnemyLevel": 5,
     "EnemyHpMultiplier": 1.14,
     "EnemyAtkMultiplier": 1.06,
     "EnemyGroupId": "",
-    "DropTableId": "drop_stage_set_origin_boss_stage_10_sub_3"
+    "DropTableId": "drop_stage_set_origin_boss_stage_10_sub_4"
   },
   {
     "StageSetId": "stage_set_origin",
@@ -289,12 +322,23 @@
     "StageSetId": "stage_set_origin",
     "StageId": 11,
     "SubStageIndex": 3,
+    "EncounterType": "Monster",
+    "EnemyLevel": 6,
+    "EnemyHpMultiplier": 1.18,
+    "EnemyAtkMultiplier": 1.1,
+    "EnemyGroupId": "",
+    "DropTableId": "drop_stage_set_origin_monster_stage_11_sub_3"
+  },
+  {
+    "StageSetId": "stage_set_origin",
+    "StageId": 11,
+    "SubStageIndex": 4,
     "EncounterType": "Boss",
     "EnemyLevel": 6,
     "EnemyHpMultiplier": 1.18,
     "EnemyAtkMultiplier": 1.1,
     "EnemyGroupId": "",
-    "DropTableId": "drop_stage_set_origin_boss_stage_11_sub_3"
+    "DropTableId": "drop_stage_set_origin_boss_stage_11_sub_4"
   },
   {
     "StageSetId": "stage_set_origin",
@@ -322,12 +366,23 @@
     "StageSetId": "stage_set_origin",
     "StageId": 12,
     "SubStageIndex": 3,
+    "EncounterType": "Monster",
+    "EnemyLevel": 6,
+    "EnemyHpMultiplier": 1.22,
+    "EnemyAtkMultiplier": 1.14,
+    "EnemyGroupId": "",
+    "DropTableId": "drop_stage_set_origin_monster_stage_12_sub_3"
+  },
+  {
+    "StageSetId": "stage_set_origin",
+    "StageId": 12,
+    "SubStageIndex": 4,
     "EncounterType": "Boss",
     "EnemyLevel": 6,
     "EnemyHpMultiplier": 1.22,
     "EnemyAtkMultiplier": 1.14,
     "EnemyGroupId": "",
-    "DropTableId": "drop_stage_set_origin_boss_stage_12_sub_3"
+    "DropTableId": "drop_stage_set_origin_boss_stage_12_sub_4"
   },
   {
     "StageSetId": "stage_set_origin",
@@ -8607,8 +8662,8 @@
     "SubStageIndex": 1,
     "EncounterType": "Monster",
     "EnemyLevel": 1,
-    "EnemyHpMultiplier": 0.8424,
-    "EnemyAtkMultiplier": 0.756,
+    "EnemyHpMultiplier": 0.756,
+    "EnemyAtkMultiplier": 0.648,
     "EnemyGroupId": "",
     "DropTableId": "drop_stage_set_element_water_monster_stage_1_sub_1"
   },
@@ -8618,8 +8673,8 @@
     "SubStageIndex": 2,
     "EncounterType": "Boss",
     "EnemyLevel": 1,
-    "EnemyHpMultiplier": 0.8424,
-    "EnemyAtkMultiplier": 0.756,
+    "EnemyHpMultiplier": 0.756,
+    "EnemyAtkMultiplier": 0.648,
     "EnemyGroupId": "",
     "DropTableId": "drop_stage_set_element_water_boss_stage_1_sub_2"
   },
@@ -8629,8 +8684,8 @@
     "SubStageIndex": 1,
     "EncounterType": "Monster",
     "EnemyLevel": 2,
-    "EnemyHpMultiplier": 0.8856,
-    "EnemyAtkMultiplier": 0.7992,
+    "EnemyHpMultiplier": 0.7776,
+    "EnemyAtkMultiplier": 0.6696,
     "EnemyGroupId": "",
     "DropTableId": "drop_stage_set_element_water_monster_stage_2_sub_1"
   },
@@ -8640,8 +8695,8 @@
     "SubStageIndex": 2,
     "EncounterType": "Boss",
     "EnemyLevel": 2,
-    "EnemyHpMultiplier": 0.8856,
-    "EnemyAtkMultiplier": 0.7992,
+    "EnemyHpMultiplier": 0.7776,
+    "EnemyAtkMultiplier": 0.6696,
     "EnemyGroupId": "",
     "DropTableId": "drop_stage_set_element_water_boss_stage_2_sub_2"
   },
@@ -8651,8 +8706,8 @@
     "SubStageIndex": 1,
     "EncounterType": "Monster",
     "EnemyLevel": 2,
-    "EnemyHpMultiplier": 0.9288,
-    "EnemyAtkMultiplier": 0.8424,
+    "EnemyHpMultiplier": 0.7992,
+    "EnemyAtkMultiplier": 0.6912,
     "EnemyGroupId": "",
     "DropTableId": "drop_stage_set_element_water_monster_stage_3_sub_1"
   },
@@ -8662,8 +8717,8 @@
     "SubStageIndex": 2,
     "EncounterType": "Boss",
     "EnemyLevel": 2,
-    "EnemyHpMultiplier": 0.9288,
-    "EnemyAtkMultiplier": 0.8424,
+    "EnemyHpMultiplier": 0.7992,
+    "EnemyAtkMultiplier": 0.6912,
     "EnemyGroupId": "",
     "DropTableId": "drop_stage_set_element_water_boss_stage_3_sub_2"
   },
@@ -8673,8 +8728,8 @@
     "SubStageIndex": 1,
     "EncounterType": "Monster",
     "EnemyLevel": 3,
-    "EnemyHpMultiplier": 0.972,
-    "EnemyAtkMultiplier": 0.8856,
+    "EnemyHpMultiplier": 0.8208,
+    "EnemyAtkMultiplier": 0.7128,
     "EnemyGroupId": "",
     "DropTableId": "drop_stage_set_element_water_monster_stage_4_sub_1"
   },
@@ -8684,8 +8739,8 @@
     "SubStageIndex": 2,
     "EncounterType": "Boss",
     "EnemyLevel": 3,
-    "EnemyHpMultiplier": 0.972,
-    "EnemyAtkMultiplier": 0.8856,
+    "EnemyHpMultiplier": 0.8208,
+    "EnemyAtkMultiplier": 0.7128,
     "EnemyGroupId": "",
     "DropTableId": "drop_stage_set_element_water_boss_stage_4_sub_2"
   },
@@ -8695,8 +8750,8 @@
     "SubStageIndex": 1,
     "EncounterType": "Monster",
     "EnemyLevel": 3,
-    "EnemyHpMultiplier": 1.0152,
-    "EnemyAtkMultiplier": 0.9288,
+    "EnemyHpMultiplier": 0.864,
+    "EnemyAtkMultiplier": 0.756,
     "EnemyGroupId": "",
     "DropTableId": "drop_stage_set_element_water_monster_stage_5_sub_1"
   },
@@ -8704,12 +8759,23 @@
     "StageSetId": "stage_set_element_water",
     "StageId": 5,
     "SubStageIndex": 2,
+    "EncounterType": "Elite",
+    "EnemyLevel": 3,
+    "EnemyHpMultiplier": 0.864,
+    "EnemyAtkMultiplier": 0.756,
+    "EnemyGroupId": "",
+    "DropTableId": "drop_stage_set_element_water_elite_stage_5_sub_2"
+  },
+  {
+    "StageSetId": "stage_set_element_water",
+    "StageId": 5,
+    "SubStageIndex": 3,
     "EncounterType": "Boss",
     "EnemyLevel": 3,
-    "EnemyHpMultiplier": 1.0152,
-    "EnemyAtkMultiplier": 0.9288,
+    "EnemyHpMultiplier": 0.864,
+    "EnemyAtkMultiplier": 0.756,
     "EnemyGroupId": "",
-    "DropTableId": "drop_stage_set_element_water_boss_stage_5_sub_2"
+    "DropTableId": "drop_stage_set_element_water_boss_stage_5_sub_3"
   },
   {
     "StageSetId": "stage_set_element_water",
@@ -8717,8 +8783,8 @@
     "SubStageIndex": 1,
     "EncounterType": "Monster",
     "EnemyLevel": 4,
-    "EnemyHpMultiplier": 1.0584,
-    "EnemyAtkMultiplier": 0.972,
+    "EnemyHpMultiplier": 0.9072,
+    "EnemyAtkMultiplier": 0.7992,
     "EnemyGroupId": "",
     "DropTableId": "drop_stage_set_element_water_monster_stage_6_sub_1"
   },
@@ -8726,12 +8792,23 @@
     "StageSetId": "stage_set_element_water",
     "StageId": 6,
     "SubStageIndex": 2,
+    "EncounterType": "Elite",
+    "EnemyLevel": 4,
+    "EnemyHpMultiplier": 0.9072,
+    "EnemyAtkMultiplier": 0.7992,
+    "EnemyGroupId": "",
+    "DropTableId": "drop_stage_set_element_water_elite_stage_6_sub_2"
+  },
+  {
+    "StageSetId": "stage_set_element_water",
+    "StageId": 6,
+    "SubStageIndex": 3,
     "EncounterType": "Boss",
     "EnemyLevel": 4,
-    "EnemyHpMultiplier": 1.0584,
-    "EnemyAtkMultiplier": 0.972,
+    "EnemyHpMultiplier": 0.9072,
+    "EnemyAtkMultiplier": 0.7992,
     "EnemyGroupId": "",
-    "DropTableId": "drop_stage_set_element_water_boss_stage_6_sub_2"
+    "DropTableId": "drop_stage_set_element_water_boss_stage_6_sub_3"
   },
   {
     "StageSetId": "stage_set_element_water",
@@ -8858,12 +8935,23 @@
     "StageSetId": "stage_set_element_water",
     "StageId": 10,
     "SubStageIndex": 3,
+    "EncounterType": "Monster",
+    "EnemyLevel": 5,
+    "EnemyHpMultiplier": 1.2312,
+    "EnemyAtkMultiplier": 1.1448,
+    "EnemyGroupId": "",
+    "DropTableId": "drop_stage_set_element_water_monster_stage_10_sub_3"
+  },
+  {
+    "StageSetId": "stage_set_element_water",
+    "StageId": 10,
+    "SubStageIndex": 4,
     "EncounterType": "Boss",
     "EnemyLevel": 5,
     "EnemyHpMultiplier": 1.2312,
     "EnemyAtkMultiplier": 1.1448,
     "EnemyGroupId": "",
-    "DropTableId": "drop_stage_set_element_water_boss_stage_10_sub_3"
+    "DropTableId": "drop_stage_set_element_water_boss_stage_10_sub_4"
   },
   {
     "StageSetId": "stage_set_element_water",
@@ -8891,12 +8979,23 @@
     "StageSetId": "stage_set_element_water",
     "StageId": 11,
     "SubStageIndex": 3,
+    "EncounterType": "Monster",
+    "EnemyLevel": 6,
+    "EnemyHpMultiplier": 1.2744,
+    "EnemyAtkMultiplier": 1.188,
+    "EnemyGroupId": "",
+    "DropTableId": "drop_stage_set_element_water_monster_stage_11_sub_3"
+  },
+  {
+    "StageSetId": "stage_set_element_water",
+    "StageId": 11,
+    "SubStageIndex": 4,
     "EncounterType": "Boss",
     "EnemyLevel": 6,
     "EnemyHpMultiplier": 1.2744,
     "EnemyAtkMultiplier": 1.188,
     "EnemyGroupId": "",
-    "DropTableId": "drop_stage_set_element_water_boss_stage_11_sub_3"
+    "DropTableId": "drop_stage_set_element_water_boss_stage_11_sub_4"
   },
   {
     "StageSetId": "stage_set_element_water",
@@ -8924,12 +9023,23 @@
     "StageSetId": "stage_set_element_water",
     "StageId": 12,
     "SubStageIndex": 3,
+    "EncounterType": "Monster",
+    "EnemyLevel": 6,
+    "EnemyHpMultiplier": 1.3176,
+    "EnemyAtkMultiplier": 1.2312,
+    "EnemyGroupId": "",
+    "DropTableId": "drop_stage_set_element_water_monster_stage_12_sub_3"
+  },
+  {
+    "StageSetId": "stage_set_element_water",
+    "StageId": 12,
+    "SubStageIndex": 4,
     "EncounterType": "Boss",
     "EnemyLevel": 6,
     "EnemyHpMultiplier": 1.3176,
     "EnemyAtkMultiplier": 1.2312,
     "EnemyGroupId": "",
-    "DropTableId": "drop_stage_set_element_water_boss_stage_12_sub_3"
+    "DropTableId": "drop_stage_set_element_water_boss_stage_12_sub_4"
   },
   {
     "StageSetId": "stage_set_element_water",
@@ -21609,8 +21719,8 @@
     "SubStageIndex": 1,
     "EncounterType": "Monster",
     "EnemyLevel": 1,
-    "EnemyHpMultiplier": 0.8424,
-    "EnemyAtkMultiplier": 0.756,
+    "EnemyHpMultiplier": 0.756,
+    "EnemyAtkMultiplier": 0.648,
     "EnemyGroupId": "",
     "DropTableId": "drop_stage_set_element_fire_monster_stage_1_sub_1"
   },
@@ -21620,8 +21730,8 @@
     "SubStageIndex": 2,
     "EncounterType": "Boss",
     "EnemyLevel": 1,
-    "EnemyHpMultiplier": 0.8424,
-    "EnemyAtkMultiplier": 0.756,
+    "EnemyHpMultiplier": 0.756,
+    "EnemyAtkMultiplier": 0.648,
     "EnemyGroupId": "",
     "DropTableId": "drop_stage_set_element_fire_boss_stage_1_sub_2"
   },
@@ -21631,8 +21741,8 @@
     "SubStageIndex": 1,
     "EncounterType": "Monster",
     "EnemyLevel": 2,
-    "EnemyHpMultiplier": 0.8856,
-    "EnemyAtkMultiplier": 0.7992,
+    "EnemyHpMultiplier": 0.7776,
+    "EnemyAtkMultiplier": 0.6696,
     "EnemyGroupId": "",
     "DropTableId": "drop_stage_set_element_fire_monster_stage_2_sub_1"
   },
@@ -21642,8 +21752,8 @@
     "SubStageIndex": 2,
     "EncounterType": "Boss",
     "EnemyLevel": 2,
-    "EnemyHpMultiplier": 0.8856,
-    "EnemyAtkMultiplier": 0.7992,
+    "EnemyHpMultiplier": 0.7776,
+    "EnemyAtkMultiplier": 0.6696,
     "EnemyGroupId": "",
     "DropTableId": "drop_stage_set_element_fire_boss_stage_2_sub_2"
   },
@@ -21653,8 +21763,8 @@
     "SubStageIndex": 1,
     "EncounterType": "Monster",
     "EnemyLevel": 2,
-    "EnemyHpMultiplier": 0.9288,
-    "EnemyAtkMultiplier": 0.8424,
+    "EnemyHpMultiplier": 0.7992,
+    "EnemyAtkMultiplier": 0.6912,
     "EnemyGroupId": "",
     "DropTableId": "drop_stage_set_element_fire_monster_stage_3_sub_1"
   },
@@ -21664,8 +21774,8 @@
     "SubStageIndex": 2,
     "EncounterType": "Boss",
     "EnemyLevel": 2,
-    "EnemyHpMultiplier": 0.9288,
-    "EnemyAtkMultiplier": 0.8424,
+    "EnemyHpMultiplier": 0.7992,
+    "EnemyAtkMultiplier": 0.6912,
     "EnemyGroupId": "",
     "DropTableId": "drop_stage_set_element_fire_boss_stage_3_sub_2"
   },
@@ -21675,8 +21785,8 @@
     "SubStageIndex": 1,
     "EncounterType": "Monster",
     "EnemyLevel": 3,
-    "EnemyHpMultiplier": 0.972,
-    "EnemyAtkMultiplier": 0.8856,
+    "EnemyHpMultiplier": 0.8208,
+    "EnemyAtkMultiplier": 0.7128,
     "EnemyGroupId": "",
     "DropTableId": "drop_stage_set_element_fire_monster_stage_4_sub_1"
   },
@@ -21686,8 +21796,8 @@
     "SubStageIndex": 2,
     "EncounterType": "Boss",
     "EnemyLevel": 3,
-    "EnemyHpMultiplier": 0.972,
-    "EnemyAtkMultiplier": 0.8856,
+    "EnemyHpMultiplier": 0.8208,
+    "EnemyAtkMultiplier": 0.7128,
     "EnemyGroupId": "",
     "DropTableId": "drop_stage_set_element_fire_boss_stage_4_sub_2"
   },
@@ -21697,8 +21807,8 @@
     "SubStageIndex": 1,
     "EncounterType": "Monster",
     "EnemyLevel": 3,
-    "EnemyHpMultiplier": 1.0152,
-    "EnemyAtkMultiplier": 0.9288,
+    "EnemyHpMultiplier": 0.864,
+    "EnemyAtkMultiplier": 0.756,
     "EnemyGroupId": "",
     "DropTableId": "drop_stage_set_element_fire_monster_stage_5_sub_1"
   },
@@ -21706,12 +21816,23 @@
     "StageSetId": "stage_set_element_fire",
     "StageId": 5,
     "SubStageIndex": 2,
+    "EncounterType": "Elite",
+    "EnemyLevel": 3,
+    "EnemyHpMultiplier": 0.864,
+    "EnemyAtkMultiplier": 0.756,
+    "EnemyGroupId": "",
+    "DropTableId": "drop_stage_set_element_fire_elite_stage_5_sub_2"
+  },
+  {
+    "StageSetId": "stage_set_element_fire",
+    "StageId": 5,
+    "SubStageIndex": 3,
     "EncounterType": "Boss",
     "EnemyLevel": 3,
-    "EnemyHpMultiplier": 1.0152,
-    "EnemyAtkMultiplier": 0.9288,
+    "EnemyHpMultiplier": 0.864,
+    "EnemyAtkMultiplier": 0.756,
     "EnemyGroupId": "",
-    "DropTableId": "drop_stage_set_element_fire_boss_stage_5_sub_2"
+    "DropTableId": "drop_stage_set_element_fire_boss_stage_5_sub_3"
   },
   {
     "StageSetId": "stage_set_element_fire",
@@ -21719,8 +21840,8 @@
     "SubStageIndex": 1,
     "EncounterType": "Monster",
     "EnemyLevel": 4,
-    "EnemyHpMultiplier": 1.0584,
-    "EnemyAtkMultiplier": 0.972,
+    "EnemyHpMultiplier": 0.9072,
+    "EnemyAtkMultiplier": 0.7992,
     "EnemyGroupId": "",
     "DropTableId": "drop_stage_set_element_fire_monster_stage_6_sub_1"
   },
@@ -21728,12 +21849,23 @@
     "StageSetId": "stage_set_element_fire",
     "StageId": 6,
     "SubStageIndex": 2,
+    "EncounterType": "Elite",
+    "EnemyLevel": 4,
+    "EnemyHpMultiplier": 0.9072,
+    "EnemyAtkMultiplier": 0.7992,
+    "EnemyGroupId": "",
+    "DropTableId": "drop_stage_set_element_fire_elite_stage_6_sub_2"
+  },
+  {
+    "StageSetId": "stage_set_element_fire",
+    "StageId": 6,
+    "SubStageIndex": 3,
     "EncounterType": "Boss",
     "EnemyLevel": 4,
-    "EnemyHpMultiplier": 1.0584,
-    "EnemyAtkMultiplier": 0.972,
+    "EnemyHpMultiplier": 0.9072,
+    "EnemyAtkMultiplier": 0.7992,
     "EnemyGroupId": "",
-    "DropTableId": "drop_stage_set_element_fire_boss_stage_6_sub_2"
+    "DropTableId": "drop_stage_set_element_fire_boss_stage_6_sub_3"
   },
   {
     "StageSetId": "stage_set_element_fire",
@@ -21860,12 +21992,23 @@
     "StageSetId": "stage_set_element_fire",
     "StageId": 10,
     "SubStageIndex": 3,
+    "EncounterType": "Monster",
+    "EnemyLevel": 5,
+    "EnemyHpMultiplier": 1.2312,
+    "EnemyAtkMultiplier": 1.1448,
+    "EnemyGroupId": "",
+    "DropTableId": "drop_stage_set_element_fire_monster_stage_10_sub_3"
+  },
+  {
+    "StageSetId": "stage_set_element_fire",
+    "StageId": 10,
+    "SubStageIndex": 4,
     "EncounterType": "Boss",
     "EnemyLevel": 5,
     "EnemyHpMultiplier": 1.2312,
     "EnemyAtkMultiplier": 1.1448,
     "EnemyGroupId": "",
-    "DropTableId": "drop_stage_set_element_fire_boss_stage_10_sub_3"
+    "DropTableId": "drop_stage_set_element_fire_boss_stage_10_sub_4"
   },
   {
     "StageSetId": "stage_set_element_fire",
@@ -21893,12 +22036,23 @@
     "StageSetId": "stage_set_element_fire",
     "StageId": 11,
     "SubStageIndex": 3,
+    "EncounterType": "Monster",
+    "EnemyLevel": 6,
+    "EnemyHpMultiplier": 1.2744,
+    "EnemyAtkMultiplier": 1.188,
+    "EnemyGroupId": "",
+    "DropTableId": "drop_stage_set_element_fire_monster_stage_11_sub_3"
+  },
+  {
+    "StageSetId": "stage_set_element_fire",
+    "StageId": 11,
+    "SubStageIndex": 4,
     "EncounterType": "Boss",
     "EnemyLevel": 6,
     "EnemyHpMultiplier": 1.2744,
     "EnemyAtkMultiplier": 1.188,
     "EnemyGroupId": "",
-    "DropTableId": "drop_stage_set_element_fire_boss_stage_11_sub_3"
+    "DropTableId": "drop_stage_set_element_fire_boss_stage_11_sub_4"
   },
   {
     "StageSetId": "stage_set_element_fire",
@@ -21926,12 +22080,23 @@
     "StageSetId": "stage_set_element_fire",
     "StageId": 12,
     "SubStageIndex": 3,
+    "EncounterType": "Monster",
+    "EnemyLevel": 6,
+    "EnemyHpMultiplier": 1.3176,
+    "EnemyAtkMultiplier": 1.2312,
+    "EnemyGroupId": "",
+    "DropTableId": "drop_stage_set_element_fire_monster_stage_12_sub_3"
+  },
+  {
+    "StageSetId": "stage_set_element_fire",
+    "StageId": 12,
+    "SubStageIndex": 4,
     "EncounterType": "Boss",
     "EnemyLevel": 6,
     "EnemyHpMultiplier": 1.3176,
     "EnemyAtkMultiplier": 1.2312,
     "EnemyGroupId": "",
-    "DropTableId": "drop_stage_set_element_fire_boss_stage_12_sub_3"
+    "DropTableId": "drop_stage_set_element_fire_boss_stage_12_sub_4"
   },
   {
     "StageSetId": "stage_set_element_fire",
@@ -34611,8 +34776,8 @@
     "SubStageIndex": 1,
     "EncounterType": "Monster",
     "EnemyLevel": 1,
-    "EnemyHpMultiplier": 0.8424,
-    "EnemyAtkMultiplier": 0.756,
+    "EnemyHpMultiplier": 0.756,
+    "EnemyAtkMultiplier": 0.648,
     "EnemyGroupId": "",
     "DropTableId": "drop_stage_set_element_wind_monster_stage_1_sub_1"
   },
@@ -34622,8 +34787,8 @@
     "SubStageIndex": 2,
     "EncounterType": "Boss",
     "EnemyLevel": 1,
-    "EnemyHpMultiplier": 0.8424,
-    "EnemyAtkMultiplier": 0.756,
+    "EnemyHpMultiplier": 0.756,
+    "EnemyAtkMultiplier": 0.648,
     "EnemyGroupId": "",
     "DropTableId": "drop_stage_set_element_wind_boss_stage_1_sub_2"
   },
@@ -34633,8 +34798,8 @@
     "SubStageIndex": 1,
     "EncounterType": "Monster",
     "EnemyLevel": 2,
-    "EnemyHpMultiplier": 0.8856,
-    "EnemyAtkMultiplier": 0.7992,
+    "EnemyHpMultiplier": 0.7776,
+    "EnemyAtkMultiplier": 0.6696,
     "EnemyGroupId": "",
     "DropTableId": "drop_stage_set_element_wind_monster_stage_2_sub_1"
   },
@@ -34644,8 +34809,8 @@
     "SubStageIndex": 2,
     "EncounterType": "Boss",
     "EnemyLevel": 2,
-    "EnemyHpMultiplier": 0.8856,
-    "EnemyAtkMultiplier": 0.7992,
+    "EnemyHpMultiplier": 0.7776,
+    "EnemyAtkMultiplier": 0.6696,
     "EnemyGroupId": "",
     "DropTableId": "drop_stage_set_element_wind_boss_stage_2_sub_2"
   },
@@ -34655,8 +34820,8 @@
     "SubStageIndex": 1,
     "EncounterType": "Monster",
     "EnemyLevel": 2,
-    "EnemyHpMultiplier": 0.9288,
-    "EnemyAtkMultiplier": 0.8424,
+    "EnemyHpMultiplier": 0.7992,
+    "EnemyAtkMultiplier": 0.6912,
     "EnemyGroupId": "",
     "DropTableId": "drop_stage_set_element_wind_monster_stage_3_sub_1"
   },
@@ -34666,8 +34831,8 @@
     "SubStageIndex": 2,
     "EncounterType": "Boss",
     "EnemyLevel": 2,
-    "EnemyHpMultiplier": 0.9288,
-    "EnemyAtkMultiplier": 0.8424,
+    "EnemyHpMultiplier": 0.7992,
+    "EnemyAtkMultiplier": 0.6912,
     "EnemyGroupId": "",
     "DropTableId": "drop_stage_set_element_wind_boss_stage_3_sub_2"
   },
@@ -34677,8 +34842,8 @@
     "SubStageIndex": 1,
     "EncounterType": "Monster",
     "EnemyLevel": 3,
-    "EnemyHpMultiplier": 0.972,
-    "EnemyAtkMultiplier": 0.8856,
+    "EnemyHpMultiplier": 0.8208,
+    "EnemyAtkMultiplier": 0.7128,
     "EnemyGroupId": "",
     "DropTableId": "drop_stage_set_element_wind_monster_stage_4_sub_1"
   },
@@ -34688,8 +34853,8 @@
     "SubStageIndex": 2,
     "EncounterType": "Boss",
     "EnemyLevel": 3,
-    "EnemyHpMultiplier": 0.972,
-    "EnemyAtkMultiplier": 0.8856,
+    "EnemyHpMultiplier": 0.8208,
+    "EnemyAtkMultiplier": 0.7128,
     "EnemyGroupId": "",
     "DropTableId": "drop_stage_set_element_wind_boss_stage_4_sub_2"
   },
@@ -34699,8 +34864,8 @@
     "SubStageIndex": 1,
     "EncounterType": "Monster",
     "EnemyLevel": 3,
-    "EnemyHpMultiplier": 1.0152,
-    "EnemyAtkMultiplier": 0.9288,
+    "EnemyHpMultiplier": 0.864,
+    "EnemyAtkMultiplier": 0.756,
     "EnemyGroupId": "",
     "DropTableId": "drop_stage_set_element_wind_monster_stage_5_sub_1"
   },
@@ -34708,12 +34873,23 @@
     "StageSetId": "stage_set_element_wind",
     "StageId": 5,
     "SubStageIndex": 2,
+    "EncounterType": "Elite",
+    "EnemyLevel": 3,
+    "EnemyHpMultiplier": 0.864,
+    "EnemyAtkMultiplier": 0.756,
+    "EnemyGroupId": "",
+    "DropTableId": "drop_stage_set_element_wind_elite_stage_5_sub_2"
+  },
+  {
+    "StageSetId": "stage_set_element_wind",
+    "StageId": 5,
+    "SubStageIndex": 3,
     "EncounterType": "Boss",
     "EnemyLevel": 3,
-    "EnemyHpMultiplier": 1.0152,
-    "EnemyAtkMultiplier": 0.9288,
+    "EnemyHpMultiplier": 0.864,
+    "EnemyAtkMultiplier": 0.756,
     "EnemyGroupId": "",
-    "DropTableId": "drop_stage_set_element_wind_boss_stage_5_sub_2"
+    "DropTableId": "drop_stage_set_element_wind_boss_stage_5_sub_3"
   },
   {
     "StageSetId": "stage_set_element_wind",
@@ -34721,8 +34897,8 @@
     "SubStageIndex": 1,
     "EncounterType": "Monster",
     "EnemyLevel": 4,
-    "EnemyHpMultiplier": 1.0584,
-    "EnemyAtkMultiplier": 0.972,
+    "EnemyHpMultiplier": 0.9072,
+    "EnemyAtkMultiplier": 0.7992,
     "EnemyGroupId": "",
     "DropTableId": "drop_stage_set_element_wind_monster_stage_6_sub_1"
   },
@@ -34730,12 +34906,23 @@
     "StageSetId": "stage_set_element_wind",
     "StageId": 6,
     "SubStageIndex": 2,
+    "EncounterType": "Elite",
+    "EnemyLevel": 4,
+    "EnemyHpMultiplier": 0.9072,
+    "EnemyAtkMultiplier": 0.7992,
+    "EnemyGroupId": "",
+    "DropTableId": "drop_stage_set_element_wind_elite_stage_6_sub_2"
+  },
+  {
+    "StageSetId": "stage_set_element_wind",
+    "StageId": 6,
+    "SubStageIndex": 3,
     "EncounterType": "Boss",
     "EnemyLevel": 4,
-    "EnemyHpMultiplier": 1.0584,
-    "EnemyAtkMultiplier": 0.972,
+    "EnemyHpMultiplier": 0.9072,
+    "EnemyAtkMultiplier": 0.7992,
     "EnemyGroupId": "",
-    "DropTableId": "drop_stage_set_element_wind_boss_stage_6_sub_2"
+    "DropTableId": "drop_stage_set_element_wind_boss_stage_6_sub_3"
   },
   {
     "StageSetId": "stage_set_element_wind",
@@ -34862,12 +35049,23 @@
     "StageSetId": "stage_set_element_wind",
     "StageId": 10,
     "SubStageIndex": 3,
+    "EncounterType": "Monster",
+    "EnemyLevel": 5,
+    "EnemyHpMultiplier": 1.2312,
+    "EnemyAtkMultiplier": 1.1448,
+    "EnemyGroupId": "",
+    "DropTableId": "drop_stage_set_element_wind_monster_stage_10_sub_3"
+  },
+  {
+    "StageSetId": "stage_set_element_wind",
+    "StageId": 10,
+    "SubStageIndex": 4,
     "EncounterType": "Boss",
     "EnemyLevel": 5,
     "EnemyHpMultiplier": 1.2312,
     "EnemyAtkMultiplier": 1.1448,
     "EnemyGroupId": "",
-    "DropTableId": "drop_stage_set_element_wind_boss_stage_10_sub_3"
+    "DropTableId": "drop_stage_set_element_wind_boss_stage_10_sub_4"
   },
   {
     "StageSetId": "stage_set_element_wind",
@@ -34895,12 +35093,23 @@
     "StageSetId": "stage_set_element_wind",
     "StageId": 11,
     "SubStageIndex": 3,
+    "EncounterType": "Monster",
+    "EnemyLevel": 6,
+    "EnemyHpMultiplier": 1.2744,
+    "EnemyAtkMultiplier": 1.188,
+    "EnemyGroupId": "",
+    "DropTableId": "drop_stage_set_element_wind_monster_stage_11_sub_3"
+  },
+  {
+    "StageSetId": "stage_set_element_wind",
+    "StageId": 11,
+    "SubStageIndex": 4,
     "EncounterType": "Boss",
     "EnemyLevel": 6,
     "EnemyHpMultiplier": 1.2744,
     "EnemyAtkMultiplier": 1.188,
     "EnemyGroupId": "",
-    "DropTableId": "drop_stage_set_element_wind_boss_stage_11_sub_3"
+    "DropTableId": "drop_stage_set_element_wind_boss_stage_11_sub_4"
   },
   {
     "StageSetId": "stage_set_element_wind",
@@ -34928,12 +35137,23 @@
     "StageSetId": "stage_set_element_wind",
     "StageId": 12,
     "SubStageIndex": 3,
+    "EncounterType": "Monster",
+    "EnemyLevel": 6,
+    "EnemyHpMultiplier": 1.3176,
+    "EnemyAtkMultiplier": 1.2312,
+    "EnemyGroupId": "",
+    "DropTableId": "drop_stage_set_element_wind_monster_stage_12_sub_3"
+  },
+  {
+    "StageSetId": "stage_set_element_wind",
+    "StageId": 12,
+    "SubStageIndex": 4,
     "EncounterType": "Boss",
     "EnemyLevel": 6,
     "EnemyHpMultiplier": 1.3176,
     "EnemyAtkMultiplier": 1.2312,
     "EnemyGroupId": "",
-    "DropTableId": "drop_stage_set_element_wind_boss_stage_12_sub_3"
+    "DropTableId": "drop_stage_set_element_wind_boss_stage_12_sub_4"
   },
   {
     "StageSetId": "stage_set_element_wind",
@@ -47613,8 +47833,8 @@
     "SubStageIndex": 1,
     "EncounterType": "Monster",
     "EnemyLevel": 1,
-    "EnemyHpMultiplier": 0.858,
-    "EnemyAtkMultiplier": 0.77,
+    "EnemyHpMultiplier": 0.77,
+    "EnemyAtkMultiplier": 0.66,
     "EnemyGroupId": "",
     "DropTableId": "drop_stage_set_element_light_monster_stage_1_sub_1"
   },
@@ -47624,8 +47844,8 @@
     "SubStageIndex": 2,
     "EncounterType": "Boss",
     "EnemyLevel": 1,
-    "EnemyHpMultiplier": 0.858,
-    "EnemyAtkMultiplier": 0.77,
+    "EnemyHpMultiplier": 0.77,
+    "EnemyAtkMultiplier": 0.66,
     "EnemyGroupId": "",
     "DropTableId": "drop_stage_set_element_light_boss_stage_1_sub_2"
   },
@@ -47635,8 +47855,8 @@
     "SubStageIndex": 1,
     "EncounterType": "Monster",
     "EnemyLevel": 2,
-    "EnemyHpMultiplier": 0.902,
-    "EnemyAtkMultiplier": 0.814,
+    "EnemyHpMultiplier": 0.792,
+    "EnemyAtkMultiplier": 0.682,
     "EnemyGroupId": "",
     "DropTableId": "drop_stage_set_element_light_monster_stage_2_sub_1"
   },
@@ -47646,8 +47866,8 @@
     "SubStageIndex": 2,
     "EncounterType": "Boss",
     "EnemyLevel": 2,
-    "EnemyHpMultiplier": 0.902,
-    "EnemyAtkMultiplier": 0.814,
+    "EnemyHpMultiplier": 0.792,
+    "EnemyAtkMultiplier": 0.682,
     "EnemyGroupId": "",
     "DropTableId": "drop_stage_set_element_light_boss_stage_2_sub_2"
   },
@@ -47657,8 +47877,8 @@
     "SubStageIndex": 1,
     "EncounterType": "Monster",
     "EnemyLevel": 2,
-    "EnemyHpMultiplier": 0.946,
-    "EnemyAtkMultiplier": 0.858,
+    "EnemyHpMultiplier": 0.814,
+    "EnemyAtkMultiplier": 0.704,
     "EnemyGroupId": "",
     "DropTableId": "drop_stage_set_element_light_monster_stage_3_sub_1"
   },
@@ -47668,8 +47888,8 @@
     "SubStageIndex": 2,
     "EncounterType": "Boss",
     "EnemyLevel": 2,
-    "EnemyHpMultiplier": 0.946,
-    "EnemyAtkMultiplier": 0.858,
+    "EnemyHpMultiplier": 0.814,
+    "EnemyAtkMultiplier": 0.704,
     "EnemyGroupId": "",
     "DropTableId": "drop_stage_set_element_light_boss_stage_3_sub_2"
   },
@@ -47679,8 +47899,8 @@
     "SubStageIndex": 1,
     "EncounterType": "Monster",
     "EnemyLevel": 3,
-    "EnemyHpMultiplier": 0.99,
-    "EnemyAtkMultiplier": 0.902,
+    "EnemyHpMultiplier": 0.836,
+    "EnemyAtkMultiplier": 0.726,
     "EnemyGroupId": "",
     "DropTableId": "drop_stage_set_element_light_monster_stage_4_sub_1"
   },
@@ -47690,8 +47910,8 @@
     "SubStageIndex": 2,
     "EncounterType": "Boss",
     "EnemyLevel": 3,
-    "EnemyHpMultiplier": 0.99,
-    "EnemyAtkMultiplier": 0.902,
+    "EnemyHpMultiplier": 0.836,
+    "EnemyAtkMultiplier": 0.726,
     "EnemyGroupId": "",
     "DropTableId": "drop_stage_set_element_light_boss_stage_4_sub_2"
   },
@@ -47701,8 +47921,8 @@
     "SubStageIndex": 1,
     "EncounterType": "Monster",
     "EnemyLevel": 3,
-    "EnemyHpMultiplier": 1.034,
-    "EnemyAtkMultiplier": 0.946,
+    "EnemyHpMultiplier": 0.88,
+    "EnemyAtkMultiplier": 0.77,
     "EnemyGroupId": "",
     "DropTableId": "drop_stage_set_element_light_monster_stage_5_sub_1"
   },
@@ -47710,12 +47930,23 @@
     "StageSetId": "stage_set_element_light",
     "StageId": 5,
     "SubStageIndex": 2,
+    "EncounterType": "Elite",
+    "EnemyLevel": 3,
+    "EnemyHpMultiplier": 0.88,
+    "EnemyAtkMultiplier": 0.77,
+    "EnemyGroupId": "",
+    "DropTableId": "drop_stage_set_element_light_elite_stage_5_sub_2"
+  },
+  {
+    "StageSetId": "stage_set_element_light",
+    "StageId": 5,
+    "SubStageIndex": 3,
     "EncounterType": "Boss",
     "EnemyLevel": 3,
-    "EnemyHpMultiplier": 1.034,
-    "EnemyAtkMultiplier": 0.946,
+    "EnemyHpMultiplier": 0.88,
+    "EnemyAtkMultiplier": 0.77,
     "EnemyGroupId": "",
-    "DropTableId": "drop_stage_set_element_light_boss_stage_5_sub_2"
+    "DropTableId": "drop_stage_set_element_light_boss_stage_5_sub_3"
   },
   {
     "StageSetId": "stage_set_element_light",
@@ -47723,8 +47954,8 @@
     "SubStageIndex": 1,
     "EncounterType": "Monster",
     "EnemyLevel": 4,
-    "EnemyHpMultiplier": 1.078,
-    "EnemyAtkMultiplier": 0.99,
+    "EnemyHpMultiplier": 0.924,
+    "EnemyAtkMultiplier": 0.814,
     "EnemyGroupId": "",
     "DropTableId": "drop_stage_set_element_light_monster_stage_6_sub_1"
   },
@@ -47732,12 +47963,23 @@
     "StageSetId": "stage_set_element_light",
     "StageId": 6,
     "SubStageIndex": 2,
+    "EncounterType": "Elite",
+    "EnemyLevel": 4,
+    "EnemyHpMultiplier": 0.924,
+    "EnemyAtkMultiplier": 0.814,
+    "EnemyGroupId": "",
+    "DropTableId": "drop_stage_set_element_light_elite_stage_6_sub_2"
+  },
+  {
+    "StageSetId": "stage_set_element_light",
+    "StageId": 6,
+    "SubStageIndex": 3,
     "EncounterType": "Boss",
     "EnemyLevel": 4,
-    "EnemyHpMultiplier": 1.078,
-    "EnemyAtkMultiplier": 0.99,
+    "EnemyHpMultiplier": 0.924,
+    "EnemyAtkMultiplier": 0.814,
     "EnemyGroupId": "",
-    "DropTableId": "drop_stage_set_element_light_boss_stage_6_sub_2"
+    "DropTableId": "drop_stage_set_element_light_boss_stage_6_sub_3"
   },
   {
     "StageSetId": "stage_set_element_light",
@@ -47864,12 +48106,23 @@
     "StageSetId": "stage_set_element_light",
     "StageId": 10,
     "SubStageIndex": 3,
+    "EncounterType": "Monster",
+    "EnemyLevel": 5,
+    "EnemyHpMultiplier": 1.254,
+    "EnemyAtkMultiplier": 1.166,
+    "EnemyGroupId": "",
+    "DropTableId": "drop_stage_set_element_light_monster_stage_10_sub_3"
+  },
+  {
+    "StageSetId": "stage_set_element_light",
+    "StageId": 10,
+    "SubStageIndex": 4,
     "EncounterType": "Boss",
     "EnemyLevel": 5,
     "EnemyHpMultiplier": 1.254,
     "EnemyAtkMultiplier": 1.166,
     "EnemyGroupId": "",
-    "DropTableId": "drop_stage_set_element_light_boss_stage_10_sub_3"
+    "DropTableId": "drop_stage_set_element_light_boss_stage_10_sub_4"
   },
   {
     "StageSetId": "stage_set_element_light",
@@ -47897,12 +48150,23 @@
     "StageSetId": "stage_set_element_light",
     "StageId": 11,
     "SubStageIndex": 3,
+    "EncounterType": "Monster",
+    "EnemyLevel": 6,
+    "EnemyHpMultiplier": 1.298,
+    "EnemyAtkMultiplier": 1.21,
+    "EnemyGroupId": "",
+    "DropTableId": "drop_stage_set_element_light_monster_stage_11_sub_3"
+  },
+  {
+    "StageSetId": "stage_set_element_light",
+    "StageId": 11,
+    "SubStageIndex": 4,
     "EncounterType": "Boss",
     "EnemyLevel": 6,
     "EnemyHpMultiplier": 1.298,
     "EnemyAtkMultiplier": 1.21,
     "EnemyGroupId": "",
-    "DropTableId": "drop_stage_set_element_light_boss_stage_11_sub_3"
+    "DropTableId": "drop_stage_set_element_light_boss_stage_11_sub_4"
   },
   {
     "StageSetId": "stage_set_element_light",
@@ -47930,12 +48194,23 @@
     "StageSetId": "stage_set_element_light",
     "StageId": 12,
     "SubStageIndex": 3,
+    "EncounterType": "Monster",
+    "EnemyLevel": 6,
+    "EnemyHpMultiplier": 1.342,
+    "EnemyAtkMultiplier": 1.254,
+    "EnemyGroupId": "",
+    "DropTableId": "drop_stage_set_element_light_monster_stage_12_sub_3"
+  },
+  {
+    "StageSetId": "stage_set_element_light",
+    "StageId": 12,
+    "SubStageIndex": 4,
     "EncounterType": "Boss",
     "EnemyLevel": 6,
     "EnemyHpMultiplier": 1.342,
     "EnemyAtkMultiplier": 1.254,
     "EnemyGroupId": "",
-    "DropTableId": "drop_stage_set_element_light_boss_stage_12_sub_3"
+    "DropTableId": "drop_stage_set_element_light_boss_stage_12_sub_4"
   },
   {
     "StageSetId": "stage_set_element_light",
@@ -60615,8 +60890,8 @@
     "SubStageIndex": 1,
     "EncounterType": "Monster",
     "EnemyLevel": 1,
-    "EnemyHpMultiplier": 0.858,
-    "EnemyAtkMultiplier": 0.77,
+    "EnemyHpMultiplier": 0.77,
+    "EnemyAtkMultiplier": 0.66,
     "EnemyGroupId": "",
     "DropTableId": "drop_stage_set_element_dark_monster_stage_1_sub_1"
   },
@@ -60626,8 +60901,8 @@
     "SubStageIndex": 2,
     "EncounterType": "Boss",
     "EnemyLevel": 1,
-    "EnemyHpMultiplier": 0.858,
-    "EnemyAtkMultiplier": 0.77,
+    "EnemyHpMultiplier": 0.77,
+    "EnemyAtkMultiplier": 0.66,
     "EnemyGroupId": "",
     "DropTableId": "drop_stage_set_element_dark_boss_stage_1_sub_2"
   },
@@ -60637,8 +60912,8 @@
     "SubStageIndex": 1,
     "EncounterType": "Monster",
     "EnemyLevel": 2,
-    "EnemyHpMultiplier": 0.902,
-    "EnemyAtkMultiplier": 0.814,
+    "EnemyHpMultiplier": 0.792,
+    "EnemyAtkMultiplier": 0.682,
     "EnemyGroupId": "",
     "DropTableId": "drop_stage_set_element_dark_monster_stage_2_sub_1"
   },
@@ -60648,8 +60923,8 @@
     "SubStageIndex": 2,
     "EncounterType": "Boss",
     "EnemyLevel": 2,
-    "EnemyHpMultiplier": 0.902,
-    "EnemyAtkMultiplier": 0.814,
+    "EnemyHpMultiplier": 0.792,
+    "EnemyAtkMultiplier": 0.682,
     "EnemyGroupId": "",
     "DropTableId": "drop_stage_set_element_dark_boss_stage_2_sub_2"
   },
@@ -60659,8 +60934,8 @@
     "SubStageIndex": 1,
     "EncounterType": "Monster",
     "EnemyLevel": 2,
-    "EnemyHpMultiplier": 0.946,
-    "EnemyAtkMultiplier": 0.858,
+    "EnemyHpMultiplier": 0.814,
+    "EnemyAtkMultiplier": 0.704,
     "EnemyGroupId": "",
     "DropTableId": "drop_stage_set_element_dark_monster_stage_3_sub_1"
   },
@@ -60670,8 +60945,8 @@
     "SubStageIndex": 2,
     "EncounterType": "Boss",
     "EnemyLevel": 2,
-    "EnemyHpMultiplier": 0.946,
-    "EnemyAtkMultiplier": 0.858,
+    "EnemyHpMultiplier": 0.814,
+    "EnemyAtkMultiplier": 0.704,
     "EnemyGroupId": "",
     "DropTableId": "drop_stage_set_element_dark_boss_stage_3_sub_2"
   },
@@ -60681,8 +60956,8 @@
     "SubStageIndex": 1,
     "EncounterType": "Monster",
     "EnemyLevel": 3,
-    "EnemyHpMultiplier": 0.99,
-    "EnemyAtkMultiplier": 0.902,
+    "EnemyHpMultiplier": 0.836,
+    "EnemyAtkMultiplier": 0.726,
     "EnemyGroupId": "",
     "DropTableId": "drop_stage_set_element_dark_monster_stage_4_sub_1"
   },
@@ -60692,8 +60967,8 @@
     "SubStageIndex": 2,
     "EncounterType": "Boss",
     "EnemyLevel": 3,
-    "EnemyHpMultiplier": 0.99,
-    "EnemyAtkMultiplier": 0.902,
+    "EnemyHpMultiplier": 0.836,
+    "EnemyAtkMultiplier": 0.726,
     "EnemyGroupId": "",
     "DropTableId": "drop_stage_set_element_dark_boss_stage_4_sub_2"
   },
@@ -60703,8 +60978,8 @@
     "SubStageIndex": 1,
     "EncounterType": "Monster",
     "EnemyLevel": 3,
-    "EnemyHpMultiplier": 1.034,
-    "EnemyAtkMultiplier": 0.946,
+    "EnemyHpMultiplier": 0.88,
+    "EnemyAtkMultiplier": 0.77,
     "EnemyGroupId": "",
     "DropTableId": "drop_stage_set_element_dark_monster_stage_5_sub_1"
   },
@@ -60712,12 +60987,23 @@
     "StageSetId": "stage_set_element_dark",
     "StageId": 5,
     "SubStageIndex": 2,
+    "EncounterType": "Elite",
+    "EnemyLevel": 3,
+    "EnemyHpMultiplier": 0.88,
+    "EnemyAtkMultiplier": 0.77,
+    "EnemyGroupId": "",
+    "DropTableId": "drop_stage_set_element_dark_elite_stage_5_sub_2"
+  },
+  {
+    "StageSetId": "stage_set_element_dark",
+    "StageId": 5,
+    "SubStageIndex": 3,
     "EncounterType": "Boss",
     "EnemyLevel": 3,
-    "EnemyHpMultiplier": 1.034,
-    "EnemyAtkMultiplier": 0.946,
+    "EnemyHpMultiplier": 0.88,
+    "EnemyAtkMultiplier": 0.77,
     "EnemyGroupId": "",
-    "DropTableId": "drop_stage_set_element_dark_boss_stage_5_sub_2"
+    "DropTableId": "drop_stage_set_element_dark_boss_stage_5_sub_3"
   },
   {
     "StageSetId": "stage_set_element_dark",
@@ -60725,8 +61011,8 @@
     "SubStageIndex": 1,
     "EncounterType": "Monster",
     "EnemyLevel": 4,
-    "EnemyHpMultiplier": 1.078,
-    "EnemyAtkMultiplier": 0.99,
+    "EnemyHpMultiplier": 0.924,
+    "EnemyAtkMultiplier": 0.814,
     "EnemyGroupId": "",
     "DropTableId": "drop_stage_set_element_dark_monster_stage_6_sub_1"
   },
@@ -60734,12 +61020,23 @@
     "StageSetId": "stage_set_element_dark",
     "StageId": 6,
     "SubStageIndex": 2,
+    "EncounterType": "Elite",
+    "EnemyLevel": 4,
+    "EnemyHpMultiplier": 0.924,
+    "EnemyAtkMultiplier": 0.814,
+    "EnemyGroupId": "",
+    "DropTableId": "drop_stage_set_element_dark_elite_stage_6_sub_2"
+  },
+  {
+    "StageSetId": "stage_set_element_dark",
+    "StageId": 6,
+    "SubStageIndex": 3,
     "EncounterType": "Boss",
     "EnemyLevel": 4,
-    "EnemyHpMultiplier": 1.078,
-    "EnemyAtkMultiplier": 0.99,
+    "EnemyHpMultiplier": 0.924,
+    "EnemyAtkMultiplier": 0.814,
     "EnemyGroupId": "",
-    "DropTableId": "drop_stage_set_element_dark_boss_stage_6_sub_2"
+    "DropTableId": "drop_stage_set_element_dark_boss_stage_6_sub_3"
   },
   {
     "StageSetId": "stage_set_element_dark",
@@ -60866,12 +61163,23 @@
     "StageSetId": "stage_set_element_dark",
     "StageId": 10,
     "SubStageIndex": 3,
+    "EncounterType": "Monster",
+    "EnemyLevel": 5,
+    "EnemyHpMultiplier": 1.254,
+    "EnemyAtkMultiplier": 1.166,
+    "EnemyGroupId": "",
+    "DropTableId": "drop_stage_set_element_dark_monster_stage_10_sub_3"
+  },
+  {
+    "StageSetId": "stage_set_element_dark",
+    "StageId": 10,
+    "SubStageIndex": 4,
     "EncounterType": "Boss",
     "EnemyLevel": 5,
     "EnemyHpMultiplier": 1.254,
     "EnemyAtkMultiplier": 1.166,
     "EnemyGroupId": "",
-    "DropTableId": "drop_stage_set_element_dark_boss_stage_10_sub_3"
+    "DropTableId": "drop_stage_set_element_dark_boss_stage_10_sub_4"
   },
   {
     "StageSetId": "stage_set_element_dark",
@@ -60899,12 +61207,23 @@
     "StageSetId": "stage_set_element_dark",
     "StageId": 11,
     "SubStageIndex": 3,
+    "EncounterType": "Monster",
+    "EnemyLevel": 6,
+    "EnemyHpMultiplier": 1.298,
+    "EnemyAtkMultiplier": 1.21,
+    "EnemyGroupId": "",
+    "DropTableId": "drop_stage_set_element_dark_monster_stage_11_sub_3"
+  },
+  {
+    "StageSetId": "stage_set_element_dark",
+    "StageId": 11,
+    "SubStageIndex": 4,
     "EncounterType": "Boss",
     "EnemyLevel": 6,
     "EnemyHpMultiplier": 1.298,
     "EnemyAtkMultiplier": 1.21,
     "EnemyGroupId": "",
-    "DropTableId": "drop_stage_set_element_dark_boss_stage_11_sub_3"
+    "DropTableId": "drop_stage_set_element_dark_boss_stage_11_sub_4"
   },
   {
     "StageSetId": "stage_set_element_dark",
@@ -60932,12 +61251,23 @@
     "StageSetId": "stage_set_element_dark",
     "StageId": 12,
     "SubStageIndex": 3,
+    "EncounterType": "Monster",
+    "EnemyLevel": 6,
+    "EnemyHpMultiplier": 1.342,
+    "EnemyAtkMultiplier": 1.254,
+    "EnemyGroupId": "",
+    "DropTableId": "drop_stage_set_element_dark_monster_stage_12_sub_3"
+  },
+  {
+    "StageSetId": "stage_set_element_dark",
+    "StageId": 12,
+    "SubStageIndex": 4,
     "EncounterType": "Boss",
     "EnemyLevel": 6,
     "EnemyHpMultiplier": 1.342,
     "EnemyAtkMultiplier": 1.254,
     "EnemyGroupId": "",
-    "DropTableId": "drop_stage_set_element_dark_boss_stage_12_sub_3"
+    "DropTableId": "drop_stage_set_element_dark_boss_stage_12_sub_4"
   },
   {
     "StageSetId": "stage_set_element_dark",
@@ -73617,8 +73947,8 @@
     "SubStageIndex": 1,
     "EncounterType": "Monster",
     "EnemyLevel": 1,
-    "EnemyHpMultiplier": 0.9048,
-    "EnemyAtkMultiplier": 0.812,
+    "EnemyHpMultiplier": 0.812,
+    "EnemyAtkMultiplier": 0.696,
     "EnemyGroupId": "",
     "DropTableId": "drop_stage_set_trial_water_giant_monster_stage_1_sub_1"
   },
@@ -73628,8 +73958,8 @@
     "SubStageIndex": 2,
     "EncounterType": "Boss",
     "EnemyLevel": 1,
-    "EnemyHpMultiplier": 0.9048,
-    "EnemyAtkMultiplier": 0.812,
+    "EnemyHpMultiplier": 0.812,
+    "EnemyAtkMultiplier": 0.696,
     "EnemyGroupId": "",
     "DropTableId": "drop_stage_set_trial_water_giant_boss_stage_1_sub_2"
   },
@@ -73639,8 +73969,8 @@
     "SubStageIndex": 1,
     "EncounterType": "Monster",
     "EnemyLevel": 2,
-    "EnemyHpMultiplier": 0.9512,
-    "EnemyAtkMultiplier": 0.8584,
+    "EnemyHpMultiplier": 0.8352,
+    "EnemyAtkMultiplier": 0.7192,
     "EnemyGroupId": "",
     "DropTableId": "drop_stage_set_trial_water_giant_monster_stage_2_sub_1"
   },
@@ -73650,8 +73980,8 @@
     "SubStageIndex": 2,
     "EncounterType": "Boss",
     "EnemyLevel": 2,
-    "EnemyHpMultiplier": 0.9512,
-    "EnemyAtkMultiplier": 0.8584,
+    "EnemyHpMultiplier": 0.8352,
+    "EnemyAtkMultiplier": 0.7192,
     "EnemyGroupId": "",
     "DropTableId": "drop_stage_set_trial_water_giant_boss_stage_2_sub_2"
   },
@@ -73661,8 +73991,8 @@
     "SubStageIndex": 1,
     "EncounterType": "Monster",
     "EnemyLevel": 2,
-    "EnemyHpMultiplier": 0.9976,
-    "EnemyAtkMultiplier": 0.9048,
+    "EnemyHpMultiplier": 0.8584,
+    "EnemyAtkMultiplier": 0.7424,
     "EnemyGroupId": "",
     "DropTableId": "drop_stage_set_trial_water_giant_monster_stage_3_sub_1"
   },
@@ -73672,8 +74002,8 @@
     "SubStageIndex": 2,
     "EncounterType": "Boss",
     "EnemyLevel": 2,
-    "EnemyHpMultiplier": 0.9976,
-    "EnemyAtkMultiplier": 0.9048,
+    "EnemyHpMultiplier": 0.8584,
+    "EnemyAtkMultiplier": 0.7424,
     "EnemyGroupId": "",
     "DropTableId": "drop_stage_set_trial_water_giant_boss_stage_3_sub_2"
   },
@@ -73683,8 +74013,8 @@
     "SubStageIndex": 1,
     "EncounterType": "Monster",
     "EnemyLevel": 3,
-    "EnemyHpMultiplier": 1.044,
-    "EnemyAtkMultiplier": 0.9512,
+    "EnemyHpMultiplier": 0.8816,
+    "EnemyAtkMultiplier": 0.7656,
     "EnemyGroupId": "",
     "DropTableId": "drop_stage_set_trial_water_giant_monster_stage_4_sub_1"
   },
@@ -73694,8 +74024,8 @@
     "SubStageIndex": 2,
     "EncounterType": "Boss",
     "EnemyLevel": 3,
-    "EnemyHpMultiplier": 1.044,
-    "EnemyAtkMultiplier": 0.9512,
+    "EnemyHpMultiplier": 0.8816,
+    "EnemyAtkMultiplier": 0.7656,
     "EnemyGroupId": "",
     "DropTableId": "drop_stage_set_trial_water_giant_boss_stage_4_sub_2"
   },
@@ -73705,8 +74035,8 @@
     "SubStageIndex": 1,
     "EncounterType": "Monster",
     "EnemyLevel": 3,
-    "EnemyHpMultiplier": 1.0904,
-    "EnemyAtkMultiplier": 0.9976,
+    "EnemyHpMultiplier": 0.928,
+    "EnemyAtkMultiplier": 0.812,
     "EnemyGroupId": "",
     "DropTableId": "drop_stage_set_trial_water_giant_monster_stage_5_sub_1"
   },
@@ -73714,12 +74044,23 @@
     "StageSetId": "stage_set_trial_water_giant",
     "StageId": 5,
     "SubStageIndex": 2,
+    "EncounterType": "Elite",
+    "EnemyLevel": 3,
+    "EnemyHpMultiplier": 0.928,
+    "EnemyAtkMultiplier": 0.812,
+    "EnemyGroupId": "",
+    "DropTableId": "drop_stage_set_trial_water_giant_elite_stage_5_sub_2"
+  },
+  {
+    "StageSetId": "stage_set_trial_water_giant",
+    "StageId": 5,
+    "SubStageIndex": 3,
     "EncounterType": "Boss",
     "EnemyLevel": 3,
-    "EnemyHpMultiplier": 1.0904,
-    "EnemyAtkMultiplier": 0.9976,
+    "EnemyHpMultiplier": 0.928,
+    "EnemyAtkMultiplier": 0.812,
     "EnemyGroupId": "",
-    "DropTableId": "drop_stage_set_trial_water_giant_boss_stage_5_sub_2"
+    "DropTableId": "drop_stage_set_trial_water_giant_boss_stage_5_sub_3"
   },
   {
     "StageSetId": "stage_set_trial_water_giant",
@@ -73727,8 +74068,8 @@
     "SubStageIndex": 1,
     "EncounterType": "Monster",
     "EnemyLevel": 4,
-    "EnemyHpMultiplier": 1.1368,
-    "EnemyAtkMultiplier": 1.044,
+    "EnemyHpMultiplier": 0.9744,
+    "EnemyAtkMultiplier": 0.8584,
     "EnemyGroupId": "",
     "DropTableId": "drop_stage_set_trial_water_giant_monster_stage_6_sub_1"
   },
@@ -73736,12 +74077,23 @@
     "StageSetId": "stage_set_trial_water_giant",
     "StageId": 6,
     "SubStageIndex": 2,
+    "EncounterType": "Elite",
+    "EnemyLevel": 4,
+    "EnemyHpMultiplier": 0.9744,
+    "EnemyAtkMultiplier": 0.8584,
+    "EnemyGroupId": "",
+    "DropTableId": "drop_stage_set_trial_water_giant_elite_stage_6_sub_2"
+  },
+  {
+    "StageSetId": "stage_set_trial_water_giant",
+    "StageId": 6,
+    "SubStageIndex": 3,
     "EncounterType": "Boss",
     "EnemyLevel": 4,
-    "EnemyHpMultiplier": 1.1368,
-    "EnemyAtkMultiplier": 1.044,
+    "EnemyHpMultiplier": 0.9744,
+    "EnemyAtkMultiplier": 0.8584,
     "EnemyGroupId": "",
-    "DropTableId": "drop_stage_set_trial_water_giant_boss_stage_6_sub_2"
+    "DropTableId": "drop_stage_set_trial_water_giant_boss_stage_6_sub_3"
   },
   {
     "StageSetId": "stage_set_trial_water_giant",
@@ -73868,12 +74220,23 @@
     "StageSetId": "stage_set_trial_water_giant",
     "StageId": 10,
     "SubStageIndex": 3,
+    "EncounterType": "Monster",
+    "EnemyLevel": 5,
+    "EnemyHpMultiplier": 1.3224,
+    "EnemyAtkMultiplier": 1.2296,
+    "EnemyGroupId": "",
+    "DropTableId": "drop_stage_set_trial_water_giant_monster_stage_10_sub_3"
+  },
+  {
+    "StageSetId": "stage_set_trial_water_giant",
+    "StageId": 10,
+    "SubStageIndex": 4,
     "EncounterType": "Boss",
     "EnemyLevel": 5,
     "EnemyHpMultiplier": 1.3224,
     "EnemyAtkMultiplier": 1.2296,
     "EnemyGroupId": "",
-    "DropTableId": "drop_stage_set_trial_water_giant_boss_stage_10_sub_3"
+    "DropTableId": "drop_stage_set_trial_water_giant_boss_stage_10_sub_4"
   },
   {
     "StageSetId": "stage_set_trial_water_giant",
@@ -73901,12 +74264,23 @@
     "StageSetId": "stage_set_trial_water_giant",
     "StageId": 11,
     "SubStageIndex": 3,
+    "EncounterType": "Monster",
+    "EnemyLevel": 6,
+    "EnemyHpMultiplier": 1.3688,
+    "EnemyAtkMultiplier": 1.276,
+    "EnemyGroupId": "",
+    "DropTableId": "drop_stage_set_trial_water_giant_monster_stage_11_sub_3"
+  },
+  {
+    "StageSetId": "stage_set_trial_water_giant",
+    "StageId": 11,
+    "SubStageIndex": 4,
     "EncounterType": "Boss",
     "EnemyLevel": 6,
     "EnemyHpMultiplier": 1.3688,
     "EnemyAtkMultiplier": 1.276,
     "EnemyGroupId": "",
-    "DropTableId": "drop_stage_set_trial_water_giant_boss_stage_11_sub_3"
+    "DropTableId": "drop_stage_set_trial_water_giant_boss_stage_11_sub_4"
   },
   {
     "StageSetId": "stage_set_trial_water_giant",
@@ -73934,12 +74308,23 @@
     "StageSetId": "stage_set_trial_water_giant",
     "StageId": 12,
     "SubStageIndex": 3,
+    "EncounterType": "Monster",
+    "EnemyLevel": 6,
+    "EnemyHpMultiplier": 1.4152,
+    "EnemyAtkMultiplier": 1.3224,
+    "EnemyGroupId": "",
+    "DropTableId": "drop_stage_set_trial_water_giant_monster_stage_12_sub_3"
+  },
+  {
+    "StageSetId": "stage_set_trial_water_giant",
+    "StageId": 12,
+    "SubStageIndex": 4,
     "EncounterType": "Boss",
     "EnemyLevel": 6,
     "EnemyHpMultiplier": 1.4152,
     "EnemyAtkMultiplier": 1.3224,
     "EnemyGroupId": "",
-    "DropTableId": "drop_stage_set_trial_water_giant_boss_stage_12_sub_3"
+    "DropTableId": "drop_stage_set_trial_water_giant_boss_stage_12_sub_4"
   },
   {
     "StageSetId": "stage_set_trial_water_giant",
@@ -76059,8 +76444,8 @@
     "SubStageIndex": 1,
     "EncounterType": "Monster",
     "EnemyLevel": 1,
-    "EnemyHpMultiplier": 0.9204,
-    "EnemyAtkMultiplier": 0.826,
+    "EnemyHpMultiplier": 0.826,
+    "EnemyAtkMultiplier": 0.708,
     "EnemyGroupId": "",
     "DropTableId": "drop_stage_set_trial_fire_dragon_monster_stage_1_sub_1"
   },
@@ -76070,8 +76455,8 @@
     "SubStageIndex": 2,
     "EncounterType": "Boss",
     "EnemyLevel": 1,
-    "EnemyHpMultiplier": 0.9204,
-    "EnemyAtkMultiplier": 0.826,
+    "EnemyHpMultiplier": 0.826,
+    "EnemyAtkMultiplier": 0.708,
     "EnemyGroupId": "",
     "DropTableId": "drop_stage_set_trial_fire_dragon_boss_stage_1_sub_2"
   },
@@ -76081,8 +76466,8 @@
     "SubStageIndex": 1,
     "EncounterType": "Monster",
     "EnemyLevel": 2,
-    "EnemyHpMultiplier": 0.9676,
-    "EnemyAtkMultiplier": 0.8732,
+    "EnemyHpMultiplier": 0.8496,
+    "EnemyAtkMultiplier": 0.7316,
     "EnemyGroupId": "",
     "DropTableId": "drop_stage_set_trial_fire_dragon_monster_stage_2_sub_1"
   },
@@ -76092,8 +76477,8 @@
     "SubStageIndex": 2,
     "EncounterType": "Boss",
     "EnemyLevel": 2,
-    "EnemyHpMultiplier": 0.9676,
-    "EnemyAtkMultiplier": 0.8732,
+    "EnemyHpMultiplier": 0.8496,
+    "EnemyAtkMultiplier": 0.7316,
     "EnemyGroupId": "",
     "DropTableId": "drop_stage_set_trial_fire_dragon_boss_stage_2_sub_2"
   },
@@ -76103,8 +76488,8 @@
     "SubStageIndex": 1,
     "EncounterType": "Monster",
     "EnemyLevel": 2,
-    "EnemyHpMultiplier": 1.0148,
-    "EnemyAtkMultiplier": 0.9204,
+    "EnemyHpMultiplier": 0.8732,
+    "EnemyAtkMultiplier": 0.7552,
     "EnemyGroupId": "",
     "DropTableId": "drop_stage_set_trial_fire_dragon_monster_stage_3_sub_1"
   },
@@ -76114,8 +76499,8 @@
     "SubStageIndex": 2,
     "EncounterType": "Boss",
     "EnemyLevel": 2,
-    "EnemyHpMultiplier": 1.0148,
-    "EnemyAtkMultiplier": 0.9204,
+    "EnemyHpMultiplier": 0.8732,
+    "EnemyAtkMultiplier": 0.7552,
     "EnemyGroupId": "",
     "DropTableId": "drop_stage_set_trial_fire_dragon_boss_stage_3_sub_2"
   },
@@ -76125,8 +76510,8 @@
     "SubStageIndex": 1,
     "EncounterType": "Monster",
     "EnemyLevel": 3,
-    "EnemyHpMultiplier": 1.062,
-    "EnemyAtkMultiplier": 0.9676,
+    "EnemyHpMultiplier": 0.8968,
+    "EnemyAtkMultiplier": 0.7788,
     "EnemyGroupId": "",
     "DropTableId": "drop_stage_set_trial_fire_dragon_monster_stage_4_sub_1"
   },
@@ -76136,8 +76521,8 @@
     "SubStageIndex": 2,
     "EncounterType": "Boss",
     "EnemyLevel": 3,
-    "EnemyHpMultiplier": 1.062,
-    "EnemyAtkMultiplier": 0.9676,
+    "EnemyHpMultiplier": 0.8968,
+    "EnemyAtkMultiplier": 0.7788,
     "EnemyGroupId": "",
     "DropTableId": "drop_stage_set_trial_fire_dragon_boss_stage_4_sub_2"
   },
@@ -76147,8 +76532,8 @@
     "SubStageIndex": 1,
     "EncounterType": "Monster",
     "EnemyLevel": 3,
-    "EnemyHpMultiplier": 1.1092,
-    "EnemyAtkMultiplier": 1.0148,
+    "EnemyHpMultiplier": 0.944,
+    "EnemyAtkMultiplier": 0.826,
     "EnemyGroupId": "",
     "DropTableId": "drop_stage_set_trial_fire_dragon_monster_stage_5_sub_1"
   },
@@ -76156,12 +76541,23 @@
     "StageSetId": "stage_set_trial_fire_dragon",
     "StageId": 5,
     "SubStageIndex": 2,
+    "EncounterType": "Elite",
+    "EnemyLevel": 3,
+    "EnemyHpMultiplier": 0.944,
+    "EnemyAtkMultiplier": 0.826,
+    "EnemyGroupId": "",
+    "DropTableId": "drop_stage_set_trial_fire_dragon_elite_stage_5_sub_2"
+  },
+  {
+    "StageSetId": "stage_set_trial_fire_dragon",
+    "StageId": 5,
+    "SubStageIndex": 3,
     "EncounterType": "Boss",
     "EnemyLevel": 3,
-    "EnemyHpMultiplier": 1.1092,
-    "EnemyAtkMultiplier": 1.0148,
+    "EnemyHpMultiplier": 0.944,
+    "EnemyAtkMultiplier": 0.826,
     "EnemyGroupId": "",
-    "DropTableId": "drop_stage_set_trial_fire_dragon_boss_stage_5_sub_2"
+    "DropTableId": "drop_stage_set_trial_fire_dragon_boss_stage_5_sub_3"
   },
   {
     "StageSetId": "stage_set_trial_fire_dragon",
@@ -76169,8 +76565,8 @@
     "SubStageIndex": 1,
     "EncounterType": "Monster",
     "EnemyLevel": 4,
-    "EnemyHpMultiplier": 1.1564,
-    "EnemyAtkMultiplier": 1.062,
+    "EnemyHpMultiplier": 0.9912,
+    "EnemyAtkMultiplier": 0.8732,
     "EnemyGroupId": "",
     "DropTableId": "drop_stage_set_trial_fire_dragon_monster_stage_6_sub_1"
   },
@@ -76178,12 +76574,23 @@
     "StageSetId": "stage_set_trial_fire_dragon",
     "StageId": 6,
     "SubStageIndex": 2,
+    "EncounterType": "Elite",
+    "EnemyLevel": 4,
+    "EnemyHpMultiplier": 0.9912,
+    "EnemyAtkMultiplier": 0.8732,
+    "EnemyGroupId": "",
+    "DropTableId": "drop_stage_set_trial_fire_dragon_elite_stage_6_sub_2"
+  },
+  {
+    "StageSetId": "stage_set_trial_fire_dragon",
+    "StageId": 6,
+    "SubStageIndex": 3,
     "EncounterType": "Boss",
     "EnemyLevel": 4,
-    "EnemyHpMultiplier": 1.1564,
-    "EnemyAtkMultiplier": 1.062,
+    "EnemyHpMultiplier": 0.9912,
+    "EnemyAtkMultiplier": 0.8732,
     "EnemyGroupId": "",
-    "DropTableId": "drop_stage_set_trial_fire_dragon_boss_stage_6_sub_2"
+    "DropTableId": "drop_stage_set_trial_fire_dragon_boss_stage_6_sub_3"
   },
   {
     "StageSetId": "stage_set_trial_fire_dragon",
@@ -76310,12 +76717,23 @@
     "StageSetId": "stage_set_trial_fire_dragon",
     "StageId": 10,
     "SubStageIndex": 3,
+    "EncounterType": "Monster",
+    "EnemyLevel": 5,
+    "EnemyHpMultiplier": 1.3452,
+    "EnemyAtkMultiplier": 1.2508,
+    "EnemyGroupId": "",
+    "DropTableId": "drop_stage_set_trial_fire_dragon_monster_stage_10_sub_3"
+  },
+  {
+    "StageSetId": "stage_set_trial_fire_dragon",
+    "StageId": 10,
+    "SubStageIndex": 4,
     "EncounterType": "Boss",
     "EnemyLevel": 5,
     "EnemyHpMultiplier": 1.3452,
     "EnemyAtkMultiplier": 1.2508,
     "EnemyGroupId": "",
-    "DropTableId": "drop_stage_set_trial_fire_dragon_boss_stage_10_sub_3"
+    "DropTableId": "drop_stage_set_trial_fire_dragon_boss_stage_10_sub_4"
   },
   {
     "StageSetId": "stage_set_trial_fire_dragon",
@@ -76343,12 +76761,23 @@
     "StageSetId": "stage_set_trial_fire_dragon",
     "StageId": 11,
     "SubStageIndex": 3,
+    "EncounterType": "Monster",
+    "EnemyLevel": 6,
+    "EnemyHpMultiplier": 1.3924,
+    "EnemyAtkMultiplier": 1.298,
+    "EnemyGroupId": "",
+    "DropTableId": "drop_stage_set_trial_fire_dragon_monster_stage_11_sub_3"
+  },
+  {
+    "StageSetId": "stage_set_trial_fire_dragon",
+    "StageId": 11,
+    "SubStageIndex": 4,
     "EncounterType": "Boss",
     "EnemyLevel": 6,
     "EnemyHpMultiplier": 1.3924,
     "EnemyAtkMultiplier": 1.298,
     "EnemyGroupId": "",
-    "DropTableId": "drop_stage_set_trial_fire_dragon_boss_stage_11_sub_3"
+    "DropTableId": "drop_stage_set_trial_fire_dragon_boss_stage_11_sub_4"
   },
   {
     "StageSetId": "stage_set_trial_fire_dragon",
@@ -76376,12 +76805,23 @@
     "StageSetId": "stage_set_trial_fire_dragon",
     "StageId": 12,
     "SubStageIndex": 3,
+    "EncounterType": "Monster",
+    "EnemyLevel": 6,
+    "EnemyHpMultiplier": 1.4396,
+    "EnemyAtkMultiplier": 1.3452,
+    "EnemyGroupId": "",
+    "DropTableId": "drop_stage_set_trial_fire_dragon_monster_stage_12_sub_3"
+  },
+  {
+    "StageSetId": "stage_set_trial_fire_dragon",
+    "StageId": 12,
+    "SubStageIndex": 4,
     "EncounterType": "Boss",
     "EnemyLevel": 6,
     "EnemyHpMultiplier": 1.4396,
     "EnemyAtkMultiplier": 1.3452,
     "EnemyGroupId": "",
-    "DropTableId": "drop_stage_set_trial_fire_dragon_boss_stage_12_sub_3"
+    "DropTableId": "drop_stage_set_trial_fire_dragon_boss_stage_12_sub_4"
   },
   {
     "StageSetId": "stage_set_trial_fire_dragon",
@@ -78501,8 +78941,8 @@
     "SubStageIndex": 1,
     "EncounterType": "Monster",
     "EnemyLevel": 1,
-    "EnemyHpMultiplier": 0.9126,
-    "EnemyAtkMultiplier": 0.819,
+    "EnemyHpMultiplier": 0.819,
+    "EnemyAtkMultiplier": 0.702,
     "EnemyGroupId": "",
     "DropTableId": "drop_stage_set_trial_wind_punisher_monster_stage_1_sub_1"
   },
@@ -78512,8 +78952,8 @@
     "SubStageIndex": 2,
     "EncounterType": "Boss",
     "EnemyLevel": 1,
-    "EnemyHpMultiplier": 0.9126,
-    "EnemyAtkMultiplier": 0.819,
+    "EnemyHpMultiplier": 0.819,
+    "EnemyAtkMultiplier": 0.702,
     "EnemyGroupId": "",
     "DropTableId": "drop_stage_set_trial_wind_punisher_boss_stage_1_sub_2"
   },
@@ -78523,8 +78963,8 @@
     "SubStageIndex": 1,
     "EncounterType": "Monster",
     "EnemyLevel": 2,
-    "EnemyHpMultiplier": 0.9594,
-    "EnemyAtkMultiplier": 0.8658,
+    "EnemyHpMultiplier": 0.8424,
+    "EnemyAtkMultiplier": 0.7254,
     "EnemyGroupId": "",
     "DropTableId": "drop_stage_set_trial_wind_punisher_monster_stage_2_sub_1"
   },
@@ -78534,8 +78974,8 @@
     "SubStageIndex": 2,
     "EncounterType": "Boss",
     "EnemyLevel": 2,
-    "EnemyHpMultiplier": 0.9594,
-    "EnemyAtkMultiplier": 0.8658,
+    "EnemyHpMultiplier": 0.8424,
+    "EnemyAtkMultiplier": 0.7254,
     "EnemyGroupId": "",
     "DropTableId": "drop_stage_set_trial_wind_punisher_boss_stage_2_sub_2"
   },
@@ -78545,8 +78985,8 @@
     "SubStageIndex": 1,
     "EncounterType": "Monster",
     "EnemyLevel": 2,
-    "EnemyHpMultiplier": 1.0062,
-    "EnemyAtkMultiplier": 0.9126,
+    "EnemyHpMultiplier": 0.8658,
+    "EnemyAtkMultiplier": 0.7488,
     "EnemyGroupId": "",
     "DropTableId": "drop_stage_set_trial_wind_punisher_monster_stage_3_sub_1"
   },
@@ -78556,8 +78996,8 @@
     "SubStageIndex": 2,
     "EncounterType": "Boss",
     "EnemyLevel": 2,
-    "EnemyHpMultiplier": 1.0062,
-    "EnemyAtkMultiplier": 0.9126,
+    "EnemyHpMultiplier": 0.8658,
+    "EnemyAtkMultiplier": 0.7488,
     "EnemyGroupId": "",
     "DropTableId": "drop_stage_set_trial_wind_punisher_boss_stage_3_sub_2"
   },
@@ -78567,8 +79007,8 @@
     "SubStageIndex": 1,
     "EncounterType": "Monster",
     "EnemyLevel": 3,
-    "EnemyHpMultiplier": 1.053,
-    "EnemyAtkMultiplier": 0.9594,
+    "EnemyHpMultiplier": 0.8892,
+    "EnemyAtkMultiplier": 0.7722,
     "EnemyGroupId": "",
     "DropTableId": "drop_stage_set_trial_wind_punisher_monster_stage_4_sub_1"
   },
@@ -78578,8 +79018,8 @@
     "SubStageIndex": 2,
     "EncounterType": "Boss",
     "EnemyLevel": 3,
-    "EnemyHpMultiplier": 1.053,
-    "EnemyAtkMultiplier": 0.9594,
+    "EnemyHpMultiplier": 0.8892,
+    "EnemyAtkMultiplier": 0.7722,
     "EnemyGroupId": "",
     "DropTableId": "drop_stage_set_trial_wind_punisher_boss_stage_4_sub_2"
   },
@@ -78589,8 +79029,8 @@
     "SubStageIndex": 1,
     "EncounterType": "Monster",
     "EnemyLevel": 3,
-    "EnemyHpMultiplier": 1.0998,
-    "EnemyAtkMultiplier": 1.0062,
+    "EnemyHpMultiplier": 0.936,
+    "EnemyAtkMultiplier": 0.819,
     "EnemyGroupId": "",
     "DropTableId": "drop_stage_set_trial_wind_punisher_monster_stage_5_sub_1"
   },
@@ -78598,12 +79038,23 @@
     "StageSetId": "stage_set_trial_wind_punisher",
     "StageId": 5,
     "SubStageIndex": 2,
+    "EncounterType": "Elite",
+    "EnemyLevel": 3,
+    "EnemyHpMultiplier": 0.936,
+    "EnemyAtkMultiplier": 0.819,
+    "EnemyGroupId": "",
+    "DropTableId": "drop_stage_set_trial_wind_punisher_elite_stage_5_sub_2"
+  },
+  {
+    "StageSetId": "stage_set_trial_wind_punisher",
+    "StageId": 5,
+    "SubStageIndex": 3,
     "EncounterType": "Boss",
     "EnemyLevel": 3,
-    "EnemyHpMultiplier": 1.0998,
-    "EnemyAtkMultiplier": 1.0062,
+    "EnemyHpMultiplier": 0.936,
+    "EnemyAtkMultiplier": 0.819,
     "EnemyGroupId": "",
-    "DropTableId": "drop_stage_set_trial_wind_punisher_boss_stage_5_sub_2"
+    "DropTableId": "drop_stage_set_trial_wind_punisher_boss_stage_5_sub_3"
   },
   {
     "StageSetId": "stage_set_trial_wind_punisher",
@@ -78611,8 +79062,8 @@
     "SubStageIndex": 1,
     "EncounterType": "Monster",
     "EnemyLevel": 4,
-    "EnemyHpMultiplier": 1.1466,
-    "EnemyAtkMultiplier": 1.053,
+    "EnemyHpMultiplier": 0.9828,
+    "EnemyAtkMultiplier": 0.8658,
     "EnemyGroupId": "",
     "DropTableId": "drop_stage_set_trial_wind_punisher_monster_stage_6_sub_1"
   },
@@ -78620,12 +79071,23 @@
     "StageSetId": "stage_set_trial_wind_punisher",
     "StageId": 6,
     "SubStageIndex": 2,
+    "EncounterType": "Elite",
+    "EnemyLevel": 4,
+    "EnemyHpMultiplier": 0.9828,
+    "EnemyAtkMultiplier": 0.8658,
+    "EnemyGroupId": "",
+    "DropTableId": "drop_stage_set_trial_wind_punisher_elite_stage_6_sub_2"
+  },
+  {
+    "StageSetId": "stage_set_trial_wind_punisher",
+    "StageId": 6,
+    "SubStageIndex": 3,
     "EncounterType": "Boss",
     "EnemyLevel": 4,
-    "EnemyHpMultiplier": 1.1466,
-    "EnemyAtkMultiplier": 1.053,
+    "EnemyHpMultiplier": 0.9828,
+    "EnemyAtkMultiplier": 0.8658,
     "EnemyGroupId": "",
-    "DropTableId": "drop_stage_set_trial_wind_punisher_boss_stage_6_sub_2"
+    "DropTableId": "drop_stage_set_trial_wind_punisher_boss_stage_6_sub_3"
   },
   {
     "StageSetId": "stage_set_trial_wind_punisher",
@@ -78752,12 +79214,23 @@
     "StageSetId": "stage_set_trial_wind_punisher",
     "StageId": 10,
     "SubStageIndex": 3,
+    "EncounterType": "Monster",
+    "EnemyLevel": 5,
+    "EnemyHpMultiplier": 1.3338,
+    "EnemyAtkMultiplier": 1.2402,
+    "EnemyGroupId": "",
+    "DropTableId": "drop_stage_set_trial_wind_punisher_monster_stage_10_sub_3"
+  },
+  {
+    "StageSetId": "stage_set_trial_wind_punisher",
+    "StageId": 10,
+    "SubStageIndex": 4,
     "EncounterType": "Boss",
     "EnemyLevel": 5,
     "EnemyHpMultiplier": 1.3338,
     "EnemyAtkMultiplier": 1.2402,
     "EnemyGroupId": "",
-    "DropTableId": "drop_stage_set_trial_wind_punisher_boss_stage_10_sub_3"
+    "DropTableId": "drop_stage_set_trial_wind_punisher_boss_stage_10_sub_4"
   },
   {
     "StageSetId": "stage_set_trial_wind_punisher",
@@ -78785,12 +79258,23 @@
     "StageSetId": "stage_set_trial_wind_punisher",
     "StageId": 11,
     "SubStageIndex": 3,
+    "EncounterType": "Monster",
+    "EnemyLevel": 6,
+    "EnemyHpMultiplier": 1.3806,
+    "EnemyAtkMultiplier": 1.287,
+    "EnemyGroupId": "",
+    "DropTableId": "drop_stage_set_trial_wind_punisher_monster_stage_11_sub_3"
+  },
+  {
+    "StageSetId": "stage_set_trial_wind_punisher",
+    "StageId": 11,
+    "SubStageIndex": 4,
     "EncounterType": "Boss",
     "EnemyLevel": 6,
     "EnemyHpMultiplier": 1.3806,
     "EnemyAtkMultiplier": 1.287,
     "EnemyGroupId": "",
-    "DropTableId": "drop_stage_set_trial_wind_punisher_boss_stage_11_sub_3"
+    "DropTableId": "drop_stage_set_trial_wind_punisher_boss_stage_11_sub_4"
   },
   {
     "StageSetId": "stage_set_trial_wind_punisher",
@@ -78818,12 +79302,23 @@
     "StageSetId": "stage_set_trial_wind_punisher",
     "StageId": 12,
     "SubStageIndex": 3,
+    "EncounterType": "Monster",
+    "EnemyLevel": 6,
+    "EnemyHpMultiplier": 1.4274,
+    "EnemyAtkMultiplier": 1.3338,
+    "EnemyGroupId": "",
+    "DropTableId": "drop_stage_set_trial_wind_punisher_monster_stage_12_sub_3"
+  },
+  {
+    "StageSetId": "stage_set_trial_wind_punisher",
+    "StageId": 12,
+    "SubStageIndex": 4,
     "EncounterType": "Boss",
     "EnemyLevel": 6,
     "EnemyHpMultiplier": 1.4274,
     "EnemyAtkMultiplier": 1.3338,
     "EnemyGroupId": "",
-    "DropTableId": "drop_stage_set_trial_wind_punisher_boss_stage_12_sub_3"
+    "DropTableId": "drop_stage_set_trial_wind_punisher_boss_stage_12_sub_4"
   },
   {
     "StageSetId": "stage_set_trial_wind_punisher",
@@ -80943,8 +81438,8 @@
     "SubStageIndex": 1,
     "EncounterType": "Monster",
     "EnemyLevel": 1,
-    "EnemyHpMultiplier": 0.936,
-    "EnemyAtkMultiplier": 0.84,
+    "EnemyHpMultiplier": 0.84,
+    "EnemyAtkMultiplier": 0.72,
     "EnemyGroupId": "",
     "DropTableId": "drop_stage_set_trial_light_fortress_monster_stage_1_sub_1"
   },
@@ -80954,8 +81449,8 @@
     "SubStageIndex": 2,
     "EncounterType": "Boss",
     "EnemyLevel": 1,
-    "EnemyHpMultiplier": 0.936,
-    "EnemyAtkMultiplier": 0.84,
+    "EnemyHpMultiplier": 0.84,
+    "EnemyAtkMultiplier": 0.72,
     "EnemyGroupId": "",
     "DropTableId": "drop_stage_set_trial_light_fortress_boss_stage_1_sub_2"
   },
@@ -80965,8 +81460,8 @@
     "SubStageIndex": 1,
     "EncounterType": "Monster",
     "EnemyLevel": 2,
-    "EnemyHpMultiplier": 0.984,
-    "EnemyAtkMultiplier": 0.888,
+    "EnemyHpMultiplier": 0.864,
+    "EnemyAtkMultiplier": 0.744,
     "EnemyGroupId": "",
     "DropTableId": "drop_stage_set_trial_light_fortress_monster_stage_2_sub_1"
   },
@@ -80976,8 +81471,8 @@
     "SubStageIndex": 2,
     "EncounterType": "Boss",
     "EnemyLevel": 2,
-    "EnemyHpMultiplier": 0.984,
-    "EnemyAtkMultiplier": 0.888,
+    "EnemyHpMultiplier": 0.864,
+    "EnemyAtkMultiplier": 0.744,
     "EnemyGroupId": "",
     "DropTableId": "drop_stage_set_trial_light_fortress_boss_stage_2_sub_2"
   },
@@ -80987,8 +81482,8 @@
     "SubStageIndex": 1,
     "EncounterType": "Monster",
     "EnemyLevel": 2,
-    "EnemyHpMultiplier": 1.032,
-    "EnemyAtkMultiplier": 0.936,
+    "EnemyHpMultiplier": 0.888,
+    "EnemyAtkMultiplier": 0.768,
     "EnemyGroupId": "",
     "DropTableId": "drop_stage_set_trial_light_fortress_monster_stage_3_sub_1"
   },
@@ -80998,8 +81493,8 @@
     "SubStageIndex": 2,
     "EncounterType": "Boss",
     "EnemyLevel": 2,
-    "EnemyHpMultiplier": 1.032,
-    "EnemyAtkMultiplier": 0.936,
+    "EnemyHpMultiplier": 0.888,
+    "EnemyAtkMultiplier": 0.768,
     "EnemyGroupId": "",
     "DropTableId": "drop_stage_set_trial_light_fortress_boss_stage_3_sub_2"
   },
@@ -81009,8 +81504,8 @@
     "SubStageIndex": 1,
     "EncounterType": "Monster",
     "EnemyLevel": 3,
-    "EnemyHpMultiplier": 1.08,
-    "EnemyAtkMultiplier": 0.984,
+    "EnemyHpMultiplier": 0.912,
+    "EnemyAtkMultiplier": 0.792,
     "EnemyGroupId": "",
     "DropTableId": "drop_stage_set_trial_light_fortress_monster_stage_4_sub_1"
   },
@@ -81020,8 +81515,8 @@
     "SubStageIndex": 2,
     "EncounterType": "Boss",
     "EnemyLevel": 3,
-    "EnemyHpMultiplier": 1.08,
-    "EnemyAtkMultiplier": 0.984,
+    "EnemyHpMultiplier": 0.912,
+    "EnemyAtkMultiplier": 0.792,
     "EnemyGroupId": "",
     "DropTableId": "drop_stage_set_trial_light_fortress_boss_stage_4_sub_2"
   },
@@ -81031,8 +81526,8 @@
     "SubStageIndex": 1,
     "EncounterType": "Monster",
     "EnemyLevel": 3,
-    "EnemyHpMultiplier": 1.128,
-    "EnemyAtkMultiplier": 1.032,
+    "EnemyHpMultiplier": 0.96,
+    "EnemyAtkMultiplier": 0.84,
     "EnemyGroupId": "",
     "DropTableId": "drop_stage_set_trial_light_fortress_monster_stage_5_sub_1"
   },
@@ -81040,12 +81535,23 @@
     "StageSetId": "stage_set_trial_light_fortress",
     "StageId": 5,
     "SubStageIndex": 2,
+    "EncounterType": "Elite",
+    "EnemyLevel": 3,
+    "EnemyHpMultiplier": 0.96,
+    "EnemyAtkMultiplier": 0.84,
+    "EnemyGroupId": "",
+    "DropTableId": "drop_stage_set_trial_light_fortress_elite_stage_5_sub_2"
+  },
+  {
+    "StageSetId": "stage_set_trial_light_fortress",
+    "StageId": 5,
+    "SubStageIndex": 3,
     "EncounterType": "Boss",
     "EnemyLevel": 3,
-    "EnemyHpMultiplier": 1.128,
-    "EnemyAtkMultiplier": 1.032,
+    "EnemyHpMultiplier": 0.96,
+    "EnemyAtkMultiplier": 0.84,
     "EnemyGroupId": "",
-    "DropTableId": "drop_stage_set_trial_light_fortress_boss_stage_5_sub_2"
+    "DropTableId": "drop_stage_set_trial_light_fortress_boss_stage_5_sub_3"
   },
   {
     "StageSetId": "stage_set_trial_light_fortress",
@@ -81053,8 +81559,8 @@
     "SubStageIndex": 1,
     "EncounterType": "Monster",
     "EnemyLevel": 4,
-    "EnemyHpMultiplier": 1.176,
-    "EnemyAtkMultiplier": 1.08,
+    "EnemyHpMultiplier": 1.008,
+    "EnemyAtkMultiplier": 0.888,
     "EnemyGroupId": "",
     "DropTableId": "drop_stage_set_trial_light_fortress_monster_stage_6_sub_1"
   },
@@ -81062,12 +81568,23 @@
     "StageSetId": "stage_set_trial_light_fortress",
     "StageId": 6,
     "SubStageIndex": 2,
+    "EncounterType": "Elite",
+    "EnemyLevel": 4,
+    "EnemyHpMultiplier": 1.008,
+    "EnemyAtkMultiplier": 0.888,
+    "EnemyGroupId": "",
+    "DropTableId": "drop_stage_set_trial_light_fortress_elite_stage_6_sub_2"
+  },
+  {
+    "StageSetId": "stage_set_trial_light_fortress",
+    "StageId": 6,
+    "SubStageIndex": 3,
     "EncounterType": "Boss",
     "EnemyLevel": 4,
-    "EnemyHpMultiplier": 1.176,
-    "EnemyAtkMultiplier": 1.08,
+    "EnemyHpMultiplier": 1.008,
+    "EnemyAtkMultiplier": 0.888,
     "EnemyGroupId": "",
-    "DropTableId": "drop_stage_set_trial_light_fortress_boss_stage_6_sub_2"
+    "DropTableId": "drop_stage_set_trial_light_fortress_boss_stage_6_sub_3"
   },
   {
     "StageSetId": "stage_set_trial_light_fortress",
@@ -81194,12 +81711,23 @@
     "StageSetId": "stage_set_trial_light_fortress",
     "StageId": 10,
     "SubStageIndex": 3,
+    "EncounterType": "Monster",
+    "EnemyLevel": 5,
+    "EnemyHpMultiplier": 1.368,
+    "EnemyAtkMultiplier": 1.272,
+    "EnemyGroupId": "",
+    "DropTableId": "drop_stage_set_trial_light_fortress_monster_stage_10_sub_3"
+  },
+  {
+    "StageSetId": "stage_set_trial_light_fortress",
+    "StageId": 10,
+    "SubStageIndex": 4,
     "EncounterType": "Boss",
     "EnemyLevel": 5,
     "EnemyHpMultiplier": 1.368,
     "EnemyAtkMultiplier": 1.272,
     "EnemyGroupId": "",
-    "DropTableId": "drop_stage_set_trial_light_fortress_boss_stage_10_sub_3"
+    "DropTableId": "drop_stage_set_trial_light_fortress_boss_stage_10_sub_4"
   },
   {
     "StageSetId": "stage_set_trial_light_fortress",
@@ -81227,12 +81755,23 @@
     "StageSetId": "stage_set_trial_light_fortress",
     "StageId": 11,
     "SubStageIndex": 3,
+    "EncounterType": "Monster",
+    "EnemyLevel": 6,
+    "EnemyHpMultiplier": 1.416,
+    "EnemyAtkMultiplier": 1.32,
+    "EnemyGroupId": "",
+    "DropTableId": "drop_stage_set_trial_light_fortress_monster_stage_11_sub_3"
+  },
+  {
+    "StageSetId": "stage_set_trial_light_fortress",
+    "StageId": 11,
+    "SubStageIndex": 4,
     "EncounterType": "Boss",
     "EnemyLevel": 6,
     "EnemyHpMultiplier": 1.416,
     "EnemyAtkMultiplier": 1.32,
     "EnemyGroupId": "",
-    "DropTableId": "drop_stage_set_trial_light_fortress_boss_stage_11_sub_3"
+    "DropTableId": "drop_stage_set_trial_light_fortress_boss_stage_11_sub_4"
   },
   {
     "StageSetId": "stage_set_trial_light_fortress",
@@ -81260,12 +81799,23 @@
     "StageSetId": "stage_set_trial_light_fortress",
     "StageId": 12,
     "SubStageIndex": 3,
+    "EncounterType": "Monster",
+    "EnemyLevel": 6,
+    "EnemyHpMultiplier": 1.464,
+    "EnemyAtkMultiplier": 1.368,
+    "EnemyGroupId": "",
+    "DropTableId": "drop_stage_set_trial_light_fortress_monster_stage_12_sub_3"
+  },
+  {
+    "StageSetId": "stage_set_trial_light_fortress",
+    "StageId": 12,
+    "SubStageIndex": 4,
     "EncounterType": "Boss",
     "EnemyLevel": 6,
     "EnemyHpMultiplier": 1.464,
     "EnemyAtkMultiplier": 1.368,
     "EnemyGroupId": "",
-    "DropTableId": "drop_stage_set_trial_light_fortress_boss_stage_12_sub_3"
+    "DropTableId": "drop_stage_set_trial_light_fortress_boss_stage_12_sub_4"
   },
   {
     "StageSetId": "stage_set_trial_light_fortress",
@@ -83385,8 +83935,8 @@
     "SubStageIndex": 1,
     "EncounterType": "Monster",
     "EnemyLevel": 1,
-    "EnemyHpMultiplier": 0.936,
-    "EnemyAtkMultiplier": 0.84,
+    "EnemyHpMultiplier": 0.84,
+    "EnemyAtkMultiplier": 0.72,
     "EnemyGroupId": "",
     "DropTableId": "drop_stage_set_trial_dark_necropolis_monster_stage_1_sub_1"
   },
@@ -83396,8 +83946,8 @@
     "SubStageIndex": 2,
     "EncounterType": "Boss",
     "EnemyLevel": 1,
-    "EnemyHpMultiplier": 0.936,
-    "EnemyAtkMultiplier": 0.84,
+    "EnemyHpMultiplier": 0.84,
+    "EnemyAtkMultiplier": 0.72,
     "EnemyGroupId": "",
     "DropTableId": "drop_stage_set_trial_dark_necropolis_boss_stage_1_sub_2"
   },
@@ -83407,8 +83957,8 @@
     "SubStageIndex": 1,
     "EncounterType": "Monster",
     "EnemyLevel": 2,
-    "EnemyHpMultiplier": 0.984,
-    "EnemyAtkMultiplier": 0.888,
+    "EnemyHpMultiplier": 0.864,
+    "EnemyAtkMultiplier": 0.744,
     "EnemyGroupId": "",
     "DropTableId": "drop_stage_set_trial_dark_necropolis_monster_stage_2_sub_1"
   },
@@ -83418,8 +83968,8 @@
     "SubStageIndex": 2,
     "EncounterType": "Boss",
     "EnemyLevel": 2,
-    "EnemyHpMultiplier": 0.984,
-    "EnemyAtkMultiplier": 0.888,
+    "EnemyHpMultiplier": 0.864,
+    "EnemyAtkMultiplier": 0.744,
     "EnemyGroupId": "",
     "DropTableId": "drop_stage_set_trial_dark_necropolis_boss_stage_2_sub_2"
   },
@@ -83429,8 +83979,8 @@
     "SubStageIndex": 1,
     "EncounterType": "Monster",
     "EnemyLevel": 2,
-    "EnemyHpMultiplier": 1.032,
-    "EnemyAtkMultiplier": 0.936,
+    "EnemyHpMultiplier": 0.888,
+    "EnemyAtkMultiplier": 0.768,
     "EnemyGroupId": "",
     "DropTableId": "drop_stage_set_trial_dark_necropolis_monster_stage_3_sub_1"
   },
@@ -83440,8 +83990,8 @@
     "SubStageIndex": 2,
     "EncounterType": "Boss",
     "EnemyLevel": 2,
-    "EnemyHpMultiplier": 1.032,
-    "EnemyAtkMultiplier": 0.936,
+    "EnemyHpMultiplier": 0.888,
+    "EnemyAtkMultiplier": 0.768,
     "EnemyGroupId": "",
     "DropTableId": "drop_stage_set_trial_dark_necropolis_boss_stage_3_sub_2"
   },
@@ -83451,8 +84001,8 @@
     "SubStageIndex": 1,
     "EncounterType": "Monster",
     "EnemyLevel": 3,
-    "EnemyHpMultiplier": 1.08,
-    "EnemyAtkMultiplier": 0.984,
+    "EnemyHpMultiplier": 0.912,
+    "EnemyAtkMultiplier": 0.792,
     "EnemyGroupId": "",
     "DropTableId": "drop_stage_set_trial_dark_necropolis_monster_stage_4_sub_1"
   },
@@ -83462,8 +84012,8 @@
     "SubStageIndex": 2,
     "EncounterType": "Boss",
     "EnemyLevel": 3,
-    "EnemyHpMultiplier": 1.08,
-    "EnemyAtkMultiplier": 0.984,
+    "EnemyHpMultiplier": 0.912,
+    "EnemyAtkMultiplier": 0.792,
     "EnemyGroupId": "",
     "DropTableId": "drop_stage_set_trial_dark_necropolis_boss_stage_4_sub_2"
   },
@@ -83473,8 +84023,8 @@
     "SubStageIndex": 1,
     "EncounterType": "Monster",
     "EnemyLevel": 3,
-    "EnemyHpMultiplier": 1.128,
-    "EnemyAtkMultiplier": 1.032,
+    "EnemyHpMultiplier": 0.96,
+    "EnemyAtkMultiplier": 0.84,
     "EnemyGroupId": "",
     "DropTableId": "drop_stage_set_trial_dark_necropolis_monster_stage_5_sub_1"
   },
@@ -83482,12 +84032,23 @@
     "StageSetId": "stage_set_trial_dark_necropolis",
     "StageId": 5,
     "SubStageIndex": 2,
+    "EncounterType": "Elite",
+    "EnemyLevel": 3,
+    "EnemyHpMultiplier": 0.96,
+    "EnemyAtkMultiplier": 0.84,
+    "EnemyGroupId": "",
+    "DropTableId": "drop_stage_set_trial_dark_necropolis_elite_stage_5_sub_2"
+  },
+  {
+    "StageSetId": "stage_set_trial_dark_necropolis",
+    "StageId": 5,
+    "SubStageIndex": 3,
     "EncounterType": "Boss",
     "EnemyLevel": 3,
-    "EnemyHpMultiplier": 1.128,
-    "EnemyAtkMultiplier": 1.032,
+    "EnemyHpMultiplier": 0.96,
+    "EnemyAtkMultiplier": 0.84,
     "EnemyGroupId": "",
-    "DropTableId": "drop_stage_set_trial_dark_necropolis_boss_stage_5_sub_2"
+    "DropTableId": "drop_stage_set_trial_dark_necropolis_boss_stage_5_sub_3"
   },
   {
     "StageSetId": "stage_set_trial_dark_necropolis",
@@ -83495,8 +84056,8 @@
     "SubStageIndex": 1,
     "EncounterType": "Monster",
     "EnemyLevel": 4,
-    "EnemyHpMultiplier": 1.176,
-    "EnemyAtkMultiplier": 1.08,
+    "EnemyHpMultiplier": 1.008,
+    "EnemyAtkMultiplier": 0.888,
     "EnemyGroupId": "",
     "DropTableId": "drop_stage_set_trial_dark_necropolis_monster_stage_6_sub_1"
   },
@@ -83504,12 +84065,23 @@
     "StageSetId": "stage_set_trial_dark_necropolis",
     "StageId": 6,
     "SubStageIndex": 2,
+    "EncounterType": "Elite",
+    "EnemyLevel": 4,
+    "EnemyHpMultiplier": 1.008,
+    "EnemyAtkMultiplier": 0.888,
+    "EnemyGroupId": "",
+    "DropTableId": "drop_stage_set_trial_dark_necropolis_elite_stage_6_sub_2"
+  },
+  {
+    "StageSetId": "stage_set_trial_dark_necropolis",
+    "StageId": 6,
+    "SubStageIndex": 3,
     "EncounterType": "Boss",
     "EnemyLevel": 4,
-    "EnemyHpMultiplier": 1.176,
-    "EnemyAtkMultiplier": 1.08,
+    "EnemyHpMultiplier": 1.008,
+    "EnemyAtkMultiplier": 0.888,
     "EnemyGroupId": "",
-    "DropTableId": "drop_stage_set_trial_dark_necropolis_boss_stage_6_sub_2"
+    "DropTableId": "drop_stage_set_trial_dark_necropolis_boss_stage_6_sub_3"
   },
   {
     "StageSetId": "stage_set_trial_dark_necropolis",
@@ -83636,12 +84208,23 @@
     "StageSetId": "stage_set_trial_dark_necropolis",
     "StageId": 10,
     "SubStageIndex": 3,
+    "EncounterType": "Monster",
+    "EnemyLevel": 5,
+    "EnemyHpMultiplier": 1.368,
+    "EnemyAtkMultiplier": 1.272,
+    "EnemyGroupId": "",
+    "DropTableId": "drop_stage_set_trial_dark_necropolis_monster_stage_10_sub_3"
+  },
+  {
+    "StageSetId": "stage_set_trial_dark_necropolis",
+    "StageId": 10,
+    "SubStageIndex": 4,
     "EncounterType": "Boss",
     "EnemyLevel": 5,
     "EnemyHpMultiplier": 1.368,
     "EnemyAtkMultiplier": 1.272,
     "EnemyGroupId": "",
-    "DropTableId": "drop_stage_set_trial_dark_necropolis_boss_stage_10_sub_3"
+    "DropTableId": "drop_stage_set_trial_dark_necropolis_boss_stage_10_sub_4"
   },
   {
     "StageSetId": "stage_set_trial_dark_necropolis",
@@ -83669,12 +84252,23 @@
     "StageSetId": "stage_set_trial_dark_necropolis",
     "StageId": 11,
     "SubStageIndex": 3,
+    "EncounterType": "Monster",
+    "EnemyLevel": 6,
+    "EnemyHpMultiplier": 1.416,
+    "EnemyAtkMultiplier": 1.32,
+    "EnemyGroupId": "",
+    "DropTableId": "drop_stage_set_trial_dark_necropolis_monster_stage_11_sub_3"
+  },
+  {
+    "StageSetId": "stage_set_trial_dark_necropolis",
+    "StageId": 11,
+    "SubStageIndex": 4,
     "EncounterType": "Boss",
     "EnemyLevel": 6,
     "EnemyHpMultiplier": 1.416,
     "EnemyAtkMultiplier": 1.32,
     "EnemyGroupId": "",
-    "DropTableId": "drop_stage_set_trial_dark_necropolis_boss_stage_11_sub_3"
+    "DropTableId": "drop_stage_set_trial_dark_necropolis_boss_stage_11_sub_4"
   },
   {
     "StageSetId": "stage_set_trial_dark_necropolis",
@@ -83702,12 +84296,23 @@
     "StageSetId": "stage_set_trial_dark_necropolis",
     "StageId": 12,
     "SubStageIndex": 3,
+    "EncounterType": "Monster",
+    "EnemyLevel": 6,
+    "EnemyHpMultiplier": 1.464,
+    "EnemyAtkMultiplier": 1.368,
+    "EnemyGroupId": "",
+    "DropTableId": "drop_stage_set_trial_dark_necropolis_monster_stage_12_sub_3"
+  },
+  {
+    "StageSetId": "stage_set_trial_dark_necropolis",
+    "StageId": 12,
+    "SubStageIndex": 4,
     "EncounterType": "Boss",
     "EnemyLevel": 6,
     "EnemyHpMultiplier": 1.464,
     "EnemyAtkMultiplier": 1.368,
     "EnemyGroupId": "",
-    "DropTableId": "drop_stage_set_trial_dark_necropolis_boss_stage_12_sub_3"
+    "DropTableId": "drop_stage_set_trial_dark_necropolis_boss_stage_12_sub_4"
   },
   {
     "StageSetId": "stage_set_trial_dark_necropolis",

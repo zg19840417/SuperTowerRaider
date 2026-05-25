@@ -252,8 +252,20 @@
     "StageMax": 5
   },
   {
-    "DropTableId": "drop_stage_set_origin_boss_stage_5_sub_2",
-    "DropItemId": "boss_stage_5_sub_2_diamond",
+    "DropTableId": "drop_stage_set_origin_elite_stage_5_sub_2",
+    "DropItemId": "elite_stage_5_sub_2_diamond",
+    "DropType": "Currency",
+    "RefId": "Diamond",
+    "Weight": 50,
+    "MinCount": 1,
+    "MaxCount": 3,
+    "QualityId": "",
+    "StageMin": 5,
+    "StageMax": 5
+  },
+  {
+    "DropTableId": "drop_stage_set_origin_boss_stage_5_sub_3",
+    "DropItemId": "boss_stage_5_sub_3_diamond",
     "DropType": "Currency",
     "RefId": "Diamond",
     "Weight": 1000,
@@ -264,8 +276,8 @@
     "StageMax": 5
   },
   {
-    "DropTableId": "drop_stage_set_origin_boss_stage_5_sub_2",
-    "DropItemId": "boss_stage_5_sub_2_permanent_reputation_item",
+    "DropTableId": "drop_stage_set_origin_boss_stage_5_sub_3",
+    "DropItemId": "boss_stage_5_sub_3_permanent_reputation_item",
     "DropType": "ReputationItem",
     "RefId": "PermanentReputation",
     "Weight": 1000,
@@ -276,8 +288,8 @@
     "StageMax": 5
   },
   {
-    "DropTableId": "drop_stage_set_origin_boss_stage_5_sub_2",
-    "DropItemId": "boss_stage_5_sub_2_book_defense_t1_bottom_green",
+    "DropTableId": "drop_stage_set_origin_boss_stage_5_sub_3",
+    "DropItemId": "boss_stage_5_sub_3_book_defense_t1_bottom_green",
     "DropType": "InscriptionBook",
     "RefId": "book_defense_t1_bottom_green",
     "Weight": 500,
@@ -288,8 +300,8 @@
     "StageMax": 5
   },
   {
-    "DropTableId": "drop_stage_set_origin_boss_stage_5_sub_2",
-    "DropItemId": "boss_stage_5_sub_2_book_defense_t1_shoes_green",
+    "DropTableId": "drop_stage_set_origin_boss_stage_5_sub_3",
+    "DropItemId": "boss_stage_5_sub_3_book_defense_t1_shoes_green",
     "DropType": "InscriptionBook",
     "RefId": "book_defense_t1_shoes_green",
     "Weight": 500,
@@ -312,8 +324,20 @@
     "StageMax": 6
   },
   {
-    "DropTableId": "drop_stage_set_origin_boss_stage_6_sub_2",
-    "DropItemId": "boss_stage_6_sub_2_diamond",
+    "DropTableId": "drop_stage_set_origin_elite_stage_6_sub_2",
+    "DropItemId": "elite_stage_6_sub_2_diamond",
+    "DropType": "Currency",
+    "RefId": "Diamond",
+    "Weight": 50,
+    "MinCount": 1,
+    "MaxCount": 3,
+    "QualityId": "",
+    "StageMin": 6,
+    "StageMax": 6
+  },
+  {
+    "DropTableId": "drop_stage_set_origin_boss_stage_6_sub_3",
+    "DropItemId": "boss_stage_6_sub_3_diamond",
     "DropType": "Currency",
     "RefId": "Diamond",
     "Weight": 1000,
@@ -324,8 +348,8 @@
     "StageMax": 6
   },
   {
-    "DropTableId": "drop_stage_set_origin_boss_stage_6_sub_2",
-    "DropItemId": "boss_stage_6_sub_2_permanent_reputation_item",
+    "DropTableId": "drop_stage_set_origin_boss_stage_6_sub_3",
+    "DropItemId": "boss_stage_6_sub_3_permanent_reputation_item",
     "DropType": "ReputationItem",
     "RefId": "PermanentReputation",
     "Weight": 1000,
@@ -336,8 +360,8 @@
     "StageMax": 6
   },
   {
-    "DropTableId": "drop_stage_set_origin_boss_stage_6_sub_2",
-    "DropItemId": "boss_stage_6_sub_2_book_attack_t1_weapon_green",
+    "DropTableId": "drop_stage_set_origin_boss_stage_6_sub_3",
+    "DropItemId": "boss_stage_6_sub_3_book_attack_t1_weapon_green",
     "DropType": "InscriptionBook",
     "RefId": "book_attack_t1_weapon_green",
     "Weight": 500,
@@ -348,8 +372,8 @@
     "StageMax": 6
   },
   {
-    "DropTableId": "drop_stage_set_origin_boss_stage_6_sub_2",
-    "DropItemId": "boss_stage_6_sub_2_book_attack_t1_top_green",
+    "DropTableId": "drop_stage_set_origin_boss_stage_6_sub_3",
+    "DropItemId": "boss_stage_6_sub_3_book_attack_t1_top_green",
     "DropType": "InscriptionBook",
     "RefId": "book_attack_t1_top_green",
     "Weight": 500,
@@ -564,8 +588,20 @@
     "StageMax": 10
   },
   {
-    "DropTableId": "drop_stage_set_origin_boss_stage_10_sub_3",
-    "DropItemId": "boss_stage_10_sub_3_diamond",
+    "DropTableId": "drop_stage_set_origin_monster_stage_10_sub_3",
+    "DropItemId": "monster_stage_10_sub_3_gold",
+    "DropType": "Currency",
+    "RefId": "Gold",
+    "Weight": 1000,
+    "MinCount": 0,
+    "MaxCount": 0,
+    "QualityId": "",
+    "StageMin": 10,
+    "StageMax": 10
+  },
+  {
+    "DropTableId": "drop_stage_set_origin_boss_stage_10_sub_4",
+    "DropItemId": "boss_stage_10_sub_4_diamond",
     "DropType": "Currency",
     "RefId": "Diamond",
     "Weight": 1000,
@@ -576,8 +612,8 @@
     "StageMax": 10
   },
   {
-    "DropTableId": "drop_stage_set_origin_boss_stage_10_sub_3",
-    "DropItemId": "boss_stage_10_sub_3_permanent_reputation_item",
+    "DropTableId": "drop_stage_set_origin_boss_stage_10_sub_4",
+    "DropItemId": "boss_stage_10_sub_4_permanent_reputation_item",
     "DropType": "ReputationItem",
     "RefId": "PermanentReputation",
     "Weight": 1000,
@@ -588,8 +624,8 @@
     "StageMax": 10
   },
   {
-    "DropTableId": "drop_stage_set_origin_boss_stage_10_sub_3",
-    "DropItemId": "boss_stage_10_sub_3_book_attack_t1_shoes_green",
+    "DropTableId": "drop_stage_set_origin_boss_stage_10_sub_4",
+    "DropItemId": "boss_stage_10_sub_4_book_attack_t1_shoes_green",
     "DropType": "InscriptionBook",
     "RefId": "book_attack_t1_shoes_green",
     "Weight": 1000,
@@ -624,8 +660,20 @@
     "StageMax": 11
   },
   {
-    "DropTableId": "drop_stage_set_origin_boss_stage_11_sub_3",
-    "DropItemId": "boss_stage_11_sub_3_diamond",
+    "DropTableId": "drop_stage_set_origin_monster_stage_11_sub_3",
+    "DropItemId": "monster_stage_11_sub_3_gold",
+    "DropType": "Currency",
+    "RefId": "Gold",
+    "Weight": 1000,
+    "MinCount": 0,
+    "MaxCount": 0,
+    "QualityId": "",
+    "StageMin": 11,
+    "StageMax": 11
+  },
+  {
+    "DropTableId": "drop_stage_set_origin_boss_stage_11_sub_4",
+    "DropItemId": "boss_stage_11_sub_4_diamond",
     "DropType": "Currency",
     "RefId": "Diamond",
     "Weight": 1000,
@@ -636,8 +684,8 @@
     "StageMax": 11
   },
   {
-    "DropTableId": "drop_stage_set_origin_boss_stage_11_sub_3",
-    "DropItemId": "boss_stage_11_sub_3_permanent_reputation_item",
+    "DropTableId": "drop_stage_set_origin_boss_stage_11_sub_4",
+    "DropItemId": "boss_stage_11_sub_4_permanent_reputation_item",
     "DropType": "ReputationItem",
     "RefId": "PermanentReputation",
     "Weight": 1000,
@@ -648,8 +696,8 @@
     "StageMax": 11
   },
   {
-    "DropTableId": "drop_stage_set_origin_boss_stage_11_sub_3",
-    "DropItemId": "boss_stage_11_sub_3_book_defense_t1_hands_green",
+    "DropTableId": "drop_stage_set_origin_boss_stage_11_sub_4",
+    "DropItemId": "boss_stage_11_sub_4_book_defense_t1_hands_green",
     "DropType": "InscriptionBook",
     "RefId": "book_defense_t1_hands_green",
     "Weight": 1000,
@@ -684,8 +732,20 @@
     "StageMax": 12
   },
   {
-    "DropTableId": "drop_stage_set_origin_boss_stage_12_sub_3",
-    "DropItemId": "boss_stage_12_sub_3_diamond",
+    "DropTableId": "drop_stage_set_origin_monster_stage_12_sub_3",
+    "DropItemId": "monster_stage_12_sub_3_gold",
+    "DropType": "Currency",
+    "RefId": "Gold",
+    "Weight": 1000,
+    "MinCount": 0,
+    "MaxCount": 0,
+    "QualityId": "",
+    "StageMin": 12,
+    "StageMax": 12
+  },
+  {
+    "DropTableId": "drop_stage_set_origin_boss_stage_12_sub_4",
+    "DropItemId": "boss_stage_12_sub_4_diamond",
     "DropType": "Currency",
     "RefId": "Diamond",
     "Weight": 1000,
@@ -696,8 +756,8 @@
     "StageMax": 12
   },
   {
-    "DropTableId": "drop_stage_set_origin_boss_stage_12_sub_3",
-    "DropItemId": "boss_stage_12_sub_3_permanent_reputation_item",
+    "DropTableId": "drop_stage_set_origin_boss_stage_12_sub_4",
+    "DropItemId": "boss_stage_12_sub_4_permanent_reputation_item",
     "DropType": "ReputationItem",
     "RefId": "PermanentReputation",
     "Weight": 1000,
@@ -708,8 +768,8 @@
     "StageMax": 12
   },
   {
-    "DropTableId": "drop_stage_set_origin_boss_stage_12_sub_3",
-    "DropItemId": "boss_stage_12_sub_3_book_defense_t1_accessory_green",
+    "DropTableId": "drop_stage_set_origin_boss_stage_12_sub_4",
+    "DropItemId": "boss_stage_12_sub_4_book_defense_t1_accessory_green",
     "DropType": "InscriptionBook",
     "RefId": "book_defense_t1_accessory_green",
     "Weight": 1000,

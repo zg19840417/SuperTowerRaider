@@ -25,12 +25,12 @@ ELEMENT_TOWER_MAX_STAGE = 300
 LEVEL_ONE_TOTAL_ATTRIBUTE_POINTS = 230.0
 TOWER_MIN_ENEMY_POWER_MULTIPLIER = 0.5
 TOWER_EARLY_ENEMY_POWER_MULTIPLIERS = {
-    1: (0.78, 0.70),
-    2: (0.82, 0.74),
-    3: (0.86, 0.78),
-    4: (0.90, 0.82),
-    5: (0.94, 0.86),
-    6: (0.98, 0.90),
+    1: (0.70, 0.60),
+    2: (0.72, 0.62),
+    3: (0.74, 0.64),
+    4: (0.76, 0.66),
+    5: (0.80, 0.70),
+    6: (0.84, 0.74),
     7: (1.02, 0.94),
     8: (1.06, 0.98),
     9: (1.10, 1.02),
@@ -1696,9 +1696,11 @@ def expected_skill_levels_for_level(level):
 def expected_player_member_count_for_stage(stage):
     if stage <= 1:
         return 2
-    if stage == 2:
+    if stage <= 2:
+        return 2
+    if stage <= 4:
         return 3
-    if stage == 3:
+    if stage <= 6:
         return 4
     return 5
 
@@ -7738,6 +7740,15 @@ def main():
                 "家族战斗开场泡泡",
             ])
 
+    def round_upgrade_gold_cost(value):
+        if value < 1000:
+            step = 10
+        elif value < 10000:
+            step = 100
+        else:
+            step = 1000
+        return int((value + step / 2) // step * step)
+
     total_exp = 0
     for level in range(1, MAX_CHARACTER_LEVEL + 1):
         if level == MAX_CHARACTER_LEVEL or (level + 1) % 10 == 0:
@@ -7747,7 +7758,8 @@ def main():
             gained_attribute_points = LEVEL_ONE_TOTAL_ATTRIBUTE_POINTS * (
                 level_growth_multiplier(level + 1) - level_growth_multiplier(level)
             )
-            exp_to_next = max(0, int(round(gained_attribute_points * 10 * (level + 9))))
+            raw_exp_to_next = max(0, int(round(gained_attribute_points * 10 * (level + 9))))
+            exp_to_next = round_upgrade_gold_cost(raw_exp_to_next)
             exp_comment = "升级金币"
         sheets["CharacterExp"].append([level, exp_to_next, total_exp, exp_comment])
         total_exp += exp_to_next
@@ -7892,14 +7904,14 @@ def main():
         2: {"count": 2, "levels": main_tower_enemy_levels(2)},
         3: {"count": 2, "levels": main_tower_enemy_levels(3)},
         4: {"count": 2, "levels": main_tower_enemy_levels(4)},
-        5: {"count": 2, "levels": main_tower_enemy_levels(5)},
-        6: {"count": 2, "levels": main_tower_enemy_levels(6)},
+        5: {"count": 3, "levels": main_tower_enemy_levels(5)},
+        6: {"count": 3, "levels": main_tower_enemy_levels(6)},
         7: {"count": 3, "levels": main_tower_enemy_levels(7)},
         8: {"count": 3, "levels": main_tower_enemy_levels(8)},
         9: {"count": 3, "levels": main_tower_enemy_levels(9)},
-        10: {"count": 3, "levels": main_tower_enemy_levels(10)},
-        11: {"count": 3, "levels": main_tower_enemy_levels(11)},
-        12: {"count": 3, "levels": main_tower_enemy_levels(12)},
+        10: {"count": 4, "levels": main_tower_enemy_levels(10)},
+        11: {"count": 4, "levels": main_tower_enemy_levels(11)},
+        12: {"count": 4, "levels": main_tower_enemy_levels(12)},
         13: {"count": 4, "levels": main_tower_enemy_levels(13)},
         14: {"count": 4, "levels": main_tower_enemy_levels(14)},
     }

@@ -39,6 +39,7 @@ namespace SuperTower.Runtime.Smoke
             RunCase(result, "Boss encounter shape", RequireBossEncounterShape);
             RunCase(result, "Tutorial reward characters and battle tags", TestTutorialMilestones);
             RunCase(result, "Starter equipment drops satisfy tutorial", TestStarterEquipmentDropsSatisfyTutorial);
+            RunCase(result, "Forced tutorial stages are always winnable", TestForcedTutorialStagesAreWinnable);
             RunCase(result, "声望与金币培养", TestLegionReputationAndTraining);
             RunCase(result, "Character level growth increases HP and ATK", TestCharacterLevelGrowthIncreasesHpAndAtk);
             RunCase(result, "鍏冪礌鍏嬪埗浼ゅ", TestElementDamageMultiplier);
@@ -77,7 +78,7 @@ namespace SuperTower.Runtime.Smoke
             var runtime = CreateRuntime();
             var state = runtime.StartNewGame();
             Require(runtime.State.Characters.Count == 2, "初始小人数量应为 2");
-            Require(runtime.State.Gold == 1000, "初始金币应为 1000");
+            Require(runtime.State.Gold == 2000, "初始金币应为 2000");
             Require(runtime.State.CurrentStage == 1, "鍒濆濉斿眰搴斾负 1");
             Require(runtime.State.LegionReputation == 1, "初始永久声望应为 1");
             foreach (var character in runtime.State.Characters)
@@ -517,6 +518,160 @@ namespace SuperTower.Runtime.Smoke
             }
         }
 
+        private void TestForcedTutorialStagesAreWinnable()
+        {
+            var runtime = CreateRuntime();
+            var state = runtime.StartNewGame();
+
+            for (var stage = 1; stage <= 6; stage++)
+            {
+                ApplyForcedTutorialPreparation(runtime, stage);
+                var plan = runtime.TowerProgress.CreateStageRunPlan(state);
+                Require(plan.Success, "第 " + stage + " 层强制新手引导战斗流程应可通关：" + plan.StopReason);
+                foreach (var record in plan.Records)
+                {
+                    Require(record.Battle != null, "第 " + stage + " 层应生成战斗记录");
+                    Require(record.Battle.Status == BattleResultStatus.PlayerWin, "第 " + stage + " 层第 " + record.SubStageIndex + " 小关不应战败");
+                }
+
+                ClearTowerStage(runtime, stage);
+                if (stage < 6)
+                {
+                    Require(runtime.AdvanceTowerStage(), "第 " + stage + " 层强制教程胜利后应能进入下一层");
+                }
+            }
+        }
+
+        private static void ApplyForcedTutorialPreparation(GameRuntimeFacade runtime, int stage)
+        {
+            var state = runtime.State;
+            state.CurrentStage = stage;
+            state.StageProgress = 0;
+            state.TowerNextStageReady = false;
+            state.BattleCarryovers.Clear();
+
+            if (stage >= 2)
+            {
+                PrepareTutorialCharacter(runtime, "char_sw_wind_vagabond", 5, new[] { "book_defense_t1_weapon_green", "book_defense_t1_top_green" });
+            }
+
+            if (stage >= 3)
+            {
+                EnsureTutorialCharacter(runtime, "char_sw_water_howl");
+                PrepareTutorialCharacter(runtime, "char_sw_water_howl", 5, new[] { "book_support_t1_weapon_green", "book_support_t1_top_green" });
+            }
+
+            if (stage >= 4)
+            {
+                PrepareTutorialCharacter(runtime, "char_sw_fire_hellhound", 5, new[] { "book_attack_t1_weapon_green", "book_attack_t1_top_green" });
+            }
+
+            if (stage >= 5)
+            {
+                EnsureTutorialCharacter(runtime, "char_sw_fire_warbear");
+                PrepareTutorialCharacter(runtime, "char_sw_fire_warbear", 5, new[] { "book_defense_t1_weapon_green", "book_defense_t1_top_green" });
+            }
+
+            if (stage >= 6)
+            {
+                PrepareTutorialCharacter(runtime, "char_sw_wind_vagabond", 9, new[] { "book_defense_t1_bottom_green", "book_defense_t1_shoes_green" });
+            }
+        }
+
+        private static CharacterInstance EnsureTutorialCharacter(GameRuntimeFacade runtime, string modelId)
+        {
+            var state = runtime.State;
+            var character = state.Characters.Find(item => item.ModelId == modelId);
+            if (character != null)
+            {
+                return character;
+            }
+
+            var factory = new CharacterInstanceFactory(runtime.Store, 1001 + state.Characters.Count);
+            character = factory.CreateFromModel(modelId, 1);
+            character.TeamSlot = state.Characters.Count + 1;
+            character.Row = "Back";
+            character.Column = Math.Min(3, state.Characters.Count + 1);
+            state.Characters.Add(character);
+            state.NextCharacterInstanceIndex = Math.Max(state.NextCharacterInstanceIndex, state.Characters.Count);
+            return character;
+        }
+
+        private static void PrepareTutorialCharacter(GameRuntimeFacade runtime, string modelId, int targetLevel, string[] equipmentTemplateIds)
+        {
+            var character = EnsureTutorialCharacter(runtime, modelId);
+            while (character.Level < targetLevel)
+            {
+                var materialCost = runtime.Training.GetUpgradeMaterialCost(character.Level);
+                if (materialCost > 0)
+                {
+                    AddStackableItem(runtime.State, runtime.Training.GetElementMaterialItemId(character.Element), materialCost);
+                }
+                else
+                {
+                    runtime.State.Gold += runtime.Training.GetUpgradeGoldCost(character.Level);
+                }
+
+                var train = runtime.TrainCharacter(character.InstanceId);
+                Require(train.Success, "教程角色应能升级到目标等级：" + modelId + " Lv." + targetLevel);
+            }
+
+            if (equipmentTemplateIds == null)
+            {
+                return;
+            }
+
+            foreach (var templateId in equipmentTemplateIds)
+            {
+                if (HasEquippedInscription(character, templateId))
+                {
+                    continue;
+                }
+
+                Require(runtime.Store.InscriptionBookById.TryGetValue(templateId, out var template), "缺少教程装备模板：" + templateId);
+                var inscription = runtime.Inventory.CreateInscriptionInstance(runtime.State, template);
+                runtime.State.Inscriptions.Add(inscription);
+                var equip = runtime.UseInscriptionInSlot(inscription.InstanceId, character.InstanceId, template.SlotNumber);
+                Require(equip.Success, "教程装备应能穿戴：" + templateId);
+            }
+        }
+
+        private static bool HasEquippedInscription(CharacterInstance character, string templateId)
+        {
+            if (character == null || character.InscriptionSlots == null)
+            {
+                return false;
+            }
+
+            foreach (var slot in character.InscriptionSlots)
+            {
+                if (slot != null && slot.TemplateId == templateId)
+                {
+                    return true;
+                }
+            }
+
+            return false;
+        }
+
+        private static void AddStackableItem(PlayerRuntimeState state, string itemId, int count)
+        {
+            if (state == null || string.IsNullOrWhiteSpace(itemId) || count <= 0)
+            {
+                return;
+            }
+
+            state.StackableItems = state.StackableItems ?? new List<StackableItemState>();
+            var item = state.StackableItems.Find(entry => entry != null && entry.ItemId == itemId);
+            if (item == null)
+            {
+                state.StackableItems.Add(new StackableItemState { ItemId = itemId, Count = count });
+                return;
+            }
+
+            item.Count += count;
+        }
+
         private void RequireFindEliteEncounter()
         {
             var player = CreateBattleTestCharacter("encounter_player", "Defense", "Water", 1000, 100, 100);
@@ -533,8 +688,9 @@ namespace SuperTower.Runtime.Smoke
                 Require(setup.EncounterType == "Monster", "精英单位仍属于小怪战斗");
                 Require(GetEnemyUnitBudget(setup.Enemies) == 5, "含精英的小怪战仍应保持 5 单位预算");
                 Require(elite.Element == "Light" || elite.Element == "Dark", "精英怪应来自光/暗元素");
-                Require(Math.Abs(elite.HpStatMultiplier - 1.96f) <= 0.001f, "精英生命修正应为 2倍身份倍率乘第 6 层小关系数");
-                Require(Math.Abs(elite.AtkStatMultiplier - 1.35f) <= 0.001f, "精英攻击修正应为 1.5倍身份倍率乘第 6 层小关系数");
+                RequireTryGetDefaultTowerSubStage(6, 2, out var stageSixEliteSubStage);
+                Require(Math.Abs(elite.HpStatMultiplier - stageSixEliteSubStage.EnemyHpMultiplier * 2f) <= 0.001f, "精英生命修正应为 2倍身份倍率乘第 6 层小关系数");
+                Require(Math.Abs(elite.AtkStatMultiplier - stageSixEliteSubStage.EnemyAtkMultiplier * 1.5f) <= 0.001f, "精英攻击修正应为 1.5倍身份倍率乘第 6 层小关系数");
                 Require(Math.Abs(elite.DefStatMultiplier - 1f) <= 0.001f, "精英历史防御倍率兼容字段应保持默认值");
                 Require(Math.Abs(elite.SpdStatMultiplier - 1f) <= 0.001f, "精英速度不应额外修正");
                 foreach (var enemy in setup.Enemies)
@@ -614,13 +770,20 @@ namespace SuperTower.Runtime.Smoke
             }
 
             var stageSix = factory.CreateBossBattle(6, new System.Collections.Generic.List<CharacterInstance> { player });
+            RequireTryGetDefaultTowerSubStage(6, 2, out var stageSixBossSubStage);
             Require(stageSix.Enemies.Count == 3, "第 6 层 BOSS 战也应生成 1 个首领 + 2 个小怪");
-            Require(Math.Abs(stageSix.Enemies[0].HpStatMultiplier - 2.45f) <= 0.001f, "第 6 层首领生命应使用完整 2.5倍身份倍率乘第 6 层小关系数");
-            Require(Math.Abs(stageSix.Enemies[0].AtkStatMultiplier - 1.575f) <= 0.001f, "第 6 层首领攻击应使用 1.75倍身份倍率乘第 6 层小关系数");
+            Require(Math.Abs(stageSix.Enemies[0].HpStatMultiplier - stageSixBossSubStage.EnemyHpMultiplier * 2.5f) <= 0.001f, "第 6 层首领生命应使用完整 2.5倍身份倍率乘第 6 层小关系数");
+            Require(Math.Abs(stageSix.Enemies[0].AtkStatMultiplier - stageSixBossSubStage.EnemyAtkMultiplier * 1.75f) <= 0.001f, "第 6 层首领攻击应使用 1.75倍身份倍率乘第 6 层小关系数");
             Require(Math.Abs(stageSix.Enemies[0].DefStatMultiplier - 1f) <= 0.001f, "第 6 层首领历史防御倍率兼容字段应保持默认值");
-            Require(Math.Abs(stageSix.Enemies[1].HpStatMultiplier - 0.98f) <= 0.001f, "第 6 层 BOSS 战随从应为 1倍身份倍率乘第 6 层小关系数");
-            Require(Math.Abs(stageSix.Enemies[2].AtkStatMultiplier - 0.90f) <= 0.001f, "第 6 层 BOSS 战随从应为 1倍身份倍率乘第 6 层小关系数");
+            Require(Math.Abs(stageSix.Enemies[1].HpStatMultiplier - stageSixBossSubStage.EnemyHpMultiplier) <= 0.001f, "第 6 层 BOSS 战随从应为 1倍身份倍率乘第 6 层小关系数");
+            Require(Math.Abs(stageSix.Enemies[2].AtkStatMultiplier - stageSixBossSubStage.EnemyAtkMultiplier) <= 0.001f, "第 6 层 BOSS 战随从应为 1倍身份倍率乘第 6 层小关系数");
             Require(Math.Abs(stageSix.Enemies[1].DefStatMultiplier - 1f) <= 0.001f, "第 6 层 BOSS 战随从历史防御倍率兼容字段应保持默认值");
+        }
+
+        private void RequireTryGetDefaultTowerSubStage(int stageId, int subStageIndex, out TowerSubStageRecord record)
+        {
+            var key = stageId + ":" + subStageIndex;
+            Require(store.TowerSubStageByKey.TryGetValue(key, out record), "缺少起始塔小关配置：" + key);
         }
 
         private static int GetEnemyUnitBudget(System.Collections.Generic.List<CharacterInstance> enemies)

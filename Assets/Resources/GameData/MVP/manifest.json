@@ -92,7 +92,7 @@
   {
     "sheet": "TowerSubStage",
     "file": "tower_sub_stage.json",
-    "rows": 7802
+    "rows": 7857
   },
   {
     "sheet": "TowerBossCharacterReward",
@@ -117,7 +117,7 @@
   {
     "sheet": "DropTable",
     "file": "drop_table.json",
-    "rows": 7138
+    "rows": 7143
   },
   {
     "sheet": "InitialPlayerData",

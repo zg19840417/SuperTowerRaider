@@ -39,7 +39,7 @@
     "StageSetId": "stage_set_origin",
     "StageId": 5,
     "NameTextId": "TXT_STAGE_5_NAME",
-    "ProgressRequired": 2,
+    "ProgressRequired": 3,
     "EnemyPoolId": "pool_stage_set_origin",
     "BossGroupId": "boss_stage_set_origin_stage_5",
     "RoundLimit": 18
@@ -48,7 +48,7 @@
     "StageSetId": "stage_set_origin",
     "StageId": 6,
     "NameTextId": "TXT_STAGE_6_NAME",
-    "ProgressRequired": 2,
+    "ProgressRequired": 3,
     "EnemyPoolId": "pool_stage_set_origin",
     "BossGroupId": "boss_stage_set_origin_stage_6",
     "RoundLimit": 18
@@ -84,7 +84,7 @@
     "StageSetId": "stage_set_origin",
     "StageId": 10,
     "NameTextId": "TXT_STAGE_10_NAME",
-    "ProgressRequired": 3,
+    "ProgressRequired": 4,
     "EnemyPoolId": "pool_stage_set_origin",
     "BossGroupId": "boss_stage_set_origin_stage_10",
     "RoundLimit": 18
@@ -93,7 +93,7 @@
     "StageSetId": "stage_set_origin",
     "StageId": 11,
     "NameTextId": "TXT_STAGE_11_NAME",
-    "ProgressRequired": 3,
+    "ProgressRequired": 4,
     "EnemyPoolId": "pool_stage_set_origin",
     "BossGroupId": "boss_stage_set_origin_stage_11",
     "RoundLimit": 18
@@ -102,7 +102,7 @@
     "StageSetId": "stage_set_origin",
     "StageId": 12,
     "NameTextId": "TXT_STAGE_12_NAME",
-    "ProgressRequired": 3,
+    "ProgressRequired": 4,
     "EnemyPoolId": "pool_stage_set_origin",
     "BossGroupId": "boss_stage_set_origin_stage_12",
     "RoundLimit": 18
@@ -1839,7 +1839,7 @@
     "StageSetId": "stage_set_element_water",
     "StageId": 5,
     "NameTextId": "TXT_STAGE_SET_ELEMENT_WATER_STAGE_5_NAME",
-    "ProgressRequired": 2,
+    "ProgressRequired": 3,
     "EnemyPoolId": "pool_stage_set_element_water",
     "BossGroupId": "boss_stage_set_element_water_stage_5",
     "RoundLimit": 18
@@ -1848,7 +1848,7 @@
     "StageSetId": "stage_set_element_water",
     "StageId": 6,
     "NameTextId": "TXT_STAGE_SET_ELEMENT_WATER_STAGE_6_NAME",
-    "ProgressRequired": 2,
+    "ProgressRequired": 3,
     "EnemyPoolId": "pool_stage_set_element_water",
     "BossGroupId": "boss_stage_set_element_water_stage_6",
     "RoundLimit": 18
@@ -1884,7 +1884,7 @@
     "StageSetId": "stage_set_element_water",
     "StageId": 10,
     "NameTextId": "TXT_STAGE_SET_ELEMENT_WATER_STAGE_10_NAME",
-    "ProgressRequired": 3,
+    "ProgressRequired": 4,
     "EnemyPoolId": "pool_stage_set_element_water",
     "BossGroupId": "boss_stage_set_element_water_stage_10",
     "RoundLimit": 18
@@ -1893,7 +1893,7 @@
     "StageSetId": "stage_set_element_water",
     "StageId": 11,
     "NameTextId": "TXT_STAGE_SET_ELEMENT_WATER_STAGE_11_NAME",
-    "ProgressRequired": 3,
+    "ProgressRequired": 4,
     "EnemyPoolId": "pool_stage_set_element_water",
     "BossGroupId": "boss_stage_set_element_water_stage_11",
     "RoundLimit": 18
@@ -1902,7 +1902,7 @@
     "StageSetId": "stage_set_element_water",
     "StageId": 12,
     "NameTextId": "TXT_STAGE_SET_ELEMENT_WATER_STAGE_12_NAME",
-    "ProgressRequired": 3,
+    "ProgressRequired": 4,
     "EnemyPoolId": "pool_stage_set_element_water",
     "BossGroupId": "boss_stage_set_element_water_stage_12",
     "RoundLimit": 18
@@ -4539,7 +4539,7 @@
     "StageSetId": "stage_set_element_fire",
     "StageId": 5,
     "NameTextId": "TXT_STAGE_SET_ELEMENT_FIRE_STAGE_5_NAME",
-    "ProgressRequired": 2,
+    "ProgressRequired": 3,
     "EnemyPoolId": "pool_stage_set_element_fire",
     "BossGroupId": "boss_stage_set_element_fire_stage_5",
     "RoundLimit": 18
@@ -4548,7 +4548,7 @@
     "StageSetId": "stage_set_element_fire",
     "StageId": 6,
     "NameTextId": "TXT_STAGE_SET_ELEMENT_FIRE_STAGE_6_NAME",
-    "ProgressRequired": 2,
+    "ProgressRequired": 3,
     "EnemyPoolId": "pool_stage_set_element_fire",
     "BossGroupId": "boss_stage_set_element_fire_stage_6",
     "RoundLimit": 18
@@ -4584,7 +4584,7 @@
     "StageSetId": "stage_set_element_fire",
     "StageId": 10,
     "NameTextId": "TXT_STAGE_SET_ELEMENT_FIRE_STAGE_10_NAME",
-    "ProgressRequired": 3,
+    "ProgressRequired": 4,
     "EnemyPoolId": "pool_stage_set_element_fire",
     "BossGroupId": "boss_stage_set_element_fire_stage_10",
     "RoundLimit": 18
@@ -4593,7 +4593,7 @@
     "StageSetId": "stage_set_element_fire",
     "StageId": 11,
     "NameTextId": "TXT_STAGE_SET_ELEMENT_FIRE_STAGE_11_NAME",
-    "ProgressRequired": 3,
+    "ProgressRequired": 4,
     "EnemyPoolId": "pool_stage_set_element_fire",
     "BossGroupId": "boss_stage_set_element_fire_stage_11",
     "RoundLimit": 18
@@ -4602,7 +4602,7 @@
     "StageSetId": "stage_set_element_fire",
     "StageId": 12,
     "NameTextId": "TXT_STAGE_SET_ELEMENT_FIRE_STAGE_12_NAME",
-    "ProgressRequired": 3,
+    "ProgressRequired": 4,
     "EnemyPoolId": "pool_stage_set_element_fire",
     "BossGroupId": "boss_stage_set_element_fire_stage_12",
     "RoundLimit": 18
@@ -7239,7 +7239,7 @@
     "StageSetId": "stage_set_element_wind",
     "StageId": 5,
     "NameTextId": "TXT_STAGE_SET_ELEMENT_WIND_STAGE_5_NAME",
-    "ProgressRequired": 2,
+    "ProgressRequired": 3,
     "EnemyPoolId": "pool_stage_set_element_wind",
     "BossGroupId": "boss_stage_set_element_wind_stage_5",
     "RoundLimit": 18
@@ -7248,7 +7248,7 @@
     "StageSetId": "stage_set_element_wind",
     "StageId": 6,
     "NameTextId": "TXT_STAGE_SET_ELEMENT_WIND_STAGE_6_NAME",
-    "ProgressRequired": 2,
+    "ProgressRequired": 3,
     "EnemyPoolId": "pool_stage_set_element_wind",
     "BossGroupId": "boss_stage_set_element_wind_stage_6",
     "RoundLimit": 18
@@ -7284,7 +7284,7 @@
     "StageSetId": "stage_set_element_wind",
     "StageId": 10,
     "NameTextId": "TXT_STAGE_SET_ELEMENT_WIND_STAGE_10_NAME",
-    "ProgressRequired": 3,
+    "ProgressRequired": 4,
     "EnemyPoolId": "pool_stage_set_element_wind",
     "BossGroupId": "boss_stage_set_element_wind_stage_10",
     "RoundLimit": 18
@@ -7293,7 +7293,7 @@
     "StageSetId": "stage_set_element_wind",
     "StageId": 11,
     "NameTextId": "TXT_STAGE_SET_ELEMENT_WIND_STAGE_11_NAME",
-    "ProgressRequired": 3,
+    "ProgressRequired": 4,
     "EnemyPoolId": "pool_stage_set_element_wind",
     "BossGroupId": "boss_stage_set_element_wind_stage_11",
     "RoundLimit": 18
@@ -7302,7 +7302,7 @@
     "StageSetId": "stage_set_element_wind",
     "StageId": 12,
     "NameTextId": "TXT_STAGE_SET_ELEMENT_WIND_STAGE_12_NAME",
-    "ProgressRequired": 3,
+    "ProgressRequired": 4,
     "EnemyPoolId": "pool_stage_set_element_wind",
     "BossGroupId": "boss_stage_set_element_wind_stage_12",
     "RoundLimit": 18
@@ -9939,7 +9939,7 @@
     "StageSetId": "stage_set_element_light",
     "StageId": 5,
     "NameTextId": "TXT_STAGE_SET_ELEMENT_LIGHT_STAGE_5_NAME",
-    "ProgressRequired": 2,
+    "ProgressRequired": 3,
     "EnemyPoolId": "pool_stage_set_element_light",
     "BossGroupId": "boss_stage_set_element_light_stage_5",
     "RoundLimit": 18
@@ -9948,7 +9948,7 @@
     "StageSetId": "stage_set_element_light",
     "StageId": 6,
     "NameTextId": "TXT_STAGE_SET_ELEMENT_LIGHT_STAGE_6_NAME",
-    "ProgressRequired": 2,
+    "ProgressRequired": 3,
     "EnemyPoolId": "pool_stage_set_element_light",
     "BossGroupId": "boss_stage_set_element_light_stage_6",
     "RoundLimit": 18
@@ -9984,7 +9984,7 @@
     "StageSetId": "stage_set_element_light",
     "StageId": 10,
     "NameTextId": "TXT_STAGE_SET_ELEMENT_LIGHT_STAGE_10_NAME",
-    "ProgressRequired": 3,
+    "ProgressRequired": 4,
     "EnemyPoolId": "pool_stage_set_element_light",
     "BossGroupId": "boss_stage_set_element_light_stage_10",
     "RoundLimit": 18
@@ -9993,7 +9993,7 @@
     "StageSetId": "stage_set_element_light",
     "StageId": 11,
     "NameTextId": "TXT_STAGE_SET_ELEMENT_LIGHT_STAGE_11_NAME",
-    "ProgressRequired": 3,
+    "ProgressRequired": 4,
     "EnemyPoolId": "pool_stage_set_element_light",
     "BossGroupId": "boss_stage_set_element_light_stage_11",
     "RoundLimit": 18
@@ -10002,7 +10002,7 @@
     "StageSetId": "stage_set_element_light",
     "StageId": 12,
     "NameTextId": "TXT_STAGE_SET_ELEMENT_LIGHT_STAGE_12_NAME",
-    "ProgressRequired": 3,
+    "ProgressRequired": 4,
     "EnemyPoolId": "pool_stage_set_element_light",
     "BossGroupId": "boss_stage_set_element_light_stage_12",
     "RoundLimit": 18
@@ -12639,7 +12639,7 @@
     "StageSetId": "stage_set_element_dark",
     "StageId": 5,
     "NameTextId": "TXT_STAGE_SET_ELEMENT_DARK_STAGE_5_NAME",
-    "ProgressRequired": 2,
+    "ProgressRequired": 3,
     "EnemyPoolId": "pool_stage_set_element_dark",
     "BossGroupId": "boss_stage_set_element_dark_stage_5",
     "RoundLimit": 18
@@ -12648,7 +12648,7 @@
     "StageSetId": "stage_set_element_dark",
     "StageId": 6,
     "NameTextId": "TXT_STAGE_SET_ELEMENT_DARK_STAGE_6_NAME",
-    "ProgressRequired": 2,
+    "ProgressRequired": 3,
     "EnemyPoolId": "pool_stage_set_element_dark",
     "BossGroupId": "boss_stage_set_element_dark_stage_6",
     "RoundLimit": 18
@@ -12684,7 +12684,7 @@
     "StageSetId": "stage_set_element_dark",
     "StageId": 10,
     "NameTextId": "TXT_STAGE_SET_ELEMENT_DARK_STAGE_10_NAME",
-    "ProgressRequired": 3,
+    "ProgressRequired": 4,
     "EnemyPoolId": "pool_stage_set_element_dark",
     "BossGroupId": "boss_stage_set_element_dark_stage_10",
     "RoundLimit": 18
@@ -12693,7 +12693,7 @@
     "StageSetId": "stage_set_element_dark",
     "StageId": 11,
     "NameTextId": "TXT_STAGE_SET_ELEMENT_DARK_STAGE_11_NAME",
-    "ProgressRequired": 3,
+    "ProgressRequired": 4,
     "EnemyPoolId": "pool_stage_set_element_dark",
     "BossGroupId": "boss_stage_set_element_dark_stage_11",
     "RoundLimit": 18
@@ -12702,7 +12702,7 @@
     "StageSetId": "stage_set_element_dark",
     "StageId": 12,
     "NameTextId": "TXT_STAGE_SET_ELEMENT_DARK_STAGE_12_NAME",
-    "ProgressRequired": 3,
+    "ProgressRequired": 4,
     "EnemyPoolId": "pool_stage_set_element_dark",
     "BossGroupId": "boss_stage_set_element_dark_stage_12",
     "RoundLimit": 18
@@ -15339,7 +15339,7 @@
     "StageSetId": "stage_set_trial_water_giant",
     "StageId": 5,
     "NameTextId": "TXT_STAGE_SET_TRIAL_WATER_GIANT_STAGE_5_NAME",
-    "ProgressRequired": 2,
+    "ProgressRequired": 3,
     "EnemyPoolId": "pool_stage_set_trial_water_giant",
     "BossGroupId": "boss_stage_set_trial_water_giant_stage_5",
     "RoundLimit": 18
@@ -15348,7 +15348,7 @@
     "StageSetId": "stage_set_trial_water_giant",
     "StageId": 6,
     "NameTextId": "TXT_STAGE_SET_TRIAL_WATER_GIANT_STAGE_6_NAME",
-    "ProgressRequired": 2,
+    "ProgressRequired": 3,
     "EnemyPoolId": "pool_stage_set_trial_water_giant",
     "BossGroupId": "boss_stage_set_trial_water_giant_stage_6",
     "RoundLimit": 18
@@ -15384,7 +15384,7 @@
     "StageSetId": "stage_set_trial_water_giant",
     "StageId": 10,
     "NameTextId": "TXT_STAGE_SET_TRIAL_WATER_GIANT_STAGE_10_NAME",
-    "ProgressRequired": 3,
+    "ProgressRequired": 4,
     "EnemyPoolId": "pool_stage_set_trial_water_giant",
     "BossGroupId": "boss_stage_set_trial_water_giant_stage_10",
     "RoundLimit": 18
@@ -15393,7 +15393,7 @@
     "StageSetId": "stage_set_trial_water_giant",
     "StageId": 11,
     "NameTextId": "TXT_STAGE_SET_TRIAL_WATER_GIANT_STAGE_11_NAME",
-    "ProgressRequired": 3,
+    "ProgressRequired": 4,
     "EnemyPoolId": "pool_stage_set_trial_water_giant",
     "BossGroupId": "boss_stage_set_trial_water_giant_stage_11",
     "RoundLimit": 18
@@ -15402,7 +15402,7 @@
     "StageSetId": "stage_set_trial_water_giant",
     "StageId": 12,
     "NameTextId": "TXT_STAGE_SET_TRIAL_WATER_GIANT_STAGE_12_NAME",
-    "ProgressRequired": 3,
+    "ProgressRequired": 4,
     "EnemyPoolId": "pool_stage_set_trial_water_giant",
     "BossGroupId": "boss_stage_set_trial_water_giant_stage_12",
     "RoundLimit": 18
@@ -15879,7 +15879,7 @@
     "StageSetId": "stage_set_trial_fire_dragon",
     "StageId": 5,
     "NameTextId": "TXT_STAGE_SET_TRIAL_FIRE_DRAGON_STAGE_5_NAME",
-    "ProgressRequired": 2,
+    "ProgressRequired": 3,
     "EnemyPoolId": "pool_stage_set_trial_fire_dragon",
     "BossGroupId": "boss_stage_set_trial_fire_dragon_stage_5",
     "RoundLimit": 18
@@ -15888,7 +15888,7 @@
     "StageSetId": "stage_set_trial_fire_dragon",
     "StageId": 6,
     "NameTextId": "TXT_STAGE_SET_TRIAL_FIRE_DRAGON_STAGE_6_NAME",
-    "ProgressRequired": 2,
+    "ProgressRequired": 3,
     "EnemyPoolId": "pool_stage_set_trial_fire_dragon",
     "BossGroupId": "boss_stage_set_trial_fire_dragon_stage_6",
     "RoundLimit": 18
@@ -15924,7 +15924,7 @@
     "StageSetId": "stage_set_trial_fire_dragon",
     "StageId": 10,
     "NameTextId": "TXT_STAGE_SET_TRIAL_FIRE_DRAGON_STAGE_10_NAME",
-    "ProgressRequired": 3,
+    "ProgressRequired": 4,
     "EnemyPoolId": "pool_stage_set_trial_fire_dragon",
     "BossGroupId": "boss_stage_set_trial_fire_dragon_stage_10",
     "RoundLimit": 18
@@ -15933,7 +15933,7 @@
     "StageSetId": "stage_set_trial_fire_dragon",
     "StageId": 11,
     "NameTextId": "TXT_STAGE_SET_TRIAL_FIRE_DRAGON_STAGE_11_NAME",
-    "ProgressRequired": 3,
+    "ProgressRequired": 4,
     "EnemyPoolId": "pool_stage_set_trial_fire_dragon",
     "BossGroupId": "boss_stage_set_trial_fire_dragon_stage_11",
     "RoundLimit": 18
@@ -15942,7 +15942,7 @@
     "StageSetId": "stage_set_trial_fire_dragon",
     "StageId": 12,
     "NameTextId": "TXT_STAGE_SET_TRIAL_FIRE_DRAGON_STAGE_12_NAME",
-    "ProgressRequired": 3,
+    "ProgressRequired": 4,
     "EnemyPoolId": "pool_stage_set_trial_fire_dragon",
     "BossGroupId": "boss_stage_set_trial_fire_dragon_stage_12",
     "RoundLimit": 18
@@ -16419,7 +16419,7 @@
     "StageSetId": "stage_set_trial_wind_punisher",
     "StageId": 5,
     "NameTextId": "TXT_STAGE_SET_TRIAL_WIND_PUNISHER_STAGE_5_NAME",
-    "ProgressRequired": 2,
+    "ProgressRequired": 3,
     "EnemyPoolId": "pool_stage_set_trial_wind_punisher",
     "BossGroupId": "boss_stage_set_trial_wind_punisher_stage_5",
     "RoundLimit": 18
@@ -16428,7 +16428,7 @@
     "StageSetId": "stage_set_trial_wind_punisher",
     "StageId": 6,
     "NameTextId": "TXT_STAGE_SET_TRIAL_WIND_PUNISHER_STAGE_6_NAME",
-    "ProgressRequired": 2,
+    "ProgressRequired": 3,
     "EnemyPoolId": "pool_stage_set_trial_wind_punisher",
     "BossGroupId": "boss_stage_set_trial_wind_punisher_stage_6",
     "RoundLimit": 18
@@ -16464,7 +16464,7 @@
     "StageSetId": "stage_set_trial_wind_punisher",
     "StageId": 10,
     "NameTextId": "TXT_STAGE_SET_TRIAL_WIND_PUNISHER_STAGE_10_NAME",
-    "ProgressRequired": 3,
+    "ProgressRequired": 4,
     "EnemyPoolId": "pool_stage_set_trial_wind_punisher",
     "BossGroupId": "boss_stage_set_trial_wind_punisher_stage_10",
     "RoundLimit": 18
@@ -16473,7 +16473,7 @@
     "StageSetId": "stage_set_trial_wind_punisher",
     "StageId": 11,
     "NameTextId": "TXT_STAGE_SET_TRIAL_WIND_PUNISHER_STAGE_11_NAME",
-    "ProgressRequired": 3,
+    "ProgressRequired": 4,
     "EnemyPoolId": "pool_stage_set_trial_wind_punisher",
     "BossGroupId": "boss_stage_set_trial_wind_punisher_stage_11",
     "RoundLimit": 18
@@ -16482,7 +16482,7 @@
     "StageSetId": "stage_set_trial_wind_punisher",
     "StageId": 12,
     "NameTextId": "TXT_STAGE_SET_TRIAL_WIND_PUNISHER_STAGE_12_NAME",
-    "ProgressRequired": 3,
+    "ProgressRequired": 4,
     "EnemyPoolId": "pool_stage_set_trial_wind_punisher",
     "BossGroupId": "boss_stage_set_trial_wind_punisher_stage_12",
     "RoundLimit": 18
@@ -16959,7 +16959,7 @@
     "StageSetId": "stage_set_trial_light_fortress",
     "StageId": 5,
     "NameTextId": "TXT_STAGE_SET_TRIAL_LIGHT_FORTRESS_STAGE_5_NAME",
-    "ProgressRequired": 2,
+    "ProgressRequired": 3,
     "EnemyPoolId": "pool_stage_set_trial_light_fortress",
     "BossGroupId": "boss_stage_set_trial_light_fortress_stage_5",
     "RoundLimit": 18
@@ -16968,7 +16968,7 @@
     "StageSetId": "stage_set_trial_light_fortress",
     "StageId": 6,
     "NameTextId": "TXT_STAGE_SET_TRIAL_LIGHT_FORTRESS_STAGE_6_NAME",
-    "ProgressRequired": 2,
+    "ProgressRequired": 3,
     "EnemyPoolId": "pool_stage_set_trial_light_fortress",
     "BossGroupId": "boss_stage_set_trial_light_fortress_stage_6",
     "RoundLimit": 18
@@ -17004,7 +17004,7 @@
     "StageSetId": "stage_set_trial_light_fortress",
     "StageId": 10,
     "NameTextId": "TXT_STAGE_SET_TRIAL_LIGHT_FORTRESS_STAGE_10_NAME",
-    "ProgressRequired": 3,
+    "ProgressRequired": 4,
     "EnemyPoolId": "pool_stage_set_trial_light_fortress",
     "BossGroupId": "boss_stage_set_trial_light_fortress_stage_10",
     "RoundLimit": 18
@@ -17013,7 +17013,7 @@
     "StageSetId": "stage_set_trial_light_fortress",
     "StageId": 11,
     "NameTextId": "TXT_STAGE_SET_TRIAL_LIGHT_FORTRESS_STAGE_11_NAME",
-    "ProgressRequired": 3,
+    "ProgressRequired": 4,
     "EnemyPoolId": "pool_stage_set_trial_light_fortress",
     "BossGroupId": "boss_stage_set_trial_light_fortress_stage_11",
     "RoundLimit": 18
@@ -17022,7 +17022,7 @@
     "StageSetId": "stage_set_trial_light_fortress",
     "StageId": 12,
     "NameTextId": "TXT_STAGE_SET_TRIAL_LIGHT_FORTRESS_STAGE_12_NAME",
-    "ProgressRequired": 3,
+    "ProgressRequired": 4,
     "EnemyPoolId": "pool_stage_set_trial_light_fortress",
     "BossGroupId": "boss_stage_set_trial_light_fortress_stage_12",
     "RoundLimit": 18
@@ -17499,7 +17499,7 @@
     "StageSetId": "stage_set_trial_dark_necropolis",
     "StageId": 5,
     "NameTextId": "TXT_STAGE_SET_TRIAL_DARK_NECROPOLIS_STAGE_5_NAME",
-    "ProgressRequired": 2,
+    "ProgressRequired": 3,
     "EnemyPoolId": "pool_stage_set_trial_dark_necropolis",
     "BossGroupId": "boss_stage_set_trial_dark_necropolis_stage_5",
     "RoundLimit": 18
@@ -17508,7 +17508,7 @@
     "StageSetId": "stage_set_trial_dark_necropolis",
     "StageId": 6,
     "NameTextId": "TXT_STAGE_SET_TRIAL_DARK_NECROPOLIS_STAGE_6_NAME",
-    "ProgressRequired": 2,
+    "ProgressRequired": 3,
     "EnemyPoolId": "pool_stage_set_trial_dark_necropolis",
     "BossGroupId": "boss_stage_set_trial_dark_necropolis_stage_6",
     "RoundLimit": 18
@@ -17544,7 +17544,7 @@
     "StageSetId": "stage_set_trial_dark_necropolis",
     "StageId": 10,
     "NameTextId": "TXT_STAGE_SET_TRIAL_DARK_NECROPOLIS_STAGE_10_NAME",
-    "ProgressRequired": 3,
+    "ProgressRequired": 4,
     "EnemyPoolId": "pool_stage_set_trial_dark_necropolis",
     "BossGroupId": "boss_stage_set_trial_dark_necropolis_stage_10",
     "RoundLimit": 18
@@ -17553,7 +17553,7 @@
     "StageSetId": "stage_set_trial_dark_necropolis",
     "StageId": 11,
     "NameTextId": "TXT_STAGE_SET_TRIAL_DARK_NECROPOLIS_STAGE_11_NAME",
-    "ProgressRequired": 3,
+    "ProgressRequired": 4,
     "EnemyPoolId": "pool_stage_set_trial_dark_necropolis",
     "BossGroupId": "boss_stage_set_trial_dark_necropolis_stage_11",
     "RoundLimit": 18
@@ -17562,7 +17562,7 @@
     "StageSetId": "stage_set_trial_dark_necropolis",
     "StageId": 12,
     "NameTextId": "TXT_STAGE_SET_TRIAL_DARK_NECROPOLIS_STAGE_12_NAME",
-    "ProgressRequired": 3,
+    "ProgressRequired": 4,
     "EnemyPoolId": "pool_stage_set_trial_dark_necropolis",
     "BossGroupId": "boss_stage_set_trial_dark_necropolis_stage_12",
     "RoundLimit": 18
