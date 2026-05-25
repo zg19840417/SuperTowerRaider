@@ -1253,16 +1253,7 @@ namespace SuperTower.Runtime.UI
                     runtime.State.BattlePlaybackSpeed = battlePlaybackSpeed;
                     runtime.State.TutorialStep = step + 1;
                     SaveGameSilently();
-                    if (battleSpeedText != null)
-                    {
-                        battleSpeedText.text = GetBattleSpeedLabel();
-                    }
-                    else
-                    {
-                        RequestRefreshAll();
-                    }
-
-                    BuildTutorialOverlay();
+                    RequestRefreshAll();
                     EnsureTowerAutomationRunning();
                     return;
                 case TutorialActionKind.ContinueBattle:
