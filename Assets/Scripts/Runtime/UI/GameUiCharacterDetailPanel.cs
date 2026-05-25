@@ -637,6 +637,35 @@ namespace SuperTower.Runtime.UI
                     }
                 }
 
+                if (absorbedEquipment != null)
+                {
+                    foreach (var particle in absorbedEquipment)
+                    {
+                        if (particle == null || particle.Rect == null || particle.Image == null)
+                        {
+                            continue;
+                        }
+
+                        var localT = Mathf.Clamp01((elapsed - particle.Delay) / Math.Max(0.01f, particle.Lifetime));
+                        if (localT >= 1f)
+                        {
+                            particle.Rect.localScale = Vector3.zero;
+                            particle.Image.color = new Color(particle.Color.r, particle.Color.g, particle.Color.b, 0f);
+                            continue;
+                        }
+
+                        var absorbEase = localT < 0.22f
+                            ? Mathf.Lerp(0f, 0.12f, localT / 0.22f)
+                            : 0.12f + (1f - Mathf.Pow(1f - ((localT - 0.22f) / 0.78f), 3f)) * 0.88f;
+                        var arc = Mathf.Sin(localT * Mathf.PI) * 34f;
+                        particle.Rect.anchoredPosition = Vector2.Lerp(particle.Start, particle.End, absorbEase) + new Vector2(0f, arc);
+                        particle.Rect.localScale = Vector3.one * Mathf.Lerp(particle.StartScale, particle.EndScale, absorbEase);
+                        particle.Rect.localEulerAngles = new Vector3(0f, 0f, particle.Rotation + localT * 180f);
+                        var alpha = localT < 0.78f ? 1f : Mathf.Lerp(1f, 0f, (localT - 0.78f) / 0.22f);
+                        particle.Image.color = new Color(particle.Color.r, particle.Color.g, particle.Color.b, particle.Color.a * alpha);
+                    }
+                }
+
                 if (label != null)
                 {
                     label.anchoredPosition = labelStart + new Vector2(0f, Mathf.Lerp(0f, 32f, ease));
@@ -1407,7 +1436,7 @@ namespace SuperTower.Runtime.UI
         private void BuildCharacterPagedModule(RectTransform parent, CharacterInstance character, bool showActions, UnityEngine.Events.UnityAction closeAction)
         {
             var layout = parent.gameObject.AddComponent<VerticalLayoutGroup>();
-            layout.padding = new RectOffset(8, 8, 8, 8);
+            layout.padding = new RectOffset(4, 4, 6, 6);
             layout.spacing = 8f;
             layout.childControlWidth = true;
             layout.childControlHeight = true;
@@ -1418,8 +1447,6 @@ namespace SuperTower.Runtime.UI
             var contentImage = content.GetComponent<Image>();
             if (contentImage != null)
             {
-                contentImage.sprite = GetBattleCardShapeSprite();
-                contentImage.type = Image.Type.Sliced;
                 contentImage.color = RoleDetailStoragePanelColor();
                 contentImage.raycastTarget = false;
             }
@@ -1565,35 +1592,7 @@ namespace SuperTower.Runtime.UI
                     AddTextOutline(materialText);
                 }
 
-                if (absorbedEquipment != null)
-                {
-                    foreach (var particle in absorbedEquipment)
-                    {
-                        if (particle == null || particle.Rect == null || particle.Image == null)
-                        {
-                            continue;
-                        }
-
-                        var localT = Mathf.Clamp01((elapsed - particle.Delay) / Math.Max(0.01f, particle.Lifetime));
-                        if (localT >= 1f)
-                        {
-                            particle.Rect.localScale = Vector3.zero;
-                            particle.Image.color = new Color(particle.Color.r, particle.Color.g, particle.Color.b, 0f);
-                            continue;
-                        }
-
-                        var absorbEase = localT < 0.22f
-                            ? Mathf.Lerp(0f, 0.12f, localT / 0.22f)
-                            : 0.12f + (1f - Mathf.Pow(1f - ((localT - 0.22f) / 0.78f), 3f)) * 0.88f;
-                        var arc = Mathf.Sin(localT * Mathf.PI) * 34f;
-                        particle.Rect.anchoredPosition = Vector2.Lerp(particle.Start, particle.End, absorbEase) + new Vector2(0f, arc);
-                        particle.Rect.localScale = Vector3.one * Mathf.Lerp(particle.StartScale, particle.EndScale, absorbEase);
-                        particle.Rect.localEulerAngles = new Vector3(0f, 0f, particle.Rotation + localT * 180f);
-                        var alpha = localT < 0.78f ? 1f : Mathf.Lerp(1f, 0f, (localT - 0.78f) / 0.22f);
-                        particle.Image.color = new Color(particle.Color.r, particle.Color.g, particle.Color.b, particle.Color.a * alpha);
-                    }
-                }
-                else
+                if (materialCost <= 0)
                 {
                     AddIconImage(ticket, "gold", 20f);
                     var costText = AddText(ticket, GameUiDisplayRules.FormatLargeNumber(cost), 18, FontStyle.Bold, runtime.State.Gold >= cost ? TextColor : LockedTextColor(), TextAnchor.MiddleLeft);
@@ -1648,12 +1647,12 @@ namespace SuperTower.Runtime.UI
         private void BuildCharacterSkillSkillPanel(RectTransform parent, CharacterInstance character, bool allowCultivation)
         {
             var grid = parent.gameObject.AddComponent<SkillSkillGridLayout>();
-            grid.MinTitleHeight = 20f;
-            grid.MaxTitleHeight = 24f;
-            grid.CellSpacing = 6f;
-            grid.CellScale = 0.92f;
+            grid.MinTitleHeight = 18f;
+            grid.MaxTitleHeight = 22f;
+            grid.CellSpacing = 7f;
+            grid.CellScale = 1f;
             grid.AlignTop = true;
-            grid.padding = new RectOffset(0, 0, 6, 4);
+            grid.padding = new RectOffset(4, 4, 6, 4);
             var showInscriptionSlots = character == null || string.IsNullOrWhiteSpace(character.EnemyType);
             grid.IncludeInscription = showInscriptionSlots;
             grid.IncludeEngraving = showInscriptionSlots;
@@ -1676,12 +1675,11 @@ namespace SuperTower.Runtime.UI
 
         private void AddCharacterSkillSectionTitle(RectTransform parent, string label)
         {
-            var bar = CreatePanel(parent, "CharacterSkillSectionTitle", RoleDetailSectionTitleColor());
-            ApplyBattleCardShape(bar, RoleDetailSectionTitleColor());
+            var bar = CreatePanel(parent, "CharacterSkillSectionTitle", TransparentColor);
             bar.GetComponent<Image>().raycastTarget = false;
             var accent = CreatePanel(bar, "CharacterSkillSectionAccent", AccentColor);
-            accent.anchorMin = new Vector2(0.18f, 0f);
-            accent.anchorMax = new Vector2(0.82f, 0f);
+            accent.anchorMin = new Vector2(0.06f, 0f);
+            accent.anchorMax = new Vector2(0.94f, 0f);
             accent.pivot = new Vector2(0.5f, 0f);
             accent.offsetMin = new Vector2(0f, 0f);
             accent.offsetMax = new Vector2(0f, 2f);
@@ -1754,14 +1752,14 @@ namespace SuperTower.Runtime.UI
                 return;
             }
 
-            var inset = CreatePanel(parent, "RoleDetailCellInset", color);
+            var wash = color;
+            wash.a *= 0.60f;
+            var inset = CreatePanel(parent, "RoleDetailCellWash", wash);
             inset.anchorMin = Vector2.zero;
             inset.anchorMax = Vector2.one;
-            inset.offsetMin = new Vector2(5f, 5f);
-            inset.offsetMax = new Vector2(-5f, -5f);
+            inset.offsetMin = new Vector2(2f, 2f);
+            inset.offsetMax = new Vector2(-2f, -2f);
             var image = inset.GetComponent<Image>();
-            image.sprite = GetPixelButtonBodySprite();
-            image.type = Image.Type.Sliced;
             image.raycastTarget = false;
             var layout = inset.gameObject.AddComponent<LayoutElement>();
             layout.ignoreLayout = true;
@@ -1889,10 +1887,11 @@ namespace SuperTower.Runtime.UI
             AddRoleDetailCellInset(slot, new Color(0.30f, 0.22f, 0.15f, 0.22f));
 
             var gem = CreatePanel(slot, "EngravingSlotPlaceholderGem", new Color(0.54f, 0.26f, 0.58f, 0.48f));
-            gem.anchorMin = new Vector2(0.5f, 0.54f);
-            gem.anchorMax = new Vector2(0.5f, 0.54f);
+            gem.anchorMin = Vector2.zero;
+            gem.anchorMax = Vector2.one;
             gem.pivot = new Vector2(0.5f, 0.5f);
-            gem.sizeDelta = new Vector2(34f, 34f);
+            gem.offsetMin = Vector2.zero;
+            gem.offsetMax = Vector2.zero;
             gem.GetComponent<Image>().raycastTarget = false;
             var gemLayout = gem.gameObject.AddComponent<LayoutElement>();
             gemLayout.ignoreLayout = true;
@@ -2023,17 +2022,7 @@ namespace SuperTower.Runtime.UI
                 return;
             }
 
-            var back = CreatePanel(parent, "EmptyInscriptionSlotPartBack", new Color(0.18f, 0.12f, 0.055f, 0.36f));
-            back.anchorMin = new Vector2(0.50f, 0.50f);
-            back.anchorMax = new Vector2(0.50f, 0.50f);
-            back.pivot = new Vector2(0.50f, 0.50f);
-            back.sizeDelta = new Vector2(58f, 58f);
-            var backImage = back.GetComponent<Image>();
-            backImage.sprite = GetPixelButtonBodySprite();
-            backImage.type = Image.Type.Sliced;
-            backImage.raycastTarget = false;
-
-            var icon = AddIconImage(back, ResolveInscriptionSlotPartIconKey(slotType), 40f);
+            var icon = AddDetailGridCellIcon(parent, ResolveInscriptionSlotPartIconKey(slotType), 0f);
             if (icon != null)
             {
                 icon.color = new Color(0f, 0f, 0f, 0.72f);
@@ -2116,13 +2105,11 @@ namespace SuperTower.Runtime.UI
             frame.anchorMin = new Vector2(0f, 1f);
             frame.anchorMax = new Vector2(1f, 1f);
             frame.pivot = new Vector2(0.5f, 1f);
-            frame.offsetMin = new Vector2(12f, -8f);
-            frame.offsetMax = new Vector2(-12f, -3f);
+            frame.offsetMin = new Vector2(10f, -6f);
+            frame.offsetMax = new Vector2(-10f, -3f);
             var image = frame.GetComponent<Image>();
-            image.sprite = GetPixelButtonBodySprite();
-            image.type = Image.Type.Sliced;
             var typeColor = ResolveInscriptionSlotTypeColor(slotType);
-            image.color = selected ? new Color(1f, 0.78f, 0.24f, 0.82f) : new Color(typeColor.r, typeColor.g, typeColor.b, levelReady ? 0.56f : 0.24f);
+            image.color = selected ? new Color(1f, 0.78f, 0.24f, 0.70f) : new Color(typeColor.r, typeColor.g, typeColor.b, levelReady ? 0.44f : 0.20f);
             image.raycastTarget = false;
         }
 
@@ -2169,12 +2156,12 @@ namespace SuperTower.Runtime.UI
 
         private Image AddDetailGridCellIcon(RectTransform parent, string iconKey)
         {
-            return AddDetailGridCellIcon(parent, iconKey, 10f);
+            return AddDetailGridCellIcon(parent, iconKey, 0f);
         }
 
         private Image AddDetailSkillGridCellIcon(RectTransform parent, string iconKey)
         {
-            var image = AddDetailGridCellIcon(parent, iconKey, 10f);
+            var image = AddDetailGridCellIcon(parent, iconKey, 0f);
             if (image != null)
             {
                 image.preserveAspect = false;

@@ -164,17 +164,12 @@ namespace SuperTower.Runtime.Inventory
                 return Fail("TXT_INVENTORY_ERROR_SLOT_NOT_FOUND");
             }
 
+            if (!CanEquipInscriptionInSlot(character, inscription, selected.SlotIndex))
+            {
+                return Fail("TXT_INVENTORY_ERROR_TYPE_MISMATCH");
+            }
+
             selected.SlotType = CharacterSkillService.GetInscriptionSlotType(character.Profession, selected.SlotIndex);
-            if (!CanWriteToSlot(inscription.InscriptionType, selected.SlotType))
-            {
-                return Fail("TXT_INVENTORY_ERROR_TYPE_MISMATCH");
-            }
-
-            if (!CanEquipByProfession(character, inscription) || !CanEquipByTier(character, inscription))
-            {
-                return Fail("TXT_INVENTORY_ERROR_TYPE_MISMATCH");
-            }
-
             var replaced = !string.IsNullOrWhiteSpace(selected.InscriptionInstanceId);
             var recycle = RecycleEquippedInscription(state, selected);
             ApplyInscriptionToSlot(selected, inscription);
@@ -650,6 +645,19 @@ namespace SuperTower.Runtime.Inventory
         private static InscriptionInstance FindInscription(PlayerRuntimeState state, string inscriptionInstanceId)
         {
             return state.Inscriptions.Find(item => item != null && item.InstanceId == inscriptionInstanceId);
+        }
+
+        public bool CanEquipInscriptionInSlot(CharacterInstance character, InscriptionInstance inscription, int slotIndex)
+        {
+            if (character == null || inscription == null || slotIndex < 1 || slotIndex > 6)
+            {
+                return false;
+            }
+
+            var slotType = CharacterSkillService.GetInscriptionSlotType(character.Profession, slotIndex);
+            return CanWriteToSlot(inscription.InscriptionType, slotType)
+                && CanEquipByProfession(character, inscription)
+                && CanEquipByTier(character, inscription);
         }
 
         private static bool CanEquipByProfession(CharacterInstance character, InscriptionInstance inscription)

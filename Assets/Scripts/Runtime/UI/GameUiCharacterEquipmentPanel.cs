@@ -463,8 +463,7 @@ namespace SuperTower.Runtime.UI
             {
                 foreach (var inscription in inscriptions)
                 {
-                    if (!CanInscriptionEquipToSlot(inscription, slot)
-                        || !CanInscriptionEquipToCharacter(inscription, character))
+                    if (!CanInscriptionEquipToCharacterSlot(inscription, character, slot))
                     {
                         continue;
                     }
@@ -627,8 +626,7 @@ namespace SuperTower.Runtime.UI
             var inscriptions = runtime.State.Inscriptions ?? new List<InscriptionInstance>();
             foreach (var inscription in inscriptions)
             {
-                if (!CanInscriptionEquipToSlot(inscription, slot)
-                    || !CanInscriptionEquipToCharacter(inscription, character))
+                if (!CanInscriptionEquipToCharacterSlot(inscription, character, slot))
                 {
                     continue;
                 }
@@ -757,15 +755,17 @@ namespace SuperTower.Runtime.UI
 
             tutorialInscription = FindTutorialBagInscriptionForSlot(inscriptionType, slot);
             return tutorialInscription != null
-                && CanInscriptionEquipToSlot(tutorialInscription, slot)
-                && CanInscriptionEquipToCharacter(tutorialInscription, character);
+                && CanInscriptionEquipToCharacterSlot(tutorialInscription, character, slot);
         }
 
-        private static bool CanInscriptionEquipToSlot(InscriptionInstance inscription, InscriptionSlotState slot)
+        private bool CanInscriptionEquipToCharacterSlot(InscriptionInstance inscription, CharacterInstance character, InscriptionSlotState slot)
         {
-            return inscription != null
+            return runtime != null
+                && runtime.Inventory != null
+                && inscription != null
+                && character != null
                 && slot != null
-                && InventoryService.CanWriteToSlot(inscription.InscriptionType, slot.SlotType);
+                && runtime.Inventory.CanEquipInscriptionInSlot(character, inscription, slot.SlotIndex);
         }
 
         private bool CanInscriptionEquipToCharacter(InscriptionInstance inscription, CharacterInstance character)
@@ -816,7 +816,7 @@ namespace SuperTower.Runtime.UI
                 }
 
                 slot.SlotType = CharacterSkillService.GetInscriptionSlotType(character.Profession, slot.SlotIndex);
-                if (InventoryService.CanWriteToSlot(inscription.InscriptionType, slot.SlotType))
+                if (runtime.Inventory.CanEquipInscriptionInSlot(character, inscription, slot.SlotIndex))
                 {
                     result.Add(slot.SlotIndex.ToString());
                 }
