@@ -644,20 +644,20 @@ namespace SuperTower.Runtime.UI
         {
             var count = TowerStageRoute.GetSubStageCount(runtime.State.CurrentStage);
             var currentIndex = ResolveCurrentSubStageIndex(stage);
-            var chainWidth = Mathf.Max(160f, count * 48f + Mathf.Max(0, count - 1) * 12f);
+            var chainWidth = Mathf.Max(128f, count * 34f + Mathf.Max(0, count - 1) * 10f);
             var chainRoot = CreatePanel(parent, "BattleProgressChain", Color.white);
             ApplyBattleHudChipStyle(chainRoot, true);
             chainRoot.anchorMin = new Vector2(0.5f, BattleHudBottomAnchorY);
             chainRoot.anchorMax = new Vector2(0.5f, BattleHudBottomAnchorY);
             chainRoot.pivot = new Vector2(0.5f, 0f);
             chainRoot.anchoredPosition = new Vector2(0f, BattleHudBottomOffsetY);
-            chainRoot.sizeDelta = new Vector2(chainWidth, 58f);
+            chainRoot.sizeDelta = new Vector2(chainWidth, 48f);
             var layoutElement = chainRoot.gameObject.AddComponent<LayoutElement>();
             layoutElement.ignoreLayout = true;
 
             var layout = chainRoot.gameObject.AddComponent<HorizontalLayoutGroup>();
-            layout.padding = new RectOffset(14, 14, 8, 8);
-            layout.spacing = 12f;
+            layout.padding = new RectOffset(4, 4, 5, 5);
+            layout.spacing = 10f;
             layout.childAlignment = TextAnchor.MiddleCenter;
             layout.childControlWidth = false;
             layout.childControlHeight = false;
@@ -674,17 +674,17 @@ namespace SuperTower.Runtime.UI
         {
             var completed = index < currentIndex;
             var current = index == currentIndex;
-            var fill = current ? AccentColor : completed ? new Color(0.52f, 0.36f, 0.15f, 1f) : new Color(0.12f, 0.09f, 0.07f, 1f);
-            var border = current ? new Color(1f, 0.88f, 0.38f, 1f) : new Color(0.31f, 0.23f, 0.14f, 1f);
+            var fill = current ? AccentColor : completed ? new Color(0.56f, 0.40f, 0.18f, 0.90f) : new Color(0.16f, 0.12f, 0.08f, 0.78f);
+            var border = current ? new Color(1f, 0.88f, 0.38f, 0.70f) : new Color(0.31f, 0.23f, 0.14f, 0.28f);
             var node = CreatePanel(parent, "BattleProgressNode" + index, Color.white);
-            SetFixedLayout(node, 42f, 42f);
+            SetFixedLayout(node, 30f, 30f);
             var image = node.GetComponent<Image>();
             image.sprite = CreateCircleSprite(fill, border);
             image.type = Image.Type.Simple;
             image.raycastTarget = false;
 
             var mark = boss ? "◆" : "●";
-            var text = AddCompactText(node, mark, boss ? 23 : 18, FontStyle.Bold, current ? TextColor : MutedTextColor, TextAnchor.MiddleCenter);
+            var text = AddCompactText(node, mark, boss ? 18 : 13, FontStyle.Bold, current ? TextColor : MutedTextColor, TextAnchor.MiddleCenter);
             text.raycastTarget = false;
             Stretch(text.rectTransform);
             AddTextOutline(text);
@@ -746,22 +746,17 @@ namespace SuperTower.Runtime.UI
             var image = chip.GetComponent<Image>();
             if (image != null)
             {
-                image.sprite = GetBattleCardShapeSprite();
-                image.type = Image.Type.Sliced;
-                image.color = compact
-                    ? new Color(0.18f, 0.12f, 0.065f, 0.46f)
-                    : new Color(0.22f, 0.145f, 0.075f, 0.54f);
+                image.sprite = null;
+                image.type = Image.Type.Simple;
+                image.color = TransparentColor;
                 image.raycastTarget = false;
             }
 
             var outline = chip.gameObject.GetComponent<Outline>();
-            if (outline == null)
+            if (outline != null)
             {
-                outline = chip.gameObject.AddComponent<Outline>();
+                Destroy(outline);
             }
-
-            outline.effectColor = new Color(0.60f, 0.38f, 0.16f, compact ? 0.20f : 0.26f);
-            outline.effectDistance = new Vector2(0.7f, -0.7f);
         }
 
         private void BuildBattleCornerTags(RectTransform parent)
@@ -976,11 +971,11 @@ namespace SuperTower.Runtime.UI
                 return;
             }
 
-            image.sprite = GetBattleCardShapeSprite();
-            image.type = Image.Type.Sliced;
+            image.sprite = null;
+            image.type = Image.Type.Simple;
             image.color = active
-                ? new Color(0.92f, 0.62f, 0.24f, 0.90f)
-                : new Color(0.22f, 0.145f, 0.075f, 0.62f);
+                ? new Color(0.92f, 0.62f, 0.24f, 0.34f)
+                : TransparentColor;
         }
 
         private void BuildPlaneClimbField(RectTransform parent, TowerStageRecord stage)
