@@ -417,18 +417,18 @@ namespace SuperTower.Runtime.UI
                 return;
             }
 
-            if (task.ObjectiveType == "VisitNode" && runtime.Store.ChapterMapNodeById.TryGetValue(task.ObjectiveRefId, out var node))
+            if (task.ObjectiveType == "VisitNode" && runtime.Store.ChapterMapNodeById.TryGetValue(task.ObjectiveRefId, out var targetNode))
             {
-                OpenChapterNode(node);
+                OpenChapterNode(targetNode);
                 return;
             }
 
             foreach (var nodeView in runtime.GetCurrentChapterOverview().Nodes)
             {
-                var node = nodeView.Record;
-                if (node != null && node.RefId == task.ObjectiveRefId)
+                var targetNode = nodeView.Record;
+                if (targetNode != null && targetNode.RefId == task.ObjectiveRefId)
                 {
-                    OpenChapterNode(node);
+                    OpenChapterNode(targetNode);
                     return;
                 }
             }
