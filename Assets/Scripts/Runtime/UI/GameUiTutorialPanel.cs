@@ -143,7 +143,7 @@ namespace SuperTower.Runtime.UI
                 unlockAllHotZone.transform.SetAsLastSibling();
             }
 
-            var text = AddText(panel, displayText, 28, FontStyle.Bold, TutorialBubbleTextColor, TextAnchor.UpperLeft);
+            var text = AddText(panel, displayText, 30, FontStyle.Bold, TutorialBubbleTextColor, TextAnchor.UpperLeft);
             text.rectTransform.anchorMin = Vector2.zero;
             text.rectTransform.anchorMax = Vector2.one;
             text.rectTransform.offsetMin = new Vector2(TutorialBubbleHorizontalPadding, TutorialBubbleBottomPadding);
@@ -213,7 +213,7 @@ namespace SuperTower.Runtime.UI
             target.SetAsLastSibling();
             handHost.SetAsLastSibling();
 
-            var text = AddText(panel, displayText, 28, FontStyle.Bold, TutorialBubbleTextColor, TextAnchor.UpperLeft);
+            var text = AddText(panel, displayText, 30, FontStyle.Bold, TutorialBubbleTextColor, TextAnchor.UpperLeft);
             text.rectTransform.anchorMin = Vector2.zero;
             text.rectTransform.anchorMax = Vector2.one;
             text.rectTransform.offsetMin = new Vector2(TutorialBubbleHorizontalPadding, TutorialBubbleBottomPadding);
@@ -242,10 +242,10 @@ namespace SuperTower.Runtime.UI
                 effect = text.gameObject.AddComponent<PixelTextEffect>();
             }
 
-            effect.OutlineColor = new Color(1f, 0.91f, 0.62f, 0.36f);
-            effect.OutlineDistance = new Vector2(1f, 1f);
-            effect.ShadowColor = new Color(0.08f, 0.045f, 0.018f, 0.18f);
-            effect.ShadowDistance = new Vector2(1f, -1f);
+            effect.OutlineColor = new Color(0.015f, 0.010f, 0.006f, 0.92f);
+            effect.OutlineDistance = new Vector2(1.25f, 1.25f);
+            effect.ShadowColor = new Color(0f, 0f, 0f, 0.50f);
+            effect.ShadowDistance = new Vector2(1.5f, -1.5f);
             effect.UseShadow = true;
             effect.Refresh();
         }
