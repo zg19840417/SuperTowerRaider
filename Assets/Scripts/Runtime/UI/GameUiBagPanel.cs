@@ -115,8 +115,6 @@ namespace SuperTower.Runtime.UI
             panel.GetComponent<Image>().raycastTarget = false;
             SetLayout(panel, -1f, -1f, 1f, 1f);
             var grid = CreateBagGrid(panel, "CurrencyBagGrid");
-            var gridImage = grid.GetComponent<Image>();
-            gridImage.raycastTarget = false;
 
             var renderedSlots = 0;
             BuildCurrencyBagSlot(grid, Tr("TXT_UI_CURRENCY_DIAMOND"), "diamond", runtime.State.Diamond, AccentColor);
@@ -166,22 +164,23 @@ namespace SuperTower.Runtime.UI
             scrollImage.type = Image.Type.Sliced;
             scrollImage.raycastTarget = false;
 
-            var viewport = CreatePanel(scrollRect, "Viewport", Color.clear);
+            var viewport = CreatePanel(scrollRect, "Viewport", Color.white);
             Stretch(viewport);
             viewport.gameObject.AddComponent<Mask>().showMaskGraphic = false;
 
-            var content = CreatePanel(viewport, "Content", Color.clear);
+            var content = CreateContainer(viewport, "Content");
             content.anchorMin = new Vector2(0f, 1f);
             content.anchorMax = new Vector2(1f, 1f);
             content.pivot = new Vector2(0.5f, 1f);
             content.anchoredPosition = Vector2.zero;
             content.sizeDelta = Vector2.zero;
-            content.GetComponent<Image>().raycastTarget = false;
 
-            var gridLayout = content.gameObject.AddComponent<BagSquareGridLayout>();
-            gridLayout.Columns = InscriptionBookBagColumns;
-            gridLayout.Spacing = BagGridSlotSpacing;
-            gridLayout.FixedCellSize = CalculateReferenceBagGridSlotSize();
+            var gridLayout = content.gameObject.AddComponent<GridLayoutGroup>();
+            gridLayout.constraint = GridLayoutGroup.Constraint.FixedColumnCount;
+            gridLayout.constraintCount = InscriptionBookBagColumns;
+            gridLayout.spacing = new Vector2(BagGridSlotSpacing, BagGridSlotSpacing);
+            var slotSize = CalculateReferenceBagGridSlotSize();
+            gridLayout.cellSize = new Vector2(slotSize, slotSize);
             gridLayout.padding = new RectOffset((int)BagGridPaddingHorizontal, (int)BagGridPaddingHorizontal, (int)BagGridPaddingVertical, (int)BagGridPaddingVertical);
             content.gameObject.AddComponent<ContentSizeFitter>().verticalFit = ContentSizeFitter.FitMode.PreferredSize;
 

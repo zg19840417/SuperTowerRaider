@@ -613,7 +613,8 @@ namespace SuperTower.Runtime.Battle
             SkillRecord skill,
             List<BattleTargetChangeLog> changes,
             ref bool chaseTriggeredThisAction,
-            ref bool hwaChaseTriggeredThisAction)
+            ref bool hwaChaseTriggeredThisAction,
+            bool suppressWindVagabondPassive = false)
         {
             var actorStats = GetCurrentStats(actor);
             if (HasMechanic(skill, "SkillCritRateBonus"))
@@ -767,7 +768,7 @@ namespace SuperTower.Runtime.Battle
             ApplyMechanicLifesteal(actor, skill, actualDamage, changes);
             ApplyLifesteal(actor, target, actualDamage, changes);
             ApplyMechanicCriticalConditionalEffects(actor, target, skill, critical, changes);
-            ApplySummonersWarAfterHitPassives(actor, target, actualDamage, critical, changes, ref chaseTriggeredThisAction, ref hwaChaseTriggeredThisAction, false);
+            ApplySummonersWarAfterHitPassives(actor, target, actualDamage, critical, changes, ref chaseTriggeredThisAction, ref hwaChaseTriggeredThisAction, suppressWindVagabondPassive);
             TryApplyCounterAttack(actor, target, actualDamage, critical, changes, ref chaseTriggeredThisAction, ref hwaChaseTriggeredThisAction);
             ApplyMechanicKillExtraTurn(actor, target, skill, actualDamage, changes);
             return actualDamage;
@@ -1413,7 +1414,7 @@ namespace SuperTower.Runtime.Battle
                 var power = Math.Max(0.01f, GetLeveledMechanicParam(wave, "assist_power", GetMechanicParam(wave, "assist_power", 0.82f)));
                 for (var i = 0; i < hitCount && target.IsAlive; i++)
                 {
-                    ApplyDamage(actor, target, power, 0, wave.Id, wave, changes, ref chaseTriggeredThisAction, ref hwaChaseTriggeredThisAction);
+                    ApplyDamage(actor, target, power, 0, wave.Id, wave, changes, ref chaseTriggeredThisAction, ref hwaChaseTriggeredThisAction, true);
                     if (target.IsAlive
                         && waveLevel >= GetMechanicParam(wave, "atk_down_unlock_level", 1f)
                         && random.NextDouble() < GetMechanicParam(wave, "atk_down_chance", Math.Max(0f, wave.Power)))
@@ -1428,7 +1429,7 @@ namespace SuperTower.Runtime.Battle
             {
                 var galeLevel = GetRuntimeSkillLevel(gale);
                 var power = Math.Max(0.01f, GetLeveledMechanicParam(gale, "assist_power", GetMechanicParam(gale, "assist_power", 0.88f)));
-                ApplyDamage(actor, target, power, 0, gale.Id, gale, changes, ref chaseTriggeredThisAction, ref hwaChaseTriggeredThisAction);
+                ApplyDamage(actor, target, power, 0, gale.Id, gale, changes, ref chaseTriggeredThisAction, ref hwaChaseTriggeredThisAction, true);
                 if (target.IsAlive)
                 {
                     if (galeLevel >= GetMechanicParam(gale, "gauge_zero_unlock_level", 1f))
