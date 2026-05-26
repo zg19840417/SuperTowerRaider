@@ -11,6 +11,8 @@ namespace SuperTower.Runtime.UI
 {
     public sealed partial class GameUiRoot
     {
+        private const string BattleFloatingBlockTextId = "TXT_BATTLE_FLOATING_BLOCK";
+
         private IEnumerator AnimateBattle(BattleResult battle)
         {
             EnsureActiveBattleViews(battle);
@@ -662,8 +664,14 @@ namespace SuperTower.Runtime.UI
             }
 
             var floatingSlotByTargetId = new Dictionary<string, int>(StringComparer.Ordinal);
+            var pendingBlockLabelByTargetId = new Dictionary<string, string>(StringComparer.Ordinal);
             foreach (var change in log.TargetChanges)
             {
+                if (TryStorePendingBlockFloatingLabel(change, pendingBlockLabelByTargetId))
+                {
+                    continue;
+                }
+
                 var floatingSlot = 0;
                 if (!string.IsNullOrWhiteSpace(change.TargetId))
                 {
@@ -671,7 +679,8 @@ namespace SuperTower.Runtime.UI
                     floatingSlotByTargetId[change.TargetId] = floatingSlot + 1;
                 }
 
-                ApplyHpChange(change, log.ActionType, log.ActorId, log.SkillId, floatingSlot, isEndingAction, suppressDefaultHitFeedback);
+                var blockLabel = ConsumePendingBlockFloatingLabel(change, pendingBlockLabelByTargetId);
+                ApplyHpChange(change, log.ActionType, log.ActorId, log.SkillId, floatingSlot, isEndingAction, suppressDefaultHitFeedback, blockLabel);
                 AccumulateBattleRuntimeStats(log, change);
             }
 
@@ -693,6 +702,7 @@ namespace SuperTower.Runtime.UI
             }
 
             var floatingSlotByTargetId = new Dictionary<string, int>(StringComparer.Ordinal);
+            var pendingBlockLabelByTargetId = new Dictionary<string, string>(StringComparer.Ordinal);
             if (state.Log.TargetChanges != null)
             {
                 foreach (var change in state.Log.TargetChanges)
@@ -702,9 +712,15 @@ namespace SuperTower.Runtime.UI
                         continue;
                     }
 
+                    if (TryStorePendingBlockFloatingLabel(change, pendingBlockLabelByTargetId))
+                    {
+                        continue;
+                    }
+
                     floatingSlotByTargetId.TryGetValue(change.TargetId, out var floatingSlot);
                     floatingSlotByTargetId[change.TargetId] = floatingSlot + 1;
-                    ApplyHpChange(change, state.Log.ActionType, state.Log.ActorId, state.Log.SkillId, floatingSlot, state.IsEndingAction, state.SuppressDefaultHitFeedback);
+                    var blockLabel = ConsumePendingBlockFloatingLabel(change, pendingBlockLabelByTargetId);
+                    ApplyHpChange(change, state.Log.ActionType, state.Log.ActorId, state.Log.SkillId, floatingSlot, state.IsEndingAction, state.SuppressDefaultHitFeedback, blockLabel);
                     AccumulateBattleRuntimeStats(state.Log, change);
                 }
             }
@@ -733,6 +749,7 @@ namespace SuperTower.Runtime.UI
             }
 
             var floatingSlotByTargetId = new Dictionary<string, int>(StringComparer.Ordinal);
+            var pendingBlockLabelByTargetId = new Dictionary<string, string>(StringComparer.Ordinal);
             if (state.Log.TargetChanges != null)
             {
                 foreach (var change in state.Log.TargetChanges)
@@ -742,9 +759,15 @@ namespace SuperTower.Runtime.UI
                         continue;
                     }
 
+                    if (TryStorePendingBlockFloatingLabel(change, pendingBlockLabelByTargetId))
+                    {
+                        continue;
+                    }
+
                     floatingSlotByTargetId.TryGetValue(change.TargetId, out var floatingSlot);
                     floatingSlotByTargetId[change.TargetId] = floatingSlot + 1;
-                    ApplyHpChange(change, state.Log.ActionType, state.Log.ActorId, state.Log.SkillId, floatingSlot, state.IsEndingAction, state.SuppressDefaultHitFeedback);
+                    var blockLabel = ConsumePendingBlockFloatingLabel(change, pendingBlockLabelByTargetId);
+                    ApplyHpChange(change, state.Log.ActionType, state.Log.ActorId, state.Log.SkillId, floatingSlot, state.IsEndingAction, state.SuppressDefaultHitFeedback, blockLabel);
                     AccumulateBattleRuntimeStats(state.Log, change);
                 }
             }
@@ -1662,7 +1685,7 @@ namespace SuperTower.Runtime.UI
             return 1f + t * t * ((overshoot + 1f) * t + overshoot);
         }
 
-        private void ApplyHpChange(BattleTargetChangeLog change, string actionType, string actorId, string actionSkillId, int floatingSlot, bool isEndingAction = false, bool suppressDefaultHitFeedback = false)
+        private void ApplyHpChange(BattleTargetChangeLog change, string actionType, string actorId, string actionSkillId, int floatingSlot, bool isEndingAction = false, bool suppressDefaultHitFeedback = false, string blockLabel = null)
         {
             battleCurrentHpByUnitId[change.TargetId] = change.AfterHp;
             if (!battleUnitViews.TryGetValue(change.TargetId, out var view))
@@ -1693,8 +1716,9 @@ namespace SuperTower.Runtime.UI
             var hasValue = floatingValue > 0;
             var isHeal = actionType == "Heal" && (hasValue || change.DisplayKind == "Heal") || change.AfterHp > change.BeforeHp;
             var feedbackKind = ResolveCombatFeedbackKind(change, isHeal);
-            var color = ResolveFloatingTextColor(change, isHeal);
-            var label = BuildTargetFloatingLabel(change, isHeal);
+            var hasBlockLabel = !string.IsNullOrWhiteSpace(blockLabel);
+            var color = hasBlockLabel ? ResolveBlockFloatingTextColor() : ResolveFloatingTextColor(change, isHeal);
+            var label = BuildTargetFloatingLabel(change, isHeal, blockLabel);
             var isEndingFatalDeath = isEndingAction
                 && change.BeforeHp > 0
                 && change.AfterHp <= 0
@@ -1719,7 +1743,7 @@ namespace SuperTower.Runtime.UI
                 StartBattleFeedbackCoroutine(CombatFeedbackEffect(GetBattleCardFeedbackRoot(view), feedbackKind, isEndingFatalDeath));
             }
 
-            var isCritical = IsCriticalDamage(change, isHeal, hasValue);
+            var isCritical = !hasBlockLabel && IsCriticalDamage(change, isHeal, hasValue);
             var isGaugeChange = change.DisplayEvent == "Gauge";
             if (!suppressDefaultHitFeedback && !isHeal && hasValue && !isGaugeChange && (change.AfterHp > 0 || isEndingFatalDeath))
             {
@@ -2328,7 +2352,75 @@ namespace SuperTower.Runtime.UI
             return effect != null && string.Equals(effect.EffectType, effectType, StringComparison.Ordinal);
         }
 
-        private string BuildTargetFloatingLabel(BattleTargetChangeLog change, bool isHeal)
+        private bool TryStorePendingBlockFloatingLabel(BattleTargetChangeLog change, Dictionary<string, string> pendingBlockLabelByTargetId)
+        {
+            if (!IsBlockFloatingChange(change) || pendingBlockLabelByTargetId == null || string.IsNullOrWhiteSpace(change.TargetId))
+            {
+                return false;
+            }
+
+            var label = ResolveFloatingDisplayText(change);
+            if (!string.IsNullOrWhiteSpace(label))
+            {
+                pendingBlockLabelByTargetId[change.TargetId] = label;
+            }
+
+            return true;
+        }
+
+        private static string ConsumePendingBlockFloatingLabel(BattleTargetChangeLog change, Dictionary<string, string> pendingBlockLabelByTargetId)
+        {
+            if (change == null || pendingBlockLabelByTargetId == null || string.IsNullOrWhiteSpace(change.TargetId))
+            {
+                return null;
+            }
+
+            if (!pendingBlockLabelByTargetId.TryGetValue(change.TargetId, out var label))
+            {
+                return null;
+            }
+
+            pendingBlockLabelByTargetId.Remove(change.TargetId);
+            return label;
+        }
+
+        private static bool IsBlockFloatingChange(BattleTargetChangeLog change)
+        {
+            return change != null
+                && string.Equals(change.DisplayTextId, BattleFloatingBlockTextId, StringComparison.Ordinal);
+        }
+
+        private string ResolveFloatingDisplayText(BattleTargetChangeLog change)
+        {
+            if (change == null)
+            {
+                return string.Empty;
+            }
+
+            if (!string.IsNullOrWhiteSpace(change.DisplayTextId))
+            {
+                return runtime.Language.Get(change.DisplayTextId);
+            }
+
+            return change.DisplayText ?? string.Empty;
+        }
+
+        private static string CombineFloatingLabel(string prefixLabel, string valueLabel)
+        {
+            if (string.IsNullOrWhiteSpace(prefixLabel))
+            {
+                return valueLabel ?? string.Empty;
+            }
+
+            if (string.IsNullOrWhiteSpace(valueLabel))
+            {
+                return prefixLabel;
+            }
+
+            return prefixLabel + " " + valueLabel;
+        }
+
+        private string BuildTargetFloatingLabel(BattleTargetChangeLog change, bool isHeal, string prefixLabel = null)
         {
             if (change.DisplayEvent == "GhostStart" || change.DisplayEvent == "GhostTick")
             {
@@ -2343,7 +2435,7 @@ namespace SuperTower.Runtime.UI
                     return "琛屽姩+" + floatingValue;
                 }
 
-                return (isHeal ? "+" : "-") + floatingValue;
+                return CombineFloatingLabel(prefixLabel, (isHeal ? "+" : "-") + floatingValue);
             }
 
             if (change.DisplayEvent == "Gauge" && change.Value < 0)
@@ -2353,10 +2445,10 @@ namespace SuperTower.Runtime.UI
 
             if (!string.IsNullOrWhiteSpace(change.DisplayTextId))
             {
-                return runtime.Language.Get(change.DisplayTextId);
+                return CombineFloatingLabel(prefixLabel, runtime.Language.Get(change.DisplayTextId));
             }
 
-            return change.DisplayText ?? string.Empty;
+            return CombineFloatingLabel(prefixLabel, change.DisplayText);
         }
 
         private static int ResolveTargetFloatingValue(BattleTargetChangeLog change)
@@ -2553,6 +2645,11 @@ namespace SuperTower.Runtime.UI
             }
 
             return new Color(1f, 0.35f, 0.25f, 1f);
+        }
+
+        private static Color ResolveBlockFloatingTextColor()
+        {
+            return new Color(0.34f, 0.86f, 1f, 1f);
         }
 
         private void StartNormalHitCardReaction(BattleUnitView view, bool slow = false)
