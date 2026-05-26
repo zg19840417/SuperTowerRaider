@@ -147,43 +147,43 @@ namespace SuperTower.Runtime.UI
             root.anchorMin = ResolveChapterMapAnchor(node);
             root.anchorMax = root.anchorMin;
             root.pivot = new Vector2(0.5f, 0.5f);
-            root.sizeDelta = view.CurrentObjective ? new Vector2(190f, 118f) : new Vector2(164f, 104f);
+            root.sizeDelta = view.CurrentObjective ? new Vector2(200f, 132f) : new Vector2(176f, 118f);
             root.anchoredPosition = Vector2.zero;
 
             var nodeColor = ResolveChapterNodeColor(node, view.Unlocked);
             var body = CreatePanel(root, "Body", nodeColor);
-            body.anchorMin = new Vector2(0.08f, 0.18f);
-            body.anchorMax = new Vector2(0.92f, 0.82f);
+            body.anchorMin = new Vector2(0.08f, 0.15f);
+            body.anchorMax = new Vector2(0.92f, 0.85f);
             body.offsetMin = Vector2.zero;
             body.offsetMax = Vector2.zero;
             ApplyBattleCardShape(body, nodeColor);
             body.GetComponent<Image>().raycastTarget = false;
 
-            var label = AddCompactText(root, view.Unlocked ? runtime.Language.Get(node.NameTextId) : Tr("TXT_UI_CHAPTER_NODE_LOCKED"), 22, FontStyle.Bold, TextColor, TextAnchor.LowerCenter);
-            label.rectTransform.anchorMin = new Vector2(0.05f, 0.42f);
-            label.rectTransform.anchorMax = new Vector2(0.95f, 0.78f);
+            var label = AddCompactText(root, view.Unlocked ? runtime.Language.Get(node.NameTextId) : Tr("TXT_UI_CHAPTER_NODE_LOCKED"), 21, FontStyle.Bold, TextColor, TextAnchor.MiddleCenter);
+            label.rectTransform.anchorMin = new Vector2(0.10f, 0.47f);
+            label.rectTransform.anchorMax = new Vector2(0.90f, 0.76f);
             label.rectTransform.offsetMin = Vector2.zero;
             label.rectTransform.offsetMax = Vector2.zero;
-            label.horizontalOverflow = HorizontalWrapMode.Wrap;
+            label.horizontalOverflow = HorizontalWrapMode.Overflow;
             label.verticalOverflow = VerticalWrapMode.Truncate;
             label.resizeTextForBestFit = true;
-            label.resizeTextMinSize = 16;
-            label.resizeTextMaxSize = 22;
+            label.resizeTextMinSize = 15;
+            label.resizeTextMaxSize = 21;
             AddTextOutline(label);
 
             var levelText = ResolveChapterNodeLevelText(node, view.Unlocked);
             if (!string.IsNullOrWhiteSpace(levelText))
             {
-                var level = AddCompactText(root, levelText, 18, FontStyle.Bold, AccentColor, TextAnchor.UpperCenter);
-                level.rectTransform.anchorMin = new Vector2(0.05f, 0.22f);
-                level.rectTransform.anchorMax = new Vector2(0.95f, 0.45f);
+                var level = AddCompactText(root, levelText, 16, FontStyle.Bold, AccentColor, TextAnchor.MiddleCenter);
+                level.rectTransform.anchorMin = new Vector2(0.10f, 0.25f);
+                level.rectTransform.anchorMax = new Vector2(0.90f, 0.40f);
                 level.rectTransform.offsetMin = Vector2.zero;
                 level.rectTransform.offsetMax = Vector2.zero;
                 level.horizontalOverflow = HorizontalWrapMode.Overflow;
                 level.verticalOverflow = VerticalWrapMode.Truncate;
                 level.resizeTextForBestFit = true;
-                level.resizeTextMinSize = 14;
-                level.resizeTextMaxSize = 18;
+                level.resizeTextMinSize = 13;
+                level.resizeTextMaxSize = 16;
                 AddTextOutline(level);
             }
 
