@@ -1004,7 +1004,8 @@ namespace SuperTower.Runtime.UI
             iconRect.pivot = new Vector2(0.5f, 0f);
             var iconSize = ResolveTriggeredSkillIconSize();
             iconRect.sizeDelta = new Vector2(iconSize, iconSize);
-            var startOffsetY = portraitHost ? 10f : 4f;
+            var startOffsetY = portraitHost ? -18f : 4f;
+            var floatOffsetY = portraitHost ? 6f : 12f;
             iconRect.anchoredPosition = new Vector2(0f, startOffsetY);
             iconRect.localScale = ResolveTriggeredSkillIconLocalScale(host, 0.78f);
             iconRect.SetAsLastSibling();
@@ -1029,7 +1030,7 @@ namespace SuperTower.Runtime.UI
                 var pop = t < 0.18f ? EaseOutBack(t / 0.18f) : 1f;
                 var fade = t < 0.76f ? 1f : 1f - (t - 0.76f) / 0.24f;
                 iconRect.localScale = ResolveTriggeredSkillIconLocalScale(host, Mathf.LerpUnclamped(0.78f, 1f, pop));
-                iconRect.anchoredPosition = new Vector2(0f, startOffsetY + EaseOut(t) * 12f);
+                iconRect.anchoredPosition = new Vector2(0f, startOffsetY + EaseOut(t) * floatOffsetY);
                 iconImage.color = new Color(1f, 1f, 1f, Mathf.Clamp01(fade));
                 yield return null;
             }
