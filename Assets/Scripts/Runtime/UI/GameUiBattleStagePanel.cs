@@ -662,7 +662,9 @@ namespace SuperTower.Runtime.UI
 
         private void BuildBattleProgressChain(RectTransform parent, TowerStageRecord stage)
         {
-            var count = TowerStageRoute.GetSubStageCount(runtime.State.CurrentStage);
+            var count = activeChapterWildBattleNode != null && activeChapterWildSubStageCount > 0
+                ? activeChapterWildSubStageCount
+                : TowerStageRoute.GetSubStageCount(runtime.State.CurrentStage);
             var currentIndex = ResolveCurrentSubStageIndex(stage);
             var chainWidth = Mathf.Max(128f, count * 34f + Mathf.Max(0, count - 1) * 10f);
             var chainRoot = CreatePanel(parent, "BattleProgressChain", Color.white);
@@ -712,6 +714,11 @@ namespace SuperTower.Runtime.UI
 
         private int ResolveCurrentSubStageIndex(TowerStageRecord stage)
         {
+            if (activeChapterWildBattleNode != null && activeChapterWildSubStageCount > 0)
+            {
+                return Mathf.Clamp(activeChapterWildSubStageIndex, 1, activeChapterWildSubStageCount);
+            }
+
             if (activeBattle != null && activeBattle.Setup != null && activeBattle.Setup.SubStageIndex > 0)
             {
                 return activeBattle.Setup.SubStageIndex;

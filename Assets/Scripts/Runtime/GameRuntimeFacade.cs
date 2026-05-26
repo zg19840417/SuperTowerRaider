@@ -449,13 +449,18 @@ namespace SuperTower.Runtime
 
         public TowerRunResult CreateChapterWildBattle(string wildNodeId)
         {
+            return CreateChapterWildBattle(wildNodeId, 0);
+        }
+
+        public TowerRunResult CreateChapterWildBattle(string wildNodeId, int completedSubStages)
+        {
             EnsureState();
             if (!Store.ChapterWildNodeById.TryGetValue(wildNodeId, out var wildNode))
             {
                 throw new InvalidOperationException("Missing chapter wild node: " + wildNodeId);
             }
 
-            return TowerProgress.CreateChapterWildBattle(State, wildNode);
+            return TowerProgress.CreateChapterWildBattle(State, wildNode, completedSubStages);
         }
 
         public ChapterActionResult SettleChapterWildBattle(string wildNodeId, Battle.BattleResult battle)

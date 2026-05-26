@@ -115,6 +115,11 @@ namespace SuperTower.Runtime.Tower
 
         public TowerBattleSetup CreateChapterWildBattle(ChapterWildNodeRecord wildNode, List<CharacterInstance> players)
         {
+            return CreateChapterWildBattle(wildNode, 0, players);
+        }
+
+        public TowerBattleSetup CreateChapterWildBattle(ChapterWildNodeRecord wildNode, int completedSubStages, List<CharacterInstance> players)
+        {
             if (wildNode == null)
             {
                 throw new ArgumentNullException(nameof(wildNode));
@@ -125,6 +130,24 @@ namespace SuperTower.Runtime.Tower
                 throw new InvalidOperationException("缺少章节野外敌人池：" + wildNode.EnemyPoolId);
             }
 
+            var stage = new TowerStageRecord
+            {
+                StageSetId = string.IsNullOrWhiteSpace(wildNode.StageSetId) ? wildNode.WildNodeId : wildNode.StageSetId,
+                StageId = Math.Max(1, wildNode.RecommendedLevelMin),
+                RoundLimit = TimerDrivenBattleRoundLimit,
+                EnemyPoolId = wildNode.EnemyPoolId,
+                BossGroupId = wildNode.BossGroupId,
+            };
+            var encounterType = TowerStageRoute.GetEncounterType(stage.StageId, completedSubStages);
+            var encounterLevel = ClampChapterWildLevel(wildNode, wildNode.RecommendedLevelMax);
+            var enemies = encounterType == TowerStageRoute.EncounterBoss
+                ? CreateChapterWildBossEnemies(wildNode, pool)
+                : CreateChapterWildEnemies(wildNode, pool, ResolveChapterWildEnemyCount(pool));
+            return CreateSetup(stage, completedSubStages + 1, encounterLevel, players, enemies, encounterType);
+        }
+
+        private static int ResolveChapterWildEnemyCount(List<ChapterWildEnemyPoolRecord> pool)
+        {
             var enemyCount = Math.Min(3, Math.Max(1, pool[0].MaxCount));
             foreach (var row in pool)
             {
@@ -134,17 +157,25 @@ namespace SuperTower.Runtime.Tower
                 }
             }
 
-            var enemies = CreateChapterWildEnemies(wildNode, pool, enemyCount);
-            var stage = new TowerStageRecord
-            {
-                StageSetId = string.IsNullOrWhiteSpace(wildNode.StageSetId) ? wildNode.WildNodeId : wildNode.StageSetId,
-                StageId = Math.Max(1, wildNode.RecommendedLevelMin),
-                RoundLimit = TimerDrivenBattleRoundLimit,
-                EnemyPoolId = wildNode.EnemyPoolId,
-                BossGroupId = wildNode.BossGroupId,
-            };
-            var encounterLevel = ClampChapterWildLevel(wildNode, wildNode.RecommendedLevelMax);
-            return CreateSetup(stage, 1, encounterLevel, players, enemies, TowerStageRoute.EncounterMonster);
+            return enemyCount;
+        }
+
+        private List<CharacterInstance> CreateChapterWildBossEnemies(ChapterWildNodeRecord wildNode, List<ChapterWildEnemyPoolRecord> pool)
+        {
+            var picked = PickWeighted(pool);
+            var boss = characterFactory.CreateEnemyBattleCharacter(
+                picked.CharacterModelId,
+                ClampChapterWildLevel(wildNode, wildNode.RecommendedLevelMax),
+                RuntimeGameRules.RowBack,
+                2,
+                1f,
+                null,
+                "首领");
+            boss.Profession = RuntimeGameRules.ProfessionAllRound;
+            boss.HpStatMultiplier = 1.4f;
+            boss.AtkStatMultiplier = 1.1f;
+            attributeCalculator.RefreshRating(boss);
+            return new List<CharacterInstance> { boss };
         }
 
         private List<CharacterInstance> CreateChapterWildEnemies(ChapterWildNodeRecord wildNode, List<ChapterWildEnemyPoolRecord> pool, int count)
