@@ -55,6 +55,7 @@ namespace SuperTower.Runtime.UI
             }
 
             BuildChapterWorldMapHeader(parent, overview);
+            BuildChapterWorldMapTaskButton(parent);
             BuildChapterWorldMapTaskPanel(parent, overview);
             foreach (var node in overview.Nodes)
             {
@@ -75,35 +76,45 @@ namespace SuperTower.Runtime.UI
             ApplyBattleCardShape(header, new Color(0.045f, 0.034f, 0.021f, 0.88f));
 
             var layout = header.gameObject.AddComponent<HorizontalLayoutGroup>();
-            layout.padding = new RectOffset(18, 18, 6, 6);
+            layout.padding = new RectOffset(18, 18, 5, 5);
             layout.spacing = 12f;
             layout.childAlignment = TextAnchor.MiddleLeft;
             layout.childControlHeight = true;
             layout.childForceExpandHeight = true;
 
-            var title = AddCompactText(header, runtime.Language.Get(overview.Chapter.NameTextId), 26, FontStyle.Bold, TextColor, TextAnchor.MiddleLeft);
+            var title = AddCompactText(header, runtime.Language.Get(overview.Chapter.NameTextId), 34, FontStyle.Bold, TextColor, TextAnchor.MiddleLeft);
             SetLayout(title.rectTransform, -1f, -1f, 1f, 1f);
             title.horizontalOverflow = HorizontalWrapMode.Wrap;
             AddTextOutline(title);
 
-            var food = AddCompactText(header, string.Format(Tr("TXT_UI_CHAPTER_FOOD"), overview.Food, overview.FoodMax), 22, FontStyle.Bold, AccentColor, TextAnchor.MiddleRight);
-            SetLayout(food.rectTransform, 180f, -1f, 0f, 1f);
+            var food = AddCompactText(header, string.Format(Tr("TXT_UI_CHAPTER_FOOD"), overview.Food, overview.FoodMax), 27, FontStyle.Bold, AccentColor, TextAnchor.MiddleRight);
+            SetLayout(food.rectTransform, 210f, -1f, 0f, 1f);
             food.horizontalOverflow = HorizontalWrapMode.Overflow;
             AddTextOutline(food);
+        }
+
+        private void BuildChapterWorldMapTaskButton(RectTransform parent)
+        {
+            var button = CreateCompactTextButton(parent, Tr("TXT_UI_CHAPTER_TASKS"), 128f, 58f, AccentColor, ShowChapterTaskModal);
+            var rect = button.GetComponent<RectTransform>();
+            rect.anchorMin = new Vector2(0.97f, 0.79f);
+            rect.anchorMax = rect.anchorMin;
+            rect.pivot = new Vector2(1f, 0.5f);
+            rect.anchoredPosition = Vector2.zero;
         }
 
         private void BuildChapterWorldMapTaskPanel(RectTransform parent, ChapterOverview overview)
         {
             var panel = CreatePanel(parent, "ChapterWorldMapTaskPanel", new Color(0.045f, 0.034f, 0.021f, 0.90f));
             panel.anchorMin = new Vector2(0.03f, 0.03f);
-            panel.anchorMax = new Vector2(0.97f, 0.21f);
+            panel.anchorMax = new Vector2(0.97f, 0.24f);
             panel.offsetMin = Vector2.zero;
             panel.offsetMax = Vector2.zero;
             ApplyBattleCardShape(panel, new Color(0.045f, 0.034f, 0.021f, 0.90f));
 
             var layout = panel.gameObject.AddComponent<VerticalLayoutGroup>();
-            layout.padding = new RectOffset(18, 18, 8, 8);
-            layout.spacing = 4f;
+            layout.padding = new RectOffset(18, 18, 10, 10);
+            layout.spacing = 6f;
             layout.childControlWidth = true;
             layout.childControlHeight = false;
             layout.childForceExpandWidth = true;
@@ -115,13 +126,13 @@ namespace SuperTower.Runtime.UI
             }
 
             var status = Tr(ResolveChapterTaskStatusTextId(active.Status));
-            var title = AddCompactText(panel, status + "  " + runtime.Language.Get(active.Record.TitleTextId), 22, FontStyle.Bold, AccentColor, TextAnchor.MiddleLeft);
-            SetLayout(title.rectTransform, -1f, 34f, 1f, 0f);
+            var title = AddCompactText(panel, status + "  " + runtime.Language.Get(active.Record.TitleTextId), 28, FontStyle.Bold, AccentColor, TextAnchor.MiddleLeft);
+            SetLayout(title.rectTransform, -1f, 42f, 1f, 0f);
             title.horizontalOverflow = HorizontalWrapMode.Wrap;
             AddTextOutline(title);
 
-            var desc = AddCompactText(panel, runtime.Language.Get(active.Record.DescTextId), 19, FontStyle.Bold, TextColor, TextAnchor.UpperLeft);
-            SetLayout(desc.rectTransform, -1f, 62f, 1f, 0f);
+            var desc = AddCompactText(panel, runtime.Language.Get(active.Record.DescTextId), 24, FontStyle.Bold, TextColor, TextAnchor.UpperLeft);
+            SetLayout(desc.rectTransform, -1f, 76f, 1f, 0f);
             desc.horizontalOverflow = HorizontalWrapMode.Wrap;
             desc.verticalOverflow = VerticalWrapMode.Truncate;
             AddTextOutline(desc);
@@ -134,7 +145,7 @@ namespace SuperTower.Runtime.UI
             root.anchorMin = ResolveChapterMapAnchor(node);
             root.anchorMax = root.anchorMin;
             root.pivot = new Vector2(0.5f, 0.5f);
-            root.sizeDelta = view.CurrentObjective ? new Vector2(168f, 106f) : new Vector2(142f, 92f);
+            root.sizeDelta = view.CurrentObjective ? new Vector2(190f, 118f) : new Vector2(164f, 104f);
             root.anchoredPosition = Vector2.zero;
 
             var nodeColor = ResolveChapterNodeColor(node, view.Unlocked);
@@ -146,7 +157,7 @@ namespace SuperTower.Runtime.UI
             ApplyBattleCardShape(body, nodeColor);
             body.GetComponent<Image>().raycastTarget = false;
 
-            var label = AddCompactText(root, view.Unlocked ? runtime.Language.Get(node.NameTextId) : Tr("TXT_UI_CHAPTER_NODE_LOCKED"), 17, FontStyle.Bold, TextColor, TextAnchor.MiddleCenter);
+            var label = AddCompactText(root, view.Unlocked ? runtime.Language.Get(node.NameTextId) : Tr("TXT_UI_CHAPTER_NODE_LOCKED"), 22, FontStyle.Bold, TextColor, TextAnchor.MiddleCenter);
             label.rectTransform.anchorMin = new Vector2(0.05f, 0.22f);
             label.rectTransform.anchorMax = new Vector2(0.95f, 0.78f);
             label.rectTransform.offsetMin = Vector2.zero;
@@ -154,8 +165,8 @@ namespace SuperTower.Runtime.UI
             label.horizontalOverflow = HorizontalWrapMode.Wrap;
             label.verticalOverflow = VerticalWrapMode.Truncate;
             label.resizeTextForBestFit = true;
-            label.resizeTextMinSize = 12;
-            label.resizeTextMaxSize = 17;
+            label.resizeTextMinSize = 16;
+            label.resizeTextMaxSize = 22;
             AddTextOutline(label);
 
             if (view.CurrentObjective)
@@ -165,19 +176,12 @@ namespace SuperTower.Runtime.UI
 
             if (!view.Unlocked)
             {
-                AddAutoTowerLockedFogLayer(root, "ChapterNodeFog", new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(150f, 88f), new Color(0.72f, 0.77f, 0.74f, 0.70f));
+                AddAutoTowerLockedFogLayer(root, "ChapterNodeFog", new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(170f, 96f), new Color(0.72f, 0.77f, 0.74f, 0.70f));
             }
 
             AddCardButton(root, delegate
             {
-                var result = ResolveChapterNodeAction(node);
-                AddLog(FormatChapterActionResult(result), !result.Success);
-                if (result.Success)
-                {
-                    SaveGameSilently();
-                }
-
-                RefreshAll();
+                OpenChapterNode(node);
             });
         }
 
@@ -217,6 +221,358 @@ namespace SuperTower.Runtime.UI
             }
 
             return ChapterActionResult.Fail("TXT_UI_CHAPTER_ACTION_UNAVAILABLE");
+        }
+
+        private void OpenChapterNode(ChapterMapNodeRecord node)
+        {
+            if (node == null)
+            {
+                AddLog(Tr("TXT_UI_CHAPTER_ACTION_UNAVAILABLE"), false);
+                return;
+            }
+
+            var overview = runtime.GetCurrentChapterOverview();
+            var view = FindChapterNodeView(overview, node.NodeId);
+            if (view == null || !view.Unlocked)
+            {
+                AddLog(Tr("TXT_UI_CHAPTER_ACTION_LOCKED"), false);
+                return;
+            }
+
+            if (node.NodeType == "Village")
+            {
+                var result = runtime.VisitChapterNode(node.NodeId);
+                if (result.Success)
+                {
+                    SaveGameSilently();
+                }
+
+                ShowChapterTaskModal();
+                return;
+            }
+
+            if (node.NodeType == "Wild")
+            {
+                ShowChapterWildNodeModal(node);
+                return;
+            }
+
+            if (node.NodeType == "Dungeon")
+            {
+                ShowChapterDungeonModal(node);
+            }
+        }
+
+        private ChapterNodeView FindChapterNodeView(ChapterOverview overview, string nodeId)
+        {
+            if (overview == null)
+            {
+                return null;
+            }
+
+            foreach (var node in overview.Nodes)
+            {
+                if (node?.Record != null && node.Record.NodeId == nodeId)
+                {
+                    return node;
+                }
+            }
+
+            return null;
+        }
+
+        private void ShowChapterTaskModal()
+        {
+            if (modalLayer == null || runtime == null)
+            {
+                return;
+            }
+
+            var overview = runtime.GetCurrentChapterOverview();
+            OpenModalLayer();
+
+            var mask = CreatePanel(modalLayer, "ChapterTaskMask", new Color(0f, 0f, 0f, 0.58f));
+            Stretch(mask);
+            var maskButton = mask.gameObject.AddComponent<Button>();
+            maskButton.targetGraphic = mask.GetComponent<Image>();
+            maskButton.onClick.AddListener(HideDetailModal);
+
+            var panel = CreatePanel(modalLayer, "ChapterTaskPanel", PanelColor);
+            panel.anchorMin = new Vector2(0.05f, 0.08f);
+            panel.anchorMax = new Vector2(0.95f, 0.92f);
+            panel.offsetMin = Vector2.zero;
+            panel.offsetMax = Vector2.zero;
+
+            var layout = panel.gameObject.AddComponent<VerticalLayoutGroup>();
+            layout.padding = new RectOffset(18, 18, 16, 16);
+            layout.spacing = 10f;
+            layout.childControlWidth = true;
+            layout.childControlHeight = false;
+
+            BuildChapterTaskModalHeader(panel, overview);
+            BuildChapterTaskSection(panel, overview, ChapterService.StatusAvailable, Tr("TXT_UI_CHAPTER_TASK_TAB_AVAILABLE"));
+            BuildChapterTaskSection(panel, overview, ChapterService.StatusActive, Tr("TXT_UI_CHAPTER_TASK_TAB_ACTIVE"));
+            BuildChapterTaskSection(panel, overview, ChapterService.StatusCompleted, Tr("TXT_UI_CHAPTER_TASK_TAB_COMPLETED"));
+        }
+
+        private void BuildChapterTaskModalHeader(RectTransform parent, ChapterOverview overview)
+        {
+            var header = CreateContainer(parent, "ChapterTaskHeader");
+            SetLayout(header, -1f, 68f, 1f, 0f);
+            var layout = header.gameObject.AddComponent<HorizontalLayoutGroup>();
+            layout.spacing = 10f;
+            layout.childControlWidth = true;
+            layout.childControlHeight = true;
+            layout.childForceExpandWidth = false;
+
+            AddIconImage(header, "nav_task", 52f);
+            var titleText = overview?.Chapter == null ? Tr("TXT_UI_CHAPTER_TASKS") : runtime.Language.Get(overview.Chapter.NameTextId) + " " + Tr("TXT_UI_CHAPTER_TASKS");
+            var title = AddCompactText(header, titleText, 34, FontStyle.Bold, AccentColor, TextAnchor.MiddleLeft);
+            SetLayout(title.rectTransform, -1f, 64f, 1f, 0f);
+            AddTextOutline(title);
+            CreateCompactTextButton(header, "X", 62f, 60f, CardColor, HideDetailModal);
+        }
+
+        private void BuildChapterTaskSection(RectTransform parent, ChapterOverview overview, string status, string label)
+        {
+            var section = CreatePanel(parent, "ChapterTaskSection_" + status, new Color(0.07f, 0.05f, 0.03f, 0.88f));
+            SetLayout(section, -1f, status == ChapterService.StatusActive ? 178f : 150f, 1f, 0f);
+            ApplyBattleCardShape(section, new Color(0.07f, 0.05f, 0.03f, 0.88f));
+
+            var layout = section.gameObject.AddComponent<VerticalLayoutGroup>();
+            layout.padding = new RectOffset(14, 14, 10, 10);
+            layout.spacing = 6f;
+            layout.childControlWidth = true;
+            layout.childControlHeight = false;
+
+            var title = AddCompactText(section, label, 28, FontStyle.Bold, AccentColor, TextAnchor.MiddleLeft);
+            SetLayout(title.rectTransform, -1f, 34f, 1f, 0f);
+            AddTextOutline(title);
+
+            var task = FindChapterTaskView(overview, status);
+            if (task == null || task.Record == null)
+            {
+                var empty = AddCompactText(section, Tr("TXT_UI_CHAPTER_TASK_EMPTY"), 23, FontStyle.Bold, MutedTextColor, TextAnchor.MiddleLeft);
+                SetLayout(empty.rectTransform, -1f, 54f, 1f, 0f);
+                return;
+            }
+
+            BuildChapterTaskRow(section, task);
+        }
+
+        private void BuildChapterTaskRow(RectTransform parent, ChapterTaskView task)
+        {
+            var row = CreateContainer(parent, "ChapterTaskRow_" + task.Record.TaskId);
+            SetLayout(row, -1f, 84f, 1f, 0f);
+            var layout = row.gameObject.AddComponent<HorizontalLayoutGroup>();
+            layout.spacing = 8f;
+            layout.childControlWidth = true;
+            layout.childControlHeight = true;
+            layout.childForceExpandWidth = false;
+
+            var textBox = CreateContainer(row, "ChapterTaskText");
+            SetLayout(textBox, -1f, 84f, 1f, 0f);
+            var textLayout = textBox.gameObject.AddComponent<VerticalLayoutGroup>();
+            textLayout.spacing = 2f;
+            textLayout.childControlWidth = true;
+            textLayout.childControlHeight = false;
+
+            var title = AddCompactText(textBox, runtime.Language.Get(task.Record.TitleTextId), 25, FontStyle.Bold, TextColor, TextAnchor.MiddleLeft);
+            SetLayout(title.rectTransform, -1f, 32f, 1f, 0f);
+            AddTextOutline(title);
+
+            var desc = AddCompactText(textBox, runtime.Language.Get(task.Record.DescTextId), 21, FontStyle.Bold, MutedTextColor, TextAnchor.UpperLeft);
+            SetLayout(desc.rectTransform, -1f, 48f, 1f, 0f);
+            desc.horizontalOverflow = HorizontalWrapMode.Wrap;
+            desc.verticalOverflow = VerticalWrapMode.Truncate;
+
+            if (task.Status == ChapterService.StatusAvailable)
+            {
+                CreateCompactTextButton(row, Tr("TXT_UI_CHAPTER_ACCEPT_TASK"), 140f, 70f, AccentColor, delegate
+                {
+                    var result = runtime.AcceptChapterTask(task.Record.TaskId);
+                    AddLog(FormatChapterActionResult(result), !result.Success);
+                    if (result.Success)
+                    {
+                        SaveGameSilently();
+                    }
+
+                    ShowChapterTaskModal();
+                });
+            }
+            else if (task.Status == ChapterService.StatusActive)
+            {
+                CreateCompactTextButton(row, Tr("TXT_UI_CHAPTER_GO_TARGET"), 140f, 70f, AccentColor, delegate
+                {
+                    HideDetailModal();
+                    OpenChapterTaskTarget(task.Record);
+                });
+            }
+        }
+
+        private void OpenChapterTaskTarget(ChapterTaskRecord task)
+        {
+            if (task == null)
+            {
+                return;
+            }
+
+            if (task.ObjectiveType == "VisitNode" && runtime.Store.ChapterMapNodeById.TryGetValue(task.ObjectiveRefId, out var node))
+            {
+                OpenChapterNode(node);
+                return;
+            }
+
+            foreach (var nodeView in runtime.GetCurrentChapterOverview().Nodes)
+            {
+                var node = nodeView.Record;
+                if (node != null && node.RefId == task.ObjectiveRefId)
+                {
+                    OpenChapterNode(node);
+                    return;
+                }
+            }
+
+            AddLog(Tr("TXT_UI_CHAPTER_ACTION_UNAVAILABLE"), false);
+        }
+
+        private void ShowChapterWildNodeModal(ChapterMapNodeRecord node)
+        {
+            if (modalLayer == null || !runtime.Store.ChapterWildNodeById.TryGetValue(node.RefId, out var wildNode))
+            {
+                AddLog(Tr("TXT_UI_CHAPTER_ACTION_UNAVAILABLE"), false);
+                return;
+            }
+
+            OpenModalLayer();
+            BuildChapterLocationModal(
+                runtime.Language.Get(wildNode.NameTextId),
+                Tr("TXT_UI_CHAPTER_WILD_DETAIL"),
+                runtime.Language.Get(wildNode.DescTextId),
+                new[]
+                {
+                    string.Format(Tr("TXT_UI_CHAPTER_RECOMMENDED_LEVEL"), wildNode.RecommendedLevelMin, wildNode.RecommendedLevelMax),
+                    string.Format(Tr("TXT_UI_CHAPTER_TARGET_SLOT"), FormatChapterEquipmentSlot(wildNode.TargetEquipmentSlot)),
+                },
+                Tr("TXT_UI_CHAPTER_START_WILD"),
+                delegate
+                {
+                    var result = runtime.CompleteChapterWildNode(wildNode.WildNodeId);
+                    AddLog(FormatChapterActionResult(result), !result.Success);
+                    if (result.Success)
+                    {
+                        SaveGameSilently();
+                    }
+
+                    HideDetailModal();
+                    RefreshAll();
+                });
+        }
+
+        private void ShowChapterDungeonModal(ChapterMapNodeRecord node)
+        {
+            if (modalLayer == null || !runtime.Store.ChapterDungeonById.TryGetValue(node.RefId, out var dungeon))
+            {
+                AddLog(Tr("TXT_UI_CHAPTER_ACTION_UNAVAILABLE"), false);
+                return;
+            }
+
+            OpenModalLayer();
+            BuildChapterLocationModal(
+                runtime.Language.Get(dungeon.NameTextId),
+                Tr("TXT_UI_CHAPTER_DUNGEON_DETAIL"),
+                runtime.Language.Get(dungeon.DescTextId),
+                new[]
+                {
+                    string.Format(Tr("TXT_UI_CHAPTER_RECOMMENDED_LEVEL"), dungeon.RecommendedLevelMin, dungeon.RecommendedLevelMax),
+                    string.Format(Tr("TXT_UI_CHAPTER_FOOD_COST"), dungeon.FoodCost),
+                },
+                Tr("TXT_UI_CHAPTER_START_DUNGEON"),
+                delegate
+                {
+                    var result = runtime.CompleteChapterDungeon(dungeon.DungeonId);
+                    AddLog(FormatChapterActionResult(result), !result.Success);
+                    if (result.Success)
+                    {
+                        SaveGameSilently();
+                    }
+
+                    HideDetailModal();
+                    RefreshAll();
+                });
+        }
+
+        private void BuildChapterLocationModal(string title, string subtitle, string desc, string[] lines, string actionLabel, UnityEngine.Events.UnityAction action)
+        {
+            var mask = CreatePanel(modalLayer, "ChapterLocationMask", new Color(0f, 0f, 0f, 0.58f));
+            Stretch(mask);
+            var maskButton = mask.gameObject.AddComponent<Button>();
+            maskButton.targetGraphic = mask.GetComponent<Image>();
+            maskButton.onClick.AddListener(HideDetailModal);
+
+            var panel = CreatePanel(modalLayer, "ChapterLocationPanel", PanelColor);
+            panel.anchorMin = new Vector2(0.07f, 0.19f);
+            panel.anchorMax = new Vector2(0.93f, 0.81f);
+            panel.offsetMin = Vector2.zero;
+            panel.offsetMax = Vector2.zero;
+
+            var layout = panel.gameObject.AddComponent<VerticalLayoutGroup>();
+            layout.padding = new RectOffset(22, 22, 20, 20);
+            layout.spacing = 10f;
+            layout.childControlWidth = true;
+            layout.childControlHeight = false;
+
+            var header = CreateContainer(panel, "ChapterLocationHeader");
+            SetLayout(header, -1f, 70f, 1f, 0f);
+            var headerLayout = header.gameObject.AddComponent<HorizontalLayoutGroup>();
+            headerLayout.spacing = 10f;
+            headerLayout.childControlWidth = true;
+            headerLayout.childControlHeight = true;
+            headerLayout.childForceExpandWidth = false;
+
+            var titleText = AddCompactText(header, title, 34, FontStyle.Bold, AccentColor, TextAnchor.MiddleLeft);
+            SetLayout(titleText.rectTransform, -1f, 66f, 1f, 0f);
+            AddTextOutline(titleText);
+            CreateCompactTextButton(header, "X", 62f, 60f, CardColor, HideDetailModal);
+
+            var subtitleText = AddCompactText(panel, subtitle, 27, FontStyle.Bold, TextColor, TextAnchor.MiddleLeft);
+            SetLayout(subtitleText.rectTransform, -1f, 38f, 1f, 0f);
+            AddTextOutline(subtitleText);
+
+            var body = AddCompactText(panel, desc, 24, FontStyle.Bold, TextColor, TextAnchor.UpperLeft);
+            SetLayout(body.rectTransform, -1f, 88f, 1f, 0f);
+            body.horizontalOverflow = HorizontalWrapMode.Wrap;
+            body.verticalOverflow = VerticalWrapMode.Truncate;
+
+            foreach (var line in lines)
+            {
+                var info = AddCompactText(panel, line, 24, FontStyle.Bold, MutedTextColor, TextAnchor.MiddleLeft);
+                SetLayout(info.rectTransform, -1f, 34f, 1f, 0f);
+            }
+
+            var actions = CreateContainer(panel, "ChapterLocationActions");
+            SetLayout(actions, -1f, 70f, 1f, 0f);
+            var actionLayout = actions.gameObject.AddComponent<HorizontalLayoutGroup>();
+            actionLayout.spacing = 10f;
+            actionLayout.childControlWidth = true;
+            actionLayout.childControlHeight = true;
+            actionLayout.childForceExpandWidth = true;
+            CreateCompactTextButton(actions, Tr("TXT_UI_CHAPTER_CLOSE"), -1f, 66f, CardColor, HideDetailModal);
+            CreateCompactTextButton(actions, actionLabel, -1f, 66f, AccentColor, action);
+        }
+
+        private string FormatChapterEquipmentSlot(int slot)
+        {
+            switch (slot)
+            {
+                case 1: return Tr("TXT_UI_CHAPTER_SLOT_WEAPON");
+                case 2: return Tr("TXT_UI_CHAPTER_SLOT_TOP");
+                case 3: return Tr("TXT_UI_CHAPTER_SLOT_BOTTOM");
+                case 4: return Tr("TXT_UI_CHAPTER_SLOT_SHOES");
+                case 5: return Tr("TXT_UI_CHAPTER_SLOT_HANDS");
+                case 6: return Tr("TXT_UI_CHAPTER_SLOT_ACCESSORY");
+                default: return "-";
+            }
         }
 
         private string FormatChapterActionResult(ChapterActionResult result)

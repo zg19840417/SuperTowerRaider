@@ -109,6 +109,24 @@ namespace SuperTower.Runtime.Chapters
             return ChapterActionResult.Ok("TXT_UI_CHAPTER_ACTION_VISITED", node.NameTextId);
         }
 
+        public ChapterActionResult AcceptTask(PlayerRuntimeState state, string taskId, long nowUnixSeconds)
+        {
+            EnsureChapterState(state, nowUnixSeconds);
+            if (!store.ChapterTaskById.TryGetValue(taskId, out var task))
+            {
+                return ChapterActionResult.Fail("TXT_UI_CHAPTER_ACTION_UNAVAILABLE");
+            }
+
+            var progress = FindTaskProgress(state, task.TaskId);
+            if (progress == null || progress.Status != StatusAvailable)
+            {
+                return ChapterActionResult.Fail("TXT_UI_CHAPTER_TASK_ACCEPT_UNAVAILABLE");
+            }
+
+            progress.Status = StatusActive;
+            return ChapterActionResult.Ok("TXT_UI_CHAPTER_TASK_ACCEPTED", task.TitleTextId);
+        }
+
         public ChapterActionResult CompleteWildNode(PlayerRuntimeState state, string wildNodeId, long nowUnixSeconds)
         {
             EnsureChapterState(state, nowUnixSeconds);

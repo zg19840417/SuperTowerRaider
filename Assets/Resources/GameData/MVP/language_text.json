@@ -57180,6 +57180,26 @@
     "EnUS": "Food {0}/{1}"
   },
   {
+    "Id": "TXT_UI_CHAPTER_TASKS",
+    "ZhCN": "任务",
+    "EnUS": "Quests"
+  },
+  {
+    "Id": "TXT_UI_CHAPTER_TASK_TAB_AVAILABLE",
+    "ZhCN": "待接",
+    "EnUS": "New"
+  },
+  {
+    "Id": "TXT_UI_CHAPTER_TASK_TAB_ACTIVE",
+    "ZhCN": "进行",
+    "EnUS": "Active"
+  },
+  {
+    "Id": "TXT_UI_CHAPTER_TASK_TAB_COMPLETED",
+    "ZhCN": "完成",
+    "EnUS": "Done"
+  },
+  {
     "Id": "TXT_UI_CHAPTER_TASK_ACTIVE",
     "ZhCN": "进行中",
     "EnUS": "Active"
@@ -57203,6 +57223,106 @@
     "Id": "TXT_UI_CHAPTER_NODE_LOCKED",
     "ZhCN": "未解锁",
     "EnUS": "Locked"
+  },
+  {
+    "Id": "TXT_UI_CHAPTER_OPEN_TASKS",
+    "ZhCN": "打开任务",
+    "EnUS": "Open Quests"
+  },
+  {
+    "Id": "TXT_UI_CHAPTER_ACCEPT_TASK",
+    "ZhCN": "接受任务",
+    "EnUS": "Accept"
+  },
+  {
+    "Id": "TXT_UI_CHAPTER_GO_TARGET",
+    "ZhCN": "前往目标",
+    "EnUS": "Go"
+  },
+  {
+    "Id": "TXT_UI_CHAPTER_START_WILD",
+    "ZhCN": "开始刷怪",
+    "EnUS": "Start"
+  },
+  {
+    "Id": "TXT_UI_CHAPTER_START_DUNGEON",
+    "ZhCN": "进入副本",
+    "EnUS": "Enter"
+  },
+  {
+    "Id": "TXT_UI_CHAPTER_CLOSE",
+    "ZhCN": "关闭",
+    "EnUS": "Close"
+  },
+  {
+    "Id": "TXT_UI_CHAPTER_WILD_DETAIL",
+    "ZhCN": "刷怪点",
+    "EnUS": "Wild Node"
+  },
+  {
+    "Id": "TXT_UI_CHAPTER_DUNGEON_DETAIL",
+    "ZhCN": "副本",
+    "EnUS": "Dungeon"
+  },
+  {
+    "Id": "TXT_UI_CHAPTER_RECOMMENDED_LEVEL",
+    "ZhCN": "推荐 Lv.{0}-{1}",
+    "EnUS": "Recommended Lv.{0}-{1}"
+  },
+  {
+    "Id": "TXT_UI_CHAPTER_TARGET_SLOT",
+    "ZhCN": "偏向装备部位：{0}",
+    "EnUS": "Preferred gear slot: {0}"
+  },
+  {
+    "Id": "TXT_UI_CHAPTER_SLOT_WEAPON",
+    "ZhCN": "武器",
+    "EnUS": "Weapon"
+  },
+  {
+    "Id": "TXT_UI_CHAPTER_SLOT_TOP",
+    "ZhCN": "上衣",
+    "EnUS": "Chest"
+  },
+  {
+    "Id": "TXT_UI_CHAPTER_SLOT_BOTTOM",
+    "ZhCN": "裤子",
+    "EnUS": "Pants"
+  },
+  {
+    "Id": "TXT_UI_CHAPTER_SLOT_SHOES",
+    "ZhCN": "鞋子",
+    "EnUS": "Boots"
+  },
+  {
+    "Id": "TXT_UI_CHAPTER_SLOT_HANDS",
+    "ZhCN": "手部",
+    "EnUS": "Gloves"
+  },
+  {
+    "Id": "TXT_UI_CHAPTER_SLOT_ACCESSORY",
+    "ZhCN": "装饰",
+    "EnUS": "Accessory"
+  },
+  {
+    "Id": "TXT_UI_CHAPTER_FOOD_COST",
+    "ZhCN": "食物消耗：{0}",
+    "EnUS": "Food cost: {0}"
+  },
+  {
+    "Id": "TXT_UI_CHAPTER_TASK_EMPTY",
+    "ZhCN": "当前没有这类任务。",
+    "EnUS": "No quests here."
+  },
+  {
+    "Id": "TXT_UI_CHAPTER_TASK_ACCEPTED",
+    "ZhCN": "已接受：{0}",
+    "EnUS": "Accepted: {0}"
+  },
+  {
+    "Id": "TXT_UI_CHAPTER_TASK_ACCEPT_UNAVAILABLE",
+    "ZhCN": "这个任务暂时不能接受。",
+    "EnUS": "This quest cannot be accepted yet."
   },
   {
     "Id": "TXT_UI_CHAPTER_ACTION_VISITED",

@@ -435,6 +435,12 @@ namespace SuperTower.Runtime
             return Chapters.VisitNode(State, nodeId, CurrentUnixSeconds());
         }
 
+        public ChapterActionResult AcceptChapterTask(string taskId)
+        {
+            EnsureState();
+            return Chapters.AcceptTask(State, taskId, CurrentUnixSeconds());
+        }
+
         public ChapterActionResult CompleteChapterWildNode(string wildNodeId)
         {
             EnsureState();
