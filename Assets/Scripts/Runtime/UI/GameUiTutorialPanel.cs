@@ -2553,12 +2553,12 @@ namespace SuperTower.Runtime.UI
         {
             var modelId = TutorialProfessionTagModelId(step);
             return !string.IsNullOrWhiteSpace(modelId)
-                && TryResolveNamedRectAnchors(
+                && TryResolveNamedRectCenterAnchors(
                     "BattleOverheadProfessionTag_" + SanitizeRectName(modelId),
                     ref anchorMin,
                     ref anchorMax,
-                    4f,
-                    4f);
+                    24f,
+                    24f);
         }
 
         private static string TutorialProfessionTagModelId(int step)
@@ -2630,6 +2630,22 @@ namespace SuperTower.Runtime.UI
             }
 
             return TryResolveRectTransformAnchors(rect, ref anchorMin, ref anchorMax, horizontalPaddingPixels, verticalPaddingPixels);
+        }
+
+        private bool TryResolveNamedRectCenterAnchors(string rectName, ref Vector2 anchorMin, ref Vector2 anchorMax, float widthPixels, float heightPixels)
+        {
+            if (string.IsNullOrWhiteSpace(rectName))
+            {
+                return false;
+            }
+
+            var rect = FindTutorialAnchorRect(rectName);
+            if (rect == null)
+            {
+                return false;
+            }
+
+            return TryResolveRectTransformCenterAnchors(rect, ref anchorMin, ref anchorMax, widthPixels, heightPixels);
         }
 
         private RectTransform FindTutorialAnchorRect(string rectName)
@@ -2708,6 +2724,32 @@ namespace SuperTower.Runtime.UI
             }
 
             return builder.ToString();
+        }
+
+        private bool TryResolveRectTransformCenterAnchors(RectTransform rectTransform, ref Vector2 anchorMin, ref Vector2 anchorMax, float widthPixels, float heightPixels)
+        {
+            if (rectTransform == null || tutorialLayer == null)
+            {
+                return false;
+            }
+
+            Canvas.ForceUpdateCanvases();
+            var worldCenter = rectTransform.TransformPoint(rectTransform.rect.center);
+            if (!TryWorldPointToNormalizedTutorialAnchor(worldCenter, out var center))
+            {
+                return false;
+            }
+
+            var rootRect = tutorialLayer.rect;
+            var halfWidth = widthPixels * 0.5f / Mathf.Max(1f, rootRect.width);
+            var halfHeight = heightPixels * 0.5f / Mathf.Max(1f, rootRect.height);
+            anchorMin = new Vector2(
+                Mathf.Clamp01(center.x - halfWidth),
+                Mathf.Clamp01(center.y - halfHeight));
+            anchorMax = new Vector2(
+                Mathf.Clamp01(center.x + halfWidth),
+                Mathf.Clamp01(center.y + halfHeight));
+            return anchorMax.x > anchorMin.x && anchorMax.y > anchorMin.y;
         }
 
         private bool TryResolveRectTransformAnchors(RectTransform rectTransform, ref Vector2 anchorMin, ref Vector2 anchorMax, float horizontalPaddingPixels, float verticalPaddingPixels)
@@ -3072,6 +3114,7 @@ namespace SuperTower.Runtime.UI
             var halfHeight = TutorialBubbleAnchorHeight(bubbleSize) * 0.5f;
             var gapX = Math.Max(0.08f, targetWidth * 0.5f + 0.06f);
             var gapY = Math.Max(0.08f, targetHeight * 0.5f + 0.055f);
+            var hasExtraAvoidance = TryResolveTutorialExtraAvoidanceRect(actionKind, out var extraAvoidMin, out var extraAvoidMax);
 
             if (actionKind == TutorialActionKind.ConfirmInscriptionEquip)
             {
@@ -3085,7 +3128,7 @@ namespace SuperTower.Runtime.UI
                 for (var i = 0; i < detailSafeCandidates.Length; i++)
                 {
                     var detailSafeAnchor = ReserveTutorialNpcSpace(detailSafeCandidates[i], targetMin, targetMax, halfWidth);
-                    if (!TutorialBubbleOverlapsTarget(detailSafeAnchor, halfWidth, halfHeight, targetMin, targetMax))
+                    if (!TutorialBubbleOverlapsBlockedArea(detailSafeAnchor, halfWidth, halfHeight, targetMin, targetMax, hasExtraAvoidance, extraAvoidMin, extraAvoidMax))
                     {
                         return ClampTutorialBubbleAnchor(detailSafeAnchor, halfWidth, halfHeight);
                     }
@@ -3115,7 +3158,7 @@ namespace SuperTower.Runtime.UI
             }
 
             var preferredAnchor = ReserveTutorialNpcSpace(anchor, targetMin, targetMax, halfWidth);
-            if (!TutorialBubbleOverlapsTarget(preferredAnchor, halfWidth, halfHeight, targetMin, targetMax))
+            if (!TutorialBubbleOverlapsBlockedArea(preferredAnchor, halfWidth, halfHeight, targetMin, targetMax, hasExtraAvoidance, extraAvoidMin, extraAvoidMax))
             {
                 return ClampTutorialBubbleAnchor(preferredAnchor, halfWidth, halfHeight);
             }
@@ -3132,13 +3175,28 @@ namespace SuperTower.Runtime.UI
             for (var i = 0; i < candidates.Length; i++)
             {
                 var candidate = ReserveTutorialNpcSpace(candidates[i], targetMin, targetMax, halfWidth);
-                if (!TutorialBubbleOverlapsTarget(candidate, halfWidth, halfHeight, targetMin, targetMax))
+                if (!TutorialBubbleOverlapsBlockedArea(candidate, halfWidth, halfHeight, targetMin, targetMax, hasExtraAvoidance, extraAvoidMin, extraAvoidMax))
                 {
                     return ClampTutorialBubbleAnchor(candidate, halfWidth, halfHeight);
                 }
             }
 
             return ClampTutorialBubbleAnchor(ReserveTutorialNpcSpace(candidates[0], targetMin, targetMax, halfWidth), halfWidth, halfHeight);
+        }
+
+        private static bool TryResolveTutorialExtraAvoidanceRect(TutorialActionKind actionKind, out Vector2 avoidMin, out Vector2 avoidMax)
+        {
+            if (actionKind == TutorialActionKind.UpgradeCharacter
+                || actionKind == TutorialActionKind.AutoEquipInscription)
+            {
+                avoidMin = new Vector2(0.50f, 0.30f);
+                avoidMax = new Vector2(0.98f, 0.67f);
+                return true;
+            }
+
+            avoidMin = Vector2.zero;
+            avoidMax = Vector2.zero;
+            return false;
         }
 
         private static Vector2 ResolveTutorialBubbleCandidateAboveTarget(Vector2 targetMin, Vector2 targetMax, float halfWidth, float halfHeight, float gapY)
@@ -3228,6 +3286,21 @@ namespace SuperTower.Runtime.UI
                 && bubbleMax.x > expandedTargetMin.x
                 && bubbleMin.y < expandedTargetMax.y
                 && bubbleMax.y > expandedTargetMin.y;
+        }
+
+        private static bool TutorialBubbleOverlapsBlockedArea(
+            Vector2 anchor,
+            float halfWidth,
+            float halfHeight,
+            Vector2 targetMin,
+            Vector2 targetMax,
+            bool hasExtraAvoidance,
+            Vector2 extraAvoidMin,
+            Vector2 extraAvoidMax)
+        {
+            return TutorialBubbleOverlapsTarget(anchor, halfWidth, halfHeight, targetMin, targetMax)
+                || (hasExtraAvoidance
+                    && TutorialBubbleOverlapsTarget(anchor, halfWidth, halfHeight, extraAvoidMin, extraAvoidMax));
         }
 
         private static Vector2 ClampTutorialBubbleAnchor(Vector2 anchor, float halfWidth, float halfHeight)

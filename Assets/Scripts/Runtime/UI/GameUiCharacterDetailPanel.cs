@@ -2614,6 +2614,8 @@ namespace SuperTower.Runtime.UI
                 card.name = GetRoleRosterCardRectName(character.ModelId);
                 roleRosterCardByModelId[character.ModelId] = card;
             }
+
+            AddCharacterEquipmentRedDotIfActive(card, character);
         }
 
         private string BuildRoleRosterReferenceText(CharacterInstance character)

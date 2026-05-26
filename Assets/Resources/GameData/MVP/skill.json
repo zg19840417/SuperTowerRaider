@@ -4754,7 +4754,7 @@
     "CooldownLevel2": 0,
     "CooldownLevel3": 0,
     "Mechanics": "SelfMaxHpDamage",
-    "MechanicParams": "assist_power=0.50;assist_trigger=0.42;assist_hits=2;assist_hits_unlock_level=2;self_max_hp_level1=0.012;self_max_hp_unlock_level=1;atk_down_chance=0.70;atk_down_unlock_level=3",
+    "MechanicParams": "assist_power=0.50;assist_trigger=0.42;assist_hits=2;assist_hits_unlock_level=2;atk_down_chance=0.70;atk_down_unlock_level=3;self_max_hp_level1=0.012;self_max_hp_unlock_level=1",
     "SkillVfxMotionTag": "MeleeDashSingle",
     "SkillVfxThemeTag": "BladeWave",
     "SkillVfxImpactTag": "SlashHit"
@@ -4788,7 +4788,7 @@
     "CooldownLevel2": 0,
     "CooldownLevel3": 0,
     "Mechanics": "SelfMaxHpDamage",
-    "MechanicParams": "assist_power=0.32;assist_trigger=0.24;self_max_hp_level1=0.014;self_max_hp_unlock_level=1;gauge_zero_unlock_level=2;taunt_unlock_level=3",
+    "MechanicParams": "assist_power=0.32;assist_trigger=0.24;gauge_zero_unlock_level=2;taunt_unlock_level=3;self_max_hp_level1=0.014;self_max_hp_unlock_level=1",
     "SkillVfxMotionTag": "MeleeDashSingle",
     "SkillVfxThemeTag": "BladeWave",
     "SkillVfxImpactTag": "SlashHit"

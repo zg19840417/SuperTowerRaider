@@ -2421,6 +2421,7 @@ LEGACY_SKILL_OWNER_BY_KEY = {
     "fran": ("仙女女王", "Support", "Light"),
     "ghost": ("幽灵", "Attack", "Dark"),
     "hellhound": ("地狱犬", "Attack", "Fire"),
+    "howl": ("霍尔", "Support", "Water"),
     "horned_frog": ("角蛙", "Defense", "Water"),
     "hwa": ("罗刹", "Attack", "Fire"),
     "imp": ("小恶魔", "Attack", "Fire"),
@@ -2436,6 +2437,7 @@ LEGACY_SKILL_OWNER_BY_KEY = {
     "megan": ("女巫", "Support", "Water"),
     "mimick": ("宝箱怪", "Defense", "Dark"),
     "mischievous_bat": ("恶作剧蝙蝠", "Attack", "Dark"),
+    "martialcat_counter": ("武斗猫", "Attack", "Wind"),
     "monster_bite": ("怪物", "Attack", "Water"),
     "monster_body_bump": ("怪物", "Defense", "Water"),
     "monster_bully": ("怪物", "Attack", "Water"),
@@ -2510,14 +2512,17 @@ def family_key_from_skill_id(skill_id):
 
 def skill_owner_profile(skill_id, preferred_family_zh=""):
     family_key = family_key_from_skill_id(skill_id)
+    skill_element = element_from_skill_id(skill_id)
     owner = LEGACY_SKILL_OWNER_BY_KEY.get(family_key)
     if owner:
         family_zh, profession, element = owner
+        if skill_element:
+            element = skill_element
         return family_key, family_zh, profession, element
     family_zh = str(preferred_family_zh or translate_family_key_zh(family_key) or "").strip()
     if family_zh in {"复刻角色", "异界"}:
         family_zh = ""
-    return family_key, family_zh, "", element_from_skill_id(skill_id)
+    return family_key, family_zh, "", skill_element
 
 
 def primary_effect_id(effect_ids):
@@ -3503,8 +3508,22 @@ def element_from_skill_id(skill_id):
     }.get(match.group(1), "")
 
 
+def normalize_model_element(element):
+    value = str(element or "").strip()
+    if not value:
+        return ""
+    lower = value.lower()
+    return {
+        "water": "Water",
+        "fire": "Fire",
+        "wind": "Wind",
+        "light": "Light",
+        "dark": "Dark",
+    }.get(lower, value if value in ELEMENT_ACTION_WORDS else "")
+
+
 def element_action_words(element):
-    return ELEMENT_ACTION_WORDS.get(str(element or ""), {"trail": "战意", "burst": "劲风", "blessing": "祝福", "aura": "微光"})
+    return ELEMENT_ACTION_WORDS.get(normalize_model_element(element), {"trail": "战意", "burst": "劲风", "blessing": "祝福", "aura": "微光"})
 
 
 def safe_actor_label(family_zh, family_key):
@@ -3949,6 +3968,7 @@ def skill_attack_action_sentence(actor, family_key, skill_name, target_type, eff
 
 def skill_action_sentence(skill_id, skill_name, family_zh, skill_category, skill_type, target_type, effect_ids, mechanics, labels, profession="", element=""):
     family_key = family_key_from_skill_id(skill_id)
+    element = normalize_model_element(element)
     if not element:
         element = element_from_skill_id(skill_id)
     actor = safe_actor_label(family_zh, family_key)
@@ -4007,6 +4027,7 @@ def has_action_intro(desc):
     logic_markers = [
         "攻击", "恢复", "强化", "干扰", "被动", "获得", "施加", "附加", "降低", "驱散", "清除",
         "连续", "按", "造成", "触发", "全队", "有", "影响", "用", "投掷", "召唤", "强力攻击", "赋予",
+        "自身", "为",
     ]
     return not any(first.startswith(marker) for marker in logic_markers)
 
@@ -4632,8 +4653,15 @@ def main():
     for effect_id, name, kind, effect_type, value, duration, comment in skill_effects:
         text_id = f"TXT_{effect_id.upper()}_NAME"
         original_name = ORIGINAL_EFFECT_NAME_BY_EFFECT_ID.get(effect_id, name)
-        zh_name = "减伤" if effect_id == "effect_shield_wall_30" else original_name
-        en_name = "Damage Reduction" if effect_id == "effect_shield_wall_30" else original_name
+        if effect_id == "effect_shield_wall_30":
+            zh_name = "减伤"
+            en_name = "Damage Reduction"
+        elif effect_type == "Guard":
+            zh_name = "固守"
+            en_name = "Guard"
+        else:
+            zh_name = original_name
+            en_name = original_name
         text_rows.append([text_id, zh_name, en_name, "原作技能效果名称"])
         dispel_type = "Undispellable" if effect_type in {"Stun", "SkillBlock", "HealBlock"} else "Dispellable"
         exported_duration = 1 if kind in {"Buff", "Debuff"} else duration
@@ -4800,7 +4828,7 @@ def main():
         ["skill_sw_hellhound_3", "狩猎号令", "全队获得攻击增加。", "Advanced", "Active", "Buff", "AllAlly", 0.00, 0, 4, 0, "None", 100, "effect_atk_up_30,effect_gauge_up_20", "icon_skill_sw_hellhound_3", "fx_skill_sw_hellhound_3", "true", "魔灵低星复刻固定技能"],
         ["skill_sw_wind_vagabond_1", "碎岩斩", "攻击目标，并降低其防御。", "Advanced", "Active", "Damage", "SingleEnemy", 2.10, 0, 0, 0, "None", 100, "effect_def_down_35", "icon_skill_sw_wind_vagabond_1", "fx_skill_sw_wind_vagabond_1", "true", "初始角色专项复刻", "SelfMaxHpDamage", f"self_max_hp={SELF_MAX_HP_DAMAGE_RATIO_3:g};self_max_hp_unlock_level=3;effect_chance_level_effect_def_down_35=1:70,2:100"],
         ["skill_sw_wind_vagabond_2", "波浪斩", "被动：自己回合攻击已破防目标后追加攻击；追加攻击按自身最大生命提高伤害。", "Advanced", "Passive", "PassiveSwWindVagabondWave", "Self", 0.82, 0, 0, 0, "None", 0, "", "icon_skill_sw_wind_vagabond_2", "fx_skill_sw_wind_vagabond_2", "true", "初始角色专项复刻"],
-        ["skill_sw_wind_vagabond_3", "疾风斩", "被动：自己回合攻击未破防目标后追加攻击；追加攻击可清空目标行动条，并施加无法抵抗的挑衅。", "Advanced", "Passive", "PassiveSwWindVagabondGale", "Self", 0.88, 0, 0, 0, "None", 0, "", "icon_skill_sw_wind_vagabond_3", "fx_skill_sw_wind_vagabond_3", "true", "初始角色专项复刻"],
+        ["skill_sw_wind_vagabond_3", "疾风斩", "被动：自己回合攻击未破防目标后追加攻击；追加攻击按自身最大生命提高伤害。", "Advanced", "Passive", "PassiveSwWindVagabondGale", "Self", 0.88, 0, 0, 0, "None", 0, "", "icon_skill_sw_wind_vagabond_3", "fx_skill_sw_wind_vagabond_3", "true", "初始角色专项复刻"],
         ["skill_sw_fire_hellhound_1", "撕咬", "攻击目标，并降低其速度。", "Advanced", "Active", "Damage", "SingleEnemy", 4.50, 0, 0, 0, "None", 100, "effect_spd_down_30", "icon_skill_sw_fire_hellhound_1", "fx_skill_sw_fire_hellhound_1", "true", "初始角色专项复刻", "LifestealDamage", "lifesteal_unlock_level=3;lifesteal_level3=0.30;effect_chance_level_effect_spd_down_30=1:70,2:100"],
         ["skill_sw_fire_hellhound_2", "二连击", "连续攻击目标2次，每击阻止其恢复生命。", "Advanced", "Active", "Damage", "SingleEnemy", 2.00, 0, 2, 0, "None", 100, "effect_heal_block_1", "icon_skill_sw_fire_hellhound_2", "fx_skill_sw_fire_hellhound_2", "true", "初始角色专项复刻", "MultiHitIndependent", "hits=2;effect_unlock_effect_heal_block_1=2"],
         ["skill_sw_fire_hellhound_3", "狩猎开始", "全队获得攻击增加和暴击率增加。", "Advanced", "Active", "Buff", "AllAlly", 0.00, 0, 3, 0, "None", 100, "effect_atk_up_30,effect_crit_rate_up_30", "icon_skill_sw_fire_hellhound_3", "fx_skill_sw_fire_hellhound_3", "true", "初始角色专项复刻"],
@@ -7361,10 +7389,10 @@ def main():
         merge_params("skill_sw_wind_vagabond_1", "self_max_hp=0.025;self_max_hp_unlock_level=3;effect_chance_level_effect_def_down_35=1:55,2:80")
 
         set_power_levels("skill_sw_wind_vagabond_2", (0.52, 0.46, 0.36))
-        merge_params("skill_sw_wind_vagabond_2", "assist_power=0.50;assist_trigger=0.42;assist_hits=2;assist_hits_unlock_level=2;self_max_hp_level1=0.012;self_max_hp_unlock_level=1")
+        merge_params("skill_sw_wind_vagabond_2", "assist_power=0.50;assist_trigger=0.42;assist_hits=2;assist_hits_unlock_level=2;atk_down_chance=0.70;atk_down_unlock_level=3;self_max_hp_level1=0.012;self_max_hp_unlock_level=1")
 
         set_power_levels("skill_sw_wind_vagabond_3", (0.34, 0.36, 0.38))
-        merge_params("skill_sw_wind_vagabond_3", "assist_power=0.32;assist_trigger=0.24;self_max_hp_level1=0.014;self_max_hp_unlock_level=1")
+        merge_params("skill_sw_wind_vagabond_3", "assist_power=0.32;assist_trigger=0.24;gauge_zero_unlock_level=2;taunt_unlock_level=3;self_max_hp_level1=0.014;self_max_hp_unlock_level=1")
 
         set_power_levels("skill_sw_fire_hellhound_1", (1.00, 1.06, 1.12))
         merge_params("skill_sw_fire_hellhound_1", "lifesteal_unlock_level=3;lifesteal_level3=0.18;effect_chance_level_effect_spd_down_30=1:45,2:70")
@@ -7745,6 +7773,8 @@ def main():
                 "家族战斗开场泡泡",
             ])
 
+    UPGRADE_GOLD_COST_MULTIPLIER = 0.2
+
     def round_upgrade_gold_cost(value):
         if value < 1000:
             step = 10
@@ -7763,7 +7793,7 @@ def main():
             gained_attribute_points = LEVEL_ONE_TOTAL_ATTRIBUTE_POINTS * (
                 level_growth_multiplier(level + 1) - level_growth_multiplier(level)
             )
-            raw_exp_to_next = max(0, int(round(gained_attribute_points * 10 * (level + 9))))
+            raw_exp_to_next = max(0, int(round(gained_attribute_points * 10 * (level + 9) * UPGRADE_GOLD_COST_MULTIPLIER)))
             exp_to_next = round_upgrade_gold_cost(raw_exp_to_next)
             exp_comment = "升级金币"
         sheets["CharacterExp"].append([level, exp_to_next, total_exp, exp_comment])
@@ -8446,11 +8476,11 @@ def main():
 
     text_rows.extend([
         ["TXT_TUTORIAL_EMPTY", "", "", "强制新手引导空文本"],
-        ["TXT_TUTORIAL_STEP_001", "我是风小仙子，会陪你熟悉训练塔。先看完这场战斗，点小手后继续。", "", "强制新手引导第 1 步"],
+        ["TXT_TUTORIAL_STEP_001", "我是风小仙子。先看完这场战斗，点小手继续。", "", "强制新手引导第 1 步"],
         ["TXT_TUTORIAL_STEP_002", "一层训练塔里会有多个小关。刚才只是第 1 小关，继续打完本层首领才算真正通关这一层。", "", "强制新手引导第 2 步"],
         ["TXT_TUTORIAL_STEP_003", "击败首领后不会自动进入下一层。这一层掉了三件防御装备，先给前排补起来。", "", "强制新手引导第 3 步"],
         ["TXT_TUTORIAL_STEP_004", "点战场里的风流浪者，我会直接在战斗详情里带你升级和穿装备。", "", "强制新手引导第 4 步"],
-        ["TXT_TUTORIAL_STEP_005", "把风流浪者升到5级。前排站稳，我们才能继续爬塔。", "", "强制新手引导第 5 步"],
+        ["TXT_TUTORIAL_STEP_005", "把风流浪者升到5级。前排站稳后更能扛伤。", "", "强制新手引导第 5 步"],
         ["TXT_TUTORIAL_STEP_006", "先点武器栏位，穿上第1层掉落的防御武器。", "", "强制新手引导第 6 步"],
         ["TXT_TUTORIAL_STEP_006_SELECT", "选择这件防御武器。", "", "强制新手引导第 6 步：选择装备"],
         ["TXT_TUTORIAL_STEP_006_CONFIRM", "点穿戴，把防御武器放进栏位。", "", "强制新手引导第 6 步：确认穿戴"],
@@ -8459,38 +8489,38 @@ def main():
         ["TXT_TUTORIAL_STEP_007_CONFIRM", "点穿戴，风流浪者已经有两件基础装备了。", "", "强制新手引导第 7 步：确认穿戴"],
         ["TXT_TUTORIAL_STEP_008", "再点裤子栏位，把第1层掉落的防御裤子也穿上。", "", "强制新手引导第 8 步"],
         ["TXT_TUTORIAL_STEP_008_SELECT", "选择这件防御裤子。", "", "强制新手引导第 8 步：选择装备"],
-        ["TXT_TUTORIAL_STEP_008_CONFIRM", "点穿戴，第一次手动穿装完成。后面会用一键装备。", "", "强制新手引导第 8 步：确认穿戴"],
+        ["TXT_TUTORIAL_STEP_008_CONFIRM", "点穿戴，完成这件装备。", "", "强制新手引导第 8 步：确认穿戴"],
         ["TXT_TUTORIAL_STEP_009", "很好。点下一层，进入第2层。", "", "强制新手引导第 9 步"],
         ["TXT_TUTORIAL_STEP_010", "这是防御图标。流浪者是防御职业，负责站前排扛伤，保护后排。", "", "强制新手引导第 10 步：防御职业图标"],
         ["TXT_TUTORIAL_STEP_011", "这是攻击图标。地狱犬是攻击职业，负责尽快击倒敌人。", "", "强制新手引导第 11 步：攻击职业图标"],
-        ["TXT_TUTORIAL_STEP_012", "这是辅助图标。水霍尔加入啦，辅助负责治疗和推进队友行动。点战场里的水霍尔，继续升级和穿装备。", "", "强制新手引导第 12 步：辅助职业图标"],
+        ["TXT_TUTORIAL_STEP_012", "这是辅助图标。辅助负责治疗和推进队友行动。点战场里的水霍尔。", "", "强制新手引导第 12 步：辅助职业图标"],
         ["TXT_TUTORIAL_STEP_013", "把水霍尔升到5级。辅助站得住，队伍会更安全。", "", "强制新手引导第 13 步"],
         ["TXT_TUTORIAL_STEP_014", "点一键装备。它会把排序最靠前的可用装备，自动穿到对应的6个装备槽里。", "", "强制新手引导第 14 步"],
-        ["TXT_TUTORIAL_STEP_015", "继续进入第3层。这一层会给输出角色三件攻击装备。", "", "强制新手引导第 15 步"],
+        ["TXT_TUTORIAL_STEP_015", "点下一层，进入第3层。", "", "强制新手引导第 15 步"],
         ["TXT_TUTORIAL_STEP_016", "点战场里的火地狱犬，给他升到5级并用一键装备补上攻击装备。", "", "强制新手引导第 16 步"],
         ["TXT_TUTORIAL_STEP_017", "把火地狱犬升到5级。输出提高后，首领会倒得更快。", "", "强制新手引导第 17 步"],
         ["TXT_TUTORIAL_STEP_018", "点一键装备，把第3层掉落的攻击装备一次穿好。", "", "强制新手引导第 18 步"],
-        ["TXT_TUTORIAL_STEP_019", "继续进入第4层。第二个前排会在这一层加入。", "", "强制新手引导第 19 步"],
-        ["TXT_TUTORIAL_STEP_020", "火战熊加入啦。点战场里的火战熊，给他升到5级并用一键装备补上防御装备。", "", "强制新手引导第 20 步"],
+        ["TXT_TUTORIAL_STEP_019", "点下一层，进入第4层。", "", "强制新手引导第 19 步"],
+        ["TXT_TUTORIAL_STEP_020", "火战熊加入啦。点战场里的火战熊。", "", "强制新手引导第 20 步"],
         ["TXT_TUTORIAL_STEP_021", "把火战熊升到5级。双前排会让队伍更稳。", "", "强制新手引导第 21 步"],
         ["TXT_TUTORIAL_STEP_022", "点一键装备，把第4层掉落的防御装备一次穿好。", "", "强制新手引导第 22 步"],
         ["TXT_TUTORIAL_STEP_023", "现在去队伍页，把火战熊挪到中路前排。", "", "强制新手引导第 23 步"],
         ["TXT_TUTORIAL_STEP_024", "按小手提示拖动火战熊，放到中路前排。", "", "强制新手引导第 24 步"],
         ["TXT_TUTORIAL_STEP_025", "站位调整好了，点队伍按钮关闭队伍界面，回到主线战斗。", "", "强制新手引导第 25 步"],
-        ["TXT_TUTORIAL_STEP_026", "继续进入第5层。这一层开始看战斗节奏和统计。", "", "强制新手引导第 26 步"],
+        ["TXT_TUTORIAL_STEP_026", "点下一层，进入第5层。", "", "强制新手引导第 26 步"],
         ["TXT_TUTORIAL_STEP_027", "点这里开启2倍速，让战斗推进更快。", "", "强制新手引导第 27 步"],
         ["TXT_TUTORIAL_STEP_028", "再点统计，看输出、承伤和治疗表现。", "", "强制新手引导第 28 步"],
         ["TXT_TUTORIAL_STEP_029", "第5层又掉了三件防御装备。点风流浪者，准备突破。", "", "强制新手引导第 29 步"],
-        ["TXT_TUTORIAL_STEP_030", "先把风流浪者升到9级。9升10正式叫突破，突破前要穿齐本阶段6件装备。", "", "强制新手引导第 30 步"],
+        ["TXT_TUTORIAL_STEP_030", "把风流浪者升到9级。点升级。", "", "强制新手引导第 30 步"],
         ["TXT_TUTORIAL_STEP_031", "点一键装备，把剩下的鞋子、手部和装饰补齐。穿齐6件后才能突破到10级。", "", "强制新手引导第 31 步"],
         ["TXT_TUTORIAL_STEP_032", "现在按钮变成突破了。点突破，让风流浪者从9级突破到10级。", "", "强制新手引导第 32 步"],
-        ["TXT_TUTORIAL_STEP_033", "继续进入第6层。第五名伙伴会在这一层加入。", "", "强制新手引导第 33 步"],
-        ["TXT_TUTORIAL_STEP_034", "风小恶魔加入啦。点战场里的风小恶魔，给他升到5级并用一键装备补上攻击装备。", "", "强制新手引导第 34 步"],
+        ["TXT_TUTORIAL_STEP_033", "点下一层，进入第6层。", "", "强制新手引导第 33 步"],
+        ["TXT_TUTORIAL_STEP_034", "风小恶魔加入啦。点战场里的风小恶魔。", "", "强制新手引导第 34 步"],
         ["TXT_TUTORIAL_STEP_035", "把风小恶魔升到5级。第二个输出也要能立刻上场。", "", "强制新手引导第 35 步"],
         ["TXT_TUTORIAL_STEP_036", "点一键装备，把第6层掉落的攻击装备一次穿好。", "", "强制新手引导第 36 步"],
-        ["TXT_TUTORIAL_STEP_037", "进入第7层后，强制教学结束，后续目标会交给冒险日记。", "", "强制新手引导第 37 步"],
+        ["TXT_TUTORIAL_STEP_037", "点下一层，进入第7层。", "", "强制新手引导第 37 步"],
         ["TXT_TUTORIAL_STEP_038", "这里是冒险日记。主线任务会一直提醒你当前该推进哪一层。", "", "强制新手引导第 38 步"],
-        ["TXT_TUTORIAL_STEP_039", "后面继续按冒险日记爬塔，装备会逐层补齐。出发吧。", "", "强制新手引导第 39 步"],
+        ["TXT_TUTORIAL_STEP_039", "继续按冒险日记的当前目标前进。出发吧。", "", "强制新手引导第 39 步"],
         ["TXT_BATTLE_SPEED_1", "1倍", "1x", "战斗倍速按钮：1倍"],
         ["TXT_BATTLE_SPEED_2", "2倍", "2x", "战斗倍速按钮：2倍"],
         ["TXT_BATTLE_STATS", "统计", "Stats", "战斗统计按钮"],

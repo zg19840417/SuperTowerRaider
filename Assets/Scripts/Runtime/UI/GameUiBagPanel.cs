@@ -156,20 +156,54 @@ namespace SuperTower.Runtime.UI
 
         private RectTransform CreateBagGrid(RectTransform parent, string name)
         {
-            var grid = CreatePanel(parent, name, BagGridColor);
-            SetLayout(grid, -1f, -1f, 1f, 1f);
-            Stretch(grid);
-            var gridImage = grid.GetComponent<Image>();
-            gridImage.sprite = GetBattleCardShapeSprite();
-            gridImage.type = Image.Type.Sliced;
-            gridImage.raycastTarget = false;
-            var gridElement = grid.GetComponent<LayoutElement>();
-            gridElement.minHeight = 760f;
-            var gridLayout = grid.gameObject.AddComponent<BagSquareGridLayout>();
+            var scroll = new GameObject(name, typeof(RectTransform), typeof(Image), typeof(ScrollRect));
+            scroll.transform.SetParent(parent, false);
+            var scrollRect = scroll.GetComponent<RectTransform>();
+            SetLayout(scrollRect, -1f, -1f, 1f, 1f);
+            var scrollImage = scroll.GetComponent<Image>();
+            scrollImage.color = BagGridColor;
+            scrollImage.sprite = GetBattleCardShapeSprite();
+            scrollImage.type = Image.Type.Sliced;
+            scrollImage.raycastTarget = false;
+
+            var viewport = CreatePanel(scrollRect, "Viewport", Color.clear);
+            Stretch(viewport);
+            viewport.gameObject.AddComponent<Mask>().showMaskGraphic = false;
+
+            var content = CreatePanel(viewport, "Content", Color.clear);
+            content.anchorMin = new Vector2(0f, 1f);
+            content.anchorMax = new Vector2(1f, 1f);
+            content.pivot = new Vector2(0.5f, 1f);
+            content.anchoredPosition = Vector2.zero;
+            content.sizeDelta = Vector2.zero;
+            content.GetComponent<Image>().raycastTarget = false;
+
+            var gridLayout = content.gameObject.AddComponent<BagSquareGridLayout>();
             gridLayout.Columns = InscriptionBookBagColumns;
             gridLayout.Spacing = BagGridSlotSpacing;
+            gridLayout.FixedCellSize = CalculateReferenceBagGridSlotSize();
             gridLayout.padding = new RectOffset((int)BagGridPaddingHorizontal, (int)BagGridPaddingHorizontal, (int)BagGridPaddingVertical, (int)BagGridPaddingVertical);
-            return grid;
+            content.gameObject.AddComponent<ContentSizeFitter>().verticalFit = ContentSizeFitter.FitMode.PreferredSize;
+
+            var scrollComponent = scroll.GetComponent<ScrollRect>();
+            scrollComponent.viewport = viewport;
+            scrollComponent.content = content;
+            scrollComponent.horizontal = false;
+            scrollComponent.vertical = true;
+            scrollComponent.movementType = ScrollRect.MovementType.Clamped;
+            scrollComponent.scrollSensitivity = 36f;
+            scrollComponent.inertia = true;
+            scrollComponent.decelerationRate = 0.12f;
+            return content;
+        }
+
+        private static float CalculateReferenceBagGridSlotSize()
+        {
+            var safeWidth = 1080f - 48f;
+            var contentWidth = safeWidth - 8f;
+            var bagPanelInnerWidth = contentWidth - BagPanelPaddingHorizontal * 2f;
+            var referenceWidth = bagPanelInnerWidth - BagGridPaddingHorizontal * 2f - Mathf.Max(0, InscriptionBookBagColumns - 1) * BagGridSlotSpacing;
+            return referenceWidth / Mathf.Max(1, InscriptionBookBagColumns);
         }
 
         private RectTransform CreateBagItemSlot(RectTransform parent, string name, bool hasItem, Color accent)

@@ -19,6 +19,50 @@ namespace SuperTower.Runtime.UI
             AddSmallRedDot(parent);
         }
 
+        private void AddCharacterEquipmentRedDotIfActive(RectTransform parent, CharacterInstance character)
+        {
+            if (!ShouldShowCharacterEquipmentUpgradeRedDot(character))
+            {
+                return;
+            }
+
+            AddSmallRedDot(parent, new Vector2(0f, 1f), new Vector2(0f, 1f), new Vector2(8f, -8f));
+        }
+
+        private bool ShouldShowCurrentTowerTeamEquipmentRedDot()
+        {
+            if (runtime == null
+                || runtime.State == null
+                || runtime.State.Characters == null)
+            {
+                return false;
+            }
+
+            foreach (var character in runtime.State.Characters)
+            {
+                if (character == null || character.TeamSlot <= 0)
+                {
+                    continue;
+                }
+
+                if (ShouldShowCharacterEquipmentUpgradeRedDot(character))
+                {
+                    return true;
+                }
+            }
+
+            return false;
+        }
+
+        private bool ShouldShowCharacterEquipmentUpgradeRedDot(CharacterInstance character)
+        {
+            return IsRedDotRuleEnabled(RedDotRuleCharacterEquipmentSlotUpgradeAvailable)
+                && character != null
+                && character.Level > 1
+                && string.IsNullOrWhiteSpace(character.EnemyType)
+                && CanAutoEquipAnyInscription(character);
+        }
+
         private bool ShouldShowRedDot(string ruleId, CharacterInstance character, int slotIndex)
         {
             if (!IsRedDotRuleEnabled(ruleId))
@@ -70,17 +114,22 @@ namespace SuperTower.Runtime.UI
 
         private void AddSmallRedDot(RectTransform parent)
         {
+            AddSmallRedDot(parent, new Vector2(1f, 1f), new Vector2(1f, 1f), new Vector2(-6f, -6f));
+        }
+
+        private void AddSmallRedDot(RectTransform parent, Vector2 anchorMin, Vector2 anchorMax, Vector2 anchoredPosition)
+        {
             if (parent == null)
             {
                 return;
             }
 
             var dot = CreatePanel(parent, "RedDot", new Color(0.96f, 0.08f, 0.06f, 1f));
-            dot.anchorMin = new Vector2(1f, 1f);
-            dot.anchorMax = new Vector2(1f, 1f);
+            dot.anchorMin = anchorMin;
+            dot.anchorMax = anchorMax;
             dot.pivot = new Vector2(0.5f, 0.5f);
             dot.sizeDelta = new Vector2(18f, 18f);
-            dot.anchoredPosition = new Vector2(-6f, -6f);
+            dot.anchoredPosition = anchoredPosition;
             dot.SetAsLastSibling();
 
             var image = dot.GetComponent<Image>();

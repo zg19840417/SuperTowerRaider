@@ -1410,7 +1410,7 @@ namespace SuperTower.Runtime.Battle
                 var hitCount = waveLevel >= GetMechanicParam(wave, "assist_hits_unlock_level", 1f)
                     ? Math.Max(1, (int)GetMechanicParam(wave, "assist_hits", 2f))
                     : 1;
-                var power = Math.Max(0.01f, GetMechanicParam(wave, "assist_power", 0.82f));
+                var power = Math.Max(0.01f, GetLeveledMechanicParam(wave, "assist_power", GetMechanicParam(wave, "assist_power", 0.82f)));
                 for (var i = 0; i < hitCount && target.IsAlive; i++)
                 {
                     ApplyDamage(actor, target, power, 0, wave.Id, wave, changes, ref chaseTriggeredThisAction, ref hwaChaseTriggeredThisAction);
@@ -1427,7 +1427,7 @@ namespace SuperTower.Runtime.Battle
             if (gale != null && !HasDebuff(target, "FinalDamageTakenPercent"))
             {
                 var galeLevel = GetRuntimeSkillLevel(gale);
-                var power = Math.Max(0.01f, GetMechanicParam(gale, "assist_power", 0.88f));
+                var power = Math.Max(0.01f, GetLeveledMechanicParam(gale, "assist_power", GetMechanicParam(gale, "assist_power", 0.88f)));
                 ApplyDamage(actor, target, power, 0, gale.Id, gale, changes, ref chaseTriggeredThisAction, ref hwaChaseTriggeredThisAction);
                 if (target.IsAlive)
                 {

@@ -12,6 +12,7 @@ namespace SuperTower.Runtime.UI
     public sealed partial class GameUiRoot
     {
         private const string BattleFloatingBlockTextId = "TXT_BATTLE_FLOATING_BLOCK";
+        private const string BattleFloatingActionGaugeTextId = "TXT_UI_ACTION_GAUGE";
         private const float TriggeredSkillIconToastSize = 96f;
 
         private IEnumerator AnimateBattle(BattleResult battle)
@@ -2450,20 +2451,22 @@ namespace SuperTower.Runtime.UI
                 return string.Empty;
             }
 
+            if (change.DisplayEvent == "Gauge")
+            {
+                var gaugeValue = ResolveTargetFloatingValue(change);
+                if (gaugeValue == 0)
+                {
+                    return runtime.Language.Get(BattleFloatingActionGaugeTextId);
+                }
+
+                var valueLabel = gaugeValue > 0 ? "+" + gaugeValue : gaugeValue.ToString();
+                return CombineFloatingLabel(runtime.Language.Get(BattleFloatingActionGaugeTextId), valueLabel);
+            }
+
             var floatingValue = ResolveTargetFloatingValue(change);
             if (floatingValue > 0)
             {
-                if (change.DisplayEvent == "Gauge")
-                {
-                    return "琛屽姩+" + floatingValue;
-                }
-
                 return CombineFloatingLabel(prefixLabel, (isHeal ? "+" : "-") + floatingValue);
-            }
-
-            if (change.DisplayEvent == "Gauge" && change.Value < 0)
-            {
-                return "琛屽姩" + change.Value;
             }
 
             if (!string.IsNullOrWhiteSpace(change.DisplayTextId))
@@ -2488,7 +2491,7 @@ namespace SuperTower.Runtime.UI
         {
             return !isHeal
                 && hasValue
-                && string.Equals(change.DisplayText, "鏆村嚮", StringComparison.Ordinal);
+                && string.Equals(change.DisplayText, "暴击", StringComparison.Ordinal);
         }
 
         private void UpdateBattleStatusIcons(BattleUnitView view, BattleTargetChangeLog change)

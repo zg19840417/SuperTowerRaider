@@ -30,8 +30,7 @@ namespace SuperTower.Runtime.Rewards
         public bool CanChallengeBoss(PlayerRuntimeState state)
         {
             var stage = GetStage(state);
-            return !state.TowerNextStageReady
-                && state.StageProgress >= GetBossProgressRequirement(stage);
+            return state.StageProgress >= GetBossProgressRequirement(stage);
         }
 
         public RewardResult SettleMonsterBattle(PlayerRuntimeState state, BattleResult battleResult)
@@ -49,14 +48,7 @@ namespace SuperTower.Runtime.Rewards
             var firstClearReward = MarkTowerSubStageRewardClaimed(state, subStage);
             SaveBattleCarryover(state, battleResult);
             var bossProgress = GetBossProgressRequirement(stage);
-            if (state.TowerNextStageReady && bossProgress > 0)
-            {
-                state.StageProgress = state.StageProgress + 1 >= bossProgress ? 0 : state.StageProgress + 1;
-            }
-            else
-            {
-                state.StageProgress = Math.Min(Math.Max(1, bossProgress), state.StageProgress + 1);
-            }
+            state.StageProgress = Math.Min(Math.Max(1, bossProgress), state.StageProgress + 1);
             var encounterType = battleResult.EncounterType == TowerStageRoute.EncounterElite
                 ? TowerStageRoute.EncounterElite
                 : TowerStageRoute.EncounterMonster;

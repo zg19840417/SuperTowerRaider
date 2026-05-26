@@ -2066,6 +2066,10 @@ namespace SuperTower.Runtime.UI
             var rect = button.GetComponent<RectTransform>();
             rect.name = GetBottomNavButtonRectName(panel);
             SetLayout(rect, -1f, -1f, 1f, 1f);
+            if (panel == MainPanel.Role && ShouldShowCurrentTowerTeamEquipmentRedDot())
+            {
+                AddSmallRedDot(rect);
+            }
         }
 
         private static string GetBottomNavButtonRectName(MainPanel panel)
@@ -6958,30 +6962,91 @@ namespace SuperTower.Runtime.UI
 
         private string ColorizeSkillEffectNames(string desc, SkillRecord skill)
         {
-            if (string.IsNullOrWhiteSpace(desc) || skill == null || string.IsNullOrWhiteSpace(skill.EffectIds))
+            if (string.IsNullOrWhiteSpace(desc))
             {
                 return desc;
             }
 
             var result = desc;
-            foreach (var rawEffectId in runtime.Store.SplitIds(skill.EffectIds))
+            if (skill != null && !string.IsNullOrWhiteSpace(skill.EffectIds))
             {
-                var effectId = NormalizeSkillEffectId(rawEffectId);
-                if (!runtime.Store.SkillEffectById.TryGetValue(effectId, out var effect) || !effect.Enabled)
+                foreach (var rawEffectId in runtime.Store.SplitIds(skill.EffectIds))
+                {
+                    var effectId = NormalizeSkillEffectId(rawEffectId);
+                    if (!runtime.Store.SkillEffectById.TryGetValue(effectId, out var effect) || !effect.Enabled)
+                    {
+                        continue;
+                    }
+
+                    result = ColorizeEffectNameOccurrences(result, effect);
+                }
+            }
+
+            var effects = new List<SkillEffectRecord>(runtime.Store.SkillEffectById.Values);
+            effects.Sort(delegate (SkillEffectRecord left, SkillEffectRecord right)
+            {
+                var leftName = left == null ? string.Empty : runtime.Language.Get(left.NameTextId);
+                var rightName = right == null ? string.Empty : runtime.Language.Get(right.NameTextId);
+                return rightName.Length.CompareTo(leftName.Length);
+            });
+
+            foreach (var effect in effects)
+            {
+                if (effect == null || !effect.Enabled || (effect.EffectKind != "Buff" && effect.EffectKind != "Debuff"))
                 {
                     continue;
                 }
 
-                var name = runtime.Language.Get(effect.NameTextId);
-                if (string.IsNullOrWhiteSpace(name) || !result.Contains(name))
-                {
-                    continue;
-                }
-
-                result = result.Replace(name, ColorizeEffectName(name, effect));
+                result = ColorizeEffectNameOccurrences(result, effect);
             }
 
             return result;
+        }
+
+        private string ColorizeEffectNameOccurrences(string text, SkillEffectRecord effect)
+        {
+            if (string.IsNullOrWhiteSpace(text) || effect == null)
+            {
+                return text;
+            }
+
+            var name = runtime.Language.Get(effect.NameTextId);
+            if (string.IsNullOrWhiteSpace(name) || !text.Contains(name))
+            {
+                return text;
+            }
+
+            var coloredName = ColorizeEffectName(name, effect);
+            var segments = Regex.Split(text, "(<color=.*?</color>)");
+            for (var i = 0; i < segments.Length; i++)
+            {
+                if (segments[i].StartsWith("<color=", StringComparison.Ordinal))
+                {
+                    continue;
+                }
+
+                segments[i] = segments[i].Replace(name, coloredName);
+            }
+
+            return string.Concat(segments);
+        }
+
+        private string FormatSkillEffectName(string effectId, string fallbackName)
+        {
+            if (!string.IsNullOrWhiteSpace(effectId)
+                && runtime.Store.SkillEffectById.TryGetValue(effectId, out var effect)
+                && effect.Enabled)
+            {
+                var name = runtime.Language.Get(effect.NameTextId);
+                if (string.IsNullOrWhiteSpace(name))
+                {
+                    name = fallbackName;
+                }
+
+                return ColorizeEffectName(name, effect);
+            }
+
+            return fallbackName ?? string.Empty;
         }
 
         private static string RemoveInlineReleaseChance(string desc)
@@ -7524,7 +7589,7 @@ namespace SuperTower.Runtime.UI
 
             if (skill.SkillType == "PassiveSwWindVagabondWave")
             {
-                var assistPower = GetSkillMechanicParamFloat(skill, "assist_power", Mathf.Max(0.01f, skill.Power));
+                var assistPower = ResolveLeveledSkillMechanicParam(skill, "assist_power", GetSkillMechanicParamFloat(skill, "assist_power", Mathf.Max(0.01f, skill.Power)), skillLevel);
                 var hitCount = skillLevel >= GetSkillMechanicParamFloat(skill, "assist_hits_unlock_level", 99f)
                     ? Mathf.Max(1, Mathf.RoundToInt(GetSkillMechanicParamFloat(skill, "assist_hits", 2f)))
                     : 1;
@@ -7540,7 +7605,7 @@ namespace SuperTower.Runtime.UI
 
             if (skill.SkillType == "PassiveSwWindVagabondGale")
             {
-                var assistPower = GetSkillMechanicParamFloat(skill, "assist_power", Mathf.Max(0.01f, skill.Power));
+                var assistPower = ResolveLeveledSkillMechanicParam(skill, "assist_power", GetSkillMechanicParamFloat(skill, "assist_power", Mathf.Max(0.01f, skill.Power)), skillLevel);
                 var baseText = "自身回合攻击未易伤目标后追加攻击，" + BuildSkillPowerSentence("造成", assistPower, ResolveAvailableSelfMaxHpDamageRatio(skill, skillLevel), "伤害");
 
                 if (skillLevel >= GetSkillMechanicParamFloat(skill, "gauge_zero_unlock_level", 99f))
@@ -7550,7 +7615,7 @@ namespace SuperTower.Runtime.UI
 
                 if (skillLevel >= GetSkillMechanicParamFloat(skill, "taunt_unlock_level", 99f))
                 {
-                    baseText += "，施加无法抵抗的挑衅";
+                    baseText += "，自身获得固守";
                 }
 
                 return baseText + "。";
@@ -8063,7 +8128,7 @@ namespace SuperTower.Runtime.UI
                 builder.Append("\nLv.");
                 builder.Append(level);
                 builder.Append(" ");
-                builder.Append(BuildSkillUpgradeLevelLine(skill, level));
+                builder.Append(ColorizeSkillAttributeKeywords(ColorizeSkillEffectNames(BuildSkillUpgradeLevelLine(skill, level), skill)));
             }
 
             return builder.ToString();
@@ -8091,7 +8156,7 @@ namespace SuperTower.Runtime.UI
                     builder.AppendLine();
                 }
 
-                var line = level + "级：" + BuildSkillLevelChangeLine(skill, level);
+                var line = level + "级：" + ColorizeSkillAttributeKeywords(ColorizeSkillEffectNames(BuildSkillLevelChangeLine(skill, level), skill));
                 if (level > activeLevel)
                 {
                     builder.Append("<color=#8F8268>");
@@ -8322,7 +8387,7 @@ namespace SuperTower.Runtime.UI
 
                 if (GetSkillMechanicParamFloat(skill, "taunt_unlock_level", -1f) == level)
                 {
-                    parts.Add("追加无法抵抗的挑衅");
+                    parts.Add("追加攻击后自身获得" + FormatSkillEffectName("effect_guard_15", "固守"));
                 }
             }
 
@@ -8627,52 +8692,132 @@ namespace SuperTower.Runtime.UI
 
         private string BuildSkillEffectDescription(SkillRecord skill, int skillLevel)
         {
-            if (skill == null || string.IsNullOrWhiteSpace(skill.EffectIds))
+            if (skill == null)
             {
                 return string.Empty;
             }
 
             var parts = new List<string>();
             var describedEffectIds = new HashSet<string>();
-            foreach (var rawEffectId in runtime.Store.SplitIds(skill.EffectIds))
+            if (!string.IsNullOrWhiteSpace(skill.EffectIds))
             {
-                var effectId = NormalizeSkillEffectId(rawEffectId);
-                if (!IsSkillEffectUnlockedAtLevel(skill, effectId, skillLevel))
+                foreach (var rawEffectId in runtime.Store.SplitIds(skill.EffectIds))
                 {
-                    continue;
-                }
+                    var effectId = NormalizeSkillEffectId(rawEffectId);
+                    if (!IsSkillEffectUnlockedAtLevel(skill, effectId, skillLevel))
+                    {
+                        continue;
+                    }
 
-                if (!describedEffectIds.Add(effectId))
-                {
-                    continue;
+                    AddSkillEffectDescriptionPart(parts, describedEffectIds, effectId);
                 }
+            }
 
-                if (!runtime.Store.SkillEffectById.TryGetValue(effectId, out var effect) || !effect.Enabled)
-                {
-                    continue;
-                }
+            AddReferencedSkillEffectDescriptions(skill, skillLevel, parts, describedEffectIds);
 
-                if (IsInstantSkillEffectForDescription(effect))
+            return parts.Count == 0 ? string.Empty : string.Join("\n", parts);
+        }
+
+        private void AddReferencedSkillEffectDescriptions(SkillRecord skill, int skillLevel, List<string> parts, HashSet<string> describedEffectIds)
+        {
+            if (skill == null)
+            {
+                return;
+            }
+
+            var visibleText = BuildSkillVisibleEffectReferenceText(skill, skillLevel);
+            if (string.IsNullOrWhiteSpace(visibleText))
+            {
+                return;
+            }
+
+            var effects = new List<SkillEffectRecord>(runtime.Store.SkillEffectById.Values);
+            effects.Sort(delegate (SkillEffectRecord left, SkillEffectRecord right)
+            {
+                var leftName = left == null ? string.Empty : runtime.Language.Get(left.NameTextId);
+                var rightName = right == null ? string.Empty : runtime.Language.Get(right.NameTextId);
+                return rightName.Length.CompareTo(leftName.Length);
+            });
+
+            foreach (var effect in effects)
+            {
+                if (effect == null || !effect.Enabled || (effect.EffectKind != "Buff" && effect.EffectKind != "Debuff"))
                 {
                     continue;
                 }
 
                 var name = runtime.Language.Get(effect.NameTextId);
-                if (string.IsNullOrWhiteSpace(name))
-                {
-                    name = ShortId(effect.Id);
-                }
-
-                var detail = FormatEffectDetail(effect);
-                if (string.IsNullOrWhiteSpace(detail))
+                if (string.IsNullOrWhiteSpace(name) || !visibleText.Contains(name))
                 {
                     continue;
                 }
 
-                parts.Add(ColorizeEffectName(name, effect) + "：" + detail);
+                AddSkillEffectDescriptionPart(parts, describedEffectIds, effect.Id);
+            }
+        }
+
+        private string BuildSkillVisibleEffectReferenceText(SkillRecord skill, int skillLevel)
+        {
+            if (skill == null)
+            {
+                return string.Empty;
             }
 
-            return parts.Count == 0 ? string.Empty : string.Join("\n", parts);
+            var builder = new StringBuilder();
+            builder.Append(' ');
+            builder.Append(GameUiTextRules.StripRichText(BuildCurrentStructuredSkillDescription(skill, skillLevel)));
+            builder.Append(' ');
+            var maxLevel = Mathf.Max(SkillMaxLevel(skill), skillLevel);
+            for (var level = 2; level <= maxLevel; level++)
+            {
+                if (level > skillLevel)
+                {
+                    continue;
+                }
+
+                builder.Append(GameUiTextRules.StripRichText(BuildSkillLevelChangeLine(skill, level)));
+                builder.Append(' ');
+            }
+
+            return builder.ToString();
+        }
+
+        private void AddSkillEffectDescriptionPart(List<string> parts, HashSet<string> describedEffectIds, string effectId)
+        {
+            if (parts == null || describedEffectIds == null || string.IsNullOrWhiteSpace(effectId))
+            {
+                return;
+            }
+
+            effectId = NormalizeSkillEffectId(effectId);
+            if (!describedEffectIds.Add(effectId))
+            {
+                return;
+            }
+
+            if (!runtime.Store.SkillEffectById.TryGetValue(effectId, out var effect) || !effect.Enabled)
+            {
+                return;
+            }
+
+            if (IsInstantSkillEffectForDescription(effect))
+            {
+                return;
+            }
+
+            var name = runtime.Language.Get(effect.NameTextId);
+            if (string.IsNullOrWhiteSpace(name))
+            {
+                name = ShortId(effect.Id);
+            }
+
+            var detail = FormatEffectDetail(effect);
+            if (string.IsNullOrWhiteSpace(detail))
+            {
+                return;
+            }
+
+            parts.Add(ColorizeEffectName(name, effect) + "：" + detail);
         }
 
         private static int ExtractSkillEffectChance(string rawEffectId)

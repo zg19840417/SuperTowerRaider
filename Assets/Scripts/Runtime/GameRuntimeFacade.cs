@@ -69,6 +69,8 @@ namespace SuperTower.Runtime
                 State = loadedState;
                 RefreshAllCharacterRatings();
                 AutoTowers.EnsureCurrentTower(State);
+                TowerProgressService.ResetStageRun(State);
+                AutoTowers.SaveMirrorProgress(State);
                 RefreshResources();
             }
 

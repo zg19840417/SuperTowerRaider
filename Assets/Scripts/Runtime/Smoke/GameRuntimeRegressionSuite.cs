@@ -27,10 +27,12 @@ namespace SuperTower.Runtime.Smoke
             RunCase(result, "Replica characters use fixed skills", TestBirthSkillPoolRules);
             RunCase(result, "Deploy failure keeps state", TestDeployFailureKeepsState);
             RunCase(result, "Persistent instance indexes", TestPersistentInstanceIndexes);
+            RunCase(result, "Load game resets current tower substage", TestLoadGameResetsCurrentTowerSubStage);
             RunCase(result, "Monster battle chain runs", TestMonsterBattle);
             RunCase(result, "Early monster count ramp", TestEarlyMonsterCountRamp);
             RunCase(result, "New account first three tower stages", TestNewAccountFirstThreeTowerStages);
             RunCase(result, "Manual tower battle flow advances to boss", TestManualTowerBattleFlowAdvancesToBoss);
+            RunCase(result, "Repeat cleared tower stage reaches boss", TestRepeatClearedTowerStageReachesBoss);
             RunCase(result, "Stage five third progress resolves boss", TestStageFiveThirdProgressResolvesBoss);
             RunCase(result, "Defense monsters stay front row", TestDefenseMonstersStayFrontRow);
             RunCase(result, "Enemy unit scaling", TestEnemyUnitScaling);
@@ -188,6 +190,51 @@ namespace SuperTower.Runtime.Smoke
             }
         }
 
+        private void TestLoadGameResetsCurrentTowerSubStage()
+        {
+            var directory = Path.Combine(Path.GetTempPath(), "supertower_regression_" + Guid.NewGuid().ToString("N"));
+            var saveService = new SaveService(directory, "save.json");
+            try
+            {
+                var runtime = CreateRuntime(saveService);
+                var state = runtime.StartNewGame();
+                state.CurrentStage = 5;
+                state.StageProgress = 2;
+                state.TowerNextStageReady = false;
+                state.BattleCarryovers.Add(new CharacterBattleCarryoverState
+                {
+                    CharacterInstanceId = state.Characters[0].InstanceId,
+                    CurrentHp = 1,
+                });
+                runtime.AutoTowers.SaveMirrorProgress(state);
+
+                var save = runtime.SaveGame();
+                Require(save.Success, "保存本层中途进度应成功");
+
+                var loadedRuntime = CreateRuntime(saveService);
+                var load = loadedRuntime.LoadGame();
+                Require(load.Success, "读取本层中途进度应成功");
+                Require(loadedRuntime.State.CurrentStage == 5, "重新进入游戏后当前层应保留");
+                Require(loadedRuntime.State.StageProgress == 0, "重新进入游戏后应从本层第1小关开始");
+                Require(!loadedRuntime.State.TowerNextStageReady, "未击败首领时重进游戏不应显示下一层按钮");
+                Require(loadedRuntime.State.BattleCarryovers.Count == 0, "重新进入游戏后不应继承上次本层关间血量");
+
+                var progress = loadedRuntime.AutoTowers.GetCurrentProgress(loadedRuntime.State);
+                Require(progress.StageProgress == 0, "当前塔镜像进度也应重置到第1小关");
+                Require(progress.BattleCarryovers.Count == 0, "当前塔镜像不应保留关间继承状态");
+
+                var next = loadedRuntime.CreateMonsterBattle();
+                Require(next.Setup != null && next.Setup.SubStageIndex == 1, "重新进入游戏后创建战斗应为本层第1小关");
+            }
+            finally
+            {
+                if (Directory.Exists(directory))
+                {
+                    Directory.Delete(directory, true);
+                }
+            }
+        }
+
         private void TestMonsterBattle()
         {
             var runtime = CreateRuntime();
@@ -319,6 +366,28 @@ namespace SuperTower.Runtime.Smoke
             Require(!second.BossLocked, "第1层第2小关首领不应被锁定");
             Require(second.Setup != null && second.Setup.SubStageIndex == 2, "第1层下一场应创建第2小关");
             Require(second.Setup.EncounterType == TowerStageRoute.EncounterBoss, "第1层第2小关应为首领战");
+        }
+
+        private void TestRepeatClearedTowerStageReachesBoss()
+        {
+            var runtime = CreateRuntime();
+            var state = runtime.StartNewGame();
+
+            ClearCurrentTowerStageByBattles(runtime, 1);
+            Require(state.CurrentStage == 1, "首领胜利后应停留在当前层");
+            Require(state.TowerNextStageReady, "首领胜利后下一层按钮应可用");
+            Require(state.StageProgress == 0, "首领胜利后重复刷应从本层第1小关开始");
+
+            var repeatMonster = runtime.RunMonsterBattle();
+            Require(repeatMonster.Setup != null && repeatMonster.Setup.SubStageIndex == 1, "重复刷当前层应先进入第1小关");
+            Require(repeatMonster.Battle != null && repeatMonster.Battle.Status == BattleResultStatus.PlayerWin, "重复刷第1小关应可胜利");
+            Require(state.TowerNextStageReady, "重复刷小怪不应取消下一层按钮状态");
+            Require(runtime.CanChallengeBoss(), "重复刷小怪进度满足后应允许首领战");
+
+            var repeatBoss = runtime.CreateBossBattle();
+            Require(!repeatBoss.BossLocked, "重复刷当前层不应锁住首领战");
+            Require(repeatBoss.Setup != null && repeatBoss.Setup.EncounterType == TowerStageRoute.EncounterBoss, "重复刷当前层应进入首领战");
+            Require(repeatBoss.Setup.SubStageIndex == 2, "第1层重复刷首领应是第2小关");
         }
 
         private void TestDefenseMonstersStayFrontRow()

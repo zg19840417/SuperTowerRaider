@@ -249,8 +249,28 @@ namespace SuperTower.Runtime.UI
 
         private void ClearBattleCharacterDetailForBattleTransition()
         {
-            selectedBattleDetailUnitId = string.Empty;
-            ClearSelectedCharacterDetailInfo();
+            var keepPlayerDetail = IsSelectedBattleDetailPlayerUnit();
+            if (!keepPlayerDetail)
+            {
+                selectedBattleDetailUnitId = string.Empty;
+                ClearSelectedCharacterDetailInfo();
+            }
+
+            DestroyBattleCharacterDetailPanelInstance();
+        }
+
+        private bool IsSelectedBattleDetailPlayerUnit()
+        {
+            if (string.IsNullOrWhiteSpace(selectedBattleDetailUnitId))
+            {
+                return false;
+            }
+
+            return selectedBattleDetailUnitId.StartsWith("player:", System.StringComparison.Ordinal);
+        }
+
+        private void DestroyBattleCharacterDetailPanelInstance()
+        {
             if (battleCharacterDetailPanel == null)
             {
                 return;
@@ -259,7 +279,6 @@ namespace SuperTower.Runtime.UI
             Destroy(battleCharacterDetailPanel.gameObject);
             battleCharacterDetailPanel = null;
         }
-
     }
 }
 
