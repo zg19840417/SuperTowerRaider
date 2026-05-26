@@ -9,6 +9,7 @@ namespace SuperTower.Runtime.UI
     {
         private Sprite autoTowerWorldMapSprite;
         private Sprite autoTowerWorldMapFogSprite;
+        private string chapterTaskModalStatus;
 
         private void BuildWorldMapModule(RectTransform parent, TowerStageRecord stage)
         {
@@ -309,10 +310,10 @@ namespace SuperTower.Runtime.UI
             layout.childControlWidth = true;
             layout.childControlHeight = false;
 
+            var selectedStatus = ResolveChapterTaskModalStatus(overview);
             BuildChapterTaskModalHeader(panel, overview);
-            BuildChapterTaskSection(panel, overview, ChapterService.StatusAvailable, Tr("TXT_UI_CHAPTER_TASK_TAB_AVAILABLE"));
-            BuildChapterTaskSection(panel, overview, ChapterService.StatusActive, Tr("TXT_UI_CHAPTER_TASK_TAB_ACTIVE"));
-            BuildChapterTaskSection(panel, overview, ChapterService.StatusCompleted, Tr("TXT_UI_CHAPTER_TASK_TAB_COMPLETED"));
+            BuildChapterTaskTabs(panel, selectedStatus);
+            BuildChapterTaskSection(panel, overview, selectedStatus, ResolveChapterTaskTabLabel(selectedStatus));
         }
 
         private void BuildChapterTaskModalHeader(RectTransform parent, ChapterOverview overview)
@@ -333,10 +334,67 @@ namespace SuperTower.Runtime.UI
             CreateCompactTextButton(header, "X", 62f, 60f, CardColor, HideDetailModal);
         }
 
+        private string ResolveChapterTaskModalStatus(ChapterOverview overview)
+        {
+            if (IsChapterTaskStatusVisible(chapterTaskModalStatus))
+            {
+                return chapterTaskModalStatus;
+            }
+
+            if (FindChapterTaskView(overview, ChapterService.StatusActive) != null)
+            {
+                chapterTaskModalStatus = ChapterService.StatusActive;
+            }
+            else if (FindChapterTaskView(overview, ChapterService.StatusAvailable) != null)
+            {
+                chapterTaskModalStatus = ChapterService.StatusAvailable;
+            }
+            else
+            {
+                chapterTaskModalStatus = ChapterService.StatusCompleted;
+            }
+
+            return chapterTaskModalStatus;
+        }
+
+        private bool IsChapterTaskStatusVisible(string status)
+        {
+            return status == ChapterService.StatusAvailable
+                || status == ChapterService.StatusActive
+                || status == ChapterService.StatusCompleted;
+        }
+
+        private void BuildChapterTaskTabs(RectTransform parent, string selectedStatus)
+        {
+            var tabs = CreateContainer(parent, "ChapterTaskTabs");
+            SetLayout(tabs, -1f, 58f, 1f, 0f);
+            var layout = tabs.gameObject.AddComponent<HorizontalLayoutGroup>();
+            layout.spacing = 8f;
+            layout.childControlWidth = true;
+            layout.childControlHeight = true;
+            layout.childForceExpandWidth = true;
+            layout.childForceExpandHeight = true;
+
+            BuildChapterTaskTab(tabs, ChapterService.StatusAvailable, selectedStatus);
+            BuildChapterTaskTab(tabs, ChapterService.StatusActive, selectedStatus);
+            BuildChapterTaskTab(tabs, ChapterService.StatusCompleted, selectedStatus);
+        }
+
+        private void BuildChapterTaskTab(RectTransform parent, string status, string selectedStatus)
+        {
+            var isSelected = status == selectedStatus;
+            var color = isSelected ? AccentColor : EmptyCardColor;
+            CreateCompactTextButton(parent, ResolveChapterTaskTabLabel(status), -1f, 54f, color, delegate
+            {
+                chapterTaskModalStatus = status;
+                ShowChapterTaskModal();
+            });
+        }
+
         private void BuildChapterTaskSection(RectTransform parent, ChapterOverview overview, string status, string label)
         {
             var section = CreatePanel(parent, "ChapterTaskSection_" + status, new Color(0.07f, 0.05f, 0.03f, 0.88f));
-            SetLayout(section, -1f, status == ChapterService.StatusActive ? 178f : 150f, 1f, 0f);
+            SetLayout(section, -1f, 0f, 1f, 1f);
             ApplyBattleCardShape(section, new Color(0.07f, 0.05f, 0.03f, 0.88f));
 
             var layout = section.gameObject.AddComponent<VerticalLayoutGroup>();
@@ -358,6 +416,21 @@ namespace SuperTower.Runtime.UI
             }
 
             BuildChapterTaskRow(section, task);
+        }
+
+        private string ResolveChapterTaskTabLabel(string status)
+        {
+            if (status == ChapterService.StatusActive)
+            {
+                return Tr("TXT_UI_CHAPTER_TASK_TAB_ACTIVE");
+            }
+
+            if (status == ChapterService.StatusCompleted)
+            {
+                return Tr("TXT_UI_CHAPTER_TASK_TAB_COMPLETED");
+            }
+
+            return Tr("TXT_UI_CHAPTER_TASK_TAB_AVAILABLE");
         }
 
         private void BuildChapterTaskRow(RectTransform parent, ChapterTaskView task)
@@ -395,6 +468,7 @@ namespace SuperTower.Runtime.UI
                     if (result.Success)
                     {
                         SaveGameSilently();
+                        chapterTaskModalStatus = ChapterService.StatusActive;
                     }
 
                     ShowChapterTaskModal();
