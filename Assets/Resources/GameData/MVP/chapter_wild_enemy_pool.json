@@ -7,7 +7,7 @@
     "MinLevel": 1,
     "MaxLevel": 9,
     "MinCount": 1,
-    "MaxCount": 3,
+    "MaxCount": 1,
     "RowPreference": "Front"
   },
   {
@@ -18,7 +18,7 @@
     "MinLevel": 1,
     "MaxLevel": 9,
     "MinCount": 1,
-    "MaxCount": 3,
+    "MaxCount": 1,
     "RowPreference": "Front"
   },
   {
@@ -29,7 +29,7 @@
     "MinLevel": 1,
     "MaxLevel": 9,
     "MinCount": 1,
-    "MaxCount": 3,
+    "MaxCount": 1,
     "RowPreference": "Front"
   },
   {

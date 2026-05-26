@@ -654,7 +654,7 @@ namespace SuperTower.Runtime.UI
                 }
 
                 var nodeName = runtime.Language.Get(activeChapterWildBattleNode.NameTextId);
-                return string.IsNullOrWhiteSpace(chapterName) ? nodeName : chapterName + "\n" + nodeName;
+                return string.IsNullOrWhiteSpace(chapterName) ? nodeName : chapterName + "-" + nodeName;
             }
 
             return GetStageDisplayTitle(stage);

@@ -7955,7 +7955,7 @@ def main():
         sheets["ChapterMapNode"].append([node_id, "chapter_forest_01", node_type, name_text, desc_text, map_x, map_y, icon_id, unlock_task_id, ref_id, "true", comment])
 
     for wild_id, name_text, desc_text, level_min, level_max, slot, primary, ambient, pool_id, boss_group_id, drop_table_id, slot_name in [
-        ("wild_forest_hellhound_weapon", "TXT_WILD_FOREST_HELLHOUND_NAME", "TXT_WILD_FOREST_HELLHOUND_DESC", 2, 4, 1, "hellhound", "warbear,imp", "chapter_forest_hellhound_pool", "chapter_forest_hellhound_boss", "drop_chapter_forest_wild_weapon", "武器"),
+        ("wild_forest_hellhound_weapon", "TXT_WILD_FOREST_HELLHOUND_NAME", "TXT_WILD_FOREST_HELLHOUND_DESC", 1, 3, 1, "hellhound", "warbear,imp", "chapter_forest_hellhound_pool", "chapter_forest_hellhound_boss", "drop_chapter_forest_wild_weapon", "武器"),
         ("wild_forest_warbear_chest", "TXT_WILD_FOREST_WARBEAR_NAME", "TXT_WILD_FOREST_WARBEAR_DESC", 3, 5, 2, "warbear", "hellhound,pixie", "chapter_forest_warbear_pool", "chapter_forest_warbear_boss", "drop_chapter_forest_wild_chest", "上衣"),
         ("wild_forest_howl_pants", "TXT_WILD_FOREST_HOWL_NAME", "TXT_WILD_FOREST_HOWL_DESC", 4, 6, 3, "howl", "fairy,garuda", "chapter_forest_howl_pool", "chapter_forest_howl_boss", "drop_chapter_forest_wild_pants", "裤子"),
         ("wild_forest_imp_shoes", "TXT_WILD_FOREST_IMP_NAME", "TXT_WILD_FOREST_IMP_DESC", 5, 7, 4, "imp", "hellhound,pixie", "chapter_forest_imp_pool", "chapter_forest_imp_boss", "drop_chapter_forest_wild_shoes", "鞋子"),
@@ -7987,7 +7987,8 @@ def main():
         ("chapter_forest_mine_pool", "char_sw_fire_warbear", "warbear", 35, "Front"),
         ("chapter_forest_mine_pool", "char_sw_wind_imp", "imp", 25, "Back"),
     ]:
-        sheets["ChapterWildEnemyPool"].append([pool_id, character_model_id, family_id, weight, 1, 9, 1, 3, row_preference, "章节野外/副本敌人候选；等级不超过第一章1-9段"])
+        max_count = 1 if pool_id == "chapter_forest_hellhound_pool" else 3
+        sheets["ChapterWildEnemyPool"].append([pool_id, character_model_id, family_id, weight, 1, 9, 1, max_count, row_preference, "章节野外/副本敌人候选；等级不超过第一章1-9段"])
 
     sheets["ChapterDungeon"].append(["dungeon_forest_old_mine", "chapter_forest_01", "TXT_DUNGEON_FOREST_MINE_NAME", "TXT_DUNGEON_FOREST_MINE_DESC", 8, 9, 10, 0, 3, "event_forest_mine_boss", "drop_chapter_forest_mine_first", "drop_chapter_forest_mine_repeat", "true", "true", "第一章手动副本样例；首通免费，重复和扫荡消耗食物"])
     sheets["ChapterDungeonEvent"].extend([
