@@ -7945,15 +7945,15 @@ def main():
     ]:
         sheets["ChapterMapNode"].append([node_id, "chapter_forest_01", node_type, name_text, desc_text, map_x, map_y, icon_id, unlock_task_id, ref_id, "true", comment])
 
-    for wild_id, name_text, desc_text, slot, primary, ambient, pool_id, boss_group_id, drop_table_id, slot_name in [
-        ("wild_forest_hellhound_weapon", "TXT_WILD_FOREST_HELLHOUND_NAME", "TXT_WILD_FOREST_HELLHOUND_DESC", 1, "hellhound", "warbear,imp", "chapter_forest_hellhound_pool", "chapter_forest_hellhound_boss", "drop_chapter_forest_wild_weapon", "武器"),
-        ("wild_forest_warbear_chest", "TXT_WILD_FOREST_WARBEAR_NAME", "TXT_WILD_FOREST_WARBEAR_DESC", 2, "warbear", "hellhound,pixie", "chapter_forest_warbear_pool", "chapter_forest_warbear_boss", "drop_chapter_forest_wild_chest", "上衣"),
-        ("wild_forest_howl_pants", "TXT_WILD_FOREST_HOWL_NAME", "TXT_WILD_FOREST_HOWL_DESC", 3, "howl", "fairy,garuda", "chapter_forest_howl_pool", "chapter_forest_howl_boss", "drop_chapter_forest_wild_pants", "裤子"),
-        ("wild_forest_imp_shoes", "TXT_WILD_FOREST_IMP_NAME", "TXT_WILD_FOREST_IMP_DESC", 4, "imp", "hellhound,pixie", "chapter_forest_imp_pool", "chapter_forest_imp_boss", "drop_chapter_forest_wild_shoes", "鞋子"),
-        ("wild_forest_vagabond_hands", "TXT_WILD_FOREST_VAGABOND_NAME", "TXT_WILD_FOREST_VAGABOND_DESC", 5, "vagabond", "warbear,hellhound", "chapter_forest_vagabond_pool", "chapter_forest_vagabond_boss", "drop_chapter_forest_wild_hands", "手部"),
-        ("wild_forest_pixie_accessory", "TXT_WILD_FOREST_PIXIE_NAME", "TXT_WILD_FOREST_PIXIE_DESC", 6, "pixie,fairy", "howl,garuda", "chapter_forest_pixie_pool", "chapter_forest_pixie_boss", "drop_chapter_forest_wild_accessory", "装饰"),
+    for wild_id, name_text, desc_text, level_min, level_max, slot, primary, ambient, pool_id, boss_group_id, drop_table_id, slot_name in [
+        ("wild_forest_hellhound_weapon", "TXT_WILD_FOREST_HELLHOUND_NAME", "TXT_WILD_FOREST_HELLHOUND_DESC", 2, 4, 1, "hellhound", "warbear,imp", "chapter_forest_hellhound_pool", "chapter_forest_hellhound_boss", "drop_chapter_forest_wild_weapon", "武器"),
+        ("wild_forest_warbear_chest", "TXT_WILD_FOREST_WARBEAR_NAME", "TXT_WILD_FOREST_WARBEAR_DESC", 3, 5, 2, "warbear", "hellhound,pixie", "chapter_forest_warbear_pool", "chapter_forest_warbear_boss", "drop_chapter_forest_wild_chest", "上衣"),
+        ("wild_forest_howl_pants", "TXT_WILD_FOREST_HOWL_NAME", "TXT_WILD_FOREST_HOWL_DESC", 4, 6, 3, "howl", "fairy,garuda", "chapter_forest_howl_pool", "chapter_forest_howl_boss", "drop_chapter_forest_wild_pants", "裤子"),
+        ("wild_forest_imp_shoes", "TXT_WILD_FOREST_IMP_NAME", "TXT_WILD_FOREST_IMP_DESC", 5, 7, 4, "imp", "hellhound,pixie", "chapter_forest_imp_pool", "chapter_forest_imp_boss", "drop_chapter_forest_wild_shoes", "鞋子"),
+        ("wild_forest_vagabond_hands", "TXT_WILD_FOREST_VAGABOND_NAME", "TXT_WILD_FOREST_VAGABOND_DESC", 7, 9, 5, "vagabond", "warbear,hellhound", "chapter_forest_vagabond_pool", "chapter_forest_vagabond_boss", "drop_chapter_forest_wild_hands", "手部"),
+        ("wild_forest_pixie_accessory", "TXT_WILD_FOREST_PIXIE_NAME", "TXT_WILD_FOREST_PIXIE_DESC", 9, 11, 6, "pixie,fairy", "howl,garuda", "chapter_forest_pixie_pool", "chapter_forest_pixie_boss", "drop_chapter_forest_wild_accessory", "装饰"),
     ]:
-        sheets["ChapterWildNode"].append([wild_id, "chapter_forest_01", name_text, desc_text, 1, 12, slot, primary, ambient, f"stage_set_{wild_id}", pool_id, boss_group_id, drop_table_id, 1.0, "GREEN,BLUE", "true", f"第一章{slot_name}偏向野外点；野外主要产出金币和绿/蓝装备"])
+        sheets["ChapterWildNode"].append([wild_id, "chapter_forest_01", name_text, desc_text, level_min, level_max, slot, primary, ambient, f"stage_set_{wild_id}", pool_id, boss_group_id, drop_table_id, 1.0, "GREEN,BLUE", "true", f"第一章{slot_name}偏向野外点；怪物等级参考推荐等级区间"])
 
     for pool_id, character_model_id, family_id, weight, row_preference in [
         ("chapter_forest_hellhound_pool", "char_sw_fire_hellhound", "hellhound", 80, "Front"),
@@ -7980,7 +7980,7 @@ def main():
     ]:
         sheets["ChapterWildEnemyPool"].append([pool_id, character_model_id, family_id, weight, 1, 12, 1, 3, row_preference, "章节野外/副本敌人候选；第一版先用现有可战斗模型"])
 
-    sheets["ChapterDungeon"].append(["dungeon_forest_old_mine", "chapter_forest_01", "TXT_DUNGEON_FOREST_MINE_NAME", "TXT_DUNGEON_FOREST_MINE_DESC", 4, 12, 10, 0, 3, "event_forest_mine_boss", "drop_chapter_forest_mine_first", "drop_chapter_forest_mine_repeat", "true", "true", "第一章手动副本样例；首通免费，重复和扫荡消耗食物"])
+    sheets["ChapterDungeon"].append(["dungeon_forest_old_mine", "chapter_forest_01", "TXT_DUNGEON_FOREST_MINE_NAME", "TXT_DUNGEON_FOREST_MINE_DESC", 8, 12, 10, 0, 3, "event_forest_mine_boss", "drop_chapter_forest_mine_first", "drop_chapter_forest_mine_repeat", "true", "true", "第一章手动副本样例；首通免费，重复和扫荡消耗食物"])
     sheets["ChapterDungeonEvent"].extend([
         ["event_forest_mine_scout", "dungeon_forest_old_mine", "Story", "TXT_DUNGEON_EVENT_MINE_SCOUT_TITLE", "TXT_DUNGEON_EVENT_MINE_SCOUT_DESC", "choice_forest_mine_default", "", "", 1, "", 40, "true", "推进进度的非战斗事件"],
         ["event_forest_mine_monster", "dungeon_forest_old_mine", "Battle", "TXT_DUNGEON_EVENT_MINE_MONSTER_TITLE", "TXT_DUNGEON_EVENT_MINE_MONSTER_DESC", "choice_forest_mine_default", "chapter_forest_mine_pool", "", 1, "drop_chapter_forest_mine_event", 60, "true", "普通战斗事件"],

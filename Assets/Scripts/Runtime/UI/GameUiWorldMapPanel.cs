@@ -1,5 +1,9 @@
+using System;
+using System.Collections;
+using SuperTower.Runtime.Battle;
 using SuperTower.Runtime.Data;
 using SuperTower.Runtime.Chapters;
+using SuperTower.Runtime.Tower;
 using UnityEngine;
 using UnityEngine.UI;
 
@@ -10,6 +14,7 @@ namespace SuperTower.Runtime.UI
         private Sprite autoTowerWorldMapSprite;
         private Sprite autoTowerWorldMapFogSprite;
         private string chapterTaskModalStatus;
+        private Coroutine chapterWildBattleCoroutine;
 
         private void BuildWorldMapModule(RectTransform parent, TowerStageRecord stage)
         {
@@ -197,31 +202,6 @@ namespace SuperTower.Runtime.UI
             }
 
             return null;
-        }
-
-        private ChapterActionResult ResolveChapterNodeAction(ChapterMapNodeRecord node)
-        {
-            if (node == null)
-            {
-                return ChapterActionResult.Fail("TXT_UI_CHAPTER_ACTION_UNAVAILABLE");
-            }
-
-            if (node.NodeType == "Village")
-            {
-                return runtime.VisitChapterNode(node.NodeId);
-            }
-
-            if (node.NodeType == "Wild")
-            {
-                return runtime.CompleteChapterWildNode(node.RefId);
-            }
-
-            if (node.NodeType == "Dungeon")
-            {
-                return runtime.CompleteChapterDungeon(node.RefId);
-            }
-
-            return ChapterActionResult.Fail("TXT_UI_CHAPTER_ACTION_UNAVAILABLE");
         }
 
         private void OpenChapterNode(ChapterMapNodeRecord node)
@@ -531,16 +511,103 @@ namespace SuperTower.Runtime.UI
                 Tr("TXT_UI_CHAPTER_START_WILD"),
                 delegate
                 {
-                    var result = runtime.CompleteChapterWildNode(wildNode.WildNodeId);
-                    AddLog(FormatChapterActionResult(result), !result.Success);
-                    if (result.Success)
-                    {
-                        SaveGameSilently();
-                    }
-
                     HideDetailModal();
-                    RefreshAll();
+                    StartChapterWildBattle(wildNode);
                 });
+        }
+
+        private void StartChapterWildBattle(ChapterWildNodeRecord wildNode)
+        {
+            if (wildNode == null || chapterWildBattleCoroutine != null || battlePlaying || activeBattle != null)
+            {
+                AddLog(Tr("TXT_UI_CHAPTER_ACTION_UNAVAILABLE"), false);
+                return;
+            }
+
+            chapterWildBattleCoroutine = StartCoroutine(ChapterWildBattleDriver(wildNode));
+        }
+
+        private IEnumerator ChapterWildBattleDriver(ChapterWildNodeRecord wildNode)
+        {
+            TowerRunResult run;
+            try
+            {
+                run = runtime.CreateChapterWildBattle(wildNode.WildNodeId);
+            }
+            catch (Exception ex)
+            {
+                Debug.LogWarning("Chapter wild battle failed: " + ex.Message);
+                AddLog(Tr("TXT_UI_CHAPTER_ACTION_UNAVAILABLE"), false);
+                chapterWildBattleCoroutine = null;
+                yield break;
+            }
+
+            activePanel = MainPanel.Tower;
+            autoMonsterRunning = false;
+            pendingMonsterTravel = false;
+            activeBattle = run;
+            towerBottomDefaultContent = EnableMainWorldMap
+                ? TowerBottomDefaultContent.WorldMap
+                : TowerBottomDefaultContent.Empty;
+            ClearBattleCharacterDetailForBattleTransition();
+            ClearPersistentCorpseLootDrops();
+            CaptureBattleHpSnapshot(run.Battle);
+            ResetBattleRuntimeStats(run.Battle);
+            bossBattleActive = false;
+            battlePlaying = true;
+            battlePreparing = true;
+            battleInterrupted = false;
+            battleTimeLimitReached = false;
+            displayRound = BattlePrepareSeconds;
+            RefreshAutoTowerUi();
+            EnsureActiveBattleViews(run.Battle);
+
+            var enemiesHiddenForEntry = HideEnemiesAtBattleEntryStart();
+            yield return AnimateTowerSearchBeforeBattle();
+            RestoreEnemiesAtBattleEntryStart(enemiesHiddenForEntry);
+            var entryNotice = StartCoroutine(ShowBattleHudNotice(Tr("TXT_UI_BATTLE_ENTER"), null, 1.25f));
+            yield return AnimateEnemyBattleEntry();
+            yield return entryNotice;
+            yield return ShowPreBattleFaceOffChatter();
+
+            battlePreparing = false;
+            displayRound = 1;
+            if (battleRoundText != null)
+            {
+                battleRoundText.text = GetBattleRoundLabel();
+            }
+
+            yield return AnimateBattle(run.Battle);
+
+            lastBattlePlayerWon = run.Battle.Status == BattleResultStatus.PlayerWin;
+            if (lastBattlePlayerWon)
+            {
+                var result = runtime.SettleChapterWildBattle(wildNode.WildNodeId, run.Battle);
+                AddLog(FormatChapterActionResult(result), !result.Success);
+                SaveGameSilently();
+                RefreshStatus();
+                yield return ShowBattleHudNotice(Tr("TXT_UI_BATTLE_WIN"), null, 1.8f);
+            }
+            else
+            {
+                var defeatNotice = StartCoroutine(ShowBattleHudNotice(Tr("TXT_UI_BATTLE_LOSE"), null, 1.8f));
+                yield return AnimateBattleDefeatFade();
+                yield return defeatNotice;
+            }
+
+            activeBattle = null;
+            battleCurrentHpByUnitId.Clear();
+            battleActionGaugeByUnitId.Clear();
+            battleStatsByUnitId.Clear();
+            StopBattleActionGaugeAnimations();
+            bossBattleActive = false;
+            battlePlaying = false;
+            battlePreparing = false;
+            battleInterrupted = false;
+            battleTimeLimitReached = false;
+            displayRound = 0;
+            chapterWildBattleCoroutine = null;
+            RefreshAutoTowerUi();
         }
 
         private void ShowChapterDungeonModal(ChapterMapNodeRecord node)

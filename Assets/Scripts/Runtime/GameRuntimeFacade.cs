@@ -447,6 +447,28 @@ namespace SuperTower.Runtime
             return Chapters.CompleteWildNode(State, wildNodeId, CurrentUnixSeconds());
         }
 
+        public TowerRunResult CreateChapterWildBattle(string wildNodeId)
+        {
+            EnsureState();
+            if (!Store.ChapterWildNodeById.TryGetValue(wildNodeId, out var wildNode))
+            {
+                throw new InvalidOperationException("Missing chapter wild node: " + wildNodeId);
+            }
+
+            return TowerProgress.CreateChapterWildBattle(State, wildNode);
+        }
+
+        public ChapterActionResult SettleChapterWildBattle(string wildNodeId, Battle.BattleResult battle)
+        {
+            EnsureState();
+            if (battle == null || battle.Status != Battle.BattleResultStatus.PlayerWin)
+            {
+                return ChapterActionResult.Fail("TXT_UI_CHAPTER_ACTION_UNAVAILABLE");
+            }
+
+            return Chapters.CompleteWildNode(State, wildNodeId, CurrentUnixSeconds());
+        }
+
         public ChapterActionResult CompleteChapterDungeon(string dungeonId)
         {
             EnsureState();

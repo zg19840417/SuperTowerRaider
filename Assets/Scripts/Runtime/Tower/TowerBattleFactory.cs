@@ -113,6 +113,98 @@ namespace SuperTower.Runtime.Tower
             return result;
         }
 
+        public TowerBattleSetup CreateChapterWildBattle(ChapterWildNodeRecord wildNode, List<CharacterInstance> players)
+        {
+            if (wildNode == null)
+            {
+                throw new ArgumentNullException(nameof(wildNode));
+            }
+
+            if (!store.ChapterWildEnemyPoolsByPoolId.TryGetValue(wildNode.EnemyPoolId, out var pool) || pool.Count == 0)
+            {
+                throw new InvalidOperationException("缺少章节野外敌人池：" + wildNode.EnemyPoolId);
+            }
+
+            var enemyCount = Math.Min(3, Math.Max(1, pool[0].MaxCount));
+            foreach (var row in pool)
+            {
+                if (row != null)
+                {
+                    enemyCount = Math.Min(5, Math.Max(enemyCount, row.MaxCount));
+                }
+            }
+
+            var enemies = CreateChapterWildEnemies(wildNode, pool, enemyCount);
+            var stage = new TowerStageRecord
+            {
+                StageSetId = string.IsNullOrWhiteSpace(wildNode.StageSetId) ? wildNode.WildNodeId : wildNode.StageSetId,
+                StageId = Math.Max(1, wildNode.RecommendedLevelMin),
+                RoundLimit = TimerDrivenBattleRoundLimit,
+                EnemyPoolId = wildNode.EnemyPoolId,
+                BossGroupId = wildNode.BossGroupId,
+            };
+            var encounterLevel = ClampChapterWildLevel(wildNode, wildNode.RecommendedLevelMax);
+            return CreateSetup(stage, 1, encounterLevel, players, enemies, TowerStageRoute.EncounterMonster);
+        }
+
+        private List<CharacterInstance> CreateChapterWildEnemies(ChapterWildNodeRecord wildNode, List<ChapterWildEnemyPoolRecord> pool, int count)
+        {
+            var enemies = new List<CharacterInstance>(count);
+            var usedSlots = new HashSet<string>(StringComparer.Ordinal);
+            for (var i = 0; i < count; i++)
+            {
+                var picked = PickWeighted(pool);
+                var enemyLevel = RollChapterWildEnemyLevel(wildNode, picked);
+                var row = ResolveChapterWildRow(picked, usedSlots);
+                var column = ResolveColumn(row, usedSlots);
+                var enemy = characterFactory.CreateEnemyBattleCharacter(picked.CharacterModelId, enemyLevel, row, column, 1f, null, "小怪");
+                attributeCalculator.RefreshRating(enemy);
+                enemies.Add(enemy);
+            }
+
+            return enemies;
+        }
+
+        private static int ClampChapterWildLevel(ChapterWildNodeRecord wildNode, int level)
+        {
+            var min = Math.Max(1, wildNode.RecommendedLevelMin);
+            var max = Math.Max(min, wildNode.RecommendedLevelMax);
+            return Math.Max(min, Math.Min(max, level));
+        }
+
+        private int RollChapterWildEnemyLevel(ChapterWildNodeRecord wildNode, ChapterWildEnemyPoolRecord poolRecord)
+        {
+            var recommendedMin = Math.Max(1, wildNode.RecommendedLevelMin);
+            var recommendedMax = Math.Max(recommendedMin, wildNode.RecommendedLevelMax);
+            var poolMin = Math.Max(1, poolRecord.MinLevel);
+            var poolMax = Math.Max(poolMin, poolRecord.MaxLevel);
+            var min = Math.Max(recommendedMin, poolMin);
+            var max = Math.Min(recommendedMax, poolMax);
+            if (max < min)
+            {
+                min = recommendedMin;
+                max = recommendedMax;
+            }
+
+            return random.Next(min, max + 1);
+        }
+
+        private static string ResolveChapterWildRow(ChapterWildEnemyPoolRecord record, HashSet<string> usedSlots)
+        {
+            var preference = record == null ? string.Empty : record.RowPreference;
+            if (preference == "Back")
+            {
+                return RuntimeGameRules.RowBack;
+            }
+
+            if (preference == "Front")
+            {
+                return RuntimeGameRules.RowFront;
+            }
+
+            return usedSlots.Count < 2 ? RuntimeGameRules.RowFront : RuntimeGameRules.RowBack;
+        }
+
         private List<CharacterInstance> CreateMonsterEnemies(string stageSetId, int stageId, int encounterLevel, List<TowerEnemyPoolRecord> pool)
         {
             var count = GetMonsterUnitBudget(stageSetId, stageId);
@@ -554,6 +646,33 @@ namespace SuperTower.Runtime.Tower
         }
 
         private TowerEnemyPoolRecord PickWeighted(List<TowerEnemyPoolRecord> pool)
+        {
+            var totalWeight = 0;
+            foreach (var record in pool)
+            {
+                totalWeight += Math.Max(0, record.Weight);
+            }
+
+            if (totalWeight <= 0)
+            {
+                return pool[0];
+            }
+
+            var roll = random.Next(1, totalWeight + 1);
+            var cursor = 0;
+            foreach (var record in pool)
+            {
+                cursor += Math.Max(0, record.Weight);
+                if (roll <= cursor)
+                {
+                    return record;
+                }
+            }
+
+            return pool[pool.Count - 1];
+        }
+
+        private ChapterWildEnemyPoolRecord PickWeighted(List<ChapterWildEnemyPoolRecord> pool)
         {
             var totalWeight = 0;
             foreach (var record in pool)

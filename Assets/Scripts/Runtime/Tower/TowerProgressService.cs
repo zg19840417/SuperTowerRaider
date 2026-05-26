@@ -78,6 +78,13 @@ namespace SuperTower.Runtime.Tower
             return new TowerRunResult { Setup = setup, Battle = battle };
         }
 
+        public TowerRunResult CreateChapterWildBattle(PlayerRuntimeState state, ChapterWildNodeRecord wildNode)
+        {
+            var setup = battleFactory.CreateChapterWildBattle(wildNode, GetTeam(state));
+            var battle = battleFactory.Simulate(setup);
+            return new TowerRunResult { Setup = setup, Battle = battle };
+        }
+
         public RewardResult SettleBossBattle(PlayerRuntimeState state, BattleResult battle)
         {
             return rewardSettlement.SettleBossBattle(state, battle);

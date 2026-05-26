@@ -4,7 +4,7 @@
     "ChapterId": "chapter_forest_01",
     "NameTextId": "TXT_DUNGEON_FOREST_MINE_NAME",
     "DescTextId": "TXT_DUNGEON_FOREST_MINE_DESC",
-    "RecommendedLevelMin": 4,
+    "RecommendedLevelMin": 8,
     "RecommendedLevelMax": 12,
     "FoodCost": 10,
     "FirstClearFoodCost": 0,
