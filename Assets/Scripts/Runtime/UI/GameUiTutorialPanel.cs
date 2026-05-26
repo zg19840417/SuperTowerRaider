@@ -591,7 +591,7 @@ namespace SuperTower.Runtime.UI
                 return;
             }
 
-            if (runtime == null || runtime.State == null || runtime.State.TutorialFullyUnlocked)
+            if (runtime == null || runtime.State == null || IsTutorialFullyUnlocked())
             {
                 return;
             }
@@ -608,7 +608,7 @@ namespace SuperTower.Runtime.UI
 
         private Button BuildTutorialUnlockAllHotZone(RectTransform overlay)
         {
-            if (overlay == null || runtime == null || runtime.State == null || runtime.State.TutorialFullyUnlocked)
+            if (overlay == null || runtime == null || runtime.State == null || IsTutorialFullyUnlocked())
             {
                 return null;
             }
@@ -635,12 +635,17 @@ namespace SuperTower.Runtime.UI
 
         private bool IsTutorialFullyUnlocked()
         {
+            if (DisableForcedTutorialForChapterMapPlaytest && HasChapterWorldMap())
+            {
+                return true;
+            }
+
             return runtime != null && runtime.State != null && runtime.State.TutorialFullyUnlocked;
         }
 
         private void UnlockAllTutorialFeatures()
         {
-            if (runtime == null || runtime.State == null || runtime.State.TutorialFullyUnlocked)
+            if (runtime == null || runtime.State == null || IsTutorialFullyUnlocked())
             {
                 return;
             }

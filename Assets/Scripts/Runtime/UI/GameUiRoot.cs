@@ -93,6 +93,8 @@ namespace SuperTower.Runtime.UI
         }
 
         private const bool EnableMainWorldMap = true;
+        private const bool DisableLegacyTowerAutoRunForChapterMapPlaytest = true;
+        private const bool DisableForcedTutorialForChapterMapPlaytest = true;
 
         private enum TutorialActionKind
         {
@@ -2396,7 +2398,7 @@ namespace SuperTower.Runtime.UI
                 return false;
             }
 
-            if (runtime.State.TutorialFullyUnlocked)
+            if (IsTutorialFullyUnlocked())
             {
                 return true;
             }
@@ -4772,10 +4774,20 @@ namespace SuperTower.Runtime.UI
             return Mathf.Max(0.01f, Mathf.Max(0f, seconds) / GetNonBattlePlaybackSpeed());
         }
 
+        private bool ShouldPauseLegacyTowerAutoRunForChapterMap()
+        {
+            return DisableLegacyTowerAutoRunForChapterMapPlaytest && HasChapterWorldMap();
+        }
+
         private void StartAutomaticTowerRun()
         {
-            if (runtime == null || runtime.State == null || eventBattlePlaying || loginScreenVisible)
+            if (runtime == null
+                || runtime.State == null
+                || eventBattlePlaying
+                || loginScreenVisible
+                || ShouldPauseLegacyTowerAutoRunForChapterMap())
             {
+                autoMonsterRunning = false;
                 return;
             }
 
@@ -4790,8 +4802,10 @@ namespace SuperTower.Runtime.UI
                 || eventBattlePlaying
                 || loginScreenVisible
                 || battlePlaying
-                || activeBattle != null)
+                || activeBattle != null
+                || ShouldPauseLegacyTowerAutoRunForChapterMap())
             {
+                autoMonsterRunning = false;
                 return;
             }
 
@@ -5615,7 +5629,14 @@ namespace SuperTower.Runtime.UI
 
         private void UpdateIdleChatterLoop()
         {
-            var shouldRun = activePanel == MainPanel.Tower && activeBattle == null && !battlePlaying && !autoMonsterRunning && !loginScreenVisible && runtime != null && runtime.State != null;
+            var shouldRun = activePanel == MainPanel.Tower
+                && activeBattle == null
+                && !battlePlaying
+                && !autoMonsterRunning
+                && !loginScreenVisible
+                && runtime != null
+                && runtime.State != null
+                && !ShouldPauseLegacyTowerAutoRunForChapterMap();
             if (!shouldRun)
             {
                 StopIdleChatterLoop();
@@ -5647,7 +5668,12 @@ namespace SuperTower.Runtime.UI
         private IEnumerator IdleChatterLoop()
         {
             yield return new WaitForSeconds(2.5f);
-            while (activePanel == MainPanel.Tower && activeBattle == null && !battlePlaying && !autoMonsterRunning && !loginScreenVisible)
+            while (activePanel == MainPanel.Tower
+                && activeBattle == null
+                && !battlePlaying
+                && !autoMonsterRunning
+                && !loginScreenVisible
+                && !ShouldPauseLegacyTowerAutoRunForChapterMap())
             {
                 if (modalLayer == null || !modalLayer.gameObject.activeSelf)
                 {
