@@ -159,8 +159,8 @@ namespace SuperTower.Runtime.UI
             ApplyBattleCardShape(body, nodeColor);
             body.GetComponent<Image>().raycastTarget = false;
 
-            var label = AddCompactText(root, view.Unlocked ? runtime.Language.Get(node.NameTextId) : Tr("TXT_UI_CHAPTER_NODE_LOCKED"), 22, FontStyle.Bold, TextColor, TextAnchor.MiddleCenter);
-            label.rectTransform.anchorMin = new Vector2(0.05f, 0.22f);
+            var label = AddCompactText(root, view.Unlocked ? runtime.Language.Get(node.NameTextId) : Tr("TXT_UI_CHAPTER_NODE_LOCKED"), 22, FontStyle.Bold, TextColor, TextAnchor.LowerCenter);
+            label.rectTransform.anchorMin = new Vector2(0.05f, 0.42f);
             label.rectTransform.anchorMax = new Vector2(0.95f, 0.78f);
             label.rectTransform.offsetMin = Vector2.zero;
             label.rectTransform.offsetMax = Vector2.zero;
@@ -170,6 +170,22 @@ namespace SuperTower.Runtime.UI
             label.resizeTextMinSize = 16;
             label.resizeTextMaxSize = 22;
             AddTextOutline(label);
+
+            var levelText = ResolveChapterNodeLevelText(node, view.Unlocked);
+            if (!string.IsNullOrWhiteSpace(levelText))
+            {
+                var level = AddCompactText(root, levelText, 18, FontStyle.Bold, AccentColor, TextAnchor.UpperCenter);
+                level.rectTransform.anchorMin = new Vector2(0.05f, 0.22f);
+                level.rectTransform.anchorMax = new Vector2(0.95f, 0.45f);
+                level.rectTransform.offsetMin = Vector2.zero;
+                level.rectTransform.offsetMax = Vector2.zero;
+                level.horizontalOverflow = HorizontalWrapMode.Overflow;
+                level.verticalOverflow = VerticalWrapMode.Truncate;
+                level.resizeTextForBestFit = true;
+                level.resizeTextMinSize = 14;
+                level.resizeTextMaxSize = 18;
+                AddTextOutline(level);
+            }
 
             if (view.CurrentObjective)
             {
@@ -185,6 +201,33 @@ namespace SuperTower.Runtime.UI
             {
                 OpenChapterNode(node);
             });
+        }
+
+        private string ResolveChapterNodeLevelText(ChapterMapNodeRecord node, bool unlocked)
+        {
+            if (node == null || !unlocked)
+            {
+                return string.Empty;
+            }
+
+            if (node.NodeType == "Wild" && runtime.Store.ChapterWildNodeById.TryGetValue(node.RefId, out var wildNode))
+            {
+                return FormatChapterNodeLevelText(wildNode.RecommendedLevelMin, wildNode.RecommendedLevelMax);
+            }
+
+            if (node.NodeType == "Dungeon" && runtime.Store.ChapterDungeonById.TryGetValue(node.RefId, out var dungeon))
+            {
+                return FormatChapterNodeLevelText(dungeon.RecommendedLevelMin, dungeon.RecommendedLevelMax);
+            }
+
+            return string.Empty;
+        }
+
+        private static string FormatChapterNodeLevelText(int minLevel, int maxLevel)
+        {
+            var min = Mathf.Max(1, minLevel);
+            var max = Mathf.Max(min, maxLevel);
+            return min == max ? "Lv." + min : "Lv." + min + "-" + max;
         }
 
         private ChapterTaskView FindChapterTaskView(ChapterOverview overview, string status)
