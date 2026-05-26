@@ -142,14 +142,28 @@ namespace SuperTower.Runtime.UI
                 return;
             }
 
-            SetChildAlongAxis(rectChildren[0], 0, startX, titleWidth);
-            SetChildAlongAxis(rectChildren[0], 1, startY, cellSize);
+            var childIndex = 0;
+            var skillFrame = GetOptionalGroupFrame(ref childIndex);
+            if (skillFrame != null)
+            {
+                SetChildAlongAxis(skillFrame, 0, gridStartX - 4f, Mathf.Max(0f, gridWidth + 8f));
+                SetChildAlongAxis(skillFrame, 1, startY - 4f, Mathf.Max(0f, cellSize + 8f));
+            }
+
+            if (childIndex >= rectChildren.Count)
+            {
+                return;
+            }
+
+            SetChildAlongAxis(rectChildren[childIndex], 0, startX, titleWidth);
+            SetChildAlongAxis(rectChildren[childIndex], 1, startY, cellSize);
+            childIndex++;
 
             var skillY = startY;
-            for (var i = 0; i < 3 && i + 1 < rectChildren.Count; i++)
+            for (var i = 0; i < 3 && childIndex < rectChildren.Count; i++, childIndex++)
             {
-                SetChildAlongAxis(rectChildren[i + 1], 0, gridStartX + i * (cellSize + CellSpacing), cellSize);
-                SetChildAlongAxis(rectChildren[i + 1], 1, skillY, cellSize);
+                SetChildAlongAxis(rectChildren[childIndex], 0, gridStartX + i * (cellSize + CellSpacing), cellSize);
+                SetChildAlongAxis(rectChildren[childIndex], 1, skillY, cellSize);
             }
 
             if (!IncludeInscription)
@@ -157,21 +171,28 @@ namespace SuperTower.Runtime.UI
                 return;
             }
 
-            var inscriptionTitleIndex = 4;
             var inscriptionTitleY = skillY + cellSize + CellSpacing;
-            if (inscriptionTitleIndex < rectChildren.Count)
+            var inscriptionFrame = GetOptionalGroupFrame(ref childIndex);
+            if (inscriptionFrame != null)
             {
-                SetChildAlongAxis(rectChildren[inscriptionTitleIndex], 0, startX, titleWidth);
-                SetChildAlongAxis(rectChildren[inscriptionTitleIndex], 1, inscriptionTitleY, cellSize * 2f + CellSpacing);
+                SetChildAlongAxis(inscriptionFrame, 0, gridStartX - 4f, Mathf.Max(0f, gridWidth + 8f));
+                SetChildAlongAxis(inscriptionFrame, 1, inscriptionTitleY - 4f, Mathf.Max(0f, cellSize * 2f + CellSpacing + 8f));
+            }
+
+            if (childIndex < rectChildren.Count)
+            {
+                SetChildAlongAxis(rectChildren[childIndex], 0, startX, titleWidth);
+                SetChildAlongAxis(rectChildren[childIndex], 1, inscriptionTitleY, cellSize * 2f + CellSpacing);
+                childIndex++;
             }
 
             var inscriptionStartY = inscriptionTitleY;
-            for (var i = 0; i < 6 && i + 5 < rectChildren.Count; i++)
+            for (var i = 0; i < 6 && childIndex < rectChildren.Count; i++, childIndex++)
             {
                 var row = i / 3;
                 var column = i % 3;
-                SetChildAlongAxis(rectChildren[i + 5], 0, gridStartX + column * (cellSize + CellSpacing), cellSize);
-                SetChildAlongAxis(rectChildren[i + 5], 1, inscriptionStartY + row * (cellSize + CellSpacing), cellSize);
+                SetChildAlongAxis(rectChildren[childIndex], 0, gridStartX + column * (cellSize + CellSpacing), cellSize);
+                SetChildAlongAxis(rectChildren[childIndex], 1, inscriptionStartY + row * (cellSize + CellSpacing), cellSize);
             }
 
             if (!IncludeEngraving)
@@ -179,20 +200,44 @@ namespace SuperTower.Runtime.UI
                 return;
             }
 
-            var engravingTitleIndex = 11;
             var engravingTitleY = inscriptionStartY + cellSize * 2f + CellSpacing * 2f;
-            if (engravingTitleIndex < rectChildren.Count)
+            var engravingFrame = GetOptionalGroupFrame(ref childIndex);
+            if (engravingFrame != null)
             {
-                SetChildAlongAxis(rectChildren[engravingTitleIndex], 0, startX, titleWidth);
-                SetChildAlongAxis(rectChildren[engravingTitleIndex], 1, engravingTitleY, cellSize);
+                SetChildAlongAxis(engravingFrame, 0, gridStartX - 4f, Mathf.Max(0f, gridWidth + 8f));
+                SetChildAlongAxis(engravingFrame, 1, engravingTitleY - 4f, Mathf.Max(0f, cellSize + 8f));
+            }
+
+            if (childIndex < rectChildren.Count)
+            {
+                SetChildAlongAxis(rectChildren[childIndex], 0, startX, titleWidth);
+                SetChildAlongAxis(rectChildren[childIndex], 1, engravingTitleY, cellSize);
+                childIndex++;
             }
 
             var engravingStartY = engravingTitleY;
-            for (var i = 0; i < 3 && i + 12 < rectChildren.Count; i++)
+            for (var i = 0; i < 3 && childIndex < rectChildren.Count; i++, childIndex++)
             {
-                SetChildAlongAxis(rectChildren[i + 12], 0, gridStartX + i * (cellSize + CellSpacing), cellSize);
-                SetChildAlongAxis(rectChildren[i + 12], 1, engravingStartY, cellSize);
+                SetChildAlongAxis(rectChildren[childIndex], 0, gridStartX + i * (cellSize + CellSpacing), cellSize);
+                SetChildAlongAxis(rectChildren[childIndex], 1, engravingStartY, cellSize);
             }
+        }
+
+        private RectTransform GetOptionalGroupFrame(ref int childIndex)
+        {
+            if (childIndex >= rectChildren.Count)
+            {
+                return null;
+            }
+
+            var child = rectChildren[childIndex];
+            if (child != null && child.name.EndsWith("GroupFrame", StringComparison.Ordinal))
+            {
+                childIndex++;
+                return child;
+            }
+
+            return null;
         }
 
         private int GetCellRowCount()

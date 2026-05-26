@@ -1660,6 +1660,7 @@ namespace SuperTower.Runtime.UI
             grid.IncludeInscription = showInscriptionSlots;
             grid.IncludeEngraving = showInscriptionSlots;
 
+            AddCharacterSkillGroupFrame(parent, "CharacterSkillGroupFrame");
             AddCharacterSkillSectionTitle(parent, "技能");
             for (var i = 0; i < 3; i++)
             {
@@ -1669,17 +1670,32 @@ namespace SuperTower.Runtime.UI
 
             if (showInscriptionSlots)
             {
-                AddCharacterSkillSectionTitle(parent, "装备");
+                AddCharacterSkillGroupFrame(parent, "CharacterEquipmentGroupFrame");
+                AddCharacterSkillSectionTitle(parent, Tr("TXT_UI_BAG_TAB_EQUIPMENT"));
                 BuildCharacterInscriptionTab(parent, character, allowCultivation);
+
+                AddCharacterSkillGroupFrame(parent, "CharacterEngravingGroupFrame");
                 AddCharacterSkillSectionTitle(parent, Tr("TXT_UI_CHARACTER_SECTION_ENGRAVING"));
                 BuildCharacterEngravingPlaceholders(parent);
             }
         }
 
+        private void AddCharacterSkillGroupFrame(RectTransform parent, string name)
+        {
+            var frame = CreatePanel(parent, name, new Color(0.17f, 0.105f, 0.055f, 0.60f));
+            var image = frame.GetComponent<Image>();
+            image.sprite = GetBattleCardShapeSprite();
+            image.type = Image.Type.Sliced;
+            image.raycastTarget = false;
+        }
+
         private void AddCharacterSkillSectionTitle(RectTransform parent, string label)
         {
-            var bar = CreatePanel(parent, "CharacterSkillSectionTitle", TransparentColor);
-            bar.GetComponent<Image>().raycastTarget = false;
+            var bar = CreatePanel(parent, "CharacterSkillSectionTitle", RoleDetailSectionTitleColor());
+            var barImage = bar.GetComponent<Image>();
+            barImage.sprite = GetPixelButtonBodySprite();
+            barImage.type = Image.Type.Sliced;
+            barImage.raycastTarget = false;
             var accent = CreatePanel(bar, "CharacterSkillSectionAccent", AccentColor);
             accent.anchorMin = new Vector2(1f, 0.08f);
             accent.anchorMax = new Vector2(1f, 0.92f);
@@ -1851,6 +1867,15 @@ namespace SuperTower.Runtime.UI
             var cap = character == null ? 0 : Math.Max(0, CharacterSkillService.GetSkillLevelCap(character.Level, index));
             var level = character == null || string.IsNullOrWhiteSpace(skillId) ? 0 : Mathf.Clamp(CharacterSkillService.GetEffectiveSkillLevel(character, skillId), 0, cap);
             var icon = AddDetailSkillGridCellIcon(card, ResolveSkillIconKey(skillId));
+            if (icon != null)
+            {
+                var iconRect = icon.rectTransform;
+                iconRect.anchorMin = new Vector2(0.08f, 0.30f);
+                iconRect.anchorMax = new Vector2(0.92f, 0.94f);
+                iconRect.offsetMin = Vector2.zero;
+                iconRect.offsetMax = Vector2.zero;
+            }
+
             if (icon != null && level <= 0)
             {
                 icon.color = new Color(0.36f, 0.36f, 0.36f, 0.62f);
@@ -1873,8 +1898,8 @@ namespace SuperTower.Runtime.UI
             strip.anchorMin = new Vector2(0f, 0f);
             strip.anchorMax = new Vector2(1f, 0f);
             strip.pivot = new Vector2(0.5f, 0f);
-            strip.offsetMin = new Vector2(9f, 8f);
-            strip.offsetMax = new Vector2(-9f, 32f);
+            strip.offsetMin = new Vector2(5f, 4f);
+            strip.offsetMax = new Vector2(-5f, 27f);
             var stripImage = strip.GetComponent<Image>();
             stripImage.sprite = GetPixelButtonBodySprite();
             stripImage.type = Image.Type.Sliced;
