@@ -126,7 +126,7 @@ namespace SuperTower.Runtime.UI
 
             var desc = AddCompactText(objective, runtime.Language.Get(active.Record.DescTextId), 26, FontStyle.Bold, TextColor, TextAnchor.UpperLeft);
             desc.rectTransform.anchorMin = new Vector2(0f, 0f);
-            desc.rectTransform.anchorMax = new Vector2(0.80f, 1f);
+            desc.rectTransform.anchorMax = new Vector2(0.78f, 1f);
             desc.rectTransform.offsetMin = Vector2.zero;
             desc.rectTransform.offsetMax = Vector2.zero;
             desc.horizontalOverflow = HorizontalWrapMode.Wrap;
@@ -135,8 +135,8 @@ namespace SuperTower.Runtime.UI
             AddTextOutline(desc);
 
             var progress = AddCompactText(objective, FormatChapterTaskProgress(active), 26, FontStyle.Bold, AccentColor, TextAnchor.LowerRight);
-            progress.rectTransform.anchorMin = new Vector2(0.80f, 0f);
-            progress.rectTransform.anchorMax = new Vector2(1f, 0.62f);
+            progress.rectTransform.anchorMin = new Vector2(0.78f, 0f);
+            progress.rectTransform.anchorMax = new Vector2(1f, 0.50f);
             progress.rectTransform.offsetMin = Vector2.zero;
             progress.rectTransform.offsetMax = Vector2.zero;
             progress.horizontalOverflow = HorizontalWrapMode.Overflow;
