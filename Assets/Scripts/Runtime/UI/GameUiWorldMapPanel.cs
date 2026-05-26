@@ -61,7 +61,6 @@ namespace SuperTower.Runtime.UI
             }
 
             BuildChapterWorldMapHeader(parent, overview);
-            BuildChapterWorldMapTaskButton(parent);
             BuildChapterWorldMapTaskPanel(parent, overview);
             foreach (var node in overview.Nodes)
             {
@@ -95,31 +94,14 @@ namespace SuperTower.Runtime.UI
             AddTextOutline(title);
         }
 
-        private void BuildChapterWorldMapTaskButton(RectTransform parent)
-        {
-            var button = CreateCompactTextButton(parent, Tr("TXT_UI_CHAPTER_TASKS"), 128f, 58f, AccentColor, ShowChapterTaskModal);
-            var rect = button.GetComponent<RectTransform>();
-            rect.anchorMin = new Vector2(0.97f, 0.79f);
-            rect.anchorMax = rect.anchorMin;
-            rect.pivot = new Vector2(1f, 0.5f);
-            rect.anchoredPosition = Vector2.zero;
-        }
-
         private void BuildChapterWorldMapTaskPanel(RectTransform parent, ChapterOverview overview)
         {
             var panel = CreatePanel(parent, "ChapterWorldMapTaskPanel", new Color(0.11f, 0.070f, 0.035f, 0.76f));
             panel.anchorMin = new Vector2(0.52f, 0.055f);
-            panel.anchorMax = new Vector2(0.965f, 0.225f);
+            panel.anchorMax = new Vector2(0.965f, 0.265f);
             panel.offsetMin = Vector2.zero;
             panel.offsetMax = Vector2.zero;
             ApplyBattleCardShape(panel, new Color(0.11f, 0.070f, 0.035f, 0.76f));
-
-            var layout = panel.gameObject.AddComponent<VerticalLayoutGroup>();
-            layout.padding = new RectOffset(16, 14, 8, 8);
-            layout.spacing = 2f;
-            layout.childControlWidth = true;
-            layout.childControlHeight = false;
-            layout.childForceExpandWidth = true;
 
             var active = FindChapterTaskView(overview, ChapterService.StatusActive);
             if (active == null || active.Record == null)
@@ -127,27 +109,34 @@ namespace SuperTower.Runtime.UI
                 return;
             }
 
-            var title = AddCompactText(panel, runtime.Language.Get(active.Record.TitleTextId), 28, FontStyle.Bold, AccentColor, TextAnchor.MiddleLeft);
-            SetLayout(title.rectTransform, -1f, 34f, 1f, 0f);
-            title.horizontalOverflow = HorizontalWrapMode.Wrap;
+            var title = AddCompactText(panel, runtime.Language.Get(active.Record.TitleTextId), 30, FontStyle.Bold, AccentColor, TextAnchor.UpperLeft);
+            title.rectTransform.anchorMin = new Vector2(0.06f, 0.68f);
+            title.rectTransform.anchorMax = new Vector2(0.94f, 0.94f);
+            title.rectTransform.offsetMin = Vector2.zero;
+            title.rectTransform.offsetMax = Vector2.zero;
+            title.horizontalOverflow = HorizontalWrapMode.Overflow;
             title.verticalOverflow = VerticalWrapMode.Truncate;
             AddTextOutline(title);
 
             var objective = CreateContainer(panel, "ChapterTaskObjective");
-            SetLayout(objective, -1f, 48f, 1f, 0f);
+            objective.anchorMin = new Vector2(0.06f, 0.12f);
+            objective.anchorMax = new Vector2(0.94f, 0.66f);
+            objective.offsetMin = Vector2.zero;
+            objective.offsetMax = Vector2.zero;
 
-            var desc = AddCompactText(objective, runtime.Language.Get(active.Record.DescTextId), 24, FontStyle.Bold, TextColor, TextAnchor.UpperLeft);
+            var desc = AddCompactText(objective, runtime.Language.Get(active.Record.DescTextId), 26, FontStyle.Bold, TextColor, TextAnchor.UpperLeft);
             desc.rectTransform.anchorMin = new Vector2(0f, 0f);
-            desc.rectTransform.anchorMax = new Vector2(0.86f, 1f);
+            desc.rectTransform.anchorMax = new Vector2(0.80f, 1f);
             desc.rectTransform.offsetMin = Vector2.zero;
             desc.rectTransform.offsetMax = Vector2.zero;
             desc.horizontalOverflow = HorizontalWrapMode.Wrap;
             desc.verticalOverflow = VerticalWrapMode.Truncate;
+            desc.lineSpacing = 1.28f;
             AddTextOutline(desc);
 
-            var progress = AddCompactText(objective, FormatChapterTaskProgress(active), 24, FontStyle.Bold, AccentColor, TextAnchor.LowerRight);
-            progress.rectTransform.anchorMin = new Vector2(0.86f, 0f);
-            progress.rectTransform.anchorMax = new Vector2(1f, 0.66f);
+            var progress = AddCompactText(objective, FormatChapterTaskProgress(active), 26, FontStyle.Bold, AccentColor, TextAnchor.LowerRight);
+            progress.rectTransform.anchorMin = new Vector2(0.80f, 0f);
+            progress.rectTransform.anchorMax = new Vector2(1f, 0.62f);
             progress.rectTransform.offsetMin = Vector2.zero;
             progress.rectTransform.offsetMax = Vector2.zero;
             progress.horizontalOverflow = HorizontalWrapMode.Overflow;
