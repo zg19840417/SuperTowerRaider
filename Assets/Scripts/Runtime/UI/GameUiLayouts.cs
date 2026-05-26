@@ -75,6 +75,8 @@ namespace SuperTower.Runtime.UI
         public float MaxTitleHeight = 24f;
         public float CellSpacing = 5f;
         public float CellScale = 0.95f;
+        public float TitleColumnWidth = 30f;
+        public float TitleColumnGap = 6f;
         public bool IncludeInscription = true;
         public bool IncludeEngraving = false;
         public bool AlignTop = false;
@@ -87,13 +89,11 @@ namespace SuperTower.Runtime.UI
 
         public override void CalculateLayoutInputVertical()
         {
-            var cellSize = CalculateCellSize(out var titleHeight);
-            var titleRows = GetTitleRowCount();
+            var cellSize = CalculateCellSize();
             var cellRows = GetCellRowCount();
-            var rowCount = titleRows + cellRows;
-            var height = rowCount > 0
-                ? padding.vertical + titleHeight * titleRows + cellSize * cellRows + CellSpacing * Math.Max(0, rowCount - 1)
-                : padding.vertical + titleHeight + cellSize;
+            var height = cellRows > 0
+                ? padding.vertical + cellSize * cellRows + CellSpacing * Math.Max(0, cellRows - 1)
+                : padding.vertical + cellSize;
             SetLayoutInputForAxis(height, height, 1f, 1);
         }
 
@@ -107,37 +107,30 @@ namespace SuperTower.Runtime.UI
             ApplyLayout();
         }
 
-        private float CalculateCellSize(out float titleHeight)
+        private float CalculateCellSize()
         {
-            var widthCell = (rectTransform.rect.width - padding.horizontal - CellSpacing * 2f) / 3f;
-            var titleRows = GetTitleRowCount();
+            var titleWidth = Mathf.Max(0f, TitleColumnWidth);
+            var titleGap = titleWidth > 0f ? Mathf.Max(0f, TitleColumnGap) : 0f;
+            var widthCell = (rectTransform.rect.width - padding.horizontal - titleWidth - titleGap - CellSpacing * 2f) / 3f;
             var cellRows = GetCellRowCount();
-            var rowCount = titleRows + cellRows;
             var heightCell = cellRows > 0
-                ? (rectTransform.rect.height - padding.vertical - MinTitleHeight * titleRows - CellSpacing * Math.Max(0, rowCount - 1)) / cellRows
-                : rectTransform.rect.height - padding.vertical - MinTitleHeight;
+                ? (rectTransform.rect.height - padding.vertical - CellSpacing * Math.Max(0, cellRows - 1)) / cellRows
+                : rectTransform.rect.height - padding.vertical;
             var baseCell = Math.Max(0f, Math.Min(widthCell, heightCell));
-            var cellSize = baseCell * Mathf.Clamp(CellScale, 0.1f, 1f);
-            if (titleRows <= 1)
-            {
-                titleHeight = MinTitleHeight;
-                return cellSize;
-            }
-
-            var availableHeight = rectTransform.rect.height - padding.vertical - CellSpacing * Math.Max(0, rowCount - 1);
-            titleHeight = Mathf.Clamp((availableHeight - cellSize * cellRows) / titleRows, MinTitleHeight, MaxTitleHeight);
-            return cellSize;
+            return baseCell * Mathf.Clamp(CellScale, 0.1f, 1f);
         }
 
         private void ApplyLayout()
         {
-            var cellSize = CalculateCellSize(out var titleHeight);
+            var cellSize = CalculateCellSize();
+            var titleWidth = Mathf.Max(0f, TitleColumnWidth);
+            var titleGap = titleWidth > 0f ? Mathf.Max(0f, TitleColumnGap) : 0f;
             var gridWidth = cellSize * 3f + CellSpacing * 2f;
-            var titleRows = GetTitleRowCount();
             var cellRows = GetCellRowCount();
-            var rowCount = titleRows + cellRows;
-            var totalHeight = titleHeight * titleRows + cellSize * cellRows + CellSpacing * Math.Max(0, rowCount - 1);
-            var startX = padding.left + Math.Max(0f, (rectTransform.rect.width - padding.horizontal - gridWidth) * 0.5f);
+            var totalWidth = titleWidth + titleGap + gridWidth;
+            var totalHeight = cellSize * cellRows + CellSpacing * Math.Max(0, cellRows - 1);
+            var startX = padding.left + Math.Max(0f, (rectTransform.rect.width - padding.horizontal - totalWidth) * 0.5f);
+            var gridStartX = startX + titleWidth + titleGap;
             var startY = (float)padding.top;
             if (!AlignTop)
             {
@@ -149,13 +142,13 @@ namespace SuperTower.Runtime.UI
                 return;
             }
 
-            SetChildAlongAxis(rectChildren[0], 0, startX, gridWidth);
-            SetChildAlongAxis(rectChildren[0], 1, startY, titleHeight);
+            SetChildAlongAxis(rectChildren[0], 0, startX, titleWidth);
+            SetChildAlongAxis(rectChildren[0], 1, startY, cellSize);
 
-            var skillY = startY + titleHeight;
+            var skillY = startY;
             for (var i = 0; i < 3 && i + 1 < rectChildren.Count; i++)
             {
-                SetChildAlongAxis(rectChildren[i + 1], 0, startX + i * (cellSize + CellSpacing), cellSize);
+                SetChildAlongAxis(rectChildren[i + 1], 0, gridStartX + i * (cellSize + CellSpacing), cellSize);
                 SetChildAlongAxis(rectChildren[i + 1], 1, skillY, cellSize);
             }
 
@@ -168,16 +161,16 @@ namespace SuperTower.Runtime.UI
             var inscriptionTitleY = skillY + cellSize + CellSpacing;
             if (inscriptionTitleIndex < rectChildren.Count)
             {
-                SetChildAlongAxis(rectChildren[inscriptionTitleIndex], 0, startX, gridWidth);
-                SetChildAlongAxis(rectChildren[inscriptionTitleIndex], 1, inscriptionTitleY, titleHeight);
+                SetChildAlongAxis(rectChildren[inscriptionTitleIndex], 0, startX, titleWidth);
+                SetChildAlongAxis(rectChildren[inscriptionTitleIndex], 1, inscriptionTitleY, cellSize * 2f + CellSpacing);
             }
 
-            var inscriptionStartY = inscriptionTitleY + titleHeight;
+            var inscriptionStartY = inscriptionTitleY;
             for (var i = 0; i < 6 && i + 5 < rectChildren.Count; i++)
             {
                 var row = i / 3;
                 var column = i % 3;
-                SetChildAlongAxis(rectChildren[i + 5], 0, startX + column * (cellSize + CellSpacing), cellSize);
+                SetChildAlongAxis(rectChildren[i + 5], 0, gridStartX + column * (cellSize + CellSpacing), cellSize);
                 SetChildAlongAxis(rectChildren[i + 5], 1, inscriptionStartY + row * (cellSize + CellSpacing), cellSize);
             }
 
@@ -190,26 +183,16 @@ namespace SuperTower.Runtime.UI
             var engravingTitleY = inscriptionStartY + cellSize * 2f + CellSpacing * 2f;
             if (engravingTitleIndex < rectChildren.Count)
             {
-                SetChildAlongAxis(rectChildren[engravingTitleIndex], 0, startX, gridWidth);
-                SetChildAlongAxis(rectChildren[engravingTitleIndex], 1, engravingTitleY, titleHeight);
+                SetChildAlongAxis(rectChildren[engravingTitleIndex], 0, startX, titleWidth);
+                SetChildAlongAxis(rectChildren[engravingTitleIndex], 1, engravingTitleY, cellSize);
             }
 
-            var engravingStartY = engravingTitleY + titleHeight;
+            var engravingStartY = engravingTitleY;
             for (var i = 0; i < 3 && i + 12 < rectChildren.Count; i++)
             {
-                SetChildAlongAxis(rectChildren[i + 12], 0, startX + i * (cellSize + CellSpacing), cellSize);
+                SetChildAlongAxis(rectChildren[i + 12], 0, gridStartX + i * (cellSize + CellSpacing), cellSize);
                 SetChildAlongAxis(rectChildren[i + 12], 1, engravingStartY, cellSize);
             }
-        }
-
-        private int GetTitleRowCount()
-        {
-            if (!IncludeInscription)
-            {
-                return 1;
-            }
-
-            return IncludeEngraving ? 3 : 2;
         }
 
         private int GetCellRowCount()

@@ -2,6 +2,7 @@
 using System.Collections;
 using System.Collections.Generic;
 using System.Linq;
+using System.Text;
 using System.Text.RegularExpressions;
 using SuperTower.Runtime.Battle;
 using SuperTower.Runtime.Characters;
@@ -1651,6 +1652,8 @@ namespace SuperTower.Runtime.UI
             grid.MaxTitleHeight = 22f;
             grid.CellSpacing = 7f;
             grid.CellScale = 1f;
+            grid.TitleColumnWidth = 32f;
+            grid.TitleColumnGap = 7f;
             grid.AlignTop = true;
             grid.padding = new RectOffset(4, 4, 6, 4);
             var showInscriptionSlots = character == null || string.IsNullOrWhiteSpace(character.EnemyType);
@@ -1678,22 +1681,49 @@ namespace SuperTower.Runtime.UI
             var bar = CreatePanel(parent, "CharacterSkillSectionTitle", TransparentColor);
             bar.GetComponent<Image>().raycastTarget = false;
             var accent = CreatePanel(bar, "CharacterSkillSectionAccent", AccentColor);
-            accent.anchorMin = new Vector2(0.06f, 0f);
-            accent.anchorMax = new Vector2(0.94f, 0f);
-            accent.pivot = new Vector2(0.5f, 0f);
-            accent.offsetMin = new Vector2(0f, 0f);
-            accent.offsetMax = new Vector2(0f, 2f);
+            accent.anchorMin = new Vector2(1f, 0.08f);
+            accent.anchorMax = new Vector2(1f, 0.92f);
+            accent.pivot = new Vector2(1f, 0.5f);
+            accent.offsetMin = new Vector2(-3f, 0f);
+            accent.offsetMax = new Vector2(0f, 0f);
             accent.GetComponent<Image>().raycastTarget = false;
 
-            var title = AddCompactText(bar, label, 24, FontStyle.Bold, TextColor, TextAnchor.MiddleCenter);
+            var title = AddCompactText(bar, FormatVerticalSectionTitle(label), 22, FontStyle.Bold, TextColor, TextAnchor.MiddleCenter);
             Stretch(title.rectTransform);
             title.raycastTarget = false;
             title.horizontalOverflow = HorizontalWrapMode.Wrap;
             title.verticalOverflow = VerticalWrapMode.Truncate;
             title.resizeTextForBestFit = true;
-            title.resizeTextMinSize = 18;
-            title.resizeTextMaxSize = 24;
+            title.resizeTextMinSize = 16;
+            title.resizeTextMaxSize = 22;
+            title.lineSpacing = 0.86f;
             AddTextOutline(title);
+        }
+
+        private static string FormatVerticalSectionTitle(string label)
+        {
+            if (string.IsNullOrWhiteSpace(label))
+            {
+                return string.Empty;
+            }
+
+            var builder = new StringBuilder(label.Length * 2);
+            for (var i = 0; i < label.Length; i++)
+            {
+                if (char.IsWhiteSpace(label[i]))
+                {
+                    continue;
+                }
+
+                if (builder.Length > 0)
+                {
+                    builder.Append('\n');
+                }
+
+                builder.Append(label[i]);
+            }
+
+            return builder.ToString();
         }
 
         private RectTransform CreateDetailGridRow(RectTransform parent, string name)
