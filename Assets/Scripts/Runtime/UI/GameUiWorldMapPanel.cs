@@ -108,7 +108,7 @@ namespace SuperTower.Runtime.UI
         private void BuildChapterWorldMapTaskPanel(RectTransform parent, ChapterOverview overview)
         {
             var panel = CreatePanel(parent, "ChapterWorldMapTaskPanel", new Color(0.045f, 0.034f, 0.021f, 0.90f));
-            panel.anchorMin = new Vector2(0.50f, 0.04f);
+            panel.anchorMin = new Vector2(0.44f, 0.04f);
             panel.anchorMax = new Vector2(0.97f, 0.25f);
             panel.offsetMin = Vector2.zero;
             panel.offsetMax = Vector2.zero;
@@ -127,20 +127,33 @@ namespace SuperTower.Runtime.UI
                 return;
             }
 
-            var title = AddCompactText(panel, runtime.Language.Get(active.Record.TitleTextId) + "  " + FormatChapterTaskProgress(active), 25, FontStyle.Bold, AccentColor, TextAnchor.MiddleLeft);
-            SetLayout(title.rectTransform, -1f, 34f, 1f, 0f);
-            title.horizontalOverflow = HorizontalWrapMode.Overflow;
+            var title = AddCompactText(panel, runtime.Language.Get(active.Record.TitleTextId), 28, FontStyle.Bold, AccentColor, TextAnchor.MiddleLeft);
+            SetLayout(title.rectTransform, -1f, 38f, 1f, 0f);
+            title.horizontalOverflow = HorizontalWrapMode.Wrap;
             title.verticalOverflow = VerticalWrapMode.Truncate;
-            title.resizeTextForBestFit = true;
-            title.resizeTextMinSize = 18;
-            title.resizeTextMaxSize = 25;
             AddTextOutline(title);
 
-            var desc = AddCompactText(panel, runtime.Language.Get(active.Record.DescTextId), 21, FontStyle.Bold, TextColor, TextAnchor.UpperLeft);
-            SetLayout(desc.rectTransform, -1f, 62f, 1f, 0f);
+            var progressRow = CreateContainer(panel, "ChapterTaskProgressRow");
+            SetLayout(progressRow, -1f, 54f, 1f, 0f);
+            var rowLayout = progressRow.gameObject.AddComponent<HorizontalLayoutGroup>();
+            rowLayout.padding = new RectOffset(0, 0, 0, 0);
+            rowLayout.spacing = 12f;
+            rowLayout.childControlWidth = true;
+            rowLayout.childControlHeight = true;
+            rowLayout.childForceExpandWidth = false;
+            rowLayout.childForceExpandHeight = true;
+
+            var desc = AddCompactText(progressRow, runtime.Language.Get(active.Record.DescTextId), 24, FontStyle.Bold, TextColor, TextAnchor.UpperLeft);
+            SetLayout(desc.rectTransform, -1f, -1f, 1f, 1f);
             desc.horizontalOverflow = HorizontalWrapMode.Wrap;
             desc.verticalOverflow = VerticalWrapMode.Truncate;
             AddTextOutline(desc);
+
+            var progress = AddCompactText(progressRow, FormatChapterTaskProgress(active), 24, FontStyle.Bold, AccentColor, TextAnchor.UpperRight);
+            SetLayout(progress.rectTransform, 82f, -1f, 0f, 1f);
+            progress.horizontalOverflow = HorizontalWrapMode.Overflow;
+            progress.verticalOverflow = VerticalWrapMode.Truncate;
+            AddTextOutline(progress);
         }
 
         private static string FormatChapterTaskProgress(ChapterTaskView task)
