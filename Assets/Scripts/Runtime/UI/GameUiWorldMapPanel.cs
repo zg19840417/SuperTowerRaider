@@ -790,6 +790,7 @@ namespace SuperTower.Runtime.UI
                 battlePreparing = true;
                 battleInterrupted = false;
                 battleTimeLimitReached = false;
+                EnsureTowerStageTimer();
                 displayRound = BattlePrepareSeconds;
                 RefreshAutoTowerUi();
                 EnsureActiveBattleViews(run.Battle);
@@ -876,6 +877,7 @@ namespace SuperTower.Runtime.UI
             activeBattle = null;
             ResetChapterWildBattleRoundState();
             battlePlaying = false;
+            ClearTowerStageTimer();
             chapterWildBattleCoroutine = null;
             if (!keepNodeForRestart)
             {
