@@ -1,0 +1,50 @@
+[
+  {
+    "TaskId": "task_forest_report",
+    "ChapterId": "chapter_forest_01",
+    "TitleTextId": "TXT_TASK_FOREST_REPORT_TITLE",
+    "DescTextId": "TXT_TASK_FOREST_REPORT_DESC",
+    "TaskType": "Main",
+    "AcceptMode": "Auto",
+    "ObjectiveType": "VisitNode",
+    "ObjectiveRefId": "node_forest_village",
+    "TargetCount": 1,
+    "RewardDropTableId": "",
+    "NextTaskId": "task_forest_hellhound",
+    "RequiredTaskIds": "",
+    "SortOrder": 1,
+    "Enabled": true
+  },
+  {
+    "TaskId": "task_forest_hellhound",
+    "ChapterId": "chapter_forest_01",
+    "TitleTextId": "TXT_TASK_FOREST_HELLHOUND_TITLE",
+    "DescTextId": "TXT_TASK_FOREST_HELLHOUND_DESC",
+    "TaskType": "Main",
+    "AcceptMode": "AfterTask",
+    "ObjectiveType": "ClearWildBoss",
+    "ObjectiveRefId": "wild_forest_hellhound_weapon",
+    "TargetCount": 1,
+    "RewardDropTableId": "",
+    "NextTaskId": "task_forest_mine",
+    "RequiredTaskIds": "task_forest_report",
+    "SortOrder": 2,
+    "Enabled": true
+  },
+  {
+    "TaskId": "task_forest_mine",
+    "ChapterId": "chapter_forest_01",
+    "TitleTextId": "TXT_TASK_FOREST_MINE_TITLE",
+    "DescTextId": "TXT_TASK_FOREST_MINE_DESC",
+    "TaskType": "Main",
+    "AcceptMode": "AfterTask",
+    "ObjectiveType": "ClearDungeon",
+    "ObjectiveRefId": "dungeon_forest_old_mine",
+    "TargetCount": 1,
+    "RewardDropTableId": "",
+    "NextTaskId": "",
+    "RequiredTaskIds": "task_forest_hellhound",
+    "SortOrder": 3,
+    "Enabled": true
+  }
+]

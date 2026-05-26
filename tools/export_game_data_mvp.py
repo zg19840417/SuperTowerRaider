@@ -25,6 +25,13 @@ REQUIRED_SHEETS = [
     "InscriptionBook",
     "StackableItemDefinition",
     "RedDotRule",
+    "ChapterDefinition",
+    "ChapterTask",
+    "ChapterMapNode",
+    "ChapterWildNode",
+    "ChapterWildEnemyPool",
+    "ChapterDungeon",
+    "ChapterDungeonEvent",
     "AutoTowerDefinition",
     "TowerStage",
     "TowerPowerTarget",
@@ -221,6 +228,13 @@ def validate_all(data):
         "InscriptionBook": ["Id"],
         "StackableItemDefinition": ["Id"],
         "RedDotRule": ["Id"],
+        "ChapterDefinition": ["ChapterId"],
+        "ChapterTask": ["TaskId"],
+        "ChapterMapNode": ["NodeId"],
+        "ChapterWildNode": ["WildNodeId"],
+        "ChapterWildEnemyPool": ["PoolId", "CharacterModelId"],
+        "ChapterDungeon": ["DungeonId"],
+        "ChapterDungeonEvent": ["EventId"],
         "AutoTowerDefinition": ["Id"],
         "TowerStage": ["StageSetId", "StageId"],
         "TowerPowerTarget": ["StageSetId", "StageId"],
@@ -252,6 +266,13 @@ def validate_all(data):
     inscription_book_quality_ids = id_set(data, "InscriptionBookQuality")
     inscription_book_ids = id_set(data, "InscriptionBook")
     stackable_item_ids = id_set(data, "StackableItemDefinition")
+    chapter_ids = id_set(data, "ChapterDefinition", "ChapterId")
+    chapter_task_ids = id_set(data, "ChapterTask", "TaskId")
+    chapter_node_ids = id_set(data, "ChapterMapNode", "NodeId")
+    chapter_wild_ids = id_set(data, "ChapterWildNode", "WildNodeId")
+    chapter_wild_pool_ids = id_set(data, "ChapterWildEnemyPool", "PoolId")
+    chapter_dungeon_ids = id_set(data, "ChapterDungeon", "DungeonId")
+    chapter_dungeon_event_ids = id_set(data, "ChapterDungeonEvent", "EventId")
     auto_tower_ids = id_set(data, "AutoTowerDefinition")
     drop_table_ids = id_set(data, "DropTable", "DropTableId")
     stage_set_ids = {
@@ -513,12 +534,105 @@ def validate_all(data):
 
     for row in data["StackableItemDefinition"]:
         validate_ref(errors, row, "StackableItemDefinition", "NameTextId", language_ids, "LanguageText")
-        if as_text(row.get("ItemType")) not in {"Currency", "EquipmentFragment", "Other"}:
+        if as_text(row.get("ItemType")) not in {"Currency", "EquipmentFragment", "Food", "Other"}:
             errors.append(f"StackableItemDefinition row {row['_Row']} invalid ItemType")
         if as_text(row.get("Element")) and as_text(row.get("Element")) not in {"Water", "Fire", "Wind", "Light", "Dark"}:
             errors.append(f"StackableItemDefinition row {row['_Row']} invalid Element")
         if row.get("Enabled") is not True and row.get("Enabled") is not False:
             errors.append(f"StackableItemDefinition row {row['_Row']} Enabled must be true/false")
+
+    for row in data["ChapterDefinition"]:
+        sheet = "ChapterDefinition"
+        validate_ref(errors, row, sheet, "NameTextId", language_ids, "LanguageText")
+        validate_ref(errors, row, sheet, "DescTextId", language_ids, "LanguageText")
+        if as_text(row.get("UnlockType")) not in {"Default", "AfterChapter", "AfterTask"}:
+            errors.append(f"{sheet} row {row['_Row']} invalid UnlockType")
+        validate_ref(errors, row, sheet, "UnlockChapterId", chapter_ids, "ChapterDefinition", allow_empty=True)
+        validate_ref(errors, row, sheet, "UnlockTaskId", chapter_task_ids, "ChapterTask", allow_empty=True)
+        validate_ref(errors, row, sheet, "VillageNodeId", chapter_node_ids, "ChapterMapNode", allow_empty=True)
+        if row.get("Enabled") is not True and row.get("Enabled") is not False:
+            errors.append(f"{sheet} row {row['_Row']} Enabled must be true/false")
+
+    for row in data["ChapterTask"]:
+        sheet = "ChapterTask"
+        validate_ref(errors, row, sheet, "ChapterId", chapter_ids, "ChapterDefinition")
+        validate_ref(errors, row, sheet, "TitleTextId", language_ids, "LanguageText")
+        validate_ref(errors, row, sheet, "DescTextId", language_ids, "LanguageText")
+        if as_text(row.get("TaskType")) not in {"Main", "Side"}:
+            errors.append(f"{sheet} row {row['_Row']} invalid TaskType")
+        if as_text(row.get("AcceptMode")) not in {"Auto", "Manual", "AfterTask"}:
+            errors.append(f"{sheet} row {row['_Row']} invalid AcceptMode")
+        objective_type = as_text(row.get("ObjectiveType"))
+        if objective_type not in {"VisitNode", "ClearWildBoss", "ClearDungeon"}:
+            errors.append(f"{sheet} row {row['_Row']} invalid ObjectiveType")
+        elif objective_type == "VisitNode":
+            validate_ref(errors, row, sheet, "ObjectiveRefId", chapter_node_ids, "ChapterMapNode")
+        elif objective_type == "ClearWildBoss":
+            validate_ref(errors, row, sheet, "ObjectiveRefId", chapter_wild_ids, "ChapterWildNode")
+        elif objective_type == "ClearDungeon":
+            validate_ref(errors, row, sheet, "ObjectiveRefId", chapter_dungeon_ids, "ChapterDungeon")
+        validate_ref(errors, row, sheet, "RewardDropTableId", drop_table_ids, "DropTable", allow_empty=True)
+        validate_ref(errors, row, sheet, "NextTaskId", chapter_task_ids, "ChapterTask", allow_empty=True)
+        for task_id in split_ids(row.get("RequiredTaskIds")):
+            if task_id not in chapter_task_ids:
+                errors.append(f"{sheet} row {row['_Row']} invalid RequiredTaskIds: {task_id}")
+        if row.get("Enabled") is not True and row.get("Enabled") is not False:
+            errors.append(f"{sheet} row {row['_Row']} Enabled must be true/false")
+
+    for row in data["ChapterMapNode"]:
+        sheet = "ChapterMapNode"
+        validate_ref(errors, row, sheet, "ChapterId", chapter_ids, "ChapterDefinition")
+        validate_ref(errors, row, sheet, "NameTextId", language_ids, "LanguageText")
+        validate_ref(errors, row, sheet, "DescTextId", language_ids, "LanguageText")
+        node_type = as_text(row.get("NodeType"))
+        if node_type not in {"Village", "Wild", "Dungeon"}:
+            errors.append(f"{sheet} row {row['_Row']} invalid NodeType")
+        validate_ref(errors, row, sheet, "UnlockTaskId", chapter_task_ids, "ChapterTask", allow_empty=True)
+        if node_type == "Wild":
+            validate_ref(errors, row, sheet, "RefId", chapter_wild_ids, "ChapterWildNode")
+        elif node_type == "Dungeon":
+            validate_ref(errors, row, sheet, "RefId", chapter_dungeon_ids, "ChapterDungeon")
+        if row.get("Enabled") is not True and row.get("Enabled") is not False:
+            errors.append(f"{sheet} row {row['_Row']} Enabled must be true/false")
+
+    for row in data["ChapterWildNode"]:
+        sheet = "ChapterWildNode"
+        validate_ref(errors, row, sheet, "ChapterId", chapter_ids, "ChapterDefinition")
+        validate_ref(errors, row, sheet, "NameTextId", language_ids, "LanguageText")
+        validate_ref(errors, row, sheet, "DescTextId", language_ids, "LanguageText")
+        validate_ref(errors, row, sheet, "EnemyPoolId", chapter_wild_pool_ids, "ChapterWildEnemyPool")
+        if int(row.get("TargetEquipmentSlot") or 0) not in {1, 2, 3, 4, 5, 6}:
+            errors.append(f"{sheet} row {row['_Row']} invalid TargetEquipmentSlot")
+        if row.get("Enabled") is not True and row.get("Enabled") is not False:
+            errors.append(f"{sheet} row {row['_Row']} Enabled must be true/false")
+
+    for row in data["ChapterWildEnemyPool"]:
+        sheet = "ChapterWildEnemyPool"
+        validate_ref(errors, row, sheet, "CharacterModelId", character_ids, "CharacterModel")
+        if as_text(row.get("RowPreference")) not in {"Front", "Back"}:
+            errors.append(f"{sheet} row {row['_Row']} invalid RowPreference")
+
+    for row in data["ChapterDungeon"]:
+        sheet = "ChapterDungeon"
+        validate_ref(errors, row, sheet, "ChapterId", chapter_ids, "ChapterDefinition")
+        validate_ref(errors, row, sheet, "NameTextId", language_ids, "LanguageText")
+        validate_ref(errors, row, sheet, "DescTextId", language_ids, "LanguageText")
+        validate_ref(errors, row, sheet, "BossEventId", chapter_dungeon_event_ids, "ChapterDungeonEvent", allow_empty=True)
+        if row.get("SweepEnabled") is not True and row.get("SweepEnabled") is not False:
+            errors.append(f"{sheet} row {row['_Row']} SweepEnabled must be true/false")
+        if row.get("Enabled") is not True and row.get("Enabled") is not False:
+            errors.append(f"{sheet} row {row['_Row']} Enabled must be true/false")
+
+    for row in data["ChapterDungeonEvent"]:
+        sheet = "ChapterDungeonEvent"
+        validate_ref(errors, row, sheet, "DungeonId", chapter_dungeon_ids, "ChapterDungeon")
+        validate_ref(errors, row, sheet, "TitleTextId", language_ids, "LanguageText")
+        validate_ref(errors, row, sheet, "DescTextId", language_ids, "LanguageText")
+        if as_text(row.get("EventType")) not in {"Story", "Battle", "Treasure", "Rest", "Trap", "Boss"}:
+            errors.append(f"{sheet} row {row['_Row']} invalid EventType")
+        validate_ref(errors, row, sheet, "EnemyPoolId", chapter_wild_pool_ids, "ChapterWildEnemyPool", allow_empty=True)
+        if row.get("Enabled") is not True and row.get("Enabled") is not False:
+            errors.append(f"{sheet} row {row['_Row']} Enabled must be true/false")
 
     for row in data["AutoTowerDefinition"]:
         validate_ref(errors, row, "AutoTowerDefinition", "NameTextId", language_ids, "LanguageText")

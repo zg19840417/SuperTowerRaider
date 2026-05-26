@@ -70,5 +70,14 @@
     "IconId": "equipment_fragment_orange",
     "SortOrder": 203,
     "Enabled": true
+  },
+  {
+    "Id": "item_food",
+    "NameTextId": "TXT_ITEM_FOOD_NAME",
+    "ItemType": "Food",
+    "Element": "",
+    "IconId": "currency_food",
+    "SortOrder": 301,
+    "Enabled": true
   }
 ]

@@ -1,0 +1,17 @@
+[
+  {
+    "ChapterId": "chapter_forest_01",
+    "NameTextId": "TXT_CHAPTER_FOREST_01_NAME",
+    "DescTextId": "TXT_CHAPTER_FOREST_01_DESC",
+    "LevelMin": 1,
+    "LevelMax": 12,
+    "UnlockType": "Default",
+    "UnlockChapterId": "",
+    "UnlockTaskId": "",
+    "VillageNodeId": "node_forest_village",
+    "MapTheme": "Forest",
+    "MapAssetId": "worldmap_chapter_forest_01",
+    "SortOrder": 1,
+    "Enabled": true
+  }
+]

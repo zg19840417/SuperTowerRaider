@@ -90,6 +90,16 @@
     "Column": 0
   },
   {
+    "Id": "init_item_food",
+    "DataType": "StackableItem",
+    "RefId": "item_food",
+    "Count": 120,
+    "Level": 0,
+    "TeamSlot": 0,
+    "Row": "",
+    "Column": 0
+  },
+  {
     "Id": "init_tower",
     "DataType": "Tower",
     "RefId": "",

@@ -19,6 +19,13 @@ namespace SuperTower.Runtime.Data
         public InscriptionBookRecord[] InscriptionBooks { get; private set; }
         public StackableItemDefinitionRecord[] StackableItemDefinitions { get; private set; }
         public RedDotRuleRecord[] RedDotRules { get; private set; }
+        public ChapterDefinitionRecord[] ChapterDefinitions { get; private set; }
+        public ChapterTaskRecord[] ChapterTasks { get; private set; }
+        public ChapterMapNodeRecord[] ChapterMapNodes { get; private set; }
+        public ChapterWildNodeRecord[] ChapterWildNodes { get; private set; }
+        public ChapterWildEnemyPoolRecord[] ChapterWildEnemyPools { get; private set; }
+        public ChapterDungeonRecord[] ChapterDungeons { get; private set; }
+        public ChapterDungeonEventRecord[] ChapterDungeonEvents { get; private set; }
         public AutoTowerDefinitionRecord[] AutoTowerDefinitions { get; private set; }
         public TowerStageRecord[] TowerStages { get; private set; }
         public TowerPowerTargetRecord[] TowerPowerTargets { get; private set; }
@@ -44,6 +51,18 @@ namespace SuperTower.Runtime.Data
         public Dictionary<string, List<InscriptionBookRecord>> InscriptionBooksByQualityId { get; private set; }
         public Dictionary<string, StackableItemDefinitionRecord> StackableItemDefinitionById { get; private set; }
         public Dictionary<string, RedDotRuleRecord> RedDotRuleById { get; private set; }
+        public Dictionary<string, ChapterDefinitionRecord> ChapterDefinitionById { get; private set; }
+        public Dictionary<string, ChapterTaskRecord> ChapterTaskById { get; private set; }
+        public Dictionary<string, List<ChapterTaskRecord>> ChapterTasksByChapterId { get; private set; }
+        public Dictionary<string, ChapterMapNodeRecord> ChapterMapNodeById { get; private set; }
+        public Dictionary<string, List<ChapterMapNodeRecord>> ChapterMapNodesByChapterId { get; private set; }
+        public Dictionary<string, ChapterWildNodeRecord> ChapterWildNodeById { get; private set; }
+        public Dictionary<string, List<ChapterWildNodeRecord>> ChapterWildNodesByChapterId { get; private set; }
+        public Dictionary<string, List<ChapterWildEnemyPoolRecord>> ChapterWildEnemyPoolsByPoolId { get; private set; }
+        public Dictionary<string, ChapterDungeonRecord> ChapterDungeonById { get; private set; }
+        public Dictionary<string, List<ChapterDungeonRecord>> ChapterDungeonsByChapterId { get; private set; }
+        public Dictionary<string, ChapterDungeonEventRecord> ChapterDungeonEventById { get; private set; }
+        public Dictionary<string, List<ChapterDungeonEventRecord>> ChapterDungeonEventsByDungeonId { get; private set; }
         public Dictionary<string, AutoTowerDefinitionRecord> AutoTowerDefinitionById { get; private set; }
         public Dictionary<int, TowerStageRecord> TowerStageById { get; private set; }
         public Dictionary<string, TowerStageRecord> TowerStageBySetAndId { get; private set; }
@@ -80,6 +99,13 @@ namespace SuperTower.Runtime.Data
                 InscriptionBooks = JsonArrayParser.FromJsonArray<InscriptionBookRecord>(files.InscriptionBook),
                 StackableItemDefinitions = FilterEnabledStackableItems(JsonArrayParser.FromJsonArray<StackableItemDefinitionRecord>(files.StackableItemDefinition)),
                 RedDotRules = FilterEnabledRedDotRules(JsonArrayParser.FromJsonArray<RedDotRuleRecord>(files.RedDotRule)),
+                ChapterDefinitions = FilterEnabledChapterDefinitions(JsonArrayParser.FromJsonArray<ChapterDefinitionRecord>(files.ChapterDefinition)),
+                ChapterTasks = FilterEnabledChapterTasks(JsonArrayParser.FromJsonArray<ChapterTaskRecord>(files.ChapterTask)),
+                ChapterMapNodes = FilterEnabledChapterMapNodes(JsonArrayParser.FromJsonArray<ChapterMapNodeRecord>(files.ChapterMapNode)),
+                ChapterWildNodes = FilterEnabledChapterWildNodes(JsonArrayParser.FromJsonArray<ChapterWildNodeRecord>(files.ChapterWildNode)),
+                ChapterWildEnemyPools = JsonArrayParser.FromJsonArray<ChapterWildEnemyPoolRecord>(files.ChapterWildEnemyPool),
+                ChapterDungeons = FilterEnabledChapterDungeons(JsonArrayParser.FromJsonArray<ChapterDungeonRecord>(files.ChapterDungeon)),
+                ChapterDungeonEvents = FilterEnabledChapterDungeonEvents(JsonArrayParser.FromJsonArray<ChapterDungeonEventRecord>(files.ChapterDungeonEvent)),
                 AutoTowerDefinitions = FilterEnabledAutoTowers(JsonArrayParser.FromJsonArray<AutoTowerDefinitionRecord>(files.AutoTowerDefinition)),
                 TowerStages = JsonArrayParser.FromJsonArray<TowerStageRecord>(files.TowerStage),
                 TowerPowerTargets = JsonArrayParser.FromJsonArray<TowerPowerTargetRecord>(files.TowerPowerTarget),
@@ -148,6 +174,18 @@ namespace SuperTower.Runtime.Data
             InscriptionBooksByQualityId = BuildStringGroup(InscriptionBooks, item => item.QualityId);
             StackableItemDefinitionById = BuildStringIndex(StackableItemDefinitions, item => item.Id);
             RedDotRuleById = BuildStringIndex(RedDotRules, item => item.Id);
+            ChapterDefinitionById = BuildStringIndex(ChapterDefinitions, item => item.ChapterId);
+            ChapterTaskById = BuildStringIndex(ChapterTasks, item => item.TaskId);
+            ChapterTasksByChapterId = BuildStringGroup(ChapterTasks, item => item.ChapterId);
+            ChapterMapNodeById = BuildStringIndex(ChapterMapNodes, item => item.NodeId);
+            ChapterMapNodesByChapterId = BuildStringGroup(ChapterMapNodes, item => item.ChapterId);
+            ChapterWildNodeById = BuildStringIndex(ChapterWildNodes, item => item.WildNodeId);
+            ChapterWildNodesByChapterId = BuildStringGroup(ChapterWildNodes, item => item.ChapterId);
+            ChapterWildEnemyPoolsByPoolId = BuildStringGroup(ChapterWildEnemyPools, item => item.PoolId);
+            ChapterDungeonById = BuildStringIndex(ChapterDungeons, item => item.DungeonId);
+            ChapterDungeonsByChapterId = BuildStringGroup(ChapterDungeons, item => item.ChapterId);
+            ChapterDungeonEventById = BuildStringIndex(ChapterDungeonEvents, item => item.EventId);
+            ChapterDungeonEventsByDungeonId = BuildStringGroup(ChapterDungeonEvents, item => item.DungeonId);
             AutoTowerDefinitionById = BuildStringIndex(AutoTowerDefinitions, item => item.Id);
             TowerStageById = BuildIntIndex(FilterDefaultStageSet(TowerStages), item => item.StageId);
             TowerStageBySetAndId = BuildStringIndex(TowerStages, item => BuildTowerStageKey(item.StageSetId, item.StageId));
@@ -244,6 +282,122 @@ namespace SuperTower.Runtime.Data
             }
 
             var result = new List<AutoTowerDefinitionRecord>();
+            foreach (var item in items)
+            {
+                if (item != null && item.Enabled)
+                {
+                    result.Add(item);
+                }
+            }
+
+            return result.ToArray();
+        }
+
+        private static ChapterDefinitionRecord[] FilterEnabledChapterDefinitions(ChapterDefinitionRecord[] items)
+        {
+            if (items == null || items.Length == 0)
+            {
+                return Array.Empty<ChapterDefinitionRecord>();
+            }
+
+            var result = new List<ChapterDefinitionRecord>();
+            foreach (var item in items)
+            {
+                if (item != null && item.Enabled)
+                {
+                    result.Add(item);
+                }
+            }
+
+            result.Sort((left, right) => left.SortOrder.CompareTo(right.SortOrder));
+            return result.ToArray();
+        }
+
+        private static ChapterTaskRecord[] FilterEnabledChapterTasks(ChapterTaskRecord[] items)
+        {
+            if (items == null || items.Length == 0)
+            {
+                return Array.Empty<ChapterTaskRecord>();
+            }
+
+            var result = new List<ChapterTaskRecord>();
+            foreach (var item in items)
+            {
+                if (item != null && item.Enabled)
+                {
+                    result.Add(item);
+                }
+            }
+
+            result.Sort((left, right) => left.SortOrder.CompareTo(right.SortOrder));
+            return result.ToArray();
+        }
+
+        private static ChapterMapNodeRecord[] FilterEnabledChapterMapNodes(ChapterMapNodeRecord[] items)
+        {
+            if (items == null || items.Length == 0)
+            {
+                return Array.Empty<ChapterMapNodeRecord>();
+            }
+
+            var result = new List<ChapterMapNodeRecord>();
+            foreach (var item in items)
+            {
+                if (item != null && item.Enabled)
+                {
+                    result.Add(item);
+                }
+            }
+
+            return result.ToArray();
+        }
+
+        private static ChapterWildNodeRecord[] FilterEnabledChapterWildNodes(ChapterWildNodeRecord[] items)
+        {
+            if (items == null || items.Length == 0)
+            {
+                return Array.Empty<ChapterWildNodeRecord>();
+            }
+
+            var result = new List<ChapterWildNodeRecord>();
+            foreach (var item in items)
+            {
+                if (item != null && item.Enabled)
+                {
+                    result.Add(item);
+                }
+            }
+
+            return result.ToArray();
+        }
+
+        private static ChapterDungeonRecord[] FilterEnabledChapterDungeons(ChapterDungeonRecord[] items)
+        {
+            if (items == null || items.Length == 0)
+            {
+                return Array.Empty<ChapterDungeonRecord>();
+            }
+
+            var result = new List<ChapterDungeonRecord>();
+            foreach (var item in items)
+            {
+                if (item != null && item.Enabled)
+                {
+                    result.Add(item);
+                }
+            }
+
+            return result.ToArray();
+        }
+
+        private static ChapterDungeonEventRecord[] FilterEnabledChapterDungeonEvents(ChapterDungeonEventRecord[] items)
+        {
+            if (items == null || items.Length == 0)
+            {
+                return Array.Empty<ChapterDungeonEventRecord>();
+            }
+
+            var result = new List<ChapterDungeonEventRecord>();
             foreach (var item in items)
             {
                 if (item != null && item.Enabled)

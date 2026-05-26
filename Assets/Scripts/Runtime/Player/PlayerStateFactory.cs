@@ -53,6 +53,11 @@ namespace SuperTower.Runtime.Player
             }
 
             state.CurrentAutoTowerId = "tower_origin";
+            if (store.ChapterDefinitions.Length > 0)
+            {
+                state.CurrentChapterId = store.ChapterDefinitions[0].ChapterId;
+            }
+
             state.AutoTowerProgress.Add(new AutoTowerProgressState
             {
                 TowerId = state.CurrentAutoTowerId,

@@ -57170,6 +57170,231 @@
     "EnUS": ""
   },
   {
+    "Id": "TXT_ITEM_FOOD_NAME",
+    "ZhCN": "食物",
+    "EnUS": ""
+  },
+  {
+    "Id": "TXT_UI_CHAPTER_FOOD",
+    "ZhCN": "食物 {0}/{1}",
+    "EnUS": "Food {0}/{1}"
+  },
+  {
+    "Id": "TXT_UI_CHAPTER_TASK_ACTIVE",
+    "ZhCN": "进行中",
+    "EnUS": "Active"
+  },
+  {
+    "Id": "TXT_UI_CHAPTER_TASK_AVAILABLE",
+    "ZhCN": "待接受",
+    "EnUS": "Available"
+  },
+  {
+    "Id": "TXT_UI_CHAPTER_TASK_COMPLETED",
+    "ZhCN": "已完成",
+    "EnUS": "Completed"
+  },
+  {
+    "Id": "TXT_UI_CHAPTER_TASK_LOCKED",
+    "ZhCN": "未解锁",
+    "EnUS": "Locked"
+  },
+  {
+    "Id": "TXT_UI_CHAPTER_NODE_LOCKED",
+    "ZhCN": "未解锁",
+    "EnUS": "Locked"
+  },
+  {
+    "Id": "TXT_UI_CHAPTER_ACTION_VISITED",
+    "ZhCN": "已查看：{0}",
+    "EnUS": "Visited: {0}"
+  },
+  {
+    "Id": "TXT_UI_CHAPTER_ACTION_WILD_DONE",
+    "ZhCN": "已完成野外目标：{0}",
+    "EnUS": "Wild objective complete: {0}"
+  },
+  {
+    "Id": "TXT_UI_CHAPTER_ACTION_DUNGEON_DONE",
+    "ZhCN": "已完成副本目标：{0}",
+    "EnUS": "Dungeon objective complete: {0}"
+  },
+  {
+    "Id": "TXT_UI_CHAPTER_ACTION_LOCKED",
+    "ZhCN": "该地点尚未解锁。",
+    "EnUS": "This location is still locked."
+  },
+  {
+    "Id": "TXT_UI_CHAPTER_ACTION_NO_FOOD",
+    "ZhCN": "食物不足。",
+    "EnUS": "Not enough food."
+  },
+  {
+    "Id": "TXT_UI_CHAPTER_ACTION_UNAVAILABLE",
+    "ZhCN": "暂不可操作。",
+    "EnUS": "Unavailable."
+  },
+  {
+    "Id": "TXT_CHAPTER_FOREST_01_NAME",
+    "ZhCN": "边境森林",
+    "EnUS": "Frontier Forest"
+  },
+  {
+    "Id": "TXT_CHAPTER_FOREST_01_DESC",
+    "ZhCN": "旧王都边境的森林，野兽和低阶魔物开始靠近村庄。",
+    "EnUS": "A forest on the old capital frontier where beasts and lesser monsters press toward the village."
+  },
+  {
+    "Id": "TXT_CHAPTER_FOREST_VILLAGE_NAME",
+    "ZhCN": "边境村",
+    "EnUS": "Frontier Village"
+  },
+  {
+    "Id": "TXT_CHAPTER_FOREST_VILLAGE_DESC",
+    "ZhCN": "村民在这里整理求助、悬赏和通往森林深处的线索。",
+    "EnUS": "Villagers gather requests, bounties, and clues into the deeper forest."
+  },
+  {
+    "Id": "TXT_WILD_FOREST_HELLHOUND_NAME",
+    "ZhCN": "恶犬荒野",
+    "EnUS": "Hound Wastes"
+  },
+  {
+    "Id": "TXT_WILD_FOREST_HELLHOUND_DESC",
+    "ZhCN": "地狱犬频繁出没的荒草地，适合寻找武器。",
+    "EnUS": "A grassland haunted by hellhounds, suited for weapon drops."
+  },
+  {
+    "Id": "TXT_WILD_FOREST_WARBEAR_NAME",
+    "ZhCN": "野熊树林",
+    "EnUS": "Warbear Woods"
+  },
+  {
+    "Id": "TXT_WILD_FOREST_WARBEAR_DESC",
+    "ZhCN": "战熊留下抓痕的密林，适合寻找上衣。",
+    "EnUS": "Dense woods scarred by warbears, suited for chest gear."
+  },
+  {
+    "Id": "TXT_WILD_FOREST_HOWL_NAME",
+    "ZhCN": "雾泉河岸",
+    "EnUS": "Mist Spring Bank"
+  },
+  {
+    "Id": "TXT_WILD_FOREST_HOWL_DESC",
+    "ZhCN": "水雾常年不散的河岸，霍尔一族常在这里游荡，适合寻找裤子。",
+    "EnUS": "A misty riverbank where Howls roam, suited for pants."
+  },
+  {
+    "Id": "TXT_WILD_FOREST_IMP_NAME",
+    "ZhCN": "疾风草径",
+    "EnUS": "Windgrass Trail"
+  },
+  {
+    "Id": "TXT_WILD_FOREST_IMP_DESC",
+    "ZhCN": "小恶魔躲藏在风吹草动之间，适合寻找鞋子。",
+    "EnUS": "A windy trail where imps hide in the grass, suited for boots."
+  },
+  {
+    "Id": "TXT_WILD_FOREST_VAGABOND_NAME",
+    "ZhCN": "旧猎人营地",
+    "EnUS": "Old Hunter Camp"
+  },
+  {
+    "Id": "TXT_WILD_FOREST_VAGABOND_DESC",
+    "ZhCN": "废弃营地里仍有流浪者和野兽争夺物资，适合寻找手部装备。",
+    "EnUS": "An abandoned camp contested by vagabonds and beasts, suited for gloves."
+  },
+  {
+    "Id": "TXT_WILD_FOREST_PIXIE_NAME",
+    "ZhCN": "林间圣泉",
+    "EnUS": "Grove Spring"
+  },
+  {
+    "Id": "TXT_WILD_FOREST_PIXIE_DESC",
+    "ZhCN": "林中精灵守护的泉眼，适合寻找装饰。",
+    "EnUS": "A spring watched by forest spirits, suited for accessories."
+  },
+  {
+    "Id": "TXT_DUNGEON_FOREST_MINE_NAME",
+    "ZhCN": "废弃矿洞",
+    "EnUS": "Abandoned Mine"
+  },
+  {
+    "Id": "TXT_DUNGEON_FOREST_MINE_DESC",
+    "ZhCN": "矿洞深处传来兽吼，村长怀疑那里藏着森林异动的源头。",
+    "EnUS": "Beast roars echo from the mine, and the village elder suspects the source of the forest unrest lies within."
+  },
+  {
+    "Id": "TXT_TASK_FOREST_REPORT_TITLE",
+    "ZhCN": "村长的委托",
+    "EnUS": "The Elder's Request"
+  },
+  {
+    "Id": "TXT_TASK_FOREST_REPORT_DESC",
+    "ZhCN": "前往边境村，确认森林异动和本章目标。",
+    "EnUS": "Visit the village and confirm the forest threat and chapter goals."
+  },
+  {
+    "Id": "TXT_TASK_FOREST_HELLHOUND_TITLE",
+    "ZhCN": "清理恶犬荒野",
+    "EnUS": "Clear the Hound Wastes"
+  },
+  {
+    "Id": "TXT_TASK_FOREST_HELLHOUND_DESC",
+    "ZhCN": "在恶犬荒野击败首领，先给队伍补齐基础武器。",
+    "EnUS": "Defeat the boss in the Hound Wastes and secure basic weapons."
+  },
+  {
+    "Id": "TXT_TASK_FOREST_MINE_TITLE",
+    "ZhCN": "调查废弃矿洞",
+    "EnUS": "Investigate the Mine"
+  },
+  {
+    "Id": "TXT_TASK_FOREST_MINE_DESC",
+    "ZhCN": "进入废弃矿洞，完成副本目标并击败洞穴首领。",
+    "EnUS": "Enter the mine, complete its objective, and defeat the cave boss."
+  },
+  {
+    "Id": "TXT_DUNGEON_EVENT_MINE_SCOUT_TITLE",
+    "ZhCN": "岔路侦查",
+    "EnUS": "Forked Passage"
+  },
+  {
+    "Id": "TXT_DUNGEON_EVENT_MINE_SCOUT_DESC",
+    "ZhCN": "选择一条安全路线，推进副本进度。",
+    "EnUS": "Choose a safe passage and advance through the dungeon."
+  },
+  {
+    "Id": "TXT_DUNGEON_EVENT_MINE_MONSTER_TITLE",
+    "ZhCN": "洞穴伏击",
+    "EnUS": "Cave Ambush"
+  },
+  {
+    "Id": "TXT_DUNGEON_EVENT_MINE_MONSTER_DESC",
+    "ZhCN": "矿洞中的野兽突然扑出。",
+    "EnUS": "Beasts spring out from the mine shadows."
+  },
+  {
+    "Id": "TXT_DUNGEON_EVENT_MINE_CACHE_TITLE",
+    "ZhCN": "废弃补给",
+    "EnUS": "Abandoned Supplies"
+  },
+  {
+    "Id": "TXT_DUNGEON_EVENT_MINE_CACHE_DESC",
+    "ZhCN": "找到旧矿工留下的补给。",
+    "EnUS": "Recover supplies left by old miners."
+  },
+  {
+    "Id": "TXT_DUNGEON_EVENT_MINE_BOSS_TITLE",
+    "ZhCN": "矿洞首领",
+    "EnUS": "Mine Boss"
+  },
+  {
+    "Id": "TXT_DUNGEON_EVENT_MINE_BOSS_DESC",
+    "ZhCN": "挑战盘踞在矿洞深处的首领。",
+    "EnUS": "Challenge the boss dwelling in the mine depths."
+  },
+  {
     "Id": "TXT_TOWER_ORIGIN_NAME",
     "ZhCN": "起始之塔",
     "EnUS": ""

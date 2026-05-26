@@ -1,5 +1,6 @@
 ﻿using System;
 using System.Collections.Generic;
+using SuperTower.Runtime.Chapters;
 using SuperTower.Runtime.Characters;
 using SuperTower.Runtime.Data;
 using SuperTower.Runtime.Events;
@@ -27,6 +28,7 @@ namespace SuperTower.Runtime
         public TowerProgressService TowerProgress { get; private set; }
         public SaveService Save { get; private set; }
         public EventService Events { get; private set; }
+        public ChapterService Chapters { get; private set; }
 
         private readonly PlayerStateFactory playerStateFactory;
         private readonly RewardSettlementService rewardSettlement;
@@ -41,6 +43,7 @@ namespace SuperTower.Runtime
             Training = new CharacterTrainingService(Store);
             Recruit = new RecruitService(Store, seed);
             Save = saveService ?? new SaveService();
+            Chapters = new ChapterService(Store);
 
             playerStateFactory = new PlayerStateFactory(Store, seed);
             rewardSettlement = new RewardSettlementService(Store, seed, AutoTowers);
@@ -53,6 +56,7 @@ namespace SuperTower.Runtime
         {
             State = playerStateFactory.CreateInitialState();
             AutoTowers.EnsureCurrentTower(State);
+            Chapters.EnsureChapterState(State, CurrentUnixSeconds());
             return State;
         }
 
@@ -69,6 +73,7 @@ namespace SuperTower.Runtime
                 State = loadedState;
                 RefreshAllCharacterRatings();
                 AutoTowers.EnsureCurrentTower(State);
+                Chapters.EnsureChapterState(State, CurrentUnixSeconds());
                 TowerProgressService.ResetStageRun(State);
                 AutoTowers.SaveMirrorProgress(State);
                 RefreshResources();
@@ -414,7 +419,32 @@ namespace SuperTower.Runtime
 
         public void RefreshResources()
         {
+            Chapters.EnsureChapterState(State, CurrentUnixSeconds());
             RefreshEvents();
+        }
+
+        public ChapterOverview GetCurrentChapterOverview()
+        {
+            EnsureState();
+            return Chapters.GetOverview(State, CurrentUnixSeconds());
+        }
+
+        public ChapterActionResult VisitChapterNode(string nodeId)
+        {
+            EnsureState();
+            return Chapters.VisitNode(State, nodeId, CurrentUnixSeconds());
+        }
+
+        public ChapterActionResult CompleteChapterWildNode(string wildNodeId)
+        {
+            EnsureState();
+            return Chapters.CompleteWildNode(State, wildNodeId, CurrentUnixSeconds());
+        }
+
+        public ChapterActionResult CompleteChapterDungeon(string dungeonId)
+        {
+            EnsureState();
+            return Chapters.CompleteDungeon(State, dungeonId, CurrentUnixSeconds());
         }
 
         public void RefreshEvents()

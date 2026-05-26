@@ -2,12 +2,12 @@
   {
     "sheet": "LanguageText",
     "file": "language_text.json",
-    "rows": 14276
+    "rows": 14321
   },
   {
     "sheet": "GlobalConfig",
     "file": "global_config.json",
-    "rows": 59
+    "rows": 64
   },
   {
     "sheet": "CharacterModel",
@@ -72,12 +72,47 @@
   {
     "sheet": "StackableItemDefinition",
     "file": "stackable_item_definition.json",
-    "rows": 8
+    "rows": 9
   },
   {
     "sheet": "RedDotRule",
     "file": "red_dot_rule.json",
     "rows": 1
+  },
+  {
+    "sheet": "ChapterDefinition",
+    "file": "chapter_definition.json",
+    "rows": 1
+  },
+  {
+    "sheet": "ChapterTask",
+    "file": "chapter_task.json",
+    "rows": 3
+  },
+  {
+    "sheet": "ChapterMapNode",
+    "file": "chapter_map_node.json",
+    "rows": 8
+  },
+  {
+    "sheet": "ChapterWildNode",
+    "file": "chapter_wild_node.json",
+    "rows": 6
+  },
+  {
+    "sheet": "ChapterWildEnemyPool",
+    "file": "chapter_wild_enemy_pool.json",
+    "rows": 21
+  },
+  {
+    "sheet": "ChapterDungeon",
+    "file": "chapter_dungeon.json",
+    "rows": 1
+  },
+  {
+    "sheet": "ChapterDungeonEvent",
+    "file": "chapter_dungeon_event.json",
+    "rows": 4
   },
   {
     "sheet": "AutoTowerDefinition",
@@ -127,6 +162,6 @@
   {
     "sheet": "InitialPlayerData",
     "file": "initial_player_data.json",
-    "rows": 10
+    "rows": 11
   }
 ]

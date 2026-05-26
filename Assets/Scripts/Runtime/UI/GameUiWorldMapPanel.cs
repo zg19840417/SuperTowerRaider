@@ -1,4 +1,5 @@
 using SuperTower.Runtime.Data;
+using SuperTower.Runtime.Chapters;
 using UnityEngine;
 using UnityEngine.UI;
 
@@ -25,10 +26,273 @@ namespace SuperTower.Runtime.UI
 
             BuildAutoTowerWorldMapFrame(module);
             BuildAutoTowerWorldMapBackground(mapContent);
-            BuildAutoTowerWorldMapLockedFog(mapContent);
             BuildAutoTowerWorldMapIdleWash(mapContent);
+            if (HasChapterWorldMap())
+            {
+                BuildChapterWorldMap(mapContent);
+                return;
+            }
+
+            BuildAutoTowerWorldMapLockedFog(mapContent);
             BuildAutoTowerWorldMapTowerNodes(mapContent);
             BuildWorldMapAdventureDiaryHint(mapContent);
+        }
+
+        private bool HasChapterWorldMap()
+        {
+            return runtime != null
+                && runtime.Store != null
+                && runtime.Store.ChapterDefinitions != null
+                && runtime.Store.ChapterDefinitions.Length > 0;
+        }
+
+        private void BuildChapterWorldMap(RectTransform parent)
+        {
+            var overview = runtime.GetCurrentChapterOverview();
+            if (overview == null || overview.Chapter == null)
+            {
+                return;
+            }
+
+            BuildChapterWorldMapHeader(parent, overview);
+            BuildChapterWorldMapTaskPanel(parent, overview);
+            foreach (var node in overview.Nodes)
+            {
+                if (node?.Record != null)
+                {
+                    BuildChapterWorldMapNode(parent, node);
+                }
+            }
+        }
+
+        private void BuildChapterWorldMapHeader(RectTransform parent, ChapterOverview overview)
+        {
+            var header = CreatePanel(parent, "ChapterWorldMapHeader", new Color(0.045f, 0.034f, 0.021f, 0.88f));
+            header.anchorMin = new Vector2(0.03f, 0.86f);
+            header.anchorMax = new Vector2(0.97f, 0.97f);
+            header.offsetMin = Vector2.zero;
+            header.offsetMax = Vector2.zero;
+            ApplyBattleCardShape(header, new Color(0.045f, 0.034f, 0.021f, 0.88f));
+
+            var layout = header.gameObject.AddComponent<HorizontalLayoutGroup>();
+            layout.padding = new RectOffset(18, 18, 6, 6);
+            layout.spacing = 12f;
+            layout.childAlignment = TextAnchor.MiddleLeft;
+            layout.childControlHeight = true;
+            layout.childForceExpandHeight = true;
+
+            var title = AddCompactText(header, runtime.Language.Get(overview.Chapter.NameTextId), 26, FontStyle.Bold, TextColor, TextAnchor.MiddleLeft);
+            SetLayout(title.rectTransform, -1f, -1f, 1f, 1f);
+            title.horizontalOverflow = HorizontalWrapMode.Wrap;
+            AddTextOutline(title);
+
+            var food = AddCompactText(header, string.Format(Tr("TXT_UI_CHAPTER_FOOD"), overview.Food, overview.FoodMax), 22, FontStyle.Bold, AccentColor, TextAnchor.MiddleRight);
+            SetLayout(food.rectTransform, 180f, -1f, 0f, 1f);
+            food.horizontalOverflow = HorizontalWrapMode.Overflow;
+            AddTextOutline(food);
+        }
+
+        private void BuildChapterWorldMapTaskPanel(RectTransform parent, ChapterOverview overview)
+        {
+            var panel = CreatePanel(parent, "ChapterWorldMapTaskPanel", new Color(0.045f, 0.034f, 0.021f, 0.90f));
+            panel.anchorMin = new Vector2(0.03f, 0.03f);
+            panel.anchorMax = new Vector2(0.97f, 0.21f);
+            panel.offsetMin = Vector2.zero;
+            panel.offsetMax = Vector2.zero;
+            ApplyBattleCardShape(panel, new Color(0.045f, 0.034f, 0.021f, 0.90f));
+
+            var layout = panel.gameObject.AddComponent<VerticalLayoutGroup>();
+            layout.padding = new RectOffset(18, 18, 8, 8);
+            layout.spacing = 4f;
+            layout.childControlWidth = true;
+            layout.childControlHeight = false;
+            layout.childForceExpandWidth = true;
+
+            var active = FindChapterTaskView(overview, ChapterService.StatusActive) ?? FindChapterTaskView(overview, ChapterService.StatusAvailable) ?? FindChapterTaskView(overview, ChapterService.StatusCompleted);
+            if (active == null || active.Record == null)
+            {
+                return;
+            }
+
+            var status = Tr(ResolveChapterTaskStatusTextId(active.Status));
+            var title = AddCompactText(panel, status + "  " + runtime.Language.Get(active.Record.TitleTextId), 22, FontStyle.Bold, AccentColor, TextAnchor.MiddleLeft);
+            SetLayout(title.rectTransform, -1f, 34f, 1f, 0f);
+            title.horizontalOverflow = HorizontalWrapMode.Wrap;
+            AddTextOutline(title);
+
+            var desc = AddCompactText(panel, runtime.Language.Get(active.Record.DescTextId), 19, FontStyle.Bold, TextColor, TextAnchor.UpperLeft);
+            SetLayout(desc.rectTransform, -1f, 62f, 1f, 0f);
+            desc.horizontalOverflow = HorizontalWrapMode.Wrap;
+            desc.verticalOverflow = VerticalWrapMode.Truncate;
+            AddTextOutline(desc);
+        }
+
+        private void BuildChapterWorldMapNode(RectTransform parent, ChapterNodeView view)
+        {
+            var node = view.Record;
+            var root = CreatePanel(parent, "ChapterNode_" + node.NodeId, new Color(0f, 0f, 0f, 0.01f));
+            root.anchorMin = ResolveChapterMapAnchor(node);
+            root.anchorMax = root.anchorMin;
+            root.pivot = new Vector2(0.5f, 0.5f);
+            root.sizeDelta = view.CurrentObjective ? new Vector2(168f, 106f) : new Vector2(142f, 92f);
+            root.anchoredPosition = Vector2.zero;
+
+            var nodeColor = ResolveChapterNodeColor(node, view.Unlocked);
+            var body = CreatePanel(root, "Body", nodeColor);
+            body.anchorMin = new Vector2(0.08f, 0.18f);
+            body.anchorMax = new Vector2(0.92f, 0.82f);
+            body.offsetMin = Vector2.zero;
+            body.offsetMax = Vector2.zero;
+            ApplyBattleCardShape(body, nodeColor);
+            body.GetComponent<Image>().raycastTarget = false;
+
+            var label = AddCompactText(root, view.Unlocked ? runtime.Language.Get(node.NameTextId) : Tr("TXT_UI_CHAPTER_NODE_LOCKED"), 17, FontStyle.Bold, TextColor, TextAnchor.MiddleCenter);
+            label.rectTransform.anchorMin = new Vector2(0.05f, 0.22f);
+            label.rectTransform.anchorMax = new Vector2(0.95f, 0.78f);
+            label.rectTransform.offsetMin = Vector2.zero;
+            label.rectTransform.offsetMax = Vector2.zero;
+            label.horizontalOverflow = HorizontalWrapMode.Wrap;
+            label.verticalOverflow = VerticalWrapMode.Truncate;
+            label.resizeTextForBestFit = true;
+            label.resizeTextMinSize = 12;
+            label.resizeTextMaxSize = 17;
+            AddTextOutline(label);
+
+            if (view.CurrentObjective)
+            {
+                BuildChapterCurrentObjectiveMarker(root);
+            }
+
+            if (!view.Unlocked)
+            {
+                AddAutoTowerLockedFogLayer(root, "ChapterNodeFog", new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(150f, 88f), new Color(0.72f, 0.77f, 0.74f, 0.70f));
+            }
+
+            AddCardButton(root, delegate
+            {
+                var result = ResolveChapterNodeAction(node);
+                AddLog(FormatChapterActionResult(result), !result.Success);
+                if (result.Success)
+                {
+                    SaveGameSilently();
+                }
+
+                RefreshAll();
+            });
+        }
+
+        private ChapterTaskView FindChapterTaskView(ChapterOverview overview, string status)
+        {
+            foreach (var task in overview.Tasks)
+            {
+                if (task != null && task.Status == status)
+                {
+                    return task;
+                }
+            }
+
+            return null;
+        }
+
+        private ChapterActionResult ResolveChapterNodeAction(ChapterMapNodeRecord node)
+        {
+            if (node == null)
+            {
+                return ChapterActionResult.Fail("TXT_UI_CHAPTER_ACTION_UNAVAILABLE");
+            }
+
+            if (node.NodeType == "Village")
+            {
+                return runtime.VisitChapterNode(node.NodeId);
+            }
+
+            if (node.NodeType == "Wild")
+            {
+                return runtime.CompleteChapterWildNode(node.RefId);
+            }
+
+            if (node.NodeType == "Dungeon")
+            {
+                return runtime.CompleteChapterDungeon(node.RefId);
+            }
+
+            return ChapterActionResult.Fail("TXT_UI_CHAPTER_ACTION_UNAVAILABLE");
+        }
+
+        private string FormatChapterActionResult(ChapterActionResult result)
+        {
+            if (result == null || string.IsNullOrWhiteSpace(result.ReasonTextId))
+            {
+                return Tr("TXT_UI_CHAPTER_ACTION_UNAVAILABLE");
+            }
+
+            var text = Tr(result.ReasonTextId);
+            if (!string.IsNullOrWhiteSpace(result.TargetNameTextId))
+            {
+                text = string.Format(text, runtime.Language.Get(result.TargetNameTextId));
+            }
+
+            return text;
+        }
+
+        private string ResolveChapterTaskStatusTextId(string status)
+        {
+            if (status == ChapterService.StatusActive)
+            {
+                return "TXT_UI_CHAPTER_TASK_ACTIVE";
+            }
+
+            if (status == ChapterService.StatusAvailable)
+            {
+                return "TXT_UI_CHAPTER_TASK_AVAILABLE";
+            }
+
+            if (status == ChapterService.StatusCompleted)
+            {
+                return "TXT_UI_CHAPTER_TASK_COMPLETED";
+            }
+
+            return "TXT_UI_CHAPTER_TASK_LOCKED";
+        }
+
+        private static Vector2 ResolveChapterMapAnchor(ChapterMapNodeRecord node)
+        {
+            if (node == null)
+            {
+                return new Vector2(0.5f, 0.5f);
+            }
+
+            return new Vector2(Mathf.Clamp01(node.MapX / 100f), Mathf.Clamp01(node.MapY / 100f));
+        }
+
+        private static Color ResolveChapterNodeColor(ChapterMapNodeRecord node, bool unlocked)
+        {
+            if (!unlocked)
+            {
+                return new Color(0.12f, 0.11f, 0.10f, 0.88f);
+            }
+
+            if (node.NodeType == "Village")
+            {
+                return new Color(0.36f, 0.25f, 0.10f, 0.94f);
+            }
+
+            if (node.NodeType == "Dungeon")
+            {
+                return new Color(0.22f, 0.12f, 0.26f, 0.94f);
+            }
+
+            return new Color(0.15f, 0.25f, 0.10f, 0.94f);
+        }
+
+        private void BuildChapterCurrentObjectiveMarker(RectTransform node)
+        {
+            var marker = CreatePanel(node, "CurrentObjectiveMarker", AccentColor);
+            marker.anchorMin = new Vector2(0.40f, 0.82f);
+            marker.anchorMax = new Vector2(0.60f, 1.02f);
+            marker.offsetMin = Vector2.zero;
+            marker.offsetMax = Vector2.zero;
+            marker.GetComponent<Image>().raycastTarget = false;
         }
 
         private void BuildAutoTowerWorldMapFrame(RectTransform parent)

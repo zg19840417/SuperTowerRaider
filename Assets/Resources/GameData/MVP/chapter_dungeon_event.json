@@ -1,0 +1,58 @@
+[
+  {
+    "EventId": "event_forest_mine_scout",
+    "DungeonId": "dungeon_forest_old_mine",
+    "EventType": "Story",
+    "TitleTextId": "TXT_DUNGEON_EVENT_MINE_SCOUT_TITLE",
+    "DescTextId": "TXT_DUNGEON_EVENT_MINE_SCOUT_DESC",
+    "ChoiceGroupId": "choice_forest_mine_default",
+    "EnemyPoolId": "",
+    "BossGroupId": "",
+    "ProgressValue": 1,
+    "DropTableId": "",
+    "Weight": 40,
+    "Enabled": true
+  },
+  {
+    "EventId": "event_forest_mine_monster",
+    "DungeonId": "dungeon_forest_old_mine",
+    "EventType": "Battle",
+    "TitleTextId": "TXT_DUNGEON_EVENT_MINE_MONSTER_TITLE",
+    "DescTextId": "TXT_DUNGEON_EVENT_MINE_MONSTER_DESC",
+    "ChoiceGroupId": "choice_forest_mine_default",
+    "EnemyPoolId": "chapter_forest_mine_pool",
+    "BossGroupId": "",
+    "ProgressValue": 1,
+    "DropTableId": "drop_chapter_forest_mine_event",
+    "Weight": 60,
+    "Enabled": true
+  },
+  {
+    "EventId": "event_forest_mine_cache",
+    "DungeonId": "dungeon_forest_old_mine",
+    "EventType": "Treasure",
+    "TitleTextId": "TXT_DUNGEON_EVENT_MINE_CACHE_TITLE",
+    "DescTextId": "TXT_DUNGEON_EVENT_MINE_CACHE_DESC",
+    "ChoiceGroupId": "choice_forest_mine_default",
+    "EnemyPoolId": "",
+    "BossGroupId": "",
+    "ProgressValue": 1,
+    "DropTableId": "drop_chapter_forest_mine_cache",
+    "Weight": 25,
+    "Enabled": true
+  },
+  {
+    "EventId": "event_forest_mine_boss",
+    "DungeonId": "dungeon_forest_old_mine",
+    "EventType": "Boss",
+    "TitleTextId": "TXT_DUNGEON_EVENT_MINE_BOSS_TITLE",
+    "DescTextId": "TXT_DUNGEON_EVENT_MINE_BOSS_DESC",
+    "ChoiceGroupId": "choice_forest_mine_boss",
+    "EnemyPoolId": "",
+    "BossGroupId": "chapter_forest_mine_boss",
+    "ProgressValue": 0,
+    "DropTableId": "drop_chapter_forest_mine_boss",
+    "Weight": 0,
+    "Enabled": true
+  }
+]

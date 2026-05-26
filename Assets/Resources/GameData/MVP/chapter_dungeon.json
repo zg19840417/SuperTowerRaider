@@ -1,0 +1,18 @@
+[
+  {
+    "DungeonId": "dungeon_forest_old_mine",
+    "ChapterId": "chapter_forest_01",
+    "NameTextId": "TXT_DUNGEON_FOREST_MINE_NAME",
+    "DescTextId": "TXT_DUNGEON_FOREST_MINE_DESC",
+    "RecommendedLevelMin": 4,
+    "RecommendedLevelMax": 12,
+    "FoodCost": 10,
+    "FirstClearFoodCost": 0,
+    "ProgressRequired": 3,
+    "BossEventId": "event_forest_mine_boss",
+    "FirstClearDropTableId": "drop_chapter_forest_mine_first",
+    "RepeatDropTableId": "drop_chapter_forest_mine_repeat",
+    "SweepEnabled": true,
+    "Enabled": true
+  }
+]

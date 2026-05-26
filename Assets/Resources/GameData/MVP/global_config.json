@@ -30,6 +30,31 @@
     "ValueType": "int"
   },
   {
+    "Id": "FoodMax",
+    "Value": "120",
+    "ValueType": "int"
+  },
+  {
+    "Id": "FoodRecoverMinutes",
+    "Value": "6",
+    "ValueType": "int"
+  },
+  {
+    "Id": "DungeonDefaultFoodCost",
+    "Value": "10",
+    "ValueType": "int"
+  },
+  {
+    "Id": "DungeonFirstClearFoodCost",
+    "Value": "0",
+    "ValueType": "int"
+  },
+  {
+    "Id": "DungeonSweepRewardRatePermille",
+    "Value": "1000",
+    "ValueType": "int"
+  },
+  {
     "Id": "MaxSkillSlot",
     "Value": "3",
     "ValueType": "int"

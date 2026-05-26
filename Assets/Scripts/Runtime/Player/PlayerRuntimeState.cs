@@ -21,6 +21,8 @@ namespace SuperTower.Runtime.Player
         public float BattlePlaybackSpeed = 1f;
         public int RecruitWishProgress;
         public string RecruitWishCharacterModelId;
+        public string CurrentChapterId = "chapter_forest_01";
+        public long FoodUpdatedUnixSeconds;
         public int TutorialStep;
         public bool TutorialFullyUnlocked;
         public int NextCharacterInstanceIndex;
@@ -33,6 +35,9 @@ namespace SuperTower.Runtime.Player
         public List<CharacterBattleCarryoverState> BattleCarryovers = new List<CharacterBattleCarryoverState>();
         public List<TowerSubStageRewardState> TowerSubStageRewards = new List<TowerSubStageRewardState>();
         public List<AutoTowerProgressState> AutoTowerProgress = new List<AutoTowerProgressState>();
+        public List<ChapterTaskProgressState> ChapterTaskProgress = new List<ChapterTaskProgressState>();
+        public List<ChapterWildNodeProgressState> ChapterWildNodeProgress = new List<ChapterWildNodeProgressState>();
+        public List<ChapterDungeonProgressState> ChapterDungeonProgress = new List<ChapterDungeonProgressState>();
         public List<StackableItemState> StackableItems = new List<StackableItemState>();
         public List<TeamPresetState> TeamPresets = new List<TeamPresetState>();
         public EventListState EventList = new EventListState();
@@ -77,6 +82,30 @@ namespace SuperTower.Runtime.Player
         public int FarmingStage = 1;
         public bool NextStageReady;
         public List<CharacterBattleCarryoverState> BattleCarryovers = new List<CharacterBattleCarryoverState>();
+    }
+
+    [Serializable]
+    public sealed class ChapterTaskProgressState
+    {
+        public string TaskId;
+        public string Status;
+        public int CurrentCount;
+    }
+
+    [Serializable]
+    public sealed class ChapterWildNodeProgressState
+    {
+        public string WildNodeId;
+        public int ClearedBossCount;
+    }
+
+    [Serializable]
+    public sealed class ChapterDungeonProgressState
+    {
+        public string DungeonId;
+        public bool FirstCleared;
+        public bool SweepUnlocked;
+        public int ClearCount;
     }
 
     [Serializable]

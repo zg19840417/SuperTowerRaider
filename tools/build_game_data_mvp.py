@@ -7855,6 +7855,18 @@ def main():
     ])
 
     chapter_texts = [
+        ("TXT_UI_CHAPTER_FOOD", "食物 {0}/{1}", "Food {0}/{1}", "章节地图食物显示"),
+        ("TXT_UI_CHAPTER_TASK_ACTIVE", "进行中", "Active", "章节任务状态"),
+        ("TXT_UI_CHAPTER_TASK_AVAILABLE", "待接受", "Available", "章节任务状态"),
+        ("TXT_UI_CHAPTER_TASK_COMPLETED", "已完成", "Completed", "章节任务状态"),
+        ("TXT_UI_CHAPTER_TASK_LOCKED", "未解锁", "Locked", "章节任务状态"),
+        ("TXT_UI_CHAPTER_NODE_LOCKED", "未解锁", "Locked", "章节地图节点锁定"),
+        ("TXT_UI_CHAPTER_ACTION_VISITED", "已查看：{0}", "Visited: {0}", "章节地图操作反馈"),
+        ("TXT_UI_CHAPTER_ACTION_WILD_DONE", "已完成野外目标：{0}", "Wild objective complete: {0}", "章节地图操作反馈"),
+        ("TXT_UI_CHAPTER_ACTION_DUNGEON_DONE", "已完成副本目标：{0}", "Dungeon objective complete: {0}", "章节地图操作反馈"),
+        ("TXT_UI_CHAPTER_ACTION_LOCKED", "该地点尚未解锁。", "This location is still locked.", "章节地图操作反馈"),
+        ("TXT_UI_CHAPTER_ACTION_NO_FOOD", "食物不足。", "Not enough food.", "章节地图操作反馈"),
+        ("TXT_UI_CHAPTER_ACTION_UNAVAILABLE", "暂不可操作。", "Unavailable.", "章节地图操作反馈"),
         ("TXT_CHAPTER_FOREST_01_NAME", "边境森林", "Frontier Forest", "章节名称"),
         ("TXT_CHAPTER_FOREST_01_DESC", "旧王都边境的森林，野兽和低阶魔物开始靠近村庄。", "A forest on the old capital frontier where beasts and lesser monsters press toward the village.", "章节描述"),
         ("TXT_CHAPTER_FOREST_VILLAGE_NAME", "边境村", "Frontier Village", "章节村庄名称"),

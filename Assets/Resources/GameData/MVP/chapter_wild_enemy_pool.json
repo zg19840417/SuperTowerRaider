@@ -1,0 +1,233 @@
+[
+  {
+    "PoolId": "chapter_forest_hellhound_pool",
+    "CharacterModelId": "char_sw_fire_hellhound",
+    "FamilyId": "hellhound",
+    "Weight": 80,
+    "MinLevel": 1,
+    "MaxLevel": 12,
+    "MinCount": 1,
+    "MaxCount": 3,
+    "RowPreference": "Front"
+  },
+  {
+    "PoolId": "chapter_forest_hellhound_pool",
+    "CharacterModelId": "char_sw_wind_hellhound",
+    "FamilyId": "hellhound",
+    "Weight": 50,
+    "MinLevel": 1,
+    "MaxLevel": 12,
+    "MinCount": 1,
+    "MaxCount": 3,
+    "RowPreference": "Front"
+  },
+  {
+    "PoolId": "chapter_forest_hellhound_pool",
+    "CharacterModelId": "char_sw_fire_warbear",
+    "FamilyId": "warbear",
+    "Weight": 15,
+    "MinLevel": 1,
+    "MaxLevel": 12,
+    "MinCount": 1,
+    "MaxCount": 3,
+    "RowPreference": "Front"
+  },
+  {
+    "PoolId": "chapter_forest_warbear_pool",
+    "CharacterModelId": "char_sw_fire_warbear",
+    "FamilyId": "warbear",
+    "Weight": 80,
+    "MinLevel": 1,
+    "MaxLevel": 12,
+    "MinCount": 1,
+    "MaxCount": 3,
+    "RowPreference": "Front"
+  },
+  {
+    "PoolId": "chapter_forest_warbear_pool",
+    "CharacterModelId": "char_sw_wind_warbear",
+    "FamilyId": "warbear",
+    "Weight": 50,
+    "MinLevel": 1,
+    "MaxLevel": 12,
+    "MinCount": 1,
+    "MaxCount": 3,
+    "RowPreference": "Front"
+  },
+  {
+    "PoolId": "chapter_forest_warbear_pool",
+    "CharacterModelId": "char_sw_wind_pixie",
+    "FamilyId": "pixie",
+    "Weight": 15,
+    "MinLevel": 1,
+    "MaxLevel": 12,
+    "MinCount": 1,
+    "MaxCount": 3,
+    "RowPreference": "Back"
+  },
+  {
+    "PoolId": "chapter_forest_howl_pool",
+    "CharacterModelId": "char_sw_water_howl",
+    "FamilyId": "howl",
+    "Weight": 80,
+    "MinLevel": 1,
+    "MaxLevel": 12,
+    "MinCount": 1,
+    "MaxCount": 3,
+    "RowPreference": "Back"
+  },
+  {
+    "PoolId": "chapter_forest_howl_pool",
+    "CharacterModelId": "char_sw_wind_howl",
+    "FamilyId": "howl",
+    "Weight": 50,
+    "MinLevel": 1,
+    "MaxLevel": 12,
+    "MinCount": 1,
+    "MaxCount": 3,
+    "RowPreference": "Back"
+  },
+  {
+    "PoolId": "chapter_forest_howl_pool",
+    "CharacterModelId": "char_sw_water_fairy",
+    "FamilyId": "fairy",
+    "Weight": 15,
+    "MinLevel": 1,
+    "MaxLevel": 12,
+    "MinCount": 1,
+    "MaxCount": 3,
+    "RowPreference": "Back"
+  },
+  {
+    "PoolId": "chapter_forest_imp_pool",
+    "CharacterModelId": "char_sw_wind_imp",
+    "FamilyId": "imp",
+    "Weight": 80,
+    "MinLevel": 1,
+    "MaxLevel": 12,
+    "MinCount": 1,
+    "MaxCount": 3,
+    "RowPreference": "Back"
+  },
+  {
+    "PoolId": "chapter_forest_imp_pool",
+    "CharacterModelId": "char_sw_fire_imp",
+    "FamilyId": "imp",
+    "Weight": 50,
+    "MinLevel": 1,
+    "MaxLevel": 12,
+    "MinCount": 1,
+    "MaxCount": 3,
+    "RowPreference": "Back"
+  },
+  {
+    "PoolId": "chapter_forest_imp_pool",
+    "CharacterModelId": "char_sw_wind_hellhound",
+    "FamilyId": "hellhound",
+    "Weight": 15,
+    "MinLevel": 1,
+    "MaxLevel": 12,
+    "MinCount": 1,
+    "MaxCount": 3,
+    "RowPreference": "Front"
+  },
+  {
+    "PoolId": "chapter_forest_vagabond_pool",
+    "CharacterModelId": "char_sw_wind_vagabond",
+    "FamilyId": "vagabond",
+    "Weight": 80,
+    "MinLevel": 1,
+    "MaxLevel": 12,
+    "MinCount": 1,
+    "MaxCount": 3,
+    "RowPreference": "Front"
+  },
+  {
+    "PoolId": "chapter_forest_vagabond_pool",
+    "CharacterModelId": "char_sw_water_vagabond",
+    "FamilyId": "vagabond",
+    "Weight": 50,
+    "MinLevel": 1,
+    "MaxLevel": 12,
+    "MinCount": 1,
+    "MaxCount": 3,
+    "RowPreference": "Front"
+  },
+  {
+    "PoolId": "chapter_forest_vagabond_pool",
+    "CharacterModelId": "char_sw_fire_warbear",
+    "FamilyId": "warbear",
+    "Weight": 15,
+    "MinLevel": 1,
+    "MaxLevel": 12,
+    "MinCount": 1,
+    "MaxCount": 3,
+    "RowPreference": "Front"
+  },
+  {
+    "PoolId": "chapter_forest_pixie_pool",
+    "CharacterModelId": "char_sw_wind_pixie",
+    "FamilyId": "pixie",
+    "Weight": 80,
+    "MinLevel": 1,
+    "MaxLevel": 12,
+    "MinCount": 1,
+    "MaxCount": 3,
+    "RowPreference": "Back"
+  },
+  {
+    "PoolId": "chapter_forest_pixie_pool",
+    "CharacterModelId": "char_sw_wind_fairy",
+    "FamilyId": "fairy",
+    "Weight": 50,
+    "MinLevel": 1,
+    "MaxLevel": 12,
+    "MinCount": 1,
+    "MaxCount": 3,
+    "RowPreference": "Back"
+  },
+  {
+    "PoolId": "chapter_forest_pixie_pool",
+    "CharacterModelId": "char_sw_water_howl",
+    "FamilyId": "howl",
+    "Weight": 15,
+    "MinLevel": 1,
+    "MaxLevel": 12,
+    "MinCount": 1,
+    "MaxCount": 3,
+    "RowPreference": "Back"
+  },
+  {
+    "PoolId": "chapter_forest_mine_pool",
+    "CharacterModelId": "char_sw_fire_hellhound",
+    "FamilyId": "hellhound",
+    "Weight": 35,
+    "MinLevel": 1,
+    "MaxLevel": 12,
+    "MinCount": 1,
+    "MaxCount": 3,
+    "RowPreference": "Front"
+  },
+  {
+    "PoolId": "chapter_forest_mine_pool",
+    "CharacterModelId": "char_sw_fire_warbear",
+    "FamilyId": "warbear",
+    "Weight": 35,
+    "MinLevel": 1,
+    "MaxLevel": 12,
+    "MinCount": 1,
+    "MaxCount": 3,
+    "RowPreference": "Front"
+  },
+  {
+    "PoolId": "chapter_forest_mine_pool",
+    "CharacterModelId": "char_sw_wind_imp",
+    "FamilyId": "imp",
+    "Weight": 25,
+    "MinLevel": 1,
+    "MaxLevel": 12,
+    "MinCount": 1,
+    "MaxCount": 3,
+    "RowPreference": "Back"
+  }
+]

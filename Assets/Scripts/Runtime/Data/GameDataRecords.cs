@@ -224,6 +224,130 @@ namespace SuperTower.Runtime.Data
     }
 
     [Serializable]
+    public sealed class ChapterDefinitionRecord
+    {
+        public string ChapterId;
+        public string NameTextId;
+        public string DescTextId;
+        public int LevelMin;
+        public int LevelMax;
+        public string UnlockType;
+        public string UnlockChapterId;
+        public string UnlockTaskId;
+        public string VillageNodeId;
+        public string MapTheme;
+        public string MapAssetId;
+        public int SortOrder;
+        public bool Enabled;
+    }
+
+    [Serializable]
+    public sealed class ChapterTaskRecord
+    {
+        public string TaskId;
+        public string ChapterId;
+        public string TitleTextId;
+        public string DescTextId;
+        public string TaskType;
+        public string AcceptMode;
+        public string ObjectiveType;
+        public string ObjectiveRefId;
+        public int TargetCount;
+        public string RewardDropTableId;
+        public string NextTaskId;
+        public string RequiredTaskIds;
+        public int SortOrder;
+        public bool Enabled;
+    }
+
+    [Serializable]
+    public sealed class ChapterMapNodeRecord
+    {
+        public string NodeId;
+        public string ChapterId;
+        public string NodeType;
+        public string NameTextId;
+        public string DescTextId;
+        public int MapX;
+        public int MapY;
+        public string IconId;
+        public string UnlockTaskId;
+        public string RefId;
+        public bool Enabled;
+    }
+
+    [Serializable]
+    public sealed class ChapterWildNodeRecord
+    {
+        public string WildNodeId;
+        public string ChapterId;
+        public string NameTextId;
+        public string DescTextId;
+        public int RecommendedLevelMin;
+        public int RecommendedLevelMax;
+        public int TargetEquipmentSlot;
+        public string PrimaryFamilyIds;
+        public string AmbientFamilyIds;
+        public string StageSetId;
+        public string EnemyPoolId;
+        public string BossGroupId;
+        public string DropTableId;
+        public float GoldMultiplier;
+        public string EquipmentQualityCsv;
+        public bool Enabled;
+    }
+
+    [Serializable]
+    public sealed class ChapterWildEnemyPoolRecord
+    {
+        public string PoolId;
+        public string CharacterModelId;
+        public string FamilyId;
+        public int Weight;
+        public int MinLevel;
+        public int MaxLevel;
+        public int MinCount;
+        public int MaxCount;
+        public string RowPreference;
+    }
+
+    [Serializable]
+    public sealed class ChapterDungeonRecord
+    {
+        public string DungeonId;
+        public string ChapterId;
+        public string NameTextId;
+        public string DescTextId;
+        public int RecommendedLevelMin;
+        public int RecommendedLevelMax;
+        public int FoodCost;
+        public int FirstClearFoodCost;
+        public int ProgressRequired;
+        public string BossEventId;
+        public string FirstClearDropTableId;
+        public string RepeatDropTableId;
+        public bool SweepEnabled;
+        public bool Enabled;
+    }
+
+    [Serializable]
+    public sealed class ChapterDungeonEventRecord
+    {
+        public string EventId;
+        public string DungeonId;
+        public string EventType;
+        public string TitleTextId;
+        public string DescTextId;
+        public string ChoiceGroupId;
+        public string EnemyPoolId;
+        public string BossGroupId;
+        public int ProgressValue;
+        public string DropTableId;
+        public int Weight;
+        public bool Enabled;
+    }
+
+    [Serializable]
     public sealed class AutoTowerDefinitionRecord
     {
         public string Id;
@@ -391,6 +515,13 @@ namespace SuperTower.Runtime.Data
         public TextAsset InscriptionBook;
         public TextAsset StackableItemDefinition;
         public TextAsset RedDotRule;
+        public TextAsset ChapterDefinition;
+        public TextAsset ChapterTask;
+        public TextAsset ChapterMapNode;
+        public TextAsset ChapterWildNode;
+        public TextAsset ChapterWildEnemyPool;
+        public TextAsset ChapterDungeon;
+        public TextAsset ChapterDungeonEvent;
         public TextAsset AutoTowerDefinition;
         public TextAsset TowerStage;
         public TextAsset TowerPowerTarget;
