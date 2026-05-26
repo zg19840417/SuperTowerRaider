@@ -984,6 +984,7 @@ namespace SuperTower.Runtime.UI
             Stretch(field);
 
             BuildPlaneBattleBackdrop(field);
+            BuildPlaneTeamStatusBackdrop(field);
             var hudRoot = BuildPlaneBattleHud(field, false);
             BuildPlaneClimbHud(hudRoot, stage);
             BuildPlaneClimbRoute(field, stage);
@@ -1003,6 +1004,47 @@ namespace SuperTower.Runtime.UI
 
                 BuildPlaneBattleUnit(field, unit);
             }
+        }
+
+        private void BuildPlaneTeamStatusBackdrop(RectTransform parent)
+        {
+            if (!HasChapterWorldMap() || runtime == null)
+            {
+                return;
+            }
+
+            var overview = runtime.GetCurrentChapterOverview();
+            if (overview?.Chapter == null)
+            {
+                return;
+            }
+
+            var banner = CreatePanel(parent, "TeamStatusLocationBanner", new Color(0.075f, 0.052f, 0.030f, 0.72f));
+            banner.anchorMin = new Vector2(0.035f, 0.80f);
+            banner.anchorMax = new Vector2(0.50f, 0.94f);
+            banner.offsetMin = Vector2.zero;
+            banner.offsetMax = Vector2.zero;
+            ApplyBattleCardShape(banner, new Color(0.075f, 0.052f, 0.030f, 0.72f));
+
+            var title = AddOverlayText(banner, runtime.Language.Get(overview.Chapter.NameTextId), 29, FontStyle.Bold, AccentColor, TextAnchor.MiddleLeft);
+            title.rectTransform.anchorMin = new Vector2(0.06f, 0.08f);
+            title.rectTransform.anchorMax = new Vector2(0.94f, 0.92f);
+            title.rectTransform.offsetMin = Vector2.zero;
+            title.rectTransform.offsetMax = Vector2.zero;
+            title.horizontalOverflow = HorizontalWrapMode.Overflow;
+            title.verticalOverflow = VerticalWrapMode.Truncate;
+            AddTextOutline(title);
+
+            var party = CreatePanel(parent, "TeamStatusPartyAvatar", new Color(0.10f, 0.055f, 0.030f, 0.92f));
+            party.anchorMin = new Vector2(0.075f, 0.57f);
+            party.anchorMax = new Vector2(0.075f, 0.57f);
+            party.pivot = new Vector2(0.5f, 0.5f);
+            party.sizeDelta = new Vector2(78f, 78f);
+            var image = party.GetComponent<Image>();
+            image.sprite = CreateCircleBorderSprite(64, 5);
+            image.type = Image.Type.Simple;
+            image.raycastTarget = false;
+            AddIconImage(party, "team", 56f);
         }
 
         private void BuildPlaneClimbRoute(RectTransform parent, TowerStageRecord stage)

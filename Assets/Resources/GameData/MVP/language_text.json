@@ -57241,8 +57241,8 @@
   },
   {
     "Id": "TXT_UI_CHAPTER_START_WILD",
-    "ZhCN": "开始刷怪",
-    "EnUS": "Start"
+    "ZhCN": "挂机",
+    "EnUS": "Idle"
   },
   {
     "Id": "TXT_UI_CHAPTER_START_DUNGEON",
@@ -57255,6 +57255,11 @@
     "EnUS": "Close"
   },
   {
+    "Id": "TXT_UI_CHAPTER_VILLAGE_DETAIL",
+    "ZhCN": "村内",
+    "EnUS": "Village"
+  },
+  {
     "Id": "TXT_UI_CHAPTER_WILD_DETAIL",
     "ZhCN": "刷怪点",
     "EnUS": "Wild Node"
@@ -57263,6 +57268,46 @@
     "Id": "TXT_UI_CHAPTER_DUNGEON_DETAIL",
     "ZhCN": "副本",
     "EnUS": "Dungeon"
+  },
+  {
+    "Id": "TXT_UI_CHAPTER_ELDER",
+    "ZhCN": "村长",
+    "EnUS": "Elder"
+  },
+  {
+    "Id": "TXT_UI_CHAPTER_PLAYER",
+    "ZhCN": "队伍",
+    "EnUS": "Party"
+  },
+  {
+    "Id": "TXT_UI_CHAPTER_TALK",
+    "ZhCN": "交谈",
+    "EnUS": "Talk"
+  },
+  {
+    "Id": "TXT_UI_CHAPTER_DIALOG_CONTINUE",
+    "ZhCN": "继续",
+    "EnUS": "Continue"
+  },
+  {
+    "Id": "TXT_UI_CHAPTER_POSSIBLE_ENEMIES",
+    "ZhCN": "可能出现",
+    "EnUS": "Enemies"
+  },
+  {
+    "Id": "TXT_UI_CHAPTER_POSSIBLE_DROPS",
+    "ZhCN": "可能掉落",
+    "EnUS": "Drops"
+  },
+  {
+    "Id": "TXT_UI_CHAPTER_DROP_RANDOM_GEAR",
+    "ZhCN": "随机属性装备？",
+    "EnUS": "Random gear ?"
+  },
+  {
+    "Id": "TXT_UI_CHAPTER_MONSTER_DETAIL",
+    "ZhCN": "怪物详情",
+    "EnUS": "Monster"
   },
   {
     "Id": "TXT_UI_CHAPTER_RECOMMENDED_LEVEL",
