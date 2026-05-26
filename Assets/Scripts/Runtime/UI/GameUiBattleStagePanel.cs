@@ -619,7 +619,6 @@ namespace SuperTower.Runtime.UI
 
         private void BuildBattleRouteLabel(RectTransform parent, TowerStageRecord stage)
         {
-            var state = runtime.State;
             var labelRoot = CreatePanel(parent, "BattleRouteLabel", Color.white);
             ApplyBattleHudChipStyle(labelRoot, false);
             labelRoot.anchorMin = new Vector2(0f, BattleHudBottomAnchorY);
@@ -630,7 +629,7 @@ namespace SuperTower.Runtime.UI
             var layoutElement = labelRoot.gameObject.AddComponent<LayoutElement>();
             layoutElement.ignoreLayout = true;
 
-            var text = AddCompactText(labelRoot, "主线塔 第" + state.CurrentStage + "层", UiFontSizeHudLabel, FontStyle.Bold, TextColor, TextAnchor.MiddleLeft);
+            var text = AddCompactText(labelRoot, ResolveBattleRouteLabelText(stage), UiFontSizeHudLabel, FontStyle.Bold, TextColor, TextAnchor.MiddleLeft);
             text.raycastTarget = false;
             Stretch(text.rectTransform);
             text.rectTransform.offsetMin = new Vector2(14f, 0f);
@@ -641,6 +640,24 @@ namespace SuperTower.Runtime.UI
             text.resizeTextMinSize = UiFontSizeCompactMin;
             text.resizeTextMaxSize = UiFontSizeHudLabel;
             AddTextOutline(text);
+        }
+
+        private string ResolveBattleRouteLabelText(TowerStageRecord stage)
+        {
+            if (activeChapterWildBattleNode != null && runtime != null && runtime.Store != null)
+            {
+                var chapterName = string.Empty;
+                if (!string.IsNullOrWhiteSpace(activeChapterWildBattleNode.ChapterId)
+                    && runtime.Store.ChapterDefinitionById.TryGetValue(activeChapterWildBattleNode.ChapterId, out var chapter))
+                {
+                    chapterName = runtime.Language.Get(chapter.NameTextId);
+                }
+
+                var nodeName = runtime.Language.Get(activeChapterWildBattleNode.NameTextId);
+                return string.IsNullOrWhiteSpace(chapterName) ? nodeName : chapterName + "\n" + nodeName;
+            }
+
+            return GetStageDisplayTitle(stage);
         }
 
         private void BuildBattleProgressChain(RectTransform parent, TowerStageRecord stage)

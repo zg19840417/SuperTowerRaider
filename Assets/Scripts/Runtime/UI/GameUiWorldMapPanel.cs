@@ -17,6 +17,7 @@ namespace SuperTower.Runtime.UI
         private Coroutine chapterWildBattleCoroutine;
         private ChapterDialoguePresentation chapterDialoguePresentation;
         private Coroutine chapterDialoguePresentationCoroutine;
+        private ChapterWildNodeRecord activeChapterWildBattleNode;
 
         private void BuildWorldMapModule(RectTransform parent, TowerStageRecord stage)
         {
@@ -764,6 +765,7 @@ namespace SuperTower.Runtime.UI
             }
 
             activePanel = MainPanel.Tower;
+            activeChapterWildBattleNode = wildNode;
             autoMonsterRunning = false;
             pendingMonsterTravel = false;
             activeBattle = run;
@@ -816,6 +818,7 @@ namespace SuperTower.Runtime.UI
                 yield return defeatNotice;
             }
 
+            var restartAfterDefeat = !lastBattlePlayerWon;
             activeBattle = null;
             battleCurrentHpByUnitId.Clear();
             battleActionGaugeByUnitId.Clear();
@@ -828,7 +831,20 @@ namespace SuperTower.Runtime.UI
             battleTimeLimitReached = false;
             displayRound = 0;
             chapterWildBattleCoroutine = null;
+            if (!restartAfterDefeat)
+            {
+                activeChapterWildBattleNode = null;
+            }
+
             RefreshAutoTowerUi();
+            if (restartAfterDefeat)
+            {
+                yield return new WaitForSeconds(GetScaledTowerWaitSeconds(0.45f));
+                if (activePanel == MainPanel.Tower && activeBattle == null && !battlePlaying && chapterWildBattleCoroutine == null)
+                {
+                    chapterWildBattleCoroutine = StartCoroutine(ChapterWildBattleDriver(wildNode));
+                }
+            }
         }
 
         private void ShowChapterDungeonModal(ChapterMapNodeRecord node)
