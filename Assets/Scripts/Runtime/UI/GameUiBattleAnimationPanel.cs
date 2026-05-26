@@ -12,7 +12,7 @@ namespace SuperTower.Runtime.UI
     public sealed partial class GameUiRoot
     {
         private const string BattleFloatingBlockTextId = "TXT_BATTLE_FLOATING_BLOCK";
-        private const float TriggeredSkillIconToastSize = 64f;
+        private const float TriggeredSkillIconToastSize = 96f;
 
         private IEnumerator AnimateBattle(BattleResult battle)
         {
