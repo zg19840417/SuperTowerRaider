@@ -299,7 +299,7 @@ namespace SuperTower.Runtime.UI
             activeAnimatedStartScale = actorAnimationRoot.localScale;
             activeAnimatedStartRotation = actorAnimationRoot.localEulerAngles;
             var motionFollowerStarts = CaptureActorMotionFollowerStarts(actorView, actorAnimationRoot);
-            ShowActorSkillName(actorAnimationRoot, log.ActorId, actorView.Side, log.SkillId);
+            ShowActorSkillName(actorAnimationRoot, actorView, log.ActorId, actorView.Side, log.SkillId);
             var assistAnimations = isCastInPlace ? new List<AssistAttackAnimation>() : PrepareAssistAttackAnimations(log, targetView);
             const float castLiftDirection = 1f;
             var lungeOffset = isCastInPlace ? Vector2.zero : CalculateLungeOffset(actorView, targetView);
@@ -671,7 +671,7 @@ namespace SuperTower.Runtime.UI
                     floatingSlotByTargetId[change.TargetId] = floatingSlot + 1;
                 }
 
-                ApplyHpChange(change, log.ActionType, log.ActorId, floatingSlot, isEndingAction, suppressDefaultHitFeedback);
+                ApplyHpChange(change, log.ActionType, log.ActorId, log.SkillId, floatingSlot, isEndingAction, suppressDefaultHitFeedback);
                 AccumulateBattleRuntimeStats(log, change);
             }
 
@@ -704,7 +704,7 @@ namespace SuperTower.Runtime.UI
 
                     floatingSlotByTargetId.TryGetValue(change.TargetId, out var floatingSlot);
                     floatingSlotByTargetId[change.TargetId] = floatingSlot + 1;
-                    ApplyHpChange(change, state.Log.ActionType, state.Log.ActorId, floatingSlot, state.IsEndingAction, state.SuppressDefaultHitFeedback);
+                    ApplyHpChange(change, state.Log.ActionType, state.Log.ActorId, state.Log.SkillId, floatingSlot, state.IsEndingAction, state.SuppressDefaultHitFeedback);
                     AccumulateBattleRuntimeStats(state.Log, change);
                 }
             }
@@ -744,7 +744,7 @@ namespace SuperTower.Runtime.UI
 
                     floatingSlotByTargetId.TryGetValue(change.TargetId, out var floatingSlot);
                     floatingSlotByTargetId[change.TargetId] = floatingSlot + 1;
-                    ApplyHpChange(change, state.Log.ActionType, state.Log.ActorId, floatingSlot, state.IsEndingAction, state.SuppressDefaultHitFeedback);
+                    ApplyHpChange(change, state.Log.ActionType, state.Log.ActorId, state.Log.SkillId, floatingSlot, state.IsEndingAction, state.SuppressDefaultHitFeedback);
                     AccumulateBattleRuntimeStats(state.Log, change);
                 }
             }
@@ -851,7 +851,7 @@ namespace SuperTower.Runtime.UI
             view.ActionGaugeFill.anchorMax = new Vector2(Mathf.Clamp01(ratio), 1f);
         }
 
-        private void ShowActorSkillName(RectTransform actorRoot, string actorId, BattleSide actorSide, string skillId)
+        private void ShowActorSkillName(RectTransform actorRoot, BattleUnitView actorView, string actorId, BattleSide actorSide, string skillId)
         {
             if (actorRoot == null
                 || string.IsNullOrWhiteSpace(skillId)
@@ -862,6 +862,7 @@ namespace SuperTower.Runtime.UI
             }
 
             floatingNumberCoroutines.Add(StartCoroutine(SkillNameFloatingLabel(actorRoot, skillId)));
+            ShowTriggeredSkillIcon(actorView, skillId);
         }
 
         private bool IsBattleUnitFirstSkill(string unitId, BattleSide side, string skillId)
@@ -889,22 +890,6 @@ namespace SuperTower.Runtime.UI
             group.sizeDelta = new Vector2(260f, 46f);
             group.localScale = ReadableFloatingTextScale(parent);
 
-            var iconObject = new GameObject("SkillIcon", typeof(RectTransform), typeof(Image));
-            iconObject.transform.SetParent(group, false);
-            var iconRect = iconObject.GetComponent<RectTransform>();
-            iconRect.anchorMin = new Vector2(0f, 0.5f);
-            iconRect.anchorMax = new Vector2(0f, 0.5f);
-            iconRect.pivot = new Vector2(0f, 0.5f);
-            iconRect.sizeDelta = new Vector2(34f, 34f);
-            iconRect.anchoredPosition = new Vector2(32f, 0f);
-            var iconImage = iconObject.GetComponent<Image>();
-            iconImage.raycastTarget = false;
-            var iconKey = ResolveSkillIconKey(skillId, false);
-            if (!string.IsNullOrWhiteSpace(iconKey) && icons.TryGetValue(iconKey, out var skillSprite))
-            {
-                iconImage.sprite = skillSprite;
-            }
-
             var text = AddText(group, GetSkillName(skillId), PlaneBattleSkillTextFontSize, FontStyle.Bold, Color.white, TextAnchor.MiddleLeft);
             AddTextOutline(text);
             text.horizontalOverflow = HorizontalWrapMode.Overflow;
@@ -912,7 +897,7 @@ namespace SuperTower.Runtime.UI
             var textRect = text.rectTransform;
             textRect.anchorMin = new Vector2(0f, 0f);
             textRect.anchorMax = new Vector2(1f, 1f);
-            textRect.offsetMin = new Vector2(74f, 0f);
+            textRect.offsetMin = Vector2.zero;
             textRect.offsetMax = Vector2.zero;
 
             var duration = 1.2f;
@@ -928,10 +913,6 @@ namespace SuperTower.Runtime.UI
                 var alpha = 1f - elapsed / duration;
                 group.anchoredPosition = new Vector2(0f, elapsed / duration * 38f);
                 text.color = new Color(1f, 1f, 1f, alpha);
-                if (iconImage != null)
-                {
-                    iconImage.color = new Color(1f, 1f, 1f, alpha);
-                }
 
                 yield return null;
             }
@@ -940,6 +921,176 @@ namespace SuperTower.Runtime.UI
             {
                 Destroy(group.gameObject);
             }
+        }
+
+        private void ShowTriggeredSkillIcon(BattleUnitView view, string skillId)
+        {
+            if (view == null
+                || string.IsNullOrWhiteSpace(skillId)
+                || !runtime.Store.SkillById.ContainsKey(skillId))
+            {
+                return;
+            }
+
+            var host = view.HpBarRoot != null ? view.HpBarRoot : view.Root;
+            if (host == null)
+            {
+                return;
+            }
+
+            floatingNumberCoroutines.Add(StartCoroutine(TriggeredSkillIconToast(host, view, skillId)));
+        }
+
+        private IEnumerator TriggeredSkillIconToast(RectTransform host, BattleUnitView view, string skillId)
+        {
+            if (host == null)
+            {
+                yield break;
+            }
+
+            var iconKey = ResolveSkillIconKey(skillId, false);
+            if (string.IsNullOrWhiteSpace(iconKey) || !icons.TryGetValue(iconKey, out var skillSprite))
+            {
+                yield break;
+            }
+
+            var iconObject = new GameObject("TriggeredSkillIcon", typeof(RectTransform), typeof(Image));
+            iconObject.transform.SetParent(host, false);
+            var iconRect = iconObject.GetComponent<RectTransform>();
+            iconRect.anchorMin = new Vector2(0.5f, 1f);
+            iconRect.anchorMax = new Vector2(0.5f, 1f);
+            iconRect.pivot = new Vector2(0.5f, 0f);
+            var iconSize = ResolveTriggeredSkillIconSize(view);
+            iconRect.sizeDelta = new Vector2(iconSize, iconSize);
+            iconRect.anchoredPosition = new Vector2(0f, 10f);
+            iconRect.localScale = Vector3.one * 0.78f;
+            iconRect.SetAsLastSibling();
+
+            var iconImage = iconObject.GetComponent<Image>();
+            iconImage.sprite = skillSprite;
+            iconImage.raycastTarget = false;
+            iconImage.preserveAspect = true;
+            iconImage.color = new Color(1f, 1f, 1f, 0f);
+
+            var duration = 0.92f;
+            var elapsed = 0f;
+            while (elapsed < duration)
+            {
+                if (iconRect == null || iconImage == null)
+                {
+                    yield break;
+                }
+
+                elapsed += Time.deltaTime;
+                var t = Mathf.Clamp01(elapsed / duration);
+                var pop = t < 0.18f ? EaseOutBack(t / 0.18f) : 1f;
+                var fade = t < 0.76f ? 1f : 1f - (t - 0.76f) / 0.24f;
+                iconRect.localScale = Vector3.one * Mathf.LerpUnclamped(0.78f, 1f, pop);
+                iconRect.anchoredPosition = new Vector2(0f, 10f + EaseOut(t) * 20f);
+                iconImage.color = new Color(1f, 1f, 1f, Mathf.Clamp01(fade));
+                yield return null;
+            }
+
+            if (iconRect != null)
+            {
+                Destroy(iconRect.gameObject);
+            }
+        }
+
+        private static float ResolveTriggeredSkillIconSize(BattleUnitView view)
+        {
+            var bodyHeight = view != null && view.Body != null ? view.Body.rect.height : PlaneBattleUnitHeight;
+            var scaleY = view != null && view.Body != null ? Mathf.Abs(view.Body.localScale.y) : 1f;
+            return Mathf.Clamp(bodyHeight * scaleY * 0.60f, 72f, 150f);
+        }
+
+        private void ShowTriggeredChangeSkillIcon(BattleTargetChangeLog change, string actorId, string actionSkillId)
+        {
+            if (change == null
+                || string.IsNullOrWhiteSpace(change.DisplaySkillId)
+                || string.Equals(change.DisplaySkillId, actionSkillId, StringComparison.Ordinal)
+                || !runtime.Store.SkillById.ContainsKey(change.DisplaySkillId))
+            {
+                return;
+            }
+
+            var ownerView = FindBattleUnitViewWithSkill(actorId, change.DisplaySkillId);
+            if (ownerView == null)
+            {
+                ownerView = FindBattleUnitViewWithSkill(change.TargetId, change.DisplaySkillId);
+            }
+
+            if (ownerView == null)
+            {
+                ownerView = FindBattleUnitViewWithSkill(change.DisplaySkillId);
+            }
+
+            if (ownerView == null && !string.IsNullOrWhiteSpace(change.TargetId))
+            {
+                battleUnitViews.TryGetValue(change.TargetId, out ownerView);
+            }
+
+            ShowTriggeredSkillIcon(ownerView, change.DisplaySkillId);
+        }
+
+        private BattleUnitView FindBattleUnitViewWithSkill(string unitId, string skillId)
+        {
+            if (string.IsNullOrWhiteSpace(unitId)
+                || string.IsNullOrWhiteSpace(skillId)
+                || !battleUnitViews.TryGetValue(unitId, out var view)
+                || view == null)
+            {
+                return null;
+            }
+
+            var character = FindBattleUnit(view.UnitId, view.Side);
+            if (character == null || character.SkillIds == null)
+            {
+                return null;
+            }
+
+            for (var i = 0; i < character.SkillIds.Length; i++)
+            {
+                if (string.Equals(character.SkillIds[i], skillId, StringComparison.Ordinal))
+                {
+                    return view;
+                }
+            }
+
+            return null;
+        }
+
+        private BattleUnitView FindBattleUnitViewWithSkill(string skillId)
+        {
+            if (string.IsNullOrWhiteSpace(skillId))
+            {
+                return null;
+            }
+
+            foreach (var pair in battleUnitViews)
+            {
+                var view = pair.Value;
+                if (view == null)
+                {
+                    continue;
+                }
+
+                var character = FindBattleUnit(view.UnitId, view.Side);
+                if (character == null || character.SkillIds == null)
+                {
+                    continue;
+                }
+
+                for (var i = 0; i < character.SkillIds.Length; i++)
+                {
+                    if (string.Equals(character.SkillIds[i], skillId, StringComparison.Ordinal))
+                    {
+                        return view;
+                    }
+                }
+            }
+
+            return null;
         }
 
         private BattleUnitView FindPrimaryTargetView(BattleActionLog log)
@@ -1511,7 +1662,7 @@ namespace SuperTower.Runtime.UI
             return 1f + t * t * ((overshoot + 1f) * t + overshoot);
         }
 
-        private void ApplyHpChange(BattleTargetChangeLog change, string actionType, string actorId, int floatingSlot, bool isEndingAction = false, bool suppressDefaultHitFeedback = false)
+        private void ApplyHpChange(BattleTargetChangeLog change, string actionType, string actorId, string actionSkillId, int floatingSlot, bool isEndingAction = false, bool suppressDefaultHitFeedback = false)
         {
             battleCurrentHpByUnitId[change.TargetId] = change.AfterHp;
             if (!battleUnitViews.TryGetValue(change.TargetId, out var view))
@@ -1537,6 +1688,7 @@ namespace SuperTower.Runtime.UI
                 view.HpText.text = change.AfterHp + "/" + change.MaxHp;
             }
             UpdateBattleStatusIcons(view, change);
+            ShowTriggeredChangeSkillIcon(change, actorId, actionSkillId);
             var floatingValue = ResolveTargetFloatingValue(change);
             var hasValue = floatingValue > 0;
             var isHeal = actionType == "Heal" && (hasValue || change.DisplayKind == "Heal") || change.AfterHp > change.BeforeHp;

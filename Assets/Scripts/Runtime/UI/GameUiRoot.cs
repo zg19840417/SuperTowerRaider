@@ -9006,6 +9006,7 @@ namespace SuperTower.Runtime.UI
             public RectTransform StatusBar;
             public RectTransform ExternalBarRoot;
             public readonly List<BattleStatusIcon> StatusIcons = new List<BattleStatusIcon>();
+            public RectTransform HpBarRoot;
             public RectTransform Fill;
             public RectTransform DelayFill;
             public RectTransform ActionGaugeFill;
@@ -9018,6 +9019,7 @@ namespace SuperTower.Runtime.UI
         private sealed class PlaneBattleBarRefs
         {
             public RectTransform Root;
+            public RectTransform HpBarRoot;
             public RectTransform Fill;
             public RectTransform DelayFill;
             public RectTransform ActionGaugeFill;

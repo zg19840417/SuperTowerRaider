@@ -1310,6 +1310,7 @@ namespace SuperTower.Runtime.UI
             return new PlaneBattleBarRefs
             {
                 Root = segment,
+                HpBarRoot = hpBack,
                 Fill = fill,
                 DelayFill = delayFill,
                 ActionGaugeFill = gaugeFill,
@@ -1408,9 +1409,11 @@ namespace SuperTower.Runtime.UI
             RectTransform fill;
             RectTransform delayFill;
             RectTransform actionGaugeFill;
+            RectTransform hpBarRoot;
             Text hpText;
             if (externalBars != null)
             {
+                hpBarRoot = externalBars.HpBarRoot;
                 fill = externalBars.Fill;
                 delayFill = externalBars.DelayFill;
                 actionGaugeFill = externalBars.ActionGaugeFill;
@@ -1419,11 +1422,12 @@ namespace SuperTower.Runtime.UI
             else if (showOverheadBars)
             {
                 BuildBattleOverheadBounds(overhead);
-                BuildPlaneHpBars(overhead, unit, out fill, out delayFill, out hpText, out actionGaugeFill);
+                BuildPlaneHpBars(overhead, unit, out fill, out delayFill, out hpText, out actionGaugeFill, out hpBarRoot);
                 BuildPlaneLevelBadge(overhead, unit, 0.36f, 0.21f, 42f, 18);
             }
             else
             {
+                hpBarRoot = null;
                 fill = null;
                 delayFill = null;
                 actionGaugeFill = null;
@@ -1446,6 +1450,7 @@ namespace SuperTower.Runtime.UI
                 MotionFollowerRoot = externalBars == null ? root : null,
                 StatusBar = statusBar,
                 ExternalBarRoot = externalBars == null ? null : externalBars.Root,
+                HpBarRoot = hpBarRoot,
                 Fill = fill,
                 DelayFill = delayFill,
                 ActionGaugeFill = actionGaugeFill,
@@ -1958,9 +1963,11 @@ namespace SuperTower.Runtime.UI
             out RectTransform fill,
             out RectTransform delayFill,
             out Text hpText,
-            out RectTransform actionGaugeFill)
+            out RectTransform actionGaugeFill,
+            out RectTransform hpBarRoot)
         {
             var hpBack = CreatePanel(parent, "PlaneHpBack", new Color(0.035f, 0.025f, 0.018f, 0.92f));
+            hpBarRoot = hpBack;
             hpBack.GetComponent<Image>().raycastTarget = false;
             hpBack.anchorMin = new Vector2(0.30f, 0.35f);
             hpBack.anchorMax = new Vector2(0.96f, 0.53f);
