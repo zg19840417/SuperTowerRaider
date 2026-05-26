@@ -108,36 +108,51 @@ namespace SuperTower.Runtime.UI
         private void BuildChapterWorldMapTaskPanel(RectTransform parent, ChapterOverview overview)
         {
             var panel = CreatePanel(parent, "ChapterWorldMapTaskPanel", new Color(0.045f, 0.034f, 0.021f, 0.90f));
-            panel.anchorMin = new Vector2(0.03f, 0.03f);
-            panel.anchorMax = new Vector2(0.97f, 0.24f);
+            panel.anchorMin = new Vector2(0.50f, 0.04f);
+            panel.anchorMax = new Vector2(0.97f, 0.25f);
             panel.offsetMin = Vector2.zero;
             panel.offsetMax = Vector2.zero;
             ApplyBattleCardShape(panel, new Color(0.045f, 0.034f, 0.021f, 0.90f));
 
             var layout = panel.gameObject.AddComponent<VerticalLayoutGroup>();
-            layout.padding = new RectOffset(18, 18, 10, 10);
-            layout.spacing = 6f;
+            layout.padding = new RectOffset(16, 16, 10, 10);
+            layout.spacing = 4f;
             layout.childControlWidth = true;
             layout.childControlHeight = false;
             layout.childForceExpandWidth = true;
 
-            var active = FindChapterTaskView(overview, ChapterService.StatusActive) ?? FindChapterTaskView(overview, ChapterService.StatusAvailable) ?? FindChapterTaskView(overview, ChapterService.StatusCompleted);
+            var active = FindChapterTaskView(overview, ChapterService.StatusActive);
             if (active == null || active.Record == null)
             {
                 return;
             }
 
-            var status = Tr(ResolveChapterTaskStatusTextId(active.Status));
-            var title = AddCompactText(panel, status + "  " + runtime.Language.Get(active.Record.TitleTextId), 28, FontStyle.Bold, AccentColor, TextAnchor.MiddleLeft);
-            SetLayout(title.rectTransform, -1f, 42f, 1f, 0f);
-            title.horizontalOverflow = HorizontalWrapMode.Wrap;
+            var title = AddCompactText(panel, runtime.Language.Get(active.Record.TitleTextId) + "  " + FormatChapterTaskProgress(active), 25, FontStyle.Bold, AccentColor, TextAnchor.MiddleLeft);
+            SetLayout(title.rectTransform, -1f, 34f, 1f, 0f);
+            title.horizontalOverflow = HorizontalWrapMode.Overflow;
+            title.verticalOverflow = VerticalWrapMode.Truncate;
+            title.resizeTextForBestFit = true;
+            title.resizeTextMinSize = 18;
+            title.resizeTextMaxSize = 25;
             AddTextOutline(title);
 
-            var desc = AddCompactText(panel, runtime.Language.Get(active.Record.DescTextId), 24, FontStyle.Bold, TextColor, TextAnchor.UpperLeft);
-            SetLayout(desc.rectTransform, -1f, 76f, 1f, 0f);
+            var desc = AddCompactText(panel, runtime.Language.Get(active.Record.DescTextId), 21, FontStyle.Bold, TextColor, TextAnchor.UpperLeft);
+            SetLayout(desc.rectTransform, -1f, 62f, 1f, 0f);
             desc.horizontalOverflow = HorizontalWrapMode.Wrap;
             desc.verticalOverflow = VerticalWrapMode.Truncate;
             AddTextOutline(desc);
+        }
+
+        private static string FormatChapterTaskProgress(ChapterTaskView task)
+        {
+            if (task == null || task.Record == null)
+            {
+                return string.Empty;
+            }
+
+            var target = Math.Max(1, task.Record.TargetCount);
+            var current = Math.Max(0, Math.Min(target, task.CurrentCount));
+            return current + "/" + target;
         }
 
         private void BuildChapterWorldMapNode(RectTransform parent, ChapterNodeView view)
