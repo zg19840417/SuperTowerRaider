@@ -4,7 +4,7 @@
     "NameTextId": "TXT_CHAPTER_FOREST_01_NAME",
     "DescTextId": "TXT_CHAPTER_FOREST_01_DESC",
     "LevelMin": 1,
-    "LevelMax": 12,
+    "LevelMax": 9,
     "UnlockType": "Default",
     "UnlockChapterId": "",
     "UnlockTaskId": "",

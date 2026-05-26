@@ -5,7 +5,7 @@
     "FamilyId": "hellhound",
     "Weight": 80,
     "MinLevel": 1,
-    "MaxLevel": 12,
+    "MaxLevel": 9,
     "MinCount": 1,
     "MaxCount": 3,
     "RowPreference": "Front"
@@ -16,7 +16,7 @@
     "FamilyId": "hellhound",
     "Weight": 50,
     "MinLevel": 1,
-    "MaxLevel": 12,
+    "MaxLevel": 9,
     "MinCount": 1,
     "MaxCount": 3,
     "RowPreference": "Front"
@@ -27,7 +27,7 @@
     "FamilyId": "warbear",
     "Weight": 15,
     "MinLevel": 1,
-    "MaxLevel": 12,
+    "MaxLevel": 9,
     "MinCount": 1,
     "MaxCount": 3,
     "RowPreference": "Front"
@@ -38,7 +38,7 @@
     "FamilyId": "warbear",
     "Weight": 80,
     "MinLevel": 1,
-    "MaxLevel": 12,
+    "MaxLevel": 9,
     "MinCount": 1,
     "MaxCount": 3,
     "RowPreference": "Front"
@@ -49,7 +49,7 @@
     "FamilyId": "warbear",
     "Weight": 50,
     "MinLevel": 1,
-    "MaxLevel": 12,
+    "MaxLevel": 9,
     "MinCount": 1,
     "MaxCount": 3,
     "RowPreference": "Front"
@@ -60,7 +60,7 @@
     "FamilyId": "pixie",
     "Weight": 15,
     "MinLevel": 1,
-    "MaxLevel": 12,
+    "MaxLevel": 9,
     "MinCount": 1,
     "MaxCount": 3,
     "RowPreference": "Back"
@@ -71,7 +71,7 @@
     "FamilyId": "howl",
     "Weight": 80,
     "MinLevel": 1,
-    "MaxLevel": 12,
+    "MaxLevel": 9,
     "MinCount": 1,
     "MaxCount": 3,
     "RowPreference": "Back"
@@ -82,7 +82,7 @@
     "FamilyId": "howl",
     "Weight": 50,
     "MinLevel": 1,
-    "MaxLevel": 12,
+    "MaxLevel": 9,
     "MinCount": 1,
     "MaxCount": 3,
     "RowPreference": "Back"
@@ -93,7 +93,7 @@
     "FamilyId": "fairy",
     "Weight": 15,
     "MinLevel": 1,
-    "MaxLevel": 12,
+    "MaxLevel": 9,
     "MinCount": 1,
     "MaxCount": 3,
     "RowPreference": "Back"
@@ -104,7 +104,7 @@
     "FamilyId": "imp",
     "Weight": 80,
     "MinLevel": 1,
-    "MaxLevel": 12,
+    "MaxLevel": 9,
     "MinCount": 1,
     "MaxCount": 3,
     "RowPreference": "Back"
@@ -115,7 +115,7 @@
     "FamilyId": "imp",
     "Weight": 50,
     "MinLevel": 1,
-    "MaxLevel": 12,
+    "MaxLevel": 9,
     "MinCount": 1,
     "MaxCount": 3,
     "RowPreference": "Back"
@@ -126,7 +126,7 @@
     "FamilyId": "hellhound",
     "Weight": 15,
     "MinLevel": 1,
-    "MaxLevel": 12,
+    "MaxLevel": 9,
     "MinCount": 1,
     "MaxCount": 3,
     "RowPreference": "Front"
@@ -137,7 +137,7 @@
     "FamilyId": "vagabond",
     "Weight": 80,
     "MinLevel": 1,
-    "MaxLevel": 12,
+    "MaxLevel": 9,
     "MinCount": 1,
     "MaxCount": 3,
     "RowPreference": "Front"
@@ -148,7 +148,7 @@
     "FamilyId": "vagabond",
     "Weight": 50,
     "MinLevel": 1,
-    "MaxLevel": 12,
+    "MaxLevel": 9,
     "MinCount": 1,
     "MaxCount": 3,
     "RowPreference": "Front"
@@ -159,7 +159,7 @@
     "FamilyId": "warbear",
     "Weight": 15,
     "MinLevel": 1,
-    "MaxLevel": 12,
+    "MaxLevel": 9,
     "MinCount": 1,
     "MaxCount": 3,
     "RowPreference": "Front"
@@ -170,7 +170,7 @@
     "FamilyId": "pixie",
     "Weight": 80,
     "MinLevel": 1,
-    "MaxLevel": 12,
+    "MaxLevel": 9,
     "MinCount": 1,
     "MaxCount": 3,
     "RowPreference": "Back"
@@ -181,7 +181,7 @@
     "FamilyId": "fairy",
     "Weight": 50,
     "MinLevel": 1,
-    "MaxLevel": 12,
+    "MaxLevel": 9,
     "MinCount": 1,
     "MaxCount": 3,
     "RowPreference": "Back"
@@ -192,7 +192,7 @@
     "FamilyId": "howl",
     "Weight": 15,
     "MinLevel": 1,
-    "MaxLevel": 12,
+    "MaxLevel": 9,
     "MinCount": 1,
     "MaxCount": 3,
     "RowPreference": "Back"
@@ -203,7 +203,7 @@
     "FamilyId": "hellhound",
     "Weight": 35,
     "MinLevel": 1,
-    "MaxLevel": 12,
+    "MaxLevel": 9,
     "MinCount": 1,
     "MaxCount": 3,
     "RowPreference": "Front"
@@ -214,7 +214,7 @@
     "FamilyId": "warbear",
     "Weight": 35,
     "MinLevel": 1,
-    "MaxLevel": 12,
+    "MaxLevel": 9,
     "MinCount": 1,
     "MaxCount": 3,
     "RowPreference": "Front"
@@ -225,7 +225,7 @@
     "FamilyId": "imp",
     "Weight": 25,
     "MinLevel": 1,
-    "MaxLevel": 12,
+    "MaxLevel": 9,
     "MinCount": 1,
     "MaxCount": 3,
     "RowPreference": "Back"

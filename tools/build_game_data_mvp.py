@@ -7926,7 +7926,7 @@ def main():
     ]
     text_rows.extend(chapter_texts)
 
-    sheets["ChapterDefinition"].append(["chapter_forest_01", "TXT_CHAPTER_FOREST_01_NAME", "TXT_CHAPTER_FOREST_01_DESC", 1, 12, "Default", "", "", "node_forest_village", "Forest", "worldmap_chapter_forest_01", 1, "true", "第一章森林目标口径样例；旧自动塔迁移前仅作为数据骨架"])
+    sheets["ChapterDefinition"].append(["chapter_forest_01", "TXT_CHAPTER_FOREST_01_NAME", "TXT_CHAPTER_FOREST_01_DESC", 1, 9, "Default", "", "", "node_forest_village", "Forest", "worldmap_chapter_forest_01", 1, "true", "第一章森林目标口径样例；章节等级段为1-9"])
     sheets["ChapterTask"].extend([
         ["task_forest_report", "chapter_forest_01", "TXT_TASK_FOREST_REPORT_TITLE", "TXT_TASK_FOREST_REPORT_DESC", "Main", "Auto", "VisitNode", "node_forest_village", 1, "", "task_forest_hellhound", "", 1, "true", "章节起始任务：查看村庄目标"],
         ["task_forest_hellhound", "chapter_forest_01", "TXT_TASK_FOREST_HELLHOUND_TITLE", "TXT_TASK_FOREST_HELLHOUND_DESC", "Main", "AfterTask", "ClearWildBoss", "wild_forest_hellhound_weapon", 1, "", "task_forest_mine", "task_forest_report", 2, "true", "引导玩家点击固定刷怪点并获得部位差异掉落"],
@@ -7951,7 +7951,7 @@ def main():
         ("wild_forest_howl_pants", "TXT_WILD_FOREST_HOWL_NAME", "TXT_WILD_FOREST_HOWL_DESC", 4, 6, 3, "howl", "fairy,garuda", "chapter_forest_howl_pool", "chapter_forest_howl_boss", "drop_chapter_forest_wild_pants", "裤子"),
         ("wild_forest_imp_shoes", "TXT_WILD_FOREST_IMP_NAME", "TXT_WILD_FOREST_IMP_DESC", 5, 7, 4, "imp", "hellhound,pixie", "chapter_forest_imp_pool", "chapter_forest_imp_boss", "drop_chapter_forest_wild_shoes", "鞋子"),
         ("wild_forest_vagabond_hands", "TXT_WILD_FOREST_VAGABOND_NAME", "TXT_WILD_FOREST_VAGABOND_DESC", 7, 9, 5, "vagabond", "warbear,hellhound", "chapter_forest_vagabond_pool", "chapter_forest_vagabond_boss", "drop_chapter_forest_wild_hands", "手部"),
-        ("wild_forest_pixie_accessory", "TXT_WILD_FOREST_PIXIE_NAME", "TXT_WILD_FOREST_PIXIE_DESC", 9, 11, 6, "pixie,fairy", "howl,garuda", "chapter_forest_pixie_pool", "chapter_forest_pixie_boss", "drop_chapter_forest_wild_accessory", "装饰"),
+        ("wild_forest_pixie_accessory", "TXT_WILD_FOREST_PIXIE_NAME", "TXT_WILD_FOREST_PIXIE_DESC", 8, 9, 6, "pixie,fairy", "howl,garuda", "chapter_forest_pixie_pool", "chapter_forest_pixie_boss", "drop_chapter_forest_wild_accessory", "装饰"),
     ]:
         sheets["ChapterWildNode"].append([wild_id, "chapter_forest_01", name_text, desc_text, level_min, level_max, slot, primary, ambient, f"stage_set_{wild_id}", pool_id, boss_group_id, drop_table_id, 1.0, "GREEN,BLUE", "true", f"第一章{slot_name}偏向野外点；怪物等级参考推荐等级区间"])
 
@@ -7978,9 +7978,9 @@ def main():
         ("chapter_forest_mine_pool", "char_sw_fire_warbear", "warbear", 35, "Front"),
         ("chapter_forest_mine_pool", "char_sw_wind_imp", "imp", 25, "Back"),
     ]:
-        sheets["ChapterWildEnemyPool"].append([pool_id, character_model_id, family_id, weight, 1, 12, 1, 3, row_preference, "章节野外/副本敌人候选；第一版先用现有可战斗模型"])
+        sheets["ChapterWildEnemyPool"].append([pool_id, character_model_id, family_id, weight, 1, 9, 1, 3, row_preference, "章节野外/副本敌人候选；等级不超过第一章1-9段"])
 
-    sheets["ChapterDungeon"].append(["dungeon_forest_old_mine", "chapter_forest_01", "TXT_DUNGEON_FOREST_MINE_NAME", "TXT_DUNGEON_FOREST_MINE_DESC", 8, 12, 10, 0, 3, "event_forest_mine_boss", "drop_chapter_forest_mine_first", "drop_chapter_forest_mine_repeat", "true", "true", "第一章手动副本样例；首通免费，重复和扫荡消耗食物"])
+    sheets["ChapterDungeon"].append(["dungeon_forest_old_mine", "chapter_forest_01", "TXT_DUNGEON_FOREST_MINE_NAME", "TXT_DUNGEON_FOREST_MINE_DESC", 8, 9, 10, 0, 3, "event_forest_mine_boss", "drop_chapter_forest_mine_first", "drop_chapter_forest_mine_repeat", "true", "true", "第一章手动副本样例；首通免费，重复和扫荡消耗食物"])
     sheets["ChapterDungeonEvent"].extend([
         ["event_forest_mine_scout", "dungeon_forest_old_mine", "Story", "TXT_DUNGEON_EVENT_MINE_SCOUT_TITLE", "TXT_DUNGEON_EVENT_MINE_SCOUT_DESC", "choice_forest_mine_default", "", "", 1, "", 40, "true", "推进进度的非战斗事件"],
         ["event_forest_mine_monster", "dungeon_forest_old_mine", "Battle", "TXT_DUNGEON_EVENT_MINE_MONSTER_TITLE", "TXT_DUNGEON_EVENT_MINE_MONSTER_DESC", "choice_forest_mine_default", "chapter_forest_mine_pool", "", 1, "drop_chapter_forest_mine_event", 60, "true", "普通战斗事件"],

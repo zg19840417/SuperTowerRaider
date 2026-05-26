@@ -5,7 +5,7 @@
     "NameTextId": "TXT_DUNGEON_FOREST_MINE_NAME",
     "DescTextId": "TXT_DUNGEON_FOREST_MINE_DESC",
     "RecommendedLevelMin": 8,
-    "RecommendedLevelMax": 12,
+    "RecommendedLevelMax": 9,
     "FoodCost": 10,
     "FirstClearFoodCost": 0,
     "ProgressRequired": 3,
