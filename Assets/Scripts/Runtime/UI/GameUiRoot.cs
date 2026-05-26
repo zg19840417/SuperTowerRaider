@@ -193,8 +193,8 @@ namespace SuperTower.Runtime.UI
         private static readonly Color RoleNotebookBoardBaseColor = new Color(0.58f, 0.42f, 0.21f, 0.88f);
         private static readonly Color RoleNotebookPaperBaseColor = new Color(0.74f, 0.59f, 0.36f, 0.96f);
         private static readonly Color TransparentColor = new Color(0f, 0f, 0f, 0f);
-        private static readonly Color HudTrayColor = new Color(0.31f, 0.215f, 0.115f, 0.58f);
-        private static readonly Color NavTrayColor = new Color(0.29f, 0.195f, 0.095f, 0.54f);
+        private static readonly Color HudTrayColor = new Color(0.40f, 0.285f, 0.145f, 0.62f);
+        private static readonly Color NavTrayColor = new Color(0.35f, 0.245f, 0.125f, 0.50f);
         private static readonly Color AccentColor = new Color(0.95f, 0.72f, 0.30f, 1f);
         private static readonly Color MainSectionBorderColor = new Color(0.78f, 0.58f, 0.28f, 0.68f);
         private static readonly Color MainSectionInnerBorderColor = new Color(0.36f, 0.255f, 0.14f, 0.44f);
@@ -227,20 +227,20 @@ namespace SuperTower.Runtime.UI
         private const float BattleBaseAnimationSpeed = 1.3f;
         private const int FamilyBattleChatterLineCount = 6;
         private const float TowerTravelSeconds = 1.5f;
-        private const float BottomNavHeight = 112f;
-        private const float TopStatusHeight = 90f;
+        private const float BottomNavHeight = 98f;
+        private const float TopStatusHeight = 78f;
         private const float TopStatusLeftWidth = 0f;
         private const float TopStatusRightWidth = 0f;
         private const float TopStatusContentHeight = TopStatusHeight - 12f;
         private const float TopStatusUnlockButtonWidth = 140f;
-        private const float TopStatusSettingsButtonSize = 64f;
+        private const float TopStatusSettingsButtonSize = 56f;
         private const float TopStatusButtonSpacing = 8f;
         private const float TopStatusResourceSpacing = 14f;
         private const float TopStatusDiamondWidth = 152f;
         private const float TopStatusGoldWidth = 152f;
         private const float TopStatusReputationWidth = 124f;
         private const float TopStatusFoodWidth = 142f;
-        private const float TopStatusResourceIconSize = 32f;
+        private const float TopStatusResourceIconSize = 28f;
         private const float ShellHorizontalInset = 10f;
         private const float ShellVerticalInset = 24f;
         private const float BattleCardHpBarHeight = 34f;
@@ -1920,9 +1920,9 @@ namespace SuperTower.Runtime.UI
 
             var safe = CreatePanel(root, "SafeArea", BackgroundColor);
             Stretch(safe);
-            SetOffset(safe, ShellHorizontalInset, ShellVerticalInset + BottomNavHeight + 8f, -ShellHorizontalInset, -ShellVerticalInset);
+            SetOffset(safe, ShellHorizontalInset, ShellVerticalInset + BottomNavHeight + 6f, -ShellHorizontalInset, -ShellVerticalInset);
             var safeLayout = safe.gameObject.AddComponent<VerticalLayoutGroup>();
-            safeLayout.spacing = 4f;
+            safeLayout.spacing = 2f;
             safeLayout.padding = new RectOffset(0, 0, 0, 0);
             safeLayout.childControlWidth = true;
             safeLayout.childControlHeight = true;
@@ -1933,11 +1933,11 @@ namespace SuperTower.Runtime.UI
             SetLayout(statusRoot, -1f, TopStatusHeight, 1f, 0f);
             BuildStatusBar(statusRoot);
 
-            contentRoot = CreatePanel(safe, "Content", PanelColor);
+            contentRoot = CreatePanel(safe, "Content", new Color(0.22f, 0.155f, 0.082f, 0.48f));
             SetLayout(contentRoot, -1f, -1f, 1f, 1f);
             var contentLayout = contentRoot.gameObject.AddComponent<VerticalLayoutGroup>();
-            contentLayout.padding = new RectOffset(4, 4, 4, 4);
-            contentLayout.spacing = 4f;
+            contentLayout.padding = new RectOffset(2, 2, 2, 2);
+            contentLayout.spacing = 2f;
             contentLayout.childControlHeight = true;
             contentLayout.childControlWidth = true;
             contentLayout.childForceExpandWidth = true;
@@ -1950,7 +1950,7 @@ namespace SuperTower.Runtime.UI
             navRoot.offsetMin = new Vector2(ShellHorizontalInset, ShellVerticalInset);
             navRoot.offsetMax = new Vector2(-ShellHorizontalInset, ShellVerticalInset + BottomNavHeight);
             var navLayout = navRoot.gameObject.AddComponent<HorizontalLayoutGroup>();
-            navLayout.padding = new RectOffset(14, 14, 8, 12);
+            navLayout.padding = new RectOffset(14, 14, 7, 10);
             navLayout.spacing = 8f;
             navLayout.childControlHeight = true;
             navLayout.childControlWidth = true;
@@ -1981,7 +1981,7 @@ namespace SuperTower.Runtime.UI
         private void BuildStatusBar(RectTransform parent)
         {
             var layout = parent.gameObject.AddComponent<HorizontalLayoutGroup>();
-            layout.padding = new RectOffset(10, 10, 5, 5);
+            layout.padding = new RectOffset(10, 76, 4, 4);
             layout.spacing = 0f;
             layout.childControlHeight = true;
             layout.childControlWidth = true;
@@ -2024,15 +2024,15 @@ namespace SuperTower.Runtime.UI
 
         private Text BuildStatusResource(RectTransform parent, string iconKey, float groupWidth, float textWidth)
         {
-            var group = CreatePanel(parent, iconKey + "Resource", new Color(0.16f, 0.105f, 0.055f, 0.28f));
+            var group = CreatePanel(parent, iconKey + "Resource", new Color(0.72f, 0.52f, 0.26f, 0.18f));
             var groupImage = group.GetComponent<Image>();
             groupImage.sprite = GetBattleCardShapeSprite();
             groupImage.type = Image.Type.Sliced;
             groupImage.raycastTarget = false;
-            SetLayout(group, groupWidth, 52f, 0f, 0f);
+            SetLayout(group, groupWidth, 46f, 0f, 0f);
             var layout = group.gameObject.AddComponent<HorizontalLayoutGroup>();
             layout.padding = new RectOffset(8, 8, 0, 0);
-            layout.spacing = 7f;
+            layout.spacing = 6f;
             layout.childAlignment = TextAnchor.MiddleCenter;
             layout.childControlWidth = true;
             layout.childControlHeight = true;
@@ -2046,7 +2046,7 @@ namespace SuperTower.Runtime.UI
             text.resizeTextForBestFit = true;
             text.resizeTextMinSize = UiFontSizeCompactMin;
             text.resizeTextMaxSize = 30;
-            SetLayout(text.rectTransform, textWidth, 46f, 0f, 0f);
+            SetLayout(text.rectTransform, textWidth, 42f, 0f, 0f);
             return text;
         }
 
@@ -3863,13 +3863,13 @@ namespace SuperTower.Runtime.UI
             AddButtonClick(button, onClick);
 
             var layout = buttonObject.AddComponent<VerticalLayoutGroup>();
-            layout.padding = new RectOffset(6, 6, 7, 12);
-            layout.spacing = 2f;
+            layout.padding = new RectOffset(6, 6, 6, 9);
+            layout.spacing = 1f;
             layout.childAlignment = TextAnchor.MiddleCenter;
             layout.childControlWidth = true;
             layout.childControlHeight = false;
 
-            var icon = AddIconImage(buttonRect, iconKey, 44f, 44f);
+            var icon = AddIconImage(buttonRect, iconKey, 38f, 38f);
             if (icon != null)
             {
                 icon.preserveAspect = true;
@@ -3894,8 +3894,8 @@ namespace SuperTower.Runtime.UI
             light.anchorMin = new Vector2(0.18f, 0f);
             light.anchorMax = new Vector2(0.82f, 0f);
             light.pivot = new Vector2(0.5f, 0f);
-            light.anchoredPosition = new Vector2(0f, 8f);
-            light.sizeDelta = new Vector2(0f, 8f);
+            light.anchoredPosition = new Vector2(0f, 7f);
+            light.sizeDelta = new Vector2(0f, 6f);
             var layout = light.gameObject.AddComponent<LayoutElement>();
             layout.ignoreLayout = true;
 

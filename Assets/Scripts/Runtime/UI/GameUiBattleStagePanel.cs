@@ -15,12 +15,12 @@ namespace SuperTower.Runtime.UI
     {
         private void BuildBattleModule(RectTransform parent, TowerStageRecord stage)
         {
-            var module = CreatePanel(parent, "BattleModule", PanelColor);
+            var module = CreatePanel(parent, "BattleModule", new Color(0.24f, 0.17f, 0.09f, 0.52f));
             SetLayout(module, -1f, 0f, 1f, 1f);
             Stretch(module);
             module.gameObject.AddComponent<Mask>().showMaskGraphic = true;
             var layout = module.gameObject.AddComponent<VerticalLayoutGroup>();
-            layout.padding = new RectOffset(4, 4, 0, 0);
+            layout.padding = new RectOffset(2, 2, 0, 0);
             layout.spacing = 0f;
             layout.childControlWidth = true;
             layout.childControlHeight = true;
@@ -33,7 +33,7 @@ namespace SuperTower.Runtime.UI
         {
             battleStatsPanel = null;
             battleCharacterDetailPanel = null;
-            var stagePanel = CreatePanel(parent, "BattleStage", PanelColor);
+            var stagePanel = CreatePanel(parent, "BattleStage", new Color(0.24f, 0.17f, 0.09f, 0.46f));
             SetLayout(stagePanel, -1f, -1f, 1f, 1f);
             var layout = stagePanel.gameObject.AddComponent<VerticalLayoutGroup>();
             layout.padding = new RectOffset(0, 0, 0, 0);
@@ -76,7 +76,7 @@ namespace SuperTower.Runtime.UI
 
         private void BuildBattleStageFooterShade(RectTransform parent)
         {
-            var shade = CreatePanel(parent, "BattleStageFooterShade", new Color(0.070f, 0.045f, 0.024f, 0.48f));
+            var shade = CreatePanel(parent, "BattleStageFooterShade", new Color(0.070f, 0.045f, 0.024f, 0.34f));
             shade.GetComponent<Image>().raycastTarget = false;
             shade.anchorMin = new Vector2(0f, 0f);
             shade.anchorMax = new Vector2(1f, 0.105f);
@@ -91,7 +91,7 @@ namespace SuperTower.Runtime.UI
             trim.anchorMax = new Vector2(1f, 1f);
             trim.pivot = new Vector2(0.5f, 1f);
             trim.anchoredPosition = Vector2.zero;
-            trim.sizeDelta = new Vector2(0f, 3f);
+            trim.sizeDelta = new Vector2(0f, 2f);
         }
 
         private void UpdateNextTowerStageHintTimer()

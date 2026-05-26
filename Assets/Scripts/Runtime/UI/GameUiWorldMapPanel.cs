@@ -18,7 +18,7 @@ namespace SuperTower.Runtime.UI
 
         private void BuildWorldMapModule(RectTransform parent, TowerStageRecord stage)
         {
-            var module = CreatePanel(parent, "WorldMapModule", new Color(0.15f, 0.11f, 0.065f, 1f));
+            var module = CreatePanel(parent, "WorldMapModule", new Color(0.20f, 0.145f, 0.080f, 0.68f));
             SetLayout(module, -1f, 0f, 1f, 1f);
             Stretch(module);
             module.gameObject.AddComponent<Mask>().showMaskGraphic = true;
@@ -74,12 +74,12 @@ namespace SuperTower.Runtime.UI
 
         private void BuildChapterWorldMapHeader(RectTransform parent, ChapterOverview overview)
         {
-            var header = CreatePanel(parent, "ChapterWorldMapHeader", new Color(0.045f, 0.034f, 0.021f, 0.88f));
+            var header = CreatePanel(parent, "ChapterWorldMapHeader", new Color(0.12f, 0.075f, 0.038f, 0.78f));
             header.anchorMin = new Vector2(0.03f, 0.88f);
             header.anchorMax = new Vector2(0.35f, 0.97f);
             header.offsetMin = Vector2.zero;
             header.offsetMax = Vector2.zero;
-            ApplyBattleCardShape(header, new Color(0.045f, 0.034f, 0.021f, 0.88f));
+            ApplyBattleCardShape(header, new Color(0.12f, 0.075f, 0.038f, 0.78f));
 
             var layout = header.gameObject.AddComponent<HorizontalLayoutGroup>();
             layout.padding = new RectOffset(14, 14, 5, 5);
@@ -107,16 +107,16 @@ namespace SuperTower.Runtime.UI
 
         private void BuildChapterWorldMapTaskPanel(RectTransform parent, ChapterOverview overview)
         {
-            var panel = CreatePanel(parent, "ChapterWorldMapTaskPanel", new Color(0.045f, 0.034f, 0.021f, 0.90f));
-            panel.anchorMin = new Vector2(0.44f, 0.04f);
-            panel.anchorMax = new Vector2(0.97f, 0.25f);
+            var panel = CreatePanel(parent, "ChapterWorldMapTaskPanel", new Color(0.13f, 0.080f, 0.040f, 0.80f));
+            panel.anchorMin = new Vector2(0.50f, 0.05f);
+            panel.anchorMax = new Vector2(0.96f, 0.23f);
             panel.offsetMin = Vector2.zero;
             panel.offsetMax = Vector2.zero;
-            ApplyBattleCardShape(panel, new Color(0.045f, 0.034f, 0.021f, 0.90f));
+            ApplyBattleCardShape(panel, new Color(0.13f, 0.080f, 0.040f, 0.80f));
 
             var layout = panel.gameObject.AddComponent<VerticalLayoutGroup>();
-            layout.padding = new RectOffset(16, 16, 10, 10);
-            layout.spacing = 4f;
+            layout.padding = new RectOffset(16, 16, 8, 8);
+            layout.spacing = 2f;
             layout.childControlWidth = true;
             layout.childControlHeight = false;
             layout.childForceExpandWidth = true;
@@ -128,13 +128,13 @@ namespace SuperTower.Runtime.UI
             }
 
             var title = AddCompactText(panel, runtime.Language.Get(active.Record.TitleTextId), 28, FontStyle.Bold, AccentColor, TextAnchor.MiddleLeft);
-            SetLayout(title.rectTransform, -1f, 38f, 1f, 0f);
+            SetLayout(title.rectTransform, -1f, 36f, 1f, 0f);
             title.horizontalOverflow = HorizontalWrapMode.Wrap;
             title.verticalOverflow = VerticalWrapMode.Truncate;
             AddTextOutline(title);
 
             var progressRow = CreateContainer(panel, "ChapterTaskProgressRow");
-            SetLayout(progressRow, -1f, 54f, 1f, 0f);
+            SetLayout(progressRow, -1f, 48f, 1f, 0f);
             var rowLayout = progressRow.gameObject.AddComponent<HorizontalLayoutGroup>();
             rowLayout.padding = new RectOffset(0, 0, 0, 0);
             rowLayout.spacing = 12f;
@@ -175,43 +175,43 @@ namespace SuperTower.Runtime.UI
             root.anchorMin = ResolveChapterMapAnchor(node);
             root.anchorMax = root.anchorMin;
             root.pivot = new Vector2(0.5f, 0.5f);
-            root.sizeDelta = view.CurrentObjective ? new Vector2(200f, 132f) : new Vector2(176f, 118f);
+            root.sizeDelta = view.CurrentObjective ? new Vector2(212f, 122f) : new Vector2(188f, 108f);
             root.anchoredPosition = Vector2.zero;
 
             var nodeColor = ResolveChapterNodeColor(node, view.Unlocked);
             var body = CreatePanel(root, "Body", nodeColor);
-            body.anchorMin = new Vector2(0.08f, 0.15f);
-            body.anchorMax = new Vector2(0.92f, 0.85f);
+            body.anchorMin = new Vector2(0.07f, 0.18f);
+            body.anchorMax = new Vector2(0.93f, 0.82f);
             body.offsetMin = Vector2.zero;
             body.offsetMax = Vector2.zero;
             ApplyBattleCardShape(body, nodeColor);
             body.GetComponent<Image>().raycastTarget = false;
 
-            var label = AddCompactText(root, view.Unlocked ? runtime.Language.Get(node.NameTextId) : Tr("TXT_UI_CHAPTER_NODE_LOCKED"), 21, FontStyle.Bold, TextColor, TextAnchor.MiddleCenter);
-            label.rectTransform.anchorMin = new Vector2(0.10f, 0.47f);
+            var label = AddCompactText(root, view.Unlocked ? runtime.Language.Get(node.NameTextId) : Tr("TXT_UI_CHAPTER_NODE_LOCKED"), 22, FontStyle.Bold, TextColor, TextAnchor.MiddleCenter);
+            label.rectTransform.anchorMin = new Vector2(0.10f, 0.48f);
             label.rectTransform.anchorMax = new Vector2(0.90f, 0.76f);
             label.rectTransform.offsetMin = Vector2.zero;
             label.rectTransform.offsetMax = Vector2.zero;
             label.horizontalOverflow = HorizontalWrapMode.Overflow;
             label.verticalOverflow = VerticalWrapMode.Truncate;
             label.resizeTextForBestFit = true;
-            label.resizeTextMinSize = 15;
-            label.resizeTextMaxSize = 21;
+            label.resizeTextMinSize = 18;
+            label.resizeTextMaxSize = 22;
             AddTextOutline(label);
 
             var levelText = ResolveChapterNodeLevelText(node, view.Unlocked);
             if (!string.IsNullOrWhiteSpace(levelText))
             {
-                var level = AddCompactText(root, levelText, 16, FontStyle.Bold, AccentColor, TextAnchor.MiddleCenter);
-                level.rectTransform.anchorMin = new Vector2(0.10f, 0.25f);
-                level.rectTransform.anchorMax = new Vector2(0.90f, 0.40f);
+                var level = AddCompactText(root, levelText, 18, FontStyle.Bold, AccentColor, TextAnchor.MiddleCenter);
+                level.rectTransform.anchorMin = new Vector2(0.10f, 0.24f);
+                level.rectTransform.anchorMax = new Vector2(0.90f, 0.42f);
                 level.rectTransform.offsetMin = Vector2.zero;
                 level.rectTransform.offsetMax = Vector2.zero;
                 level.horizontalOverflow = HorizontalWrapMode.Overflow;
                 level.verticalOverflow = VerticalWrapMode.Truncate;
                 level.resizeTextForBestFit = true;
-                level.resizeTextMinSize = 13;
-                level.resizeTextMaxSize = 16;
+                level.resizeTextMinSize = 16;
+                level.resizeTextMaxSize = 18;
                 AddTextOutline(level);
             }
 
@@ -222,7 +222,7 @@ namespace SuperTower.Runtime.UI
 
             if (!view.Unlocked)
             {
-                AddAutoTowerLockedFogLayer(root, "ChapterNodeFog", new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(170f, 96f), new Color(0.72f, 0.77f, 0.74f, 0.70f));
+                AddAutoTowerLockedFogLayer(root, "ChapterNodeFog", new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(160f, 82f), new Color(0.72f, 0.77f, 0.74f, 0.48f));
             }
 
             AddCardButton(root, delegate
@@ -833,27 +833,27 @@ namespace SuperTower.Runtime.UI
         {
             if (!unlocked)
             {
-                return new Color(0.12f, 0.11f, 0.10f, 0.88f);
+                return new Color(0.24f, 0.24f, 0.21f, 0.66f);
             }
 
             if (node.NodeType == "Village")
             {
-                return new Color(0.36f, 0.25f, 0.10f, 0.94f);
+                return new Color(0.40f, 0.275f, 0.115f, 0.88f);
             }
 
             if (node.NodeType == "Dungeon")
             {
-                return new Color(0.22f, 0.12f, 0.26f, 0.94f);
+                return new Color(0.30f, 0.17f, 0.34f, 0.86f);
             }
 
-            return new Color(0.15f, 0.25f, 0.10f, 0.94f);
+            return new Color(0.20f, 0.34f, 0.14f, 0.86f);
         }
 
         private void BuildChapterCurrentObjectiveMarker(RectTransform node)
         {
             var marker = CreatePanel(node, "CurrentObjectiveMarker", AccentColor);
-            marker.anchorMin = new Vector2(0.40f, 0.82f);
-            marker.anchorMax = new Vector2(0.60f, 1.02f);
+            marker.anchorMin = new Vector2(0.42f, 0.82f);
+            marker.anchorMax = new Vector2(0.58f, 0.98f);
             marker.offsetMin = Vector2.zero;
             marker.offsetMax = Vector2.zero;
             marker.GetComponent<Image>().raycastTarget = false;
@@ -861,7 +861,7 @@ namespace SuperTower.Runtime.UI
 
         private void BuildAutoTowerWorldMapFrame(RectTransform parent)
         {
-            var topTrim = CreatePanel(parent, "WorldMapTopTrim", new Color(0.88f, 0.60f, 0.26f, 0.42f));
+            var topTrim = CreatePanel(parent, "WorldMapTopTrim", new Color(0.88f, 0.60f, 0.26f, 0.28f));
             topTrim.anchorMin = new Vector2(0f, 1f);
             topTrim.anchorMax = new Vector2(1f, 1f);
             topTrim.pivot = new Vector2(0.5f, 1f);
@@ -869,7 +869,7 @@ namespace SuperTower.Runtime.UI
             topTrim.sizeDelta = new Vector2(0f, 4f);
             topTrim.GetComponent<Image>().raycastTarget = false;
 
-            var innerShade = CreatePanel(parent, "WorldMapInnerStageShadow", new Color(0.035f, 0.022f, 0.014f, 0.28f));
+            var innerShade = CreatePanel(parent, "WorldMapInnerStageShadow", new Color(0.035f, 0.022f, 0.014f, 0.16f));
             innerShade.anchorMin = new Vector2(0f, 0.92f);
             innerShade.anchorMax = new Vector2(1f, 1f);
             innerShade.offsetMin = Vector2.zero;
@@ -879,22 +879,22 @@ namespace SuperTower.Runtime.UI
 
         private void BuildAutoTowerWorldMapIdleWash(RectTransform parent)
         {
-            var wash = CreatePanel(parent, "WorldMapIdleWash", new Color(0.86f, 0.70f, 0.43f, 0.24f));
+            var wash = CreatePanel(parent, "WorldMapIdleWash", new Color(0.86f, 0.70f, 0.43f, 0.16f));
             Stretch(wash);
             wash.GetComponent<Image>().raycastTarget = false;
 
-            var calmShade = CreatePanel(parent, "WorldMapIdleCalmShade", new Color(0.08f, 0.055f, 0.030f, 0.16f));
+            var calmShade = CreatePanel(parent, "WorldMapIdleCalmShade", new Color(0.08f, 0.055f, 0.030f, 0.08f));
             Stretch(calmShade);
             calmShade.GetComponent<Image>().raycastTarget = false;
 
-            var topShade = CreatePanel(parent, "WorldMapIdleTopShade", new Color(0.06f, 0.04f, 0.025f, 0.18f));
+            var topShade = CreatePanel(parent, "WorldMapIdleTopShade", new Color(0.06f, 0.04f, 0.025f, 0.10f));
             topShade.anchorMin = new Vector2(0f, 0.72f);
             topShade.anchorMax = new Vector2(1f, 1f);
             topShade.offsetMin = Vector2.zero;
             topShade.offsetMax = Vector2.zero;
             topShade.GetComponent<Image>().raycastTarget = false;
 
-            var bottomShade = CreatePanel(parent, "WorldMapIdleBottomShade", new Color(0.04f, 0.03f, 0.02f, 0.16f));
+            var bottomShade = CreatePanel(parent, "WorldMapIdleBottomShade", new Color(0.04f, 0.03f, 0.02f, 0.10f));
             bottomShade.anchorMin = new Vector2(0f, 0f);
             bottomShade.anchorMax = new Vector2(1f, 0.24f);
             bottomShade.offsetMin = Vector2.zero;
