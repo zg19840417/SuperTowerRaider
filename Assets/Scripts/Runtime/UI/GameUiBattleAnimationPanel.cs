@@ -956,16 +956,33 @@ namespace SuperTower.Runtime.UI
                 return;
             }
 
-            var host = view.HpBarRoot != null ? view.HpBarRoot : view.Root;
+            var host = ResolveTriggeredSkillIconHost(view, out var portraitHost);
             if (host == null)
             {
                 return;
             }
 
-            floatingNumberCoroutines.Add(StartCoroutine(TriggeredSkillIconToast(host, view, skillId)));
+            floatingNumberCoroutines.Add(StartCoroutine(TriggeredSkillIconToast(host, view, skillId, portraitHost)));
         }
 
-        private IEnumerator TriggeredSkillIconToast(RectTransform host, BattleUnitView view, string skillId)
+        private static RectTransform ResolveTriggeredSkillIconHost(BattleUnitView view, out bool portraitHost)
+        {
+            portraitHost = false;
+            if (view == null)
+            {
+                return null;
+            }
+
+            if (view.ExternalBarRoot != null && view.Body != null)
+            {
+                portraitHost = true;
+                return view.Body;
+            }
+
+            return view.HpBarRoot != null ? view.HpBarRoot : view.Root;
+        }
+
+        private IEnumerator TriggeredSkillIconToast(RectTransform host, BattleUnitView view, string skillId, bool portraitHost)
         {
             if (host == null)
             {
@@ -986,8 +1003,9 @@ namespace SuperTower.Runtime.UI
             iconRect.pivot = new Vector2(0.5f, 0f);
             var iconSize = ResolveTriggeredSkillIconSize();
             iconRect.sizeDelta = new Vector2(iconSize, iconSize);
-            iconRect.anchoredPosition = new Vector2(0f, 4f);
-            iconRect.localScale = Vector3.one * 0.78f;
+            var startOffsetY = portraitHost ? 10f : 4f;
+            iconRect.anchoredPosition = new Vector2(0f, startOffsetY);
+            iconRect.localScale = ResolveTriggeredSkillIconLocalScale(host, 0.78f);
             iconRect.SetAsLastSibling();
 
             var iconImage = iconObject.GetComponent<Image>();
@@ -1009,8 +1027,8 @@ namespace SuperTower.Runtime.UI
                 var t = Mathf.Clamp01(elapsed / duration);
                 var pop = t < 0.18f ? EaseOutBack(t / 0.18f) : 1f;
                 var fade = t < 0.76f ? 1f : 1f - (t - 0.76f) / 0.24f;
-                iconRect.localScale = Vector3.one * Mathf.LerpUnclamped(0.78f, 1f, pop);
-                iconRect.anchoredPosition = new Vector2(0f, 4f + EaseOut(t) * 12f);
+                iconRect.localScale = ResolveTriggeredSkillIconLocalScale(host, Mathf.LerpUnclamped(0.78f, 1f, pop));
+                iconRect.anchoredPosition = new Vector2(0f, startOffsetY + EaseOut(t) * 12f);
                 iconImage.color = new Color(1f, 1f, 1f, Mathf.Clamp01(fade));
                 yield return null;
             }
@@ -1024,6 +1042,12 @@ namespace SuperTower.Runtime.UI
         private static float ResolveTriggeredSkillIconSize()
         {
             return TriggeredSkillIconToastSize;
+        }
+
+        private static Vector3 ResolveTriggeredSkillIconLocalScale(RectTransform host, float scale)
+        {
+            var xSign = host != null && host.lossyScale.x < 0f ? -1f : 1f;
+            return new Vector3(xSign * scale, scale, scale);
         }
 
         private void ShowTriggeredChangeSkillIcon(BattleTargetChangeLog change, string actorId, string actionSkillId)
