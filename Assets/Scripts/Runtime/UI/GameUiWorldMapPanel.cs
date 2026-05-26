@@ -75,28 +75,24 @@ namespace SuperTower.Runtime.UI
         private void BuildChapterWorldMapHeader(RectTransform parent, ChapterOverview overview)
         {
             var header = CreatePanel(parent, "ChapterWorldMapHeader", new Color(0.045f, 0.034f, 0.021f, 0.88f));
-            header.anchorMin = new Vector2(0.03f, 0.86f);
-            header.anchorMax = new Vector2(0.97f, 0.97f);
+            header.anchorMin = new Vector2(0.03f, 0.88f);
+            header.anchorMax = new Vector2(0.35f, 0.97f);
             header.offsetMin = Vector2.zero;
             header.offsetMax = Vector2.zero;
             ApplyBattleCardShape(header, new Color(0.045f, 0.034f, 0.021f, 0.88f));
 
             var layout = header.gameObject.AddComponent<HorizontalLayoutGroup>();
-            layout.padding = new RectOffset(18, 18, 5, 5);
-            layout.spacing = 12f;
+            layout.padding = new RectOffset(14, 14, 5, 5);
+            layout.spacing = 0f;
             layout.childAlignment = TextAnchor.MiddleLeft;
             layout.childControlHeight = true;
             layout.childForceExpandHeight = true;
 
-            var title = AddCompactText(header, runtime.Language.Get(overview.Chapter.NameTextId), 34, FontStyle.Bold, TextColor, TextAnchor.MiddleLeft);
+            var title = AddCompactText(header, runtime.Language.Get(overview.Chapter.NameTextId), 29, FontStyle.Bold, TextColor, TextAnchor.MiddleLeft);
             SetLayout(title.rectTransform, -1f, -1f, 1f, 1f);
-            title.horizontalOverflow = HorizontalWrapMode.Wrap;
+            title.horizontalOverflow = HorizontalWrapMode.Overflow;
+            title.verticalOverflow = VerticalWrapMode.Truncate;
             AddTextOutline(title);
-
-            var food = AddCompactText(header, string.Format(Tr("TXT_UI_CHAPTER_FOOD"), overview.Food, overview.FoodMax), 27, FontStyle.Bold, AccentColor, TextAnchor.MiddleRight);
-            SetLayout(food.rectTransform, 210f, -1f, 0f, 1f);
-            food.horizontalOverflow = HorizontalWrapMode.Overflow;
-            AddTextOutline(food);
         }
 
         private void BuildChapterWorldMapTaskButton(RectTransform parent)

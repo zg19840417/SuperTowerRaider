@@ -239,6 +239,7 @@ namespace SuperTower.Runtime.UI
         private const float TopStatusDiamondWidth = 152f;
         private const float TopStatusGoldWidth = 152f;
         private const float TopStatusReputationWidth = 124f;
+        private const float TopStatusFoodWidth = 142f;
         private const float TopStatusResourceIconSize = 32f;
         private const float ShellHorizontalInset = 10f;
         private const float ShellVerticalInset = 24f;
@@ -456,6 +457,7 @@ namespace SuperTower.Runtime.UI
         private Text resourceText;
         private Text diamondText;
         private Text legionReputationText;
+        private Text foodText;
         private Coroutine diamondCountAnimationCoroutine;
         private Text battleRoundText;
         private Text battleSpeedText;
@@ -774,6 +776,7 @@ namespace SuperTower.Runtime.UI
             AddIcon("currency_wind_leaf", "currency_wind_leaf");
             AddIcon("currency_light_sunlight", "currency_light_sunlight");
             AddIcon("currency_dark_energy", "currency_dark_energy");
+            AddIcon("currency_food", "currency_food");
             if (icons.ContainsKey("currency_gold"))
             {
                 icons["gold"] = icons["currency_gold"];
@@ -1997,6 +2000,7 @@ namespace SuperTower.Runtime.UI
             statusText = legionReputationText;
             diamondText = BuildStatusResource(center, "diamond", TopStatusDiamondWidth, 94f);
             resourceText = BuildStatusResource(center, "gold", TopStatusGoldWidth, 94f);
+            foodText = BuildStatusResource(center, "currency_food", TopStatusFoodWidth, 84f);
 
             BuildTopStatusOverlayButtons(parent);
         }
@@ -2272,6 +2276,11 @@ namespace SuperTower.Runtime.UI
                 diamondText.text = GameUiDisplayRules.FormatLargeNumber(state.Diamond);
             }
 
+            if (foodText != null)
+            {
+                var overview = HasChapterWorldMap() ? runtime.GetCurrentChapterOverview() : null;
+                foodText.text = overview == null ? string.Empty : overview.Food + "/" + overview.FoodMax;
+            }
         }
 
         private void AnimateDiamondHudNumber(int from, int to)
