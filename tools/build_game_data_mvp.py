@@ -4392,6 +4392,11 @@ def main():
             ["MaxCharacterLevel", str(MAX_CHARACTER_LEVEL), "int", "角色等级上限"],
             ["TowerMaxStage", str(ORIGIN_TOWER_MAX_STAGE), "int", "起始之塔最大层数"],
             ["StageProgressRequired", "4", "int", "每层最多 4 个连续小关"],
+            ["FoodMax", "120", "int", "食物上限；食物用于章节副本挑战和扫荡"],
+            ["FoodRecoverMinutes", "6", "int", "每恢复1点食物所需分钟数"],
+            ["DungeonDefaultFoodCost", "10", "int", "章节副本重复挑战和扫荡默认食物消耗"],
+            ["DungeonFirstClearFoodCost", "0", "int", "章节主线副本首通默认不消耗食物，避免卡章节推进"],
+            ["DungeonSweepRewardRatePermille", "1000", "int", "章节副本扫荡奖励比例，1000=等同重复通关奖励"],
             ["MaxSkillSlot", "3", "int", "固定常规技能数量"],
             ["RecruitSingleDiamondCost", "100", "int", "招募单抽钻石消耗"],
             ["RecruitTenDiamondCost", "900", "int", "招募十连钻石消耗"],
@@ -4490,6 +4495,13 @@ def main():
         "InscriptionBook": [["Id", "FamilyId", "Tier", "InscriptionType", "NameTextId", "DescTextId", "QualityId", "RuneRarity", "SlotNumber", "MainStat", "MainMin", "MainMax", "SubStatPool", "SubStatCount", "SellGold", "IconId", "Enabled", "Comment"]],
         "StackableItemDefinition": [["Id", "NameTextId", "ItemType", "Element", "IconId", "SortOrder", "Enabled", "Comment"]],
         "RedDotRule": [["Id", "AppearRule", "DisappearRule", "TargetControl", "Scope", "Enabled", "Comment"]],
+        "ChapterDefinition": [["ChapterId", "NameTextId", "DescTextId", "LevelMin", "LevelMax", "UnlockType", "UnlockChapterId", "UnlockTaskId", "VillageNodeId", "MapTheme", "MapAssetId", "SortOrder", "Enabled", "Comment"]],
+        "ChapterTask": [["TaskId", "ChapterId", "TitleTextId", "DescTextId", "TaskType", "AcceptMode", "ObjectiveType", "ObjectiveRefId", "TargetCount", "RewardDropTableId", "NextTaskId", "RequiredTaskIds", "SortOrder", "Enabled", "Comment"]],
+        "ChapterMapNode": [["NodeId", "ChapterId", "NodeType", "NameTextId", "DescTextId", "MapX", "MapY", "IconId", "UnlockTaskId", "RefId", "Enabled", "Comment"]],
+        "ChapterWildNode": [["WildNodeId", "ChapterId", "NameTextId", "DescTextId", "RecommendedLevelMin", "RecommendedLevelMax", "TargetEquipmentSlot", "PrimaryFamilyIds", "AmbientFamilyIds", "StageSetId", "EnemyPoolId", "BossGroupId", "DropTableId", "GoldMultiplier", "EquipmentQualityCsv", "Enabled", "Comment"]],
+        "ChapterWildEnemyPool": [["PoolId", "CharacterModelId", "FamilyId", "Weight", "MinLevel", "MaxLevel", "MinCount", "MaxCount", "RowPreference", "Comment"]],
+        "ChapterDungeon": [["DungeonId", "ChapterId", "NameTextId", "DescTextId", "RecommendedLevelMin", "RecommendedLevelMax", "FoodCost", "FirstClearFoodCost", "ProgressRequired", "BossEventId", "FirstClearDropTableId", "RepeatDropTableId", "SweepEnabled", "Enabled", "Comment"]],
+        "ChapterDungeonEvent": [["EventId", "DungeonId", "EventType", "TitleTextId", "DescTextId", "ChoiceGroupId", "EnemyPoolId", "BossGroupId", "ProgressValue", "DropTableId", "Weight", "Enabled", "Comment"]],
         "AutoTowerDefinition": [["Id", "NameTextId", "TowerType", "Element", "UnlockType", "UnlockTowerId", "UnlockStage", "MaxStage", "TeamPresetId", "RuleType", "RuleElement", "RewardMode", "StageSetId", "MapNodeX", "MapNodeY", "IconId", "Enabled", "Comment"]],
         "TowerStage": [["StageSetId", "StageId", "NameTextId", "ProgressRequired", "EnemyPoolId", "BossGroupId", "RoundLimit", "Comment"]],
         "TowerPowerTarget": [[
@@ -7819,11 +7831,17 @@ def main():
         ("item_blue_equipment_fragment", "蓝装碎片", "", "equipment_fragment_blue", 201, "蓝装覆盖回收与合成材料"),
         ("item_purple_equipment_fragment", "紫装碎片", "", "equipment_fragment_purple", 202, "紫装覆盖回收与合成材料"),
         ("item_orange_equipment_fragment", "橙装碎片", "", "equipment_fragment_orange", 203, "橙装覆盖回收与合成材料"),
+        ("item_food", "食物", "", "currency_food", 301, "章节副本挑战和扫荡消耗的体力资源"),
     ]
     for item_id, name, element, icon_id, sort_order, comment in stackable_items:
         text_id = f"TXT_{item_id.upper()}_NAME"
         text_rows.append([text_id, name, "", "可堆叠道具名称"])
-        item_type = "EquipmentFragment" if "equipment_fragment" in item_id else "Currency"
+        if item_id == "item_food":
+            item_type = "Food"
+        elif "equipment_fragment" in item_id:
+            item_type = "EquipmentFragment"
+        else:
+            item_type = "Currency"
         sheets["StackableItemDefinition"].append([item_id, text_id, item_type, element, icon_id, sort_order, "true", comment])
 
     sheets["RedDotRule"].append([
@@ -7834,6 +7852,104 @@ def main():
         "CharacterInstance:SlotIndex",
         "true",
         "非1级玩家角色的对应装备槽存在排序优先级高于当前装备的可穿戴装备时显示；装备穿戴后重新计算并自然消失",
+    ])
+
+    chapter_texts = [
+        ("TXT_CHAPTER_FOREST_01_NAME", "边境森林", "Frontier Forest", "章节名称"),
+        ("TXT_CHAPTER_FOREST_01_DESC", "旧王都边境的森林，野兽和低阶魔物开始靠近村庄。", "A forest on the old capital frontier where beasts and lesser monsters press toward the village.", "章节描述"),
+        ("TXT_CHAPTER_FOREST_VILLAGE_NAME", "边境村", "Frontier Village", "章节村庄名称"),
+        ("TXT_CHAPTER_FOREST_VILLAGE_DESC", "村民在这里整理求助、悬赏和通往森林深处的线索。", "Villagers gather requests, bounties, and clues into the deeper forest.", "章节村庄描述"),
+        ("TXT_WILD_FOREST_HELLHOUND_NAME", "恶犬荒野", "Hound Wastes", "章节野外点名称"),
+        ("TXT_WILD_FOREST_HELLHOUND_DESC", "地狱犬频繁出没的荒草地，适合寻找武器。", "A grassland haunted by hellhounds, suited for weapon drops.", "章节野外点描述"),
+        ("TXT_WILD_FOREST_WARBEAR_NAME", "野熊树林", "Warbear Woods", "章节野外点名称"),
+        ("TXT_WILD_FOREST_WARBEAR_DESC", "战熊留下抓痕的密林，适合寻找上衣。", "Dense woods scarred by warbears, suited for chest gear.", "章节野外点描述"),
+        ("TXT_WILD_FOREST_HOWL_NAME", "雾泉河岸", "Mist Spring Bank", "章节野外点名称"),
+        ("TXT_WILD_FOREST_HOWL_DESC", "水雾常年不散的河岸，霍尔一族常在这里游荡，适合寻找裤子。", "A misty riverbank where Howls roam, suited for pants.", "章节野外点描述"),
+        ("TXT_WILD_FOREST_IMP_NAME", "疾风草径", "Windgrass Trail", "章节野外点名称"),
+        ("TXT_WILD_FOREST_IMP_DESC", "小恶魔躲藏在风吹草动之间，适合寻找鞋子。", "A windy trail where imps hide in the grass, suited for boots.", "章节野外点描述"),
+        ("TXT_WILD_FOREST_VAGABOND_NAME", "旧猎人营地", "Old Hunter Camp", "章节野外点名称"),
+        ("TXT_WILD_FOREST_VAGABOND_DESC", "废弃营地里仍有流浪者和野兽争夺物资，适合寻找手部装备。", "An abandoned camp contested by vagabonds and beasts, suited for gloves.", "章节野外点描述"),
+        ("TXT_WILD_FOREST_PIXIE_NAME", "林间圣泉", "Grove Spring", "章节野外点名称"),
+        ("TXT_WILD_FOREST_PIXIE_DESC", "林中精灵守护的泉眼，适合寻找装饰。", "A spring watched by forest spirits, suited for accessories.", "章节野外点描述"),
+        ("TXT_DUNGEON_FOREST_MINE_NAME", "废弃矿洞", "Abandoned Mine", "章节副本名称"),
+        ("TXT_DUNGEON_FOREST_MINE_DESC", "矿洞深处传来兽吼，村长怀疑那里藏着森林异动的源头。", "Beast roars echo from the mine, and the village elder suspects the source of the forest unrest lies within.", "章节副本描述"),
+        ("TXT_TASK_FOREST_REPORT_TITLE", "村长的委托", "The Elder's Request", "章节任务标题"),
+        ("TXT_TASK_FOREST_REPORT_DESC", "前往边境村，确认森林异动和本章目标。", "Visit the village and confirm the forest threat and chapter goals.", "章节任务描述"),
+        ("TXT_TASK_FOREST_HELLHOUND_TITLE", "清理恶犬荒野", "Clear the Hound Wastes", "章节任务标题"),
+        ("TXT_TASK_FOREST_HELLHOUND_DESC", "在恶犬荒野击败首领，先给队伍补齐基础武器。", "Defeat the boss in the Hound Wastes and secure basic weapons.", "章节任务描述"),
+        ("TXT_TASK_FOREST_MINE_TITLE", "调查废弃矿洞", "Investigate the Mine", "章节任务标题"),
+        ("TXT_TASK_FOREST_MINE_DESC", "进入废弃矿洞，完成副本目标并击败洞穴首领。", "Enter the mine, complete its objective, and defeat the cave boss.", "章节任务描述"),
+        ("TXT_DUNGEON_EVENT_MINE_SCOUT_TITLE", "岔路侦查", "Forked Passage", "章节副本事件标题"),
+        ("TXT_DUNGEON_EVENT_MINE_SCOUT_DESC", "选择一条安全路线，推进副本进度。", "Choose a safe passage and advance through the dungeon.", "章节副本事件描述"),
+        ("TXT_DUNGEON_EVENT_MINE_MONSTER_TITLE", "洞穴伏击", "Cave Ambush", "章节副本事件标题"),
+        ("TXT_DUNGEON_EVENT_MINE_MONSTER_DESC", "矿洞中的野兽突然扑出。", "Beasts spring out from the mine shadows.", "章节副本事件描述"),
+        ("TXT_DUNGEON_EVENT_MINE_CACHE_TITLE", "废弃补给", "Abandoned Supplies", "章节副本事件标题"),
+        ("TXT_DUNGEON_EVENT_MINE_CACHE_DESC", "找到旧矿工留下的补给。", "Recover supplies left by old miners.", "章节副本事件描述"),
+        ("TXT_DUNGEON_EVENT_MINE_BOSS_TITLE", "矿洞首领", "Mine Boss", "章节副本事件标题"),
+        ("TXT_DUNGEON_EVENT_MINE_BOSS_DESC", "挑战盘踞在矿洞深处的首领。", "Challenge the boss dwelling in the mine depths.", "章节副本事件描述"),
+    ]
+    text_rows.extend(chapter_texts)
+
+    sheets["ChapterDefinition"].append(["chapter_forest_01", "TXT_CHAPTER_FOREST_01_NAME", "TXT_CHAPTER_FOREST_01_DESC", 1, 12, "Default", "", "", "node_forest_village", "Forest", "worldmap_chapter_forest_01", 1, "true", "第一章森林目标口径样例；旧自动塔迁移前仅作为数据骨架"])
+    sheets["ChapterTask"].extend([
+        ["task_forest_report", "chapter_forest_01", "TXT_TASK_FOREST_REPORT_TITLE", "TXT_TASK_FOREST_REPORT_DESC", "Main", "Auto", "VisitNode", "node_forest_village", 1, "", "task_forest_hellhound", "", 1, "true", "章节起始任务：查看村庄目标"],
+        ["task_forest_hellhound", "chapter_forest_01", "TXT_TASK_FOREST_HELLHOUND_TITLE", "TXT_TASK_FOREST_HELLHOUND_DESC", "Main", "AfterTask", "ClearWildBoss", "wild_forest_hellhound_weapon", 1, "", "task_forest_mine", "task_forest_report", 2, "true", "引导玩家点击固定刷怪点并获得部位差异掉落"],
+        ["task_forest_mine", "chapter_forest_01", "TXT_TASK_FOREST_MINE_TITLE", "TXT_TASK_FOREST_MINE_DESC", "Main", "AfterTask", "ClearDungeon", "dungeon_forest_old_mine", 1, "", "", "task_forest_hellhound", 3, "true", "章节副本首通任务，完成后可开放下一章"],
+    ])
+
+    for node_id, node_type, name_text, desc_text, map_x, map_y, icon_id, unlock_task_id, ref_id, comment in [
+        ("node_forest_village", "Village", "TXT_CHAPTER_FOREST_VILLAGE_NAME", "TXT_CHAPTER_FOREST_VILLAGE_DESC", 50, 66, "map_node_village", "", "node_forest_village", "章节村庄入口"),
+        ("node_forest_hellhound", "Wild", "TXT_WILD_FOREST_HELLHOUND_NAME", "TXT_WILD_FOREST_HELLHOUND_DESC", 22, 44, "map_node_wild_hound", "", "wild_forest_hellhound_weapon", "武器刷怪点"),
+        ("node_forest_warbear", "Wild", "TXT_WILD_FOREST_WARBEAR_NAME", "TXT_WILD_FOREST_WARBEAR_DESC", 36, 37, "map_node_wild_bear", "task_forest_report", "wild_forest_warbear_chest", "上衣刷怪点"),
+        ("node_forest_howl", "Wild", "TXT_WILD_FOREST_HOWL_NAME", "TXT_WILD_FOREST_HOWL_DESC", 28, 59, "map_node_wild_river", "task_forest_report", "wild_forest_howl_pants", "裤子刷怪点"),
+        ("node_forest_imp", "Wild", "TXT_WILD_FOREST_IMP_NAME", "TXT_WILD_FOREST_IMP_DESC", 66, 46, "map_node_wild_grass", "task_forest_report", "wild_forest_imp_shoes", "鞋子刷怪点"),
+        ("node_forest_vagabond", "Wild", "TXT_WILD_FOREST_VAGABOND_NAME", "TXT_WILD_FOREST_VAGABOND_DESC", 58, 28, "map_node_wild_camp", "task_forest_hellhound", "wild_forest_vagabond_hands", "手部刷怪点"),
+        ("node_forest_pixie", "Wild", "TXT_WILD_FOREST_PIXIE_NAME", "TXT_WILD_FOREST_PIXIE_DESC", 73, 61, "map_node_wild_spring", "task_forest_hellhound", "wild_forest_pixie_accessory", "装饰刷怪点"),
+        ("node_forest_mine", "Dungeon", "TXT_DUNGEON_FOREST_MINE_NAME", "TXT_DUNGEON_FOREST_MINE_DESC", 80, 38, "map_node_dungeon_mine", "task_forest_hellhound", "dungeon_forest_old_mine", "第一章手动副本"),
+    ]:
+        sheets["ChapterMapNode"].append([node_id, "chapter_forest_01", node_type, name_text, desc_text, map_x, map_y, icon_id, unlock_task_id, ref_id, "true", comment])
+
+    for wild_id, name_text, desc_text, slot, primary, ambient, pool_id, boss_group_id, drop_table_id, slot_name in [
+        ("wild_forest_hellhound_weapon", "TXT_WILD_FOREST_HELLHOUND_NAME", "TXT_WILD_FOREST_HELLHOUND_DESC", 1, "hellhound", "warbear,imp", "chapter_forest_hellhound_pool", "chapter_forest_hellhound_boss", "drop_chapter_forest_wild_weapon", "武器"),
+        ("wild_forest_warbear_chest", "TXT_WILD_FOREST_WARBEAR_NAME", "TXT_WILD_FOREST_WARBEAR_DESC", 2, "warbear", "hellhound,pixie", "chapter_forest_warbear_pool", "chapter_forest_warbear_boss", "drop_chapter_forest_wild_chest", "上衣"),
+        ("wild_forest_howl_pants", "TXT_WILD_FOREST_HOWL_NAME", "TXT_WILD_FOREST_HOWL_DESC", 3, "howl", "fairy,garuda", "chapter_forest_howl_pool", "chapter_forest_howl_boss", "drop_chapter_forest_wild_pants", "裤子"),
+        ("wild_forest_imp_shoes", "TXT_WILD_FOREST_IMP_NAME", "TXT_WILD_FOREST_IMP_DESC", 4, "imp", "hellhound,pixie", "chapter_forest_imp_pool", "chapter_forest_imp_boss", "drop_chapter_forest_wild_shoes", "鞋子"),
+        ("wild_forest_vagabond_hands", "TXT_WILD_FOREST_VAGABOND_NAME", "TXT_WILD_FOREST_VAGABOND_DESC", 5, "vagabond", "warbear,hellhound", "chapter_forest_vagabond_pool", "chapter_forest_vagabond_boss", "drop_chapter_forest_wild_hands", "手部"),
+        ("wild_forest_pixie_accessory", "TXT_WILD_FOREST_PIXIE_NAME", "TXT_WILD_FOREST_PIXIE_DESC", 6, "pixie,fairy", "howl,garuda", "chapter_forest_pixie_pool", "chapter_forest_pixie_boss", "drop_chapter_forest_wild_accessory", "装饰"),
+    ]:
+        sheets["ChapterWildNode"].append([wild_id, "chapter_forest_01", name_text, desc_text, 1, 12, slot, primary, ambient, f"stage_set_{wild_id}", pool_id, boss_group_id, drop_table_id, 1.0, "GREEN,BLUE", "true", f"第一章{slot_name}偏向野外点；野外主要产出金币和绿/蓝装备"])
+
+    for pool_id, character_model_id, family_id, weight, row_preference in [
+        ("chapter_forest_hellhound_pool", "char_sw_fire_hellhound", "hellhound", 80, "Front"),
+        ("chapter_forest_hellhound_pool", "char_sw_wind_hellhound", "hellhound", 50, "Front"),
+        ("chapter_forest_hellhound_pool", "char_sw_fire_warbear", "warbear", 15, "Front"),
+        ("chapter_forest_warbear_pool", "char_sw_fire_warbear", "warbear", 80, "Front"),
+        ("chapter_forest_warbear_pool", "char_sw_wind_warbear", "warbear", 50, "Front"),
+        ("chapter_forest_warbear_pool", "char_sw_wind_pixie", "pixie", 15, "Back"),
+        ("chapter_forest_howl_pool", "char_sw_water_howl", "howl", 80, "Back"),
+        ("chapter_forest_howl_pool", "char_sw_wind_howl", "howl", 50, "Back"),
+        ("chapter_forest_howl_pool", "char_sw_water_fairy", "fairy", 15, "Back"),
+        ("chapter_forest_imp_pool", "char_sw_wind_imp", "imp", 80, "Back"),
+        ("chapter_forest_imp_pool", "char_sw_fire_imp", "imp", 50, "Back"),
+        ("chapter_forest_imp_pool", "char_sw_wind_hellhound", "hellhound", 15, "Front"),
+        ("chapter_forest_vagabond_pool", "char_sw_wind_vagabond", "vagabond", 80, "Front"),
+        ("chapter_forest_vagabond_pool", "char_sw_water_vagabond", "vagabond", 50, "Front"),
+        ("chapter_forest_vagabond_pool", "char_sw_fire_warbear", "warbear", 15, "Front"),
+        ("chapter_forest_pixie_pool", "char_sw_wind_pixie", "pixie", 80, "Back"),
+        ("chapter_forest_pixie_pool", "char_sw_wind_fairy", "fairy", 50, "Back"),
+        ("chapter_forest_pixie_pool", "char_sw_water_howl", "howl", 15, "Back"),
+        ("chapter_forest_mine_pool", "char_sw_fire_hellhound", "hellhound", 35, "Front"),
+        ("chapter_forest_mine_pool", "char_sw_fire_warbear", "warbear", 35, "Front"),
+        ("chapter_forest_mine_pool", "char_sw_wind_imp", "imp", 25, "Back"),
+    ]:
+        sheets["ChapterWildEnemyPool"].append([pool_id, character_model_id, family_id, weight, 1, 12, 1, 3, row_preference, "章节野外/副本敌人候选；第一版先用现有可战斗模型"])
+
+    sheets["ChapterDungeon"].append(["dungeon_forest_old_mine", "chapter_forest_01", "TXT_DUNGEON_FOREST_MINE_NAME", "TXT_DUNGEON_FOREST_MINE_DESC", 4, 12, 10, 0, 3, "event_forest_mine_boss", "drop_chapter_forest_mine_first", "drop_chapter_forest_mine_repeat", "true", "true", "第一章手动副本样例；首通免费，重复和扫荡消耗食物"])
+    sheets["ChapterDungeonEvent"].extend([
+        ["event_forest_mine_scout", "dungeon_forest_old_mine", "Story", "TXT_DUNGEON_EVENT_MINE_SCOUT_TITLE", "TXT_DUNGEON_EVENT_MINE_SCOUT_DESC", "choice_forest_mine_default", "", "", 1, "", 40, "true", "推进进度的非战斗事件"],
+        ["event_forest_mine_monster", "dungeon_forest_old_mine", "Battle", "TXT_DUNGEON_EVENT_MINE_MONSTER_TITLE", "TXT_DUNGEON_EVENT_MINE_MONSTER_DESC", "choice_forest_mine_default", "chapter_forest_mine_pool", "", 1, "drop_chapter_forest_mine_event", 60, "true", "普通战斗事件"],
+        ["event_forest_mine_cache", "dungeon_forest_old_mine", "Treasure", "TXT_DUNGEON_EVENT_MINE_CACHE_TITLE", "TXT_DUNGEON_EVENT_MINE_CACHE_DESC", "choice_forest_mine_default", "", "", 1, "drop_chapter_forest_mine_cache", 25, "true", "补给/宝箱事件"],
+        ["event_forest_mine_boss", "dungeon_forest_old_mine", "Boss", "TXT_DUNGEON_EVENT_MINE_BOSS_TITLE", "TXT_DUNGEON_EVENT_MINE_BOSS_DESC", "choice_forest_mine_boss", "", "chapter_forest_mine_boss", 0, "drop_chapter_forest_mine_boss", 0, "true", "进度达标后出现的首领事件"],
     ])
 
     auto_tower_defs = [
@@ -8718,6 +8834,7 @@ def main():
         ["init_item_wind_leaf", "StackableItem", "item_wind_leaf", 120, "", "", "", "", "初始风元素升级材料"],
         ["init_item_light_sunlight", "StackableItem", "item_light_sunlight", 120, "", "", "", "", "初始光元素升级材料"],
         ["init_item_dark_energy", "StackableItem", "item_dark_energy", 120, "", "", "", "", "初始暗元素升级材料"],
+        ["init_item_food", "StackableItem", "item_food", 120, "", "", "", "", "初始食物；章节副本挑战和扫荡消耗"],
         ["init_tower", "Tower", "", 1, "", "", "", "", "初始塔层"],
     ])
     quality_id_migration = {

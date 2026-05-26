@@ -17,6 +17,13 @@ Excel 是游戏主数据源。新增或修改游戏数据时，先改 `tools/bui
 - `SkillEffect`：Buff / Debuff / 特殊效果。普通技能施加的 Buff / Debuff 只在这里定义类型和数值，持续回合由 `Skill.Duration` 定义。
 - `InscriptionBook`：装备模板；表名保留内部历史命名。配置装备品质、实际装备类型、出售金币和图标。运行时掉落会实例化为成品装备，并按当前品质结构生成属性和档位。
 - `InscriptionBookQuality`：装备品质、主题色、出售基准和排序。
+- `ChapterDefinition`：世界地图章节定义，配置章节等级段、地图主题、村庄入口和解锁条件。
+- `ChapterTask`：章节任务定义，配置待接受 / 进行中 / 已完成任务链、目标、奖励和后续任务。
+- `ChapterMapNode`：章节地图节点，统一配置村庄、野外刷怪点和副本入口的地图坐标、图标、解锁任务和引用 ID。
+- `ChapterWildNode`：章节野外刷怪点，配置推荐等级、目标装备部位、主家族、混入家族、小关链条、敌人池和掉落口径。
+- `ChapterWildEnemyPool`：章节野外敌人池，配置刷怪点候选敌人、权重、等级范围、数量范围和站位倾向。
+- `ChapterDungeon`：章节副本定义，配置食物消耗、进度目标、Boss 事件、首通 / 重复掉落和扫荡开关。
+- `ChapterDungeonEvent`：章节副本事件定义，配置战斗、宝箱、休整、陷阱、剧情、Boss 等事件候选和进度值。
 - `TowerStage`：塔层。
 - `TowerPowerTarget`：主线成长标准和强度目标；按层记录玩家预期等级、预期人数、技能等级与技能倍率、预期开启装备栏位、预期装备数量和品质、预期永久家族之力等级和倍率、单人成长实力、队伍成长实力，以及小怪 / 精英 / 首领战验收评分。
 - `TowerSubStage`：层内连续小关，配置小关序号、战斗类型、怪物等级、按玩家最多越 3 级打怪目标反推后的敌方生命 / 攻击倍率、可选固定敌阵和掉落表。
@@ -34,6 +41,11 @@ Excel 是游戏主数据源。新增或修改游戏数据时，先改 `tools/bui
 - `MaxInscriptionBookBag = 300`，表示成品装备实例背包上限；配置名保留内部历史命名。
 - `StageProgressRequired = 4` 表示每层最多 4 个连续小关；实际小关数写在 `TowerStage.ProgressRequired`，第 1-4 层为 2，第 5-9 层为 3，第 10 层起为 4。
 - `TowerMaxStage = 200`，表示起始之塔最大层数；元素塔和考验塔以 `AutoTowerDefinition.MaxStage` 为准。
+- `FoodMax = 120` 表示食物上限。
+- `FoodRecoverMinutes = 6` 表示每恢复 1 点食物所需分钟数。
+- `DungeonDefaultFoodCost = 10` 表示章节副本重复挑战和扫荡的默认食物消耗。
+- `DungeonFirstClearFoodCost = 0` 表示主线副本首通默认不消耗食物，避免章节推进被体力硬卡。
+- `DungeonSweepRewardRatePermille = 1000` 表示扫荡奖励比例，1000 等于重复通关奖励。
 - `RecruitSingleDiamondCost = 100` 表示招募单抽钻石消耗。
 - `RecruitTenDiamondCost = 900` 表示招募十连钻石消耗。
 - 招募概率使用两组参数：`RecruitNormalRate*Permille` 表示非保底池，当前 R / SR / SSR / UR 为 850 / 130 / 20 / 0；`RecruitPityRate*Permille` 表示十连保底池，当前 R / SR / SSR / UR 为 0 / 830 / 120 / 50。心愿单每 100 抽额外 1 张 SSR，综合展示概率为 R / SR / SSR / UR = 75.5% / 20.0% / 4.0% / 0.5%。
@@ -54,6 +66,7 @@ Excel 是游戏主数据源。新增或修改游戏数据时，先改 `tools/bui
 - 历史 `InscriptionResonance` 共鸣占位表不再生成、不导出、不加载；新装备第一版不读取、不显示套装 / 共鸣 / 2 / 4 件效果，也不把套装系数计入评分。
 - 敌方等级强度只来自角色属性成长。起始之塔 200 层不占用角色活力值，并按参考表配置每层怪物数量和槽位等级：第 1 层 1 只 1 级，第 2 层 2 只 2 级，第 3 层 3 只 2 级，第 4-7 层维持 3 只并逐步抬到 4 级，第 8 层起铺满 5 只；第 8 层起偶数层 5 只同级，奇数层前 2 只高 1 级、后 3 只低 1 级，最高受角色等级上限限制到 99 级。主线敌方强度主要由 `TowerPowerTarget` 按玩家最多越 3 级打怪目标反推到 `TowerSubStage.EnemyHpMultiplier` / `EnemyAtkMultiplier`；强制新手引导前 6 层必须按本层开打前实际已入队人数计算，不把本层首领胜利后才奖励的角色提前计入战力，并使用更低的早期保护系数保证教程内不会战败；第 50 层起部分主塔小关通过 `TowerSubStage.EnemyGroupId` 引用 `FixedEnemyGroup` 固定敌阵，用于策略队和纯色队验证。
 - 主线塔按层内小关记录奖励首通状态，掉落入口以 `TowerSubStage.DropTableId` 为准。小怪关和精英关不掉装备；首领关首通至少掉 1 件成品装备，教程要求同层穿 2 件装备时，该层首通固定掉落 2 件不同目标部位装备；重复刷首领关时先按层数反推装备掉率，命中后再抽品质，最高只到蓝装。重复刷同一关时金币基准为 `9 + 层数`，并做 0.8~1.2 浮动；起始之塔首通金币按重复金币乘以首通 / 重复差距反推且固定发放。首通与重复差距从第 1 层约 10:1 逐步拉大到第 200 层约 100:1。
+- 世界地图章节化第一版按章节推进。`ChapterDefinition` 定义章节等级段；`ChapterMapNode` 只记录可点击节点，不承载自由行走或寻路。每章第一版配置 6 个 `ChapterWildNode`，分别偏向 6 个装备部位掉落；野外主要产出金币和绿 / 蓝装备，并沿用连续小关链条。`ChapterDungeon` 是新的章节副本表，不复活旧副本表；副本由 `ChapterDungeonEvent` 事件选择推进，首通后可扫荡，挑战和扫荡消耗食物。
 - 旧副本、旧属性塔和过去时空相关表已经退出当前主数据口径；历史说明只保留在对应 archive 文档中。
 
 ## 文本规则

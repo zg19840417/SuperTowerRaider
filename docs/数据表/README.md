@@ -19,6 +19,9 @@ Excel 是主数据源，JSON 是导出产物。
 - `CharacterExp`：升级金币消耗。
 - `Skill`：技能。
 - `InscriptionBook` / `InscriptionBookQuality`：装备模板和品质；`InscriptionBook` 是内部历史表名。
+- `ChapterDefinition` / `ChapterTask` / `ChapterMapNode`：世界地图章节、章节任务和地图节点。
+- `ChapterWildNode` / `ChapterWildEnemyPool`：章节野外刷怪点和敌人池。
+- `ChapterDungeon` / `ChapterDungeonEvent`：章节副本和副本事件链。
 - `TowerStage`：塔层。
 - `TowerEnemyPool`：小怪池。
 - `BossGroup`：主线每层首领组；运行时使用表内角色、等级、站位、技能覆盖和强度系数。
@@ -35,5 +38,6 @@ Excel 是主数据源，JSON 是导出产物。
 ## 当前示例数据
 
 - 覆盖 200 层起始之塔、元素塔 / 考验塔、小怪池、首领组、掉落表。
+- 覆盖世界地图章节化第一章样例：村庄、6 个野外刷怪点、1 个副本和食物体力配置。
 - 覆盖角色、怪物、固定 3 技能、装备模板和初始玩家数据。
 
