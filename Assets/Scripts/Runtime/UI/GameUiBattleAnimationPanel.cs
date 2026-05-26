@@ -962,7 +962,7 @@ namespace SuperTower.Runtime.UI
             iconRect.pivot = new Vector2(0.5f, 0f);
             var iconSize = ResolveTriggeredSkillIconSize(view);
             iconRect.sizeDelta = new Vector2(iconSize, iconSize);
-            iconRect.anchoredPosition = new Vector2(0f, 10f);
+            iconRect.anchoredPosition = new Vector2(0f, 4f);
             iconRect.localScale = Vector3.one * 0.78f;
             iconRect.SetAsLastSibling();
 
@@ -986,7 +986,7 @@ namespace SuperTower.Runtime.UI
                 var pop = t < 0.18f ? EaseOutBack(t / 0.18f) : 1f;
                 var fade = t < 0.76f ? 1f : 1f - (t - 0.76f) / 0.24f;
                 iconRect.localScale = Vector3.one * Mathf.LerpUnclamped(0.78f, 1f, pop);
-                iconRect.anchoredPosition = new Vector2(0f, 10f + EaseOut(t) * 20f);
+                iconRect.anchoredPosition = new Vector2(0f, 4f + EaseOut(t) * 12f);
                 iconImage.color = new Color(1f, 1f, 1f, Mathf.Clamp01(fade));
                 yield return null;
             }
@@ -1001,7 +1001,7 @@ namespace SuperTower.Runtime.UI
         {
             var bodyHeight = view != null && view.Body != null ? view.Body.rect.height : PlaneBattleUnitHeight;
             var scaleY = view != null && view.Body != null ? Mathf.Abs(view.Body.localScale.y) : 1f;
-            return Mathf.Clamp(bodyHeight * scaleY * 0.60f, 72f, 150f);
+            return Mathf.Clamp(bodyHeight * scaleY * 0.40f, 48f, 100f);
         }
 
         private void ShowTriggeredChangeSkillIcon(BattleTargetChangeLog change, string actorId, string actionSkillId)
