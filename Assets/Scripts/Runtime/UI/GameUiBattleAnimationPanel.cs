@@ -12,6 +12,7 @@ namespace SuperTower.Runtime.UI
     public sealed partial class GameUiRoot
     {
         private const string BattleFloatingBlockTextId = "TXT_BATTLE_FLOATING_BLOCK";
+        private const float TriggeredSkillIconToastSize = 64f;
 
         private IEnumerator AnimateBattle(BattleResult battle)
         {
@@ -983,7 +984,7 @@ namespace SuperTower.Runtime.UI
             iconRect.anchorMin = new Vector2(0.5f, 1f);
             iconRect.anchorMax = new Vector2(0.5f, 1f);
             iconRect.pivot = new Vector2(0.5f, 0f);
-            var iconSize = ResolveTriggeredSkillIconSize(view);
+            var iconSize = ResolveTriggeredSkillIconSize();
             iconRect.sizeDelta = new Vector2(iconSize, iconSize);
             iconRect.anchoredPosition = new Vector2(0f, 4f);
             iconRect.localScale = Vector3.one * 0.78f;
@@ -1020,11 +1021,9 @@ namespace SuperTower.Runtime.UI
             }
         }
 
-        private static float ResolveTriggeredSkillIconSize(BattleUnitView view)
+        private static float ResolveTriggeredSkillIconSize()
         {
-            var bodyHeight = view != null && view.Body != null ? view.Body.rect.height : PlaneBattleUnitHeight;
-            var scaleY = view != null && view.Body != null ? Mathf.Abs(view.Body.localScale.y) : 1f;
-            return Mathf.Clamp(bodyHeight * scaleY * 0.40f, 48f, 100f);
+            return TriggeredSkillIconToastSize;
         }
 
         private void ShowTriggeredChangeSkillIcon(BattleTargetChangeLog change, string actorId, string actionSkillId)
