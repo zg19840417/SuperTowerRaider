@@ -62,7 +62,10 @@ namespace SuperTower.Runtime.UI
             var layerLayout = battleAnimationLayer.gameObject.AddComponent<LayoutElement>();
             layerLayout.ignoreLayout = true;
             battleAnimationLayer.SetAsLastSibling();
-            BuildBattleBottomHud(stagePanel, stage);
+            if (chapterDialoguePresentation == null)
+            {
+                BuildBattleBottomHud(stagePanel, stage);
+            }
         }
 
         private void BuildBattleBottomHud(RectTransform parent, TowerStageRecord stage)
@@ -983,6 +986,12 @@ namespace SuperTower.Runtime.UI
             var field = CreatePanel(parent, "PlaneClimbFrame", new Color(0.09f, 0.065f, 0.04f, 1f));
             Stretch(field);
 
+            if (chapterDialoguePresentation != null)
+            {
+                BuildPlaneChapterDialogueField(field);
+                return;
+            }
+
             BuildPlaneBattleBackdrop(field);
             BuildPlaneTeamStatusBackdrop(field);
             var hudRoot = BuildPlaneBattleHud(field, false);
@@ -1004,6 +1013,181 @@ namespace SuperTower.Runtime.UI
 
                 BuildPlaneBattleUnit(field, unit);
             }
+        }
+
+        private void BuildPlaneChapterDialogueField(RectTransform parent)
+        {
+            var presentation = chapterDialoguePresentation;
+            if (presentation == null || presentation.Node == null)
+            {
+                return;
+            }
+
+            BuildPlaneVillageBackdrop(parent, presentation.Node);
+            BuildPlaneChapterDialogueActors(parent, presentation);
+            if (presentation.DialogueVisible)
+            {
+                BuildPlaneChapterDialogueBubbles(parent, presentation);
+                BuildPlaneChapterDialogueActions(parent, presentation);
+            }
+        }
+
+        private void BuildPlaneVillageBackdrop(RectTransform parent, ChapterMapNodeRecord node)
+        {
+            var backdrop = CreatePanel(parent, "ChapterDialogueVillageBackdrop", new Color(0.22f, 0.16f, 0.09f, 1f));
+            Stretch(backdrop);
+            backdrop.GetComponent<Image>().raycastTarget = false;
+
+            var floor = CreatePanel(backdrop, "VillageFloor", new Color(0.34f, 0.25f, 0.14f, 1f));
+            floor.anchorMin = new Vector2(0f, 0f);
+            floor.anchorMax = new Vector2(1f, 0.34f);
+            floor.offsetMin = Vector2.zero;
+            floor.offsetMax = Vector2.zero;
+            floor.GetComponent<Image>().raycastTarget = false;
+
+            var wall = CreatePanel(backdrop, "VillageWall", new Color(0.28f, 0.19f, 0.10f, 1f));
+            wall.anchorMin = new Vector2(0f, 0.34f);
+            wall.anchorMax = new Vector2(1f, 1f);
+            wall.offsetMin = Vector2.zero;
+            wall.offsetMax = Vector2.zero;
+            wall.GetComponent<Image>().raycastTarget = false;
+
+            AddVillageBackdropBlock(wall, "VillageDoor", new Vector2(0.42f, 0.00f), new Vector2(0.58f, 0.62f), new Color(0.13f, 0.075f, 0.040f, 1f));
+            AddVillageBackdropBlock(wall, "VillageWindowLeft", new Vector2(0.10f, 0.42f), new Vector2(0.25f, 0.72f), new Color(0.58f, 0.43f, 0.20f, 1f));
+            AddVillageBackdropBlock(wall, "VillageWindowRight", new Vector2(0.75f, 0.42f), new Vector2(0.90f, 0.72f), new Color(0.58f, 0.43f, 0.20f, 1f));
+            AddVillageBackdropBlock(wall, "VillageTable", new Vector2(0.30f, -0.02f), new Vector2(0.70f, 0.18f), new Color(0.48f, 0.31f, 0.12f, 1f));
+
+            var shade = CreatePanel(parent, "ChapterDialogueShade", new Color(0.035f, 0.022f, 0.014f, 0.20f));
+            Stretch(shade);
+            shade.GetComponent<Image>().raycastTarget = false;
+
+            var title = AddOverlayText(parent, runtime.Language.Get(node.NameTextId), 31, FontStyle.Bold, AccentColor, TextAnchor.UpperLeft);
+            title.rectTransform.anchorMin = new Vector2(0.04f, 0.84f);
+            title.rectTransform.anchorMax = new Vector2(0.42f, 0.96f);
+            title.rectTransform.offsetMin = Vector2.zero;
+            title.rectTransform.offsetMax = Vector2.zero;
+            title.horizontalOverflow = HorizontalWrapMode.Overflow;
+            title.verticalOverflow = VerticalWrapMode.Truncate;
+            AddTextOutline(title);
+        }
+
+        private RectTransform AddVillageBackdropBlock(RectTransform parent, string name, Vector2 min, Vector2 max, Color color)
+        {
+            var block = CreatePanel(parent, name, color);
+            block.anchorMin = min;
+            block.anchorMax = max;
+            block.offsetMin = Vector2.zero;
+            block.offsetMax = Vector2.zero;
+            block.GetComponent<Image>().raycastTarget = false;
+            return block;
+        }
+
+        private void BuildPlaneChapterDialogueActors(RectTransform parent, ChapterDialoguePresentation presentation)
+        {
+            var progress = Mathf.Clamp01(presentation.EnterProgress);
+            BuildChapterDialogueStageAvatar(parent, "PartyStageAvatar", Tr("TXT_UI_CHAPTER_PLAYER"), "team", AccentColor, new Vector2(Mathf.Lerp(0.14f, 0.24f, progress), 0.33f), false);
+            BuildChapterDialogueStageAvatar(parent, "ElderStageAvatar", Tr("TXT_UI_CHAPTER_ELDER"), "team", new Color(0.76f, 0.54f, 0.24f, 1f), new Vector2(Mathf.Lerp(1.12f, 0.74f, progress), 0.36f), true);
+        }
+
+        private void BuildChapterDialogueStageAvatar(RectTransform parent, string name, string label, string iconKey, Color color, Vector2 anchor, bool faceLeft)
+        {
+            var root = CreatePanel(parent, name, new Color(0f, 0f, 0f, 0f));
+            root.anchorMin = anchor;
+            root.anchorMax = anchor;
+            root.pivot = new Vector2(0.5f, 0.5f);
+            root.sizeDelta = new Vector2(118f, 144f);
+            root.GetComponent<Image>().raycastTarget = false;
+
+            var shadow = CreatePanel(root, "Shadow", new Color(0.02f, 0.014f, 0.008f, 0.38f));
+            shadow.anchorMin = new Vector2(0.18f, 0.00f);
+            shadow.anchorMax = new Vector2(0.82f, 0.08f);
+            shadow.offsetMin = Vector2.zero;
+            shadow.offsetMax = Vector2.zero;
+            shadow.GetComponent<Image>().raycastTarget = false;
+
+            var avatar = CreatePanel(root, "Avatar", color);
+            avatar.anchorMin = new Vector2(0.18f, 0.18f);
+            avatar.anchorMax = new Vector2(0.82f, 0.70f);
+            avatar.offsetMin = Vector2.zero;
+            avatar.offsetMax = Vector2.zero;
+            var image = avatar.GetComponent<Image>();
+            image.sprite = CreateCircleBorderSprite(64, 5);
+            image.type = Image.Type.Simple;
+            image.raycastTarget = false;
+            var icon = AddIconImage(avatar, iconKey, 54f);
+            if (icon != null && faceLeft)
+            {
+                icon.rectTransform.localScale = new Vector3(-1f, 1f, 1f);
+            }
+
+            var text = AddOverlayText(root, label, 24, FontStyle.Bold, TextColor, TextAnchor.MiddleCenter);
+            text.rectTransform.anchorMin = new Vector2(0f, 0.72f);
+            text.rectTransform.anchorMax = new Vector2(1f, 0.96f);
+            text.rectTransform.offsetMin = Vector2.zero;
+            text.rectTransform.offsetMax = Vector2.zero;
+            AddTextOutline(text);
+        }
+
+        private void BuildPlaneChapterDialogueBubbles(RectTransform parent, ChapterDialoguePresentation presentation)
+        {
+            var elderLine = runtime.Language.Get(presentation.Node.DescTextId);
+            var partyLine = presentation.Task?.Record == null
+                ? runtime.Language.Get(presentation.Node.NameTextId)
+                : runtime.Language.Get(presentation.Task.Record.DescTextId);
+
+            BuildPlaneChapterDialogueBubble(parent, Tr("TXT_UI_CHAPTER_ELDER"), elderLine, new Vector2(0.06f, 0.55f), new Vector2(0.70f, 0.78f), TextAnchor.UpperLeft);
+            BuildPlaneChapterDialogueBubble(parent, Tr("TXT_UI_CHAPTER_PLAYER"), partyLine, new Vector2(0.30f, 0.21f), new Vector2(0.94f, 0.44f), TextAnchor.UpperRight);
+        }
+
+        private void BuildPlaneChapterDialogueBubble(RectTransform parent, string speakerName, string line, Vector2 min, Vector2 max, TextAnchor alignment)
+        {
+            var bubble = CreatePanel(parent, "ChapterStageDialogueBubble", new Color(0.035f, 0.024f, 0.014f, 0.88f));
+            bubble.anchorMin = min;
+            bubble.anchorMax = max;
+            bubble.offsetMin = Vector2.zero;
+            bubble.offsetMax = Vector2.zero;
+            ApplyBattleCardShape(bubble, new Color(0.035f, 0.024f, 0.014f, 0.88f));
+
+            var name = AddOverlayText(bubble, speakerName, 25, FontStyle.Bold, AccentColor, alignment);
+            name.rectTransform.anchorMin = new Vector2(0.05f, 0.62f);
+            name.rectTransform.anchorMax = new Vector2(0.95f, 0.92f);
+            name.rectTransform.offsetMin = Vector2.zero;
+            name.rectTransform.offsetMax = Vector2.zero;
+            AddTextOutline(name);
+
+            var body = AddOverlayText(bubble, line, 23, FontStyle.Bold, TextColor, alignment);
+            body.rectTransform.anchorMin = new Vector2(0.05f, 0.10f);
+            body.rectTransform.anchorMax = new Vector2(0.95f, 0.58f);
+            body.rectTransform.offsetMin = Vector2.zero;
+            body.rectTransform.offsetMax = Vector2.zero;
+            body.horizontalOverflow = HorizontalWrapMode.Wrap;
+            body.verticalOverflow = VerticalWrapMode.Truncate;
+            body.lineSpacing = 1.28f;
+            AddTextOutline(body);
+        }
+
+        private void BuildPlaneChapterDialogueActions(RectTransform parent, ChapterDialoguePresentation presentation)
+        {
+            var actions = CreateContainer(parent, "ChapterStageDialogueActions");
+            actions.anchorMin = new Vector2(0.10f, 0.04f);
+            actions.anchorMax = new Vector2(0.90f, 0.16f);
+            actions.offsetMin = Vector2.zero;
+            actions.offsetMax = Vector2.zero;
+            var layout = actions.gameObject.AddComponent<HorizontalLayoutGroup>();
+            layout.spacing = 16f;
+            layout.childControlWidth = true;
+            layout.childControlHeight = true;
+            layout.childForceExpandWidth = true;
+
+            CreateCompactTextButton(actions, Tr("TXT_UI_CHAPTER_CLOSE"), -1f, 58f, CardColor, delegate
+            {
+                FinishChapterDialoguePresentation(false);
+            });
+
+            CreateCompactTextButton(actions, Tr("TXT_UI_CHAPTER_DIALOG_CONTINUE"), -1f, 58f, AccentColor, delegate
+            {
+                FinishChapterDialoguePresentation(true);
+            });
         }
 
         private void BuildPlaneTeamStatusBackdrop(RectTransform parent)

@@ -15,6 +15,8 @@ namespace SuperTower.Runtime.UI
         private Sprite autoTowerWorldMapFogSprite;
         private string chapterTaskModalStatus;
         private Coroutine chapterWildBattleCoroutine;
+        private ChapterDialoguePresentation chapterDialoguePresentation;
+        private Coroutine chapterDialoguePresentationCoroutine;
 
         private void BuildWorldMapModule(RectTransform parent, TowerStageRecord stage)
         {
@@ -613,60 +615,88 @@ namespace SuperTower.Runtime.UI
 
             BuildChapterLocationButtonRow(actions, Tr("TXT_UI_CHAPTER_TALK"), "team", delegate
             {
-                ShowChapterDialogueModal(node, task, false);
+                StartChapterDialoguePresentation(node, task, false);
             });
 
             if (task != null && task.Record != null)
             {
                 BuildChapterLocationButtonRow(actions, runtime.Language.Get(task.Record.TitleTextId) + " !", "nav_task", delegate
                 {
-                    ShowChapterDialogueModal(node, task, true);
+                    StartChapterDialoguePresentation(node, task, true);
                 });
             }
         }
 
-        private void ShowChapterDialogueModal(ChapterMapNodeRecord node, ChapterTaskView task, bool progressTask)
+        private void StartChapterDialoguePresentation(ChapterMapNodeRecord node, ChapterTaskView task, bool progressTask)
         {
-            OpenModalLayer();
-            var mask = CreatePanel(modalLayer, "ChapterDialogueMask", new Color(0f, 0f, 0f, 0.58f));
-            Stretch(mask);
-            var maskButton = mask.gameObject.AddComponent<Button>();
-            maskButton.targetGraphic = mask.GetComponent<Image>();
-            maskButton.onClick.AddListener(HideDetailModal);
-
-            var panel = CreatePanel(modalLayer, "ChapterDialoguePanel", new Color(0.11f, 0.075f, 0.040f, 0.95f));
-            panel.anchorMin = new Vector2(0.055f, 0.18f);
-            panel.anchorMax = new Vector2(0.945f, 0.82f);
-            panel.offsetMin = Vector2.zero;
-            panel.offsetMax = Vector2.zero;
-            ApplyBattleCardShape(panel, new Color(0.11f, 0.075f, 0.040f, 0.95f));
-
-            BuildChapterDialogueSpeaker(panel, Tr("TXT_UI_CHAPTER_ELDER"), runtime.Language.Get(node.DescTextId), false);
-            var playerLine = task?.Record == null ? runtime.Language.Get(node.NameTextId) : runtime.Language.Get(task.Record.DescTextId);
-            BuildChapterDialogueSpeaker(panel, Tr("TXT_UI_CHAPTER_PLAYER"), playerLine, true);
-
-            var actions = CreateContainer(panel, "ChapterDialogueActions");
-            actions.anchorMin = new Vector2(0.06f, 0.04f);
-            actions.anchorMax = new Vector2(0.94f, 0.17f);
-            actions.offsetMin = Vector2.zero;
-            actions.offsetMax = Vector2.zero;
-            var layout = actions.gameObject.AddComponent<HorizontalLayoutGroup>();
-            layout.spacing = 12f;
-            layout.childControlWidth = true;
-            layout.childControlHeight = true;
-            layout.childForceExpandWidth = true;
-
-            CreateCompactTextButton(actions, Tr("TXT_UI_CHAPTER_CLOSE"), -1f, 62f, CardColor, HideDetailModal);
-            CreateCompactTextButton(actions, Tr("TXT_UI_CHAPTER_DIALOG_CONTINUE"), -1f, 62f, AccentColor, delegate
+            if (node == null)
             {
-                if (progressTask && task?.Record != null)
+                AddLog(Tr("TXT_UI_CHAPTER_ACTION_UNAVAILABLE"), false);
+                return;
+            }
+
+            if (chapterDialoguePresentationCoroutine != null)
+            {
+                StopCoroutine(chapterDialoguePresentationCoroutine);
+                chapterDialoguePresentationCoroutine = null;
+            }
+
+            chapterDialoguePresentation = new ChapterDialoguePresentation
+            {
+                Node = node,
+                Task = task,
+                ProgressTask = progressTask,
+                EnterProgress = 0f,
+                DialogueVisible = false,
+            };
+
+            activePanel = MainPanel.Tower;
+            HideDetailModal();
+            chapterDialoguePresentationCoroutine = StartCoroutine(AnimateChapterDialoguePresentation());
+        }
+
+        private IEnumerator AnimateChapterDialoguePresentation()
+        {
+            var duration = 1.05f;
+            for (var elapsed = 0f; elapsed < duration; elapsed += Time.deltaTime)
+            {
+                if (chapterDialoguePresentation == null)
                 {
-                    ProgressChapterLocationTask(node, task);
+                    chapterDialoguePresentationCoroutine = null;
+                    yield break;
                 }
 
-                HideDetailModal();
-                RefreshAll();
-            });
+                chapterDialoguePresentation.EnterProgress = EaseOutCubic(Mathf.Clamp01(elapsed / duration));
+                RefreshAutoTowerUi();
+                yield return null;
+            }
+
+            if (chapterDialoguePresentation != null)
+            {
+                chapterDialoguePresentation.EnterProgress = 1f;
+                chapterDialoguePresentation.DialogueVisible = true;
+                RefreshAutoTowerUi();
+            }
+
+            chapterDialoguePresentationCoroutine = null;
+        }
+
+        private void FinishChapterDialoguePresentation(bool continueTask)
+        {
+            var presentation = chapterDialoguePresentation;
+            if (chapterDialoguePresentationCoroutine != null)
+            {
+                StopCoroutine(chapterDialoguePresentationCoroutine);
+                chapterDialoguePresentationCoroutine = null;
+            }
+
+            chapterDialoguePresentation = null;
+            if (continueTask && presentation != null && presentation.ProgressTask && presentation.Task?.Record != null)
+            {
+                ProgressChapterLocationTask(presentation.Node, presentation.Task);
+            }
+
+            RefreshAll();
         }
 
         private void ProgressChapterLocationTask(ChapterMapNodeRecord node, ChapterTaskView task)
@@ -697,69 +727,6 @@ namespace SuperTower.Runtime.UI
             }
         }
 
-        private void BuildChapterDialogueSpeaker(RectTransform parent, string speakerName, string line, bool playerSide)
-        {
-            var row = CreateContainer(parent, playerSide ? "PlayerDialogueRow" : "NpcDialogueRow");
-            row.anchorMin = playerSide ? new Vector2(0.12f, 0.20f) : new Vector2(0.06f, 0.56f);
-            row.anchorMax = playerSide ? new Vector2(0.94f, 0.49f) : new Vector2(0.88f, 0.86f);
-            row.offsetMin = Vector2.zero;
-            row.offsetMax = Vector2.zero;
-            var layout = row.gameObject.AddComponent<HorizontalLayoutGroup>();
-            layout.padding = new RectOffset(0, 0, 0, 0);
-            layout.spacing = 12f;
-            layout.childAlignment = TextAnchor.MiddleCenter;
-            layout.childControlWidth = true;
-            layout.childControlHeight = true;
-            layout.childForceExpandWidth = false;
-
-            if (!playerSide)
-            {
-                BuildChapterDialogueAvatar(row, "team", new Color(0.72f, 0.52f, 0.25f, 1f));
-            }
-
-            BuildChapterDialogueBubble(row, speakerName, line, playerSide);
-
-            if (playerSide)
-            {
-                BuildChapterDialogueAvatar(row, "team", AccentColor);
-            }
-        }
-
-        private void BuildChapterDialogueAvatar(RectTransform parent, string iconKey, Color color)
-        {
-            var avatar = CreatePanel(parent, "DialogueAvatar", color);
-            SetLayout(avatar, 82f, 82f, 0f, 0f);
-            var image = avatar.GetComponent<Image>();
-            image.sprite = CreateCircleBorderSprite(64, 5);
-            image.type = Image.Type.Simple;
-            image.raycastTarget = false;
-            AddIconImage(avatar, iconKey, 54f);
-        }
-
-        private void BuildChapterDialogueBubble(RectTransform parent, string speakerName, string line, bool playerSide)
-        {
-            var bubble = CreatePanel(parent, "DialogueBubble", new Color(0.045f, 0.030f, 0.018f, 0.92f));
-            SetLayout(bubble, -1f, 106f, 1f, 0f);
-            ApplyBattleCardShape(bubble, new Color(0.045f, 0.030f, 0.018f, 0.92f));
-
-            var name = AddCompactText(bubble, speakerName, 27, FontStyle.Bold, AccentColor, playerSide ? TextAnchor.UpperRight : TextAnchor.UpperLeft);
-            name.rectTransform.anchorMin = new Vector2(0.06f, 0.64f);
-            name.rectTransform.anchorMax = new Vector2(0.94f, 0.94f);
-            name.rectTransform.offsetMin = Vector2.zero;
-            name.rectTransform.offsetMax = Vector2.zero;
-            AddTextOutline(name);
-
-            var body = AddCompactText(bubble, line, 25, FontStyle.Bold, TextColor, playerSide ? TextAnchor.UpperRight : TextAnchor.UpperLeft);
-            body.rectTransform.anchorMin = new Vector2(0.06f, 0.08f);
-            body.rectTransform.anchorMax = new Vector2(0.94f, 0.60f);
-            body.rectTransform.offsetMin = Vector2.zero;
-            body.rectTransform.offsetMax = Vector2.zero;
-            body.horizontalOverflow = HorizontalWrapMode.Wrap;
-            body.verticalOverflow = VerticalWrapMode.Truncate;
-            body.lineSpacing = 1.28f;
-            AddTextOutline(body);
-        }
-
         private void StartChapterWildBattle(ChapterWildNodeRecord wildNode)
         {
             if (wildNode == null || chapterWildBattleCoroutine != null || battlePlaying || activeBattle != null)
@@ -768,7 +735,17 @@ namespace SuperTower.Runtime.UI
                 return;
             }
 
+            FinishChapterDialoguePresentation(false);
             chapterWildBattleCoroutine = StartCoroutine(ChapterWildBattleDriver(wildNode));
+        }
+
+        private sealed class ChapterDialoguePresentation
+        {
+            public ChapterMapNodeRecord Node;
+            public ChapterTaskView Task;
+            public bool ProgressTask;
+            public float EnterProgress;
+            public bool DialogueVisible;
         }
 
         private IEnumerator ChapterWildBattleDriver(ChapterWildNodeRecord wildNode)
