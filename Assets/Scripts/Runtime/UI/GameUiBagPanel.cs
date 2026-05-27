@@ -8,16 +8,17 @@ namespace SuperTower.Runtime.UI
         private const int BagGridVisibleSlotMinimum = 72;
         private const float BagTabBarHeight = 88f;
         private const float BagTabButtonHeight = 72f;
+        private const float BagGridSlotSize = 72f;
         private const float BagItemIconSize = 56f;
         private const float BagPanelPaddingHorizontal = 16f;
         private const float BagGridPaddingHorizontal = 18f;
         private const float BagGridPaddingVertical = 18f;
         private const float BagGridSlotSpacing = 12f;
         private static readonly Color BagBoardColor = new Color(0.720f, 0.525f, 0.270f, 0.96f);
-        private static readonly Color BagGridColor = new Color(0.860f, 0.720f, 0.455f, 0.50f);
-        private static readonly Color BagSlotColor = new Color(0.680f, 0.470f, 0.205f, 0.92f);
-        private static readonly Color BagSlotEmptyColor = new Color(0.570f, 0.430f, 0.245f, 0.46f);
-        private static readonly Color BagSlotInsetColor = new Color(0.270f, 0.175f, 0.075f, 0.20f);
+        private static readonly Color BagGridColor = new Color(0.820f, 0.650f, 0.360f, 0.64f);
+        private static readonly Color BagSlotColor = new Color(0.690f, 0.475f, 0.205f, 0.96f);
+        private static readonly Color BagSlotEmptyColor = new Color(0.615f, 0.455f, 0.245f, 0.78f);
+        private static readonly Color BagSlotInsetColor = new Color(0.245f, 0.155f, 0.060f, 0.26f);
         private static readonly Color BagTabsColor = new Color(0.585f, 0.390f, 0.165f, 0.90f);
 
         private void BuildBagPanel(RectTransform parent)
@@ -179,8 +180,7 @@ namespace SuperTower.Runtime.UI
             gridLayout.constraintCount = InscriptionBookBagColumns;
             gridLayout.childAlignment = TextAnchor.UpperLeft;
             gridLayout.spacing = new Vector2(BagGridSlotSpacing, BagGridSlotSpacing);
-            var slotSize = CalculateReferenceBagGridSlotSize();
-            gridLayout.cellSize = new Vector2(slotSize, slotSize);
+            gridLayout.cellSize = new Vector2(BagGridSlotSize, BagGridSlotSize);
             gridLayout.padding = new RectOffset((int)BagGridPaddingHorizontal, (int)BagGridPaddingHorizontal, (int)BagGridPaddingVertical, (int)BagGridPaddingVertical);
             var fitter = content.gameObject.AddComponent<ContentSizeFitter>();
             fitter.verticalFit = ContentSizeFitter.FitMode.PreferredSize;
@@ -195,15 +195,6 @@ namespace SuperTower.Runtime.UI
             scrollComponent.inertia = true;
             scrollComponent.decelerationRate = 0.12f;
             return content;
-        }
-
-        private static float CalculateReferenceBagGridSlotSize()
-        {
-            var safeWidth = 1080f - 48f;
-            var contentWidth = safeWidth - 8f;
-            var bagPanelInnerWidth = contentWidth - BagPanelPaddingHorizontal * 2f;
-            var referenceWidth = bagPanelInnerWidth - BagGridPaddingHorizontal * 2f - Mathf.Max(0, InscriptionBookBagColumns - 1) * BagGridSlotSpacing;
-            return referenceWidth / Mathf.Max(1, InscriptionBookBagColumns);
         }
 
         private RectTransform CreateBagItemSlot(RectTransform parent, string name, bool hasItem, Color accent)
