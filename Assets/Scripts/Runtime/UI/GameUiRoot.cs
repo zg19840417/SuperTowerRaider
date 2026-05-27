@@ -278,7 +278,7 @@ namespace SuperTower.Runtime.UI
         private const float BattleStatsCloseButtonWidth = 58f;
         private const int BattleStatsTitleFontSize = UiFontSizeTitle;
         private const float RecruitPoolHeroHeight = 208f;
-        private const float RecruitActionHeight = 116f;
+        private const float RecruitActionHeight = 92f;
         private const float RecruitResultCardGap = 18f;
         private const float RecruitResultTagHeight = 38f;
         private const float RecruitResultTagGap = 14f;

@@ -286,14 +286,14 @@ namespace SuperTower.Runtime.UI
             SetLayout(actions, -1f, RecruitActionHeight, 1f, 0f);
             ApplyBattleCardShape(actions, actionsColor);
             var layout = actions.gameObject.AddComponent<VerticalLayoutGroup>();
-            layout.padding = new RectOffset(12, 12, 6, 10);
-            layout.spacing = 6f;
+            layout.padding = new RectOffset(12, 12, 4, 8);
+            layout.spacing = 4f;
             layout.childControlHeight = true;
             layout.childControlWidth = true;
             layout.childForceExpandHeight = false;
 
             var guarantee = AddText(actions, "十连必出 1 张 SR+", 24, FontStyle.Bold, AccentColor, TextAnchor.MiddleCenter);
-            SetLayout(guarantee.rectTransform, -1f, 28f, 1f, 0f);
+            SetLayout(guarantee.rectTransform, -1f, 24f, 1f, 0f);
             AddTextOutline(guarantee);
 
             var buttons = CreateContainer(actions, "RecruitActionButtons");

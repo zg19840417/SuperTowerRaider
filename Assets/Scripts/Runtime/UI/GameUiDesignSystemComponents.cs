@@ -79,7 +79,7 @@ namespace SuperTower.Runtime.UI
             var buttonObject = new GameObject(actionLabel + "ResourceActionButton", typeof(RectTransform), typeof(Image), typeof(Button));
             buttonObject.transform.SetParent(parent, false);
             var buttonRect = buttonObject.GetComponent<RectTransform>();
-            SetLayout(buttonRect, -1f, 82f, 1f, 0f);
+            SetLayout(buttonRect, -1f, 52f, 1f, 0f);
             var image = AddImage(buttonObject, bodyColor);
             ApplyBattleCardShape(buttonRect, bodyColor);
             AddUiButtonFrame(buttonRect, kind);
@@ -89,23 +89,23 @@ namespace SuperTower.Runtime.UI
             button.interactable = canAfford;
             AddButtonClick(button, onClick);
 
-            var layout = buttonObject.AddComponent<VerticalLayoutGroup>();
-            layout.padding = new RectOffset(14, 14, 9, 8);
-            layout.spacing = 4f;
+            var layout = buttonObject.AddComponent<HorizontalLayoutGroup>();
+            layout.padding = new RectOffset(14, 14, 8, 8);
+            layout.spacing = 10f;
             layout.childAlignment = TextAnchor.MiddleCenter;
-            layout.childControlWidth = true;
+            layout.childControlWidth = false;
             layout.childControlHeight = false;
-            layout.childForceExpandWidth = true;
+            layout.childForceExpandWidth = false;
             layout.childForceExpandHeight = false;
 
             var ticket = CreateUiResourceTicket(buttonRect, iconKey, cost, canAfford);
-            SetLayout(ticket, 124f, 28f, 0f, 0f);
+            SetLayout(ticket, 104f, 28f, 0f, 0f);
 
-            var actionText = AddStyledText(buttonRect, actionLabel, 28, FontStyle.Bold, canAfford ? AccentColor : MutedTextColor, TextAnchor.MiddleCenter, UiTextStyle.Button, UiTextSurface.Dark);
+            var actionText = AddStyledText(buttonRect, actionLabel, 26, FontStyle.Bold, canAfford ? AccentColor : MutedTextColor, TextAnchor.MiddleCenter, UiTextStyle.Button, UiTextSurface.Dark);
             actionText.resizeTextForBestFit = true;
-            actionText.resizeTextMinSize = 22;
-            actionText.resizeTextMaxSize = 28;
-            SetLayout(actionText.rectTransform, -1f, 30f, 1f, 0f);
+            actionText.resizeTextMinSize = 20;
+            actionText.resizeTextMaxSize = 26;
+            SetLayout(actionText.rectTransform, 72f, 32f, 0f, 0f);
             return button;
         }
 
@@ -130,7 +130,7 @@ namespace SuperTower.Runtime.UI
             costText.resizeTextForBestFit = true;
             costText.resizeTextMinSize = 18;
             costText.resizeTextMaxSize = 23;
-            SetLayout(costText.rectTransform, 78f, 26f, 0f, 0f);
+            SetLayout(costText.rectTransform, 58f, 26f, 0f, 0f);
             return ticket;
         }
 
