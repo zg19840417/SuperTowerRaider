@@ -1014,9 +1014,9 @@
     "PoolRole": "FamilyNormal",
     "Weight": 100,
     "MinLevel": 10,
-    "MaxLevel": 12,
+    "MaxLevel": 11,
     "MinCount": 1,
-    "MaxCount": 5,
+    "MaxCount": 2,
     "RowPreference": "Back"
   },
   {
@@ -1026,9 +1026,9 @@
     "PoolRole": "FamilyNormal",
     "Weight": 100,
     "MinLevel": 10,
-    "MaxLevel": 12,
+    "MaxLevel": 11,
     "MinCount": 1,
-    "MaxCount": 5,
+    "MaxCount": 2,
     "RowPreference": "Back"
   },
   {
@@ -1038,9 +1038,9 @@
     "PoolRole": "FamilyNormal",
     "Weight": 100,
     "MinLevel": 10,
-    "MaxLevel": 12,
+    "MaxLevel": 11,
     "MinCount": 1,
-    "MaxCount": 5,
+    "MaxCount": 2,
     "RowPreference": "Back"
   },
   {
@@ -1050,9 +1050,9 @@
     "PoolRole": "MonsterFill",
     "Weight": 60,
     "MinLevel": 10,
-    "MaxLevel": 12,
+    "MaxLevel": 11,
     "MinCount": 1,
-    "MaxCount": 5,
+    "MaxCount": 2,
     "RowPreference": "Back"
   },
   {
@@ -1062,9 +1062,9 @@
     "PoolRole": "MonsterFill",
     "Weight": 55,
     "MinLevel": 10,
-    "MaxLevel": 12,
+    "MaxLevel": 11,
     "MinCount": 1,
-    "MaxCount": 5,
+    "MaxCount": 2,
     "RowPreference": "Front"
   },
   {
@@ -1074,9 +1074,9 @@
     "PoolRole": "MonsterFill",
     "Weight": 50,
     "MinLevel": 10,
-    "MaxLevel": 12,
+    "MaxLevel": 11,
     "MinCount": 1,
-    "MaxCount": 5,
+    "MaxCount": 2,
     "RowPreference": "Front"
   },
   {
@@ -1086,9 +1086,9 @@
     "PoolRole": "MonsterFill",
     "Weight": 45,
     "MinLevel": 10,
-    "MaxLevel": 12,
+    "MaxLevel": 11,
     "MinCount": 1,
-    "MaxCount": 5,
+    "MaxCount": 2,
     "RowPreference": "Front"
   },
   {
@@ -1098,9 +1098,9 @@
     "PoolRole": "MonsterFill",
     "Weight": 40,
     "MinLevel": 10,
-    "MaxLevel": 12,
+    "MaxLevel": 11,
     "MinCount": 1,
-    "MaxCount": 5,
+    "MaxCount": 2,
     "RowPreference": "Front"
   },
   {
@@ -1110,9 +1110,9 @@
     "PoolRole": "MonsterFill",
     "Weight": 35,
     "MinLevel": 10,
-    "MaxLevel": 12,
+    "MaxLevel": 11,
     "MinCount": 1,
-    "MaxCount": 5,
+    "MaxCount": 2,
     "RowPreference": "Front"
   },
   {
@@ -1122,7 +1122,7 @@
     "PoolRole": "FamilyElite",
     "Weight": 100,
     "MinLevel": 10,
-    "MaxLevel": 12,
+    "MaxLevel": 11,
     "MinCount": 1,
     "MaxCount": 1,
     "RowPreference": "Back"
@@ -1134,7 +1134,7 @@
     "PoolRole": "FamilyBoss",
     "Weight": 100,
     "MinLevel": 10,
-    "MaxLevel": 12,
+    "MaxLevel": 11,
     "MinCount": 1,
     "MaxCount": 1,
     "RowPreference": "Back"
@@ -1146,7 +1146,7 @@
     "PoolRole": "FamilyElite",
     "Weight": 100,
     "MinLevel": 10,
-    "MaxLevel": 12,
+    "MaxLevel": 11,
     "MinCount": 1,
     "MaxCount": 1,
     "RowPreference": "Back"
@@ -1158,7 +1158,7 @@
     "PoolRole": "FamilyBoss",
     "Weight": 100,
     "MinLevel": 10,
-    "MaxLevel": 12,
+    "MaxLevel": 11,
     "MinCount": 1,
     "MaxCount": 1,
     "RowPreference": "Back"
@@ -1170,9 +1170,9 @@
     "PoolRole": "FamilyNormal",
     "Weight": 100,
     "MinLevel": 12,
-    "MaxLevel": 14,
+    "MaxLevel": 13,
     "MinCount": 1,
-    "MaxCount": 5,
+    "MaxCount": 3,
     "RowPreference": "Back"
   },
   {
@@ -1182,9 +1182,9 @@
     "PoolRole": "FamilyNormal",
     "Weight": 100,
     "MinLevel": 12,
-    "MaxLevel": 14,
+    "MaxLevel": 13,
     "MinCount": 1,
-    "MaxCount": 5,
+    "MaxCount": 3,
     "RowPreference": "Back"
   },
   {
@@ -1194,9 +1194,9 @@
     "PoolRole": "FamilyNormal",
     "Weight": 100,
     "MinLevel": 12,
-    "MaxLevel": 14,
+    "MaxLevel": 13,
     "MinCount": 1,
-    "MaxCount": 5,
+    "MaxCount": 3,
     "RowPreference": "Back"
   },
   {
@@ -1206,9 +1206,9 @@
     "PoolRole": "MonsterFill",
     "Weight": 60,
     "MinLevel": 12,
-    "MaxLevel": 14,
+    "MaxLevel": 13,
     "MinCount": 1,
-    "MaxCount": 5,
+    "MaxCount": 3,
     "RowPreference": "Back"
   },
   {
@@ -1218,9 +1218,9 @@
     "PoolRole": "MonsterFill",
     "Weight": 55,
     "MinLevel": 12,
-    "MaxLevel": 14,
+    "MaxLevel": 13,
     "MinCount": 1,
-    "MaxCount": 5,
+    "MaxCount": 3,
     "RowPreference": "Front"
   },
   {
@@ -1230,9 +1230,9 @@
     "PoolRole": "MonsterFill",
     "Weight": 50,
     "MinLevel": 12,
-    "MaxLevel": 14,
+    "MaxLevel": 13,
     "MinCount": 1,
-    "MaxCount": 5,
+    "MaxCount": 3,
     "RowPreference": "Front"
   },
   {
@@ -1242,9 +1242,9 @@
     "PoolRole": "MonsterFill",
     "Weight": 45,
     "MinLevel": 12,
-    "MaxLevel": 14,
+    "MaxLevel": 13,
     "MinCount": 1,
-    "MaxCount": 5,
+    "MaxCount": 3,
     "RowPreference": "Front"
   },
   {
@@ -1254,9 +1254,9 @@
     "PoolRole": "MonsterFill",
     "Weight": 40,
     "MinLevel": 12,
-    "MaxLevel": 14,
+    "MaxLevel": 13,
     "MinCount": 1,
-    "MaxCount": 5,
+    "MaxCount": 3,
     "RowPreference": "Front"
   },
   {
@@ -1266,9 +1266,9 @@
     "PoolRole": "MonsterFill",
     "Weight": 35,
     "MinLevel": 12,
-    "MaxLevel": 14,
+    "MaxLevel": 13,
     "MinCount": 1,
-    "MaxCount": 5,
+    "MaxCount": 3,
     "RowPreference": "Front"
   },
   {
@@ -1278,7 +1278,7 @@
     "PoolRole": "FamilyElite",
     "Weight": 100,
     "MinLevel": 12,
-    "MaxLevel": 14,
+    "MaxLevel": 13,
     "MinCount": 1,
     "MaxCount": 1,
     "RowPreference": "Back"
@@ -1290,7 +1290,7 @@
     "PoolRole": "FamilyBoss",
     "Weight": 100,
     "MinLevel": 12,
-    "MaxLevel": 14,
+    "MaxLevel": 13,
     "MinCount": 1,
     "MaxCount": 1,
     "RowPreference": "Back"
@@ -1302,7 +1302,7 @@
     "PoolRole": "FamilyElite",
     "Weight": 100,
     "MinLevel": 12,
-    "MaxLevel": 14,
+    "MaxLevel": 13,
     "MinCount": 1,
     "MaxCount": 1,
     "RowPreference": "Back"
@@ -1314,7 +1314,7 @@
     "PoolRole": "FamilyBoss",
     "Weight": 100,
     "MinLevel": 12,
-    "MaxLevel": 14,
+    "MaxLevel": 13,
     "MinCount": 1,
     "MaxCount": 1,
     "RowPreference": "Back"
@@ -1326,9 +1326,9 @@
     "PoolRole": "FamilyNormal",
     "Weight": 100,
     "MinLevel": 13,
-    "MaxLevel": 15,
+    "MaxLevel": 14,
     "MinCount": 1,
-    "MaxCount": 5,
+    "MaxCount": 4,
     "RowPreference": "Front"
   },
   {
@@ -1338,9 +1338,9 @@
     "PoolRole": "FamilyNormal",
     "Weight": 100,
     "MinLevel": 13,
-    "MaxLevel": 15,
+    "MaxLevel": 14,
     "MinCount": 1,
-    "MaxCount": 5,
+    "MaxCount": 4,
     "RowPreference": "Front"
   },
   {
@@ -1350,9 +1350,9 @@
     "PoolRole": "FamilyNormal",
     "Weight": 100,
     "MinLevel": 13,
-    "MaxLevel": 15,
+    "MaxLevel": 14,
     "MinCount": 1,
-    "MaxCount": 5,
+    "MaxCount": 4,
     "RowPreference": "Front"
   },
   {
@@ -1362,9 +1362,9 @@
     "PoolRole": "MonsterFill",
     "Weight": 60,
     "MinLevel": 13,
-    "MaxLevel": 15,
+    "MaxLevel": 14,
     "MinCount": 1,
-    "MaxCount": 5,
+    "MaxCount": 4,
     "RowPreference": "Back"
   },
   {
@@ -1374,9 +1374,9 @@
     "PoolRole": "MonsterFill",
     "Weight": 55,
     "MinLevel": 13,
-    "MaxLevel": 15,
+    "MaxLevel": 14,
     "MinCount": 1,
-    "MaxCount": 5,
+    "MaxCount": 4,
     "RowPreference": "Front"
   },
   {
@@ -1386,9 +1386,9 @@
     "PoolRole": "MonsterFill",
     "Weight": 50,
     "MinLevel": 13,
-    "MaxLevel": 15,
+    "MaxLevel": 14,
     "MinCount": 1,
-    "MaxCount": 5,
+    "MaxCount": 4,
     "RowPreference": "Front"
   },
   {
@@ -1398,9 +1398,9 @@
     "PoolRole": "MonsterFill",
     "Weight": 45,
     "MinLevel": 13,
-    "MaxLevel": 15,
+    "MaxLevel": 14,
     "MinCount": 1,
-    "MaxCount": 5,
+    "MaxCount": 4,
     "RowPreference": "Front"
   },
   {
@@ -1410,9 +1410,9 @@
     "PoolRole": "MonsterFill",
     "Weight": 40,
     "MinLevel": 13,
-    "MaxLevel": 15,
+    "MaxLevel": 14,
     "MinCount": 1,
-    "MaxCount": 5,
+    "MaxCount": 4,
     "RowPreference": "Front"
   },
   {
@@ -1422,9 +1422,9 @@
     "PoolRole": "MonsterFill",
     "Weight": 35,
     "MinLevel": 13,
-    "MaxLevel": 15,
+    "MaxLevel": 14,
     "MinCount": 1,
-    "MaxCount": 5,
+    "MaxCount": 4,
     "RowPreference": "Front"
   },
   {
@@ -1434,7 +1434,7 @@
     "PoolRole": "FamilyElite",
     "Weight": 100,
     "MinLevel": 13,
-    "MaxLevel": 15,
+    "MaxLevel": 14,
     "MinCount": 1,
     "MaxCount": 1,
     "RowPreference": "Front"
@@ -1446,7 +1446,7 @@
     "PoolRole": "FamilyBoss",
     "Weight": 100,
     "MinLevel": 13,
-    "MaxLevel": 15,
+    "MaxLevel": 14,
     "MinCount": 1,
     "MaxCount": 1,
     "RowPreference": "Front"
@@ -1458,7 +1458,7 @@
     "PoolRole": "FamilyElite",
     "Weight": 100,
     "MinLevel": 13,
-    "MaxLevel": 15,
+    "MaxLevel": 14,
     "MinCount": 1,
     "MaxCount": 1,
     "RowPreference": "Front"
@@ -1470,7 +1470,7 @@
     "PoolRole": "FamilyBoss",
     "Weight": 100,
     "MinLevel": 13,
-    "MaxLevel": 15,
+    "MaxLevel": 14,
     "MinCount": 1,
     "MaxCount": 1,
     "RowPreference": "Front"
@@ -1482,7 +1482,7 @@
     "PoolRole": "FamilyNormal",
     "Weight": 100,
     "MinLevel": 15,
-    "MaxLevel": 17,
+    "MaxLevel": 16,
     "MinCount": 1,
     "MaxCount": 5,
     "RowPreference": "Back"
@@ -1494,7 +1494,7 @@
     "PoolRole": "FamilyNormal",
     "Weight": 100,
     "MinLevel": 15,
-    "MaxLevel": 17,
+    "MaxLevel": 16,
     "MinCount": 1,
     "MaxCount": 5,
     "RowPreference": "Back"
@@ -1506,7 +1506,7 @@
     "PoolRole": "FamilyNormal",
     "Weight": 100,
     "MinLevel": 15,
-    "MaxLevel": 17,
+    "MaxLevel": 16,
     "MinCount": 1,
     "MaxCount": 5,
     "RowPreference": "Back"
@@ -1518,7 +1518,7 @@
     "PoolRole": "MonsterFill",
     "Weight": 60,
     "MinLevel": 15,
-    "MaxLevel": 17,
+    "MaxLevel": 16,
     "MinCount": 1,
     "MaxCount": 5,
     "RowPreference": "Back"
@@ -1530,7 +1530,7 @@
     "PoolRole": "MonsterFill",
     "Weight": 55,
     "MinLevel": 15,
-    "MaxLevel": 17,
+    "MaxLevel": 16,
     "MinCount": 1,
     "MaxCount": 5,
     "RowPreference": "Front"
@@ -1542,7 +1542,7 @@
     "PoolRole": "MonsterFill",
     "Weight": 50,
     "MinLevel": 15,
-    "MaxLevel": 17,
+    "MaxLevel": 16,
     "MinCount": 1,
     "MaxCount": 5,
     "RowPreference": "Front"
@@ -1554,7 +1554,7 @@
     "PoolRole": "MonsterFill",
     "Weight": 45,
     "MinLevel": 15,
-    "MaxLevel": 17,
+    "MaxLevel": 16,
     "MinCount": 1,
     "MaxCount": 5,
     "RowPreference": "Front"
@@ -1566,7 +1566,7 @@
     "PoolRole": "MonsterFill",
     "Weight": 40,
     "MinLevel": 15,
-    "MaxLevel": 17,
+    "MaxLevel": 16,
     "MinCount": 1,
     "MaxCount": 5,
     "RowPreference": "Front"
@@ -1578,7 +1578,7 @@
     "PoolRole": "MonsterFill",
     "Weight": 35,
     "MinLevel": 15,
-    "MaxLevel": 17,
+    "MaxLevel": 16,
     "MinCount": 1,
     "MaxCount": 5,
     "RowPreference": "Front"
@@ -1590,7 +1590,7 @@
     "PoolRole": "FamilyElite",
     "Weight": 100,
     "MinLevel": 15,
-    "MaxLevel": 17,
+    "MaxLevel": 16,
     "MinCount": 1,
     "MaxCount": 1,
     "RowPreference": "Back"
@@ -1602,7 +1602,7 @@
     "PoolRole": "FamilyBoss",
     "Weight": 100,
     "MinLevel": 15,
-    "MaxLevel": 17,
+    "MaxLevel": 16,
     "MinCount": 1,
     "MaxCount": 1,
     "RowPreference": "Back"
@@ -1614,7 +1614,7 @@
     "PoolRole": "FamilyElite",
     "Weight": 100,
     "MinLevel": 15,
-    "MaxLevel": 17,
+    "MaxLevel": 16,
     "MinCount": 1,
     "MaxCount": 1,
     "RowPreference": "Back"
@@ -1626,7 +1626,7 @@
     "PoolRole": "FamilyBoss",
     "Weight": 100,
     "MinLevel": 15,
-    "MaxLevel": 17,
+    "MaxLevel": 16,
     "MinCount": 1,
     "MaxCount": 1,
     "RowPreference": "Back"
@@ -1638,7 +1638,7 @@
     "PoolRole": "FamilyNormal",
     "Weight": 100,
     "MinLevel": 17,
-    "MaxLevel": 19,
+    "MaxLevel": 18,
     "MinCount": 1,
     "MaxCount": 5,
     "RowPreference": "Back"
@@ -1650,7 +1650,7 @@
     "PoolRole": "FamilyNormal",
     "Weight": 100,
     "MinLevel": 17,
-    "MaxLevel": 19,
+    "MaxLevel": 18,
     "MinCount": 1,
     "MaxCount": 5,
     "RowPreference": "Back"
@@ -1662,7 +1662,7 @@
     "PoolRole": "FamilyNormal",
     "Weight": 100,
     "MinLevel": 17,
-    "MaxLevel": 19,
+    "MaxLevel": 18,
     "MinCount": 1,
     "MaxCount": 5,
     "RowPreference": "Back"
@@ -1674,7 +1674,7 @@
     "PoolRole": "MonsterFill",
     "Weight": 60,
     "MinLevel": 17,
-    "MaxLevel": 19,
+    "MaxLevel": 18,
     "MinCount": 1,
     "MaxCount": 5,
     "RowPreference": "Back"
@@ -1686,7 +1686,7 @@
     "PoolRole": "MonsterFill",
     "Weight": 55,
     "MinLevel": 17,
-    "MaxLevel": 19,
+    "MaxLevel": 18,
     "MinCount": 1,
     "MaxCount": 5,
     "RowPreference": "Front"
@@ -1698,7 +1698,7 @@
     "PoolRole": "MonsterFill",
     "Weight": 50,
     "MinLevel": 17,
-    "MaxLevel": 19,
+    "MaxLevel": 18,
     "MinCount": 1,
     "MaxCount": 5,
     "RowPreference": "Front"
@@ -1710,7 +1710,7 @@
     "PoolRole": "MonsterFill",
     "Weight": 45,
     "MinLevel": 17,
-    "MaxLevel": 19,
+    "MaxLevel": 18,
     "MinCount": 1,
     "MaxCount": 5,
     "RowPreference": "Front"
@@ -1722,7 +1722,7 @@
     "PoolRole": "MonsterFill",
     "Weight": 40,
     "MinLevel": 17,
-    "MaxLevel": 19,
+    "MaxLevel": 18,
     "MinCount": 1,
     "MaxCount": 5,
     "RowPreference": "Front"
@@ -1734,7 +1734,7 @@
     "PoolRole": "MonsterFill",
     "Weight": 35,
     "MinLevel": 17,
-    "MaxLevel": 19,
+    "MaxLevel": 18,
     "MinCount": 1,
     "MaxCount": 5,
     "RowPreference": "Front"
@@ -1746,7 +1746,7 @@
     "PoolRole": "FamilyElite",
     "Weight": 100,
     "MinLevel": 17,
-    "MaxLevel": 19,
+    "MaxLevel": 18,
     "MinCount": 1,
     "MaxCount": 1,
     "RowPreference": "Back"
@@ -1758,7 +1758,7 @@
     "PoolRole": "FamilyBoss",
     "Weight": 100,
     "MinLevel": 17,
-    "MaxLevel": 19,
+    "MaxLevel": 18,
     "MinCount": 1,
     "MaxCount": 1,
     "RowPreference": "Back"
@@ -1770,7 +1770,7 @@
     "PoolRole": "FamilyElite",
     "Weight": 100,
     "MinLevel": 17,
-    "MaxLevel": 19,
+    "MaxLevel": 18,
     "MinCount": 1,
     "MaxCount": 1,
     "RowPreference": "Back"
@@ -1782,7 +1782,7 @@
     "PoolRole": "FamilyBoss",
     "Weight": 100,
     "MinLevel": 17,
-    "MaxLevel": 19,
+    "MaxLevel": 18,
     "MinCount": 1,
     "MaxCount": 1,
     "RowPreference": "Back"
@@ -1950,9 +1950,9 @@
     "PoolRole": "FamilyNormal",
     "Weight": 100,
     "MinLevel": 20,
-    "MaxLevel": 22,
+    "MaxLevel": 21,
     "MinCount": 1,
-    "MaxCount": 5,
+    "MaxCount": 2,
     "RowPreference": "Front"
   },
   {
@@ -1962,9 +1962,9 @@
     "PoolRole": "FamilyNormal",
     "Weight": 100,
     "MinLevel": 20,
-    "MaxLevel": 22,
+    "MaxLevel": 21,
     "MinCount": 1,
-    "MaxCount": 5,
+    "MaxCount": 2,
     "RowPreference": "Front"
   },
   {
@@ -1974,9 +1974,9 @@
     "PoolRole": "FamilyNormal",
     "Weight": 100,
     "MinLevel": 20,
-    "MaxLevel": 22,
+    "MaxLevel": 21,
     "MinCount": 1,
-    "MaxCount": 5,
+    "MaxCount": 2,
     "RowPreference": "Front"
   },
   {
@@ -1986,9 +1986,9 @@
     "PoolRole": "MonsterFill",
     "Weight": 60,
     "MinLevel": 20,
-    "MaxLevel": 22,
+    "MaxLevel": 21,
     "MinCount": 1,
-    "MaxCount": 5,
+    "MaxCount": 2,
     "RowPreference": "Back"
   },
   {
@@ -1998,9 +1998,9 @@
     "PoolRole": "MonsterFill",
     "Weight": 55,
     "MinLevel": 20,
-    "MaxLevel": 22,
+    "MaxLevel": 21,
     "MinCount": 1,
-    "MaxCount": 5,
+    "MaxCount": 2,
     "RowPreference": "Front"
   },
   {
@@ -2010,9 +2010,9 @@
     "PoolRole": "MonsterFill",
     "Weight": 50,
     "MinLevel": 20,
-    "MaxLevel": 22,
+    "MaxLevel": 21,
     "MinCount": 1,
-    "MaxCount": 5,
+    "MaxCount": 2,
     "RowPreference": "Front"
   },
   {
@@ -2022,9 +2022,9 @@
     "PoolRole": "MonsterFill",
     "Weight": 45,
     "MinLevel": 20,
-    "MaxLevel": 22,
+    "MaxLevel": 21,
     "MinCount": 1,
-    "MaxCount": 5,
+    "MaxCount": 2,
     "RowPreference": "Front"
   },
   {
@@ -2034,9 +2034,9 @@
     "PoolRole": "MonsterFill",
     "Weight": 40,
     "MinLevel": 20,
-    "MaxLevel": 22,
+    "MaxLevel": 21,
     "MinCount": 1,
-    "MaxCount": 5,
+    "MaxCount": 2,
     "RowPreference": "Front"
   },
   {
@@ -2046,9 +2046,9 @@
     "PoolRole": "MonsterFill",
     "Weight": 35,
     "MinLevel": 20,
-    "MaxLevel": 22,
+    "MaxLevel": 21,
     "MinCount": 1,
-    "MaxCount": 5,
+    "MaxCount": 2,
     "RowPreference": "Front"
   },
   {
@@ -2058,7 +2058,7 @@
     "PoolRole": "FamilyElite",
     "Weight": 100,
     "MinLevel": 20,
-    "MaxLevel": 22,
+    "MaxLevel": 21,
     "MinCount": 1,
     "MaxCount": 1,
     "RowPreference": "Front"
@@ -2070,7 +2070,7 @@
     "PoolRole": "FamilyBoss",
     "Weight": 100,
     "MinLevel": 20,
-    "MaxLevel": 22,
+    "MaxLevel": 21,
     "MinCount": 1,
     "MaxCount": 1,
     "RowPreference": "Front"
@@ -2082,7 +2082,7 @@
     "PoolRole": "FamilyElite",
     "Weight": 100,
     "MinLevel": 20,
-    "MaxLevel": 22,
+    "MaxLevel": 21,
     "MinCount": 1,
     "MaxCount": 1,
     "RowPreference": "Front"
@@ -2094,7 +2094,7 @@
     "PoolRole": "FamilyBoss",
     "Weight": 100,
     "MinLevel": 20,
-    "MaxLevel": 22,
+    "MaxLevel": 21,
     "MinCount": 1,
     "MaxCount": 1,
     "RowPreference": "Front"
@@ -2106,9 +2106,9 @@
     "PoolRole": "FamilyNormal",
     "Weight": 100,
     "MinLevel": 22,
-    "MaxLevel": 24,
+    "MaxLevel": 23,
     "MinCount": 1,
-    "MaxCount": 5,
+    "MaxCount": 3,
     "RowPreference": "Back"
   },
   {
@@ -2118,9 +2118,9 @@
     "PoolRole": "FamilyNormal",
     "Weight": 100,
     "MinLevel": 22,
-    "MaxLevel": 24,
+    "MaxLevel": 23,
     "MinCount": 1,
-    "MaxCount": 5,
+    "MaxCount": 3,
     "RowPreference": "Back"
   },
   {
@@ -2130,9 +2130,9 @@
     "PoolRole": "FamilyNormal",
     "Weight": 100,
     "MinLevel": 22,
-    "MaxLevel": 24,
+    "MaxLevel": 23,
     "MinCount": 1,
-    "MaxCount": 5,
+    "MaxCount": 3,
     "RowPreference": "Back"
   },
   {
@@ -2142,9 +2142,9 @@
     "PoolRole": "MonsterFill",
     "Weight": 60,
     "MinLevel": 22,
-    "MaxLevel": 24,
+    "MaxLevel": 23,
     "MinCount": 1,
-    "MaxCount": 5,
+    "MaxCount": 3,
     "RowPreference": "Back"
   },
   {
@@ -2154,9 +2154,9 @@
     "PoolRole": "MonsterFill",
     "Weight": 55,
     "MinLevel": 22,
-    "MaxLevel": 24,
+    "MaxLevel": 23,
     "MinCount": 1,
-    "MaxCount": 5,
+    "MaxCount": 3,
     "RowPreference": "Front"
   },
   {
@@ -2166,9 +2166,9 @@
     "PoolRole": "MonsterFill",
     "Weight": 50,
     "MinLevel": 22,
-    "MaxLevel": 24,
+    "MaxLevel": 23,
     "MinCount": 1,
-    "MaxCount": 5,
+    "MaxCount": 3,
     "RowPreference": "Front"
   },
   {
@@ -2178,9 +2178,9 @@
     "PoolRole": "MonsterFill",
     "Weight": 45,
     "MinLevel": 22,
-    "MaxLevel": 24,
+    "MaxLevel": 23,
     "MinCount": 1,
-    "MaxCount": 5,
+    "MaxCount": 3,
     "RowPreference": "Front"
   },
   {
@@ -2190,9 +2190,9 @@
     "PoolRole": "MonsterFill",
     "Weight": 40,
     "MinLevel": 22,
-    "MaxLevel": 24,
+    "MaxLevel": 23,
     "MinCount": 1,
-    "MaxCount": 5,
+    "MaxCount": 3,
     "RowPreference": "Front"
   },
   {
@@ -2202,9 +2202,9 @@
     "PoolRole": "MonsterFill",
     "Weight": 35,
     "MinLevel": 22,
-    "MaxLevel": 24,
+    "MaxLevel": 23,
     "MinCount": 1,
-    "MaxCount": 5,
+    "MaxCount": 3,
     "RowPreference": "Front"
   },
   {
@@ -2214,7 +2214,7 @@
     "PoolRole": "FamilyElite",
     "Weight": 100,
     "MinLevel": 22,
-    "MaxLevel": 24,
+    "MaxLevel": 23,
     "MinCount": 1,
     "MaxCount": 1,
     "RowPreference": "Back"
@@ -2226,7 +2226,7 @@
     "PoolRole": "FamilyBoss",
     "Weight": 100,
     "MinLevel": 22,
-    "MaxLevel": 24,
+    "MaxLevel": 23,
     "MinCount": 1,
     "MaxCount": 1,
     "RowPreference": "Back"
@@ -2238,7 +2238,7 @@
     "PoolRole": "FamilyElite",
     "Weight": 100,
     "MinLevel": 22,
-    "MaxLevel": 24,
+    "MaxLevel": 23,
     "MinCount": 1,
     "MaxCount": 1,
     "RowPreference": "Back"
@@ -2250,7 +2250,7 @@
     "PoolRole": "FamilyBoss",
     "Weight": 100,
     "MinLevel": 22,
-    "MaxLevel": 24,
+    "MaxLevel": 23,
     "MinCount": 1,
     "MaxCount": 1,
     "RowPreference": "Back"
@@ -2262,9 +2262,9 @@
     "PoolRole": "FamilyNormal",
     "Weight": 100,
     "MinLevel": 23,
-    "MaxLevel": 25,
+    "MaxLevel": 24,
     "MinCount": 1,
-    "MaxCount": 5,
+    "MaxCount": 4,
     "RowPreference": "Back"
   },
   {
@@ -2274,9 +2274,9 @@
     "PoolRole": "FamilyNormal",
     "Weight": 100,
     "MinLevel": 23,
-    "MaxLevel": 25,
+    "MaxLevel": 24,
     "MinCount": 1,
-    "MaxCount": 5,
+    "MaxCount": 4,
     "RowPreference": "Back"
   },
   {
@@ -2286,9 +2286,9 @@
     "PoolRole": "FamilyNormal",
     "Weight": 100,
     "MinLevel": 23,
-    "MaxLevel": 25,
+    "MaxLevel": 24,
     "MinCount": 1,
-    "MaxCount": 5,
+    "MaxCount": 4,
     "RowPreference": "Back"
   },
   {
@@ -2298,9 +2298,9 @@
     "PoolRole": "MonsterFill",
     "Weight": 60,
     "MinLevel": 23,
-    "MaxLevel": 25,
+    "MaxLevel": 24,
     "MinCount": 1,
-    "MaxCount": 5,
+    "MaxCount": 4,
     "RowPreference": "Back"
   },
   {
@@ -2310,9 +2310,9 @@
     "PoolRole": "MonsterFill",
     "Weight": 55,
     "MinLevel": 23,
-    "MaxLevel": 25,
+    "MaxLevel": 24,
     "MinCount": 1,
-    "MaxCount": 5,
+    "MaxCount": 4,
     "RowPreference": "Front"
   },
   {
@@ -2322,9 +2322,9 @@
     "PoolRole": "MonsterFill",
     "Weight": 50,
     "MinLevel": 23,
-    "MaxLevel": 25,
+    "MaxLevel": 24,
     "MinCount": 1,
-    "MaxCount": 5,
+    "MaxCount": 4,
     "RowPreference": "Front"
   },
   {
@@ -2334,9 +2334,9 @@
     "PoolRole": "MonsterFill",
     "Weight": 45,
     "MinLevel": 23,
-    "MaxLevel": 25,
+    "MaxLevel": 24,
     "MinCount": 1,
-    "MaxCount": 5,
+    "MaxCount": 4,
     "RowPreference": "Front"
   },
   {
@@ -2346,9 +2346,9 @@
     "PoolRole": "MonsterFill",
     "Weight": 40,
     "MinLevel": 23,
-    "MaxLevel": 25,
+    "MaxLevel": 24,
     "MinCount": 1,
-    "MaxCount": 5,
+    "MaxCount": 4,
     "RowPreference": "Front"
   },
   {
@@ -2358,9 +2358,9 @@
     "PoolRole": "MonsterFill",
     "Weight": 35,
     "MinLevel": 23,
-    "MaxLevel": 25,
+    "MaxLevel": 24,
     "MinCount": 1,
-    "MaxCount": 5,
+    "MaxCount": 4,
     "RowPreference": "Front"
   },
   {
@@ -2370,7 +2370,7 @@
     "PoolRole": "FamilyElite",
     "Weight": 100,
     "MinLevel": 23,
-    "MaxLevel": 25,
+    "MaxLevel": 24,
     "MinCount": 1,
     "MaxCount": 1,
     "RowPreference": "Back"
@@ -2382,7 +2382,7 @@
     "PoolRole": "FamilyBoss",
     "Weight": 100,
     "MinLevel": 23,
-    "MaxLevel": 25,
+    "MaxLevel": 24,
     "MinCount": 1,
     "MaxCount": 1,
     "RowPreference": "Back"
@@ -2394,7 +2394,7 @@
     "PoolRole": "FamilyElite",
     "Weight": 100,
     "MinLevel": 23,
-    "MaxLevel": 25,
+    "MaxLevel": 24,
     "MinCount": 1,
     "MaxCount": 1,
     "RowPreference": "Back"
@@ -2406,7 +2406,7 @@
     "PoolRole": "FamilyBoss",
     "Weight": 100,
     "MinLevel": 23,
-    "MaxLevel": 25,
+    "MaxLevel": 24,
     "MinCount": 1,
     "MaxCount": 1,
     "RowPreference": "Back"
@@ -2418,7 +2418,7 @@
     "PoolRole": "FamilyNormal",
     "Weight": 100,
     "MinLevel": 25,
-    "MaxLevel": 27,
+    "MaxLevel": 26,
     "MinCount": 1,
     "MaxCount": 5,
     "RowPreference": "Back"
@@ -2430,7 +2430,7 @@
     "PoolRole": "FamilyNormal",
     "Weight": 100,
     "MinLevel": 25,
-    "MaxLevel": 27,
+    "MaxLevel": 26,
     "MinCount": 1,
     "MaxCount": 5,
     "RowPreference": "Back"
@@ -2442,7 +2442,7 @@
     "PoolRole": "FamilyNormal",
     "Weight": 100,
     "MinLevel": 25,
-    "MaxLevel": 27,
+    "MaxLevel": 26,
     "MinCount": 1,
     "MaxCount": 5,
     "RowPreference": "Back"
@@ -2454,7 +2454,7 @@
     "PoolRole": "MonsterFill",
     "Weight": 60,
     "MinLevel": 25,
-    "MaxLevel": 27,
+    "MaxLevel": 26,
     "MinCount": 1,
     "MaxCount": 5,
     "RowPreference": "Back"
@@ -2466,7 +2466,7 @@
     "PoolRole": "MonsterFill",
     "Weight": 55,
     "MinLevel": 25,
-    "MaxLevel": 27,
+    "MaxLevel": 26,
     "MinCount": 1,
     "MaxCount": 5,
     "RowPreference": "Front"
@@ -2478,7 +2478,7 @@
     "PoolRole": "MonsterFill",
     "Weight": 50,
     "MinLevel": 25,
-    "MaxLevel": 27,
+    "MaxLevel": 26,
     "MinCount": 1,
     "MaxCount": 5,
     "RowPreference": "Front"
@@ -2490,7 +2490,7 @@
     "PoolRole": "MonsterFill",
     "Weight": 45,
     "MinLevel": 25,
-    "MaxLevel": 27,
+    "MaxLevel": 26,
     "MinCount": 1,
     "MaxCount": 5,
     "RowPreference": "Front"
@@ -2502,7 +2502,7 @@
     "PoolRole": "MonsterFill",
     "Weight": 40,
     "MinLevel": 25,
-    "MaxLevel": 27,
+    "MaxLevel": 26,
     "MinCount": 1,
     "MaxCount": 5,
     "RowPreference": "Front"
@@ -2514,7 +2514,7 @@
     "PoolRole": "MonsterFill",
     "Weight": 35,
     "MinLevel": 25,
-    "MaxLevel": 27,
+    "MaxLevel": 26,
     "MinCount": 1,
     "MaxCount": 5,
     "RowPreference": "Front"
@@ -2526,7 +2526,7 @@
     "PoolRole": "FamilyElite",
     "Weight": 100,
     "MinLevel": 25,
-    "MaxLevel": 27,
+    "MaxLevel": 26,
     "MinCount": 1,
     "MaxCount": 1,
     "RowPreference": "Back"
@@ -2538,7 +2538,7 @@
     "PoolRole": "FamilyBoss",
     "Weight": 100,
     "MinLevel": 25,
-    "MaxLevel": 27,
+    "MaxLevel": 26,
     "MinCount": 1,
     "MaxCount": 1,
     "RowPreference": "Back"
@@ -2550,7 +2550,7 @@
     "PoolRole": "FamilyElite",
     "Weight": 100,
     "MinLevel": 25,
-    "MaxLevel": 27,
+    "MaxLevel": 26,
     "MinCount": 1,
     "MaxCount": 1,
     "RowPreference": "Back"
@@ -2562,7 +2562,7 @@
     "PoolRole": "FamilyBoss",
     "Weight": 100,
     "MinLevel": 25,
-    "MaxLevel": 27,
+    "MaxLevel": 26,
     "MinCount": 1,
     "MaxCount": 1,
     "RowPreference": "Back"
@@ -2574,7 +2574,7 @@
     "PoolRole": "FamilyNormal",
     "Weight": 100,
     "MinLevel": 27,
-    "MaxLevel": 29,
+    "MaxLevel": 28,
     "MinCount": 1,
     "MaxCount": 5,
     "RowPreference": "Back"
@@ -2586,7 +2586,7 @@
     "PoolRole": "FamilyNormal",
     "Weight": 100,
     "MinLevel": 27,
-    "MaxLevel": 29,
+    "MaxLevel": 28,
     "MinCount": 1,
     "MaxCount": 5,
     "RowPreference": "Back"
@@ -2598,7 +2598,7 @@
     "PoolRole": "FamilyNormal",
     "Weight": 100,
     "MinLevel": 27,
-    "MaxLevel": 29,
+    "MaxLevel": 28,
     "MinCount": 1,
     "MaxCount": 5,
     "RowPreference": "Back"
@@ -2610,7 +2610,7 @@
     "PoolRole": "MonsterFill",
     "Weight": 60,
     "MinLevel": 27,
-    "MaxLevel": 29,
+    "MaxLevel": 28,
     "MinCount": 1,
     "MaxCount": 5,
     "RowPreference": "Back"
@@ -2622,7 +2622,7 @@
     "PoolRole": "MonsterFill",
     "Weight": 55,
     "MinLevel": 27,
-    "MaxLevel": 29,
+    "MaxLevel": 28,
     "MinCount": 1,
     "MaxCount": 5,
     "RowPreference": "Front"
@@ -2634,7 +2634,7 @@
     "PoolRole": "MonsterFill",
     "Weight": 50,
     "MinLevel": 27,
-    "MaxLevel": 29,
+    "MaxLevel": 28,
     "MinCount": 1,
     "MaxCount": 5,
     "RowPreference": "Front"
@@ -2646,7 +2646,7 @@
     "PoolRole": "MonsterFill",
     "Weight": 45,
     "MinLevel": 27,
-    "MaxLevel": 29,
+    "MaxLevel": 28,
     "MinCount": 1,
     "MaxCount": 5,
     "RowPreference": "Front"
@@ -2658,7 +2658,7 @@
     "PoolRole": "MonsterFill",
     "Weight": 40,
     "MinLevel": 27,
-    "MaxLevel": 29,
+    "MaxLevel": 28,
     "MinCount": 1,
     "MaxCount": 5,
     "RowPreference": "Front"
@@ -2670,7 +2670,7 @@
     "PoolRole": "MonsterFill",
     "Weight": 35,
     "MinLevel": 27,
-    "MaxLevel": 29,
+    "MaxLevel": 28,
     "MinCount": 1,
     "MaxCount": 5,
     "RowPreference": "Front"
@@ -2682,7 +2682,7 @@
     "PoolRole": "FamilyElite",
     "Weight": 100,
     "MinLevel": 27,
-    "MaxLevel": 29,
+    "MaxLevel": 28,
     "MinCount": 1,
     "MaxCount": 1,
     "RowPreference": "Back"
@@ -2694,7 +2694,7 @@
     "PoolRole": "FamilyBoss",
     "Weight": 100,
     "MinLevel": 27,
-    "MaxLevel": 29,
+    "MaxLevel": 28,
     "MinCount": 1,
     "MaxCount": 1,
     "RowPreference": "Back"
@@ -2706,7 +2706,7 @@
     "PoolRole": "FamilyElite",
     "Weight": 100,
     "MinLevel": 27,
-    "MaxLevel": 29,
+    "MaxLevel": 28,
     "MinCount": 1,
     "MaxCount": 1,
     "RowPreference": "Back"
@@ -2718,7 +2718,7 @@
     "PoolRole": "FamilyBoss",
     "Weight": 100,
     "MinLevel": 27,
-    "MaxLevel": 29,
+    "MaxLevel": 28,
     "MinCount": 1,
     "MaxCount": 1,
     "RowPreference": "Back"
@@ -2886,9 +2886,9 @@
     "PoolRole": "FamilyNormal",
     "Weight": 100,
     "MinLevel": 30,
-    "MaxLevel": 32,
+    "MaxLevel": 31,
     "MinCount": 1,
-    "MaxCount": 5,
+    "MaxCount": 2,
     "RowPreference": "Back"
   },
   {
@@ -2898,9 +2898,9 @@
     "PoolRole": "FamilyNormal",
     "Weight": 100,
     "MinLevel": 30,
-    "MaxLevel": 32,
+    "MaxLevel": 31,
     "MinCount": 1,
-    "MaxCount": 5,
+    "MaxCount": 2,
     "RowPreference": "Back"
   },
   {
@@ -2910,9 +2910,9 @@
     "PoolRole": "FamilyNormal",
     "Weight": 100,
     "MinLevel": 30,
-    "MaxLevel": 32,
+    "MaxLevel": 31,
     "MinCount": 1,
-    "MaxCount": 5,
+    "MaxCount": 2,
     "RowPreference": "Back"
   },
   {
@@ -2922,9 +2922,9 @@
     "PoolRole": "MonsterFill",
     "Weight": 60,
     "MinLevel": 30,
-    "MaxLevel": 32,
+    "MaxLevel": 31,
     "MinCount": 1,
-    "MaxCount": 5,
+    "MaxCount": 2,
     "RowPreference": "Back"
   },
   {
@@ -2934,9 +2934,9 @@
     "PoolRole": "MonsterFill",
     "Weight": 55,
     "MinLevel": 30,
-    "MaxLevel": 32,
+    "MaxLevel": 31,
     "MinCount": 1,
-    "MaxCount": 5,
+    "MaxCount": 2,
     "RowPreference": "Front"
   },
   {
@@ -2946,9 +2946,9 @@
     "PoolRole": "MonsterFill",
     "Weight": 50,
     "MinLevel": 30,
-    "MaxLevel": 32,
+    "MaxLevel": 31,
     "MinCount": 1,
-    "MaxCount": 5,
+    "MaxCount": 2,
     "RowPreference": "Front"
   },
   {
@@ -2958,9 +2958,9 @@
     "PoolRole": "MonsterFill",
     "Weight": 45,
     "MinLevel": 30,
-    "MaxLevel": 32,
+    "MaxLevel": 31,
     "MinCount": 1,
-    "MaxCount": 5,
+    "MaxCount": 2,
     "RowPreference": "Front"
   },
   {
@@ -2970,9 +2970,9 @@
     "PoolRole": "MonsterFill",
     "Weight": 40,
     "MinLevel": 30,
-    "MaxLevel": 32,
+    "MaxLevel": 31,
     "MinCount": 1,
-    "MaxCount": 5,
+    "MaxCount": 2,
     "RowPreference": "Front"
   },
   {
@@ -2982,9 +2982,9 @@
     "PoolRole": "MonsterFill",
     "Weight": 35,
     "MinLevel": 30,
-    "MaxLevel": 32,
+    "MaxLevel": 31,
     "MinCount": 1,
-    "MaxCount": 5,
+    "MaxCount": 2,
     "RowPreference": "Front"
   },
   {
@@ -2994,7 +2994,7 @@
     "PoolRole": "FamilyElite",
     "Weight": 100,
     "MinLevel": 30,
-    "MaxLevel": 32,
+    "MaxLevel": 31,
     "MinCount": 1,
     "MaxCount": 1,
     "RowPreference": "Back"
@@ -3006,7 +3006,7 @@
     "PoolRole": "FamilyBoss",
     "Weight": 100,
     "MinLevel": 30,
-    "MaxLevel": 32,
+    "MaxLevel": 31,
     "MinCount": 1,
     "MaxCount": 1,
     "RowPreference": "Back"
@@ -3018,7 +3018,7 @@
     "PoolRole": "FamilyElite",
     "Weight": 100,
     "MinLevel": 30,
-    "MaxLevel": 32,
+    "MaxLevel": 31,
     "MinCount": 1,
     "MaxCount": 1,
     "RowPreference": "Back"
@@ -3030,7 +3030,7 @@
     "PoolRole": "FamilyBoss",
     "Weight": 100,
     "MinLevel": 30,
-    "MaxLevel": 32,
+    "MaxLevel": 31,
     "MinCount": 1,
     "MaxCount": 1,
     "RowPreference": "Back"
@@ -3042,9 +3042,9 @@
     "PoolRole": "FamilyNormal",
     "Weight": 100,
     "MinLevel": 32,
-    "MaxLevel": 34,
+    "MaxLevel": 33,
     "MinCount": 1,
-    "MaxCount": 5,
+    "MaxCount": 3,
     "RowPreference": "Back"
   },
   {
@@ -3054,9 +3054,9 @@
     "PoolRole": "FamilyNormal",
     "Weight": 100,
     "MinLevel": 32,
-    "MaxLevel": 34,
+    "MaxLevel": 33,
     "MinCount": 1,
-    "MaxCount": 5,
+    "MaxCount": 3,
     "RowPreference": "Back"
   },
   {
@@ -3066,9 +3066,9 @@
     "PoolRole": "FamilyNormal",
     "Weight": 100,
     "MinLevel": 32,
-    "MaxLevel": 34,
+    "MaxLevel": 33,
     "MinCount": 1,
-    "MaxCount": 5,
+    "MaxCount": 3,
     "RowPreference": "Back"
   },
   {
@@ -3078,9 +3078,9 @@
     "PoolRole": "MonsterFill",
     "Weight": 60,
     "MinLevel": 32,
-    "MaxLevel": 34,
+    "MaxLevel": 33,
     "MinCount": 1,
-    "MaxCount": 5,
+    "MaxCount": 3,
     "RowPreference": "Back"
   },
   {
@@ -3090,9 +3090,9 @@
     "PoolRole": "MonsterFill",
     "Weight": 55,
     "MinLevel": 32,
-    "MaxLevel": 34,
+    "MaxLevel": 33,
     "MinCount": 1,
-    "MaxCount": 5,
+    "MaxCount": 3,
     "RowPreference": "Front"
   },
   {
@@ -3102,9 +3102,9 @@
     "PoolRole": "MonsterFill",
     "Weight": 50,
     "MinLevel": 32,
-    "MaxLevel": 34,
+    "MaxLevel": 33,
     "MinCount": 1,
-    "MaxCount": 5,
+    "MaxCount": 3,
     "RowPreference": "Front"
   },
   {
@@ -3114,9 +3114,9 @@
     "PoolRole": "MonsterFill",
     "Weight": 45,
     "MinLevel": 32,
-    "MaxLevel": 34,
+    "MaxLevel": 33,
     "MinCount": 1,
-    "MaxCount": 5,
+    "MaxCount": 3,
     "RowPreference": "Front"
   },
   {
@@ -3126,9 +3126,9 @@
     "PoolRole": "MonsterFill",
     "Weight": 40,
     "MinLevel": 32,
-    "MaxLevel": 34,
+    "MaxLevel": 33,
     "MinCount": 1,
-    "MaxCount": 5,
+    "MaxCount": 3,
     "RowPreference": "Front"
   },
   {
@@ -3138,9 +3138,9 @@
     "PoolRole": "MonsterFill",
     "Weight": 35,
     "MinLevel": 32,
-    "MaxLevel": 34,
+    "MaxLevel": 33,
     "MinCount": 1,
-    "MaxCount": 5,
+    "MaxCount": 3,
     "RowPreference": "Front"
   },
   {
@@ -3150,7 +3150,7 @@
     "PoolRole": "FamilyElite",
     "Weight": 100,
     "MinLevel": 32,
-    "MaxLevel": 34,
+    "MaxLevel": 33,
     "MinCount": 1,
     "MaxCount": 1,
     "RowPreference": "Back"
@@ -3162,7 +3162,7 @@
     "PoolRole": "FamilyBoss",
     "Weight": 100,
     "MinLevel": 32,
-    "MaxLevel": 34,
+    "MaxLevel": 33,
     "MinCount": 1,
     "MaxCount": 1,
     "RowPreference": "Back"
@@ -3174,7 +3174,7 @@
     "PoolRole": "FamilyElite",
     "Weight": 100,
     "MinLevel": 32,
-    "MaxLevel": 34,
+    "MaxLevel": 33,
     "MinCount": 1,
     "MaxCount": 1,
     "RowPreference": "Back"
@@ -3186,7 +3186,7 @@
     "PoolRole": "FamilyBoss",
     "Weight": 100,
     "MinLevel": 32,
-    "MaxLevel": 34,
+    "MaxLevel": 33,
     "MinCount": 1,
     "MaxCount": 1,
     "RowPreference": "Back"
@@ -3198,9 +3198,9 @@
     "PoolRole": "FamilyNormal",
     "Weight": 100,
     "MinLevel": 33,
-    "MaxLevel": 35,
+    "MaxLevel": 34,
     "MinCount": 1,
-    "MaxCount": 5,
+    "MaxCount": 4,
     "RowPreference": "Back"
   },
   {
@@ -3210,9 +3210,9 @@
     "PoolRole": "FamilyNormal",
     "Weight": 100,
     "MinLevel": 33,
-    "MaxLevel": 35,
+    "MaxLevel": 34,
     "MinCount": 1,
-    "MaxCount": 5,
+    "MaxCount": 4,
     "RowPreference": "Back"
   },
   {
@@ -3222,9 +3222,9 @@
     "PoolRole": "FamilyNormal",
     "Weight": 100,
     "MinLevel": 33,
-    "MaxLevel": 35,
+    "MaxLevel": 34,
     "MinCount": 1,
-    "MaxCount": 5,
+    "MaxCount": 4,
     "RowPreference": "Back"
   },
   {
@@ -3234,9 +3234,9 @@
     "PoolRole": "MonsterFill",
     "Weight": 60,
     "MinLevel": 33,
-    "MaxLevel": 35,
+    "MaxLevel": 34,
     "MinCount": 1,
-    "MaxCount": 5,
+    "MaxCount": 4,
     "RowPreference": "Back"
   },
   {
@@ -3246,9 +3246,9 @@
     "PoolRole": "MonsterFill",
     "Weight": 55,
     "MinLevel": 33,
-    "MaxLevel": 35,
+    "MaxLevel": 34,
     "MinCount": 1,
-    "MaxCount": 5,
+    "MaxCount": 4,
     "RowPreference": "Front"
   },
   {
@@ -3258,9 +3258,9 @@
     "PoolRole": "MonsterFill",
     "Weight": 50,
     "MinLevel": 33,
-    "MaxLevel": 35,
+    "MaxLevel": 34,
     "MinCount": 1,
-    "MaxCount": 5,
+    "MaxCount": 4,
     "RowPreference": "Front"
   },
   {
@@ -3270,9 +3270,9 @@
     "PoolRole": "MonsterFill",
     "Weight": 45,
     "MinLevel": 33,
-    "MaxLevel": 35,
+    "MaxLevel": 34,
     "MinCount": 1,
-    "MaxCount": 5,
+    "MaxCount": 4,
     "RowPreference": "Front"
   },
   {
@@ -3282,9 +3282,9 @@
     "PoolRole": "MonsterFill",
     "Weight": 40,
     "MinLevel": 33,
-    "MaxLevel": 35,
+    "MaxLevel": 34,
     "MinCount": 1,
-    "MaxCount": 5,
+    "MaxCount": 4,
     "RowPreference": "Front"
   },
   {
@@ -3294,9 +3294,9 @@
     "PoolRole": "MonsterFill",
     "Weight": 35,
     "MinLevel": 33,
-    "MaxLevel": 35,
+    "MaxLevel": 34,
     "MinCount": 1,
-    "MaxCount": 5,
+    "MaxCount": 4,
     "RowPreference": "Front"
   },
   {
@@ -3306,7 +3306,7 @@
     "PoolRole": "FamilyElite",
     "Weight": 100,
     "MinLevel": 33,
-    "MaxLevel": 35,
+    "MaxLevel": 34,
     "MinCount": 1,
     "MaxCount": 1,
     "RowPreference": "Back"
@@ -3318,7 +3318,7 @@
     "PoolRole": "FamilyBoss",
     "Weight": 100,
     "MinLevel": 33,
-    "MaxLevel": 35,
+    "MaxLevel": 34,
     "MinCount": 1,
     "MaxCount": 1,
     "RowPreference": "Back"
@@ -3330,7 +3330,7 @@
     "PoolRole": "FamilyElite",
     "Weight": 100,
     "MinLevel": 33,
-    "MaxLevel": 35,
+    "MaxLevel": 34,
     "MinCount": 1,
     "MaxCount": 1,
     "RowPreference": "Back"
@@ -3342,7 +3342,7 @@
     "PoolRole": "FamilyBoss",
     "Weight": 100,
     "MinLevel": 33,
-    "MaxLevel": 35,
+    "MaxLevel": 34,
     "MinCount": 1,
     "MaxCount": 1,
     "RowPreference": "Back"
@@ -3354,7 +3354,7 @@
     "PoolRole": "FamilyNormal",
     "Weight": 100,
     "MinLevel": 35,
-    "MaxLevel": 37,
+    "MaxLevel": 36,
     "MinCount": 1,
     "MaxCount": 5,
     "RowPreference": "Back"
@@ -3366,7 +3366,7 @@
     "PoolRole": "FamilyNormal",
     "Weight": 100,
     "MinLevel": 35,
-    "MaxLevel": 37,
+    "MaxLevel": 36,
     "MinCount": 1,
     "MaxCount": 5,
     "RowPreference": "Back"
@@ -3378,7 +3378,7 @@
     "PoolRole": "FamilyNormal",
     "Weight": 100,
     "MinLevel": 35,
-    "MaxLevel": 37,
+    "MaxLevel": 36,
     "MinCount": 1,
     "MaxCount": 5,
     "RowPreference": "Front"
@@ -3390,7 +3390,7 @@
     "PoolRole": "MonsterFill",
     "Weight": 60,
     "MinLevel": 35,
-    "MaxLevel": 37,
+    "MaxLevel": 36,
     "MinCount": 1,
     "MaxCount": 5,
     "RowPreference": "Back"
@@ -3402,7 +3402,7 @@
     "PoolRole": "MonsterFill",
     "Weight": 55,
     "MinLevel": 35,
-    "MaxLevel": 37,
+    "MaxLevel": 36,
     "MinCount": 1,
     "MaxCount": 5,
     "RowPreference": "Front"
@@ -3414,7 +3414,7 @@
     "PoolRole": "MonsterFill",
     "Weight": 50,
     "MinLevel": 35,
-    "MaxLevel": 37,
+    "MaxLevel": 36,
     "MinCount": 1,
     "MaxCount": 5,
     "RowPreference": "Front"
@@ -3426,7 +3426,7 @@
     "PoolRole": "MonsterFill",
     "Weight": 45,
     "MinLevel": 35,
-    "MaxLevel": 37,
+    "MaxLevel": 36,
     "MinCount": 1,
     "MaxCount": 5,
     "RowPreference": "Front"
@@ -3438,7 +3438,7 @@
     "PoolRole": "MonsterFill",
     "Weight": 40,
     "MinLevel": 35,
-    "MaxLevel": 37,
+    "MaxLevel": 36,
     "MinCount": 1,
     "MaxCount": 5,
     "RowPreference": "Front"
@@ -3450,7 +3450,7 @@
     "PoolRole": "MonsterFill",
     "Weight": 35,
     "MinLevel": 35,
-    "MaxLevel": 37,
+    "MaxLevel": 36,
     "MinCount": 1,
     "MaxCount": 5,
     "RowPreference": "Front"
@@ -3462,7 +3462,7 @@
     "PoolRole": "FamilyElite",
     "Weight": 100,
     "MinLevel": 35,
-    "MaxLevel": 37,
+    "MaxLevel": 36,
     "MinCount": 1,
     "MaxCount": 1,
     "RowPreference": "Back"
@@ -3474,7 +3474,7 @@
     "PoolRole": "FamilyBoss",
     "Weight": 100,
     "MinLevel": 35,
-    "MaxLevel": 37,
+    "MaxLevel": 36,
     "MinCount": 1,
     "MaxCount": 1,
     "RowPreference": "Back"
@@ -3486,7 +3486,7 @@
     "PoolRole": "FamilyElite",
     "Weight": 100,
     "MinLevel": 35,
-    "MaxLevel": 37,
+    "MaxLevel": 36,
     "MinCount": 1,
     "MaxCount": 1,
     "RowPreference": "Front"
@@ -3498,7 +3498,7 @@
     "PoolRole": "FamilyBoss",
     "Weight": 100,
     "MinLevel": 35,
-    "MaxLevel": 37,
+    "MaxLevel": 36,
     "MinCount": 1,
     "MaxCount": 1,
     "RowPreference": "Front"
@@ -3510,7 +3510,7 @@
     "PoolRole": "FamilyNormal",
     "Weight": 100,
     "MinLevel": 37,
-    "MaxLevel": 39,
+    "MaxLevel": 38,
     "MinCount": 1,
     "MaxCount": 5,
     "RowPreference": "Back"
@@ -3522,7 +3522,7 @@
     "PoolRole": "FamilyNormal",
     "Weight": 100,
     "MinLevel": 37,
-    "MaxLevel": 39,
+    "MaxLevel": 38,
     "MinCount": 1,
     "MaxCount": 5,
     "RowPreference": "Back"
@@ -3534,7 +3534,7 @@
     "PoolRole": "FamilyNormal",
     "Weight": 100,
     "MinLevel": 37,
-    "MaxLevel": 39,
+    "MaxLevel": 38,
     "MinCount": 1,
     "MaxCount": 5,
     "RowPreference": "Back"
@@ -3546,7 +3546,7 @@
     "PoolRole": "MonsterFill",
     "Weight": 60,
     "MinLevel": 37,
-    "MaxLevel": 39,
+    "MaxLevel": 38,
     "MinCount": 1,
     "MaxCount": 5,
     "RowPreference": "Back"
@@ -3558,7 +3558,7 @@
     "PoolRole": "MonsterFill",
     "Weight": 55,
     "MinLevel": 37,
-    "MaxLevel": 39,
+    "MaxLevel": 38,
     "MinCount": 1,
     "MaxCount": 5,
     "RowPreference": "Front"
@@ -3570,7 +3570,7 @@
     "PoolRole": "MonsterFill",
     "Weight": 50,
     "MinLevel": 37,
-    "MaxLevel": 39,
+    "MaxLevel": 38,
     "MinCount": 1,
     "MaxCount": 5,
     "RowPreference": "Front"
@@ -3582,7 +3582,7 @@
     "PoolRole": "MonsterFill",
     "Weight": 45,
     "MinLevel": 37,
-    "MaxLevel": 39,
+    "MaxLevel": 38,
     "MinCount": 1,
     "MaxCount": 5,
     "RowPreference": "Front"
@@ -3594,7 +3594,7 @@
     "PoolRole": "MonsterFill",
     "Weight": 40,
     "MinLevel": 37,
-    "MaxLevel": 39,
+    "MaxLevel": 38,
     "MinCount": 1,
     "MaxCount": 5,
     "RowPreference": "Front"
@@ -3606,7 +3606,7 @@
     "PoolRole": "MonsterFill",
     "Weight": 35,
     "MinLevel": 37,
-    "MaxLevel": 39,
+    "MaxLevel": 38,
     "MinCount": 1,
     "MaxCount": 5,
     "RowPreference": "Front"
@@ -3618,7 +3618,7 @@
     "PoolRole": "FamilyElite",
     "Weight": 100,
     "MinLevel": 37,
-    "MaxLevel": 39,
+    "MaxLevel": 38,
     "MinCount": 1,
     "MaxCount": 1,
     "RowPreference": "Back"
@@ -3630,7 +3630,7 @@
     "PoolRole": "FamilyBoss",
     "Weight": 100,
     "MinLevel": 37,
-    "MaxLevel": 39,
+    "MaxLevel": 38,
     "MinCount": 1,
     "MaxCount": 1,
     "RowPreference": "Back"
@@ -3642,7 +3642,7 @@
     "PoolRole": "FamilyElite",
     "Weight": 100,
     "MinLevel": 37,
-    "MaxLevel": 39,
+    "MaxLevel": 38,
     "MinCount": 1,
     "MaxCount": 1,
     "RowPreference": "Back"
@@ -3654,7 +3654,7 @@
     "PoolRole": "FamilyBoss",
     "Weight": 100,
     "MinLevel": 37,
-    "MaxLevel": 39,
+    "MaxLevel": 38,
     "MinCount": 1,
     "MaxCount": 1,
     "RowPreference": "Back"
@@ -3822,9 +3822,9 @@
     "PoolRole": "FamilyNormal",
     "Weight": 100,
     "MinLevel": 40,
-    "MaxLevel": 42,
+    "MaxLevel": 41,
     "MinCount": 1,
-    "MaxCount": 5,
+    "MaxCount": 2,
     "RowPreference": "Front"
   },
   {
@@ -3834,9 +3834,9 @@
     "PoolRole": "FamilyNormal",
     "Weight": 100,
     "MinLevel": 40,
-    "MaxLevel": 42,
+    "MaxLevel": 41,
     "MinCount": 1,
-    "MaxCount": 5,
+    "MaxCount": 2,
     "RowPreference": "Front"
   },
   {
@@ -3846,9 +3846,9 @@
     "PoolRole": "FamilyNormal",
     "Weight": 100,
     "MinLevel": 40,
-    "MaxLevel": 42,
+    "MaxLevel": 41,
     "MinCount": 1,
-    "MaxCount": 5,
+    "MaxCount": 2,
     "RowPreference": "Back"
   },
   {
@@ -3858,9 +3858,9 @@
     "PoolRole": "MonsterFill",
     "Weight": 60,
     "MinLevel": 40,
-    "MaxLevel": 42,
+    "MaxLevel": 41,
     "MinCount": 1,
-    "MaxCount": 5,
+    "MaxCount": 2,
     "RowPreference": "Back"
   },
   {
@@ -3870,9 +3870,9 @@
     "PoolRole": "MonsterFill",
     "Weight": 55,
     "MinLevel": 40,
-    "MaxLevel": 42,
+    "MaxLevel": 41,
     "MinCount": 1,
-    "MaxCount": 5,
+    "MaxCount": 2,
     "RowPreference": "Front"
   },
   {
@@ -3882,9 +3882,9 @@
     "PoolRole": "MonsterFill",
     "Weight": 50,
     "MinLevel": 40,
-    "MaxLevel": 42,
+    "MaxLevel": 41,
     "MinCount": 1,
-    "MaxCount": 5,
+    "MaxCount": 2,
     "RowPreference": "Front"
   },
   {
@@ -3894,9 +3894,9 @@
     "PoolRole": "MonsterFill",
     "Weight": 45,
     "MinLevel": 40,
-    "MaxLevel": 42,
+    "MaxLevel": 41,
     "MinCount": 1,
-    "MaxCount": 5,
+    "MaxCount": 2,
     "RowPreference": "Front"
   },
   {
@@ -3906,9 +3906,9 @@
     "PoolRole": "MonsterFill",
     "Weight": 40,
     "MinLevel": 40,
-    "MaxLevel": 42,
+    "MaxLevel": 41,
     "MinCount": 1,
-    "MaxCount": 5,
+    "MaxCount": 2,
     "RowPreference": "Front"
   },
   {
@@ -3918,9 +3918,9 @@
     "PoolRole": "MonsterFill",
     "Weight": 35,
     "MinLevel": 40,
-    "MaxLevel": 42,
+    "MaxLevel": 41,
     "MinCount": 1,
-    "MaxCount": 5,
+    "MaxCount": 2,
     "RowPreference": "Front"
   },
   {
@@ -3930,7 +3930,7 @@
     "PoolRole": "FamilyElite",
     "Weight": 100,
     "MinLevel": 40,
-    "MaxLevel": 42,
+    "MaxLevel": 41,
     "MinCount": 1,
     "MaxCount": 1,
     "RowPreference": "Front"
@@ -3942,7 +3942,7 @@
     "PoolRole": "FamilyBoss",
     "Weight": 100,
     "MinLevel": 40,
-    "MaxLevel": 42,
+    "MaxLevel": 41,
     "MinCount": 1,
     "MaxCount": 1,
     "RowPreference": "Front"
@@ -3954,7 +3954,7 @@
     "PoolRole": "FamilyElite",
     "Weight": 100,
     "MinLevel": 40,
-    "MaxLevel": 42,
+    "MaxLevel": 41,
     "MinCount": 1,
     "MaxCount": 1,
     "RowPreference": "Front"
@@ -3966,7 +3966,7 @@
     "PoolRole": "FamilyBoss",
     "Weight": 100,
     "MinLevel": 40,
-    "MaxLevel": 42,
+    "MaxLevel": 41,
     "MinCount": 1,
     "MaxCount": 1,
     "RowPreference": "Front"
@@ -3978,9 +3978,9 @@
     "PoolRole": "FamilyNormal",
     "Weight": 100,
     "MinLevel": 42,
-    "MaxLevel": 44,
+    "MaxLevel": 43,
     "MinCount": 1,
-    "MaxCount": 5,
+    "MaxCount": 3,
     "RowPreference": "Back"
   },
   {
@@ -3990,9 +3990,9 @@
     "PoolRole": "FamilyNormal",
     "Weight": 100,
     "MinLevel": 42,
-    "MaxLevel": 44,
+    "MaxLevel": 43,
     "MinCount": 1,
-    "MaxCount": 5,
+    "MaxCount": 3,
     "RowPreference": "Front"
   },
   {
@@ -4002,9 +4002,9 @@
     "PoolRole": "FamilyNormal",
     "Weight": 100,
     "MinLevel": 42,
-    "MaxLevel": 44,
+    "MaxLevel": 43,
     "MinCount": 1,
-    "MaxCount": 5,
+    "MaxCount": 3,
     "RowPreference": "Front"
   },
   {
@@ -4014,9 +4014,9 @@
     "PoolRole": "MonsterFill",
     "Weight": 60,
     "MinLevel": 42,
-    "MaxLevel": 44,
+    "MaxLevel": 43,
     "MinCount": 1,
-    "MaxCount": 5,
+    "MaxCount": 3,
     "RowPreference": "Back"
   },
   {
@@ -4026,9 +4026,9 @@
     "PoolRole": "MonsterFill",
     "Weight": 55,
     "MinLevel": 42,
-    "MaxLevel": 44,
+    "MaxLevel": 43,
     "MinCount": 1,
-    "MaxCount": 5,
+    "MaxCount": 3,
     "RowPreference": "Front"
   },
   {
@@ -4038,9 +4038,9 @@
     "PoolRole": "MonsterFill",
     "Weight": 50,
     "MinLevel": 42,
-    "MaxLevel": 44,
+    "MaxLevel": 43,
     "MinCount": 1,
-    "MaxCount": 5,
+    "MaxCount": 3,
     "RowPreference": "Front"
   },
   {
@@ -4050,9 +4050,9 @@
     "PoolRole": "MonsterFill",
     "Weight": 45,
     "MinLevel": 42,
-    "MaxLevel": 44,
+    "MaxLevel": 43,
     "MinCount": 1,
-    "MaxCount": 5,
+    "MaxCount": 3,
     "RowPreference": "Front"
   },
   {
@@ -4062,9 +4062,9 @@
     "PoolRole": "MonsterFill",
     "Weight": 40,
     "MinLevel": 42,
-    "MaxLevel": 44,
+    "MaxLevel": 43,
     "MinCount": 1,
-    "MaxCount": 5,
+    "MaxCount": 3,
     "RowPreference": "Front"
   },
   {
@@ -4074,9 +4074,9 @@
     "PoolRole": "MonsterFill",
     "Weight": 35,
     "MinLevel": 42,
-    "MaxLevel": 44,
+    "MaxLevel": 43,
     "MinCount": 1,
-    "MaxCount": 5,
+    "MaxCount": 3,
     "RowPreference": "Front"
   },
   {
@@ -4086,7 +4086,7 @@
     "PoolRole": "FamilyElite",
     "Weight": 100,
     "MinLevel": 42,
-    "MaxLevel": 44,
+    "MaxLevel": 43,
     "MinCount": 1,
     "MaxCount": 1,
     "RowPreference": "Back"
@@ -4098,7 +4098,7 @@
     "PoolRole": "FamilyBoss",
     "Weight": 100,
     "MinLevel": 42,
-    "MaxLevel": 44,
+    "MaxLevel": 43,
     "MinCount": 1,
     "MaxCount": 1,
     "RowPreference": "Back"
@@ -4110,7 +4110,7 @@
     "PoolRole": "FamilyElite",
     "Weight": 100,
     "MinLevel": 42,
-    "MaxLevel": 44,
+    "MaxLevel": 43,
     "MinCount": 1,
     "MaxCount": 1,
     "RowPreference": "Front"
@@ -4122,7 +4122,7 @@
     "PoolRole": "FamilyBoss",
     "Weight": 100,
     "MinLevel": 42,
-    "MaxLevel": 44,
+    "MaxLevel": 43,
     "MinCount": 1,
     "MaxCount": 1,
     "RowPreference": "Front"
@@ -4134,9 +4134,9 @@
     "PoolRole": "FamilyNormal",
     "Weight": 100,
     "MinLevel": 43,
-    "MaxLevel": 45,
+    "MaxLevel": 44,
     "MinCount": 1,
-    "MaxCount": 5,
+    "MaxCount": 4,
     "RowPreference": "Back"
   },
   {
@@ -4146,9 +4146,9 @@
     "PoolRole": "FamilyNormal",
     "Weight": 100,
     "MinLevel": 43,
-    "MaxLevel": 45,
+    "MaxLevel": 44,
     "MinCount": 1,
-    "MaxCount": 5,
+    "MaxCount": 4,
     "RowPreference": "Back"
   },
   {
@@ -4158,9 +4158,9 @@
     "PoolRole": "FamilyNormal",
     "Weight": 100,
     "MinLevel": 43,
-    "MaxLevel": 45,
+    "MaxLevel": 44,
     "MinCount": 1,
-    "MaxCount": 5,
+    "MaxCount": 4,
     "RowPreference": "Back"
   },
   {
@@ -4170,9 +4170,9 @@
     "PoolRole": "MonsterFill",
     "Weight": 60,
     "MinLevel": 43,
-    "MaxLevel": 45,
+    "MaxLevel": 44,
     "MinCount": 1,
-    "MaxCount": 5,
+    "MaxCount": 4,
     "RowPreference": "Back"
   },
   {
@@ -4182,9 +4182,9 @@
     "PoolRole": "MonsterFill",
     "Weight": 55,
     "MinLevel": 43,
-    "MaxLevel": 45,
+    "MaxLevel": 44,
     "MinCount": 1,
-    "MaxCount": 5,
+    "MaxCount": 4,
     "RowPreference": "Front"
   },
   {
@@ -4194,9 +4194,9 @@
     "PoolRole": "MonsterFill",
     "Weight": 50,
     "MinLevel": 43,
-    "MaxLevel": 45,
+    "MaxLevel": 44,
     "MinCount": 1,
-    "MaxCount": 5,
+    "MaxCount": 4,
     "RowPreference": "Front"
   },
   {
@@ -4206,9 +4206,9 @@
     "PoolRole": "MonsterFill",
     "Weight": 45,
     "MinLevel": 43,
-    "MaxLevel": 45,
+    "MaxLevel": 44,
     "MinCount": 1,
-    "MaxCount": 5,
+    "MaxCount": 4,
     "RowPreference": "Front"
   },
   {
@@ -4218,9 +4218,9 @@
     "PoolRole": "MonsterFill",
     "Weight": 40,
     "MinLevel": 43,
-    "MaxLevel": 45,
+    "MaxLevel": 44,
     "MinCount": 1,
-    "MaxCount": 5,
+    "MaxCount": 4,
     "RowPreference": "Front"
   },
   {
@@ -4230,9 +4230,9 @@
     "PoolRole": "MonsterFill",
     "Weight": 35,
     "MinLevel": 43,
-    "MaxLevel": 45,
+    "MaxLevel": 44,
     "MinCount": 1,
-    "MaxCount": 5,
+    "MaxCount": 4,
     "RowPreference": "Front"
   },
   {
@@ -4242,7 +4242,7 @@
     "PoolRole": "FamilyElite",
     "Weight": 100,
     "MinLevel": 43,
-    "MaxLevel": 45,
+    "MaxLevel": 44,
     "MinCount": 1,
     "MaxCount": 1,
     "RowPreference": "Back"
@@ -4254,7 +4254,7 @@
     "PoolRole": "FamilyBoss",
     "Weight": 100,
     "MinLevel": 43,
-    "MaxLevel": 45,
+    "MaxLevel": 44,
     "MinCount": 1,
     "MaxCount": 1,
     "RowPreference": "Back"
@@ -4266,7 +4266,7 @@
     "PoolRole": "FamilyElite",
     "Weight": 100,
     "MinLevel": 43,
-    "MaxLevel": 45,
+    "MaxLevel": 44,
     "MinCount": 1,
     "MaxCount": 1,
     "RowPreference": "Front"
@@ -4278,7 +4278,7 @@
     "PoolRole": "FamilyBoss",
     "Weight": 100,
     "MinLevel": 43,
-    "MaxLevel": 45,
+    "MaxLevel": 44,
     "MinCount": 1,
     "MaxCount": 1,
     "RowPreference": "Front"
@@ -4290,7 +4290,7 @@
     "PoolRole": "FamilyNormal",
     "Weight": 100,
     "MinLevel": 45,
-    "MaxLevel": 47,
+    "MaxLevel": 46,
     "MinCount": 1,
     "MaxCount": 5,
     "RowPreference": "Front"
@@ -4302,7 +4302,7 @@
     "PoolRole": "FamilyNormal",
     "Weight": 100,
     "MinLevel": 45,
-    "MaxLevel": 47,
+    "MaxLevel": 46,
     "MinCount": 1,
     "MaxCount": 5,
     "RowPreference": "Front"
@@ -4314,7 +4314,7 @@
     "PoolRole": "FamilyNormal",
     "Weight": 100,
     "MinLevel": 45,
-    "MaxLevel": 47,
+    "MaxLevel": 46,
     "MinCount": 1,
     "MaxCount": 5,
     "RowPreference": "Front"
@@ -4326,7 +4326,7 @@
     "PoolRole": "MonsterFill",
     "Weight": 60,
     "MinLevel": 45,
-    "MaxLevel": 47,
+    "MaxLevel": 46,
     "MinCount": 1,
     "MaxCount": 5,
     "RowPreference": "Back"
@@ -4338,7 +4338,7 @@
     "PoolRole": "MonsterFill",
     "Weight": 55,
     "MinLevel": 45,
-    "MaxLevel": 47,
+    "MaxLevel": 46,
     "MinCount": 1,
     "MaxCount": 5,
     "RowPreference": "Front"
@@ -4350,7 +4350,7 @@
     "PoolRole": "MonsterFill",
     "Weight": 50,
     "MinLevel": 45,
-    "MaxLevel": 47,
+    "MaxLevel": 46,
     "MinCount": 1,
     "MaxCount": 5,
     "RowPreference": "Front"
@@ -4362,7 +4362,7 @@
     "PoolRole": "MonsterFill",
     "Weight": 45,
     "MinLevel": 45,
-    "MaxLevel": 47,
+    "MaxLevel": 46,
     "MinCount": 1,
     "MaxCount": 5,
     "RowPreference": "Front"
@@ -4374,7 +4374,7 @@
     "PoolRole": "MonsterFill",
     "Weight": 40,
     "MinLevel": 45,
-    "MaxLevel": 47,
+    "MaxLevel": 46,
     "MinCount": 1,
     "MaxCount": 5,
     "RowPreference": "Front"
@@ -4386,7 +4386,7 @@
     "PoolRole": "MonsterFill",
     "Weight": 35,
     "MinLevel": 45,
-    "MaxLevel": 47,
+    "MaxLevel": 46,
     "MinCount": 1,
     "MaxCount": 5,
     "RowPreference": "Front"
@@ -4398,7 +4398,7 @@
     "PoolRole": "FamilyElite",
     "Weight": 100,
     "MinLevel": 45,
-    "MaxLevel": 47,
+    "MaxLevel": 46,
     "MinCount": 1,
     "MaxCount": 1,
     "RowPreference": "Front"
@@ -4410,7 +4410,7 @@
     "PoolRole": "FamilyBoss",
     "Weight": 100,
     "MinLevel": 45,
-    "MaxLevel": 47,
+    "MaxLevel": 46,
     "MinCount": 1,
     "MaxCount": 1,
     "RowPreference": "Front"
@@ -4422,7 +4422,7 @@
     "PoolRole": "FamilyElite",
     "Weight": 100,
     "MinLevel": 45,
-    "MaxLevel": 47,
+    "MaxLevel": 46,
     "MinCount": 1,
     "MaxCount": 1,
     "RowPreference": "Front"
@@ -4434,7 +4434,7 @@
     "PoolRole": "FamilyBoss",
     "Weight": 100,
     "MinLevel": 45,
-    "MaxLevel": 47,
+    "MaxLevel": 46,
     "MinCount": 1,
     "MaxCount": 1,
     "RowPreference": "Front"
@@ -4446,7 +4446,7 @@
     "PoolRole": "FamilyNormal",
     "Weight": 100,
     "MinLevel": 47,
-    "MaxLevel": 49,
+    "MaxLevel": 48,
     "MinCount": 1,
     "MaxCount": 5,
     "RowPreference": "Front"
@@ -4458,7 +4458,7 @@
     "PoolRole": "FamilyNormal",
     "Weight": 100,
     "MinLevel": 47,
-    "MaxLevel": 49,
+    "MaxLevel": 48,
     "MinCount": 1,
     "MaxCount": 5,
     "RowPreference": "Back"
@@ -4470,7 +4470,7 @@
     "PoolRole": "FamilyNormal",
     "Weight": 100,
     "MinLevel": 47,
-    "MaxLevel": 49,
+    "MaxLevel": 48,
     "MinCount": 1,
     "MaxCount": 5,
     "RowPreference": "Back"
@@ -4482,7 +4482,7 @@
     "PoolRole": "MonsterFill",
     "Weight": 60,
     "MinLevel": 47,
-    "MaxLevel": 49,
+    "MaxLevel": 48,
     "MinCount": 1,
     "MaxCount": 5,
     "RowPreference": "Back"
@@ -4494,7 +4494,7 @@
     "PoolRole": "MonsterFill",
     "Weight": 55,
     "MinLevel": 47,
-    "MaxLevel": 49,
+    "MaxLevel": 48,
     "MinCount": 1,
     "MaxCount": 5,
     "RowPreference": "Front"
@@ -4506,7 +4506,7 @@
     "PoolRole": "MonsterFill",
     "Weight": 50,
     "MinLevel": 47,
-    "MaxLevel": 49,
+    "MaxLevel": 48,
     "MinCount": 1,
     "MaxCount": 5,
     "RowPreference": "Front"
@@ -4518,7 +4518,7 @@
     "PoolRole": "MonsterFill",
     "Weight": 45,
     "MinLevel": 47,
-    "MaxLevel": 49,
+    "MaxLevel": 48,
     "MinCount": 1,
     "MaxCount": 5,
     "RowPreference": "Front"
@@ -4530,7 +4530,7 @@
     "PoolRole": "MonsterFill",
     "Weight": 40,
     "MinLevel": 47,
-    "MaxLevel": 49,
+    "MaxLevel": 48,
     "MinCount": 1,
     "MaxCount": 5,
     "RowPreference": "Front"
@@ -4542,7 +4542,7 @@
     "PoolRole": "MonsterFill",
     "Weight": 35,
     "MinLevel": 47,
-    "MaxLevel": 49,
+    "MaxLevel": 48,
     "MinCount": 1,
     "MaxCount": 5,
     "RowPreference": "Front"
@@ -4554,7 +4554,7 @@
     "PoolRole": "FamilyElite",
     "Weight": 100,
     "MinLevel": 47,
-    "MaxLevel": 49,
+    "MaxLevel": 48,
     "MinCount": 1,
     "MaxCount": 1,
     "RowPreference": "Front"
@@ -4566,7 +4566,7 @@
     "PoolRole": "FamilyBoss",
     "Weight": 100,
     "MinLevel": 47,
-    "MaxLevel": 49,
+    "MaxLevel": 48,
     "MinCount": 1,
     "MaxCount": 1,
     "RowPreference": "Front"
@@ -4578,7 +4578,7 @@
     "PoolRole": "FamilyElite",
     "Weight": 100,
     "MinLevel": 47,
-    "MaxLevel": 49,
+    "MaxLevel": 48,
     "MinCount": 1,
     "MaxCount": 1,
     "RowPreference": "Front"
@@ -4590,7 +4590,7 @@
     "PoolRole": "FamilyBoss",
     "Weight": 100,
     "MinLevel": 47,
-    "MaxLevel": 49,
+    "MaxLevel": 48,
     "MinCount": 1,
     "MaxCount": 1,
     "RowPreference": "Front"
@@ -4758,9 +4758,9 @@
     "PoolRole": "FamilyNormal",
     "Weight": 100,
     "MinLevel": 50,
-    "MaxLevel": 52,
+    "MaxLevel": 51,
     "MinCount": 1,
-    "MaxCount": 5,
+    "MaxCount": 2,
     "RowPreference": "Back"
   },
   {
@@ -4770,9 +4770,9 @@
     "PoolRole": "FamilyNormal",
     "Weight": 100,
     "MinLevel": 50,
-    "MaxLevel": 52,
+    "MaxLevel": 51,
     "MinCount": 1,
-    "MaxCount": 5,
+    "MaxCount": 2,
     "RowPreference": "Back"
   },
   {
@@ -4782,9 +4782,9 @@
     "PoolRole": "FamilyNormal",
     "Weight": 100,
     "MinLevel": 50,
-    "MaxLevel": 52,
+    "MaxLevel": 51,
     "MinCount": 1,
-    "MaxCount": 5,
+    "MaxCount": 2,
     "RowPreference": "Back"
   },
   {
@@ -4794,9 +4794,9 @@
     "PoolRole": "MonsterFill",
     "Weight": 60,
     "MinLevel": 50,
-    "MaxLevel": 52,
+    "MaxLevel": 51,
     "MinCount": 1,
-    "MaxCount": 5,
+    "MaxCount": 2,
     "RowPreference": "Back"
   },
   {
@@ -4806,9 +4806,9 @@
     "PoolRole": "MonsterFill",
     "Weight": 55,
     "MinLevel": 50,
-    "MaxLevel": 52,
+    "MaxLevel": 51,
     "MinCount": 1,
-    "MaxCount": 5,
+    "MaxCount": 2,
     "RowPreference": "Front"
   },
   {
@@ -4818,9 +4818,9 @@
     "PoolRole": "MonsterFill",
     "Weight": 50,
     "MinLevel": 50,
-    "MaxLevel": 52,
+    "MaxLevel": 51,
     "MinCount": 1,
-    "MaxCount": 5,
+    "MaxCount": 2,
     "RowPreference": "Front"
   },
   {
@@ -4830,9 +4830,9 @@
     "PoolRole": "MonsterFill",
     "Weight": 45,
     "MinLevel": 50,
-    "MaxLevel": 52,
+    "MaxLevel": 51,
     "MinCount": 1,
-    "MaxCount": 5,
+    "MaxCount": 2,
     "RowPreference": "Front"
   },
   {
@@ -4842,9 +4842,9 @@
     "PoolRole": "MonsterFill",
     "Weight": 40,
     "MinLevel": 50,
-    "MaxLevel": 52,
+    "MaxLevel": 51,
     "MinCount": 1,
-    "MaxCount": 5,
+    "MaxCount": 2,
     "RowPreference": "Front"
   },
   {
@@ -4854,9 +4854,9 @@
     "PoolRole": "MonsterFill",
     "Weight": 35,
     "MinLevel": 50,
-    "MaxLevel": 52,
+    "MaxLevel": 51,
     "MinCount": 1,
-    "MaxCount": 5,
+    "MaxCount": 2,
     "RowPreference": "Front"
   },
   {
@@ -4866,7 +4866,7 @@
     "PoolRole": "FamilyElite",
     "Weight": 100,
     "MinLevel": 50,
-    "MaxLevel": 52,
+    "MaxLevel": 51,
     "MinCount": 1,
     "MaxCount": 1,
     "RowPreference": "Back"
@@ -4878,7 +4878,7 @@
     "PoolRole": "FamilyBoss",
     "Weight": 100,
     "MinLevel": 50,
-    "MaxLevel": 52,
+    "MaxLevel": 51,
     "MinCount": 1,
     "MaxCount": 1,
     "RowPreference": "Back"
@@ -4890,7 +4890,7 @@
     "PoolRole": "FamilyElite",
     "Weight": 100,
     "MinLevel": 50,
-    "MaxLevel": 52,
+    "MaxLevel": 51,
     "MinCount": 1,
     "MaxCount": 1,
     "RowPreference": "Back"
@@ -4902,7 +4902,7 @@
     "PoolRole": "FamilyBoss",
     "Weight": 100,
     "MinLevel": 50,
-    "MaxLevel": 52,
+    "MaxLevel": 51,
     "MinCount": 1,
     "MaxCount": 1,
     "RowPreference": "Back"
@@ -4914,9 +4914,9 @@
     "PoolRole": "FamilyNormal",
     "Weight": 100,
     "MinLevel": 52,
-    "MaxLevel": 54,
+    "MaxLevel": 53,
     "MinCount": 1,
-    "MaxCount": 5,
+    "MaxCount": 3,
     "RowPreference": "Back"
   },
   {
@@ -4926,9 +4926,9 @@
     "PoolRole": "FamilyNormal",
     "Weight": 100,
     "MinLevel": 52,
-    "MaxLevel": 54,
+    "MaxLevel": 53,
     "MinCount": 1,
-    "MaxCount": 5,
+    "MaxCount": 3,
     "RowPreference": "Back"
   },
   {
@@ -4938,9 +4938,9 @@
     "PoolRole": "FamilyNormal",
     "Weight": 100,
     "MinLevel": 52,
-    "MaxLevel": 54,
+    "MaxLevel": 53,
     "MinCount": 1,
-    "MaxCount": 5,
+    "MaxCount": 3,
     "RowPreference": "Front"
   },
   {
@@ -4950,9 +4950,9 @@
     "PoolRole": "MonsterFill",
     "Weight": 60,
     "MinLevel": 52,
-    "MaxLevel": 54,
+    "MaxLevel": 53,
     "MinCount": 1,
-    "MaxCount": 5,
+    "MaxCount": 3,
     "RowPreference": "Back"
   },
   {
@@ -4962,9 +4962,9 @@
     "PoolRole": "MonsterFill",
     "Weight": 55,
     "MinLevel": 52,
-    "MaxLevel": 54,
+    "MaxLevel": 53,
     "MinCount": 1,
-    "MaxCount": 5,
+    "MaxCount": 3,
     "RowPreference": "Front"
   },
   {
@@ -4974,9 +4974,9 @@
     "PoolRole": "MonsterFill",
     "Weight": 50,
     "MinLevel": 52,
-    "MaxLevel": 54,
+    "MaxLevel": 53,
     "MinCount": 1,
-    "MaxCount": 5,
+    "MaxCount": 3,
     "RowPreference": "Front"
   },
   {
@@ -4986,9 +4986,9 @@
     "PoolRole": "MonsterFill",
     "Weight": 45,
     "MinLevel": 52,
-    "MaxLevel": 54,
+    "MaxLevel": 53,
     "MinCount": 1,
-    "MaxCount": 5,
+    "MaxCount": 3,
     "RowPreference": "Front"
   },
   {
@@ -4998,9 +4998,9 @@
     "PoolRole": "MonsterFill",
     "Weight": 40,
     "MinLevel": 52,
-    "MaxLevel": 54,
+    "MaxLevel": 53,
     "MinCount": 1,
-    "MaxCount": 5,
+    "MaxCount": 3,
     "RowPreference": "Front"
   },
   {
@@ -5010,9 +5010,9 @@
     "PoolRole": "MonsterFill",
     "Weight": 35,
     "MinLevel": 52,
-    "MaxLevel": 54,
+    "MaxLevel": 53,
     "MinCount": 1,
-    "MaxCount": 5,
+    "MaxCount": 3,
     "RowPreference": "Front"
   },
   {
@@ -5022,7 +5022,7 @@
     "PoolRole": "FamilyElite",
     "Weight": 100,
     "MinLevel": 52,
-    "MaxLevel": 54,
+    "MaxLevel": 53,
     "MinCount": 1,
     "MaxCount": 1,
     "RowPreference": "Front"
@@ -5034,7 +5034,7 @@
     "PoolRole": "FamilyBoss",
     "Weight": 100,
     "MinLevel": 52,
-    "MaxLevel": 54,
+    "MaxLevel": 53,
     "MinCount": 1,
     "MaxCount": 1,
     "RowPreference": "Front"
@@ -5046,7 +5046,7 @@
     "PoolRole": "FamilyElite",
     "Weight": 100,
     "MinLevel": 52,
-    "MaxLevel": 54,
+    "MaxLevel": 53,
     "MinCount": 1,
     "MaxCount": 1,
     "RowPreference": "Front"
@@ -5058,7 +5058,7 @@
     "PoolRole": "FamilyBoss",
     "Weight": 100,
     "MinLevel": 52,
-    "MaxLevel": 54,
+    "MaxLevel": 53,
     "MinCount": 1,
     "MaxCount": 1,
     "RowPreference": "Front"
@@ -5070,9 +5070,9 @@
     "PoolRole": "FamilyNormal",
     "Weight": 100,
     "MinLevel": 53,
-    "MaxLevel": 55,
+    "MaxLevel": 54,
     "MinCount": 1,
-    "MaxCount": 5,
+    "MaxCount": 4,
     "RowPreference": "Front"
   },
   {
@@ -5082,9 +5082,9 @@
     "PoolRole": "FamilyNormal",
     "Weight": 100,
     "MinLevel": 53,
-    "MaxLevel": 55,
+    "MaxLevel": 54,
     "MinCount": 1,
-    "MaxCount": 5,
+    "MaxCount": 4,
     "RowPreference": "Front"
   },
   {
@@ -5094,9 +5094,9 @@
     "PoolRole": "FamilyNormal",
     "Weight": 100,
     "MinLevel": 53,
-    "MaxLevel": 55,
+    "MaxLevel": 54,
     "MinCount": 1,
-    "MaxCount": 5,
+    "MaxCount": 4,
     "RowPreference": "Front"
   },
   {
@@ -5106,9 +5106,9 @@
     "PoolRole": "MonsterFill",
     "Weight": 60,
     "MinLevel": 53,
-    "MaxLevel": 55,
+    "MaxLevel": 54,
     "MinCount": 1,
-    "MaxCount": 5,
+    "MaxCount": 4,
     "RowPreference": "Back"
   },
   {
@@ -5118,9 +5118,9 @@
     "PoolRole": "MonsterFill",
     "Weight": 55,
     "MinLevel": 53,
-    "MaxLevel": 55,
+    "MaxLevel": 54,
     "MinCount": 1,
-    "MaxCount": 5,
+    "MaxCount": 4,
     "RowPreference": "Front"
   },
   {
@@ -5130,9 +5130,9 @@
     "PoolRole": "MonsterFill",
     "Weight": 50,
     "MinLevel": 53,
-    "MaxLevel": 55,
+    "MaxLevel": 54,
     "MinCount": 1,
-    "MaxCount": 5,
+    "MaxCount": 4,
     "RowPreference": "Front"
   },
   {
@@ -5142,9 +5142,9 @@
     "PoolRole": "MonsterFill",
     "Weight": 45,
     "MinLevel": 53,
-    "MaxLevel": 55,
+    "MaxLevel": 54,
     "MinCount": 1,
-    "MaxCount": 5,
+    "MaxCount": 4,
     "RowPreference": "Front"
   },
   {
@@ -5154,9 +5154,9 @@
     "PoolRole": "MonsterFill",
     "Weight": 40,
     "MinLevel": 53,
-    "MaxLevel": 55,
+    "MaxLevel": 54,
     "MinCount": 1,
-    "MaxCount": 5,
+    "MaxCount": 4,
     "RowPreference": "Front"
   },
   {
@@ -5166,9 +5166,9 @@
     "PoolRole": "MonsterFill",
     "Weight": 35,
     "MinLevel": 53,
-    "MaxLevel": 55,
+    "MaxLevel": 54,
     "MinCount": 1,
-    "MaxCount": 5,
+    "MaxCount": 4,
     "RowPreference": "Front"
   },
   {
@@ -5178,7 +5178,7 @@
     "PoolRole": "FamilyElite",
     "Weight": 100,
     "MinLevel": 53,
-    "MaxLevel": 55,
+    "MaxLevel": 54,
     "MinCount": 1,
     "MaxCount": 1,
     "RowPreference": "Front"
@@ -5190,7 +5190,7 @@
     "PoolRole": "FamilyBoss",
     "Weight": 100,
     "MinLevel": 53,
-    "MaxLevel": 55,
+    "MaxLevel": 54,
     "MinCount": 1,
     "MaxCount": 1,
     "RowPreference": "Front"
@@ -5202,7 +5202,7 @@
     "PoolRole": "FamilyElite",
     "Weight": 100,
     "MinLevel": 53,
-    "MaxLevel": 55,
+    "MaxLevel": 54,
     "MinCount": 1,
     "MaxCount": 1,
     "RowPreference": "Front"
@@ -5214,7 +5214,7 @@
     "PoolRole": "FamilyBoss",
     "Weight": 100,
     "MinLevel": 53,
-    "MaxLevel": 55,
+    "MaxLevel": 54,
     "MinCount": 1,
     "MaxCount": 1,
     "RowPreference": "Front"
@@ -5226,7 +5226,7 @@
     "PoolRole": "FamilyNormal",
     "Weight": 100,
     "MinLevel": 55,
-    "MaxLevel": 57,
+    "MaxLevel": 56,
     "MinCount": 1,
     "MaxCount": 5,
     "RowPreference": "Front"
@@ -5238,7 +5238,7 @@
     "PoolRole": "FamilyNormal",
     "Weight": 100,
     "MinLevel": 55,
-    "MaxLevel": 57,
+    "MaxLevel": 56,
     "MinCount": 1,
     "MaxCount": 5,
     "RowPreference": "Front"
@@ -5250,7 +5250,7 @@
     "PoolRole": "FamilyNormal",
     "Weight": 100,
     "MinLevel": 55,
-    "MaxLevel": 57,
+    "MaxLevel": 56,
     "MinCount": 1,
     "MaxCount": 5,
     "RowPreference": "Front"
@@ -5262,7 +5262,7 @@
     "PoolRole": "MonsterFill",
     "Weight": 60,
     "MinLevel": 55,
-    "MaxLevel": 57,
+    "MaxLevel": 56,
     "MinCount": 1,
     "MaxCount": 5,
     "RowPreference": "Back"
@@ -5274,7 +5274,7 @@
     "PoolRole": "MonsterFill",
     "Weight": 55,
     "MinLevel": 55,
-    "MaxLevel": 57,
+    "MaxLevel": 56,
     "MinCount": 1,
     "MaxCount": 5,
     "RowPreference": "Front"
@@ -5286,7 +5286,7 @@
     "PoolRole": "MonsterFill",
     "Weight": 50,
     "MinLevel": 55,
-    "MaxLevel": 57,
+    "MaxLevel": 56,
     "MinCount": 1,
     "MaxCount": 5,
     "RowPreference": "Front"
@@ -5298,7 +5298,7 @@
     "PoolRole": "MonsterFill",
     "Weight": 45,
     "MinLevel": 55,
-    "MaxLevel": 57,
+    "MaxLevel": 56,
     "MinCount": 1,
     "MaxCount": 5,
     "RowPreference": "Front"
@@ -5310,7 +5310,7 @@
     "PoolRole": "MonsterFill",
     "Weight": 40,
     "MinLevel": 55,
-    "MaxLevel": 57,
+    "MaxLevel": 56,
     "MinCount": 1,
     "MaxCount": 5,
     "RowPreference": "Front"
@@ -5322,7 +5322,7 @@
     "PoolRole": "MonsterFill",
     "Weight": 35,
     "MinLevel": 55,
-    "MaxLevel": 57,
+    "MaxLevel": 56,
     "MinCount": 1,
     "MaxCount": 5,
     "RowPreference": "Front"
@@ -5334,7 +5334,7 @@
     "PoolRole": "FamilyElite",
     "Weight": 100,
     "MinLevel": 55,
-    "MaxLevel": 57,
+    "MaxLevel": 56,
     "MinCount": 1,
     "MaxCount": 1,
     "RowPreference": "Front"
@@ -5346,7 +5346,7 @@
     "PoolRole": "FamilyBoss",
     "Weight": 100,
     "MinLevel": 55,
-    "MaxLevel": 57,
+    "MaxLevel": 56,
     "MinCount": 1,
     "MaxCount": 1,
     "RowPreference": "Front"
@@ -5358,7 +5358,7 @@
     "PoolRole": "FamilyElite",
     "Weight": 100,
     "MinLevel": 55,
-    "MaxLevel": 57,
+    "MaxLevel": 56,
     "MinCount": 1,
     "MaxCount": 1,
     "RowPreference": "Front"
@@ -5370,7 +5370,7 @@
     "PoolRole": "FamilyBoss",
     "Weight": 100,
     "MinLevel": 55,
-    "MaxLevel": 57,
+    "MaxLevel": 56,
     "MinCount": 1,
     "MaxCount": 1,
     "RowPreference": "Front"
@@ -5382,7 +5382,7 @@
     "PoolRole": "FamilyNormal",
     "Weight": 100,
     "MinLevel": 57,
-    "MaxLevel": 59,
+    "MaxLevel": 58,
     "MinCount": 1,
     "MaxCount": 5,
     "RowPreference": "Back"
@@ -5394,7 +5394,7 @@
     "PoolRole": "FamilyNormal",
     "Weight": 100,
     "MinLevel": 57,
-    "MaxLevel": 59,
+    "MaxLevel": 58,
     "MinCount": 1,
     "MaxCount": 5,
     "RowPreference": "Back"
@@ -5406,7 +5406,7 @@
     "PoolRole": "FamilyNormal",
     "Weight": 100,
     "MinLevel": 57,
-    "MaxLevel": 59,
+    "MaxLevel": 58,
     "MinCount": 1,
     "MaxCount": 5,
     "RowPreference": "Back"
@@ -5418,7 +5418,7 @@
     "PoolRole": "MonsterFill",
     "Weight": 60,
     "MinLevel": 57,
-    "MaxLevel": 59,
+    "MaxLevel": 58,
     "MinCount": 1,
     "MaxCount": 5,
     "RowPreference": "Back"
@@ -5430,7 +5430,7 @@
     "PoolRole": "MonsterFill",
     "Weight": 55,
     "MinLevel": 57,
-    "MaxLevel": 59,
+    "MaxLevel": 58,
     "MinCount": 1,
     "MaxCount": 5,
     "RowPreference": "Front"
@@ -5442,7 +5442,7 @@
     "PoolRole": "MonsterFill",
     "Weight": 50,
     "MinLevel": 57,
-    "MaxLevel": 59,
+    "MaxLevel": 58,
     "MinCount": 1,
     "MaxCount": 5,
     "RowPreference": "Front"
@@ -5454,7 +5454,7 @@
     "PoolRole": "MonsterFill",
     "Weight": 45,
     "MinLevel": 57,
-    "MaxLevel": 59,
+    "MaxLevel": 58,
     "MinCount": 1,
     "MaxCount": 5,
     "RowPreference": "Front"
@@ -5466,7 +5466,7 @@
     "PoolRole": "MonsterFill",
     "Weight": 40,
     "MinLevel": 57,
-    "MaxLevel": 59,
+    "MaxLevel": 58,
     "MinCount": 1,
     "MaxCount": 5,
     "RowPreference": "Front"
@@ -5478,7 +5478,7 @@
     "PoolRole": "MonsterFill",
     "Weight": 35,
     "MinLevel": 57,
-    "MaxLevel": 59,
+    "MaxLevel": 58,
     "MinCount": 1,
     "MaxCount": 5,
     "RowPreference": "Front"
@@ -5490,7 +5490,7 @@
     "PoolRole": "FamilyElite",
     "Weight": 100,
     "MinLevel": 57,
-    "MaxLevel": 59,
+    "MaxLevel": 58,
     "MinCount": 1,
     "MaxCount": 1,
     "RowPreference": "Back"
@@ -5502,7 +5502,7 @@
     "PoolRole": "FamilyBoss",
     "Weight": 100,
     "MinLevel": 57,
-    "MaxLevel": 59,
+    "MaxLevel": 58,
     "MinCount": 1,
     "MaxCount": 1,
     "RowPreference": "Back"
@@ -5514,7 +5514,7 @@
     "PoolRole": "FamilyElite",
     "Weight": 100,
     "MinLevel": 57,
-    "MaxLevel": 59,
+    "MaxLevel": 58,
     "MinCount": 1,
     "MaxCount": 1,
     "RowPreference": "Back"
@@ -5526,7 +5526,7 @@
     "PoolRole": "FamilyBoss",
     "Weight": 100,
     "MinLevel": 57,
-    "MaxLevel": 59,
+    "MaxLevel": 58,
     "MinCount": 1,
     "MaxCount": 1,
     "RowPreference": "Back"
@@ -5694,9 +5694,9 @@
     "PoolRole": "FamilyNormal",
     "Weight": 100,
     "MinLevel": 60,
-    "MaxLevel": 62,
+    "MaxLevel": 61,
     "MinCount": 1,
-    "MaxCount": 5,
+    "MaxCount": 2,
     "RowPreference": "Front"
   },
   {
@@ -5706,9 +5706,9 @@
     "PoolRole": "FamilyNormal",
     "Weight": 100,
     "MinLevel": 60,
-    "MaxLevel": 62,
+    "MaxLevel": 61,
     "MinCount": 1,
-    "MaxCount": 5,
+    "MaxCount": 2,
     "RowPreference": "Front"
   },
   {
@@ -5718,9 +5718,9 @@
     "PoolRole": "FamilyNormal",
     "Weight": 100,
     "MinLevel": 60,
-    "MaxLevel": 62,
+    "MaxLevel": 61,
     "MinCount": 1,
-    "MaxCount": 5,
+    "MaxCount": 2,
     "RowPreference": "Front"
   },
   {
@@ -5730,9 +5730,9 @@
     "PoolRole": "MonsterFill",
     "Weight": 60,
     "MinLevel": 60,
-    "MaxLevel": 62,
+    "MaxLevel": 61,
     "MinCount": 1,
-    "MaxCount": 5,
+    "MaxCount": 2,
     "RowPreference": "Back"
   },
   {
@@ -5742,9 +5742,9 @@
     "PoolRole": "MonsterFill",
     "Weight": 55,
     "MinLevel": 60,
-    "MaxLevel": 62,
+    "MaxLevel": 61,
     "MinCount": 1,
-    "MaxCount": 5,
+    "MaxCount": 2,
     "RowPreference": "Front"
   },
   {
@@ -5754,9 +5754,9 @@
     "PoolRole": "MonsterFill",
     "Weight": 50,
     "MinLevel": 60,
-    "MaxLevel": 62,
+    "MaxLevel": 61,
     "MinCount": 1,
-    "MaxCount": 5,
+    "MaxCount": 2,
     "RowPreference": "Front"
   },
   {
@@ -5766,9 +5766,9 @@
     "PoolRole": "MonsterFill",
     "Weight": 45,
     "MinLevel": 60,
-    "MaxLevel": 62,
+    "MaxLevel": 61,
     "MinCount": 1,
-    "MaxCount": 5,
+    "MaxCount": 2,
     "RowPreference": "Front"
   },
   {
@@ -5778,9 +5778,9 @@
     "PoolRole": "MonsterFill",
     "Weight": 40,
     "MinLevel": 60,
-    "MaxLevel": 62,
+    "MaxLevel": 61,
     "MinCount": 1,
-    "MaxCount": 5,
+    "MaxCount": 2,
     "RowPreference": "Front"
   },
   {
@@ -5790,9 +5790,9 @@
     "PoolRole": "MonsterFill",
     "Weight": 35,
     "MinLevel": 60,
-    "MaxLevel": 62,
+    "MaxLevel": 61,
     "MinCount": 1,
-    "MaxCount": 5,
+    "MaxCount": 2,
     "RowPreference": "Front"
   },
   {
@@ -5802,7 +5802,7 @@
     "PoolRole": "FamilyElite",
     "Weight": 100,
     "MinLevel": 60,
-    "MaxLevel": 62,
+    "MaxLevel": 61,
     "MinCount": 1,
     "MaxCount": 1,
     "RowPreference": "Front"
@@ -5814,7 +5814,7 @@
     "PoolRole": "FamilyBoss",
     "Weight": 100,
     "MinLevel": 60,
-    "MaxLevel": 62,
+    "MaxLevel": 61,
     "MinCount": 1,
     "MaxCount": 1,
     "RowPreference": "Front"
@@ -5826,7 +5826,7 @@
     "PoolRole": "FamilyElite",
     "Weight": 100,
     "MinLevel": 60,
-    "MaxLevel": 62,
+    "MaxLevel": 61,
     "MinCount": 1,
     "MaxCount": 1,
     "RowPreference": "Front"
@@ -5838,7 +5838,7 @@
     "PoolRole": "FamilyBoss",
     "Weight": 100,
     "MinLevel": 60,
-    "MaxLevel": 62,
+    "MaxLevel": 61,
     "MinCount": 1,
     "MaxCount": 1,
     "RowPreference": "Front"
@@ -5850,9 +5850,9 @@
     "PoolRole": "FamilyNormal",
     "Weight": 100,
     "MinLevel": 62,
-    "MaxLevel": 64,
+    "MaxLevel": 63,
     "MinCount": 1,
-    "MaxCount": 5,
+    "MaxCount": 3,
     "RowPreference": "Front"
   },
   {
@@ -5862,9 +5862,9 @@
     "PoolRole": "FamilyNormal",
     "Weight": 100,
     "MinLevel": 62,
-    "MaxLevel": 64,
+    "MaxLevel": 63,
     "MinCount": 1,
-    "MaxCount": 5,
+    "MaxCount": 3,
     "RowPreference": "Front"
   },
   {
@@ -5874,9 +5874,9 @@
     "PoolRole": "FamilyNormal",
     "Weight": 100,
     "MinLevel": 62,
-    "MaxLevel": 64,
+    "MaxLevel": 63,
     "MinCount": 1,
-    "MaxCount": 5,
+    "MaxCount": 3,
     "RowPreference": "Front"
   },
   {
@@ -5886,9 +5886,9 @@
     "PoolRole": "MonsterFill",
     "Weight": 60,
     "MinLevel": 62,
-    "MaxLevel": 64,
+    "MaxLevel": 63,
     "MinCount": 1,
-    "MaxCount": 5,
+    "MaxCount": 3,
     "RowPreference": "Back"
   },
   {
@@ -5898,9 +5898,9 @@
     "PoolRole": "MonsterFill",
     "Weight": 55,
     "MinLevel": 62,
-    "MaxLevel": 64,
+    "MaxLevel": 63,
     "MinCount": 1,
-    "MaxCount": 5,
+    "MaxCount": 3,
     "RowPreference": "Front"
   },
   {
@@ -5910,9 +5910,9 @@
     "PoolRole": "MonsterFill",
     "Weight": 50,
     "MinLevel": 62,
-    "MaxLevel": 64,
+    "MaxLevel": 63,
     "MinCount": 1,
-    "MaxCount": 5,
+    "MaxCount": 3,
     "RowPreference": "Front"
   },
   {
@@ -5922,9 +5922,9 @@
     "PoolRole": "MonsterFill",
     "Weight": 45,
     "MinLevel": 62,
-    "MaxLevel": 64,
+    "MaxLevel": 63,
     "MinCount": 1,
-    "MaxCount": 5,
+    "MaxCount": 3,
     "RowPreference": "Front"
   },
   {
@@ -5934,9 +5934,9 @@
     "PoolRole": "MonsterFill",
     "Weight": 40,
     "MinLevel": 62,
-    "MaxLevel": 64,
+    "MaxLevel": 63,
     "MinCount": 1,
-    "MaxCount": 5,
+    "MaxCount": 3,
     "RowPreference": "Front"
   },
   {
@@ -5946,9 +5946,9 @@
     "PoolRole": "MonsterFill",
     "Weight": 35,
     "MinLevel": 62,
-    "MaxLevel": 64,
+    "MaxLevel": 63,
     "MinCount": 1,
-    "MaxCount": 5,
+    "MaxCount": 3,
     "RowPreference": "Front"
   },
   {
@@ -5958,7 +5958,7 @@
     "PoolRole": "FamilyElite",
     "Weight": 100,
     "MinLevel": 62,
-    "MaxLevel": 64,
+    "MaxLevel": 63,
     "MinCount": 1,
     "MaxCount": 1,
     "RowPreference": "Front"
@@ -5970,7 +5970,7 @@
     "PoolRole": "FamilyBoss",
     "Weight": 100,
     "MinLevel": 62,
-    "MaxLevel": 64,
+    "MaxLevel": 63,
     "MinCount": 1,
     "MaxCount": 1,
     "RowPreference": "Front"
@@ -5982,7 +5982,7 @@
     "PoolRole": "FamilyElite",
     "Weight": 100,
     "MinLevel": 62,
-    "MaxLevel": 64,
+    "MaxLevel": 63,
     "MinCount": 1,
     "MaxCount": 1,
     "RowPreference": "Front"
@@ -5994,7 +5994,7 @@
     "PoolRole": "FamilyBoss",
     "Weight": 100,
     "MinLevel": 62,
-    "MaxLevel": 64,
+    "MaxLevel": 63,
     "MinCount": 1,
     "MaxCount": 1,
     "RowPreference": "Front"
@@ -6006,9 +6006,9 @@
     "PoolRole": "FamilyNormal",
     "Weight": 100,
     "MinLevel": 63,
-    "MaxLevel": 65,
+    "MaxLevel": 64,
     "MinCount": 1,
-    "MaxCount": 5,
+    "MaxCount": 4,
     "RowPreference": "Front"
   },
   {
@@ -6018,9 +6018,9 @@
     "PoolRole": "FamilyNormal",
     "Weight": 100,
     "MinLevel": 63,
-    "MaxLevel": 65,
+    "MaxLevel": 64,
     "MinCount": 1,
-    "MaxCount": 5,
+    "MaxCount": 4,
     "RowPreference": "Front"
   },
   {
@@ -6030,9 +6030,9 @@
     "PoolRole": "FamilyNormal",
     "Weight": 100,
     "MinLevel": 63,
-    "MaxLevel": 65,
+    "MaxLevel": 64,
     "MinCount": 1,
-    "MaxCount": 5,
+    "MaxCount": 4,
     "RowPreference": "Front"
   },
   {
@@ -6042,9 +6042,9 @@
     "PoolRole": "MonsterFill",
     "Weight": 60,
     "MinLevel": 63,
-    "MaxLevel": 65,
+    "MaxLevel": 64,
     "MinCount": 1,
-    "MaxCount": 5,
+    "MaxCount": 4,
     "RowPreference": "Back"
   },
   {
@@ -6054,9 +6054,9 @@
     "PoolRole": "MonsterFill",
     "Weight": 55,
     "MinLevel": 63,
-    "MaxLevel": 65,
+    "MaxLevel": 64,
     "MinCount": 1,
-    "MaxCount": 5,
+    "MaxCount": 4,
     "RowPreference": "Front"
   },
   {
@@ -6066,9 +6066,9 @@
     "PoolRole": "MonsterFill",
     "Weight": 50,
     "MinLevel": 63,
-    "MaxLevel": 65,
+    "MaxLevel": 64,
     "MinCount": 1,
-    "MaxCount": 5,
+    "MaxCount": 4,
     "RowPreference": "Front"
   },
   {
@@ -6078,9 +6078,9 @@
     "PoolRole": "MonsterFill",
     "Weight": 45,
     "MinLevel": 63,
-    "MaxLevel": 65,
+    "MaxLevel": 64,
     "MinCount": 1,
-    "MaxCount": 5,
+    "MaxCount": 4,
     "RowPreference": "Front"
   },
   {
@@ -6090,9 +6090,9 @@
     "PoolRole": "MonsterFill",
     "Weight": 40,
     "MinLevel": 63,
-    "MaxLevel": 65,
+    "MaxLevel": 64,
     "MinCount": 1,
-    "MaxCount": 5,
+    "MaxCount": 4,
     "RowPreference": "Front"
   },
   {
@@ -6102,9 +6102,9 @@
     "PoolRole": "MonsterFill",
     "Weight": 35,
     "MinLevel": 63,
-    "MaxLevel": 65,
+    "MaxLevel": 64,
     "MinCount": 1,
-    "MaxCount": 5,
+    "MaxCount": 4,
     "RowPreference": "Front"
   },
   {
@@ -6114,7 +6114,7 @@
     "PoolRole": "FamilyElite",
     "Weight": 100,
     "MinLevel": 63,
-    "MaxLevel": 65,
+    "MaxLevel": 64,
     "MinCount": 1,
     "MaxCount": 1,
     "RowPreference": "Front"
@@ -6126,7 +6126,7 @@
     "PoolRole": "FamilyBoss",
     "Weight": 100,
     "MinLevel": 63,
-    "MaxLevel": 65,
+    "MaxLevel": 64,
     "MinCount": 1,
     "MaxCount": 1,
     "RowPreference": "Front"
@@ -6138,7 +6138,7 @@
     "PoolRole": "FamilyElite",
     "Weight": 100,
     "MinLevel": 63,
-    "MaxLevel": 65,
+    "MaxLevel": 64,
     "MinCount": 1,
     "MaxCount": 1,
     "RowPreference": "Front"
@@ -6150,7 +6150,7 @@
     "PoolRole": "FamilyBoss",
     "Weight": 100,
     "MinLevel": 63,
-    "MaxLevel": 65,
+    "MaxLevel": 64,
     "MinCount": 1,
     "MaxCount": 1,
     "RowPreference": "Front"
@@ -6162,7 +6162,7 @@
     "PoolRole": "FamilyNormal",
     "Weight": 100,
     "MinLevel": 65,
-    "MaxLevel": 67,
+    "MaxLevel": 66,
     "MinCount": 1,
     "MaxCount": 5,
     "RowPreference": "Front"
@@ -6174,7 +6174,7 @@
     "PoolRole": "FamilyNormal",
     "Weight": 100,
     "MinLevel": 65,
-    "MaxLevel": 67,
+    "MaxLevel": 66,
     "MinCount": 1,
     "MaxCount": 5,
     "RowPreference": "Front"
@@ -6186,7 +6186,7 @@
     "PoolRole": "FamilyNormal",
     "Weight": 100,
     "MinLevel": 65,
-    "MaxLevel": 67,
+    "MaxLevel": 66,
     "MinCount": 1,
     "MaxCount": 5,
     "RowPreference": "Front"
@@ -6198,7 +6198,7 @@
     "PoolRole": "MonsterFill",
     "Weight": 60,
     "MinLevel": 65,
-    "MaxLevel": 67,
+    "MaxLevel": 66,
     "MinCount": 1,
     "MaxCount": 5,
     "RowPreference": "Back"
@@ -6210,7 +6210,7 @@
     "PoolRole": "MonsterFill",
     "Weight": 55,
     "MinLevel": 65,
-    "MaxLevel": 67,
+    "MaxLevel": 66,
     "MinCount": 1,
     "MaxCount": 5,
     "RowPreference": "Front"
@@ -6222,7 +6222,7 @@
     "PoolRole": "MonsterFill",
     "Weight": 50,
     "MinLevel": 65,
-    "MaxLevel": 67,
+    "MaxLevel": 66,
     "MinCount": 1,
     "MaxCount": 5,
     "RowPreference": "Front"
@@ -6234,7 +6234,7 @@
     "PoolRole": "MonsterFill",
     "Weight": 45,
     "MinLevel": 65,
-    "MaxLevel": 67,
+    "MaxLevel": 66,
     "MinCount": 1,
     "MaxCount": 5,
     "RowPreference": "Front"
@@ -6246,7 +6246,7 @@
     "PoolRole": "MonsterFill",
     "Weight": 40,
     "MinLevel": 65,
-    "MaxLevel": 67,
+    "MaxLevel": 66,
     "MinCount": 1,
     "MaxCount": 5,
     "RowPreference": "Front"
@@ -6258,7 +6258,7 @@
     "PoolRole": "MonsterFill",
     "Weight": 35,
     "MinLevel": 65,
-    "MaxLevel": 67,
+    "MaxLevel": 66,
     "MinCount": 1,
     "MaxCount": 5,
     "RowPreference": "Front"
@@ -6270,7 +6270,7 @@
     "PoolRole": "FamilyElite",
     "Weight": 100,
     "MinLevel": 65,
-    "MaxLevel": 67,
+    "MaxLevel": 66,
     "MinCount": 1,
     "MaxCount": 1,
     "RowPreference": "Front"
@@ -6282,7 +6282,7 @@
     "PoolRole": "FamilyBoss",
     "Weight": 100,
     "MinLevel": 65,
-    "MaxLevel": 67,
+    "MaxLevel": 66,
     "MinCount": 1,
     "MaxCount": 1,
     "RowPreference": "Front"
@@ -6294,7 +6294,7 @@
     "PoolRole": "FamilyElite",
     "Weight": 100,
     "MinLevel": 65,
-    "MaxLevel": 67,
+    "MaxLevel": 66,
     "MinCount": 1,
     "MaxCount": 1,
     "RowPreference": "Front"
@@ -6306,7 +6306,7 @@
     "PoolRole": "FamilyBoss",
     "Weight": 100,
     "MinLevel": 65,
-    "MaxLevel": 67,
+    "MaxLevel": 66,
     "MinCount": 1,
     "MaxCount": 1,
     "RowPreference": "Front"
@@ -6318,7 +6318,7 @@
     "PoolRole": "FamilyNormal",
     "Weight": 100,
     "MinLevel": 67,
-    "MaxLevel": 69,
+    "MaxLevel": 68,
     "MinCount": 1,
     "MaxCount": 5,
     "RowPreference": "Back"
@@ -6330,7 +6330,7 @@
     "PoolRole": "FamilyNormal",
     "Weight": 100,
     "MinLevel": 67,
-    "MaxLevel": 69,
+    "MaxLevel": 68,
     "MinCount": 1,
     "MaxCount": 5,
     "RowPreference": "Back"
@@ -6342,7 +6342,7 @@
     "PoolRole": "FamilyNormal",
     "Weight": 100,
     "MinLevel": 67,
-    "MaxLevel": 69,
+    "MaxLevel": 68,
     "MinCount": 1,
     "MaxCount": 5,
     "RowPreference": "Back"
@@ -6354,7 +6354,7 @@
     "PoolRole": "MonsterFill",
     "Weight": 60,
     "MinLevel": 67,
-    "MaxLevel": 69,
+    "MaxLevel": 68,
     "MinCount": 1,
     "MaxCount": 5,
     "RowPreference": "Back"
@@ -6366,7 +6366,7 @@
     "PoolRole": "MonsterFill",
     "Weight": 55,
     "MinLevel": 67,
-    "MaxLevel": 69,
+    "MaxLevel": 68,
     "MinCount": 1,
     "MaxCount": 5,
     "RowPreference": "Front"
@@ -6378,7 +6378,7 @@
     "PoolRole": "MonsterFill",
     "Weight": 50,
     "MinLevel": 67,
-    "MaxLevel": 69,
+    "MaxLevel": 68,
     "MinCount": 1,
     "MaxCount": 5,
     "RowPreference": "Front"
@@ -6390,7 +6390,7 @@
     "PoolRole": "MonsterFill",
     "Weight": 45,
     "MinLevel": 67,
-    "MaxLevel": 69,
+    "MaxLevel": 68,
     "MinCount": 1,
     "MaxCount": 5,
     "RowPreference": "Front"
@@ -6402,7 +6402,7 @@
     "PoolRole": "MonsterFill",
     "Weight": 40,
     "MinLevel": 67,
-    "MaxLevel": 69,
+    "MaxLevel": 68,
     "MinCount": 1,
     "MaxCount": 5,
     "RowPreference": "Front"
@@ -6414,7 +6414,7 @@
     "PoolRole": "MonsterFill",
     "Weight": 35,
     "MinLevel": 67,
-    "MaxLevel": 69,
+    "MaxLevel": 68,
     "MinCount": 1,
     "MaxCount": 5,
     "RowPreference": "Front"
@@ -6426,7 +6426,7 @@
     "PoolRole": "FamilyElite",
     "Weight": 100,
     "MinLevel": 67,
-    "MaxLevel": 69,
+    "MaxLevel": 68,
     "MinCount": 1,
     "MaxCount": 1,
     "RowPreference": "Back"
@@ -6438,7 +6438,7 @@
     "PoolRole": "FamilyBoss",
     "Weight": 100,
     "MinLevel": 67,
-    "MaxLevel": 69,
+    "MaxLevel": 68,
     "MinCount": 1,
     "MaxCount": 1,
     "RowPreference": "Back"
@@ -6450,7 +6450,7 @@
     "PoolRole": "FamilyElite",
     "Weight": 100,
     "MinLevel": 67,
-    "MaxLevel": 69,
+    "MaxLevel": 68,
     "MinCount": 1,
     "MaxCount": 1,
     "RowPreference": "Back"
@@ -6462,7 +6462,7 @@
     "PoolRole": "FamilyBoss",
     "Weight": 100,
     "MinLevel": 67,
-    "MaxLevel": 69,
+    "MaxLevel": 68,
     "MinCount": 1,
     "MaxCount": 1,
     "RowPreference": "Back"
@@ -6630,9 +6630,9 @@
     "PoolRole": "FamilyNormal",
     "Weight": 100,
     "MinLevel": 70,
-    "MaxLevel": 72,
+    "MaxLevel": 71,
     "MinCount": 1,
-    "MaxCount": 5,
+    "MaxCount": 2,
     "RowPreference": "Front"
   },
   {
@@ -6642,9 +6642,9 @@
     "PoolRole": "FamilyNormal",
     "Weight": 100,
     "MinLevel": 70,
-    "MaxLevel": 72,
+    "MaxLevel": 71,
     "MinCount": 1,
-    "MaxCount": 5,
+    "MaxCount": 2,
     "RowPreference": "Back"
   },
   {
@@ -6654,9 +6654,9 @@
     "PoolRole": "FamilyNormal",
     "Weight": 100,
     "MinLevel": 70,
-    "MaxLevel": 72,
+    "MaxLevel": 71,
     "MinCount": 1,
-    "MaxCount": 5,
+    "MaxCount": 2,
     "RowPreference": "Back"
   },
   {
@@ -6666,9 +6666,9 @@
     "PoolRole": "MonsterFill",
     "Weight": 60,
     "MinLevel": 70,
-    "MaxLevel": 72,
+    "MaxLevel": 71,
     "MinCount": 1,
-    "MaxCount": 5,
+    "MaxCount": 2,
     "RowPreference": "Back"
   },
   {
@@ -6678,9 +6678,9 @@
     "PoolRole": "MonsterFill",
     "Weight": 55,
     "MinLevel": 70,
-    "MaxLevel": 72,
+    "MaxLevel": 71,
     "MinCount": 1,
-    "MaxCount": 5,
+    "MaxCount": 2,
     "RowPreference": "Front"
   },
   {
@@ -6690,9 +6690,9 @@
     "PoolRole": "MonsterFill",
     "Weight": 50,
     "MinLevel": 70,
-    "MaxLevel": 72,
+    "MaxLevel": 71,
     "MinCount": 1,
-    "MaxCount": 5,
+    "MaxCount": 2,
     "RowPreference": "Front"
   },
   {
@@ -6702,9 +6702,9 @@
     "PoolRole": "MonsterFill",
     "Weight": 45,
     "MinLevel": 70,
-    "MaxLevel": 72,
+    "MaxLevel": 71,
     "MinCount": 1,
-    "MaxCount": 5,
+    "MaxCount": 2,
     "RowPreference": "Front"
   },
   {
@@ -6714,9 +6714,9 @@
     "PoolRole": "MonsterFill",
     "Weight": 40,
     "MinLevel": 70,
-    "MaxLevel": 72,
+    "MaxLevel": 71,
     "MinCount": 1,
-    "MaxCount": 5,
+    "MaxCount": 2,
     "RowPreference": "Front"
   },
   {
@@ -6726,9 +6726,9 @@
     "PoolRole": "MonsterFill",
     "Weight": 35,
     "MinLevel": 70,
-    "MaxLevel": 72,
+    "MaxLevel": 71,
     "MinCount": 1,
-    "MaxCount": 5,
+    "MaxCount": 2,
     "RowPreference": "Front"
   },
   {
@@ -6738,7 +6738,7 @@
     "PoolRole": "FamilyElite",
     "Weight": 100,
     "MinLevel": 70,
-    "MaxLevel": 72,
+    "MaxLevel": 71,
     "MinCount": 1,
     "MaxCount": 1,
     "RowPreference": "Front"
@@ -6750,7 +6750,7 @@
     "PoolRole": "FamilyBoss",
     "Weight": 100,
     "MinLevel": 70,
-    "MaxLevel": 72,
+    "MaxLevel": 71,
     "MinCount": 1,
     "MaxCount": 1,
     "RowPreference": "Front"
@@ -6762,7 +6762,7 @@
     "PoolRole": "FamilyElite",
     "Weight": 100,
     "MinLevel": 70,
-    "MaxLevel": 72,
+    "MaxLevel": 71,
     "MinCount": 1,
     "MaxCount": 1,
     "RowPreference": "Back"
@@ -6774,7 +6774,7 @@
     "PoolRole": "FamilyBoss",
     "Weight": 100,
     "MinLevel": 70,
-    "MaxLevel": 72,
+    "MaxLevel": 71,
     "MinCount": 1,
     "MaxCount": 1,
     "RowPreference": "Back"
@@ -6786,9 +6786,9 @@
     "PoolRole": "FamilyNormal",
     "Weight": 100,
     "MinLevel": 72,
-    "MaxLevel": 74,
+    "MaxLevel": 73,
     "MinCount": 1,
-    "MaxCount": 5,
+    "MaxCount": 3,
     "RowPreference": "Back"
   },
   {
@@ -6798,9 +6798,9 @@
     "PoolRole": "FamilyNormal",
     "Weight": 100,
     "MinLevel": 72,
-    "MaxLevel": 74,
+    "MaxLevel": 73,
     "MinCount": 1,
-    "MaxCount": 5,
+    "MaxCount": 3,
     "RowPreference": "Back"
   },
   {
@@ -6810,9 +6810,9 @@
     "PoolRole": "FamilyNormal",
     "Weight": 100,
     "MinLevel": 72,
-    "MaxLevel": 74,
+    "MaxLevel": 73,
     "MinCount": 1,
-    "MaxCount": 5,
+    "MaxCount": 3,
     "RowPreference": "Back"
   },
   {
@@ -6822,9 +6822,9 @@
     "PoolRole": "MonsterFill",
     "Weight": 60,
     "MinLevel": 72,
-    "MaxLevel": 74,
+    "MaxLevel": 73,
     "MinCount": 1,
-    "MaxCount": 5,
+    "MaxCount": 3,
     "RowPreference": "Back"
   },
   {
@@ -6834,9 +6834,9 @@
     "PoolRole": "MonsterFill",
     "Weight": 55,
     "MinLevel": 72,
-    "MaxLevel": 74,
+    "MaxLevel": 73,
     "MinCount": 1,
-    "MaxCount": 5,
+    "MaxCount": 3,
     "RowPreference": "Front"
   },
   {
@@ -6846,9 +6846,9 @@
     "PoolRole": "MonsterFill",
     "Weight": 50,
     "MinLevel": 72,
-    "MaxLevel": 74,
+    "MaxLevel": 73,
     "MinCount": 1,
-    "MaxCount": 5,
+    "MaxCount": 3,
     "RowPreference": "Front"
   },
   {
@@ -6858,9 +6858,9 @@
     "PoolRole": "MonsterFill",
     "Weight": 45,
     "MinLevel": 72,
-    "MaxLevel": 74,
+    "MaxLevel": 73,
     "MinCount": 1,
-    "MaxCount": 5,
+    "MaxCount": 3,
     "RowPreference": "Front"
   },
   {
@@ -6870,9 +6870,9 @@
     "PoolRole": "MonsterFill",
     "Weight": 40,
     "MinLevel": 72,
-    "MaxLevel": 74,
+    "MaxLevel": 73,
     "MinCount": 1,
-    "MaxCount": 5,
+    "MaxCount": 3,
     "RowPreference": "Front"
   },
   {
@@ -6882,9 +6882,9 @@
     "PoolRole": "MonsterFill",
     "Weight": 35,
     "MinLevel": 72,
-    "MaxLevel": 74,
+    "MaxLevel": 73,
     "MinCount": 1,
-    "MaxCount": 5,
+    "MaxCount": 3,
     "RowPreference": "Front"
   },
   {
@@ -6894,7 +6894,7 @@
     "PoolRole": "FamilyElite",
     "Weight": 100,
     "MinLevel": 72,
-    "MaxLevel": 74,
+    "MaxLevel": 73,
     "MinCount": 1,
     "MaxCount": 1,
     "RowPreference": "Back"
@@ -6906,7 +6906,7 @@
     "PoolRole": "FamilyBoss",
     "Weight": 100,
     "MinLevel": 72,
-    "MaxLevel": 74,
+    "MaxLevel": 73,
     "MinCount": 1,
     "MaxCount": 1,
     "RowPreference": "Back"
@@ -6918,7 +6918,7 @@
     "PoolRole": "FamilyElite",
     "Weight": 100,
     "MinLevel": 72,
-    "MaxLevel": 74,
+    "MaxLevel": 73,
     "MinCount": 1,
     "MaxCount": 1,
     "RowPreference": "Back"
@@ -6930,7 +6930,7 @@
     "PoolRole": "FamilyBoss",
     "Weight": 100,
     "MinLevel": 72,
-    "MaxLevel": 74,
+    "MaxLevel": 73,
     "MinCount": 1,
     "MaxCount": 1,
     "RowPreference": "Back"
@@ -6942,9 +6942,9 @@
     "PoolRole": "FamilyNormal",
     "Weight": 100,
     "MinLevel": 73,
-    "MaxLevel": 75,
+    "MaxLevel": 74,
     "MinCount": 1,
-    "MaxCount": 5,
+    "MaxCount": 4,
     "RowPreference": "Back"
   },
   {
@@ -6954,9 +6954,9 @@
     "PoolRole": "FamilyNormal",
     "Weight": 100,
     "MinLevel": 73,
-    "MaxLevel": 75,
+    "MaxLevel": 74,
     "MinCount": 1,
-    "MaxCount": 5,
+    "MaxCount": 4,
     "RowPreference": "Back"
   },
   {
@@ -6966,9 +6966,9 @@
     "PoolRole": "FamilyNormal",
     "Weight": 100,
     "MinLevel": 73,
-    "MaxLevel": 75,
+    "MaxLevel": 74,
     "MinCount": 1,
-    "MaxCount": 5,
+    "MaxCount": 4,
     "RowPreference": "Back"
   },
   {
@@ -6978,9 +6978,9 @@
     "PoolRole": "MonsterFill",
     "Weight": 60,
     "MinLevel": 73,
-    "MaxLevel": 75,
+    "MaxLevel": 74,
     "MinCount": 1,
-    "MaxCount": 5,
+    "MaxCount": 4,
     "RowPreference": "Back"
   },
   {
@@ -6990,9 +6990,9 @@
     "PoolRole": "MonsterFill",
     "Weight": 55,
     "MinLevel": 73,
-    "MaxLevel": 75,
+    "MaxLevel": 74,
     "MinCount": 1,
-    "MaxCount": 5,
+    "MaxCount": 4,
     "RowPreference": "Front"
   },
   {
@@ -7002,9 +7002,9 @@
     "PoolRole": "MonsterFill",
     "Weight": 50,
     "MinLevel": 73,
-    "MaxLevel": 75,
+    "MaxLevel": 74,
     "MinCount": 1,
-    "MaxCount": 5,
+    "MaxCount": 4,
     "RowPreference": "Front"
   },
   {
@@ -7014,9 +7014,9 @@
     "PoolRole": "MonsterFill",
     "Weight": 45,
     "MinLevel": 73,
-    "MaxLevel": 75,
+    "MaxLevel": 74,
     "MinCount": 1,
-    "MaxCount": 5,
+    "MaxCount": 4,
     "RowPreference": "Front"
   },
   {
@@ -7026,9 +7026,9 @@
     "PoolRole": "MonsterFill",
     "Weight": 40,
     "MinLevel": 73,
-    "MaxLevel": 75,
+    "MaxLevel": 74,
     "MinCount": 1,
-    "MaxCount": 5,
+    "MaxCount": 4,
     "RowPreference": "Front"
   },
   {
@@ -7038,9 +7038,9 @@
     "PoolRole": "MonsterFill",
     "Weight": 35,
     "MinLevel": 73,
-    "MaxLevel": 75,
+    "MaxLevel": 74,
     "MinCount": 1,
-    "MaxCount": 5,
+    "MaxCount": 4,
     "RowPreference": "Front"
   },
   {
@@ -7050,7 +7050,7 @@
     "PoolRole": "FamilyElite",
     "Weight": 100,
     "MinLevel": 73,
-    "MaxLevel": 75,
+    "MaxLevel": 74,
     "MinCount": 1,
     "MaxCount": 1,
     "RowPreference": "Back"
@@ -7062,7 +7062,7 @@
     "PoolRole": "FamilyBoss",
     "Weight": 100,
     "MinLevel": 73,
-    "MaxLevel": 75,
+    "MaxLevel": 74,
     "MinCount": 1,
     "MaxCount": 1,
     "RowPreference": "Back"
@@ -7074,7 +7074,7 @@
     "PoolRole": "FamilyElite",
     "Weight": 100,
     "MinLevel": 73,
-    "MaxLevel": 75,
+    "MaxLevel": 74,
     "MinCount": 1,
     "MaxCount": 1,
     "RowPreference": "Back"
@@ -7086,7 +7086,7 @@
     "PoolRole": "FamilyBoss",
     "Weight": 100,
     "MinLevel": 73,
-    "MaxLevel": 75,
+    "MaxLevel": 74,
     "MinCount": 1,
     "MaxCount": 1,
     "RowPreference": "Back"
@@ -7098,7 +7098,7 @@
     "PoolRole": "FamilyNormal",
     "Weight": 100,
     "MinLevel": 75,
-    "MaxLevel": 77,
+    "MaxLevel": 76,
     "MinCount": 1,
     "MaxCount": 5,
     "RowPreference": "Back"
@@ -7110,7 +7110,7 @@
     "PoolRole": "FamilyNormal",
     "Weight": 100,
     "MinLevel": 75,
-    "MaxLevel": 77,
+    "MaxLevel": 76,
     "MinCount": 1,
     "MaxCount": 5,
     "RowPreference": "Back"
@@ -7122,7 +7122,7 @@
     "PoolRole": "FamilyNormal",
     "Weight": 100,
     "MinLevel": 75,
-    "MaxLevel": 77,
+    "MaxLevel": 76,
     "MinCount": 1,
     "MaxCount": 5,
     "RowPreference": "Back"
@@ -7134,7 +7134,7 @@
     "PoolRole": "MonsterFill",
     "Weight": 60,
     "MinLevel": 75,
-    "MaxLevel": 77,
+    "MaxLevel": 76,
     "MinCount": 1,
     "MaxCount": 5,
     "RowPreference": "Back"
@@ -7146,7 +7146,7 @@
     "PoolRole": "MonsterFill",
     "Weight": 55,
     "MinLevel": 75,
-    "MaxLevel": 77,
+    "MaxLevel": 76,
     "MinCount": 1,
     "MaxCount": 5,
     "RowPreference": "Front"
@@ -7158,7 +7158,7 @@
     "PoolRole": "MonsterFill",
     "Weight": 50,
     "MinLevel": 75,
-    "MaxLevel": 77,
+    "MaxLevel": 76,
     "MinCount": 1,
     "MaxCount": 5,
     "RowPreference": "Front"
@@ -7170,7 +7170,7 @@
     "PoolRole": "MonsterFill",
     "Weight": 45,
     "MinLevel": 75,
-    "MaxLevel": 77,
+    "MaxLevel": 76,
     "MinCount": 1,
     "MaxCount": 5,
     "RowPreference": "Front"
@@ -7182,7 +7182,7 @@
     "PoolRole": "MonsterFill",
     "Weight": 40,
     "MinLevel": 75,
-    "MaxLevel": 77,
+    "MaxLevel": 76,
     "MinCount": 1,
     "MaxCount": 5,
     "RowPreference": "Front"
@@ -7194,7 +7194,7 @@
     "PoolRole": "MonsterFill",
     "Weight": 35,
     "MinLevel": 75,
-    "MaxLevel": 77,
+    "MaxLevel": 76,
     "MinCount": 1,
     "MaxCount": 5,
     "RowPreference": "Front"
@@ -7206,7 +7206,7 @@
     "PoolRole": "FamilyElite",
     "Weight": 100,
     "MinLevel": 75,
-    "MaxLevel": 77,
+    "MaxLevel": 76,
     "MinCount": 1,
     "MaxCount": 1,
     "RowPreference": "Back"
@@ -7218,7 +7218,7 @@
     "PoolRole": "FamilyBoss",
     "Weight": 100,
     "MinLevel": 75,
-    "MaxLevel": 77,
+    "MaxLevel": 76,
     "MinCount": 1,
     "MaxCount": 1,
     "RowPreference": "Back"
@@ -7230,7 +7230,7 @@
     "PoolRole": "FamilyElite",
     "Weight": 100,
     "MinLevel": 75,
-    "MaxLevel": 77,
+    "MaxLevel": 76,
     "MinCount": 1,
     "MaxCount": 1,
     "RowPreference": "Back"
@@ -7242,7 +7242,7 @@
     "PoolRole": "FamilyBoss",
     "Weight": 100,
     "MinLevel": 75,
-    "MaxLevel": 77,
+    "MaxLevel": 76,
     "MinCount": 1,
     "MaxCount": 1,
     "RowPreference": "Back"
@@ -7254,7 +7254,7 @@
     "PoolRole": "FamilyNormal",
     "Weight": 100,
     "MinLevel": 77,
-    "MaxLevel": 79,
+    "MaxLevel": 78,
     "MinCount": 1,
     "MaxCount": 5,
     "RowPreference": "Back"
@@ -7266,7 +7266,7 @@
     "PoolRole": "FamilyNormal",
     "Weight": 100,
     "MinLevel": 77,
-    "MaxLevel": 79,
+    "MaxLevel": 78,
     "MinCount": 1,
     "MaxCount": 5,
     "RowPreference": "Back"
@@ -7278,7 +7278,7 @@
     "PoolRole": "FamilyNormal",
     "Weight": 100,
     "MinLevel": 77,
-    "MaxLevel": 79,
+    "MaxLevel": 78,
     "MinCount": 1,
     "MaxCount": 5,
     "RowPreference": "Back"
@@ -7290,7 +7290,7 @@
     "PoolRole": "MonsterFill",
     "Weight": 60,
     "MinLevel": 77,
-    "MaxLevel": 79,
+    "MaxLevel": 78,
     "MinCount": 1,
     "MaxCount": 5,
     "RowPreference": "Back"
@@ -7302,7 +7302,7 @@
     "PoolRole": "MonsterFill",
     "Weight": 55,
     "MinLevel": 77,
-    "MaxLevel": 79,
+    "MaxLevel": 78,
     "MinCount": 1,
     "MaxCount": 5,
     "RowPreference": "Front"
@@ -7314,7 +7314,7 @@
     "PoolRole": "MonsterFill",
     "Weight": 50,
     "MinLevel": 77,
-    "MaxLevel": 79,
+    "MaxLevel": 78,
     "MinCount": 1,
     "MaxCount": 5,
     "RowPreference": "Front"
@@ -7326,7 +7326,7 @@
     "PoolRole": "MonsterFill",
     "Weight": 45,
     "MinLevel": 77,
-    "MaxLevel": 79,
+    "MaxLevel": 78,
     "MinCount": 1,
     "MaxCount": 5,
     "RowPreference": "Front"
@@ -7338,7 +7338,7 @@
     "PoolRole": "MonsterFill",
     "Weight": 40,
     "MinLevel": 77,
-    "MaxLevel": 79,
+    "MaxLevel": 78,
     "MinCount": 1,
     "MaxCount": 5,
     "RowPreference": "Front"
@@ -7350,7 +7350,7 @@
     "PoolRole": "MonsterFill",
     "Weight": 35,
     "MinLevel": 77,
-    "MaxLevel": 79,
+    "MaxLevel": 78,
     "MinCount": 1,
     "MaxCount": 5,
     "RowPreference": "Front"
@@ -7362,7 +7362,7 @@
     "PoolRole": "FamilyElite",
     "Weight": 100,
     "MinLevel": 77,
-    "MaxLevel": 79,
+    "MaxLevel": 78,
     "MinCount": 1,
     "MaxCount": 1,
     "RowPreference": "Back"
@@ -7374,7 +7374,7 @@
     "PoolRole": "FamilyBoss",
     "Weight": 100,
     "MinLevel": 77,
-    "MaxLevel": 79,
+    "MaxLevel": 78,
     "MinCount": 1,
     "MaxCount": 1,
     "RowPreference": "Back"
@@ -7386,7 +7386,7 @@
     "PoolRole": "FamilyElite",
     "Weight": 100,
     "MinLevel": 77,
-    "MaxLevel": 79,
+    "MaxLevel": 78,
     "MinCount": 1,
     "MaxCount": 1,
     "RowPreference": "Back"
@@ -7398,7 +7398,7 @@
     "PoolRole": "FamilyBoss",
     "Weight": 100,
     "MinLevel": 77,
-    "MaxLevel": 79,
+    "MaxLevel": 78,
     "MinCount": 1,
     "MaxCount": 1,
     "RowPreference": "Back"
@@ -7566,9 +7566,9 @@
     "PoolRole": "FamilyNormal",
     "Weight": 100,
     "MinLevel": 80,
-    "MaxLevel": 82,
+    "MaxLevel": 81,
     "MinCount": 1,
-    "MaxCount": 5,
+    "MaxCount": 2,
     "RowPreference": "Back"
   },
   {
@@ -7578,9 +7578,9 @@
     "PoolRole": "FamilyNormal",
     "Weight": 100,
     "MinLevel": 80,
-    "MaxLevel": 82,
+    "MaxLevel": 81,
     "MinCount": 1,
-    "MaxCount": 5,
+    "MaxCount": 2,
     "RowPreference": "Back"
   },
   {
@@ -7590,9 +7590,9 @@
     "PoolRole": "FamilyNormal",
     "Weight": 100,
     "MinLevel": 80,
-    "MaxLevel": 82,
+    "MaxLevel": 81,
     "MinCount": 1,
-    "MaxCount": 5,
+    "MaxCount": 2,
     "RowPreference": "Back"
   },
   {
@@ -7602,9 +7602,9 @@
     "PoolRole": "MonsterFill",
     "Weight": 60,
     "MinLevel": 80,
-    "MaxLevel": 82,
+    "MaxLevel": 81,
     "MinCount": 1,
-    "MaxCount": 5,
+    "MaxCount": 2,
     "RowPreference": "Back"
   },
   {
@@ -7614,9 +7614,9 @@
     "PoolRole": "MonsterFill",
     "Weight": 55,
     "MinLevel": 80,
-    "MaxLevel": 82,
+    "MaxLevel": 81,
     "MinCount": 1,
-    "MaxCount": 5,
+    "MaxCount": 2,
     "RowPreference": "Front"
   },
   {
@@ -7626,9 +7626,9 @@
     "PoolRole": "MonsterFill",
     "Weight": 50,
     "MinLevel": 80,
-    "MaxLevel": 82,
+    "MaxLevel": 81,
     "MinCount": 1,
-    "MaxCount": 5,
+    "MaxCount": 2,
     "RowPreference": "Front"
   },
   {
@@ -7638,9 +7638,9 @@
     "PoolRole": "MonsterFill",
     "Weight": 45,
     "MinLevel": 80,
-    "MaxLevel": 82,
+    "MaxLevel": 81,
     "MinCount": 1,
-    "MaxCount": 5,
+    "MaxCount": 2,
     "RowPreference": "Front"
   },
   {
@@ -7650,9 +7650,9 @@
     "PoolRole": "MonsterFill",
     "Weight": 40,
     "MinLevel": 80,
-    "MaxLevel": 82,
+    "MaxLevel": 81,
     "MinCount": 1,
-    "MaxCount": 5,
+    "MaxCount": 2,
     "RowPreference": "Front"
   },
   {
@@ -7662,9 +7662,9 @@
     "PoolRole": "MonsterFill",
     "Weight": 35,
     "MinLevel": 80,
-    "MaxLevel": 82,
+    "MaxLevel": 81,
     "MinCount": 1,
-    "MaxCount": 5,
+    "MaxCount": 2,
     "RowPreference": "Front"
   },
   {
@@ -7674,7 +7674,7 @@
     "PoolRole": "FamilyElite",
     "Weight": 100,
     "MinLevel": 80,
-    "MaxLevel": 82,
+    "MaxLevel": 81,
     "MinCount": 1,
     "MaxCount": 1,
     "RowPreference": "Back"
@@ -7686,7 +7686,7 @@
     "PoolRole": "FamilyBoss",
     "Weight": 100,
     "MinLevel": 80,
-    "MaxLevel": 82,
+    "MaxLevel": 81,
     "MinCount": 1,
     "MaxCount": 1,
     "RowPreference": "Back"
@@ -7698,7 +7698,7 @@
     "PoolRole": "FamilyElite",
     "Weight": 100,
     "MinLevel": 80,
-    "MaxLevel": 82,
+    "MaxLevel": 81,
     "MinCount": 1,
     "MaxCount": 1,
     "RowPreference": "Back"
@@ -7710,7 +7710,7 @@
     "PoolRole": "FamilyBoss",
     "Weight": 100,
     "MinLevel": 80,
-    "MaxLevel": 82,
+    "MaxLevel": 81,
     "MinCount": 1,
     "MaxCount": 1,
     "RowPreference": "Back"
@@ -7722,9 +7722,9 @@
     "PoolRole": "FamilyNormal",
     "Weight": 100,
     "MinLevel": 82,
-    "MaxLevel": 84,
+    "MaxLevel": 83,
     "MinCount": 1,
-    "MaxCount": 5,
+    "MaxCount": 3,
     "RowPreference": "Back"
   },
   {
@@ -7734,9 +7734,9 @@
     "PoolRole": "FamilyNormal",
     "Weight": 100,
     "MinLevel": 82,
-    "MaxLevel": 84,
+    "MaxLevel": 83,
     "MinCount": 1,
-    "MaxCount": 5,
+    "MaxCount": 3,
     "RowPreference": "Back"
   },
   {
@@ -7746,9 +7746,9 @@
     "PoolRole": "FamilyNormal",
     "Weight": 100,
     "MinLevel": 82,
-    "MaxLevel": 84,
+    "MaxLevel": 83,
     "MinCount": 1,
-    "MaxCount": 5,
+    "MaxCount": 3,
     "RowPreference": "Back"
   },
   {
@@ -7758,9 +7758,9 @@
     "PoolRole": "MonsterFill",
     "Weight": 60,
     "MinLevel": 82,
-    "MaxLevel": 84,
+    "MaxLevel": 83,
     "MinCount": 1,
-    "MaxCount": 5,
+    "MaxCount": 3,
     "RowPreference": "Back"
   },
   {
@@ -7770,9 +7770,9 @@
     "PoolRole": "MonsterFill",
     "Weight": 55,
     "MinLevel": 82,
-    "MaxLevel": 84,
+    "MaxLevel": 83,
     "MinCount": 1,
-    "MaxCount": 5,
+    "MaxCount": 3,
     "RowPreference": "Front"
   },
   {
@@ -7782,9 +7782,9 @@
     "PoolRole": "MonsterFill",
     "Weight": 50,
     "MinLevel": 82,
-    "MaxLevel": 84,
+    "MaxLevel": 83,
     "MinCount": 1,
-    "MaxCount": 5,
+    "MaxCount": 3,
     "RowPreference": "Front"
   },
   {
@@ -7794,9 +7794,9 @@
     "PoolRole": "MonsterFill",
     "Weight": 45,
     "MinLevel": 82,
-    "MaxLevel": 84,
+    "MaxLevel": 83,
     "MinCount": 1,
-    "MaxCount": 5,
+    "MaxCount": 3,
     "RowPreference": "Front"
   },
   {
@@ -7806,9 +7806,9 @@
     "PoolRole": "MonsterFill",
     "Weight": 40,
     "MinLevel": 82,
-    "MaxLevel": 84,
+    "MaxLevel": 83,
     "MinCount": 1,
-    "MaxCount": 5,
+    "MaxCount": 3,
     "RowPreference": "Front"
   },
   {
@@ -7818,9 +7818,9 @@
     "PoolRole": "MonsterFill",
     "Weight": 35,
     "MinLevel": 82,
-    "MaxLevel": 84,
+    "MaxLevel": 83,
     "MinCount": 1,
-    "MaxCount": 5,
+    "MaxCount": 3,
     "RowPreference": "Front"
   },
   {
@@ -7830,7 +7830,7 @@
     "PoolRole": "FamilyElite",
     "Weight": 100,
     "MinLevel": 82,
-    "MaxLevel": 84,
+    "MaxLevel": 83,
     "MinCount": 1,
     "MaxCount": 1,
     "RowPreference": "Back"
@@ -7842,7 +7842,7 @@
     "PoolRole": "FamilyBoss",
     "Weight": 100,
     "MinLevel": 82,
-    "MaxLevel": 84,
+    "MaxLevel": 83,
     "MinCount": 1,
     "MaxCount": 1,
     "RowPreference": "Back"
@@ -7854,7 +7854,7 @@
     "PoolRole": "FamilyElite",
     "Weight": 100,
     "MinLevel": 82,
-    "MaxLevel": 84,
+    "MaxLevel": 83,
     "MinCount": 1,
     "MaxCount": 1,
     "RowPreference": "Back"
@@ -7866,7 +7866,7 @@
     "PoolRole": "FamilyBoss",
     "Weight": 100,
     "MinLevel": 82,
-    "MaxLevel": 84,
+    "MaxLevel": 83,
     "MinCount": 1,
     "MaxCount": 1,
     "RowPreference": "Back"
@@ -7878,9 +7878,9 @@
     "PoolRole": "FamilyNormal",
     "Weight": 100,
     "MinLevel": 83,
-    "MaxLevel": 85,
+    "MaxLevel": 84,
     "MinCount": 1,
-    "MaxCount": 5,
+    "MaxCount": 4,
     "RowPreference": "Back"
   },
   {
@@ -7890,9 +7890,9 @@
     "PoolRole": "FamilyNormal",
     "Weight": 100,
     "MinLevel": 83,
-    "MaxLevel": 85,
+    "MaxLevel": 84,
     "MinCount": 1,
-    "MaxCount": 5,
+    "MaxCount": 4,
     "RowPreference": "Back"
   },
   {
@@ -7902,9 +7902,9 @@
     "PoolRole": "FamilyNormal",
     "Weight": 100,
     "MinLevel": 83,
-    "MaxLevel": 85,
+    "MaxLevel": 84,
     "MinCount": 1,
-    "MaxCount": 5,
+    "MaxCount": 4,
     "RowPreference": "Back"
   },
   {
@@ -7914,9 +7914,9 @@
     "PoolRole": "MonsterFill",
     "Weight": 60,
     "MinLevel": 83,
-    "MaxLevel": 85,
+    "MaxLevel": 84,
     "MinCount": 1,
-    "MaxCount": 5,
+    "MaxCount": 4,
     "RowPreference": "Back"
   },
   {
@@ -7926,9 +7926,9 @@
     "PoolRole": "MonsterFill",
     "Weight": 55,
     "MinLevel": 83,
-    "MaxLevel": 85,
+    "MaxLevel": 84,
     "MinCount": 1,
-    "MaxCount": 5,
+    "MaxCount": 4,
     "RowPreference": "Front"
   },
   {
@@ -7938,9 +7938,9 @@
     "PoolRole": "MonsterFill",
     "Weight": 50,
     "MinLevel": 83,
-    "MaxLevel": 85,
+    "MaxLevel": 84,
     "MinCount": 1,
-    "MaxCount": 5,
+    "MaxCount": 4,
     "RowPreference": "Front"
   },
   {
@@ -7950,9 +7950,9 @@
     "PoolRole": "MonsterFill",
     "Weight": 45,
     "MinLevel": 83,
-    "MaxLevel": 85,
+    "MaxLevel": 84,
     "MinCount": 1,
-    "MaxCount": 5,
+    "MaxCount": 4,
     "RowPreference": "Front"
   },
   {
@@ -7962,9 +7962,9 @@
     "PoolRole": "MonsterFill",
     "Weight": 40,
     "MinLevel": 83,
-    "MaxLevel": 85,
+    "MaxLevel": 84,
     "MinCount": 1,
-    "MaxCount": 5,
+    "MaxCount": 4,
     "RowPreference": "Front"
   },
   {
@@ -7974,9 +7974,9 @@
     "PoolRole": "MonsterFill",
     "Weight": 35,
     "MinLevel": 83,
-    "MaxLevel": 85,
+    "MaxLevel": 84,
     "MinCount": 1,
-    "MaxCount": 5,
+    "MaxCount": 4,
     "RowPreference": "Front"
   },
   {
@@ -7986,7 +7986,7 @@
     "PoolRole": "FamilyElite",
     "Weight": 100,
     "MinLevel": 83,
-    "MaxLevel": 85,
+    "MaxLevel": 84,
     "MinCount": 1,
     "MaxCount": 1,
     "RowPreference": "Back"
@@ -7998,7 +7998,7 @@
     "PoolRole": "FamilyBoss",
     "Weight": 100,
     "MinLevel": 83,
-    "MaxLevel": 85,
+    "MaxLevel": 84,
     "MinCount": 1,
     "MaxCount": 1,
     "RowPreference": "Back"
@@ -8010,7 +8010,7 @@
     "PoolRole": "FamilyElite",
     "Weight": 100,
     "MinLevel": 83,
-    "MaxLevel": 85,
+    "MaxLevel": 84,
     "MinCount": 1,
     "MaxCount": 1,
     "RowPreference": "Back"
@@ -8022,7 +8022,7 @@
     "PoolRole": "FamilyBoss",
     "Weight": 100,
     "MinLevel": 83,
-    "MaxLevel": 85,
+    "MaxLevel": 84,
     "MinCount": 1,
     "MaxCount": 1,
     "RowPreference": "Back"
@@ -8034,7 +8034,7 @@
     "PoolRole": "FamilyNormal",
     "Weight": 100,
     "MinLevel": 85,
-    "MaxLevel": 87,
+    "MaxLevel": 86,
     "MinCount": 1,
     "MaxCount": 5,
     "RowPreference": "Back"
@@ -8046,7 +8046,7 @@
     "PoolRole": "FamilyNormal",
     "Weight": 100,
     "MinLevel": 85,
-    "MaxLevel": 87,
+    "MaxLevel": 86,
     "MinCount": 1,
     "MaxCount": 5,
     "RowPreference": "Front"
@@ -8058,7 +8058,7 @@
     "PoolRole": "FamilyNormal",
     "Weight": 100,
     "MinLevel": 85,
-    "MaxLevel": 87,
+    "MaxLevel": 86,
     "MinCount": 1,
     "MaxCount": 5,
     "RowPreference": "Back"
@@ -8070,7 +8070,7 @@
     "PoolRole": "MonsterFill",
     "Weight": 60,
     "MinLevel": 85,
-    "MaxLevel": 87,
+    "MaxLevel": 86,
     "MinCount": 1,
     "MaxCount": 5,
     "RowPreference": "Back"
@@ -8082,7 +8082,7 @@
     "PoolRole": "MonsterFill",
     "Weight": 55,
     "MinLevel": 85,
-    "MaxLevel": 87,
+    "MaxLevel": 86,
     "MinCount": 1,
     "MaxCount": 5,
     "RowPreference": "Front"
@@ -8094,7 +8094,7 @@
     "PoolRole": "MonsterFill",
     "Weight": 50,
     "MinLevel": 85,
-    "MaxLevel": 87,
+    "MaxLevel": 86,
     "MinCount": 1,
     "MaxCount": 5,
     "RowPreference": "Front"
@@ -8106,7 +8106,7 @@
     "PoolRole": "MonsterFill",
     "Weight": 45,
     "MinLevel": 85,
-    "MaxLevel": 87,
+    "MaxLevel": 86,
     "MinCount": 1,
     "MaxCount": 5,
     "RowPreference": "Front"
@@ -8118,7 +8118,7 @@
     "PoolRole": "MonsterFill",
     "Weight": 40,
     "MinLevel": 85,
-    "MaxLevel": 87,
+    "MaxLevel": 86,
     "MinCount": 1,
     "MaxCount": 5,
     "RowPreference": "Front"
@@ -8130,7 +8130,7 @@
     "PoolRole": "MonsterFill",
     "Weight": 35,
     "MinLevel": 85,
-    "MaxLevel": 87,
+    "MaxLevel": 86,
     "MinCount": 1,
     "MaxCount": 5,
     "RowPreference": "Front"
@@ -8142,7 +8142,7 @@
     "PoolRole": "FamilyElite",
     "Weight": 100,
     "MinLevel": 85,
-    "MaxLevel": 87,
+    "MaxLevel": 86,
     "MinCount": 1,
     "MaxCount": 1,
     "RowPreference": "Front"
@@ -8154,7 +8154,7 @@
     "PoolRole": "FamilyBoss",
     "Weight": 100,
     "MinLevel": 85,
-    "MaxLevel": 87,
+    "MaxLevel": 86,
     "MinCount": 1,
     "MaxCount": 1,
     "RowPreference": "Front"
@@ -8166,7 +8166,7 @@
     "PoolRole": "FamilyElite",
     "Weight": 100,
     "MinLevel": 85,
-    "MaxLevel": 87,
+    "MaxLevel": 86,
     "MinCount": 1,
     "MaxCount": 1,
     "RowPreference": "Back"
@@ -8178,7 +8178,7 @@
     "PoolRole": "FamilyBoss",
     "Weight": 100,
     "MinLevel": 85,
-    "MaxLevel": 87,
+    "MaxLevel": 86,
     "MinCount": 1,
     "MaxCount": 1,
     "RowPreference": "Back"
@@ -8190,7 +8190,7 @@
     "PoolRole": "FamilyNormal",
     "Weight": 100,
     "MinLevel": 87,
-    "MaxLevel": 89,
+    "MaxLevel": 88,
     "MinCount": 1,
     "MaxCount": 5,
     "RowPreference": "Back"
@@ -8202,7 +8202,7 @@
     "PoolRole": "FamilyNormal",
     "Weight": 100,
     "MinLevel": 87,
-    "MaxLevel": 89,
+    "MaxLevel": 88,
     "MinCount": 1,
     "MaxCount": 5,
     "RowPreference": "Back"
@@ -8214,7 +8214,7 @@
     "PoolRole": "FamilyNormal",
     "Weight": 100,
     "MinLevel": 87,
-    "MaxLevel": 89,
+    "MaxLevel": 88,
     "MinCount": 1,
     "MaxCount": 5,
     "RowPreference": "Back"
@@ -8226,7 +8226,7 @@
     "PoolRole": "MonsterFill",
     "Weight": 60,
     "MinLevel": 87,
-    "MaxLevel": 89,
+    "MaxLevel": 88,
     "MinCount": 1,
     "MaxCount": 5,
     "RowPreference": "Back"
@@ -8238,7 +8238,7 @@
     "PoolRole": "MonsterFill",
     "Weight": 55,
     "MinLevel": 87,
-    "MaxLevel": 89,
+    "MaxLevel": 88,
     "MinCount": 1,
     "MaxCount": 5,
     "RowPreference": "Front"
@@ -8250,7 +8250,7 @@
     "PoolRole": "MonsterFill",
     "Weight": 50,
     "MinLevel": 87,
-    "MaxLevel": 89,
+    "MaxLevel": 88,
     "MinCount": 1,
     "MaxCount": 5,
     "RowPreference": "Front"
@@ -8262,7 +8262,7 @@
     "PoolRole": "MonsterFill",
     "Weight": 45,
     "MinLevel": 87,
-    "MaxLevel": 89,
+    "MaxLevel": 88,
     "MinCount": 1,
     "MaxCount": 5,
     "RowPreference": "Front"
@@ -8274,7 +8274,7 @@
     "PoolRole": "MonsterFill",
     "Weight": 40,
     "MinLevel": 87,
-    "MaxLevel": 89,
+    "MaxLevel": 88,
     "MinCount": 1,
     "MaxCount": 5,
     "RowPreference": "Front"
@@ -8286,7 +8286,7 @@
     "PoolRole": "MonsterFill",
     "Weight": 35,
     "MinLevel": 87,
-    "MaxLevel": 89,
+    "MaxLevel": 88,
     "MinCount": 1,
     "MaxCount": 5,
     "RowPreference": "Front"
@@ -8298,7 +8298,7 @@
     "PoolRole": "FamilyElite",
     "Weight": 100,
     "MinLevel": 87,
-    "MaxLevel": 89,
+    "MaxLevel": 88,
     "MinCount": 1,
     "MaxCount": 1,
     "RowPreference": "Back"
@@ -8310,7 +8310,7 @@
     "PoolRole": "FamilyBoss",
     "Weight": 100,
     "MinLevel": 87,
-    "MaxLevel": 89,
+    "MaxLevel": 88,
     "MinCount": 1,
     "MaxCount": 1,
     "RowPreference": "Back"
@@ -8322,7 +8322,7 @@
     "PoolRole": "FamilyElite",
     "Weight": 100,
     "MinLevel": 87,
-    "MaxLevel": 89,
+    "MaxLevel": 88,
     "MinCount": 1,
     "MaxCount": 1,
     "RowPreference": "Back"
@@ -8334,7 +8334,7 @@
     "PoolRole": "FamilyBoss",
     "Weight": 100,
     "MinLevel": 87,
-    "MaxLevel": 89,
+    "MaxLevel": 88,
     "MinCount": 1,
     "MaxCount": 1,
     "RowPreference": "Back"
@@ -8502,9 +8502,9 @@
     "PoolRole": "FamilyNormal",
     "Weight": 100,
     "MinLevel": 90,
-    "MaxLevel": 92,
+    "MaxLevel": 91,
     "MinCount": 1,
-    "MaxCount": 5,
+    "MaxCount": 2,
     "RowPreference": "Back"
   },
   {
@@ -8514,9 +8514,9 @@
     "PoolRole": "FamilyNormal",
     "Weight": 100,
     "MinLevel": 90,
-    "MaxLevel": 92,
+    "MaxLevel": 91,
     "MinCount": 1,
-    "MaxCount": 5,
+    "MaxCount": 2,
     "RowPreference": "Back"
   },
   {
@@ -8526,9 +8526,9 @@
     "PoolRole": "FamilyNormal",
     "Weight": 100,
     "MinLevel": 90,
-    "MaxLevel": 92,
+    "MaxLevel": 91,
     "MinCount": 1,
-    "MaxCount": 5,
+    "MaxCount": 2,
     "RowPreference": "Back"
   },
   {
@@ -8538,9 +8538,9 @@
     "PoolRole": "MonsterFill",
     "Weight": 60,
     "MinLevel": 90,
-    "MaxLevel": 92,
+    "MaxLevel": 91,
     "MinCount": 1,
-    "MaxCount": 5,
+    "MaxCount": 2,
     "RowPreference": "Back"
   },
   {
@@ -8550,9 +8550,9 @@
     "PoolRole": "MonsterFill",
     "Weight": 55,
     "MinLevel": 90,
-    "MaxLevel": 92,
+    "MaxLevel": 91,
     "MinCount": 1,
-    "MaxCount": 5,
+    "MaxCount": 2,
     "RowPreference": "Front"
   },
   {
@@ -8562,9 +8562,9 @@
     "PoolRole": "MonsterFill",
     "Weight": 50,
     "MinLevel": 90,
-    "MaxLevel": 92,
+    "MaxLevel": 91,
     "MinCount": 1,
-    "MaxCount": 5,
+    "MaxCount": 2,
     "RowPreference": "Front"
   },
   {
@@ -8574,9 +8574,9 @@
     "PoolRole": "MonsterFill",
     "Weight": 45,
     "MinLevel": 90,
-    "MaxLevel": 92,
+    "MaxLevel": 91,
     "MinCount": 1,
-    "MaxCount": 5,
+    "MaxCount": 2,
     "RowPreference": "Front"
   },
   {
@@ -8586,9 +8586,9 @@
     "PoolRole": "MonsterFill",
     "Weight": 40,
     "MinLevel": 90,
-    "MaxLevel": 92,
+    "MaxLevel": 91,
     "MinCount": 1,
-    "MaxCount": 5,
+    "MaxCount": 2,
     "RowPreference": "Front"
   },
   {
@@ -8598,9 +8598,9 @@
     "PoolRole": "MonsterFill",
     "Weight": 35,
     "MinLevel": 90,
-    "MaxLevel": 92,
+    "MaxLevel": 91,
     "MinCount": 1,
-    "MaxCount": 5,
+    "MaxCount": 2,
     "RowPreference": "Front"
   },
   {
@@ -8610,7 +8610,7 @@
     "PoolRole": "FamilyElite",
     "Weight": 100,
     "MinLevel": 90,
-    "MaxLevel": 92,
+    "MaxLevel": 91,
     "MinCount": 1,
     "MaxCount": 1,
     "RowPreference": "Back"
@@ -8622,7 +8622,7 @@
     "PoolRole": "FamilyBoss",
     "Weight": 100,
     "MinLevel": 90,
-    "MaxLevel": 92,
+    "MaxLevel": 91,
     "MinCount": 1,
     "MaxCount": 1,
     "RowPreference": "Back"
@@ -8634,7 +8634,7 @@
     "PoolRole": "FamilyElite",
     "Weight": 100,
     "MinLevel": 90,
-    "MaxLevel": 92,
+    "MaxLevel": 91,
     "MinCount": 1,
     "MaxCount": 1,
     "RowPreference": "Back"
@@ -8646,7 +8646,7 @@
     "PoolRole": "FamilyBoss",
     "Weight": 100,
     "MinLevel": 90,
-    "MaxLevel": 92,
+    "MaxLevel": 91,
     "MinCount": 1,
     "MaxCount": 1,
     "RowPreference": "Back"
@@ -8658,9 +8658,9 @@
     "PoolRole": "FamilyNormal",
     "Weight": 100,
     "MinLevel": 92,
-    "MaxLevel": 94,
+    "MaxLevel": 93,
     "MinCount": 1,
-    "MaxCount": 5,
+    "MaxCount": 3,
     "RowPreference": "Front"
   },
   {
@@ -8670,9 +8670,9 @@
     "PoolRole": "FamilyNormal",
     "Weight": 100,
     "MinLevel": 92,
-    "MaxLevel": 94,
+    "MaxLevel": 93,
     "MinCount": 1,
-    "MaxCount": 5,
+    "MaxCount": 3,
     "RowPreference": "Front"
   },
   {
@@ -8682,9 +8682,9 @@
     "PoolRole": "FamilyNormal",
     "Weight": 100,
     "MinLevel": 92,
-    "MaxLevel": 94,
+    "MaxLevel": 93,
     "MinCount": 1,
-    "MaxCount": 5,
+    "MaxCount": 3,
     "RowPreference": "Front"
   },
   {
@@ -8694,9 +8694,9 @@
     "PoolRole": "MonsterFill",
     "Weight": 60,
     "MinLevel": 92,
-    "MaxLevel": 94,
+    "MaxLevel": 93,
     "MinCount": 1,
-    "MaxCount": 5,
+    "MaxCount": 3,
     "RowPreference": "Back"
   },
   {
@@ -8706,9 +8706,9 @@
     "PoolRole": "MonsterFill",
     "Weight": 55,
     "MinLevel": 92,
-    "MaxLevel": 94,
+    "MaxLevel": 93,
     "MinCount": 1,
-    "MaxCount": 5,
+    "MaxCount": 3,
     "RowPreference": "Front"
   },
   {
@@ -8718,9 +8718,9 @@
     "PoolRole": "MonsterFill",
     "Weight": 50,
     "MinLevel": 92,
-    "MaxLevel": 94,
+    "MaxLevel": 93,
     "MinCount": 1,
-    "MaxCount": 5,
+    "MaxCount": 3,
     "RowPreference": "Front"
   },
   {
@@ -8730,9 +8730,9 @@
     "PoolRole": "MonsterFill",
     "Weight": 45,
     "MinLevel": 92,
-    "MaxLevel": 94,
+    "MaxLevel": 93,
     "MinCount": 1,
-    "MaxCount": 5,
+    "MaxCount": 3,
     "RowPreference": "Front"
   },
   {
@@ -8742,9 +8742,9 @@
     "PoolRole": "MonsterFill",
     "Weight": 40,
     "MinLevel": 92,
-    "MaxLevel": 94,
+    "MaxLevel": 93,
     "MinCount": 1,
-    "MaxCount": 5,
+    "MaxCount": 3,
     "RowPreference": "Front"
   },
   {
@@ -8754,9 +8754,9 @@
     "PoolRole": "MonsterFill",
     "Weight": 35,
     "MinLevel": 92,
-    "MaxLevel": 94,
+    "MaxLevel": 93,
     "MinCount": 1,
-    "MaxCount": 5,
+    "MaxCount": 3,
     "RowPreference": "Front"
   },
   {
@@ -8766,7 +8766,7 @@
     "PoolRole": "FamilyElite",
     "Weight": 100,
     "MinLevel": 92,
-    "MaxLevel": 94,
+    "MaxLevel": 93,
     "MinCount": 1,
     "MaxCount": 1,
     "RowPreference": "Front"
@@ -8778,7 +8778,7 @@
     "PoolRole": "FamilyBoss",
     "Weight": 100,
     "MinLevel": 92,
-    "MaxLevel": 94,
+    "MaxLevel": 93,
     "MinCount": 1,
     "MaxCount": 1,
     "RowPreference": "Front"
@@ -8790,7 +8790,7 @@
     "PoolRole": "FamilyElite",
     "Weight": 100,
     "MinLevel": 92,
-    "MaxLevel": 94,
+    "MaxLevel": 93,
     "MinCount": 1,
     "MaxCount": 1,
     "RowPreference": "Front"
@@ -8802,7 +8802,7 @@
     "PoolRole": "FamilyBoss",
     "Weight": 100,
     "MinLevel": 92,
-    "MaxLevel": 94,
+    "MaxLevel": 93,
     "MinCount": 1,
     "MaxCount": 1,
     "RowPreference": "Front"
@@ -8814,9 +8814,9 @@
     "PoolRole": "FamilyNormal",
     "Weight": 100,
     "MinLevel": 93,
-    "MaxLevel": 95,
+    "MaxLevel": 94,
     "MinCount": 1,
-    "MaxCount": 5,
+    "MaxCount": 4,
     "RowPreference": "Front"
   },
   {
@@ -8826,9 +8826,9 @@
     "PoolRole": "FamilyNormal",
     "Weight": 100,
     "MinLevel": 93,
-    "MaxLevel": 95,
+    "MaxLevel": 94,
     "MinCount": 1,
-    "MaxCount": 5,
+    "MaxCount": 4,
     "RowPreference": "Front"
   },
   {
@@ -8838,9 +8838,9 @@
     "PoolRole": "FamilyNormal",
     "Weight": 100,
     "MinLevel": 93,
-    "MaxLevel": 95,
+    "MaxLevel": 94,
     "MinCount": 1,
-    "MaxCount": 5,
+    "MaxCount": 4,
     "RowPreference": "Front"
   },
   {
@@ -8850,9 +8850,9 @@
     "PoolRole": "MonsterFill",
     "Weight": 60,
     "MinLevel": 93,
-    "MaxLevel": 95,
+    "MaxLevel": 94,
     "MinCount": 1,
-    "MaxCount": 5,
+    "MaxCount": 4,
     "RowPreference": "Back"
   },
   {
@@ -8862,9 +8862,9 @@
     "PoolRole": "MonsterFill",
     "Weight": 55,
     "MinLevel": 93,
-    "MaxLevel": 95,
+    "MaxLevel": 94,
     "MinCount": 1,
-    "MaxCount": 5,
+    "MaxCount": 4,
     "RowPreference": "Front"
   },
   {
@@ -8874,9 +8874,9 @@
     "PoolRole": "MonsterFill",
     "Weight": 50,
     "MinLevel": 93,
-    "MaxLevel": 95,
+    "MaxLevel": 94,
     "MinCount": 1,
-    "MaxCount": 5,
+    "MaxCount": 4,
     "RowPreference": "Front"
   },
   {
@@ -8886,9 +8886,9 @@
     "PoolRole": "MonsterFill",
     "Weight": 45,
     "MinLevel": 93,
-    "MaxLevel": 95,
+    "MaxLevel": 94,
     "MinCount": 1,
-    "MaxCount": 5,
+    "MaxCount": 4,
     "RowPreference": "Front"
   },
   {
@@ -8898,9 +8898,9 @@
     "PoolRole": "MonsterFill",
     "Weight": 40,
     "MinLevel": 93,
-    "MaxLevel": 95,
+    "MaxLevel": 94,
     "MinCount": 1,
-    "MaxCount": 5,
+    "MaxCount": 4,
     "RowPreference": "Front"
   },
   {
@@ -8910,9 +8910,9 @@
     "PoolRole": "MonsterFill",
     "Weight": 35,
     "MinLevel": 93,
-    "MaxLevel": 95,
+    "MaxLevel": 94,
     "MinCount": 1,
-    "MaxCount": 5,
+    "MaxCount": 4,
     "RowPreference": "Front"
   },
   {
@@ -8922,7 +8922,7 @@
     "PoolRole": "FamilyElite",
     "Weight": 100,
     "MinLevel": 93,
-    "MaxLevel": 95,
+    "MaxLevel": 94,
     "MinCount": 1,
     "MaxCount": 1,
     "RowPreference": "Front"
@@ -8934,7 +8934,7 @@
     "PoolRole": "FamilyBoss",
     "Weight": 100,
     "MinLevel": 93,
-    "MaxLevel": 95,
+    "MaxLevel": 94,
     "MinCount": 1,
     "MaxCount": 1,
     "RowPreference": "Front"
@@ -8946,7 +8946,7 @@
     "PoolRole": "FamilyElite",
     "Weight": 100,
     "MinLevel": 93,
-    "MaxLevel": 95,
+    "MaxLevel": 94,
     "MinCount": 1,
     "MaxCount": 1,
     "RowPreference": "Front"
@@ -8958,7 +8958,7 @@
     "PoolRole": "FamilyBoss",
     "Weight": 100,
     "MinLevel": 93,
-    "MaxLevel": 95,
+    "MaxLevel": 94,
     "MinCount": 1,
     "MaxCount": 1,
     "RowPreference": "Front"
@@ -8970,7 +8970,7 @@
     "PoolRole": "FamilyNormal",
     "Weight": 100,
     "MinLevel": 95,
-    "MaxLevel": 97,
+    "MaxLevel": 96,
     "MinCount": 1,
     "MaxCount": 5,
     "RowPreference": "Back"
@@ -8982,7 +8982,7 @@
     "PoolRole": "FamilyNormal",
     "Weight": 100,
     "MinLevel": 95,
-    "MaxLevel": 97,
+    "MaxLevel": 96,
     "MinCount": 1,
     "MaxCount": 5,
     "RowPreference": "Back"
@@ -8994,7 +8994,7 @@
     "PoolRole": "FamilyNormal",
     "Weight": 100,
     "MinLevel": 95,
-    "MaxLevel": 97,
+    "MaxLevel": 96,
     "MinCount": 1,
     "MaxCount": 5,
     "RowPreference": "Front"
@@ -9006,7 +9006,7 @@
     "PoolRole": "MonsterFill",
     "Weight": 60,
     "MinLevel": 95,
-    "MaxLevel": 97,
+    "MaxLevel": 96,
     "MinCount": 1,
     "MaxCount": 5,
     "RowPreference": "Back"
@@ -9018,7 +9018,7 @@
     "PoolRole": "MonsterFill",
     "Weight": 55,
     "MinLevel": 95,
-    "MaxLevel": 97,
+    "MaxLevel": 96,
     "MinCount": 1,
     "MaxCount": 5,
     "RowPreference": "Front"
@@ -9030,7 +9030,7 @@
     "PoolRole": "MonsterFill",
     "Weight": 50,
     "MinLevel": 95,
-    "MaxLevel": 97,
+    "MaxLevel": 96,
     "MinCount": 1,
     "MaxCount": 5,
     "RowPreference": "Front"
@@ -9042,7 +9042,7 @@
     "PoolRole": "MonsterFill",
     "Weight": 45,
     "MinLevel": 95,
-    "MaxLevel": 97,
+    "MaxLevel": 96,
     "MinCount": 1,
     "MaxCount": 5,
     "RowPreference": "Front"
@@ -9054,7 +9054,7 @@
     "PoolRole": "MonsterFill",
     "Weight": 40,
     "MinLevel": 95,
-    "MaxLevel": 97,
+    "MaxLevel": 96,
     "MinCount": 1,
     "MaxCount": 5,
     "RowPreference": "Front"
@@ -9066,7 +9066,7 @@
     "PoolRole": "MonsterFill",
     "Weight": 35,
     "MinLevel": 95,
-    "MaxLevel": 97,
+    "MaxLevel": 96,
     "MinCount": 1,
     "MaxCount": 5,
     "RowPreference": "Front"
@@ -9078,7 +9078,7 @@
     "PoolRole": "FamilyElite",
     "Weight": 100,
     "MinLevel": 95,
-    "MaxLevel": 97,
+    "MaxLevel": 96,
     "MinCount": 1,
     "MaxCount": 1,
     "RowPreference": "Front"
@@ -9090,7 +9090,7 @@
     "PoolRole": "FamilyBoss",
     "Weight": 100,
     "MinLevel": 95,
-    "MaxLevel": 97,
+    "MaxLevel": 96,
     "MinCount": 1,
     "MaxCount": 1,
     "RowPreference": "Front"
@@ -9102,7 +9102,7 @@
     "PoolRole": "FamilyElite",
     "Weight": 100,
     "MinLevel": 95,
-    "MaxLevel": 97,
+    "MaxLevel": 96,
     "MinCount": 1,
     "MaxCount": 1,
     "RowPreference": "Back"
@@ -9114,7 +9114,7 @@
     "PoolRole": "FamilyBoss",
     "Weight": 100,
     "MinLevel": 95,
-    "MaxLevel": 97,
+    "MaxLevel": 96,
     "MinCount": 1,
     "MaxCount": 1,
     "RowPreference": "Back"
@@ -9126,7 +9126,7 @@
     "PoolRole": "FamilyNormal",
     "Weight": 100,
     "MinLevel": 97,
-    "MaxLevel": 99,
+    "MaxLevel": 98,
     "MinCount": 1,
     "MaxCount": 5,
     "RowPreference": "Back"
@@ -9138,7 +9138,7 @@
     "PoolRole": "FamilyNormal",
     "Weight": 100,
     "MinLevel": 97,
-    "MaxLevel": 99,
+    "MaxLevel": 98,
     "MinCount": 1,
     "MaxCount": 5,
     "RowPreference": "Back"
@@ -9150,7 +9150,7 @@
     "PoolRole": "FamilyNormal",
     "Weight": 100,
     "MinLevel": 97,
-    "MaxLevel": 99,
+    "MaxLevel": 98,
     "MinCount": 1,
     "MaxCount": 5,
     "RowPreference": "Back"
@@ -9162,7 +9162,7 @@
     "PoolRole": "MonsterFill",
     "Weight": 60,
     "MinLevel": 97,
-    "MaxLevel": 99,
+    "MaxLevel": 98,
     "MinCount": 1,
     "MaxCount": 5,
     "RowPreference": "Back"
@@ -9174,7 +9174,7 @@
     "PoolRole": "MonsterFill",
     "Weight": 55,
     "MinLevel": 97,
-    "MaxLevel": 99,
+    "MaxLevel": 98,
     "MinCount": 1,
     "MaxCount": 5,
     "RowPreference": "Front"
@@ -9186,7 +9186,7 @@
     "PoolRole": "MonsterFill",
     "Weight": 50,
     "MinLevel": 97,
-    "MaxLevel": 99,
+    "MaxLevel": 98,
     "MinCount": 1,
     "MaxCount": 5,
     "RowPreference": "Front"
@@ -9198,7 +9198,7 @@
     "PoolRole": "MonsterFill",
     "Weight": 45,
     "MinLevel": 97,
-    "MaxLevel": 99,
+    "MaxLevel": 98,
     "MinCount": 1,
     "MaxCount": 5,
     "RowPreference": "Front"
@@ -9210,7 +9210,7 @@
     "PoolRole": "MonsterFill",
     "Weight": 40,
     "MinLevel": 97,
-    "MaxLevel": 99,
+    "MaxLevel": 98,
     "MinCount": 1,
     "MaxCount": 5,
     "RowPreference": "Front"
@@ -9222,7 +9222,7 @@
     "PoolRole": "MonsterFill",
     "Weight": 35,
     "MinLevel": 97,
-    "MaxLevel": 99,
+    "MaxLevel": 98,
     "MinCount": 1,
     "MaxCount": 5,
     "RowPreference": "Front"
@@ -9234,7 +9234,7 @@
     "PoolRole": "FamilyElite",
     "Weight": 100,
     "MinLevel": 97,
-    "MaxLevel": 99,
+    "MaxLevel": 98,
     "MinCount": 1,
     "MaxCount": 1,
     "RowPreference": "Back"
@@ -9246,7 +9246,7 @@
     "PoolRole": "FamilyBoss",
     "Weight": 100,
     "MinLevel": 97,
-    "MaxLevel": 99,
+    "MaxLevel": 98,
     "MinCount": 1,
     "MaxCount": 1,
     "RowPreference": "Back"
@@ -9258,7 +9258,7 @@
     "PoolRole": "FamilyElite",
     "Weight": 100,
     "MinLevel": 97,
-    "MaxLevel": 99,
+    "MaxLevel": 98,
     "MinCount": 1,
     "MaxCount": 1,
     "RowPreference": "Back"
@@ -9270,7 +9270,7 @@
     "PoolRole": "FamilyBoss",
     "Weight": 100,
     "MinLevel": 97,
-    "MaxLevel": 99,
+    "MaxLevel": 98,
     "MinCount": 1,
     "MaxCount": 1,
     "RowPreference": "Back"
@@ -9438,9 +9438,9 @@
     "PoolRole": "FamilyNormal",
     "Weight": 100,
     "MinLevel": 100,
-    "MaxLevel": 102,
+    "MaxLevel": 101,
     "MinCount": 1,
-    "MaxCount": 5,
+    "MaxCount": 2,
     "RowPreference": "Back"
   },
   {
@@ -9450,9 +9450,9 @@
     "PoolRole": "FamilyNormal",
     "Weight": 100,
     "MinLevel": 100,
-    "MaxLevel": 102,
+    "MaxLevel": 101,
     "MinCount": 1,
-    "MaxCount": 5,
+    "MaxCount": 2,
     "RowPreference": "Back"
   },
   {
@@ -9462,9 +9462,9 @@
     "PoolRole": "FamilyNormal",
     "Weight": 100,
     "MinLevel": 100,
-    "MaxLevel": 102,
+    "MaxLevel": 101,
     "MinCount": 1,
-    "MaxCount": 5,
+    "MaxCount": 2,
     "RowPreference": "Back"
   },
   {
@@ -9474,9 +9474,9 @@
     "PoolRole": "MonsterFill",
     "Weight": 60,
     "MinLevel": 100,
-    "MaxLevel": 102,
+    "MaxLevel": 101,
     "MinCount": 1,
-    "MaxCount": 5,
+    "MaxCount": 2,
     "RowPreference": "Back"
   },
   {
@@ -9486,9 +9486,9 @@
     "PoolRole": "MonsterFill",
     "Weight": 55,
     "MinLevel": 100,
-    "MaxLevel": 102,
+    "MaxLevel": 101,
     "MinCount": 1,
-    "MaxCount": 5,
+    "MaxCount": 2,
     "RowPreference": "Front"
   },
   {
@@ -9498,9 +9498,9 @@
     "PoolRole": "MonsterFill",
     "Weight": 50,
     "MinLevel": 100,
-    "MaxLevel": 102,
+    "MaxLevel": 101,
     "MinCount": 1,
-    "MaxCount": 5,
+    "MaxCount": 2,
     "RowPreference": "Front"
   },
   {
@@ -9510,9 +9510,9 @@
     "PoolRole": "MonsterFill",
     "Weight": 45,
     "MinLevel": 100,
-    "MaxLevel": 102,
+    "MaxLevel": 101,
     "MinCount": 1,
-    "MaxCount": 5,
+    "MaxCount": 2,
     "RowPreference": "Front"
   },
   {
@@ -9522,9 +9522,9 @@
     "PoolRole": "MonsterFill",
     "Weight": 40,
     "MinLevel": 100,
-    "MaxLevel": 102,
+    "MaxLevel": 101,
     "MinCount": 1,
-    "MaxCount": 5,
+    "MaxCount": 2,
     "RowPreference": "Front"
   },
   {
@@ -9534,9 +9534,9 @@
     "PoolRole": "MonsterFill",
     "Weight": 35,
     "MinLevel": 100,
-    "MaxLevel": 102,
+    "MaxLevel": 101,
     "MinCount": 1,
-    "MaxCount": 5,
+    "MaxCount": 2,
     "RowPreference": "Front"
   },
   {
@@ -9546,7 +9546,7 @@
     "PoolRole": "FamilyElite",
     "Weight": 100,
     "MinLevel": 100,
-    "MaxLevel": 102,
+    "MaxLevel": 101,
     "MinCount": 1,
     "MaxCount": 1,
     "RowPreference": "Back"
@@ -9558,7 +9558,7 @@
     "PoolRole": "FamilyBoss",
     "Weight": 100,
     "MinLevel": 100,
-    "MaxLevel": 102,
+    "MaxLevel": 101,
     "MinCount": 1,
     "MaxCount": 1,
     "RowPreference": "Back"
@@ -9570,7 +9570,7 @@
     "PoolRole": "FamilyElite",
     "Weight": 100,
     "MinLevel": 100,
-    "MaxLevel": 102,
+    "MaxLevel": 101,
     "MinCount": 1,
     "MaxCount": 1,
     "RowPreference": "Back"
@@ -9582,7 +9582,7 @@
     "PoolRole": "FamilyBoss",
     "Weight": 100,
     "MinLevel": 100,
-    "MaxLevel": 102,
+    "MaxLevel": 101,
     "MinCount": 1,
     "MaxCount": 1,
     "RowPreference": "Back"
@@ -9594,9 +9594,9 @@
     "PoolRole": "FamilyNormal",
     "Weight": 100,
     "MinLevel": 102,
-    "MaxLevel": 104,
+    "MaxLevel": 103,
     "MinCount": 1,
-    "MaxCount": 5,
+    "MaxCount": 3,
     "RowPreference": "Back"
   },
   {
@@ -9606,9 +9606,9 @@
     "PoolRole": "FamilyNormal",
     "Weight": 100,
     "MinLevel": 102,
-    "MaxLevel": 104,
+    "MaxLevel": 103,
     "MinCount": 1,
-    "MaxCount": 5,
+    "MaxCount": 3,
     "RowPreference": "Back"
   },
   {
@@ -9618,9 +9618,9 @@
     "PoolRole": "FamilyNormal",
     "Weight": 100,
     "MinLevel": 102,
-    "MaxLevel": 104,
+    "MaxLevel": 103,
     "MinCount": 1,
-    "MaxCount": 5,
+    "MaxCount": 3,
     "RowPreference": "Back"
   },
   {
@@ -9630,9 +9630,9 @@
     "PoolRole": "MonsterFill",
     "Weight": 60,
     "MinLevel": 102,
-    "MaxLevel": 104,
+    "MaxLevel": 103,
     "MinCount": 1,
-    "MaxCount": 5,
+    "MaxCount": 3,
     "RowPreference": "Back"
   },
   {
@@ -9642,9 +9642,9 @@
     "PoolRole": "MonsterFill",
     "Weight": 55,
     "MinLevel": 102,
-    "MaxLevel": 104,
+    "MaxLevel": 103,
     "MinCount": 1,
-    "MaxCount": 5,
+    "MaxCount": 3,
     "RowPreference": "Front"
   },
   {
@@ -9654,9 +9654,9 @@
     "PoolRole": "MonsterFill",
     "Weight": 50,
     "MinLevel": 102,
-    "MaxLevel": 104,
+    "MaxLevel": 103,
     "MinCount": 1,
-    "MaxCount": 5,
+    "MaxCount": 3,
     "RowPreference": "Front"
   },
   {
@@ -9666,9 +9666,9 @@
     "PoolRole": "MonsterFill",
     "Weight": 45,
     "MinLevel": 102,
-    "MaxLevel": 104,
+    "MaxLevel": 103,
     "MinCount": 1,
-    "MaxCount": 5,
+    "MaxCount": 3,
     "RowPreference": "Front"
   },
   {
@@ -9678,9 +9678,9 @@
     "PoolRole": "MonsterFill",
     "Weight": 40,
     "MinLevel": 102,
-    "MaxLevel": 104,
+    "MaxLevel": 103,
     "MinCount": 1,
-    "MaxCount": 5,
+    "MaxCount": 3,
     "RowPreference": "Front"
   },
   {
@@ -9690,9 +9690,9 @@
     "PoolRole": "MonsterFill",
     "Weight": 35,
     "MinLevel": 102,
-    "MaxLevel": 104,
+    "MaxLevel": 103,
     "MinCount": 1,
-    "MaxCount": 5,
+    "MaxCount": 3,
     "RowPreference": "Front"
   },
   {
@@ -9702,7 +9702,7 @@
     "PoolRole": "FamilyElite",
     "Weight": 100,
     "MinLevel": 102,
-    "MaxLevel": 104,
+    "MaxLevel": 103,
     "MinCount": 1,
     "MaxCount": 1,
     "RowPreference": "Back"
@@ -9714,7 +9714,7 @@
     "PoolRole": "FamilyBoss",
     "Weight": 100,
     "MinLevel": 102,
-    "MaxLevel": 104,
+    "MaxLevel": 103,
     "MinCount": 1,
     "MaxCount": 1,
     "RowPreference": "Back"
@@ -9726,7 +9726,7 @@
     "PoolRole": "FamilyElite",
     "Weight": 100,
     "MinLevel": 102,
-    "MaxLevel": 104,
+    "MaxLevel": 103,
     "MinCount": 1,
     "MaxCount": 1,
     "RowPreference": "Back"
@@ -9738,7 +9738,7 @@
     "PoolRole": "FamilyBoss",
     "Weight": 100,
     "MinLevel": 102,
-    "MaxLevel": 104,
+    "MaxLevel": 103,
     "MinCount": 1,
     "MaxCount": 1,
     "RowPreference": "Back"
@@ -9750,9 +9750,9 @@
     "PoolRole": "FamilyNormal",
     "Weight": 100,
     "MinLevel": 103,
-    "MaxLevel": 105,
+    "MaxLevel": 104,
     "MinCount": 1,
-    "MaxCount": 5,
+    "MaxCount": 4,
     "RowPreference": "Back"
   },
   {
@@ -9762,9 +9762,9 @@
     "PoolRole": "FamilyNormal",
     "Weight": 100,
     "MinLevel": 103,
-    "MaxLevel": 105,
+    "MaxLevel": 104,
     "MinCount": 1,
-    "MaxCount": 5,
+    "MaxCount": 4,
     "RowPreference": "Back"
   },
   {
@@ -9774,9 +9774,9 @@
     "PoolRole": "FamilyNormal",
     "Weight": 100,
     "MinLevel": 103,
-    "MaxLevel": 105,
+    "MaxLevel": 104,
     "MinCount": 1,
-    "MaxCount": 5,
+    "MaxCount": 4,
     "RowPreference": "Back"
   },
   {
@@ -9786,9 +9786,9 @@
     "PoolRole": "MonsterFill",
     "Weight": 60,
     "MinLevel": 103,
-    "MaxLevel": 105,
+    "MaxLevel": 104,
     "MinCount": 1,
-    "MaxCount": 5,
+    "MaxCount": 4,
     "RowPreference": "Back"
   },
   {
@@ -9798,9 +9798,9 @@
     "PoolRole": "MonsterFill",
     "Weight": 55,
     "MinLevel": 103,
-    "MaxLevel": 105,
+    "MaxLevel": 104,
     "MinCount": 1,
-    "MaxCount": 5,
+    "MaxCount": 4,
     "RowPreference": "Front"
   },
   {
@@ -9810,9 +9810,9 @@
     "PoolRole": "MonsterFill",
     "Weight": 50,
     "MinLevel": 103,
-    "MaxLevel": 105,
+    "MaxLevel": 104,
     "MinCount": 1,
-    "MaxCount": 5,
+    "MaxCount": 4,
     "RowPreference": "Front"
   },
   {
@@ -9822,9 +9822,9 @@
     "PoolRole": "MonsterFill",
     "Weight": 45,
     "MinLevel": 103,
-    "MaxLevel": 105,
+    "MaxLevel": 104,
     "MinCount": 1,
-    "MaxCount": 5,
+    "MaxCount": 4,
     "RowPreference": "Front"
   },
   {
@@ -9834,9 +9834,9 @@
     "PoolRole": "MonsterFill",
     "Weight": 40,
     "MinLevel": 103,
-    "MaxLevel": 105,
+    "MaxLevel": 104,
     "MinCount": 1,
-    "MaxCount": 5,
+    "MaxCount": 4,
     "RowPreference": "Front"
   },
   {
@@ -9846,9 +9846,9 @@
     "PoolRole": "MonsterFill",
     "Weight": 35,
     "MinLevel": 103,
-    "MaxLevel": 105,
+    "MaxLevel": 104,
     "MinCount": 1,
-    "MaxCount": 5,
+    "MaxCount": 4,
     "RowPreference": "Front"
   },
   {
@@ -9858,7 +9858,7 @@
     "PoolRole": "FamilyElite",
     "Weight": 100,
     "MinLevel": 103,
-    "MaxLevel": 105,
+    "MaxLevel": 104,
     "MinCount": 1,
     "MaxCount": 1,
     "RowPreference": "Back"
@@ -9870,7 +9870,7 @@
     "PoolRole": "FamilyBoss",
     "Weight": 100,
     "MinLevel": 103,
-    "MaxLevel": 105,
+    "MaxLevel": 104,
     "MinCount": 1,
     "MaxCount": 1,
     "RowPreference": "Back"
@@ -9882,7 +9882,7 @@
     "PoolRole": "FamilyElite",
     "Weight": 100,
     "MinLevel": 103,
-    "MaxLevel": 105,
+    "MaxLevel": 104,
     "MinCount": 1,
     "MaxCount": 1,
     "RowPreference": "Back"
@@ -9894,7 +9894,7 @@
     "PoolRole": "FamilyBoss",
     "Weight": 100,
     "MinLevel": 103,
-    "MaxLevel": 105,
+    "MaxLevel": 104,
     "MinCount": 1,
     "MaxCount": 1,
     "RowPreference": "Back"
@@ -9906,7 +9906,7 @@
     "PoolRole": "FamilyNormal",
     "Weight": 100,
     "MinLevel": 105,
-    "MaxLevel": 107,
+    "MaxLevel": 106,
     "MinCount": 1,
     "MaxCount": 5,
     "RowPreference": "Back"
@@ -9918,7 +9918,7 @@
     "PoolRole": "FamilyNormal",
     "Weight": 100,
     "MinLevel": 105,
-    "MaxLevel": 107,
+    "MaxLevel": 106,
     "MinCount": 1,
     "MaxCount": 5,
     "RowPreference": "Back"
@@ -9930,7 +9930,7 @@
     "PoolRole": "FamilyNormal",
     "Weight": 100,
     "MinLevel": 105,
-    "MaxLevel": 107,
+    "MaxLevel": 106,
     "MinCount": 1,
     "MaxCount": 5,
     "RowPreference": "Back"
@@ -9942,7 +9942,7 @@
     "PoolRole": "MonsterFill",
     "Weight": 60,
     "MinLevel": 105,
-    "MaxLevel": 107,
+    "MaxLevel": 106,
     "MinCount": 1,
     "MaxCount": 5,
     "RowPreference": "Back"
@@ -9954,7 +9954,7 @@
     "PoolRole": "MonsterFill",
     "Weight": 55,
     "MinLevel": 105,
-    "MaxLevel": 107,
+    "MaxLevel": 106,
     "MinCount": 1,
     "MaxCount": 5,
     "RowPreference": "Front"
@@ -9966,7 +9966,7 @@
     "PoolRole": "MonsterFill",
     "Weight": 50,
     "MinLevel": 105,
-    "MaxLevel": 107,
+    "MaxLevel": 106,
     "MinCount": 1,
     "MaxCount": 5,
     "RowPreference": "Front"
@@ -9978,7 +9978,7 @@
     "PoolRole": "MonsterFill",
     "Weight": 45,
     "MinLevel": 105,
-    "MaxLevel": 107,
+    "MaxLevel": 106,
     "MinCount": 1,
     "MaxCount": 5,
     "RowPreference": "Front"
@@ -9990,7 +9990,7 @@
     "PoolRole": "MonsterFill",
     "Weight": 40,
     "MinLevel": 105,
-    "MaxLevel": 107,
+    "MaxLevel": 106,
     "MinCount": 1,
     "MaxCount": 5,
     "RowPreference": "Front"
@@ -10002,7 +10002,7 @@
     "PoolRole": "MonsterFill",
     "Weight": 35,
     "MinLevel": 105,
-    "MaxLevel": 107,
+    "MaxLevel": 106,
     "MinCount": 1,
     "MaxCount": 5,
     "RowPreference": "Front"
@@ -10014,7 +10014,7 @@
     "PoolRole": "FamilyElite",
     "Weight": 100,
     "MinLevel": 105,
-    "MaxLevel": 107,
+    "MaxLevel": 106,
     "MinCount": 1,
     "MaxCount": 1,
     "RowPreference": "Back"
@@ -10026,7 +10026,7 @@
     "PoolRole": "FamilyBoss",
     "Weight": 100,
     "MinLevel": 105,
-    "MaxLevel": 107,
+    "MaxLevel": 106,
     "MinCount": 1,
     "MaxCount": 1,
     "RowPreference": "Back"
@@ -10038,7 +10038,7 @@
     "PoolRole": "FamilyElite",
     "Weight": 100,
     "MinLevel": 105,
-    "MaxLevel": 107,
+    "MaxLevel": 106,
     "MinCount": 1,
     "MaxCount": 1,
     "RowPreference": "Back"
@@ -10050,7 +10050,7 @@
     "PoolRole": "FamilyBoss",
     "Weight": 100,
     "MinLevel": 105,
-    "MaxLevel": 107,
+    "MaxLevel": 106,
     "MinCount": 1,
     "MaxCount": 1,
     "RowPreference": "Back"
@@ -10062,7 +10062,7 @@
     "PoolRole": "FamilyNormal",
     "Weight": 100,
     "MinLevel": 107,
-    "MaxLevel": 109,
+    "MaxLevel": 108,
     "MinCount": 1,
     "MaxCount": 5,
     "RowPreference": "Back"
@@ -10074,7 +10074,7 @@
     "PoolRole": "FamilyNormal",
     "Weight": 100,
     "MinLevel": 107,
-    "MaxLevel": 109,
+    "MaxLevel": 108,
     "MinCount": 1,
     "MaxCount": 5,
     "RowPreference": "Back"
@@ -10086,7 +10086,7 @@
     "PoolRole": "FamilyNormal",
     "Weight": 100,
     "MinLevel": 107,
-    "MaxLevel": 109,
+    "MaxLevel": 108,
     "MinCount": 1,
     "MaxCount": 5,
     "RowPreference": "Back"
@@ -10098,7 +10098,7 @@
     "PoolRole": "MonsterFill",
     "Weight": 60,
     "MinLevel": 107,
-    "MaxLevel": 109,
+    "MaxLevel": 108,
     "MinCount": 1,
     "MaxCount": 5,
     "RowPreference": "Back"
@@ -10110,7 +10110,7 @@
     "PoolRole": "MonsterFill",
     "Weight": 55,
     "MinLevel": 107,
-    "MaxLevel": 109,
+    "MaxLevel": 108,
     "MinCount": 1,
     "MaxCount": 5,
     "RowPreference": "Front"
@@ -10122,7 +10122,7 @@
     "PoolRole": "MonsterFill",
     "Weight": 50,
     "MinLevel": 107,
-    "MaxLevel": 109,
+    "MaxLevel": 108,
     "MinCount": 1,
     "MaxCount": 5,
     "RowPreference": "Front"
@@ -10134,7 +10134,7 @@
     "PoolRole": "MonsterFill",
     "Weight": 45,
     "MinLevel": 107,
-    "MaxLevel": 109,
+    "MaxLevel": 108,
     "MinCount": 1,
     "MaxCount": 5,
     "RowPreference": "Front"
@@ -10146,7 +10146,7 @@
     "PoolRole": "MonsterFill",
     "Weight": 40,
     "MinLevel": 107,
-    "MaxLevel": 109,
+    "MaxLevel": 108,
     "MinCount": 1,
     "MaxCount": 5,
     "RowPreference": "Front"
@@ -10158,7 +10158,7 @@
     "PoolRole": "MonsterFill",
     "Weight": 35,
     "MinLevel": 107,
-    "MaxLevel": 109,
+    "MaxLevel": 108,
     "MinCount": 1,
     "MaxCount": 5,
     "RowPreference": "Front"
@@ -10170,7 +10170,7 @@
     "PoolRole": "FamilyElite",
     "Weight": 100,
     "MinLevel": 107,
-    "MaxLevel": 109,
+    "MaxLevel": 108,
     "MinCount": 1,
     "MaxCount": 1,
     "RowPreference": "Back"
@@ -10182,7 +10182,7 @@
     "PoolRole": "FamilyBoss",
     "Weight": 100,
     "MinLevel": 107,
-    "MaxLevel": 109,
+    "MaxLevel": 108,
     "MinCount": 1,
     "MaxCount": 1,
     "RowPreference": "Back"
@@ -10194,7 +10194,7 @@
     "PoolRole": "FamilyElite",
     "Weight": 100,
     "MinLevel": 107,
-    "MaxLevel": 109,
+    "MaxLevel": 108,
     "MinCount": 1,
     "MaxCount": 1,
     "RowPreference": "Back"
@@ -10206,7 +10206,7 @@
     "PoolRole": "FamilyBoss",
     "Weight": 100,
     "MinLevel": 107,
-    "MaxLevel": 109,
+    "MaxLevel": 108,
     "MinCount": 1,
     "MaxCount": 1,
     "RowPreference": "Back"
@@ -10374,9 +10374,9 @@
     "PoolRole": "FamilyNormal",
     "Weight": 100,
     "MinLevel": 110,
-    "MaxLevel": 112,
+    "MaxLevel": 111,
     "MinCount": 1,
-    "MaxCount": 5,
+    "MaxCount": 2,
     "RowPreference": "Back"
   },
   {
@@ -10386,9 +10386,9 @@
     "PoolRole": "FamilyNormal",
     "Weight": 100,
     "MinLevel": 110,
-    "MaxLevel": 112,
+    "MaxLevel": 111,
     "MinCount": 1,
-    "MaxCount": 5,
+    "MaxCount": 2,
     "RowPreference": "Back"
   },
   {
@@ -10398,9 +10398,9 @@
     "PoolRole": "FamilyNormal",
     "Weight": 100,
     "MinLevel": 110,
-    "MaxLevel": 112,
+    "MaxLevel": 111,
     "MinCount": 1,
-    "MaxCount": 5,
+    "MaxCount": 2,
     "RowPreference": "Back"
   },
   {
@@ -10410,9 +10410,9 @@
     "PoolRole": "MonsterFill",
     "Weight": 60,
     "MinLevel": 110,
-    "MaxLevel": 112,
+    "MaxLevel": 111,
     "MinCount": 1,
-    "MaxCount": 5,
+    "MaxCount": 2,
     "RowPreference": "Back"
   },
   {
@@ -10422,9 +10422,9 @@
     "PoolRole": "MonsterFill",
     "Weight": 55,
     "MinLevel": 110,
-    "MaxLevel": 112,
+    "MaxLevel": 111,
     "MinCount": 1,
-    "MaxCount": 5,
+    "MaxCount": 2,
     "RowPreference": "Front"
   },
   {
@@ -10434,9 +10434,9 @@
     "PoolRole": "MonsterFill",
     "Weight": 50,
     "MinLevel": 110,
-    "MaxLevel": 112,
+    "MaxLevel": 111,
     "MinCount": 1,
-    "MaxCount": 5,
+    "MaxCount": 2,
     "RowPreference": "Front"
   },
   {
@@ -10446,9 +10446,9 @@
     "PoolRole": "MonsterFill",
     "Weight": 45,
     "MinLevel": 110,
-    "MaxLevel": 112,
+    "MaxLevel": 111,
     "MinCount": 1,
-    "MaxCount": 5,
+    "MaxCount": 2,
     "RowPreference": "Front"
   },
   {
@@ -10458,9 +10458,9 @@
     "PoolRole": "MonsterFill",
     "Weight": 40,
     "MinLevel": 110,
-    "MaxLevel": 112,
+    "MaxLevel": 111,
     "MinCount": 1,
-    "MaxCount": 5,
+    "MaxCount": 2,
     "RowPreference": "Front"
   },
   {
@@ -10470,9 +10470,9 @@
     "PoolRole": "MonsterFill",
     "Weight": 35,
     "MinLevel": 110,
-    "MaxLevel": 112,
+    "MaxLevel": 111,
     "MinCount": 1,
-    "MaxCount": 5,
+    "MaxCount": 2,
     "RowPreference": "Front"
   },
   {
@@ -10482,7 +10482,7 @@
     "PoolRole": "FamilyElite",
     "Weight": 100,
     "MinLevel": 110,
-    "MaxLevel": 112,
+    "MaxLevel": 111,
     "MinCount": 1,
     "MaxCount": 1,
     "RowPreference": "Back"
@@ -10494,7 +10494,7 @@
     "PoolRole": "FamilyBoss",
     "Weight": 100,
     "MinLevel": 110,
-    "MaxLevel": 112,
+    "MaxLevel": 111,
     "MinCount": 1,
     "MaxCount": 1,
     "RowPreference": "Back"
@@ -10506,7 +10506,7 @@
     "PoolRole": "FamilyElite",
     "Weight": 100,
     "MinLevel": 110,
-    "MaxLevel": 112,
+    "MaxLevel": 111,
     "MinCount": 1,
     "MaxCount": 1,
     "RowPreference": "Back"
@@ -10518,7 +10518,7 @@
     "PoolRole": "FamilyBoss",
     "Weight": 100,
     "MinLevel": 110,
-    "MaxLevel": 112,
+    "MaxLevel": 111,
     "MinCount": 1,
     "MaxCount": 1,
     "RowPreference": "Back"
@@ -10530,9 +10530,9 @@
     "PoolRole": "FamilyNormal",
     "Weight": 100,
     "MinLevel": 112,
-    "MaxLevel": 114,
+    "MaxLevel": 113,
     "MinCount": 1,
-    "MaxCount": 5,
+    "MaxCount": 3,
     "RowPreference": "Front"
   },
   {
@@ -10542,9 +10542,9 @@
     "PoolRole": "FamilyNormal",
     "Weight": 100,
     "MinLevel": 112,
-    "MaxLevel": 114,
+    "MaxLevel": 113,
     "MinCount": 1,
-    "MaxCount": 5,
+    "MaxCount": 3,
     "RowPreference": "Front"
   },
   {
@@ -10554,9 +10554,9 @@
     "PoolRole": "FamilyNormal",
     "Weight": 100,
     "MinLevel": 112,
-    "MaxLevel": 114,
+    "MaxLevel": 113,
     "MinCount": 1,
-    "MaxCount": 5,
+    "MaxCount": 3,
     "RowPreference": "Front"
   },
   {
@@ -10566,9 +10566,9 @@
     "PoolRole": "MonsterFill",
     "Weight": 60,
     "MinLevel": 112,
-    "MaxLevel": 114,
+    "MaxLevel": 113,
     "MinCount": 1,
-    "MaxCount": 5,
+    "MaxCount": 3,
     "RowPreference": "Back"
   },
   {
@@ -10578,9 +10578,9 @@
     "PoolRole": "MonsterFill",
     "Weight": 55,
     "MinLevel": 112,
-    "MaxLevel": 114,
+    "MaxLevel": 113,
     "MinCount": 1,
-    "MaxCount": 5,
+    "MaxCount": 3,
     "RowPreference": "Front"
   },
   {
@@ -10590,9 +10590,9 @@
     "PoolRole": "MonsterFill",
     "Weight": 50,
     "MinLevel": 112,
-    "MaxLevel": 114,
+    "MaxLevel": 113,
     "MinCount": 1,
-    "MaxCount": 5,
+    "MaxCount": 3,
     "RowPreference": "Front"
   },
   {
@@ -10602,9 +10602,9 @@
     "PoolRole": "MonsterFill",
     "Weight": 45,
     "MinLevel": 112,
-    "MaxLevel": 114,
+    "MaxLevel": 113,
     "MinCount": 1,
-    "MaxCount": 5,
+    "MaxCount": 3,
     "RowPreference": "Front"
   },
   {
@@ -10614,9 +10614,9 @@
     "PoolRole": "MonsterFill",
     "Weight": 40,
     "MinLevel": 112,
-    "MaxLevel": 114,
+    "MaxLevel": 113,
     "MinCount": 1,
-    "MaxCount": 5,
+    "MaxCount": 3,
     "RowPreference": "Front"
   },
   {
@@ -10626,9 +10626,9 @@
     "PoolRole": "MonsterFill",
     "Weight": 35,
     "MinLevel": 112,
-    "MaxLevel": 114,
+    "MaxLevel": 113,
     "MinCount": 1,
-    "MaxCount": 5,
+    "MaxCount": 3,
     "RowPreference": "Front"
   },
   {
@@ -10638,7 +10638,7 @@
     "PoolRole": "FamilyElite",
     "Weight": 100,
     "MinLevel": 112,
-    "MaxLevel": 114,
+    "MaxLevel": 113,
     "MinCount": 1,
     "MaxCount": 1,
     "RowPreference": "Front"
@@ -10650,7 +10650,7 @@
     "PoolRole": "FamilyBoss",
     "Weight": 100,
     "MinLevel": 112,
-    "MaxLevel": 114,
+    "MaxLevel": 113,
     "MinCount": 1,
     "MaxCount": 1,
     "RowPreference": "Front"
@@ -10662,7 +10662,7 @@
     "PoolRole": "FamilyElite",
     "Weight": 100,
     "MinLevel": 112,
-    "MaxLevel": 114,
+    "MaxLevel": 113,
     "MinCount": 1,
     "MaxCount": 1,
     "RowPreference": "Front"
@@ -10674,7 +10674,7 @@
     "PoolRole": "FamilyBoss",
     "Weight": 100,
     "MinLevel": 112,
-    "MaxLevel": 114,
+    "MaxLevel": 113,
     "MinCount": 1,
     "MaxCount": 1,
     "RowPreference": "Front"
@@ -10686,9 +10686,9 @@
     "PoolRole": "FamilyNormal",
     "Weight": 100,
     "MinLevel": 113,
-    "MaxLevel": 115,
+    "MaxLevel": 114,
     "MinCount": 1,
-    "MaxCount": 5,
+    "MaxCount": 4,
     "RowPreference": "Back"
   },
   {
@@ -10698,9 +10698,9 @@
     "PoolRole": "FamilyNormal",
     "Weight": 100,
     "MinLevel": 113,
-    "MaxLevel": 115,
+    "MaxLevel": 114,
     "MinCount": 1,
-    "MaxCount": 5,
+    "MaxCount": 4,
     "RowPreference": "Back"
   },
   {
@@ -10710,9 +10710,9 @@
     "PoolRole": "FamilyNormal",
     "Weight": 100,
     "MinLevel": 113,
-    "MaxLevel": 115,
+    "MaxLevel": 114,
     "MinCount": 1,
-    "MaxCount": 5,
+    "MaxCount": 4,
     "RowPreference": "Back"
   },
   {
@@ -10722,9 +10722,9 @@
     "PoolRole": "MonsterFill",
     "Weight": 60,
     "MinLevel": 113,
-    "MaxLevel": 115,
+    "MaxLevel": 114,
     "MinCount": 1,
-    "MaxCount": 5,
+    "MaxCount": 4,
     "RowPreference": "Back"
   },
   {
@@ -10734,9 +10734,9 @@
     "PoolRole": "MonsterFill",
     "Weight": 55,
     "MinLevel": 113,
-    "MaxLevel": 115,
+    "MaxLevel": 114,
     "MinCount": 1,
-    "MaxCount": 5,
+    "MaxCount": 4,
     "RowPreference": "Front"
   },
   {
@@ -10746,9 +10746,9 @@
     "PoolRole": "MonsterFill",
     "Weight": 50,
     "MinLevel": 113,
-    "MaxLevel": 115,
+    "MaxLevel": 114,
     "MinCount": 1,
-    "MaxCount": 5,
+    "MaxCount": 4,
     "RowPreference": "Front"
   },
   {
@@ -10758,9 +10758,9 @@
     "PoolRole": "MonsterFill",
     "Weight": 45,
     "MinLevel": 113,
-    "MaxLevel": 115,
+    "MaxLevel": 114,
     "MinCount": 1,
-    "MaxCount": 5,
+    "MaxCount": 4,
     "RowPreference": "Front"
   },
   {
@@ -10770,9 +10770,9 @@
     "PoolRole": "MonsterFill",
     "Weight": 40,
     "MinLevel": 113,
-    "MaxLevel": 115,
+    "MaxLevel": 114,
     "MinCount": 1,
-    "MaxCount": 5,
+    "MaxCount": 4,
     "RowPreference": "Front"
   },
   {
@@ -10782,9 +10782,9 @@
     "PoolRole": "MonsterFill",
     "Weight": 35,
     "MinLevel": 113,
-    "MaxLevel": 115,
+    "MaxLevel": 114,
     "MinCount": 1,
-    "MaxCount": 5,
+    "MaxCount": 4,
     "RowPreference": "Front"
   },
   {
@@ -10794,7 +10794,7 @@
     "PoolRole": "FamilyElite",
     "Weight": 100,
     "MinLevel": 113,
-    "MaxLevel": 115,
+    "MaxLevel": 114,
     "MinCount": 1,
     "MaxCount": 1,
     "RowPreference": "Back"
@@ -10806,7 +10806,7 @@
     "PoolRole": "FamilyBoss",
     "Weight": 100,
     "MinLevel": 113,
-    "MaxLevel": 115,
+    "MaxLevel": 114,
     "MinCount": 1,
     "MaxCount": 1,
     "RowPreference": "Back"
@@ -10818,7 +10818,7 @@
     "PoolRole": "FamilyElite",
     "Weight": 100,
     "MinLevel": 113,
-    "MaxLevel": 115,
+    "MaxLevel": 114,
     "MinCount": 1,
     "MaxCount": 1,
     "RowPreference": "Back"
@@ -10830,7 +10830,7 @@
     "PoolRole": "FamilyBoss",
     "Weight": 100,
     "MinLevel": 113,
-    "MaxLevel": 115,
+    "MaxLevel": 114,
     "MinCount": 1,
     "MaxCount": 1,
     "RowPreference": "Back"
@@ -10842,7 +10842,7 @@
     "PoolRole": "FamilyNormal",
     "Weight": 100,
     "MinLevel": 115,
-    "MaxLevel": 117,
+    "MaxLevel": 116,
     "MinCount": 1,
     "MaxCount": 5,
     "RowPreference": "Back"
@@ -10854,7 +10854,7 @@
     "PoolRole": "FamilyNormal",
     "Weight": 100,
     "MinLevel": 115,
-    "MaxLevel": 117,
+    "MaxLevel": 116,
     "MinCount": 1,
     "MaxCount": 5,
     "RowPreference": "Back"
@@ -10866,7 +10866,7 @@
     "PoolRole": "FamilyNormal",
     "Weight": 100,
     "MinLevel": 115,
-    "MaxLevel": 117,
+    "MaxLevel": 116,
     "MinCount": 1,
     "MaxCount": 5,
     "RowPreference": "Back"
@@ -10878,7 +10878,7 @@
     "PoolRole": "MonsterFill",
     "Weight": 60,
     "MinLevel": 115,
-    "MaxLevel": 117,
+    "MaxLevel": 116,
     "MinCount": 1,
     "MaxCount": 5,
     "RowPreference": "Back"
@@ -10890,7 +10890,7 @@
     "PoolRole": "MonsterFill",
     "Weight": 55,
     "MinLevel": 115,
-    "MaxLevel": 117,
+    "MaxLevel": 116,
     "MinCount": 1,
     "MaxCount": 5,
     "RowPreference": "Front"
@@ -10902,7 +10902,7 @@
     "PoolRole": "MonsterFill",
     "Weight": 50,
     "MinLevel": 115,
-    "MaxLevel": 117,
+    "MaxLevel": 116,
     "MinCount": 1,
     "MaxCount": 5,
     "RowPreference": "Front"
@@ -10914,7 +10914,7 @@
     "PoolRole": "MonsterFill",
     "Weight": 45,
     "MinLevel": 115,
-    "MaxLevel": 117,
+    "MaxLevel": 116,
     "MinCount": 1,
     "MaxCount": 5,
     "RowPreference": "Front"
@@ -10926,7 +10926,7 @@
     "PoolRole": "MonsterFill",
     "Weight": 40,
     "MinLevel": 115,
-    "MaxLevel": 117,
+    "MaxLevel": 116,
     "MinCount": 1,
     "MaxCount": 5,
     "RowPreference": "Front"
@@ -10938,7 +10938,7 @@
     "PoolRole": "MonsterFill",
     "Weight": 35,
     "MinLevel": 115,
-    "MaxLevel": 117,
+    "MaxLevel": 116,
     "MinCount": 1,
     "MaxCount": 5,
     "RowPreference": "Front"
@@ -10950,7 +10950,7 @@
     "PoolRole": "FamilyElite",
     "Weight": 100,
     "MinLevel": 115,
-    "MaxLevel": 117,
+    "MaxLevel": 116,
     "MinCount": 1,
     "MaxCount": 1,
     "RowPreference": "Back"
@@ -10962,7 +10962,7 @@
     "PoolRole": "FamilyBoss",
     "Weight": 100,
     "MinLevel": 115,
-    "MaxLevel": 117,
+    "MaxLevel": 116,
     "MinCount": 1,
     "MaxCount": 1,
     "RowPreference": "Back"
@@ -10974,7 +10974,7 @@
     "PoolRole": "FamilyElite",
     "Weight": 100,
     "MinLevel": 115,
-    "MaxLevel": 117,
+    "MaxLevel": 116,
     "MinCount": 1,
     "MaxCount": 1,
     "RowPreference": "Back"
@@ -10986,7 +10986,7 @@
     "PoolRole": "FamilyBoss",
     "Weight": 100,
     "MinLevel": 115,
-    "MaxLevel": 117,
+    "MaxLevel": 116,
     "MinCount": 1,
     "MaxCount": 1,
     "RowPreference": "Back"
@@ -10998,7 +10998,7 @@
     "PoolRole": "FamilyNormal",
     "Weight": 100,
     "MinLevel": 117,
-    "MaxLevel": 119,
+    "MaxLevel": 118,
     "MinCount": 1,
     "MaxCount": 5,
     "RowPreference": "Front"
@@ -11010,7 +11010,7 @@
     "PoolRole": "FamilyNormal",
     "Weight": 100,
     "MinLevel": 117,
-    "MaxLevel": 119,
+    "MaxLevel": 118,
     "MinCount": 1,
     "MaxCount": 5,
     "RowPreference": "Front"
@@ -11022,7 +11022,7 @@
     "PoolRole": "FamilyNormal",
     "Weight": 100,
     "MinLevel": 117,
-    "MaxLevel": 119,
+    "MaxLevel": 118,
     "MinCount": 1,
     "MaxCount": 5,
     "RowPreference": "Front"
@@ -11034,7 +11034,7 @@
     "PoolRole": "MonsterFill",
     "Weight": 60,
     "MinLevel": 117,
-    "MaxLevel": 119,
+    "MaxLevel": 118,
     "MinCount": 1,
     "MaxCount": 5,
     "RowPreference": "Back"
@@ -11046,7 +11046,7 @@
     "PoolRole": "MonsterFill",
     "Weight": 55,
     "MinLevel": 117,
-    "MaxLevel": 119,
+    "MaxLevel": 118,
     "MinCount": 1,
     "MaxCount": 5,
     "RowPreference": "Front"
@@ -11058,7 +11058,7 @@
     "PoolRole": "MonsterFill",
     "Weight": 50,
     "MinLevel": 117,
-    "MaxLevel": 119,
+    "MaxLevel": 118,
     "MinCount": 1,
     "MaxCount": 5,
     "RowPreference": "Front"
@@ -11070,7 +11070,7 @@
     "PoolRole": "MonsterFill",
     "Weight": 45,
     "MinLevel": 117,
-    "MaxLevel": 119,
+    "MaxLevel": 118,
     "MinCount": 1,
     "MaxCount": 5,
     "RowPreference": "Front"
@@ -11082,7 +11082,7 @@
     "PoolRole": "MonsterFill",
     "Weight": 40,
     "MinLevel": 117,
-    "MaxLevel": 119,
+    "MaxLevel": 118,
     "MinCount": 1,
     "MaxCount": 5,
     "RowPreference": "Front"
@@ -11094,7 +11094,7 @@
     "PoolRole": "MonsterFill",
     "Weight": 35,
     "MinLevel": 117,
-    "MaxLevel": 119,
+    "MaxLevel": 118,
     "MinCount": 1,
     "MaxCount": 5,
     "RowPreference": "Front"
@@ -11106,7 +11106,7 @@
     "PoolRole": "FamilyElite",
     "Weight": 100,
     "MinLevel": 117,
-    "MaxLevel": 119,
+    "MaxLevel": 118,
     "MinCount": 1,
     "MaxCount": 1,
     "RowPreference": "Front"
@@ -11118,7 +11118,7 @@
     "PoolRole": "FamilyBoss",
     "Weight": 100,
     "MinLevel": 117,
-    "MaxLevel": 119,
+    "MaxLevel": 118,
     "MinCount": 1,
     "MaxCount": 1,
     "RowPreference": "Front"
@@ -11130,7 +11130,7 @@
     "PoolRole": "FamilyElite",
     "Weight": 100,
     "MinLevel": 117,
-    "MaxLevel": 119,
+    "MaxLevel": 118,
     "MinCount": 1,
     "MaxCount": 1,
     "RowPreference": "Front"
@@ -11142,7 +11142,7 @@
     "PoolRole": "FamilyBoss",
     "Weight": 100,
     "MinLevel": 117,
-    "MaxLevel": 119,
+    "MaxLevel": 118,
     "MinCount": 1,
     "MaxCount": 1,
     "RowPreference": "Front"

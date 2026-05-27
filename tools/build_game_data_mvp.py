@@ -8104,7 +8104,8 @@ def main():
         (5, "hands", "手部", "Gloves"),
         (6, "accessory", "装饰", "Accessory"),
     ]
-    recommended_level_offsets = [(0, 2), (2, 4), (3, 5), (5, 7), (7, 9), (8, 9)]
+    recommended_level_offsets = [(0, 1), (2, 3), (3, 4), (5, 6), (7, 8), (8, 9)]
+    wild_normal_enemy_counts = [2, 3, 4, 5, 5, 5]
     chapter_map_plans = [
         {
             "chapter_id": "chapter_tide_02",
@@ -8355,6 +8356,7 @@ def main():
             node_id = f"node_{slug}_{family}"
             pool_id = f"chapter_{slug}_{family}_pool"
             offset_min, offset_max = recommended_level_offsets[index]
+            normal_enemy_count = wild_normal_enemy_counts[index]
             rec_min = min(level_max, level_min + offset_min)
             rec_max = min(level_max, level_min + offset_max)
             text_rows.extend([
@@ -8407,8 +8409,8 @@ def main():
                     rec_min,
                     rec_max,
                     1,
-                    5,
-                    f"第{sort_order}章{slot_name}野外点：家族普通候选；运行时从水火风中抽1-3只且不出现光暗",
+                    normal_enemy_count,
+                    f"第{sort_order}章{slot_name}野外点：家族普通候选；普通战总数{normal_enemy_count}，运行时从水火风中抽1-3只且不出现光暗",
                 )
             for filler_index, character in enumerate(monster_fillers[:6]):
                 append_chapter_wild_pool_row(
@@ -8420,8 +8422,8 @@ def main():
                     rec_min,
                     rec_max,
                     1,
-                    5,
-                    f"第{sort_order}章{slot_name}野外点：专属怪补位候选；普通战至少出现1只",
+                    normal_enemy_count,
+                    f"第{sort_order}章{slot_name}野外点：专属怪补位候选；普通战总数{normal_enemy_count}且至少出现1只",
                 )
             for element in ("Light", "Dark"):
                 append_chapter_wild_pool_row(

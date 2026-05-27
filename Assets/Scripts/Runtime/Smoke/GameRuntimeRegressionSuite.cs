@@ -33,6 +33,7 @@ namespace SuperTower.Runtime.Smoke
             RunCase(result, "New account first three tower stages", TestNewAccountFirstThreeTowerStages);
             RunCase(result, "Manual tower battle flow advances to boss", TestManualTowerBattleFlowAdvancesToBoss);
             RunCase(result, "Chapter wild battle flow advances to boss", TestChapterWildBattleFlowAdvancesToBoss);
+            RunCase(result, "Chapter wild level and count ramp", TestChapterWildLevelAndCountRamp);
             RunCase(result, "Repeat cleared tower stage reaches boss", TestRepeatClearedTowerStageReachesBoss);
             RunCase(result, "Stage five third progress resolves boss", TestStageFiveThirdProgressResolvesBoss);
             RunCase(result, "Defense monsters stay front row", TestDefenseMonstersStayFrontRow);
@@ -413,6 +414,51 @@ namespace SuperTower.Runtime.Smoke
 
             Require(familyCount >= 1 && familyCount <= 3, "章节野外普通战应出现1-3只本家族角色");
             Require(monsterCount >= 1, "章节野外普通战至少应出现1只专属怪补位");
+        }
+
+        private void TestChapterWildLevelAndCountRamp()
+        {
+            var expectedOffsets = new[]
+            {
+                new[] { 0, 1 },
+                new[] { 2, 3 },
+                new[] { 3, 4 },
+                new[] { 5, 6 },
+                new[] { 7, 8 },
+                new[] { 8, 9 },
+            };
+            var expectedEnemyCounts = new[] { 2, 3, 4, 5, 5, 5 };
+
+            foreach (var chapter in store.ChapterDefinitions)
+            {
+                if (chapter == null || chapter.ChapterId == "chapter_forest_01")
+                {
+                    continue;
+                }
+
+                Require(store.ChapterWildNodesByChapterId.TryGetValue(chapter.ChapterId, out var wildNodes), "章节应有野外点：" + chapter.ChapterId);
+                wildNodes.Sort((left, right) => left.TargetEquipmentSlot.CompareTo(right.TargetEquipmentSlot));
+                Require(wildNodes.Count == 6, "章节应配置6个野外刷怪点：" + chapter.ChapterId);
+
+                for (var i = 0; i < expectedOffsets.Length; i++)
+                {
+                    var wildNode = wildNodes[i];
+                    var expectedMin = Math.Min(chapter.LevelMax, chapter.LevelMin + expectedOffsets[i][0]);
+                    var expectedMax = Math.Min(chapter.LevelMax, chapter.LevelMin + expectedOffsets[i][1]);
+                    Require(wildNode.RecommendedLevelMin == expectedMin, "章节野外推荐等级下限应逐点递进：" + wildNode.WildNodeId);
+                    Require(wildNode.RecommendedLevelMax == expectedMax, "章节野外推荐等级上限应逐点递进：" + wildNode.WildNodeId);
+                    Require(store.ChapterWildEnemyPoolsByPoolId.TryGetValue(wildNode.EnemyPoolId, out var pool), "章节野外敌人池应存在：" + wildNode.EnemyPoolId);
+                    foreach (var enemy in pool)
+                    {
+                        Require(enemy.MinLevel == expectedMin, "章节野外敌人池等级下限应跟随推荐等级：" + wildNode.WildNodeId);
+                        Require(enemy.MaxLevel == expectedMax, "章节野外敌人池等级上限应跟随推荐等级：" + wildNode.WildNodeId);
+                        if (enemy.PoolRole == "FamilyNormal" || enemy.PoolRole == "MonsterFill")
+                        {
+                            Require(enemy.MaxCount == expectedEnemyCounts[i], "章节野外普通战人数应逐点递进：" + wildNode.WildNodeId);
+                        }
+                    }
+                }
+            }
         }
 
         private void TestRepeatClearedTowerStageReachesBoss()
