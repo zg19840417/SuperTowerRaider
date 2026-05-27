@@ -1,0 +1,254 @@
+using UnityEngine;
+using UnityEngine.UI;
+
+namespace SuperTower.Runtime.UI
+{
+    public sealed partial class GameUiRoot
+    {
+        private enum UiComponentButtonKind
+        {
+            Primary,
+            Secondary,
+            Selected,
+            Danger,
+            Disabled,
+            ResourceAction
+        }
+
+        private RectTransform CreateUiSurfacePanel(RectTransform parent, string name, Color color)
+        {
+            var panel = CreatePanel(parent, name, color);
+            ApplyBattleCardShape(panel, color);
+            SetUiComponentRaycastTarget(panel, false);
+            return panel;
+        }
+
+        private RectTransform CreateUiDivider(RectTransform parent, string name, float preferredHeight = 2f)
+        {
+            var divider = CreatePanel(parent, name, new Color(0.545f, 0.398f, 0.212f, 0.36f));
+            SetLayout(divider, -1f, preferredHeight, 1f, 0f);
+            SetUiComponentRaycastTarget(divider, false);
+            return divider;
+        }
+
+        private Text CreateUiSectionTitle(RectTransform parent, string text, float height = 40f)
+        {
+            var title = AddStyledText(parent, text, 26, FontStyle.Bold, AccentColor, TextAnchor.MiddleLeft, UiTextStyle.StatLabel, UiTextSurface.Dark);
+            SetLayout(title.rectTransform, -1f, height, 1f, 0f);
+            return title;
+        }
+
+        private Button CreateUiTextButton(
+            RectTransform parent,
+            string label,
+            float width,
+            float height,
+            UiComponentButtonKind kind,
+            UnityEngine.Events.UnityAction onClick)
+        {
+            var color = ResolveUiComponentButtonColor(kind);
+            var buttonObject = new GameObject(label + "UiButton", typeof(RectTransform), typeof(Image), typeof(Button));
+            buttonObject.transform.SetParent(parent, false);
+            var rect = buttonObject.GetComponent<RectTransform>();
+            SetLayout(rect, width, height, width < 0f ? 1f : 0f, 0f);
+            var image = AddImage(buttonObject, color);
+            ApplyBattleCardShape(rect, color);
+            AddUiButtonFrame(rect, kind);
+
+            var button = buttonObject.GetComponent<Button>();
+            button.targetGraphic = image;
+            button.interactable = kind != UiComponentButtonKind.Disabled;
+            AddButtonClick(button, onClick);
+
+            var text = AddStyledText(rect, label, 28, FontStyle.Bold, ResolveUiComponentButtonTextColor(kind), TextAnchor.MiddleCenter, UiTextStyle.Button, UiTextSurface.Dark);
+            Stretch(text.rectTransform);
+            ApplyButtonTextFit(text, 28, UiFontSizeBadgeMin);
+            return button;
+        }
+
+        private Button CreateUiResourceActionButton(
+            RectTransform parent,
+            string actionLabel,
+            string iconKey,
+            int cost,
+            bool canAfford,
+            UnityEngine.Events.UnityAction onClick)
+        {
+            var kind = canAfford ? UiComponentButtonKind.ResourceAction : UiComponentButtonKind.Disabled;
+            var bodyColor = ResolveUiComponentButtonColor(kind);
+            var buttonObject = new GameObject(actionLabel + "ResourceActionButton", typeof(RectTransform), typeof(Image), typeof(Button));
+            buttonObject.transform.SetParent(parent, false);
+            var buttonRect = buttonObject.GetComponent<RectTransform>();
+            SetLayout(buttonRect, -1f, 88f, 1f, 0f);
+            var image = AddImage(buttonObject, bodyColor);
+            ApplyBattleCardShape(buttonRect, bodyColor);
+            AddUiButtonFrame(buttonRect, kind);
+
+            var button = buttonObject.GetComponent<Button>();
+            button.targetGraphic = image;
+            button.interactable = canAfford;
+            AddButtonClick(button, onClick);
+
+            var layout = buttonObject.AddComponent<VerticalLayoutGroup>();
+            layout.padding = new RectOffset(16, 16, 12, 10);
+            layout.spacing = 6f;
+            layout.childAlignment = TextAnchor.MiddleCenter;
+            layout.childControlWidth = true;
+            layout.childControlHeight = false;
+            layout.childForceExpandWidth = true;
+            layout.childForceExpandHeight = false;
+
+            var ticket = CreateUiResourceTicket(buttonRect, iconKey, cost, canAfford);
+            SetLayout(ticket, 126f, 30f, 0f, 0f);
+
+            var actionText = AddStyledText(buttonRect, actionLabel, 30, FontStyle.Bold, canAfford ? AccentColor : MutedTextColor, TextAnchor.MiddleCenter, UiTextStyle.Button, UiTextSurface.Dark);
+            actionText.resizeTextForBestFit = true;
+            actionText.resizeTextMinSize = 22;
+            actionText.resizeTextMaxSize = 30;
+            SetLayout(actionText.rectTransform, -1f, 34f, 1f, 0f);
+            return button;
+        }
+
+        private RectTransform CreateUiResourceTicket(RectTransform parent, string iconKey, int value, bool enabled)
+        {
+            var ticketColor = enabled
+                ? new Color(0.045f, 0.034f, 0.024f, 0.88f)
+                : new Color(0.050f, 0.045f, 0.040f, 0.54f);
+            var ticket = CreatePanel(parent, "ResourceTicket", ticketColor);
+            ApplyBattleCardShape(ticket, ticketColor);
+            SetUiComponentRaycastTarget(ticket, false);
+
+            var layout = ticket.gameObject.AddComponent<HorizontalLayoutGroup>();
+            layout.spacing = 6f;
+            layout.childAlignment = TextAnchor.MiddleCenter;
+            layout.childControlWidth = false;
+            layout.childControlHeight = false;
+            layout.childForceExpandWidth = false;
+
+            AddIconImage(ticket, iconKey, 24f);
+            var costText = AddStyledText(ticket, value.ToString(), 24, FontStyle.Bold, enabled ? TextColor : MutedTextColor, TextAnchor.MiddleLeft, UiTextStyle.Button, UiTextSurface.Dark);
+            costText.resizeTextForBestFit = true;
+            costText.resizeTextMinSize = 18;
+            costText.resizeTextMaxSize = 24;
+            SetLayout(costText.rectTransform, 78f, 28f, 0f, 0f);
+            return ticket;
+        }
+
+        private RectTransform CreateUiStorageSlot(RectTransform parent, string name, Color? accent = null)
+        {
+            var slot = CreateUiSurfacePanel(parent, name, new Color(0.070f, 0.052f, 0.038f, 0.92f));
+            if (accent.HasValue)
+            {
+                var marker = CreatePanel(slot, "SlotAccent", accent.Value);
+                SetUiComponentRaycastTarget(marker, false);
+                SetUiIgnoreLayout(marker);
+                marker.anchorMin = new Vector2(0f, 0f);
+                marker.anchorMax = new Vector2(1f, 0f);
+                marker.pivot = new Vector2(0.5f, 0f);
+                marker.offsetMin = new Vector2(4f, 2f);
+                marker.offsetMax = new Vector2(-4f, 5f);
+            }
+
+            return slot;
+        }
+
+        private void AddUiButtonFrame(RectTransform rect, UiComponentButtonKind kind)
+        {
+            var canHighlight = kind != UiComponentButtonKind.Disabled;
+            var rustAlpha = kind == UiComponentButtonKind.Selected ? 0.96f : kind == UiComponentButtonKind.ResourceAction ? 0.78f : 0.24f;
+            var goldAlpha = canHighlight ? 0.24f : 0.08f;
+
+            var top = CreatePanel(rect, "UiButtonTopLight", new Color(0.835f, 0.604f, 0.208f, goldAlpha));
+            SetUiComponentRaycastTarget(top, false);
+            SetUiIgnoreLayout(top);
+            top.anchorMin = new Vector2(0.05f, 1f);
+            top.anchorMax = new Vector2(0.95f, 1f);
+            top.pivot = new Vector2(0.5f, 1f);
+            top.offsetMin = new Vector2(0f, -4f);
+            top.offsetMax = new Vector2(0f, -1f);
+
+            var bottom = CreatePanel(rect, "UiButtonBottomShade", new Color(0.025f, 0.020f, 0.014f, 0.32f));
+            SetUiComponentRaycastTarget(bottom, false);
+            SetUiIgnoreLayout(bottom);
+            bottom.anchorMin = new Vector2(0.05f, 0f);
+            bottom.anchorMax = new Vector2(0.95f, 0f);
+            bottom.pivot = new Vector2(0.5f, 0f);
+            bottom.offsetMin = new Vector2(0f, 1f);
+            bottom.offsetMax = new Vector2(0f, 5f);
+
+            if (kind == UiComponentButtonKind.Selected || kind == UiComponentButtonKind.ResourceAction)
+            {
+                var side = CreatePanel(rect, "UiButtonRustSide", new Color(0.560f, 0.247f, 0.184f, rustAlpha));
+                SetUiComponentRaycastTarget(side, false);
+                SetUiIgnoreLayout(side);
+                side.anchorMin = new Vector2(0f, 0.18f);
+                side.anchorMax = new Vector2(0f, 0.82f);
+                side.pivot = new Vector2(0f, 0.5f);
+                side.offsetMin = new Vector2(1f, 0f);
+                side.offsetMax = new Vector2(5f, 0f);
+                side.SetAsFirstSibling();
+            }
+
+            bottom.SetAsFirstSibling();
+            top.SetAsFirstSibling();
+        }
+
+        private static Color ResolveUiComponentButtonColor(UiComponentButtonKind kind)
+        {
+            switch (kind)
+            {
+                case UiComponentButtonKind.Primary:
+                    return new Color(0.835f, 0.604f, 0.208f, 0.98f);
+                case UiComponentButtonKind.Selected:
+                    return new Color(0.560f, 0.247f, 0.184f, 0.98f);
+                case UiComponentButtonKind.Danger:
+                    return new Color(0.430f, 0.142f, 0.122f, 0.96f);
+                case UiComponentButtonKind.Disabled:
+                    return new Color(0.145f, 0.125f, 0.106f, 0.70f);
+                case UiComponentButtonKind.ResourceAction:
+                case UiComponentButtonKind.Secondary:
+                default:
+                    return new Color(0.190f, 0.158f, 0.130f, 0.98f);
+            }
+        }
+
+        private static Color ResolveUiComponentButtonTextColor(UiComponentButtonKind kind)
+        {
+            return kind == UiComponentButtonKind.Primary
+                ? new Color(0.090f, 0.064f, 0.038f, 1f)
+                : kind == UiComponentButtonKind.Disabled
+                    ? MutedTextColor
+                    : TextColor;
+        }
+
+        private static void SetUiIgnoreLayout(RectTransform rect)
+        {
+            if (rect == null)
+            {
+                return;
+            }
+
+            var layout = rect.gameObject.GetComponent<LayoutElement>();
+            if (layout == null)
+            {
+                layout = rect.gameObject.AddComponent<LayoutElement>();
+            }
+
+            layout.ignoreLayout = true;
+        }
+
+        private static void SetUiComponentRaycastTarget(RectTransform rect, bool enabled)
+        {
+            if (rect == null)
+            {
+                return;
+            }
+
+            var graphics = rect.GetComponentsInChildren<Graphic>(true);
+            for (var i = 0; i < graphics.Length; i++)
+            {
+                graphics[i].raycastTarget = enabled;
+            }
+        }
+    }
+}
