@@ -158,6 +158,7 @@ namespace SuperTower.Runtime.UI
             var scroll = new GameObject(name, typeof(RectTransform), typeof(Image), typeof(ScrollRect));
             scroll.transform.SetParent(parent, false);
             var scrollRect = scroll.GetComponent<RectTransform>();
+            Stretch(scrollRect);
             SetLayout(scrollRect, -1f, -1f, 1f, 1f);
             var scrollImage = scroll.GetComponent<Image>();
             scrollImage.color = BagGridColor;
