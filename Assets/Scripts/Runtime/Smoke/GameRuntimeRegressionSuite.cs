@@ -431,7 +431,7 @@ namespace SuperTower.Runtime.Smoke
 
             foreach (var chapter in store.ChapterDefinitions)
             {
-                if (chapter == null || chapter.ChapterId == "chapter_forest_01")
+                if (chapter == null)
                 {
                     continue;
                 }

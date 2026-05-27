@@ -7969,11 +7969,11 @@ def main():
         sheets["ChapterMapNode"].append([node_id, "chapter_forest_01", node_type, name_text, desc_text, map_x, map_y, icon_id, unlock_task_id, ref_id, "true", comment])
 
     for wild_id, name_text, desc_text, level_min, level_max, slot, primary, ambient, pool_id, boss_group_id, drop_table_id, slot_name in [
-        ("wild_forest_hellhound_weapon", "TXT_WILD_FOREST_HELLHOUND_NAME", "TXT_WILD_FOREST_HELLHOUND_DESC", 1, 3, 1, "hellhound", "warbear,imp", "chapter_forest_hellhound_pool", "chapter_forest_hellhound_boss", "drop_chapter_forest_wild_weapon", "武器"),
-        ("wild_forest_warbear_chest", "TXT_WILD_FOREST_WARBEAR_NAME", "TXT_WILD_FOREST_WARBEAR_DESC", 3, 5, 2, "warbear", "hellhound,pixie", "chapter_forest_warbear_pool", "chapter_forest_warbear_boss", "drop_chapter_forest_wild_chest", "上衣"),
-        ("wild_forest_howl_pants", "TXT_WILD_FOREST_HOWL_NAME", "TXT_WILD_FOREST_HOWL_DESC", 4, 6, 3, "howl", "fairy,garuda", "chapter_forest_howl_pool", "chapter_forest_howl_boss", "drop_chapter_forest_wild_pants", "裤子"),
-        ("wild_forest_imp_shoes", "TXT_WILD_FOREST_IMP_NAME", "TXT_WILD_FOREST_IMP_DESC", 5, 7, 4, "imp", "hellhound,pixie", "chapter_forest_imp_pool", "chapter_forest_imp_boss", "drop_chapter_forest_wild_shoes", "鞋子"),
-        ("wild_forest_vagabond_hands", "TXT_WILD_FOREST_VAGABOND_NAME", "TXT_WILD_FOREST_VAGABOND_DESC", 7, 9, 5, "vagabond", "warbear,hellhound", "chapter_forest_vagabond_pool", "chapter_forest_vagabond_boss", "drop_chapter_forest_wild_hands", "手部"),
+        ("wild_forest_hellhound_weapon", "TXT_WILD_FOREST_HELLHOUND_NAME", "TXT_WILD_FOREST_HELLHOUND_DESC", 1, 1, 1, "hellhound", "warbear,imp", "chapter_forest_hellhound_pool", "chapter_forest_hellhound_boss", "drop_chapter_forest_wild_weapon", "武器"),
+        ("wild_forest_warbear_chest", "TXT_WILD_FOREST_WARBEAR_NAME", "TXT_WILD_FOREST_WARBEAR_DESC", 2, 3, 2, "warbear", "hellhound,pixie", "chapter_forest_warbear_pool", "chapter_forest_warbear_boss", "drop_chapter_forest_wild_chest", "上衣"),
+        ("wild_forest_howl_pants", "TXT_WILD_FOREST_HOWL_NAME", "TXT_WILD_FOREST_HOWL_DESC", 3, 4, 3, "howl", "fairy,garuda", "chapter_forest_howl_pool", "chapter_forest_howl_boss", "drop_chapter_forest_wild_pants", "裤子"),
+        ("wild_forest_imp_shoes", "TXT_WILD_FOREST_IMP_NAME", "TXT_WILD_FOREST_IMP_DESC", 5, 6, 4, "imp", "hellhound,pixie", "chapter_forest_imp_pool", "chapter_forest_imp_boss", "drop_chapter_forest_wild_shoes", "鞋子"),
+        ("wild_forest_vagabond_hands", "TXT_WILD_FOREST_VAGABOND_NAME", "TXT_WILD_FOREST_VAGABOND_DESC", 7, 8, 5, "vagabond", "warbear,hellhound", "chapter_forest_vagabond_pool", "chapter_forest_vagabond_boss", "drop_chapter_forest_wild_hands", "手部"),
         ("wild_forest_pixie_accessory", "TXT_WILD_FOREST_PIXIE_NAME", "TXT_WILD_FOREST_PIXIE_DESC", 8, 9, 6, "pixie,fairy", "howl,garuda", "chapter_forest_pixie_pool", "chapter_forest_pixie_boss", "drop_chapter_forest_wild_accessory", "装饰"),
     ]:
         sheets["ChapterWildNode"].append([wild_id, "chapter_forest_01", name_text, desc_text, level_min, level_max, slot, primary, ambient, f"stage_set_{wild_id}", pool_id, boss_group_id, drop_table_id, 1.0, "GREEN,BLUE", "true", f"第一章{slot_name}偏向野外点；怪物等级参考推荐等级区间"])
@@ -8014,11 +8014,11 @@ def main():
         ])
 
     for wild_id, _name_text, _desc_text, _level_min, _level_max, _slot, primary, _ambient, pool_id, _boss_group_id, _drop_table_id, slot_name, normal_enemy_count in [
-        ("wild_forest_hellhound_weapon", "TXT_WILD_FOREST_HELLHOUND_NAME", "TXT_WILD_FOREST_HELLHOUND_DESC", 1, 3, 1, "hellhound", "warbear,imp", "chapter_forest_hellhound_pool", "chapter_forest_hellhound_boss", "drop_chapter_forest_wild_weapon", "武器", 2),
-        ("wild_forest_warbear_chest", "TXT_WILD_FOREST_WARBEAR_NAME", "TXT_WILD_FOREST_WARBEAR_DESC", 3, 5, 2, "warbear", "hellhound,pixie", "chapter_forest_warbear_pool", "chapter_forest_warbear_boss", "drop_chapter_forest_wild_chest", "上衣", 3),
-        ("wild_forest_howl_pants", "TXT_WILD_FOREST_HOWL_NAME", "TXT_WILD_FOREST_HOWL_DESC", 4, 6, 3, "howl", "fairy,garuda", "chapter_forest_howl_pool", "chapter_forest_howl_boss", "drop_chapter_forest_wild_pants", "裤子", 4),
-        ("wild_forest_imp_shoes", "TXT_WILD_FOREST_IMP_NAME", "TXT_WILD_FOREST_IMP_DESC", 5, 7, 4, "imp", "hellhound,pixie", "chapter_forest_imp_pool", "chapter_forest_imp_boss", "drop_chapter_forest_wild_shoes", "鞋子", 5),
-        ("wild_forest_vagabond_hands", "TXT_WILD_FOREST_VAGABOND_NAME", "TXT_WILD_FOREST_VAGABOND_DESC", 7, 9, 5, "vagabond", "warbear,hellhound", "chapter_forest_vagabond_pool", "chapter_forest_vagabond_boss", "drop_chapter_forest_wild_hands", "手部", 5),
+        ("wild_forest_hellhound_weapon", "TXT_WILD_FOREST_HELLHOUND_NAME", "TXT_WILD_FOREST_HELLHOUND_DESC", 1, 1, 1, "hellhound", "warbear,imp", "chapter_forest_hellhound_pool", "chapter_forest_hellhound_boss", "drop_chapter_forest_wild_weapon", "武器", 2),
+        ("wild_forest_warbear_chest", "TXT_WILD_FOREST_WARBEAR_NAME", "TXT_WILD_FOREST_WARBEAR_DESC", 2, 3, 2, "warbear", "hellhound,pixie", "chapter_forest_warbear_pool", "chapter_forest_warbear_boss", "drop_chapter_forest_wild_chest", "上衣", 3),
+        ("wild_forest_howl_pants", "TXT_WILD_FOREST_HOWL_NAME", "TXT_WILD_FOREST_HOWL_DESC", 3, 4, 3, "howl", "fairy,garuda", "chapter_forest_howl_pool", "chapter_forest_howl_boss", "drop_chapter_forest_wild_pants", "裤子", 4),
+        ("wild_forest_imp_shoes", "TXT_WILD_FOREST_IMP_NAME", "TXT_WILD_FOREST_IMP_DESC", 5, 6, 4, "imp", "hellhound,pixie", "chapter_forest_imp_pool", "chapter_forest_imp_boss", "drop_chapter_forest_wild_shoes", "鞋子", 5),
+        ("wild_forest_vagabond_hands", "TXT_WILD_FOREST_VAGABOND_NAME", "TXT_WILD_FOREST_VAGABOND_DESC", 7, 8, 5, "vagabond", "warbear,hellhound", "chapter_forest_vagabond_pool", "chapter_forest_vagabond_boss", "drop_chapter_forest_wild_hands", "手部", 5),
         ("wild_forest_pixie_accessory", "TXT_WILD_FOREST_PIXIE_NAME", "TXT_WILD_FOREST_PIXIE_DESC", 8, 9, 6, "pixie,fairy", "howl,garuda", "chapter_forest_pixie_pool", "chapter_forest_pixie_boss", "drop_chapter_forest_wild_accessory", "装饰", 5),
     ]:
         family = pick_primary_wild_family(primary)
