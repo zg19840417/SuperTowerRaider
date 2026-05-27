@@ -42,7 +42,7 @@ namespace SuperTower.Runtime.UI
             var mask = CreatePanel(modalLayer, "RecruitRevealMask", new Color(0f, 0f, 0f, 0.62f));
             Stretch(mask);
 
-            var panelColor = new Color(0.145f, 0.105f, 0.066f, 0.98f);
+            var panelColor = new Color(0.114f, 0.102f, 0.090f, 0.98f);
             var panel = CreatePanel(modalLayer, "RecruitRevealPanel", panelColor);
             panel.anchorMin = new Vector2(0.03f, 0.04f);
             panel.anchorMax = new Vector2(0.97f, 0.92f);
@@ -57,7 +57,7 @@ namespace SuperTower.Runtime.UI
             layout.childControlHeight = true;
             layout.childForceExpandHeight = false;
 
-            var headerColor = new Color(0.255f, 0.155f, 0.075f, 0.96f);
+            var headerColor = new Color(0.190f, 0.158f, 0.130f, 0.96f);
             var header = CreatePanel(panel, "RecruitRevealTitleBar", headerColor);
             SetLayout(header, -1f, 84f, 1f, 0f);
             ApplyBattleCardShape(header, headerColor);
@@ -65,14 +65,14 @@ namespace SuperTower.Runtime.UI
             Stretch(title.rectTransform);
             SetOffset(title.rectTransform, 80f, 0f, -80f, 0f);
             AddTextOutline(title);
-            var close = CreateTextButton(header, "×", 58f, 58f, CardColor, CloseRecruitRevealOverlay);
+            var close = CreateTextButton(header, "×", 58f, 58f, new Color(0.190f, 0.158f, 0.130f, 0.96f), CloseRecruitRevealOverlay);
             var closeRect = close.GetComponent<RectTransform>();
             closeRect.anchorMin = new Vector2(1f, 0.5f);
             closeRect.anchorMax = new Vector2(1f, 0.5f);
             closeRect.pivot = new Vector2(1f, 0.5f);
             closeRect.anchoredPosition = new Vector2(-10f, 0f);
 
-            var gridHost = CreatePanel(panel, "RecruitRevealGridHost", new Color(0.095f, 0.068f, 0.045f, 0.52f));
+            var gridHost = CreatePanel(panel, "RecruitRevealGridHost", new Color(0.082f, 0.071f, 0.060f, 0.72f));
             SetRecruitGraphicRaycastTarget(gridHost, false);
             SetLayout(gridHost, -1f, 1380f, 1f, 0f);
             BuildRecruitRevealLadder(gridHost, result);
@@ -106,14 +106,14 @@ namespace SuperTower.Runtime.UI
             {
                 var tenDraw = recruitRevealResult != null && recruitRevealResult.DrawCount >= 10;
                 var cost = tenDraw ? runtime.Recruit.TenDrawCost : runtime.Recruit.SingleDrawCost;
-                CreateRecruitRevealActionButton(actions, (tenDraw ? "再次十连" : "再次单抽") + "\n" + cost + "钻", AccentColor, delegate { RecruitDraw(tenDraw); });
+                CreateRecruitRevealActionButton(actions, (tenDraw ? "再次十连" : "再次单抽") + "\n" + cost + "钻石", AccentColor, delegate { RecruitDraw(tenDraw); });
             }
             else
             {
                 CreateRecruitRevealActionButton(actions, "一键翻卡", AccentColor, RevealAllRecruitCards);
             }
 
-            CreateRecruitRevealActionButton(actions, "返回", CardColor, CloseRecruitRevealOverlay);
+            CreateRecruitRevealActionButton(actions, "返回", new Color(0.190f, 0.158f, 0.130f, 0.96f), CloseRecruitRevealOverlay);
         }
 
         private Button CreateRecruitRevealActionButton(RectTransform parent, string label, Color color, UnityEngine.Events.UnityAction onClick)
