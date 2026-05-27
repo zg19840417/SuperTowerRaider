@@ -155,8 +155,8 @@ namespace SuperTower.Runtime.UI
         private void AddUiButtonFrame(RectTransform rect, UiComponentButtonKind kind)
         {
             var canHighlight = kind != UiComponentButtonKind.Disabled;
-            var rustAlpha = kind == UiComponentButtonKind.Selected ? 0.96f : kind == UiComponentButtonKind.ResourceAction ? 0.78f : 0.24f;
-            var goldAlpha = canHighlight ? 0.24f : 0.08f;
+            var rustAlpha = kind == UiComponentButtonKind.Selected ? 0.96f : kind == UiComponentButtonKind.ResourceAction ? 0.92f : 0.24f;
+            var goldAlpha = kind == UiComponentButtonKind.ResourceAction ? 0.36f : canHighlight ? 0.24f : 0.08f;
 
             var top = CreatePanel(rect, "UiButtonTopLight", new Color(0.835f, 0.604f, 0.208f, goldAlpha));
             SetUiComponentRaycastTarget(top, false);
@@ -166,6 +166,15 @@ namespace SuperTower.Runtime.UI
             top.pivot = new Vector2(0.5f, 1f);
             top.offsetMin = new Vector2(0f, -4f);
             top.offsetMax = new Vector2(0f, -1f);
+
+            var rim = CreatePanel(rect, "UiButtonBronzeRim", new Color(0.545f, 0.398f, 0.212f, canHighlight ? 0.34f : 0.12f));
+            SetUiComponentRaycastTarget(rim, false);
+            SetUiIgnoreLayout(rim);
+            rim.anchorMin = new Vector2(0.04f, 0.96f);
+            rim.anchorMax = new Vector2(0.96f, 0.96f);
+            rim.pivot = new Vector2(0.5f, 1f);
+            rim.offsetMin = new Vector2(0f, -1f);
+            rim.offsetMax = new Vector2(0f, 1f);
 
             var bottom = CreatePanel(rect, "UiButtonBottomShade", new Color(0.025f, 0.020f, 0.014f, 0.32f));
             SetUiComponentRaycastTarget(bottom, false);
@@ -190,6 +199,7 @@ namespace SuperTower.Runtime.UI
             }
 
             bottom.SetAsFirstSibling();
+            rim.SetAsFirstSibling();
             top.SetAsFirstSibling();
         }
 

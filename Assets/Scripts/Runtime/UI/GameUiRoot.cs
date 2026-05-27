@@ -2204,6 +2204,12 @@ namespace SuperTower.Runtime.UI
             BuildBottomNav();
             StopFloatingFeedback();
             StopBattleActionGaugeAnimations();
+            if (activePanel != MainPanel.Tower)
+            {
+                ClearNarrativeBanner();
+                ClearTopBattleNotice();
+            }
+
             battleRoundText = null;
             battleSpeedText = null;
             battleStatsTagImage = null;
@@ -3590,6 +3596,20 @@ namespace SuperTower.Runtime.UI
             }
 
             narrativeBannerCoroutine = StartCoroutine(ShowNarrativeBannerRoutine(message, seconds));
+        }
+
+        private void ClearNarrativeBanner()
+        {
+            if (narrativeBannerCoroutine != null)
+            {
+                StopCoroutine(narrativeBannerCoroutine);
+                narrativeBannerCoroutine = null;
+            }
+
+            if (narrativeLayer != null)
+            {
+                ClearChildren(narrativeLayer);
+            }
         }
 
         private IEnumerator ShowNarrativeBannerRoutine(string message, float seconds)
