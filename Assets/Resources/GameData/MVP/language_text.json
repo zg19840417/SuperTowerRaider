@@ -72763,5 +72763,20 @@
     "Id": "TXT_UI_CODEX",
     "ZhCN": "图鉴",
     "EnUS": "Codex"
+  },
+  {
+    "Id": "TXT_UI_CHAPTER_WORLD_MAP",
+    "ZhCN": "世界地图",
+    "EnUS": "World"
+  },
+  {
+    "Id": "TXT_UI_CHAPTER_SWITCHED",
+    "ZhCN": "已抵达：{0}",
+    "EnUS": "Arrived: {0}"
+  },
+  {
+    "Id": "TXT_UI_CHAPTER_DUNGEON_PLACEHOLDER",
+    "ZhCN": "副本探索暂未开放。",
+    "EnUS": "Dungeon exploration is not open yet."
   }
 ]

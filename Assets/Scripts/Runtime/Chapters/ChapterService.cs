@@ -97,6 +97,55 @@ namespace SuperTower.Runtime.Chapters
             return chapter;
         }
 
+        public bool IsChapterUnlocked(PlayerRuntimeState state, ChapterDefinitionRecord chapter)
+        {
+            if (state == null || chapter == null || !chapter.Enabled)
+            {
+                return false;
+            }
+
+            var current = GetCurrentChapter(state);
+            if (current != null && current.SortOrder >= chapter.SortOrder)
+            {
+                return true;
+            }
+
+            if (string.IsNullOrWhiteSpace(chapter.UnlockType) || chapter.UnlockType == "Default")
+            {
+                return true;
+            }
+
+            if (!string.IsNullOrWhiteSpace(chapter.UnlockTaskId))
+            {
+                return IsTaskCompleted(state, chapter.UnlockTaskId);
+            }
+
+            if (!string.IsNullOrWhiteSpace(chapter.UnlockChapterId) && store.ChapterDefinitionById.TryGetValue(chapter.UnlockChapterId, out var requiredChapter))
+            {
+                return IsChapterCompleted(state, requiredChapter);
+            }
+
+            return false;
+        }
+
+        public ChapterActionResult SwitchChapter(PlayerRuntimeState state, string chapterId, long nowUnixSeconds)
+        {
+            EnsureChapterState(state, nowUnixSeconds);
+            if (string.IsNullOrWhiteSpace(chapterId) || !store.ChapterDefinitionById.TryGetValue(chapterId, out var chapter))
+            {
+                return ChapterActionResult.Fail("TXT_UI_CHAPTER_ACTION_UNAVAILABLE");
+            }
+
+            if (!IsChapterUnlocked(state, chapter))
+            {
+                return ChapterActionResult.Fail("TXT_UI_CHAPTER_ACTION_LOCKED");
+            }
+
+            state.CurrentChapterId = chapter.ChapterId;
+            EnsureChapterState(state, nowUnixSeconds);
+            return ChapterActionResult.Ok("TXT_UI_CHAPTER_SWITCHED", chapter.NameTextId);
+        }
+
         public ChapterActionResult VisitNode(PlayerRuntimeState state, string nodeId, long nowUnixSeconds)
         {
             EnsureChapterState(state, nowUnixSeconds);
@@ -365,6 +414,35 @@ namespace SuperTower.Runtime.Chapters
         private bool IsTaskCompleted(PlayerRuntimeState state, string taskId)
         {
             return FindTaskProgress(state, taskId)?.Status == StatusCompleted;
+        }
+
+        private bool IsChapterCompleted(PlayerRuntimeState state, ChapterDefinitionRecord chapter)
+        {
+            if (chapter == null)
+            {
+                return false;
+            }
+
+            if (!store.ChapterTasksByChapterId.TryGetValue(chapter.ChapterId, out var tasks) || tasks.Count == 0)
+            {
+                var current = GetCurrentChapter(state);
+                return current != null && current.SortOrder >= chapter.SortOrder;
+            }
+
+            foreach (var task in tasks)
+            {
+                if (task == null)
+                {
+                    continue;
+                }
+
+                if (!IsTaskCompleted(state, task.TaskId))
+                {
+                    return false;
+                }
+            }
+
+            return true;
         }
 
         private string GetTaskStatus(PlayerRuntimeState state, ChapterTaskRecord task)

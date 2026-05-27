@@ -429,6 +429,18 @@ namespace SuperTower.Runtime
             return Chapters.GetOverview(State, CurrentUnixSeconds());
         }
 
+        public bool IsChapterUnlocked(ChapterDefinitionRecord chapter)
+        {
+            EnsureState();
+            return Chapters.IsChapterUnlocked(State, chapter);
+        }
+
+        public ChapterActionResult SwitchChapter(string chapterId)
+        {
+            EnsureState();
+            return Chapters.SwitchChapter(State, chapterId, CurrentUnixSeconds());
+        }
+
         public ChapterActionResult VisitChapterNode(string nodeId)
         {
             EnsureState();
