@@ -10,6 +10,7 @@ namespace SuperTower.Runtime.UI
         private const float BagTabButtonHeight = 72f;
         private const float BagGridSlotSize = 72f;
         private const float BagItemIconSize = 56f;
+        private const int BagGridVisibleRows = 12;
         private const float BagPanelPaddingHorizontal = 16f;
         private const float BagGridPaddingHorizontal = 18f;
         private const float BagGridPaddingVertical = 18f;
@@ -91,7 +92,7 @@ namespace SuperTower.Runtime.UI
             contentLayout.childControlWidth = true;
             contentLayout.childControlHeight = true;
             contentLayout.childForceExpandWidth = true;
-            contentLayout.childForceExpandHeight = false;
+            contentLayout.childForceExpandHeight = true;
 
             if (selectedBagView == BagView.Currency)
             {
@@ -170,10 +171,13 @@ namespace SuperTower.Runtime.UI
 
             var content = CreateContainer(viewport, "Content");
             content.anchorMin = new Vector2(0f, 1f);
-            content.anchorMax = new Vector2(1f, 1f);
-            content.pivot = new Vector2(0.5f, 1f);
+            content.anchorMax = new Vector2(0f, 1f);
+            content.pivot = new Vector2(0f, 1f);
+            var contentWidth = CalculateBagGridContentWidth();
+            var contentHeight = CalculateBagGridContentHeight(BagGridVisibleRows);
             content.anchoredPosition = Vector2.zero;
-            content.sizeDelta = Vector2.zero;
+            content.sizeDelta = new Vector2(contentWidth, contentHeight);
+            SetLayout(content, contentWidth, contentHeight, 0f, 0f);
 
             var gridLayout = content.gameObject.AddComponent<GridLayoutGroup>();
             gridLayout.constraint = GridLayoutGroup.Constraint.FixedColumnCount;
@@ -195,6 +199,20 @@ namespace SuperTower.Runtime.UI
             scrollComponent.inertia = true;
             scrollComponent.decelerationRate = 0.12f;
             return content;
+        }
+
+        private static float CalculateBagGridContentWidth()
+        {
+            return BagGridPaddingHorizontal * 2f
+                + BagGridSlotSize * InscriptionBookBagColumns
+                + BagGridSlotSpacing * Mathf.Max(0, InscriptionBookBagColumns - 1);
+        }
+
+        private static float CalculateBagGridContentHeight(int rows)
+        {
+            return BagGridPaddingVertical * 2f
+                + BagGridSlotSize * Mathf.Max(1, rows)
+                + BagGridSlotSpacing * Mathf.Max(0, rows - 1);
         }
 
         private RectTransform CreateBagItemSlot(RectTransform parent, string name, bool hasItem, Color accent)
