@@ -23,6 +23,7 @@ namespace SuperTower.Runtime.Save
         public float BattlePlaybackSpeed = 1f;
         public int RecruitWishProgress;
         public string RecruitWishCharacterModelId;
+        public string CurrentChapterId = "chapter_forest_01";
         public int TutorialStep;
         public bool TutorialFullyUnlocked;
         public int NextCharacterInstanceIndex;
@@ -35,6 +36,9 @@ namespace SuperTower.Runtime.Save
         public List<CharacterBattleCarryoverState> BattleCarryovers = new List<CharacterBattleCarryoverState>();
         public List<TowerSubStageRewardState> TowerSubStageRewards = new List<TowerSubStageRewardState>();
         public List<AutoTowerProgressState> AutoTowerProgress = new List<AutoTowerProgressState>();
+        public List<ChapterTaskProgressState> ChapterTaskProgress = new List<ChapterTaskProgressState>();
+        public List<ChapterWildNodeProgressState> ChapterWildNodeProgress = new List<ChapterWildNodeProgressState>();
+        public List<ChapterDungeonProgressState> ChapterDungeonProgress = new List<ChapterDungeonProgressState>();
         public List<StackableItemState> StackableItems = new List<StackableItemState>();
         public List<TeamPresetState> TeamPresets = new List<TeamPresetState>();
         public EventListState EventList = new EventListState();

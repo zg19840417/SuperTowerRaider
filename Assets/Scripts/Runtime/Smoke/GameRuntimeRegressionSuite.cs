@@ -28,6 +28,7 @@ namespace SuperTower.Runtime.Smoke
             RunCase(result, "Deploy failure keeps state", TestDeployFailureKeepsState);
             RunCase(result, "Persistent instance indexes", TestPersistentInstanceIndexes);
             RunCase(result, "Load game resets current tower substage", TestLoadGameResetsCurrentTowerSubStage);
+            RunCase(result, "Chapter progress persists", TestChapterProgressPersists);
             RunCase(result, "Monster battle chain runs", TestMonsterBattle);
             RunCase(result, "Early monster count ramp", TestEarlyMonsterCountRamp);
             RunCase(result, "New account first three tower stages", TestNewAccountFirstThreeTowerStages);
@@ -228,6 +229,41 @@ namespace SuperTower.Runtime.Smoke
 
                 var next = loadedRuntime.CreateMonsterBattle();
                 Require(next.Setup != null && next.Setup.SubStageIndex == 1, "重新进入游戏后创建战斗应为本层第1小关");
+            }
+            finally
+            {
+                if (Directory.Exists(directory))
+                {
+                    Directory.Delete(directory, true);
+                }
+            }
+        }
+
+        private void TestChapterProgressPersists()
+        {
+            var directory = Path.Combine(Path.GetTempPath(), "supertower_regression_" + Guid.NewGuid().ToString("N"));
+            var saveService = new SaveService(directory, "save.json");
+            try
+            {
+                var runtime = CreateRuntime(saveService);
+                runtime.StartNewGame();
+                runtime.VisitChapterNode("node_forest_village");
+                var wildResult = runtime.CompleteChapterWildNode("wild_forest_hellhound_weapon");
+                Require(wildResult != null && wildResult.Success, "章节野外首领目标应能完成");
+
+                var save = runtime.SaveGame();
+                Require(save.Success, "章节进度保存应成功");
+
+                var loadedRuntime = CreateRuntime(saveService);
+                var load = loadedRuntime.LoadGame();
+                Require(load.Success, "章节进度读取应成功");
+                Require(loadedRuntime.State.CurrentChapterId == "chapter_forest_01", "读档后当前章节应保留");
+                RequireSingleActiveChapterTask(loadedRuntime, "task_forest_warbear");
+                RequireCompletedChapterTask(loadedRuntime, "task_forest_report");
+                RequireCompletedChapterTask(loadedRuntime, "task_forest_hellhound");
+
+                var wildProgress = loadedRuntime.State.ChapterWildNodeProgress.Find(item => item.WildNodeId == "wild_forest_hellhound_weapon");
+                Require(wildProgress != null && wildProgress.ClearedBossCount == 1, "读档后章节野外首领完成次数应保留");
             }
             finally
             {
