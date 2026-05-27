@@ -95,7 +95,7 @@ namespace SuperTower.Runtime.UI
             contentLayout.childControlWidth = true;
             contentLayout.childControlHeight = true;
             contentLayout.childForceExpandWidth = true;
-            contentLayout.childForceExpandHeight = true;
+            contentLayout.childForceExpandHeight = false;
 
             BuildBagSummary(content);
 
