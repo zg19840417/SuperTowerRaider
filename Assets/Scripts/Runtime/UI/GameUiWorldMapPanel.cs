@@ -711,9 +711,13 @@ namespace SuperTower.Runtime.UI
                 out var actions);
 
             BuildChapterWildScenePreview(scene, wildNode);
-            BuildChapterLocationInfoLine(actions, string.Format(Tr("TXT_UI_CHAPTER_RECOMMENDED_LEVEL"), wildNode.RecommendedLevelMin, wildNode.RecommendedLevelMax), "battle");
-            BuildChapterLocationInfoLine(actions, string.Format(Tr("TXT_UI_CHAPTER_TARGET_SLOT"), FormatChapterEquipmentSlot(wildNode.TargetEquipmentSlot)), "nav_bag");
-            BuildChapterWildDropPreview(actions, wildNode);
+            BuildChapterLocationInfoGrid(actions, new[]
+            {
+                new ChapterLocationInfoItem("battle", string.Format(Tr("TXT_UI_CHAPTER_RECOMMENDED_LEVEL"), wildNode.RecommendedLevelMin, wildNode.RecommendedLevelMax)),
+                new ChapterLocationInfoItem("nav_bag", string.Format(Tr("TXT_UI_CHAPTER_TARGET_SLOT"), FormatChapterEquipmentSlot(wildNode.TargetEquipmentSlot))),
+                new ChapterLocationInfoItem("bag", Tr("TXT_UI_CHAPTER_POSSIBLE_DROPS")),
+                new ChapterLocationInfoItem("quality_r", Tr("TXT_UI_CHAPTER_DROP_RANDOM_GEAR")),
+            });
             BuildChapterLocationButtonRow(actions, Tr("TXT_UI_CHAPTER_START_WILD"), "battle", delegate
             {
                 HideDetailModal();
@@ -1123,39 +1127,119 @@ namespace SuperTower.Runtime.UI
             actionLayout.spacing = 10f;
             actionLayout.childControlWidth = true;
             actionLayout.childControlHeight = false;
+            actionLayout.childForceExpandWidth = true;
+            actionLayout.childForceExpandHeight = false;
             return panel;
         }
 
         private void BuildChapterLocationInfoLine(RectTransform parent, string text, string iconKey)
         {
             var row = CreateContainer(parent, "ChapterLocationInfoLine");
-            SetLayout(row, -1f, 38f, 1f, 0f);
+            SetLayout(row, -1f, 52f, 1f, 0f);
             var layout = row.gameObject.AddComponent<HorizontalLayoutGroup>();
-            layout.spacing = 8f;
+            layout.padding = new RectOffset(10, 10, 6, 6);
+            layout.spacing = 10f;
             layout.childAlignment = TextAnchor.MiddleLeft;
             layout.childControlWidth = false;
             layout.childControlHeight = true;
-            AddIconImage(row, iconKey, 32f);
+            layout.childForceExpandWidth = false;
+            layout.childForceExpandHeight = false;
+            AddIconImage(row, ResolveSafeChapterLocationIconKey(iconKey), 32f);
             var label = AddCompactText(row, text, 25, FontStyle.Bold, TextColor, TextAnchor.MiddleLeft);
-            SetLayout(label.rectTransform, -1f, 36f, 1f, 0f);
+            SetLayout(label.rectTransform, -1f, 44f, 1f, 0f);
+            label.horizontalOverflow = HorizontalWrapMode.Wrap;
+            label.verticalOverflow = VerticalWrapMode.Truncate;
+            AddTextOutline(label);
+        }
+
+        private void BuildChapterLocationInfoGrid(RectTransform parent, ChapterLocationInfoItem[] items)
+        {
+            if (parent == null || items == null || items.Length == 0)
+            {
+                return;
+            }
+
+            var grid = CreateContainer(parent, "ChapterLocationInfoGrid");
+            SetLayout(grid, -1f, 150f, 1f, 0f);
+            var layout = grid.gameObject.AddComponent<GridLayoutGroup>();
+            layout.padding = new RectOffset(0, 0, 0, 0);
+            layout.spacing = new Vector2(10f, 10f);
+            layout.constraint = GridLayoutGroup.Constraint.FixedColumnCount;
+            layout.constraintCount = 2;
+            layout.cellSize = new Vector2(314f, 68f);
+
+            foreach (var item in items)
+            {
+                BuildChapterLocationInfoTile(grid, item);
+            }
+        }
+
+        private void BuildChapterLocationInfoTile(RectTransform parent, ChapterLocationInfoItem item)
+        {
+            var tile = CreatePanel(parent, "ChapterLocationInfoTile", new Color(0.12f, 0.075f, 0.038f, 0.82f));
+            ApplyBattleCardShape(tile, new Color(0.12f, 0.075f, 0.038f, 0.82f));
+            var layout = tile.gameObject.AddComponent<HorizontalLayoutGroup>();
+            layout.padding = new RectOffset(10, 10, 7, 7);
+            layout.spacing = 10f;
+            layout.childAlignment = TextAnchor.MiddleLeft;
+            layout.childControlWidth = false;
+            layout.childControlHeight = true;
+            layout.childForceExpandWidth = false;
+            layout.childForceExpandHeight = false;
+
+            AddIconImage(tile, ResolveSafeChapterLocationIconKey(item.IconKey), 40f);
+            var label = AddCompactText(tile, item.Text, 21, FontStyle.Bold, TextColor, TextAnchor.MiddleLeft);
+            SetLayout(label.rectTransform, -1f, 54f, 1f, 0f);
+            label.horizontalOverflow = HorizontalWrapMode.Wrap;
+            label.verticalOverflow = VerticalWrapMode.Truncate;
+            label.resizeTextForBestFit = true;
+            label.resizeTextMinSize = 17;
+            label.resizeTextMaxSize = 21;
+            label.lineSpacing = 1.18f;
             AddTextOutline(label);
         }
 
         private void BuildChapterLocationButtonRow(RectTransform parent, string label, string iconKey, UnityEngine.Events.UnityAction action)
         {
             var row = CreateContainer(parent, "ChapterLocationButtonRow");
-            SetLayout(row, -1f, 66f, 1f, 0f);
-            var layout = row.gameObject.AddComponent<HorizontalLayoutGroup>();
-            layout.spacing = 10f;
-            layout.childControlWidth = true;
-            layout.childControlHeight = true;
-            layout.childForceExpandWidth = true;
+            SetLayout(row, -1f, 74f, 1f, 0f);
 
-            var iconBox = CreatePanel(row, "LocationActionIcon", new Color(0.16f, 0.10f, 0.05f, 0.80f));
-            SetLayout(iconBox, 58f, 60f, 0f, 0f);
-            ApplyBattleCardShape(iconBox, new Color(0.16f, 0.10f, 0.05f, 0.80f));
-            AddIconImage(iconBox, iconKey, 42f);
-            CreateCompactTextButton(row, label, -1f, 60f, AccentColor, action);
+            var button = CreateCompactTextButton(row, label, -1f, 68f, AccentColor, action);
+            var buttonRect = button.GetComponent<RectTransform>();
+            Stretch(buttonRect);
+            buttonRect.sizeDelta = Vector2.zero;
+
+            var icon = AddIconImage(buttonRect, ResolveSafeChapterLocationIconKey(iconKey), 36f);
+            if (icon != null)
+            {
+                icon.rectTransform.anchorMin = new Vector2(0.045f, 0.5f);
+                icon.rectTransform.anchorMax = new Vector2(0.045f, 0.5f);
+                icon.rectTransform.pivot = new Vector2(0.5f, 0.5f);
+                icon.rectTransform.anchoredPosition = Vector2.zero;
+                icon.transform.SetAsFirstSibling();
+            }
+        }
+
+        private string ResolveSafeChapterLocationIconKey(string iconKey)
+        {
+            if (!string.IsNullOrWhiteSpace(iconKey) && icons.ContainsKey(iconKey))
+            {
+                return iconKey;
+            }
+
+            return "bag";
+        }
+
+        private struct ChapterLocationInfoItem
+        {
+            public string IconKey;
+            public string Text;
+
+            public ChapterLocationInfoItem(string iconKey, string text)
+            {
+                IconKey = iconKey;
+                Text = text;
+            }
         }
 
         private string FormatChapterEquipmentSlot(int slot)
