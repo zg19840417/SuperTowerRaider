@@ -232,7 +232,7 @@ def validate_all(data):
         "ChapterTask": ["TaskId"],
         "ChapterMapNode": ["NodeId"],
         "ChapterWildNode": ["WildNodeId"],
-        "ChapterWildEnemyPool": ["PoolId", "CharacterModelId"],
+        "ChapterWildEnemyPool": ["PoolId", "PoolRole", "CharacterModelId"],
         "ChapterDungeon": ["DungeonId"],
         "ChapterDungeonEvent": ["EventId"],
         "AutoTowerDefinition": ["Id"],
@@ -627,11 +627,11 @@ def validate_all(data):
                 if not is_monster:
                     errors.append(f"{sheet} row {row['_Row']} MonsterFill must use monster-only character")
             elif pool_role == "FamilyElite":
-                if is_monster or element != "Light":
-                    errors.append(f"{sheet} row {row['_Row']} FamilyElite must use non-monster Light family character")
+                if is_monster or element not in {"Light", "Dark"}:
+                    errors.append(f"{sheet} row {row['_Row']} FamilyElite must use non-monster Light/Dark family character")
             elif pool_role == "FamilyBoss":
-                if is_monster or element != "Dark":
-                    errors.append(f"{sheet} row {row['_Row']} FamilyBoss must use non-monster Dark family character")
+                if is_monster or element not in {"Light", "Dark"}:
+                    errors.append(f"{sheet} row {row['_Row']} FamilyBoss must use non-monster Light/Dark family character")
 
     for row in data["ChapterDungeon"]:
         sheet = "ChapterDungeon"

@@ -8030,26 +8030,27 @@ def main():
                 4,
                 f"第一章{slot_name}野外点：专属怪补位候选；普通战斗至少出现1只",
             )
-        append_chapter_wild_pool_row(
-            pool_id,
-            character_by_family_element[(family, "Light")],
-            family,
-            "FamilyElite",
-            100,
-            1,
-            1,
-            f"第一章{slot_name}野外点：精英固定使用家族光属性角色",
-        )
-        append_chapter_wild_pool_row(
-            pool_id,
-            character_by_family_element[(family, "Dark")],
-            family,
-            "FamilyBoss",
-            100,
-            1,
-            1,
-            f"第一章{slot_name}野外点：首领固定使用家族暗属性角色",
-        )
+        for element in ("Light", "Dark"):
+            append_chapter_wild_pool_row(
+                pool_id,
+                character_by_family_element[(family, element)],
+                family,
+                "FamilyElite",
+                100,
+                1,
+                1,
+                f"第一章{slot_name}野外点：精英使用家族光暗属性角色",
+            )
+            append_chapter_wild_pool_row(
+                pool_id,
+                character_by_family_element[(family, element)],
+                family,
+                "FamilyBoss",
+                100,
+                1,
+                1,
+                f"第一章{slot_name}野外点：首领使用家族光暗属性角色",
+            )
 
     for character in monster_fillers[:6]:
         append_chapter_wild_pool_row(

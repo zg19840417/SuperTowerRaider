@@ -386,7 +386,7 @@ namespace SuperTower.Runtime.Smoke
             Require(second.Setup != null && second.Setup.SubStageIndex == 2, "章节野外第2场应创建第2小关");
             Require(second.Setup.EncounterType == TowerStageRoute.EncounterBoss, "恶犬荒野第2小关应进入首领关");
             Require(second.Setup.Enemies != null && second.Setup.Enemies.Count > 0 && second.Setup.Enemies[0].EnemyType == "首领", "章节野外最终小关应生成首领单位");
-            Require(second.Setup.Enemies[0].ModelId.Contains("_hellhound") && second.Setup.Enemies[0].Element == "Dark", "章节野外首领应使用本家族暗属性角色");
+            Require(second.Setup.Enemies[0].ModelId.Contains("_hellhound") && (second.Setup.Enemies[0].Element == "Light" || second.Setup.Enemies[0].Element == "Dark"), "章节野外首领应使用本家族光暗属性角色");
             Require(second.Battle != null && second.Battle.Logs.Count > 0, "章节野外第2小关应生成可播放的战斗日志");
         }
 
