@@ -378,7 +378,7 @@ namespace SuperTower.Runtime.Smoke
             var first = runtime.CreateChapterWildBattle(wildNodeId, 0);
             Require(first.Setup != null && first.Setup.SubStageIndex == 1, "章节野外第1场应创建第1小关");
             Require(first.Setup.EncounterType == TowerStageRoute.EncounterMonster, "章节野外第1小关应为小怪战");
-            Require(first.Setup.Enemies != null && first.Setup.Enemies.Count == 4, "章节野外普通战应生成4个敌方单位");
+            Require(first.Setup.Enemies != null && first.Setup.Enemies.Count == 2, "恶犬荒野普通战应生成2个敌方单位");
             RequireChapterWildFamilyPoolShape(first.Setup.Enemies, "hellhound");
             Require(first.Battle != null && first.Battle.Logs.Count > 0, "章节野外第1小关应生成可播放的战斗日志");
 

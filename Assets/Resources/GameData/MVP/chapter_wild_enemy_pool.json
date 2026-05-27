@@ -8,7 +8,7 @@
     "MinLevel": 1,
     "MaxLevel": 9,
     "MinCount": 1,
-    "MaxCount": 4,
+    "MaxCount": 2,
     "RowPreference": "Back"
   },
   {
@@ -20,7 +20,7 @@
     "MinLevel": 1,
     "MaxLevel": 9,
     "MinCount": 1,
-    "MaxCount": 4,
+    "MaxCount": 2,
     "RowPreference": "Back"
   },
   {
@@ -32,7 +32,7 @@
     "MinLevel": 1,
     "MaxLevel": 9,
     "MinCount": 1,
-    "MaxCount": 4,
+    "MaxCount": 2,
     "RowPreference": "Back"
   },
   {
@@ -44,7 +44,7 @@
     "MinLevel": 1,
     "MaxLevel": 9,
     "MinCount": 1,
-    "MaxCount": 4,
+    "MaxCount": 2,
     "RowPreference": "Back"
   },
   {
@@ -56,7 +56,7 @@
     "MinLevel": 1,
     "MaxLevel": 9,
     "MinCount": 1,
-    "MaxCount": 4,
+    "MaxCount": 2,
     "RowPreference": "Front"
   },
   {
@@ -68,7 +68,7 @@
     "MinLevel": 1,
     "MaxLevel": 9,
     "MinCount": 1,
-    "MaxCount": 4,
+    "MaxCount": 2,
     "RowPreference": "Front"
   },
   {
@@ -80,7 +80,7 @@
     "MinLevel": 1,
     "MaxLevel": 9,
     "MinCount": 1,
-    "MaxCount": 4,
+    "MaxCount": 2,
     "RowPreference": "Front"
   },
   {
@@ -92,7 +92,7 @@
     "MinLevel": 1,
     "MaxLevel": 9,
     "MinCount": 1,
-    "MaxCount": 4,
+    "MaxCount": 2,
     "RowPreference": "Front"
   },
   {
@@ -104,7 +104,7 @@
     "MinLevel": 1,
     "MaxLevel": 9,
     "MinCount": 1,
-    "MaxCount": 4,
+    "MaxCount": 2,
     "RowPreference": "Front"
   },
   {
@@ -164,7 +164,7 @@
     "MinLevel": 1,
     "MaxLevel": 9,
     "MinCount": 1,
-    "MaxCount": 4,
+    "MaxCount": 3,
     "RowPreference": "Front"
   },
   {
@@ -176,7 +176,7 @@
     "MinLevel": 1,
     "MaxLevel": 9,
     "MinCount": 1,
-    "MaxCount": 4,
+    "MaxCount": 3,
     "RowPreference": "Front"
   },
   {
@@ -188,7 +188,7 @@
     "MinLevel": 1,
     "MaxLevel": 9,
     "MinCount": 1,
-    "MaxCount": 4,
+    "MaxCount": 3,
     "RowPreference": "Front"
   },
   {
@@ -200,7 +200,7 @@
     "MinLevel": 1,
     "MaxLevel": 9,
     "MinCount": 1,
-    "MaxCount": 4,
+    "MaxCount": 3,
     "RowPreference": "Back"
   },
   {
@@ -212,7 +212,7 @@
     "MinLevel": 1,
     "MaxLevel": 9,
     "MinCount": 1,
-    "MaxCount": 4,
+    "MaxCount": 3,
     "RowPreference": "Front"
   },
   {
@@ -224,7 +224,7 @@
     "MinLevel": 1,
     "MaxLevel": 9,
     "MinCount": 1,
-    "MaxCount": 4,
+    "MaxCount": 3,
     "RowPreference": "Front"
   },
   {
@@ -236,7 +236,7 @@
     "MinLevel": 1,
     "MaxLevel": 9,
     "MinCount": 1,
-    "MaxCount": 4,
+    "MaxCount": 3,
     "RowPreference": "Front"
   },
   {
@@ -248,7 +248,7 @@
     "MinLevel": 1,
     "MaxLevel": 9,
     "MinCount": 1,
-    "MaxCount": 4,
+    "MaxCount": 3,
     "RowPreference": "Front"
   },
   {
@@ -260,7 +260,7 @@
     "MinLevel": 1,
     "MaxLevel": 9,
     "MinCount": 1,
-    "MaxCount": 4,
+    "MaxCount": 3,
     "RowPreference": "Front"
   },
   {
@@ -476,7 +476,7 @@
     "MinLevel": 1,
     "MaxLevel": 9,
     "MinCount": 1,
-    "MaxCount": 4,
+    "MaxCount": 5,
     "RowPreference": "Back"
   },
   {
@@ -488,7 +488,7 @@
     "MinLevel": 1,
     "MaxLevel": 9,
     "MinCount": 1,
-    "MaxCount": 4,
+    "MaxCount": 5,
     "RowPreference": "Back"
   },
   {
@@ -500,7 +500,7 @@
     "MinLevel": 1,
     "MaxLevel": 9,
     "MinCount": 1,
-    "MaxCount": 4,
+    "MaxCount": 5,
     "RowPreference": "Back"
   },
   {
@@ -512,7 +512,7 @@
     "MinLevel": 1,
     "MaxLevel": 9,
     "MinCount": 1,
-    "MaxCount": 4,
+    "MaxCount": 5,
     "RowPreference": "Back"
   },
   {
@@ -524,7 +524,7 @@
     "MinLevel": 1,
     "MaxLevel": 9,
     "MinCount": 1,
-    "MaxCount": 4,
+    "MaxCount": 5,
     "RowPreference": "Front"
   },
   {
@@ -536,7 +536,7 @@
     "MinLevel": 1,
     "MaxLevel": 9,
     "MinCount": 1,
-    "MaxCount": 4,
+    "MaxCount": 5,
     "RowPreference": "Front"
   },
   {
@@ -548,7 +548,7 @@
     "MinLevel": 1,
     "MaxLevel": 9,
     "MinCount": 1,
-    "MaxCount": 4,
+    "MaxCount": 5,
     "RowPreference": "Front"
   },
   {
@@ -560,7 +560,7 @@
     "MinLevel": 1,
     "MaxLevel": 9,
     "MinCount": 1,
-    "MaxCount": 4,
+    "MaxCount": 5,
     "RowPreference": "Front"
   },
   {
@@ -572,7 +572,7 @@
     "MinLevel": 1,
     "MaxLevel": 9,
     "MinCount": 1,
-    "MaxCount": 4,
+    "MaxCount": 5,
     "RowPreference": "Front"
   },
   {
@@ -632,7 +632,7 @@
     "MinLevel": 1,
     "MaxLevel": 9,
     "MinCount": 1,
-    "MaxCount": 4,
+    "MaxCount": 5,
     "RowPreference": "Front"
   },
   {
@@ -644,7 +644,7 @@
     "MinLevel": 1,
     "MaxLevel": 9,
     "MinCount": 1,
-    "MaxCount": 4,
+    "MaxCount": 5,
     "RowPreference": "Front"
   },
   {
@@ -656,7 +656,7 @@
     "MinLevel": 1,
     "MaxLevel": 9,
     "MinCount": 1,
-    "MaxCount": 4,
+    "MaxCount": 5,
     "RowPreference": "Front"
   },
   {
@@ -668,7 +668,7 @@
     "MinLevel": 1,
     "MaxLevel": 9,
     "MinCount": 1,
-    "MaxCount": 4,
+    "MaxCount": 5,
     "RowPreference": "Back"
   },
   {
@@ -680,7 +680,7 @@
     "MinLevel": 1,
     "MaxLevel": 9,
     "MinCount": 1,
-    "MaxCount": 4,
+    "MaxCount": 5,
     "RowPreference": "Front"
   },
   {
@@ -692,7 +692,7 @@
     "MinLevel": 1,
     "MaxLevel": 9,
     "MinCount": 1,
-    "MaxCount": 4,
+    "MaxCount": 5,
     "RowPreference": "Front"
   },
   {
@@ -704,7 +704,7 @@
     "MinLevel": 1,
     "MaxLevel": 9,
     "MinCount": 1,
-    "MaxCount": 4,
+    "MaxCount": 5,
     "RowPreference": "Front"
   },
   {
@@ -716,7 +716,7 @@
     "MinLevel": 1,
     "MaxLevel": 9,
     "MinCount": 1,
-    "MaxCount": 4,
+    "MaxCount": 5,
     "RowPreference": "Front"
   },
   {
@@ -728,7 +728,7 @@
     "MinLevel": 1,
     "MaxLevel": 9,
     "MinCount": 1,
-    "MaxCount": 4,
+    "MaxCount": 5,
     "RowPreference": "Front"
   },
   {
@@ -788,7 +788,7 @@
     "MinLevel": 1,
     "MaxLevel": 9,
     "MinCount": 1,
-    "MaxCount": 4,
+    "MaxCount": 5,
     "RowPreference": "Back"
   },
   {
@@ -800,7 +800,7 @@
     "MinLevel": 1,
     "MaxLevel": 9,
     "MinCount": 1,
-    "MaxCount": 4,
+    "MaxCount": 5,
     "RowPreference": "Back"
   },
   {
@@ -812,7 +812,7 @@
     "MinLevel": 1,
     "MaxLevel": 9,
     "MinCount": 1,
-    "MaxCount": 4,
+    "MaxCount": 5,
     "RowPreference": "Back"
   },
   {
@@ -824,7 +824,7 @@
     "MinLevel": 1,
     "MaxLevel": 9,
     "MinCount": 1,
-    "MaxCount": 4,
+    "MaxCount": 5,
     "RowPreference": "Back"
   },
   {
@@ -836,7 +836,7 @@
     "MinLevel": 1,
     "MaxLevel": 9,
     "MinCount": 1,
-    "MaxCount": 4,
+    "MaxCount": 5,
     "RowPreference": "Front"
   },
   {
@@ -848,7 +848,7 @@
     "MinLevel": 1,
     "MaxLevel": 9,
     "MinCount": 1,
-    "MaxCount": 4,
+    "MaxCount": 5,
     "RowPreference": "Front"
   },
   {
@@ -860,7 +860,7 @@
     "MinLevel": 1,
     "MaxLevel": 9,
     "MinCount": 1,
-    "MaxCount": 4,
+    "MaxCount": 5,
     "RowPreference": "Front"
   },
   {
@@ -872,7 +872,7 @@
     "MinLevel": 1,
     "MaxLevel": 9,
     "MinCount": 1,
-    "MaxCount": 4,
+    "MaxCount": 5,
     "RowPreference": "Front"
   },
   {
@@ -884,7 +884,7 @@
     "MinLevel": 1,
     "MaxLevel": 9,
     "MinCount": 1,
-    "MaxCount": 4,
+    "MaxCount": 5,
     "RowPreference": "Front"
   },
   {
@@ -944,7 +944,7 @@
     "MinLevel": 1,
     "MaxLevel": 9,
     "MinCount": 1,
-    "MaxCount": 4,
+    "MaxCount": 5,
     "RowPreference": "Back"
   },
   {
@@ -956,7 +956,7 @@
     "MinLevel": 1,
     "MaxLevel": 9,
     "MinCount": 1,
-    "MaxCount": 4,
+    "MaxCount": 5,
     "RowPreference": "Front"
   },
   {
@@ -968,7 +968,7 @@
     "MinLevel": 1,
     "MaxLevel": 9,
     "MinCount": 1,
-    "MaxCount": 4,
+    "MaxCount": 5,
     "RowPreference": "Front"
   },
   {
@@ -980,7 +980,7 @@
     "MinLevel": 1,
     "MaxLevel": 9,
     "MinCount": 1,
-    "MaxCount": 4,
+    "MaxCount": 5,
     "RowPreference": "Front"
   },
   {
@@ -992,7 +992,7 @@
     "MinLevel": 1,
     "MaxLevel": 9,
     "MinCount": 1,
-    "MaxCount": 4,
+    "MaxCount": 5,
     "RowPreference": "Front"
   },
   {
@@ -1004,7 +1004,7 @@
     "MinLevel": 1,
     "MaxLevel": 9,
     "MinCount": 1,
-    "MaxCount": 4,
+    "MaxCount": 5,
     "RowPreference": "Front"
   }
 ]
