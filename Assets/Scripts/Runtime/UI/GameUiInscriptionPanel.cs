@@ -118,7 +118,7 @@ namespace SuperTower.Runtime.UI
 
             var hasActions = actions != null && actions.Count > 0;
             var displayQualityId = GetInscriptionDisplayQualityId(inscription);
-            var panel = CreatePanel(modalLayer, namePrefix + "Panel", PanelColor);
+            var panel = CreateUiModalPanel(modalLayer, namePrefix + "Panel");
             panel.anchorMin = new Vector2(0.5f, 0.5f);
             panel.anchorMax = new Vector2(0.5f, 0.5f);
             panel.pivot = new Vector2(0.5f, 0.5f);
@@ -364,7 +364,7 @@ namespace SuperTower.Runtime.UI
             Stretch(mask);
             AddCardButton(mask, delegate { ShowBagInscriptionDetailForSlot(character, slotIndex, inscription, replacing); });
 
-            var panel = CreatePanel(modalLayer, "InscriptionOverwriteConfirmPanel", PanelColor);
+            var panel = CreateUiModalPanel(modalLayer, "InscriptionOverwriteConfirmPanel");
             panel.anchorMin = new Vector2(0.5f, 0.5f);
             panel.anchorMax = new Vector2(0.5f, 0.5f);
             panel.pivot = new Vector2(0.5f, 0.5f);

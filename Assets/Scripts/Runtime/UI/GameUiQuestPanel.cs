@@ -13,8 +13,7 @@ namespace SuperTower.Runtime.UI
                 return;
             }
 
-            var card = CreatePanel(parent, "AdventureDiaryCurrentGoal", EmptyCardColor);
-            ApplyBattleCardShape(card, EmptyCardColor);
+            var card = CreateUiSurfacePanel(parent, "AdventureDiaryCurrentGoal", CardColor);
             SetLayout(card, -1f, 190f, 1f, 0f);
             var layout = card.gameObject.AddComponent<VerticalLayoutGroup>();
             layout.padding = new RectOffset(22, 22, 18, 18);

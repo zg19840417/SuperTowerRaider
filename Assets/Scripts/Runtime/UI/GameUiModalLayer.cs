@@ -21,7 +21,7 @@ namespace SuperTower.Runtime.UI
             maskButton.targetGraphic = mask.GetComponent<Image>();
             maskButton.onClick.AddListener(HideDetailModal);
 
-            var panel = CreatePanel(modalLayer, "DetailPanel", PanelColor);
+            var panel = CreateUiModalPanel(modalLayer, "DetailPanel");
             panel.anchorMin = new Vector2(0.08f, 0.22f);
             panel.anchorMax = new Vector2(0.92f, 0.78f);
             panel.offsetMin = Vector2.zero;
@@ -44,7 +44,7 @@ namespace SuperTower.Runtime.UI
             AddIconImage(header, iconKey, 58f);
             var titleText = AddText(header, title, 34, FontStyle.Bold, TextColor, TextAnchor.MiddleLeft);
             SetLayout(titleText.rectTransform, -1f, 68f, 1f, 0f);
-            CreateTextButton(header, "×", 58f, 58f, AccentColor, HideDetailModal);
+            CreateTextButton(header, "×", 58f, 58f, CardColor, HideDetailModal);
 
             foreach (var line in lines)
             {
@@ -68,7 +68,7 @@ namespace SuperTower.Runtime.UI
             maskButton.targetGraphic = mask.GetComponent<Image>();
             maskButton.onClick.AddListener(HideDetailModal);
 
-            var panel = CreatePanel(modalLayer, "SimpleModalPanel", PanelColor);
+            var panel = CreateUiModalPanel(modalLayer, "SimpleModalPanel");
             panel.anchorMin = new Vector2(0.07f, 0.18f);
             panel.anchorMax = new Vector2(0.93f, 0.82f);
             panel.offsetMin = Vector2.zero;
@@ -89,7 +89,7 @@ namespace SuperTower.Runtime.UI
             headerLayout.childForceExpandWidth = false;
             var titleText = AddText(header, title, 34, FontStyle.Bold, TextColor, TextAnchor.MiddleLeft);
             SetLayout(titleText.rectTransform, -1f, 60f, 1f, 0f);
-            CreateTextButton(header, "×", 58f, 58f, AccentColor, HideDetailModal);
+            CreateTextButton(header, "×", 58f, 58f, CardColor, HideDetailModal);
 
             var bodyText = AddText(panel, body, 25, FontStyle.Bold, TextColor, TextAnchor.UpperLeft);
             bodyText.raycastTarget = false;

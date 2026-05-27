@@ -95,12 +95,11 @@ namespace SuperTower.Runtime.UI
 
         private void BuildChapterWorldMapHeader(RectTransform parent, ChapterOverview overview)
         {
-            var header = CreatePanel(parent, "ChapterWorldMapHeader", new Color(0.12f, 0.075f, 0.038f, 0.78f));
+            var header = CreateUiSurfacePanel(parent, "ChapterWorldMapHeader", new Color(0.12f, 0.075f, 0.038f, 0.78f));
             header.anchorMin = new Vector2(0.03f, 0.88f);
             header.anchorMax = new Vector2(0.35f, 0.97f);
             header.offsetMin = Vector2.zero;
             header.offsetMax = Vector2.zero;
-            ApplyBattleCardShape(header, new Color(0.12f, 0.075f, 0.038f, 0.78f));
 
             var layout = header.gameObject.AddComponent<HorizontalLayoutGroup>();
             layout.padding = new RectOffset(14, 14, 5, 5);
@@ -139,12 +138,11 @@ namespace SuperTower.Runtime.UI
 
         private void BuildChapterWorldOverviewHeader(RectTransform parent)
         {
-            var header = CreatePanel(parent, "ChapterWorldOverviewHeader", new Color(0.12f, 0.075f, 0.038f, 0.80f));
+            var header = CreateUiSurfacePanel(parent, "ChapterWorldOverviewHeader", new Color(0.12f, 0.075f, 0.038f, 0.80f));
             header.anchorMin = new Vector2(0.03f, 0.88f);
             header.anchorMax = new Vector2(0.34f, 0.97f);
             header.offsetMin = Vector2.zero;
             header.offsetMax = Vector2.zero;
-            ApplyBattleCardShape(header, new Color(0.12f, 0.075f, 0.038f, 0.80f));
 
             var title = AddCompactText(header, Tr("TXT_UI_CHAPTER_WORLD_MAP"), 30, FontStyle.Bold, TextColor, TextAnchor.MiddleLeft);
             title.rectTransform.anchorMin = new Vector2(0.08f, 0.12f);
@@ -168,12 +166,11 @@ namespace SuperTower.Runtime.UI
             root.anchoredPosition = Vector2.zero;
 
             var nodeColor = unlocked ? new Color(0.34f, 0.22f, 0.10f, 0.82f) : new Color(0.30f, 0.30f, 0.26f, 0.50f);
-            var body = CreatePanel(root, "Body", nodeColor);
+            var body = CreateUiInfoBadge(root, "Body", nodeColor);
             body.anchorMin = new Vector2(0.07f, 0.16f);
             body.anchorMax = new Vector2(0.93f, 0.82f);
             body.offsetMin = Vector2.zero;
             body.offsetMax = Vector2.zero;
-            ApplyBattleCardShape(body, nodeColor);
             body.GetComponent<Image>().raycastTarget = false;
 
             var title = AddCompactText(root, runtime.Language.Get(chapter.NameTextId), 22, FontStyle.Bold, TextColor, TextAnchor.MiddleCenter);
@@ -261,12 +258,11 @@ namespace SuperTower.Runtime.UI
                 return;
             }
 
-            var panel = CreatePanel(parent, "ChapterWorldMapTaskPanel", new Color(0.11f, 0.070f, 0.035f, 0.76f));
+            var panel = CreateUiSurfacePanel(parent, "ChapterWorldMapTaskPanel", new Color(0.11f, 0.070f, 0.035f, 0.76f));
             panel.anchorMin = new Vector2(0.52f, 0.055f);
             panel.anchorMax = new Vector2(0.965f, 0.265f);
             panel.offsetMin = Vector2.zero;
             panel.offsetMax = Vector2.zero;
-            ApplyBattleCardShape(panel, new Color(0.11f, 0.070f, 0.035f, 0.76f));
 
             var title = AddCompactText(panel, runtime.Language.Get(active.Record.TitleTextId), 30, FontStyle.Bold, AccentColor, TextAnchor.UpperLeft);
             title.rectTransform.anchorMin = new Vector2(0.06f, 0.68f);
@@ -491,7 +487,7 @@ namespace SuperTower.Runtime.UI
             maskButton.targetGraphic = mask.GetComponent<Image>();
             maskButton.onClick.AddListener(HideDetailModal);
 
-            var panel = CreatePanel(modalLayer, "ChapterTaskPanel", PanelColor);
+            var panel = CreateUiModalPanel(modalLayer, "ChapterTaskPanel");
             panel.anchorMin = new Vector2(0.05f, 0.08f);
             panel.anchorMax = new Vector2(0.95f, 0.92f);
             panel.offsetMin = Vector2.zero;
@@ -586,9 +582,8 @@ namespace SuperTower.Runtime.UI
 
         private void BuildChapterTaskSection(RectTransform parent, ChapterOverview overview, string status, string label)
         {
-            var section = CreatePanel(parent, "ChapterTaskSection_" + status, new Color(0.07f, 0.05f, 0.03f, 0.88f));
+            var section = CreateUiSurfacePanel(parent, "ChapterTaskSection_" + status, new Color(0.07f, 0.05f, 0.03f, 0.88f));
             SetLayout(section, -1f, 0f, 1f, 1f);
-            ApplyBattleCardShape(section, new Color(0.07f, 0.05f, 0.03f, 0.88f));
 
             var layout = section.gameObject.AddComponent<VerticalLayoutGroup>();
             layout.padding = new RectOffset(14, 14, 10, 10);
@@ -1163,12 +1158,11 @@ namespace SuperTower.Runtime.UI
             maskButton.targetGraphic = mask.GetComponent<Image>();
             maskButton.onClick.AddListener(HideDetailModal);
 
-            var panel = CreatePanel(modalLayer, "ChapterLocationPanel", PanelColor);
+            var panel = CreateUiModalPanel(modalLayer, "ChapterLocationPanel");
             panel.anchorMin = new Vector2(0.055f, 0.12f);
             panel.anchorMax = new Vector2(0.945f, 0.86f);
             panel.offsetMin = Vector2.zero;
             panel.offsetMax = Vector2.zero;
-            ApplyBattleCardShape(panel, PanelColor);
 
             var layout = panel.gameObject.AddComponent<VerticalLayoutGroup>();
             layout.padding = new RectOffset(18, 18, 16, 16);
@@ -1230,9 +1224,8 @@ namespace SuperTower.Runtime.UI
 
         private RectTransform BuildChapterInlineLocationShell(RectTransform parent, string title, string subtitle, string desc, Color sceneColor, out RectTransform scene, out RectTransform actions)
         {
-            var panel = CreatePanel(parent, "ChapterInlineLocationPanel", PanelColor);
+            var panel = CreateUiSurfacePanel(parent, "ChapterInlineLocationPanel", PanelColor);
             Stretch(panel);
-            ApplyBattleCardShape(panel, PanelColor);
 
             var layout = panel.gameObject.AddComponent<VerticalLayoutGroup>();
             layout.padding = new RectOffset(16, 16, 14, 14);
@@ -1288,9 +1281,8 @@ namespace SuperTower.Runtime.UI
             body.lineSpacing = 1.25f;
             AddTextOutline(body);
 
-            actions = CreatePanel(panel, "ChapterInlineLocationActions", new Color(0.07f, 0.048f, 0.026f, 0.74f));
+            actions = CreateUiSurfacePanel(panel, "ChapterInlineLocationActions", new Color(0.07f, 0.048f, 0.026f, 0.74f));
             SetLayout(actions, -1f, 0f, 1f, 0.88f);
-            ApplyBattleCardShape(actions, new Color(0.07f, 0.048f, 0.026f, 0.74f));
             var actionLayout = actions.gameObject.AddComponent<VerticalLayoutGroup>();
             actionLayout.padding = new RectOffset(14, 14, 12, 12);
             actionLayout.spacing = 10f;

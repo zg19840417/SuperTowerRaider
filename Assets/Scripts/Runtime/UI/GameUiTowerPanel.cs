@@ -9,7 +9,7 @@ namespace SuperTower.Runtime.UI
         private void BuildTowerPanel(RectTransform parent)
         {
             var stage = runtime.GetCurrentAutoTowerStage();
-            var splitRoot = CreatePanel(parent, "TowerSplitRoot", PanelColor);
+            var splitRoot = CreateUiSurfacePanel(parent, "TowerSplitRoot", PanelColor);
             SetLayout(splitRoot, -1f, -1f, 1f, 1f);
 
             var battleArea = CreateContainer(splitRoot, "TowerBattleHalf");
@@ -31,7 +31,7 @@ namespace SuperTower.Runtime.UI
 
         private void BuildTowerBottomModule(RectTransform parent)
         {
-            var module = CreatePanel(parent, "TowerBottomModule", PanelColor);
+            var module = CreateUiSurfacePanel(parent, "TowerBottomModule", PanelColor);
             SetLayout(module, -1f, 0f, 1f, 1f);
             Stretch(module);
 

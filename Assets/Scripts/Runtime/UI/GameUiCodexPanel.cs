@@ -34,7 +34,7 @@ namespace SuperTower.Runtime.UI
 
         private void BuildCodexPanel(RectTransform parent)
         {
-            var panel = CreatePanel(parent, "CodexPanel", PanelColor);
+            var panel = CreateUiSurfacePanel(parent, "CodexPanel", PanelColor);
             SetLayout(panel, -1f, -1f, 1f, 1f);
             var layout = panel.gameObject.AddComponent<VerticalLayoutGroup>();
             layout.padding = new RectOffset(
@@ -78,7 +78,7 @@ namespace SuperTower.Runtime.UI
             {
                 CreateTextButton(header, "筛选", 120f, 58f, CardColor, ShowCodexFilterModal);
             }
-            CreateTextButton(header, "×", 58f, 58f, AccentColor, delegate
+            CreateTextButton(header, "×", 58f, 58f, CardColor, delegate
             {
                 activePanel = MainPanel.Tower;
                 RequestRefreshAll();
@@ -179,7 +179,7 @@ namespace SuperTower.Runtime.UI
             maskButton.targetGraphic = mask.GetComponent<Image>();
             maskButton.onClick.AddListener(ShowCodexModal);
 
-            var panel = CreatePanel(modalLayer, "CodexFilterPanel", PanelColor);
+            var panel = CreateUiModalPanel(modalLayer, "CodexFilterPanel");
             panel.anchorMin = new Vector2(0.08f, 0.44f);
             panel.anchorMax = new Vector2(0.92f, 0.78f);
             panel.offsetMin = Vector2.zero;
@@ -482,14 +482,8 @@ namespace SuperTower.Runtime.UI
         private void BuildCodexFamilyPrestigeRow(RectTransform parent, CodexFamilyGroup group, string levelText, int cost)
         {
             var rowColor = new Color(0.115f, 0.083f, 0.044f, 1f);
-            var row = CreatePanel(parent, "CodexFamilyPrestigeRow", rowColor);
+            var row = CreateUiListItem(parent, "CodexFamilyPrestigeRow", rowColor);
             SetLayout(row, -1f, 84f, 1f, 0f);
-            ApplyBattleCardShape(row, rowColor);
-            var rowImage = row.GetComponent<Image>();
-            rowImage.sprite = GetBattleCardBorderSprite();
-            rowImage.type = Image.Type.Sliced;
-            rowImage.color = rowColor;
-            rowImage.raycastTarget = false;
             BuildCodexFamilyHeaderBackdrop(row);
 
             var rowLayout = row.gameObject.AddComponent<HorizontalLayoutGroup>();
@@ -566,14 +560,8 @@ namespace SuperTower.Runtime.UI
         private void BuildCodexFamilyNamePlate(RectTransform parent, string familyName)
         {
             var color = new Color(0.18f, 0.12f, 0.058f, 1f);
-            var plate = CreatePanel(parent, "CodexFamilyNamePlate", color);
+            var plate = CreateUiInfoBadge(parent, "CodexFamilyNamePlate", color);
             SetLayout(plate, 208f, 56f, 0f, 0f);
-            ApplyBattleCardShape(plate, color);
-            var image = plate.GetComponent<Image>();
-            image.sprite = GetBattleCardBorderSprite();
-            image.type = Image.Type.Sliced;
-            image.color = color;
-            image.raycastTarget = false;
 
             var accent = CreatePanel(plate, "CodexFamilyNameAccent", AccentColor);
             accent.anchorMin = new Vector2(0f, 0.16f);
@@ -598,14 +586,8 @@ namespace SuperTower.Runtime.UI
         private void BuildCodexFamilyEffectBadge(RectTransform parent, int prestigeLevel)
         {
             var color = new Color(0.052f, 0.12f, 0.052f, 1f);
-            var badge = CreatePanel(parent, "CodexFamilyEffectBadge", color);
+            var badge = CreateUiInfoBadge(parent, "CodexFamilyEffectBadge", color);
             SetLayout(badge, 198f, 50f, 0f, 0f);
-            ApplyBattleCardShape(badge, color);
-            var image = badge.GetComponent<Image>();
-            image.sprite = GetBattleCardBorderSprite();
-            image.type = Image.Type.Sliced;
-            image.color = color;
-            image.raycastTarget = false;
 
             var glow = CreatePanel(badge, "CodexFamilyEffectGlow", new Color(0.42f, 0.95f, 0.34f, 0.18f));
             Stretch(glow);
@@ -631,14 +613,8 @@ namespace SuperTower.Runtime.UI
         private void BuildCodexFamilyPrestigeProgress(RectTransform parent, CodexFamilyGroup group, int cost, string levelText)
         {
             var moduleColor = new Color(0.052f, 0.038f, 0.023f, 1f);
-            var module = CreatePanel(parent, "PrestigeProgressModule", moduleColor);
+            var module = CreateUiInfoBadge(parent, "PrestigeProgressModule", moduleColor);
             SetLayout(module, 342f, 56f, 0f, 0f);
-            ApplyBattleCardShape(module, moduleColor);
-            var moduleImage = module.GetComponent<Image>();
-            moduleImage.sprite = GetBattleCardBorderSprite();
-            moduleImage.type = Image.Type.Sliced;
-            moduleImage.color = moduleColor;
-            moduleImage.raycastTarget = false;
 
             var levelPlate = CreatePanel(module, "PrestigeLevelPlate", new Color(0.16f, 0.105f, 0.046f, 1f));
             levelPlate.anchorMin = new Vector2(0f, 0.5f);
@@ -660,18 +636,13 @@ namespace SuperTower.Runtime.UI
             AddTextOutline(level);
 
             var barColor = new Color(0.020f, 0.014f, 0.009f, 1f);
-            var bar = CreatePanel(module, "PrestigeProgressBar", barColor);
+            var bar = CreateUiProgressTrack(module, "PrestigeProgressBar", barColor);
             bar.anchorMin = new Vector2(0f, 0.5f);
             bar.anchorMax = new Vector2(1f, 0.5f);
             bar.pivot = new Vector2(0.5f, 0.5f);
             bar.offsetMin = new Vector2(132f, -20f);
             bar.offsetMax = new Vector2(-10f, 20f);
             bar.gameObject.AddComponent<LayoutElement>().ignoreLayout = true;
-            ApplyBattleCardShape(bar, barColor);
-            var barImage = bar.GetComponent<Image>();
-            barImage.sprite = GetBattleCardBorderSprite();
-            barImage.type = Image.Type.Sliced;
-            barImage.raycastTarget = false;
 
             var ratio = cost <= 0 ? 1f : Mathf.Clamp01(group.Prestige / (float)Math.Max(1, cost));
             var fill = CreatePanel(bar, "Fill", AccentColor);
@@ -766,13 +737,12 @@ namespace SuperTower.Runtime.UI
             lineImage.color = new Color(AccentColor.r, AccentColor.g, AccentColor.b, 0.55f);
             lineImage.raycastTarget = false;
 
-            var label = CreatePanel(row, name + "Label", PanelColor);
+            var label = CreateUiInfoBadge(row, name + "Label", PanelColor);
             label.anchorMin = new Vector2(0.5f, 0.5f);
             label.anchorMax = new Vector2(0.5f, 0.5f);
             label.pivot = new Vector2(0.5f, 0.5f);
             label.sizeDelta = new Vector2(labelWidth, 58f);
             label.anchoredPosition = Vector2.zero;
-            ApplyBattleCardShape(label, PanelColor);
             label.GetComponent<Image>().raycastTarget = false;
 
             var text = AddText(label, labelText, maxFontSize, FontStyle.Bold, textColor, TextAnchor.MiddleCenter);

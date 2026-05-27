@@ -17,7 +17,7 @@ namespace SuperTower.Runtime.UI
             tutorialTeamDragSourceRect = null;
             tutorialTeamFrontMiddleTargetRect = null;
 
-            var splitRoot = CreatePanel(parent, "TeamSplitRoot", RoleNotebookBoardColor());
+            var splitRoot = CreateUiSurfacePanel(parent, "TeamSplitRoot", RoleNotebookBoardColor());
             SetLayout(splitRoot, -1f, -1f, 1f, 1f);
 
             var formationSection = CreateTeamSection(splitRoot, "FormationSection");
@@ -26,9 +26,8 @@ namespace SuperTower.Runtime.UI
             formationSection.offsetMin = new Vector2(0f, 1f);
             formationSection.offsetMax = Vector2.zero;
             BuildTeamPresetTabs(formationSection);
-            var board = CreatePanel(formationSection, "FormationBattlefield", new Color(0.114f, 0.102f, 0.090f, 0.98f));
+            var board = CreateUiSurfacePanel(formationSection, "FormationBattlefield", new Color(0.114f, 0.102f, 0.090f, 0.98f));
             SetLayout(board, -1f, -1f, 1f, 1f);
-            ApplyBattleCardShape(board, new Color(0.114f, 0.102f, 0.090f, 0.98f));
             BuildTeamBattlefieldBoard(board);
 
             var standbySection = CreateTeamSection(splitRoot, "StandbySection");
@@ -185,14 +184,11 @@ namespace SuperTower.Runtime.UI
 
         private void AddTeamStandbyHeader(RectTransform parent)
         {
-            var header = CreatePanel(parent, "TeamStandbyHeader", new Color(0.145f, 0.125f, 0.106f, 0.74f));
+            var header = CreateUiSurfacePanel(parent, "TeamStandbyHeader", new Color(0.145f, 0.125f, 0.106f, 0.74f));
             SetLayout(header, -1f, TeamSectionHeaderHeight, 1f, 0f);
-            var image = header.GetComponent<Image>();
-            image.sprite = GetPixelButtonBodySprite();
-            image.type = Image.Type.Sliced;
-            image.raycastTarget = false;
 
             var accent = CreatePanel(header, "TeamStandbyHeaderAccent", new Color(0.560f, 0.247f, 0.184f, 0.84f));
+            SetUiIgnoreLayout(accent);
             accent.anchorMin = new Vector2(0f, 0.14f);
             accent.anchorMax = new Vector2(0f, 0.86f);
             accent.pivot = new Vector2(0f, 0.5f);

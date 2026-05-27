@@ -2729,7 +2729,7 @@ namespace SuperTower.Runtime.UI
             maskButton.onClick.AddListener(resolvedCloseAction);
 
             var isPlayerCharacter = showBottomActions && IsCurrentPlayerCharacter(character);
-            var panel = CreatePanel(modalLayer, "CharacterDetailPanel", PanelColor);
+            var panel = CreateUiModalPanel(modalLayer, "CharacterDetailPanel");
             panel.anchorMin = new Vector2(0.10f, 0.5f);
             panel.anchorMax = new Vector2(0.90f, 0.5f);
             panel.pivot = new Vector2(0.5f, 0.5f);
@@ -2843,7 +2843,7 @@ namespace SuperTower.Runtime.UI
             var title = AddText(header, FullCharacterName(character), 36, FontStyle.Bold, TextColor, TextAnchor.MiddleLeft);
             title.horizontalOverflow = HorizontalWrapMode.Overflow;
             SetLayout(title.rectTransform, -1f, 58f, 1f, 0f);
-            CreateTextButton(header, "关", 58f, 58f, AccentColor, closeAction ?? new UnityEngine.Events.UnityAction(HideDetailModal));
+            CreateTextButton(header, "关", 58f, 58f, CardColor, closeAction ?? new UnityEngine.Events.UnityAction(HideDetailModal));
         }
 
         private void BuildHeaderBadge(RectTransform parent, string value, float width)
@@ -3524,7 +3524,7 @@ namespace SuperTower.Runtime.UI
             maskButton.targetGraphic = mask.GetComponent<Image>();
             maskButton.onClick.AddListener(HideDetailModal);
 
-            var panel = CreatePanel(modalLayer, "StoryArchivePanel", PanelColor);
+            var panel = CreateUiModalPanel(modalLayer, "StoryArchivePanel");
             panel.anchorMin = new Vector2(0.07f, 0.15f);
             panel.anchorMax = new Vector2(0.93f, 0.85f);
             panel.offsetMin = Vector2.zero;
@@ -3547,7 +3547,7 @@ namespace SuperTower.Runtime.UI
             AddIconImage(header, "tower", 58f);
             var title = AddText(header, Tr("TXT_UI_TOWER_ARCHIVE"), 40, FontStyle.Bold, TextColor, TextAnchor.MiddleLeft);
             SetLayout(title.rectTransform, -1f, 68f, 1f, 0f);
-            CreateTextButton(header, "关", 58f, 58f, AccentColor, HideDetailModal);
+            CreateTextButton(header, "关", 58f, 58f, CardColor, HideDetailModal);
 
             AddStoryArchiveBlock(panel, Tr("TXT_UI_ENTRY_RECORD"), GetStageDisplayTitle(stage), GetTowerStoryText("ENTRY", stage.StageId));
             AddStoryArchiveBlock(panel, Tr("TXT_UI_BOSS_ECHO"), Tr("TXT_UI_BEFORE_BOSS"), GetTowerStoryText("BOSS", stage.StageId));
@@ -3956,34 +3956,12 @@ namespace SuperTower.Runtime.UI
 
         private Button CreateTextButton(RectTransform parent, string label, float width, float height, Color color, UnityEngine.Events.UnityAction onClick)
         {
-            var buttonObject = new GameObject(label + "Button", typeof(RectTransform), typeof(Image), typeof(Button));
-            buttonObject.transform.SetParent(parent, false);
-            var buttonRect = buttonObject.GetComponent<RectTransform>();
-            SetLayout(buttonRect, width, height, 0f, 0f);
-            var image = AddImage(buttonObject, color);
-            ApplyPixelButtonSkin(buttonRect, image, ResolvePixelButtonStyle(color), PixelButtonSurface.Standard);
-            var button = buttonObject.GetComponent<Button>();
-            button.targetGraphic = buttonObject.GetComponent<Image>();
-            AddButtonClick(button, onClick);
-            var text = AddStyledText(buttonRect, label, UiFontSizeButton, FontStyle.Bold, TextColor, TextAnchor.MiddleCenter, UiTextStyle.Button, UiTextSurface.Button);
-            ApplyButtonTextFit(text, UiFontSizeButton, 20);
-            return button;
+            return CreateUiTextButton(parent, label, width, height, color, UiFontSizeButton, 20, onClick);
         }
 
         private Button CreateCompactTextButton(RectTransform parent, string label, float width, float height, Color color, UnityEngine.Events.UnityAction onClick)
         {
-            var buttonObject = new GameObject(label + "Button", typeof(RectTransform), typeof(Image), typeof(Button));
-            buttonObject.transform.SetParent(parent, false);
-            var buttonRect = buttonObject.GetComponent<RectTransform>();
-            SetLayout(buttonRect, width, height, 0f, 0f);
-            var image = AddImage(buttonObject, color);
-            ApplyPixelButtonSkin(buttonRect, image, ResolvePixelButtonStyle(color), PixelButtonSurface.Standard);
-            var button = buttonObject.GetComponent<Button>();
-            button.targetGraphic = buttonObject.GetComponent<Image>();
-            AddButtonClick(button, onClick);
-            var text = AddStyledText(buttonRect, label, 20, FontStyle.Bold, TextColor, TextAnchor.MiddleCenter, UiTextStyle.Button, UiTextSurface.Button);
-            ApplyButtonTextFit(text, 20, UiFontSizeBadgeMin);
-            return button;
+            return CreateUiTextButton(parent, label, width, height, color, 20, UiFontSizeBadgeMin, onClick);
         }
 
         private Button CreateBattleTagButton(RectTransform parent, string label, Color color, UnityEngine.Events.UnityAction onClick)

@@ -394,7 +394,7 @@ namespace SuperTower.Runtime.UI
             Stretch(mask);
             AddCardButton(mask, HideDetailModal);
 
-            var panel = CreatePanel(modalLayer, "InscriptionSlotPickerPanel", PanelColor);
+            var panel = CreateUiModalPanel(modalLayer, "InscriptionSlotPickerPanel");
             panel.anchorMin = new Vector2(0.08f, 0.14f);
             panel.anchorMax = new Vector2(0.92f, 0.86f);
             panel.offsetMin = Vector2.zero;
@@ -1209,7 +1209,7 @@ namespace SuperTower.Runtime.UI
             var mask = CreatePanel(modalLayer, "InscriptionConfirmMask", new Color(0f, 0f, 0f, 0.62f));
             Stretch(mask);
 
-            var panel = CreatePanel(modalLayer, "InscriptionConfirmPanel", PanelColor);
+            var panel = CreateUiModalPanel(modalLayer, "InscriptionConfirmPanel");
             panel.anchorMin = new Vector2(0.08f, 0.22f);
             panel.anchorMax = new Vector2(0.92f, 0.78f);
             panel.offsetMin = Vector2.zero;

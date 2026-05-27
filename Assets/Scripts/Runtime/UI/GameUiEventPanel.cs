@@ -28,20 +28,19 @@ namespace SuperTower.Runtime.UI
         private const float EventRowIconSize = 36f;
         private const float EventInfoBadgeWidth = 88f;
         private const float EventInfoBadgeHeight = 40f;
-        private static readonly Color EventBoardColor = new Color(0.255f, 0.175f, 0.092f, 0.98f);
-        private static readonly Color EventPaperColor = new Color(0.555f, 0.405f, 0.215f, 0.96f);
-        private static readonly Color EventPaperMutedColor = new Color(0.300f, 0.205f, 0.108f, 0.84f);
-        private static readonly Color EventPaperEdgeColor = new Color(0.420f, 0.285f, 0.135f, 0.62f);
-        private static readonly Color EventPinColor = new Color(0.900f, 0.630f, 0.205f, 0.95f);
-        private static readonly Color EventBadgeColor = new Color(0.235f, 0.155f, 0.078f, 0.90f);
-        private static readonly Color EventStorageTrackColor = new Color(0.165f, 0.108f, 0.056f, 0.88f);
+        private static readonly Color EventBoardColor = new Color(0.169f, 0.145f, 0.122f, 0.98f);
+        private static readonly Color EventPaperColor = new Color(0.245f, 0.204f, 0.168f, 0.96f);
+        private static readonly Color EventPaperMutedColor = new Color(0.145f, 0.125f, 0.106f, 0.84f);
+        private static readonly Color EventPaperEdgeColor = new Color(0.545f, 0.398f, 0.212f, 0.42f);
+        private static readonly Color EventPinColor = new Color(0.560f, 0.247f, 0.184f, 0.95f);
+        private static readonly Color EventBadgeColor = new Color(0.190f, 0.158f, 0.130f, 0.92f);
+        private static readonly Color EventStorageTrackColor = new Color(0.070f, 0.052f, 0.038f, 0.88f);
 
         private void BuildEventPanel(RectTransform parent)
         {
             runtime.RefreshEvents();
 
-            var panel = CreatePanel(parent, "EventPanel", EventBoardColor);
-            ApplyBattleCardShape(panel, EventBoardColor);
+            var panel = CreateUiSurfacePanel(parent, "EventPanel", EventBoardColor);
             SetLayout(panel, -1f, -1f, 1f, 1f);
             var layout = panel.gameObject.AddComponent<VerticalLayoutGroup>();
             layout.padding = new RectOffset(18, 18, 14, 14);
@@ -81,12 +80,12 @@ namespace SuperTower.Runtime.UI
             layout.childForceExpandWidth = true;
             layout.childForceExpandHeight = false;
 
-            CreateEventButton(tabs, Tr("TXT_UI_EVENT_LIST"), -1f, EventTabButtonHeight, eventListTabSelected ? AccentColor : EventPaperColor, delegate
+            CreateUiTabButton(tabs, Tr("TXT_UI_EVENT_LIST"), -1f, EventTabButtonHeight, eventListTabSelected, delegate
             {
                 eventListTabSelected = true;
                 RefreshAll();
             });
-            CreateEventButton(tabs, Tr("TXT_UI_EVENT_GARRISON_TAB_COUNT", runtime.State.EventGarrisons.Count, EventService.MaxGarrisonCount), -1f, EventTabButtonHeight, eventListTabSelected ? EventPaperColor : AccentColor, delegate
+            CreateUiTabButton(tabs, Tr("TXT_UI_EVENT_GARRISON_TAB_COUNT", runtime.State.EventGarrisons.Count, EventService.MaxGarrisonCount), -1f, EventTabButtonHeight, !eventListTabSelected, delegate
             {
                 eventListTabSelected = false;
                 RefreshAll();
@@ -118,11 +117,10 @@ namespace SuperTower.Runtime.UI
 
         private void BuildEventRow(RectTransform parent, EventInstance evt)
         {
-            var row = CreatePanel(parent, "EventRow_" + evt.EventId, EventPaperColor);
-            ApplyBattleCardShape(row, EventPaperColor);
+            var row = CreateUiListItem(parent, "EventRow_" + evt.EventId, EventPaperColor, true);
             SetLayout(row, -1f, EventRowHeight, 1f, 0f);
             AddCardButton(row, delegate { OpenEventPreview(evt.EventId); });
-            AddEventPaperDecoration(row);
+            AddEventRowAccent(row);
 
             var layout = row.gameObject.AddComponent<VerticalLayoutGroup>();
             layout.padding = new RectOffset(18, 18, 12, 12);
@@ -141,9 +139,8 @@ namespace SuperTower.Runtime.UI
             headerLayout.childForceExpandHeight = false;
             headerLayout.childForceExpandWidth = false;
 
-            var pin = CreatePanel(header, "EventPinMark", EventPinColor);
+            var pin = CreateUiInfoBadge(header, "EventPinMark", EventPinColor);
             pin.GetComponent<Image>().raycastTarget = false;
-            ApplyBattleCardShape(pin, EventPinColor);
             SetLayout(pin, 18f, 34f, 0f, 0f);
 
             AddIconImage(header, "tower_gate", EventRowIconSize);
@@ -173,9 +170,8 @@ namespace SuperTower.Runtime.UI
 
         private void BuildEventInfoBadge(RectTransform parent, string iconKey, string value, Color valueColor, float width = EventInfoBadgeWidth)
         {
-            var badge = CreatePanel(parent, "EventInfoBadge", EventBadgeColor);
+            var badge = CreateUiInfoBadge(parent, "EventInfoBadge", EventBadgeColor);
             badge.GetComponent<Image>().raycastTarget = false;
-            ApplyBattleCardShape(badge, EventBadgeColor);
             SetLayout(badge, width, EventInfoBadgeHeight, 0f, 0f);
             var layout = badge.gameObject.AddComponent<HorizontalLayoutGroup>();
             layout.padding = new RectOffset(6, 6, 4, 4);
@@ -192,27 +188,16 @@ namespace SuperTower.Runtime.UI
             SetLayout(text.rectTransform, width - 44f, 32f, 0f, 0f);
         }
 
-        private void AddEventPaperDecoration(RectTransform row)
+        private void AddEventRowAccent(RectTransform row)
         {
-            var topTape = CreatePanel(row, "EventPaperTopTape", EventPaperEdgeColor);
-            topTape.GetComponent<Image>().raycastTarget = false;
-            var topTapeLayout = topTape.gameObject.AddComponent<LayoutElement>();
-            topTapeLayout.ignoreLayout = true;
-            topTape.anchorMin = new Vector2(0.08f, 1f);
-            topTape.anchorMax = new Vector2(0.32f, 1f);
-            topTape.pivot = new Vector2(0.5f, 1f);
-            topTape.offsetMin = new Vector2(0f, -10f);
-            topTape.offsetMax = new Vector2(0f, -2f);
-
-            var corner = CreatePanel(row, "EventPaperCornerFold", EventPaperEdgeColor);
-            corner.GetComponent<Image>().raycastTarget = false;
-            var cornerLayout = corner.gameObject.AddComponent<LayoutElement>();
-            cornerLayout.ignoreLayout = true;
-            corner.anchorMin = new Vector2(1f, 1f);
-            corner.anchorMax = new Vector2(1f, 1f);
-            corner.pivot = new Vector2(1f, 1f);
-            corner.sizeDelta = new Vector2(34f, 22f);
-            corner.anchoredPosition = new Vector2(-10f, -10f);
+            var accent = CreatePanel(row, "EventRowRustAccent", EventPinColor);
+            accent.GetComponent<Image>().raycastTarget = false;
+            SetUiIgnoreLayout(accent);
+            accent.anchorMin = new Vector2(0f, 0.16f);
+            accent.anchorMax = new Vector2(0f, 0.84f);
+            accent.pivot = new Vector2(0f, 0.5f);
+            accent.offsetMin = new Vector2(1f, 0f);
+            accent.offsetMax = new Vector2(5f, 0f);
         }
 
         private void OpenEventPreview(string eventId)
@@ -238,7 +223,7 @@ namespace SuperTower.Runtime.UI
             maskButton.targetGraphic = mask.GetComponent<Image>();
             maskButton.onClick.AddListener(HideDetailModal);
 
-            var panel = CreatePanel(modalLayer, "EventPreviewPanel", PanelColor);
+            var panel = CreateUiModalPanel(modalLayer, "EventPreviewPanel");
             panel.anchorMin = new Vector2(0.05f, 0.10f);
             panel.anchorMax = new Vector2(0.95f, 0.90f);
             panel.offsetMin = Vector2.zero;
@@ -294,7 +279,7 @@ namespace SuperTower.Runtime.UI
                 return;
             }
 
-            var row = CreatePanel(parent, "EventBossPreview", EmptyCardColor);
+            var row = CreateUiListItem(parent, "EventBossPreview", CardColor);
             SetLayout(row, -1f, 252f, 1f, 0f);
             var layout = row.gameObject.AddComponent<HorizontalLayoutGroup>();
             layout.padding = new RectOffset(12, 12, 10, 10);
@@ -327,7 +312,7 @@ namespace SuperTower.Runtime.UI
 
         private void BuildEventLineup(RectTransform parent, EventInstance evt)
         {
-            var row = CreatePanel(parent, "EventLineup", EmptyCardColor);
+            var row = CreateUiListItem(parent, "EventLineup", CardColor);
             SetLayout(row, -1f, 78f, 1f, 0f);
             var layout = row.gameObject.AddComponent<HorizontalLayoutGroup>();
             layout.padding = new RectOffset(10, 10, 8, 8);
@@ -339,7 +324,7 @@ namespace SuperTower.Runtime.UI
             for (var i = 0; i < evt.RequiredMembers; i++)
             {
                 var character = i < selectedEventTeamCharacterIds.Count ? FindCharacter(selectedEventTeamCharacterIds[i]) : null;
-                var cell = CreatePanel(row, "EventLineupSlot", character == null ? BackgroundColor : CardColor);
+                var cell = CreateUiStorageSlot(row, "EventLineupSlot", character == null ? BackgroundColor : CardColor, true, character == null ? null : (Color?)AccentColor);
                 SetLayout(cell, 58f, 58f, 0f, 0f);
                 if (character == null)
                 {
@@ -364,7 +349,7 @@ namespace SuperTower.Runtime.UI
 
             var mask = CreatePanel(modalLayer, "EventTeamMask", new Color(0f, 0f, 0f, 0.58f));
             Stretch(mask);
-            var panel = CreatePanel(modalLayer, "EventTeamPanel", PanelColor);
+            var panel = CreateUiModalPanel(modalLayer, "EventTeamPanel");
             panel.anchorMin = new Vector2(0.04f, 0.08f);
             panel.anchorMax = new Vector2(0.96f, 0.92f);
             panel.offsetMin = Vector2.zero;
@@ -404,7 +389,7 @@ namespace SuperTower.Runtime.UI
         {
             var selected = selectedEventTeamCharacterIds.Contains(character.InstanceId);
             var occupied = GetEventCharacterStatus(character) != "Free";
-            var row = CreatePanel(parent, "EventCharacterChoice", occupied ? EmptyCardColor : selected ? AccentColor : CardColor);
+            var row = CreateUiListItem(parent, "EventCharacterChoice", occupied ? EmptyCardColor : selected ? ResolveUiComponentButtonColor(UiComponentButtonKind.Selected) : CardColor, !occupied);
             AddCardButton(row, delegate
             {
                 if (occupied)
@@ -560,7 +545,7 @@ namespace SuperTower.Runtime.UI
             var mask = CreatePanel(modalLayer, "EventVictoryMask", new Color(0f, 0f, 0f, 0.58f));
             Stretch(mask);
 
-            var panel = CreatePanel(modalLayer, "EventVictoryPanel", PanelColor);
+            var panel = CreateUiModalPanel(modalLayer, "EventVictoryPanel");
             panel.anchorMin = new Vector2(0.08f, 0.28f);
             panel.anchorMax = new Vector2(0.92f, 0.72f);
             panel.offsetMin = Vector2.zero;
@@ -621,7 +606,7 @@ namespace SuperTower.Runtime.UI
 
             var mask = CreatePanel(modalLayer, "EventReplaceMask", new Color(0f, 0f, 0f, 0.58f));
             Stretch(mask);
-            var panel = CreatePanel(modalLayer, "EventReplacePanel", PanelColor);
+            var panel = CreateUiModalPanel(modalLayer, "EventReplacePanel");
             panel.anchorMin = new Vector2(0.07f, 0.16f);
             panel.anchorMax = new Vector2(0.93f, 0.84f);
             panel.offsetMin = Vector2.zero;
@@ -643,7 +628,7 @@ namespace SuperTower.Runtime.UI
 
         private void BuildEventReplaceGarrisonRow(RectTransform parent, EventRunResult result, EventGarrisonState garrison)
         {
-            var row = CreatePanel(parent, "EventReplaceGarrisonRow", CardColor);
+            var row = CreateUiListItem(parent, "EventReplaceGarrisonRow", CardColor);
             SetLayout(row, -1f, 94f, 1f, 0f);
             var layout = row.gameObject.AddComponent<HorizontalLayoutGroup>();
             layout.padding = new RectOffset(10, 10, 8, 8);

@@ -51,6 +51,32 @@ namespace SuperTower.Runtime.UI
             UiComponentButtonKind kind,
             UnityEngine.Events.UnityAction onClick)
         {
+            return CreateUiTextButton(parent, label, width, height, kind, 28, UiFontSizeBadgeMin, onClick);
+        }
+
+        private Button CreateUiTextButton(
+            RectTransform parent,
+            string label,
+            float width,
+            float height,
+            Color semanticColor,
+            int fontSize,
+            int minFontSize,
+            UnityEngine.Events.UnityAction onClick)
+        {
+            return CreateUiTextButton(parent, label, width, height, ResolveUiComponentButtonKind(semanticColor), fontSize, minFontSize, onClick);
+        }
+
+        private Button CreateUiTextButton(
+            RectTransform parent,
+            string label,
+            float width,
+            float height,
+            UiComponentButtonKind kind,
+            int fontSize,
+            int minFontSize,
+            UnityEngine.Events.UnityAction onClick)
+        {
             var color = ResolveUiComponentButtonColor(kind);
             var buttonObject = new GameObject(label + "UiButton", typeof(RectTransform), typeof(Image), typeof(Button));
             buttonObject.transform.SetParent(parent, false);
@@ -65,9 +91,9 @@ namespace SuperTower.Runtime.UI
             button.interactable = kind != UiComponentButtonKind.Disabled;
             AddButtonClick(button, onClick);
 
-            var text = AddStyledText(rect, label, 28, FontStyle.Bold, ResolveUiComponentButtonTextColor(kind), TextAnchor.MiddleCenter, UiTextStyle.Button, UiTextSurface.Dark);
+            var text = AddStyledText(rect, label, fontSize, FontStyle.Bold, ResolveUiComponentButtonTextColor(kind), TextAnchor.MiddleCenter, UiTextStyle.Button, UiTextSurface.Dark);
             Stretch(text.rectTransform);
-            ApplyButtonTextFit(text, 28, UiFontSizeBadgeMin);
+            ApplyButtonTextFit(text, fontSize, minFontSize);
             return button;
         }
 
@@ -184,6 +210,32 @@ namespace SuperTower.Runtime.UI
             return slot;
         }
 
+        private RectTransform CreateUiModalPanel(RectTransform parent, string name)
+        {
+            return CreateUiSurfacePanel(parent, name, PanelColor);
+        }
+
+        private RectTransform CreateUiListItem(RectTransform parent, string name, Color color, bool interactable = false)
+        {
+            var item = CreateUiSurfacePanel(parent, name, color, interactable);
+            AddUiStorageSlotFrame(item, 0.58f);
+            return item;
+        }
+
+        private RectTransform CreateUiInfoBadge(RectTransform parent, string name, Color color)
+        {
+            var badge = CreateUiSurfacePanel(parent, name, color);
+            AddUiStorageSlotFrame(badge, 0.42f);
+            return badge;
+        }
+
+        private RectTransform CreateUiProgressTrack(RectTransform parent, string name, Color color)
+        {
+            var track = CreateUiSurfacePanel(parent, name, color);
+            AddUiStorageSlotFrame(track, 0.38f);
+            return track;
+        }
+
         private static void AddUiStorageSlotFrame(RectTransform target, float alpha)
         {
             if (target == null)
@@ -269,6 +321,26 @@ namespace SuperTower.Runtime.UI
                 default:
                     return new Color(0.190f, 0.158f, 0.130f, 0.98f);
             }
+        }
+
+        private UiComponentButtonKind ResolveUiComponentButtonKind(Color color)
+        {
+            if (ColorsApproximatelyEqual(color, AccentColor))
+            {
+                return UiComponentButtonKind.Primary;
+            }
+
+            if (color.r > 0.42f && color.g < 0.24f && color.b < 0.20f)
+            {
+                return UiComponentButtonKind.Danger;
+            }
+
+            if (color.r > 0.44f && color.g > 0.18f && color.g < 0.34f && color.b < 0.25f)
+            {
+                return UiComponentButtonKind.Selected;
+            }
+
+            return UiComponentButtonKind.Secondary;
         }
 
         private static Color ResolveUiComponentButtonTextColor(UiComponentButtonKind kind)

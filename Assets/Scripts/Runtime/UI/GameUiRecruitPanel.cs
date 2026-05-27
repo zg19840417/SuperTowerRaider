@@ -578,7 +578,7 @@ namespace SuperTower.Runtime.UI
             maskButton.targetGraphic = mask.GetComponent<Image>();
             maskButton.onClick.AddListener(HideDetailModal);
 
-            var panel = CreatePanel(modalLayer, "RecruitHelpPanel", PanelColor);
+            var panel = CreateUiModalPanel(modalLayer, "RecruitHelpPanel");
             panel.anchorMin = new Vector2(0.10f, 0.20f);
             panel.anchorMax = new Vector2(0.90f, 0.80f);
             panel.offsetMin = Vector2.zero;
@@ -600,7 +600,7 @@ namespace SuperTower.Runtime.UI
             var title = AddText(header, "招募说明", 34, FontStyle.Bold, AccentColor, TextAnchor.MiddleLeft);
             title.raycastTarget = false;
             SetLayout(title.rectTransform, -1f, 54f, 1f, 0f);
-            CreateTextButton(header, "×", 58f, 58f, AccentColor, HideDetailModal);
+            CreateTextButton(header, "×", 58f, 58f, CardColor, HideDetailModal);
 
             BuildRecruitHelpRow(panel, "单抽", runtime.Recruit.SingleDrawCost + " 钻石");
             BuildRecruitHelpRow(panel, "十连", runtime.Recruit.TenDrawCost + " 钻石，至少获得 1 名 SR 或以上角色");
@@ -614,7 +614,7 @@ namespace SuperTower.Runtime.UI
 
         private void BuildRecruitHelpRow(RectTransform parent, string label, string value)
         {
-            var row = CreatePanel(parent, "RecruitHelpRow", EmptyCardColor);
+            var row = CreateUiListItem(parent, "RecruitHelpRow", CardColor);
             SetRecruitGraphicRaycastTarget(row, false);
             SetLayout(row, -1f, 38f, 1f, 0f);
             var layout = row.gameObject.AddComponent<HorizontalLayoutGroup>();
@@ -645,7 +645,7 @@ namespace SuperTower.Runtime.UI
             maskButton.targetGraphic = mask.GetComponent<Image>();
             maskButton.onClick.AddListener(HideDetailModal);
 
-            var panel = CreatePanel(modalLayer, "RecruitWishPanel", PanelColor);
+            var panel = CreateUiModalPanel(modalLayer, "RecruitWishPanel");
             panel.anchorMin = new Vector2(0.04f, 0.08f);
             panel.anchorMax = new Vector2(0.96f, 0.92f);
             panel.offsetMin = Vector2.zero;
@@ -669,7 +669,7 @@ namespace SuperTower.Runtime.UI
             var title = AddText(header, "选择心愿 SSR", 34, FontStyle.Bold, TextColor, TextAnchor.MiddleLeft);
             title.raycastTarget = false;
             SetLayout(title.rectTransform, -1f, 60f, 1f, 0f);
-            CreateTextButton(header, "×", 58f, 58f, AccentColor, HideDetailModal);
+            CreateTextButton(header, "×", 58f, 58f, CardColor, HideDetailModal);
 
             var content = CreateCharacterCardGrid(panel, "RecruitWishList", CharacterCardProfile.Codex);
             foreach (var model in runtime.Recruit.GetWishCandidates())

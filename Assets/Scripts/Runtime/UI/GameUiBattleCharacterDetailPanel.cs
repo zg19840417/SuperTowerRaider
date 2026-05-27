@@ -29,7 +29,7 @@ namespace SuperTower.Runtime.UI
 
         private void BuildBattleCharacterDetailPanel(RectTransform parent, CharacterInstance character)
         {
-            battleCharacterDetailPanel = CreatePanel(parent, "BattleCharacterDetailPanel", PanelColor);
+            battleCharacterDetailPanel = CreateUiSurfacePanel(parent, "BattleCharacterDetailPanel", PanelColor);
             var layoutElement = battleCharacterDetailPanel.gameObject.AddComponent<LayoutElement>();
             layoutElement.ignoreLayout = true;
             battleCharacterDetailPanel.anchorMin = Vector2.zero;

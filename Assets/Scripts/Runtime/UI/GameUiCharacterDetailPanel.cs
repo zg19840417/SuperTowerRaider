@@ -104,10 +104,8 @@ namespace SuperTower.Runtime.UI
 
         private void BuildRoleSelectedPanel(RectTransform parent, CharacterInstance character)
         {
-            var panel = CreatePanel(parent, "RoleSelectedPanel", RoleNotebookBoardColor());
+            var panel = CreateUiSurfacePanel(parent, "RoleSelectedPanel", RoleNotebookBoardColor());
             Stretch(panel);
-            ApplyBattleCardShape(panel, RoleNotebookBoardColor());
-            panel.GetComponent<Image>().raycastTarget = false;
             BuildCharacterSummaryDetailModule(panel, character, true, null);
         }
 
@@ -142,10 +140,8 @@ namespace SuperTower.Runtime.UI
         {
             var unit = BuildCharacterDisplayUnit(character);
             var bodyColor = RoleNotebookPaperColor(unit);
-            var panel = CreatePanel(parent, "CharacterBaseInfoModule", bodyColor);
+            var panel = CreateUiSurfacePanel(parent, "CharacterBaseInfoModule", bodyColor);
             Stretch(panel);
-            ApplyBattleCardShape(panel, bodyColor);
-            panel.GetComponent<Image>().raycastTarget = false;
             BuildCharacterBaseNotebookDecorations(panel, unit);
             BuildCharacterBaseInfoElementFrame(panel, unit);
             if (!string.IsNullOrWhiteSpace(selectedCharacterDetailInfoKind))
@@ -1852,7 +1848,7 @@ namespace SuperTower.Runtime.UI
         private void BuildCharacterSkillIconCell(RectTransform parent, CharacterInstance character, string skillId, int index)
         {
             var selected = selectedCharacterDetailInfoKind == "CharacterSkill" && selectedCharacterDetailSkillIndex == index;
-            var card = CreatePanel(parent, "SkillCell", selected ? RoleDetailSelectedCellColor() : RoleDetailStorageCellColor());
+            var card = CreateUiStorageSlot(parent, "SkillCell", selected ? RoleDetailSelectedCellColor() : RoleDetailStorageCellColor(), true, selected ? (Color?)AccentColor : null);
             ApplyDetailGridCellStyle(card);
             AddRoleDetailCellInset(card, ResolveSkillStorageInsetColor(skillId, selected));
             AddCardButton(card, delegate
@@ -1937,7 +1933,7 @@ namespace SuperTower.Runtime.UI
 
         private void BuildCharacterEngravingPlaceholderSlot(RectTransform parent)
         {
-            var slot = CreatePanel(parent, "EngravingSlotPlaceholder", RoleDetailLockedCellColor());
+            var slot = CreateUiStorageSlot(parent, "EngravingSlotPlaceholder", RoleDetailLockedCellColor(), false);
             ApplyDetailGridCellStyle(slot);
             AddRoleDetailCellInset(slot, new Color(0.30f, 0.22f, 0.15f, 0.22f));
 
@@ -2005,7 +2001,7 @@ namespace SuperTower.Runtime.UI
             var levelReady = character.Level >= unlockLevel;
             var activated = state != null && state.Unlocked && levelReady;
             var selected = selectedCharacterDetailInfoKind == "Inscription" && selectedCharacterDetailSkillIndex == slotIndex;
-            var slot = CreatePanel(parent, "InscriptionSlot", selected ? ResolveSelectedInscriptionSlotBackgroundColor(slotType) : ResolveInscriptionSlotBackgroundColor(slotType, levelReady, activated));
+            var slot = CreateUiStorageSlot(parent, "InscriptionSlot", selected ? ResolveSelectedInscriptionSlotBackgroundColor(slotType) : ResolveInscriptionSlotBackgroundColor(slotType, levelReady, activated), true, selected ? (Color?)AccentColor : null);
             if (allowCultivation && character != null)
             {
                 tutorialInscriptionSlotRectByKey[TutorialInscriptionSlotKey(character.InstanceId, slotIndex)] = slot;
@@ -2478,7 +2474,7 @@ namespace SuperTower.Runtime.UI
             var bagSlotSize = CalculateReferenceInscriptionBookBagSlotSize();
             var writeGridWidth = CalculateInscriptionBookWriteGridWidth(bagSlotSize);
             var panelWidth = writeGridWidth + 48f;
-            var panel = CreatePanel(modalLayer, "InscriptionWritePanel", PanelColor);
+            var panel = CreateUiModalPanel(modalLayer, "InscriptionWritePanel");
             panel.anchorMin = new Vector2(0.5f, 0.15f);
             panel.anchorMax = new Vector2(0.5f, 0.85f);
             panel.pivot = new Vector2(0.5f, 0.5f);
