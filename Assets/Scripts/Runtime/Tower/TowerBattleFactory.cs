@@ -25,6 +25,7 @@ namespace SuperTower.Runtime.Tower
         private const string ChapterWildRoleMonsterFill = "MonsterFill";
         private const string ChapterWildRoleFamilyElite = "FamilyElite";
         private const string ChapterWildRoleFamilyBoss = "FamilyBoss";
+        private static readonly string[] ChapterWildEquipmentEquivalentQualityIds = { "GREEN", "BLUE", "PURPLE", "ORANGE" };
         private readonly GameDataStore store;
         private readonly CharacterInstanceFactory characterFactory;
         private readonly CharacterAttributeCalculator attributeCalculator;
@@ -173,7 +174,7 @@ namespace SuperTower.Runtime.Tower
 
         private float ResolveChapterWildHpMultiplier(ChapterWildNodeRecord wildNode, int targetEquipmentSlot)
         {
-            // Slot 6 is anchored to the current data table's full equipment equivalent.
+            // Slot 6 is anchored to the current data table's full ORANGE equipment equivalent.
             // Earlier slots keep onboarding pressure lower because the team enters the node
             // before farming that node's target equipment slot.
             var fullEquipmentEquivalent = ResolveChapterWildFullEquipmentEquivalent(wildNode, true);
@@ -196,7 +197,7 @@ namespace SuperTower.Runtime.Tower
 
         private float ResolveChapterWildAtkMultiplier(ChapterWildNodeRecord wildNode, int targetEquipmentSlot)
         {
-            // Slot 6 is anchored to the current data table's full equipment equivalent.
+            // Slot 6 is anchored to the current data table's full ORANGE equipment equivalent.
             // Earlier slots are discounted for entry flow.
             var fullEquipmentEquivalent = ResolveChapterWildFullEquipmentEquivalent(wildNode, false);
             switch (targetEquipmentSlot)
@@ -219,11 +220,7 @@ namespace SuperTower.Runtime.Tower
         private float ResolveChapterWildFullEquipmentEquivalent(ChapterWildNodeRecord wildNode, bool hp)
         {
             var level = Math.Max(1, wildNode?.RecommendedLevelMax ?? 1);
-            var qualityIds = store.SplitIds(wildNode?.EquipmentQualityCsv);
-            if (qualityIds.Length == 0)
-            {
-                qualityIds = new[] { RuntimeGameRules.InscriptionBookDefaultQualityId };
-            }
+            var qualityIds = ChapterWildEquipmentEquivalentQualityIds;
 
             var total = 0f;
             var count = 0;

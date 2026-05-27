@@ -401,14 +401,14 @@ namespace SuperTower.Runtime.Smoke
             Require(late.Setup.Enemies != null && late.Setup.Enemies.Count == 5, "第6个章节野外点普通战应生成5个敌方单位");
             foreach (var enemy in late.Setup.Enemies)
             {
-                Require(Math.Abs(enemy.HpStatMultiplier - ResolveExpectedChapterWildFullEquipmentEquivalent(late.Setup.EncounterLevel, "GREEN,BLUE", true)) <= 0.001f, "第6个章节野外点生命系数应锚定第一章蓝装满装期望");
-                Require(Math.Abs(enemy.AtkStatMultiplier - ResolveExpectedChapterWildFullEquipmentEquivalent(late.Setup.EncounterLevel, "GREEN,BLUE", false)) <= 0.001f, "第6个章节野外点攻击系数应锚定第一章蓝装满装期望");
+                Require(Math.Abs(enemy.HpStatMultiplier - ResolveExpectedChapterWildFullEquipmentEquivalent(late.Setup.EncounterLevel, true)) <= 0.001f, "第6个章节野外点生命系数应锚定第一章橙装满装期望");
+                Require(Math.Abs(enemy.AtkStatMultiplier - ResolveExpectedChapterWildFullEquipmentEquivalent(late.Setup.EncounterLevel, false)) <= 0.001f, "第6个章节野外点攻击系数应锚定第一章橙装满装期望");
             }
         }
 
-        private float ResolveExpectedChapterWildFullEquipmentEquivalent(int level, string equipmentQualityCsv, bool hp)
+        private float ResolveExpectedChapterWildFullEquipmentEquivalent(int level, bool hp)
         {
-            var qualityIds = SplitIds(equipmentQualityCsv);
+            var qualityIds = new[] { "GREEN", "BLUE", "PURPLE", "ORANGE" };
             var total = 0f;
             var count = 0;
             foreach (var model in store.CharacterModels)
@@ -505,16 +505,6 @@ namespace SuperTower.Runtime.Smoke
         private int ResolveExpectedConfigPermille(string id, int fallback)
         {
             return store.TryGetConfigInt(id, out var value) && value >= 0 ? value : fallback;
-        }
-
-        private static string[] SplitIds(string csv)
-        {
-            if (string.IsNullOrWhiteSpace(csv))
-            {
-                return new[] { "GREEN" };
-            }
-
-            return csv.Split(new[] { ',' }, StringSplitOptions.RemoveEmptyEntries);
         }
 
         private static int ResolveExpectedCurrentEquipmentTier(int level)
