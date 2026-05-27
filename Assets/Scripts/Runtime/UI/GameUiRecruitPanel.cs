@@ -19,10 +19,8 @@ namespace SuperTower.Runtime.UI
         private void BuildRecruitSummonStage(RectTransform parent, string wishName)
         {
             var panelColor = new Color(0.114f, 0.102f, 0.090f, 1f);
-            var panel = CreatePanel(parent, "RecruitSummonStage", panelColor);
+            var panel = CreateUiSurfacePanel(parent, "RecruitSummonStage", panelColor);
             SetLayout(panel, -1f, -1f, 1f, 1f);
-            SetRecruitGraphicRaycastTarget(panel, false);
-            ApplyBattleCardShape(panel, panelColor);
             BuildRecruitStageBackdrop(panel);
             BuildRecruitStageHeader(panel);
             BuildRecruitWishDock(panel, wishName);
@@ -108,8 +106,7 @@ namespace SuperTower.Runtime.UI
             const float dockGap = 4f;
 
             var dockColor = new Color(0.145f, 0.125f, 0.106f, 0.92f);
-            var dock = CreatePanel(parent, "RecruitWishDock", dockColor);
-            SetRecruitGraphicRaycastTarget(dock, false);
+            var dock = CreateUiSurfacePanel(parent, "RecruitWishDock", dockColor);
             dock.anchorMin = new Vector2(0.83f, 0.58f);
             dock.anchorMax = new Vector2(0.83f, 0.58f);
             dock.pivot = new Vector2(0.5f, 0.5f);
@@ -117,7 +114,6 @@ namespace SuperTower.Runtime.UI
                 codexCardSpec.Width + dockPadding * 2f,
                 codexCardSpec.Height + dockTitleHeight + dockProgressHeight + dockGap * 2f + dockPadding * 2f);
             dock.anchoredPosition = Vector2.zero;
-            ApplyBattleCardShape(dock, dockColor);
             BuildRecruitWishDockAccent(dock);
 
             var title = AddText(dock, "心愿单", 20, FontStyle.Bold, AccentColor, TextAnchor.MiddleCenter);
@@ -144,14 +140,12 @@ namespace SuperTower.Runtime.UI
             }
 
             var progressTrackColor = new Color(0.025f, 0.020f, 0.014f, 0.76f);
-            var bar = CreatePanel(dock, "RecruitWishProgressBar", progressTrackColor);
-            SetRecruitGraphicRaycastTarget(bar, false);
+            var bar = CreateUiSurfacePanel(dock, "RecruitWishProgressBar", progressTrackColor);
             bar.anchorMin = new Vector2(0.5f, 0f);
             bar.anchorMax = new Vector2(0.5f, 0f);
             bar.pivot = new Vector2(0.5f, 0f);
             bar.sizeDelta = new Vector2(codexCardSpec.Width, dockProgressHeight);
             bar.anchoredPosition = new Vector2(0f, dockPadding);
-            ApplyBattleCardShape(bar, progressTrackColor);
             var fill = CreatePanel(bar, "Fill", new Color(0.560f, 0.247f, 0.184f, 0.96f));
             SetRecruitGraphicRaycastTarget(fill, false);
             fill.anchorMin = Vector2.zero;
@@ -226,13 +220,11 @@ namespace SuperTower.Runtime.UI
         private void BuildRecruitPortal(RectTransform parent)
         {
             var bookColor = new Color(0.245f, 0.204f, 0.168f, 0.98f);
-            var book = CreatePanel(parent, "RecruitFloatingBook", bookColor);
-            SetRecruitGraphicRaycastTarget(book, false);
+            var book = CreateUiSurfacePanel(parent, "RecruitFloatingBook", bookColor);
             book.anchorMin = new Vector2(0.29f, 0.50f);
             book.anchorMax = new Vector2(0.71f, 0.66f);
             book.offsetMin = Vector2.zero;
             book.offsetMax = Vector2.zero;
-            ApplyBattleCardShape(book, bookColor);
             BuildRecruitPlateTrim(book, "RecruitBookTopTrim", 0.86f, 0.20f);
 
             var bookSheen = CreatePanel(book, "RecruitFloatingBookSheen", new Color(0.835f, 0.604f, 0.208f, 0.20f));
@@ -243,26 +235,22 @@ namespace SuperTower.Runtime.UI
             bookSheen.offsetMax = Vector2.zero;
 
             var bookBandColor = new Color(0.560f, 0.247f, 0.184f, 0.94f);
-            var bookBand = CreatePanel(book, "RecruitFloatingBookBand", bookBandColor);
-            SetRecruitGraphicRaycastTarget(bookBand, false);
+            var bookBand = CreateUiSurfacePanel(book, "RecruitFloatingBookBand", bookBandColor);
             bookBand.anchorMin = new Vector2(0.08f, 0.34f);
             bookBand.anchorMax = new Vector2(0.92f, 0.66f);
             bookBand.offsetMin = Vector2.zero;
             bookBand.offsetMax = Vector2.zero;
-            ApplyBattleCardShape(bookBand, bookBandColor);
 
             var bookTitle = AddText(bookBand, "契约之书", 36, FontStyle.Bold, new Color(1f, 0.92f, 0.62f, 1f), TextAnchor.MiddleCenter);
             Stretch(bookTitle.rectTransform);
             AddTextOutline(bookTitle);
 
             var pedestalColor = new Color(0.190f, 0.158f, 0.130f, 1f);
-            var pedestal = CreatePanel(parent, "RecruitPedestal", pedestalColor);
-            SetRecruitGraphicRaycastTarget(pedestal, false);
+            var pedestal = CreateUiSurfacePanel(parent, "RecruitPedestal", pedestalColor);
             pedestal.anchorMin = new Vector2(0.20f, 0.21f);
             pedestal.anchorMax = new Vector2(0.80f, 0.39f);
             pedestal.offsetMin = Vector2.zero;
             pedestal.offsetMax = Vector2.zero;
-            ApplyBattleCardShape(pedestal, pedestalColor);
             BuildCharacterRosterSoftEllipse(pedestal, "PedestalLight", new Vector2(0.5f, 0.60f), new Vector2(340f, 76f), new Color(0.835f, 0.604f, 0.208f, 0.22f));
             BuildRecruitPlateTrim(pedestal, "RecruitPedestalFrontTrim", 0.18f, 0.28f);
             AddText(pedestal, "召唤法阵", 30, FontStyle.Bold, AccentColor, TextAnchor.MiddleCenter);
@@ -282,9 +270,8 @@ namespace SuperTower.Runtime.UI
         private void BuildRecruitActionsPanel(RectTransform parent)
         {
             var actionsColor = new Color(0.145f, 0.125f, 0.106f, 1f);
-            var actions = CreatePanel(parent, "RecruitActions", actionsColor);
+            var actions = CreateUiSurfacePanel(parent, "RecruitActions", actionsColor);
             SetLayout(actions, -1f, RecruitActionHeight, 1f, 0f);
-            ApplyBattleCardShape(actions, actionsColor);
             var layout = actions.gameObject.AddComponent<VerticalLayoutGroup>();
             layout.padding = new RectOffset(12, 12, 4, 8);
             layout.spacing = 4f;

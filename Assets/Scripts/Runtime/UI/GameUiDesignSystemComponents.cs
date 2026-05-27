@@ -17,9 +17,14 @@ namespace SuperTower.Runtime.UI
 
         private RectTransform CreateUiSurfacePanel(RectTransform parent, string name, Color color)
         {
+            return CreateUiSurfacePanel(parent, name, color, false);
+        }
+
+        private RectTransform CreateUiSurfacePanel(RectTransform parent, string name, Color color, bool raycastTarget)
+        {
             var panel = CreatePanel(parent, name, color);
             ApplyBattleCardShape(panel, color);
-            SetUiComponentRaycastTarget(panel, false);
+            SetUiComponentRaycastTarget(panel, raycastTarget);
             return panel;
         }
 
@@ -64,6 +69,23 @@ namespace SuperTower.Runtime.UI
             Stretch(text.rectTransform);
             ApplyButtonTextFit(text, 28, UiFontSizeBadgeMin);
             return button;
+        }
+
+        private Button CreateUiTabButton(
+            RectTransform parent,
+            string label,
+            float width,
+            float height,
+            bool selected,
+            UnityEngine.Events.UnityAction onClick)
+        {
+            return CreateUiTextButton(
+                parent,
+                label,
+                width,
+                height,
+                selected ? UiComponentButtonKind.Selected : UiComponentButtonKind.Secondary,
+                onClick);
         }
 
         private Button CreateUiResourceActionButton(
@@ -136,10 +158,20 @@ namespace SuperTower.Runtime.UI
 
         private RectTransform CreateUiStorageSlot(RectTransform parent, string name, Color? accent = null)
         {
-            var slot = CreateUiSurfacePanel(parent, name, new Color(0.070f, 0.052f, 0.038f, 0.92f));
+            return CreateUiStorageSlot(parent, name, new Color(0.070f, 0.052f, 0.038f, 0.92f), false, accent);
+        }
+
+        private RectTransform CreateUiStorageSlot(RectTransform parent, string name, Color bodyColor, bool interactable, Color? accent = null)
+        {
+            var slot = CreateUiSurfacePanel(parent, name, bodyColor, interactable);
+            AddUiStorageSlotFrame(slot, interactable ? 0.76f : 0.52f);
             if (accent.HasValue)
             {
                 var marker = CreatePanel(slot, "SlotAccent", accent.Value);
+                var markerImage = marker.GetComponent<Image>();
+                markerImage.sprite = GetPixelButtonBodySprite(PixelButtonStyle.Primary);
+                markerImage.type = Image.Type.Sliced;
+                markerImage.color = new Color(accent.Value.r, accent.Value.g, accent.Value.b, 0.76f);
                 SetUiComponentRaycastTarget(marker, false);
                 SetUiIgnoreLayout(marker);
                 marker.anchorMin = new Vector2(0f, 0f);
@@ -150,6 +182,23 @@ namespace SuperTower.Runtime.UI
             }
 
             return slot;
+        }
+
+        private static void AddUiStorageSlotFrame(RectTransform target, float alpha)
+        {
+            if (target == null)
+            {
+                return;
+            }
+
+            var outline = target.GetComponent<Outline>();
+            if (outline == null)
+            {
+                outline = target.gameObject.AddComponent<Outline>();
+            }
+
+            outline.effectColor = new Color(0.460f, 0.380f, 0.290f, alpha);
+            outline.effectDistance = new Vector2(1f, -1f);
         }
 
         private void AddUiButtonFrame(RectTransform rect, UiComponentButtonKind kind)

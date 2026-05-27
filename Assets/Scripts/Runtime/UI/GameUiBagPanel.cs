@@ -22,10 +22,6 @@ namespace SuperTower.Runtime.UI
         private static readonly Color BagSlotColor = new Color(0.245f, 0.204f, 0.168f, 0.98f);
         private static readonly Color BagSlotEmptyColor = new Color(0.190f, 0.158f, 0.130f, 0.88f);
         private static readonly Color BagTabsColor = new Color(0.114f, 0.102f, 0.090f, 0.96f);
-        private static readonly Color BagTabInactiveColor = new Color(0.220f, 0.184f, 0.153f, 0.96f);
-        private static readonly Color BagSelectedColor = new Color(0.635f, 0.285f, 0.212f, 0.98f);
-        private static readonly Color BagSelectedTopSheenColor = new Color(0.920f, 0.480f, 0.340f, 0.26f);
-        private static readonly Color BagSelectedBottomShadeColor = new Color(0.160f, 0.052f, 0.035f, 0.28f);
         private static readonly Color BagIronEdgeColor = new Color(0.460f, 0.380f, 0.290f, 0.72f);
         private static readonly Color BagAntiqueGoldColor = new Color(0.835f, 0.604f, 0.208f, 1f);
         private static readonly Color BagDiamondColor = new Color(0.298f, 0.510f, 0.851f, 1f);
@@ -33,8 +29,7 @@ namespace SuperTower.Runtime.UI
 
         private void BuildBagPanel(RectTransform parent)
         {
-            var board = CreatePanel(parent, "BagPanel", BagBoardColor);
-            ApplyBattleCardShape(board, BagBoardColor);
+            var board = CreateUiSurfacePanel(parent, "BagPanel", BagBoardColor);
             SetLayout(board, -1f, -1f, 1f, 1f);
             var layout = board.gameObject.AddComponent<VerticalLayoutGroup>();
             layout.padding = new RectOffset((int)BagPanelPaddingHorizontal, (int)BagPanelPaddingHorizontal, 14, 10);
@@ -202,29 +197,7 @@ namespace SuperTower.Runtime.UI
         private RectTransform CreateBagItemSlot(RectTransform parent, string name, bool hasItem, Color accent)
         {
             var slotColor = hasItem ? BagSlotColor : BagSlotEmptyColor;
-            var slot = CreatePanel(parent, name, slotColor);
-            var image = slot.GetComponent<Image>();
-            image.sprite = GetBattleCardShapeSprite();
-            image.type = Image.Type.Sliced;
-            image.raycastTarget = hasItem;
-            AddBagIronOutline(slot, hasItem ? 0.76f : 0.52f);
-
-            if (hasItem)
-            {
-                var marker = CreatePanel(slot, "BagSlotAccent", accent);
-                marker.anchorMin = new Vector2(0f, 0f);
-                marker.anchorMax = new Vector2(1f, 0f);
-                marker.pivot = new Vector2(0.5f, 0f);
-                marker.sizeDelta = new Vector2(0f, 4f);
-                marker.anchoredPosition = Vector2.zero;
-                var markerImage = marker.GetComponent<Image>();
-                markerImage.sprite = GetPixelButtonBodySprite(PixelButtonStyle.Primary);
-                markerImage.type = Image.Type.Sliced;
-                markerImage.color = new Color(accent.r, accent.g, accent.b, 0.76f);
-                markerImage.raycastTarget = false;
-            }
-
-            return slot;
+            return CreateUiStorageSlot(parent, name, slotColor, hasItem, hasItem ? (Color?)accent : null);
         }
 
         private void AddBagSlotCount(RectTransform slot, string count)
@@ -281,12 +254,8 @@ namespace SuperTower.Runtime.UI
 
         private void BuildBagTabs(RectTransform parent)
         {
-            var tabs = CreatePanel(parent, "BagTabs", BagTabsColor);
+            var tabs = CreateUiSurfacePanel(parent, "BagTabs", BagTabsColor);
             SetLayout(tabs, -1f, BagTabBarHeight, 1f, 0f);
-            var tabsImage = tabs.GetComponent<Image>();
-            tabsImage.sprite = GetBattleCardShapeSprite();
-            tabsImage.type = Image.Type.Sliced;
-            tabsImage.raycastTarget = false;
             AddBagIronOutline(tabs, 0.68f);
 
             var layout = tabs.gameObject.AddComponent<HorizontalLayoutGroup>();
@@ -307,14 +276,11 @@ namespace SuperTower.Runtime.UI
         private void AddBagTabButton(RectTransform parent, BagView view, string label)
         {
             var active = selectedBagView == view;
-            var buttonColor = active ? BagSelectedColor : BagTabInactiveColor;
-            var button = CreateTextButton(parent, label, -1f, BagTabButtonHeight, buttonColor, delegate
+            CreateUiTabButton(parent, label, BagTabButtonWidth, BagTabButtonHeight, active, delegate
             {
                 selectedBagView = view;
                 RefreshAll();
             });
-            SetLayout(button.GetComponent<RectTransform>(), BagTabButtonWidth, BagTabButtonHeight, 0f, 0f);
-            ApplyBagTabButtonSkin(button, active);
         }
 
         private void AddBagCapacityLabel(RectTransform parent)
@@ -322,11 +288,7 @@ namespace SuperTower.Runtime.UI
             var spacer = CreateContainer(parent, "BagCapacitySpacer");
             SetLayout(spacer, -1f, BagTabButtonHeight, 1f, 0f);
 
-            var capacityTag = CreatePanel(parent, "BagCapacityTag", new Color(0.220f, 0.184f, 0.153f, 0.96f));
-            var capacityImage = capacityTag.GetComponent<Image>();
-            capacityImage.sprite = GetPixelButtonBodySprite();
-            capacityImage.type = Image.Type.Sliced;
-            capacityImage.raycastTarget = false;
+            var capacityTag = CreateUiSurfacePanel(parent, "BagCapacityTag", new Color(0.220f, 0.184f, 0.153f, 0.96f));
             AddBagIronOutline(capacityTag, 0.64f);
             SetLayout(capacityTag, BagCapacityLabelWidth, BagTabButtonHeight, 0f, 0f);
 
@@ -380,45 +342,6 @@ namespace SuperTower.Runtime.UI
             }
 
             return count;
-        }
-
-        private void ApplyBagTabButtonSkin(Button button, bool active)
-        {
-            if (button == null)
-            {
-                return;
-            }
-
-            var rect = button.GetComponent<RectTransform>();
-            var image = button.GetComponent<Image>();
-            if (image != null)
-            {
-                image.sprite = GetPixelButtonBodySprite();
-                image.type = Image.Type.Sliced;
-                image.color = active ? BagSelectedColor : BagTabInactiveColor;
-            }
-
-            if (rect != null)
-            {
-                RecolorBagButtonLayer(rect, "PixelButtonTopSheen", active ? BagSelectedTopSheenColor : new Color(0.58f, 0.47f, 0.34f, 0.12f));
-                RecolorBagButtonLayer(rect, "PixelButtonBottomShade", active ? BagSelectedBottomShadeColor : new Color(0.07f, 0.055f, 0.045f, 0.24f));
-                AddBagIronOutline(rect, active ? 0.82f : 0.52f);
-            }
-        }
-
-        private static void RecolorBagButtonLayer(RectTransform parent, string layerName, Color color)
-        {
-            var child = parent.Find(layerName);
-            if (child == null)
-            {
-                return;
-            }
-
-            var image = child.GetComponent<Image>();
-            if (image != null)
-            {
-                image.color = color;
-            }
         }
 
         private static void AddBagIronOutline(RectTransform target, float alpha)
