@@ -381,6 +381,11 @@ namespace SuperTower.Runtime.Smoke
             Require(first.Setup.EncounterType == TowerStageRoute.EncounterMonster, "章节野外第1小关应为小怪战");
             Require(first.Setup.Enemies != null && first.Setup.Enemies.Count == 2, "恶犬荒野普通战应生成2个敌方单位");
             RequireChapterWildFamilyPoolShape(first.Setup.Enemies, "hellhound");
+            foreach (var enemy in first.Setup.Enemies)
+            {
+                Require(Math.Abs(enemy.HpStatMultiplier - 0.55f) <= 0.001f, "恶犬荒野普通怪生命应吃章节野外首点削弱系数");
+                Require(Math.Abs(enemy.AtkStatMultiplier - 0.45f) <= 0.001f, "恶犬荒野普通怪攻击应吃章节野外首点削弱系数");
+            }
             Require(first.Battle != null && first.Battle.Logs.Count > 0, "章节野外第1小关应生成可播放的战斗日志");
 
             var second = runtime.CreateChapterWildBattle(wildNodeId, 1);
@@ -388,6 +393,8 @@ namespace SuperTower.Runtime.Smoke
             Require(second.Setup.EncounterType == TowerStageRoute.EncounterBoss, "恶犬荒野第2小关应进入首领关");
             Require(second.Setup.Enemies != null && second.Setup.Enemies.Count > 0 && second.Setup.Enemies[0].EnemyType == "首领", "章节野外最终小关应生成首领单位");
             Require(second.Setup.Enemies[0].ModelId.Contains("_hellhound") && (second.Setup.Enemies[0].Element == "Light" || second.Setup.Enemies[0].Element == "Dark"), "章节野外首领应使用本家族光暗属性角色");
+            Require(Math.Abs(second.Setup.Enemies[0].HpStatMultiplier - 0.77f) <= 0.001f, "恶犬荒野首领生命应吃首领身份倍率和章节野外首点削弱系数");
+            Require(Math.Abs(second.Setup.Enemies[0].AtkStatMultiplier - 0.495f) <= 0.001f, "恶犬荒野首领攻击应吃首领身份倍率和章节野外首点削弱系数");
             Require(second.Battle != null && second.Battle.Logs.Count > 0, "章节野外第2小关应生成可播放的战斗日志");
         }
 

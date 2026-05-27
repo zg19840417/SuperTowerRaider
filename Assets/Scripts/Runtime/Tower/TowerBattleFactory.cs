@@ -149,7 +149,64 @@ namespace SuperTower.Runtime.Tower
                 : encounterType == TowerStageRoute.EncounterElite
                     ? CreateChapterWildSpecialEnemy(wildNode, pool, ChapterWildRoleFamilyElite, "精英", 1.2f, 1.05f)
                     : CreateChapterWildEnemies(wildNode, pool, ResolveChapterWildEnemyCount(pool));
+            ApplyChapterWildEnemyMultiplier(enemies, wildNode);
             return CreateSetup(stage, completedSubStages + 1, encounterLevel, players, enemies, encounterType);
+        }
+
+        private void ApplyChapterWildEnemyMultiplier(List<CharacterInstance> enemies, ChapterWildNodeRecord wildNode)
+        {
+            var slot = Math.Max(1, Math.Min(6, wildNode.TargetEquipmentSlot));
+            var hpMultiplier = ResolveChapterWildHpMultiplier(slot);
+            var atkMultiplier = ResolveChapterWildAtkMultiplier(slot);
+            foreach (var enemy in enemies)
+            {
+                if (enemy == null)
+                {
+                    continue;
+                }
+
+                enemy.HpStatMultiplier *= hpMultiplier;
+                enemy.AtkStatMultiplier *= atkMultiplier;
+                attributeCalculator.RefreshRating(enemy);
+            }
+        }
+
+        private static float ResolveChapterWildHpMultiplier(int targetEquipmentSlot)
+        {
+            switch (targetEquipmentSlot)
+            {
+                case 1:
+                    return 0.55f;
+                case 2:
+                    return 0.65f;
+                case 3:
+                    return 0.75f;
+                case 4:
+                    return 0.85f;
+                case 5:
+                    return 0.95f;
+                default:
+                    return 1f;
+            }
+        }
+
+        private static float ResolveChapterWildAtkMultiplier(int targetEquipmentSlot)
+        {
+            switch (targetEquipmentSlot)
+            {
+                case 1:
+                    return 0.45f;
+                case 2:
+                    return 0.55f;
+                case 3:
+                    return 0.65f;
+                case 4:
+                    return 0.75f;
+                case 5:
+                    return 0.90f;
+                default:
+                    return 1f;
+            }
         }
 
         private static int ResolveChapterWildEnemyCount(List<ChapterWildEnemyPoolRecord> pool)
