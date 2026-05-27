@@ -146,6 +146,7 @@ namespace SuperTower.Runtime.UI
 
         private enum BagView
         {
+            All,
             Equipment,
             Currency,
             Other
@@ -604,7 +605,7 @@ namespace SuperTower.Runtime.UI
         private int selectedSkillCultivationSlotIndex = -1;
         private string selectedSkillCultivationBookId = string.Empty;
         private string selectedInscriptionBookTab = "Weapon";
-        private BagView selectedBagView = BagView.Equipment;
+        private BagView selectedBagView = BagView.All;
         private InventoryOperationResult pendingInscriptionAnimationResult;
         private bool suppressInscriptionOverwriteWarningThisLogin;
         private string draggingTeamCharacterId;

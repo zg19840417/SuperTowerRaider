@@ -8756,6 +8756,7 @@ def main():
         ["TXT_UI_ADVENTURE_DIARY_STAGE_BODY", "当前目标：通关起始之塔第{0}层", "Current goal: clear Origin Tower stage {0}", "冒险日记当前主线目标"],
         ["TXT_UI_CONFIRM", "确定", "Confirm", "确认按钮"],
         ["TXT_UI_CANCEL", "取消", "Cancel", "取消按钮"],
+        ["TXT_UI_BAG_TAB_ALL", "全部", "All", "背包页签"],
         ["TXT_UI_BAG_TAB_EQUIPMENT", "装备", "Gear", "背包页签"],
         ["TXT_UI_BAG_TAB_CURRENCY", "货币", "Currency", "背包页签"],
         ["TXT_UI_BAG_TAB_OTHER", "其他", "Other", "背包页签"],

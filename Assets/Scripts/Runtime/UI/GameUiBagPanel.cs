@@ -5,9 +5,12 @@ namespace SuperTower.Runtime.UI
 {
     public sealed partial class GameUiRoot
     {
-        private const int BagGridVisibleSlotMinimum = 72;
+        private const int BagCapacity = 120;
+        private const int BagGridVisibleSlotMinimum = BagCapacity;
         private const float BagTabBarHeight = 112f;
         private const float BagTabButtonHeight = 100f;
+        private const float BagTabButtonWidth = 132f;
+        private const float BagCapacityLabelWidth = 190f;
         private const float BagGridSlotSize = 160f;
         private const float BagItemIconSize = 86f;
         private const int BagGridVisibleRows = 7;
@@ -22,8 +25,6 @@ namespace SuperTower.Runtime.UI
 
         private void BuildBagPanel(RectTransform parent)
         {
-            NormalizeSelectedBagView();
-
             var board = CreatePanel(parent, "BagPanel", BagBoardColor);
             ApplyBattleCardShape(board, BagBoardColor);
             SetLayout(board, -1f, -1f, 1f, 1f);
@@ -38,50 +39,6 @@ namespace SuperTower.Runtime.UI
             BuildBagPanelContent(board);
         }
 
-        private void NormalizeSelectedBagView()
-        {
-            if (selectedBagView == BagView.Equipment && !HasBagEquipment() && HasBagCurrency())
-            {
-                selectedBagView = BagView.Currency;
-            }
-        }
-
-        private bool HasBagEquipment()
-        {
-            return runtime != null
-                && runtime.State != null
-                && runtime.State.Inscriptions != null
-                && runtime.State.Inscriptions.Count > 0;
-        }
-
-        private bool HasBagCurrency()
-        {
-            if (runtime == null || runtime.State == null)
-            {
-                return false;
-            }
-
-            if (runtime.State.Diamond > 0 || runtime.State.Gold > 0)
-            {
-                return true;
-            }
-
-            if (runtime.State.StackableItems == null)
-            {
-                return false;
-            }
-
-            foreach (var item in runtime.State.StackableItems)
-            {
-                if (item != null && item.Count > 0)
-                {
-                    return true;
-                }
-            }
-
-            return false;
-        }
-
         private void BuildBagPanelContent(RectTransform parent)
         {
             var content = CreateContainer(parent, "BagContent");
@@ -92,7 +49,11 @@ namespace SuperTower.Runtime.UI
             contentLayout.childForceExpandWidth = true;
             contentLayout.childForceExpandHeight = true;
 
-            if (selectedBagView == BagView.Currency)
+            if (selectedBagView == BagView.All)
+            {
+                BuildAllBagPanel(content);
+            }
+            else if (selectedBagView == BagView.Currency)
             {
                 BuildCurrencyBagPanel(content);
             }
@@ -108,6 +69,18 @@ namespace SuperTower.Runtime.UI
             BuildBagTabs(parent);
         }
 
+        private void BuildAllBagPanel(RectTransform parent)
+        {
+            var panel = CreatePanel(parent, "AllBagPanel", TransparentColor);
+            panel.GetComponent<Image>().raycastTarget = false;
+            SetLayout(panel, -1f, -1f, 1f, 1f);
+            var grid = CreateBagGrid(panel, "AllBagGrid");
+
+            var renderedSlots = BuildCurrencyBagSlots(grid);
+            renderedSlots += BuildInscriptionBagSlots(grid);
+            FillBagGridEmptySlots(grid, renderedSlots);
+        }
+
         private void BuildCurrencyBagPanel(RectTransform parent)
         {
             var panel = CreatePanel(parent, "CurrencyBagPanel", TransparentColor);
@@ -115,6 +88,12 @@ namespace SuperTower.Runtime.UI
             SetLayout(panel, -1f, -1f, 1f, 1f);
             var grid = CreateBagGrid(panel, "CurrencyBagGrid");
 
+            var renderedSlots = BuildCurrencyBagSlots(grid);
+            FillBagGridEmptySlots(grid, renderedSlots);
+        }
+
+        private int BuildCurrencyBagSlots(RectTransform grid)
+        {
             var renderedSlots = 0;
             BuildCurrencyBagSlot(grid, Tr("TXT_UI_CURRENCY_DIAMOND"), "diamond", runtime.State.Diamond, AccentColor);
             renderedSlots++;
@@ -129,7 +108,7 @@ namespace SuperTower.Runtime.UI
                 }
             }
 
-            FillBagGridEmptySlots(grid, renderedSlots);
+            return renderedSlots;
         }
 
         private void BuildCurrencyBagSlot(RectTransform parent, string label, string iconKey, int count, Color color)
@@ -304,12 +283,14 @@ namespace SuperTower.Runtime.UI
             layout.spacing = 0f;
             layout.childControlWidth = true;
             layout.childControlHeight = true;
-            layout.childForceExpandWidth = true;
+            layout.childForceExpandWidth = false;
             layout.childForceExpandHeight = false;
 
+            AddBagTabButton(tabs, BagView.All, Tr("TXT_UI_BAG_TAB_ALL"));
             AddBagTabButton(tabs, BagView.Equipment, Tr("TXT_UI_BAG_TAB_EQUIPMENT"));
             AddBagTabButton(tabs, BagView.Currency, Tr("TXT_UI_BAG_TAB_CURRENCY"));
             AddBagTabButton(tabs, BagView.Other, Tr("TXT_UI_BAG_TAB_OTHER"));
+            AddBagCapacityLabel(tabs);
         }
 
         private void AddBagTabButton(RectTransform parent, BagView view, string label)
@@ -321,13 +302,69 @@ namespace SuperTower.Runtime.UI
                 selectedBagView = view;
                 RefreshAll();
             });
-            SetLayout(button.GetComponent<RectTransform>(), -1f, BagTabButtonHeight, 1f, 0f);
+            SetLayout(button.GetComponent<RectTransform>(), BagTabButtonWidth, BagTabButtonHeight, 0f, 0f);
             var image = button.GetComponent<Image>();
             if (image != null)
             {
                 image.sprite = GetPixelButtonBodySprite();
                 image.type = Image.Type.Sliced;
             }
+        }
+
+        private void AddBagCapacityLabel(RectTransform parent)
+        {
+            var spacer = CreateContainer(parent, "BagCapacitySpacer");
+            SetLayout(spacer, -1f, BagTabButtonHeight, 1f, 0f);
+
+            var label = AddStyledText(parent, GetBagCapacityText(), 25, FontStyle.Bold, AccentColor, TextAnchor.MiddleRight, UiTextStyle.Body, UiTextSurface.Dark);
+            SetLayout(label.rectTransform, BagCapacityLabelWidth, BagTabButtonHeight, 0f, 0f);
+            label.horizontalOverflow = HorizontalWrapMode.Overflow;
+            label.verticalOverflow = VerticalWrapMode.Truncate;
+            label.raycastTarget = false;
+        }
+
+        private string GetBagCapacityText()
+        {
+            return CountOccupiedBagSlots() + "/" + BagCapacity;
+        }
+
+        private int CountOccupiedBagSlots()
+        {
+            return CountCurrencyBagSlots() + CountEquipmentBagSlots();
+        }
+
+        private int CountEquipmentBagSlots()
+        {
+            return runtime != null
+                && runtime.State != null
+                && runtime.State.Inscriptions != null
+                    ? runtime.State.Inscriptions.Count
+                    : 0;
+        }
+
+        private int CountCurrencyBagSlots()
+        {
+            var count = 0;
+            if (runtime == null || runtime.State == null)
+            {
+                return count;
+            }
+
+            count += 2;
+            if (runtime.Store == null || runtime.Store.StackableItemDefinitions == null)
+            {
+                return count;
+            }
+
+            foreach (var item in runtime.Store.StackableItemDefinitions)
+            {
+                if (item != null && item.ItemType == "Currency")
+                {
+                    count++;
+                }
+            }
+
+            return count;
         }
     }
 }

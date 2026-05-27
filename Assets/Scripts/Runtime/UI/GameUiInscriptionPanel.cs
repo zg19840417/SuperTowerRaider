@@ -21,16 +21,8 @@ namespace SuperTower.Runtime.UI
             var bag = runtime.State.Inscriptions ?? new List<InscriptionInstance>();
             var grid = CreateBagGrid(panel, "InscriptionBookBagGrid");
 
-            var visibleSlotCount = Math.Max(BagGridVisibleSlotMinimum, Mathf.CeilToInt(Math.Max(1, bag.Count) / (float)InscriptionBookBagColumns) * InscriptionBookBagColumns);
-            foreach (var book in bag)
-            {
-                BuildInscriptionBookBagSlot(grid, book);
-            }
-
-            for (var index = bag.Count; index < visibleSlotCount; index++)
-            {
-                BuildInscriptionBookBagSlot(grid, null);
-            }
+            var renderedSlots = BuildInscriptionBagSlots(grid);
+            FillBagGridEmptySlots(grid, renderedSlots);
 
             if (bag.Count <= 0)
             {
@@ -41,6 +33,17 @@ namespace SuperTower.Runtime.UI
                 emptyHint.rectTransform.offsetMax = Vector2.zero;
                 emptyHint.raycastTarget = false;
             }
+        }
+
+        private int BuildInscriptionBagSlots(RectTransform grid)
+        {
+            var bag = runtime.State.Inscriptions ?? new List<InscriptionInstance>();
+            foreach (var book in bag)
+            {
+                BuildInscriptionBookBagSlot(grid, book);
+            }
+
+            return bag.Count;
         }
 
         private void BuildInscriptionBookBagSlot(RectTransform parent, InscriptionInstance book)

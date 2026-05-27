@@ -71768,5 +71768,10 @@
     "Id": "TXT_UI_CODEX",
     "ZhCN": "图鉴",
     "EnUS": "Codex"
+  },
+  {
+    "Id": "TXT_UI_BAG_TAB_ALL",
+    "ZhCN": "全部",
+    "EnUS": "All"
   }
 ]
