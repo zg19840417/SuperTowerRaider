@@ -19,14 +19,14 @@ namespace SuperTower.Runtime.UI
         private const float BagGridPaddingVertical = 8f;
         private const float BagGridSlotSpacing = 6f;
         private static readonly Color BagBoardColor = new Color(0.169f, 0.145f, 0.122f, 0.98f);
-        private static readonly Color BagSlotColor = new Color(0.220f, 0.184f, 0.153f, 0.98f);
-        private static readonly Color BagSlotEmptyColor = new Color(0.145f, 0.125f, 0.106f, 0.86f);
+        private static readonly Color BagSlotColor = new Color(0.245f, 0.204f, 0.168f, 0.98f);
+        private static readonly Color BagSlotEmptyColor = new Color(0.190f, 0.158f, 0.130f, 0.88f);
         private static readonly Color BagTabsColor = new Color(0.114f, 0.102f, 0.090f, 0.96f);
         private static readonly Color BagTabInactiveColor = new Color(0.220f, 0.184f, 0.153f, 0.96f);
-        private static readonly Color BagSelectedColor = new Color(0.560f, 0.247f, 0.184f, 0.96f);
-        private static readonly Color BagSelectedTopSheenColor = new Color(0.845f, 0.430f, 0.305f, 0.24f);
+        private static readonly Color BagSelectedColor = new Color(0.635f, 0.285f, 0.212f, 0.98f);
+        private static readonly Color BagSelectedTopSheenColor = new Color(0.920f, 0.480f, 0.340f, 0.26f);
         private static readonly Color BagSelectedBottomShadeColor = new Color(0.160f, 0.052f, 0.035f, 0.28f);
-        private static readonly Color BagIronEdgeColor = new Color(0.400f, 0.333f, 0.255f, 0.70f);
+        private static readonly Color BagIronEdgeColor = new Color(0.460f, 0.380f, 0.290f, 0.72f);
         private static readonly Color BagAntiqueGoldColor = new Color(0.835f, 0.604f, 0.208f, 1f);
         private static readonly Color BagDiamondColor = new Color(0.298f, 0.510f, 0.851f, 1f);
         private static readonly Color BagEmptyHintColor = new Color(0.220f, 0.184f, 0.153f, 0.92f);
@@ -207,7 +207,7 @@ namespace SuperTower.Runtime.UI
             image.sprite = GetBattleCardShapeSprite();
             image.type = Image.Type.Sliced;
             image.raycastTarget = hasItem;
-            AddBagIronOutline(slot, hasItem ? 0.70f : 0.38f);
+            AddBagIronOutline(slot, hasItem ? 0.76f : 0.52f);
 
             if (hasItem)
             {
@@ -287,6 +287,7 @@ namespace SuperTower.Runtime.UI
             tabsImage.sprite = GetBattleCardShapeSprite();
             tabsImage.type = Image.Type.Sliced;
             tabsImage.raycastTarget = false;
+            AddBagIronOutline(tabs, 0.68f);
 
             var layout = tabs.gameObject.AddComponent<HorizontalLayoutGroup>();
             layout.padding = new RectOffset(0, 0, 8, 0);
@@ -321,8 +322,17 @@ namespace SuperTower.Runtime.UI
             var spacer = CreateContainer(parent, "BagCapacitySpacer");
             SetLayout(spacer, -1f, BagTabButtonHeight, 1f, 0f);
 
-            var label = AddStyledText(parent, GetBagCapacityText(), 25, FontStyle.Bold, BagAntiqueGoldColor, TextAnchor.MiddleRight, UiTextStyle.Body, UiTextSurface.Dark);
-            SetLayout(label.rectTransform, BagCapacityLabelWidth, BagTabButtonHeight, 0f, 0f);
+            var capacityTag = CreatePanel(parent, "BagCapacityTag", new Color(0.220f, 0.184f, 0.153f, 0.96f));
+            var capacityImage = capacityTag.GetComponent<Image>();
+            capacityImage.sprite = GetPixelButtonBodySprite();
+            capacityImage.type = Image.Type.Sliced;
+            capacityImage.raycastTarget = false;
+            AddBagIronOutline(capacityTag, 0.64f);
+            SetLayout(capacityTag, BagCapacityLabelWidth, BagTabButtonHeight, 0f, 0f);
+
+            var label = AddStyledText(capacityTag, GetBagCapacityText(), 25, FontStyle.Bold, BagAntiqueGoldColor, TextAnchor.MiddleCenter, UiTextStyle.Body, UiTextSurface.Dark);
+            Stretch(label.rectTransform);
+            SetOffset(label.rectTransform, 10f, 0f, -10f, 0f);
             label.horizontalOverflow = HorizontalWrapMode.Overflow;
             label.verticalOverflow = VerticalWrapMode.Truncate;
             label.raycastTarget = false;

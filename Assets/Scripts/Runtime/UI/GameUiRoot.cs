@@ -187,15 +187,19 @@ namespace SuperTower.Runtime.UI
             public RectOffset GridPadding { get; }
         }
 
-        private static readonly Color BackgroundColor = new Color(0.16f, 0.12f, 0.075f, 1f);
+        private static readonly Color BackgroundColor = new Color(0.114f, 0.102f, 0.090f, 1f);
         private static readonly Color PanelColor = new Color(0.33f, 0.255f, 0.145f, 0.86f);
         private static readonly Color CardColor = new Color(0.58f, 0.42f, 0.21f, 1f);
         private static readonly Color EmptyCardColor = new Color(0.35f, 0.30f, 0.22f, 0.90f);
         private static readonly Color RoleNotebookBoardBaseColor = new Color(0.58f, 0.42f, 0.21f, 0.88f);
         private static readonly Color RoleNotebookPaperBaseColor = new Color(0.74f, 0.59f, 0.36f, 0.96f);
         private static readonly Color TransparentColor = new Color(0f, 0f, 0f, 0f);
-        private static readonly Color HudTrayColor = new Color(0.40f, 0.285f, 0.145f, 0.62f);
-        private static readonly Color NavTrayColor = new Color(0.35f, 0.245f, 0.125f, 0.50f);
+        private static readonly Color HudTrayColor = new Color(0.169f, 0.145f, 0.122f, 0.96f);
+        private static readonly Color NavTrayColor = new Color(0.114f, 0.102f, 0.090f, 0.96f);
+        private static readonly Color NavButtonInactiveColor = new Color(0.220f, 0.184f, 0.153f, 0.96f);
+        private static readonly Color NavButtonActiveColor = new Color(0.560f, 0.247f, 0.184f, 0.96f);
+        private static readonly Color NavSelectionColor = new Color(0.835f, 0.604f, 0.208f, 0.88f);
+        private static readonly Color NavIconInactiveColor = new Color(0.72f, 0.65f, 0.52f, 0.84f);
         private static readonly Color AccentColor = new Color(0.95f, 0.72f, 0.30f, 1f);
         private static readonly Color MainSectionBorderColor = new Color(0.78f, 0.58f, 0.28f, 0.68f);
         private static readonly Color MainSectionInnerBorderColor = new Color(0.36f, 0.255f, 0.14f, 0.44f);
@@ -1934,7 +1938,7 @@ namespace SuperTower.Runtime.UI
             SetLayout(statusRoot, -1f, TopStatusHeight, 1f, 0f);
             BuildStatusBar(statusRoot);
 
-            contentRoot = CreatePanel(safe, "Content", new Color(0.22f, 0.155f, 0.082f, 0.48f));
+            contentRoot = CreatePanel(safe, "Content", new Color(0.090f, 0.078f, 0.068f, 0.68f));
             SetLayout(contentRoot, -1f, -1f, 1f, 1f);
             var contentLayout = contentRoot.gameObject.AddComponent<VerticalLayoutGroup>();
             contentLayout.padding = new RectOffset(2, 2, 2, 2);
@@ -2025,7 +2029,7 @@ namespace SuperTower.Runtime.UI
 
         private Text BuildStatusResource(RectTransform parent, string iconKey, float groupWidth, float textWidth)
         {
-            var group = CreatePanel(parent, iconKey + "Resource", new Color(0.72f, 0.52f, 0.26f, 0.18f));
+            var group = CreatePanel(parent, iconKey + "Resource", new Color(0.220f, 0.184f, 0.153f, 0.72f));
             var groupImage = group.GetComponent<Image>();
             groupImage.sprite = GetBattleCardShapeSprite();
             groupImage.type = Image.Type.Sliced;
@@ -3856,9 +3860,9 @@ namespace SuperTower.Runtime.UI
             buttonObject.transform.SetParent(parent, false);
             var buttonRect = buttonObject.GetComponent<RectTransform>();
             SetLayout(buttonRect, -1f, -1f, 1f, 1f);
-            var image = AddImage(buttonObject, isActive ? AccentColor : CardColor);
+            var image = AddImage(buttonObject, isActive ? NavButtonActiveColor : NavButtonInactiveColor);
             ApplyPixelButtonSkin(buttonRect, image, isActive ? PixelButtonStyle.Primary : PixelButtonStyle.Secondary, PixelButtonSurface.Navigation);
-            image.color = isActive ? Color.white : new Color(0.78f, 0.72f, 0.60f, 0.84f);
+            image.color = isActive ? NavButtonActiveColor : NavButtonInactiveColor;
             var button = buttonObject.GetComponent<Button>();
             button.targetGraphic = buttonObject.GetComponent<Image>();
             AddButtonClick(button, onClick);
@@ -3874,7 +3878,7 @@ namespace SuperTower.Runtime.UI
             if (icon != null)
             {
                 icon.preserveAspect = true;
-                icon.color = isActive ? Color.white : new Color(0.82f, 0.78f, 0.66f, 0.78f);
+                icon.color = isActive ? Color.white : NavIconInactiveColor;
             }
 
             if (isActive)
@@ -3904,7 +3908,7 @@ namespace SuperTower.Runtime.UI
             image.sprite = LoadUiSkinSprite("ui_selection_bottom_light", new Vector4(16f, 6f, 16f, 6f))
                 ?? GetPixelButtonBodySprite(PixelButtonStyle.Primary);
             image.type = Image.Type.Sliced;
-            image.color = new Color(1f, 0.91f, 0.54f, 0.86f);
+            image.color = NavSelectionColor;
             image.raycastTarget = false;
             light.SetAsFirstSibling();
         }
