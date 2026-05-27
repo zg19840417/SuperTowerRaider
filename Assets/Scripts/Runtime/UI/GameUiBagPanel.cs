@@ -6,15 +6,15 @@ namespace SuperTower.Runtime.UI
     public sealed partial class GameUiRoot
     {
         private const int BagGridVisibleSlotMinimum = 72;
-        private const float BagTabBarHeight = 88f;
-        private const float BagTabButtonHeight = 72f;
-        private const float BagGridSlotSize = 72f;
-        private const float BagItemIconSize = 56f;
-        private const int BagGridVisibleRows = 12;
+        private const float BagTabBarHeight = 112f;
+        private const float BagTabButtonHeight = 100f;
+        private const float BagGridSlotSize = 146f;
+        private const float BagItemIconSize = 78f;
+        private const int BagGridVisibleRows = 8;
         private const float BagPanelPaddingHorizontal = 16f;
-        private const float BagGridPaddingHorizontal = 18f;
-        private const float BagGridPaddingVertical = 18f;
-        private const float BagGridSlotSpacing = 12f;
+        private const float BagGridPaddingHorizontal = 14f;
+        private const float BagGridPaddingVertical = 14f;
+        private const float BagGridSlotSpacing = 8f;
         private static readonly Color BagBoardColor = new Color(0.720f, 0.525f, 0.270f, 0.96f);
         private static readonly Color BagGridColor = new Color(0.820f, 0.650f, 0.360f, 0.64f);
         private static readonly Color BagSlotColor = new Color(0.690f, 0.475f, 0.205f, 0.96f);
@@ -306,13 +306,13 @@ namespace SuperTower.Runtime.UI
             var tabs = CreatePanel(parent, "BagTabs", BagTabsColor);
             SetLayout(tabs, -1f, BagTabBarHeight, 1f, 0f);
             var tabsImage = tabs.GetComponent<Image>();
-            tabsImage.sprite = GetPixelButtonBodySprite();
+            tabsImage.sprite = GetBattleCardShapeSprite();
             tabsImage.type = Image.Type.Sliced;
             tabsImage.raycastTarget = false;
 
             var layout = tabs.gameObject.AddComponent<HorizontalLayoutGroup>();
-            layout.padding = new RectOffset(8, 8, 8, 4);
-            layout.spacing = 6f;
+            layout.padding = new RectOffset(0, 0, 8, 0);
+            layout.spacing = 0f;
             layout.childControlWidth = true;
             layout.childControlHeight = true;
             layout.childForceExpandWidth = true;
@@ -326,7 +326,7 @@ namespace SuperTower.Runtime.UI
         private void AddBagTabButton(RectTransform parent, BagView view, string label)
         {
             var active = selectedBagView == view;
-            var buttonColor = active ? AccentColor : new Color(0.615f, 0.405f, 0.170f, 0.90f);
+            var buttonColor = active ? AccentColor : new Color(0.520f, 0.330f, 0.135f, 0.94f);
             var button = CreateTextButton(parent, label, -1f, BagTabButtonHeight, buttonColor, delegate
             {
                 selectedBagView = view;
