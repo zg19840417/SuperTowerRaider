@@ -11403,7 +11403,7 @@
     "ReleaseOrderId": 19000,
     "IsCollabFamily": false,
     "Enabled": true,
-    "PlayerObtainable": false,
+    "PlayerObtainable": true,
     "EnemyPoolEligible": true,
     "RecommendedInscriptionStats": "HpPercent,Accuracy,Resistance"
   },
@@ -11434,7 +11434,7 @@
     "ReleaseOrderId": 19000,
     "IsCollabFamily": false,
     "Enabled": true,
-    "PlayerObtainable": false,
+    "PlayerObtainable": true,
     "EnemyPoolEligible": true,
     "RecommendedInscriptionStats": "HpPercent,Resistance,CritRate"
   },
@@ -11465,7 +11465,7 @@
     "ReleaseOrderId": 19000,
     "IsCollabFamily": false,
     "Enabled": true,
-    "PlayerObtainable": false,
+    "PlayerObtainable": true,
     "EnemyPoolEligible": true,
     "RecommendedInscriptionStats": "HpPercent,Resistance,Accuracy"
   },
@@ -11496,7 +11496,7 @@
     "ReleaseOrderId": 19000,
     "IsCollabFamily": false,
     "Enabled": true,
-    "PlayerObtainable": false,
+    "PlayerObtainable": true,
     "EnemyPoolEligible": true,
     "RecommendedInscriptionStats": "HpPercent,Accuracy,Resistance"
   },
@@ -11527,7 +11527,7 @@
     "ReleaseOrderId": 19000,
     "IsCollabFamily": false,
     "Enabled": true,
-    "PlayerObtainable": false,
+    "PlayerObtainable": true,
     "EnemyPoolEligible": true,
     "RecommendedInscriptionStats": "HpPercent,Resistance,Accuracy"
   },
@@ -11868,7 +11868,7 @@
     "ReleaseOrderId": 19500,
     "IsCollabFamily": false,
     "Enabled": true,
-    "PlayerObtainable": false,
+    "PlayerObtainable": true,
     "EnemyPoolEligible": true,
     "RecommendedInscriptionStats": "HpPercent,Accuracy,Resistance"
   },
@@ -11899,7 +11899,7 @@
     "ReleaseOrderId": 19500,
     "IsCollabFamily": false,
     "Enabled": true,
-    "PlayerObtainable": false,
+    "PlayerObtainable": true,
     "EnemyPoolEligible": true,
     "RecommendedInscriptionStats": "AtkPercent,CritRate,CritDamage"
   },
@@ -11930,7 +11930,7 @@
     "ReleaseOrderId": 19500,
     "IsCollabFamily": false,
     "Enabled": true,
-    "PlayerObtainable": false,
+    "PlayerObtainable": true,
     "EnemyPoolEligible": true,
     "RecommendedInscriptionStats": "HpPercent,Resistance,Accuracy"
   },
@@ -11961,7 +11961,7 @@
     "ReleaseOrderId": 19500,
     "IsCollabFamily": false,
     "Enabled": true,
-    "PlayerObtainable": false,
+    "PlayerObtainable": true,
     "EnemyPoolEligible": true,
     "RecommendedInscriptionStats": "AtkPercent,Accuracy,CritRate"
   },
@@ -11992,7 +11992,7 @@
     "ReleaseOrderId": 19500,
     "IsCollabFamily": false,
     "Enabled": true,
-    "PlayerObtainable": false,
+    "PlayerObtainable": true,
     "EnemyPoolEligible": true,
     "RecommendedInscriptionStats": "AtkPercent,Accuracy,CritRate"
   },
@@ -12023,7 +12023,7 @@
     "ReleaseOrderId": 19600,
     "IsCollabFamily": false,
     "Enabled": true,
-    "PlayerObtainable": false,
+    "PlayerObtainable": true,
     "EnemyPoolEligible": true,
     "RecommendedInscriptionStats": "SpdFlat,Accuracy,Resistance"
   },
@@ -12054,7 +12054,7 @@
     "ReleaseOrderId": 19600,
     "IsCollabFamily": false,
     "Enabled": true,
-    "PlayerObtainable": false,
+    "PlayerObtainable": true,
     "EnemyPoolEligible": true,
     "RecommendedInscriptionStats": "SpdFlat,Accuracy,Resistance"
   },
@@ -12085,7 +12085,7 @@
     "ReleaseOrderId": 19600,
     "IsCollabFamily": false,
     "Enabled": true,
-    "PlayerObtainable": false,
+    "PlayerObtainable": true,
     "EnemyPoolEligible": true,
     "RecommendedInscriptionStats": "SpdFlat,Accuracy,Resistance"
   },
@@ -12116,7 +12116,7 @@
     "ReleaseOrderId": 19600,
     "IsCollabFamily": false,
     "Enabled": true,
-    "PlayerObtainable": false,
+    "PlayerObtainable": true,
     "EnemyPoolEligible": true,
     "RecommendedInscriptionStats": "SpdFlat,Accuracy,Resistance"
   },
@@ -12147,7 +12147,7 @@
     "ReleaseOrderId": 19600,
     "IsCollabFamily": false,
     "Enabled": true,
-    "PlayerObtainable": false,
+    "PlayerObtainable": true,
     "EnemyPoolEligible": true,
     "RecommendedInscriptionStats": "SpdFlat,Resistance,Accuracy"
   },
@@ -12953,7 +12953,7 @@
     "ReleaseOrderId": 20200,
     "IsCollabFamily": false,
     "Enabled": true,
-    "PlayerObtainable": false,
+    "PlayerObtainable": true,
     "EnemyPoolEligible": true,
     "RecommendedInscriptionStats": "HpPercent,Accuracy,Resistance"
   },
@@ -12984,7 +12984,7 @@
     "ReleaseOrderId": 20200,
     "IsCollabFamily": false,
     "Enabled": true,
-    "PlayerObtainable": false,
+    "PlayerObtainable": true,
     "EnemyPoolEligible": true,
     "RecommendedInscriptionStats": "HpPercent,Accuracy,Resistance"
   },
@@ -13015,7 +13015,7 @@
     "ReleaseOrderId": 20200,
     "IsCollabFamily": false,
     "Enabled": true,
-    "PlayerObtainable": false,
+    "PlayerObtainable": true,
     "EnemyPoolEligible": true,
     "RecommendedInscriptionStats": "AtkPercent,CritRate,CritDamage"
   },
@@ -13046,7 +13046,7 @@
     "ReleaseOrderId": 20200,
     "IsCollabFamily": false,
     "Enabled": true,
-    "PlayerObtainable": false,
+    "PlayerObtainable": true,
     "EnemyPoolEligible": true,
     "RecommendedInscriptionStats": "HpPercent,Accuracy,Resistance"
   },
@@ -13077,7 +13077,7 @@
     "ReleaseOrderId": 20200,
     "IsCollabFamily": false,
     "Enabled": true,
-    "PlayerObtainable": false,
+    "PlayerObtainable": true,
     "EnemyPoolEligible": true,
     "RecommendedInscriptionStats": "HpPercent,Accuracy,Resistance"
   },
@@ -13108,7 +13108,7 @@
     "ReleaseOrderId": 20300,
     "IsCollabFamily": false,
     "Enabled": true,
-    "PlayerObtainable": false,
+    "PlayerObtainable": true,
     "EnemyPoolEligible": true,
     "RecommendedInscriptionStats": "HpPercent,Accuracy,Resistance"
   },
@@ -13139,7 +13139,7 @@
     "ReleaseOrderId": 20300,
     "IsCollabFamily": false,
     "Enabled": true,
-    "PlayerObtainable": false,
+    "PlayerObtainable": true,
     "EnemyPoolEligible": true,
     "RecommendedInscriptionStats": "HpPercent,Accuracy,Resistance"
   },
@@ -13170,7 +13170,7 @@
     "ReleaseOrderId": 20300,
     "IsCollabFamily": false,
     "Enabled": true,
-    "PlayerObtainable": false,
+    "PlayerObtainable": true,
     "EnemyPoolEligible": true,
     "RecommendedInscriptionStats": "HpPercent,Resistance,Accuracy"
   },
@@ -13201,7 +13201,7 @@
     "ReleaseOrderId": 20300,
     "IsCollabFamily": false,
     "Enabled": true,
-    "PlayerObtainable": false,
+    "PlayerObtainable": true,
     "EnemyPoolEligible": true,
     "RecommendedInscriptionStats": "HpPercent,Resistance,Accuracy"
   },
@@ -13232,7 +13232,7 @@
     "ReleaseOrderId": 20300,
     "IsCollabFamily": false,
     "Enabled": true,
-    "PlayerObtainable": false,
+    "PlayerObtainable": true,
     "EnemyPoolEligible": true,
     "RecommendedInscriptionStats": "HpPercent,Accuracy,Resistance"
   },
@@ -13883,7 +13883,7 @@
     "ReleaseOrderId": 20800,
     "IsCollabFamily": false,
     "Enabled": true,
-    "PlayerObtainable": false,
+    "PlayerObtainable": true,
     "EnemyPoolEligible": true,
     "RecommendedInscriptionStats": "HpPercent,Accuracy,Resistance"
   },
@@ -13914,7 +13914,7 @@
     "ReleaseOrderId": 20800,
     "IsCollabFamily": false,
     "Enabled": true,
-    "PlayerObtainable": false,
+    "PlayerObtainable": true,
     "EnemyPoolEligible": true,
     "RecommendedInscriptionStats": "HpPercent,Resistance,Accuracy"
   },
@@ -13945,7 +13945,7 @@
     "ReleaseOrderId": 20800,
     "IsCollabFamily": false,
     "Enabled": true,
-    "PlayerObtainable": false,
+    "PlayerObtainable": true,
     "EnemyPoolEligible": true,
     "RecommendedInscriptionStats": "HpPercent,Resistance,Accuracy"
   },
@@ -13976,7 +13976,7 @@
     "ReleaseOrderId": 20800,
     "IsCollabFamily": false,
     "Enabled": true,
-    "PlayerObtainable": false,
+    "PlayerObtainable": true,
     "EnemyPoolEligible": true,
     "RecommendedInscriptionStats": "HpPercent,Accuracy,Resistance"
   },
@@ -14007,7 +14007,7 @@
     "ReleaseOrderId": 20800,
     "IsCollabFamily": false,
     "Enabled": true,
-    "PlayerObtainable": false,
+    "PlayerObtainable": true,
     "EnemyPoolEligible": true,
     "RecommendedInscriptionStats": "HpPercent,Resistance,Accuracy"
   },
@@ -15123,7 +15123,7 @@
     "ReleaseOrderId": 22100,
     "IsCollabFamily": false,
     "Enabled": true,
-    "PlayerObtainable": false,
+    "PlayerObtainable": true,
     "EnemyPoolEligible": true,
     "RecommendedInscriptionStats": "SpdFlat,Accuracy,Resistance"
   },
@@ -15154,7 +15154,7 @@
     "ReleaseOrderId": 22100,
     "IsCollabFamily": false,
     "Enabled": true,
-    "PlayerObtainable": false,
+    "PlayerObtainable": true,
     "EnemyPoolEligible": true,
     "RecommendedInscriptionStats": "SpdFlat,Resistance,Accuracy"
   },
@@ -15185,7 +15185,7 @@
     "ReleaseOrderId": 22100,
     "IsCollabFamily": false,
     "Enabled": true,
-    "PlayerObtainable": false,
+    "PlayerObtainable": true,
     "EnemyPoolEligible": true,
     "RecommendedInscriptionStats": "SpdFlat,Accuracy,Resistance"
   },
@@ -15216,7 +15216,7 @@
     "ReleaseOrderId": 22100,
     "IsCollabFamily": false,
     "Enabled": true,
-    "PlayerObtainable": false,
+    "PlayerObtainable": true,
     "EnemyPoolEligible": true,
     "RecommendedInscriptionStats": "SpdFlat,Resistance,Accuracy"
   },
@@ -15247,7 +15247,7 @@
     "ReleaseOrderId": 22100,
     "IsCollabFamily": false,
     "Enabled": true,
-    "PlayerObtainable": false,
+    "PlayerObtainable": true,
     "EnemyPoolEligible": true,
     "RecommendedInscriptionStats": "SpdFlat,Accuracy,CritRate"
   },

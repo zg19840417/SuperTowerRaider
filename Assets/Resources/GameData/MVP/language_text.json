@@ -57560,6 +57560,996 @@
     "EnUS": "Challenge the boss dwelling in the mine depths."
   },
   {
+    "Id": "TXT_CHAPTER_TIDE_02_NAME",
+    "ZhCN": "潮汐遗迹",
+    "EnUS": "Tide Ruins"
+  },
+  {
+    "Id": "TXT_CHAPTER_TIDE_02_DESC",
+    "ZhCN": "河口与沉船遗迹中的水脉装置开始苏醒，沿岸家族被迫守护失控水路。",
+    "EnUS": "River-mouth and shipwreck ruins awaken as water-channel devices force local families into conflict."
+  },
+  {
+    "Id": "TXT_CHAPTER_TIDE_VILLAGE_NAME",
+    "ZhCN": "渔人村落",
+    "EnUS": "Fisher Hamlet"
+  },
+  {
+    "Id": "TXT_CHAPTER_TIDE_VILLAGE_DESC",
+    "ZhCN": "渔民在此交换潮汐、沉船和遗迹水位的线索。",
+    "EnUS": "Fishers trade clues about tides, wrecks, and ruin water levels."
+  },
+  {
+    "Id": "TXT_DUNGEON_TIDE_TOWER_NAME",
+    "ZhCN": "水脉遗迹",
+    "EnUS": "Water Vein Ruin"
+  },
+  {
+    "Id": "TXT_DUNGEON_TIDE_TOWER_DESC",
+    "ZhCN": "被潮汐机关封住的古代水脉塔入口。",
+    "EnUS": "An ancient water-vein tower entrance sealed by tidal mechanisms."
+  },
+  {
+    "Id": "TXT_WILD_TIDE_FAIRY_WEAPON_NAME",
+    "ZhCN": "腐水潭",
+    "EnUS": "Rotwater Marsh"
+  },
+  {
+    "Id": "TXT_WILD_TIDE_FAIRY_WEAPON_DESC",
+    "ZhCN": "腐水潭中fairy家族残留的塔力正在失控，适合寻找武器。",
+    "EnUS": "Rotwater Marsh holds unstable tower residue tied to fairy, suited for weapon drops."
+  },
+  {
+    "Id": "TXT_WILD_TIDE_GARUDA_CHEST_NAME",
+    "ZhCN": "蚌壳滩",
+    "EnUS": "Shellstrand"
+  },
+  {
+    "Id": "TXT_WILD_TIDE_GARUDA_CHEST_DESC",
+    "ZhCN": "蚌壳滩中garuda家族残留的塔力正在失控，适合寻找上衣。",
+    "EnUS": "Shellstrand holds unstable tower residue tied to garuda, suited for chest drops."
+  },
+  {
+    "Id": "TXT_WILD_TIDE_SERPENT_PANTS_NAME",
+    "ZhCN": "沉船湾",
+    "EnUS": "Wreck Bay"
+  },
+  {
+    "Id": "TXT_WILD_TIDE_SERPENT_PANTS_DESC",
+    "ZhCN": "沉船湾中serpent家族残留的塔力正在失控，适合寻找裤子。",
+    "EnUS": "Wreck Bay holds unstable tower residue tied to serpent, suited for pants drops."
+  },
+  {
+    "Id": "TXT_WILD_TIDE_UNDINE_SHOES_NAME",
+    "ZhCN": "藤蔓迷宫",
+    "EnUS": "Vine Maze"
+  },
+  {
+    "Id": "TXT_WILD_TIDE_UNDINE_SHOES_DESC",
+    "ZhCN": "藤蔓迷宫中undine家族残留的塔力正在失控，适合寻找鞋子。",
+    "EnUS": "Vine Maze holds unstable tower residue tied to undine, suited for shoes drops."
+  },
+  {
+    "Id": "TXT_WILD_TIDE_MERMAID_HANDS_NAME",
+    "ZhCN": "毒雾谷",
+    "EnUS": "Poison Fog Vale"
+  },
+  {
+    "Id": "TXT_WILD_TIDE_MERMAID_HANDS_DESC",
+    "ZhCN": "毒雾谷中mermaid家族残留的塔力正在失控，适合寻找手部。",
+    "EnUS": "Poison Fog Vale holds unstable tower residue tied to mermaid, suited for hands drops."
+  },
+  {
+    "Id": "TXT_WILD_TIDE_CHARGER_SHARK_ACCESSORY_NAME",
+    "ZhCN": "清泉隐地",
+    "EnUS": "Clear Spring Refuge"
+  },
+  {
+    "Id": "TXT_WILD_TIDE_CHARGER_SHARK_ACCESSORY_DESC",
+    "ZhCN": "清泉隐地中charger_shark家族残留的塔力正在失控，适合寻找装饰。",
+    "EnUS": "Clear Spring Refuge holds unstable tower residue tied to charger_shark, suited for accessory drops."
+  },
+  {
+    "Id": "TXT_CHAPTER_EMBER_03_NAME",
+    "ZhCN": "赤炉荒原",
+    "EnUS": "Ember Wastes"
+  },
+  {
+    "Id": "TXT_CHAPTER_EMBER_03_DESC",
+    "ZhCN": "火脉荒原上的熔炉遗迹放大战意，多个好战家族被卷入燃烧试炼。",
+    "EnUS": "Furnace ruins in the fire-vein wastes amplify conflict and pull martial families into a burning trial."
+  },
+  {
+    "Id": "TXT_CHAPTER_EMBER_VILLAGE_NAME",
+    "ZhCN": "火山守望站",
+    "EnUS": "Volcano Watch"
+  },
+  {
+    "Id": "TXT_CHAPTER_EMBER_VILLAGE_DESC",
+    "ZhCN": "守望者记录火山、矿洞和熔炉残响的变化。",
+    "EnUS": "Watchers record changes in the volcano, mines, and furnace echoes."
+  },
+  {
+    "Id": "TXT_DUNGEON_EMBER_TOWER_NAME",
+    "ZhCN": "火脉荒原",
+    "EnUS": "Fire Vein Wastes"
+  },
+  {
+    "Id": "TXT_DUNGEON_EMBER_TOWER_DESC",
+    "ZhCN": "熔炉深处的塔门仍在吸收荒原热流。",
+    "EnUS": "A tower gate deep in the furnace still drinks heat from the wastes."
+  },
+  {
+    "Id": "TXT_WILD_EMBER_SALAMANDER_WEAPON_NAME",
+    "ZhCN": "灰烬平原",
+    "EnUS": "Ash Plain"
+  },
+  {
+    "Id": "TXT_WILD_EMBER_SALAMANDER_WEAPON_DESC",
+    "ZhCN": "灰烬平原中salamander家族残留的塔力正在失控，适合寻找武器。",
+    "EnUS": "Ash Plain holds unstable tower residue tied to salamander, suited for weapon drops."
+  },
+  {
+    "Id": "TXT_WILD_EMBER_INFERNO_CHEST_NAME",
+    "ZhCN": "熔岩河岸",
+    "EnUS": "Lava Bank"
+  },
+  {
+    "Id": "TXT_WILD_EMBER_INFERNO_CHEST_DESC",
+    "ZhCN": "熔岩河岸中inferno家族残留的塔力正在失控，适合寻找上衣。",
+    "EnUS": "Lava Bank holds unstable tower residue tied to inferno, suited for chest drops."
+  },
+  {
+    "Id": "TXT_WILD_EMBER_HARPU_PANTS_NAME",
+    "ZhCN": "烟雾峡谷",
+    "EnUS": "Smoke Gorge"
+  },
+  {
+    "Id": "TXT_WILD_EMBER_HARPU_PANTS_DESC",
+    "ZhCN": "烟雾峡谷中harpu家族残留的塔力正在失控，适合寻找裤子。",
+    "EnUS": "Smoke Gorge holds unstable tower residue tied to harpu, suited for pants drops."
+  },
+  {
+    "Id": "TXT_WILD_EMBER_HARPY_SHOES_NAME",
+    "ZhCN": "焦炭森林",
+    "EnUS": "Charcoal Woods"
+  },
+  {
+    "Id": "TXT_WILD_EMBER_HARPY_SHOES_DESC",
+    "ZhCN": "焦炭森林中harpy家族残留的塔力正在失控，适合寻找鞋子。",
+    "EnUS": "Charcoal Woods holds unstable tower residue tied to harpy, suited for shoes drops."
+  },
+  {
+    "Id": "TXT_WILD_EMBER_MARTIALCAT_HANDS_NAME",
+    "ZhCN": "火晶矿洞",
+    "EnUS": "Firecrystal Mine"
+  },
+  {
+    "Id": "TXT_WILD_EMBER_MARTIALCAT_HANDS_DESC",
+    "ZhCN": "火晶矿洞中martialcat家族残留的塔力正在失控，适合寻找手部。",
+    "EnUS": "Firecrystal Mine holds unstable tower residue tied to martialcat, suited for hands drops."
+  },
+  {
+    "Id": "TXT_WILD_EMBER_MARTIAL_ARTIST_ACCESSORY_NAME",
+    "ZhCN": "炎神祭坛",
+    "EnUS": "Flame Shrine"
+  },
+  {
+    "Id": "TXT_WILD_EMBER_MARTIAL_ARTIST_ACCESSORY_DESC",
+    "ZhCN": "炎神祭坛中martial_artist家族残留的塔力正在失控，适合寻找装饰。",
+    "EnUS": "Flame Shrine holds unstable tower residue tied to martial_artist, suited for accessory drops."
+  },
+  {
+    "Id": "TXT_CHAPTER_GALE_04_NAME",
+    "ZhCN": "翠风猎径",
+    "EnUS": "Gale Huntway"
+  },
+  {
+    "Id": "TXT_CHAPTER_GALE_04_DESC",
+    "ZhCN": "风暴山林形成猎场，速度、伏击和自然守护的家族冲突浮出水面。",
+    "EnUS": "Storm woods turn into a hunting ground where speed, ambush, and guardianship collide."
+  },
+  {
+    "Id": "TXT_CHAPTER_GALE_VILLAGE_NAME",
+    "ZhCN": "风语部落",
+    "EnUS": "Windtalker Tribe"
+  },
+  {
+    "Id": "TXT_CHAPTER_GALE_VILLAGE_DESC",
+    "ZhCN": "部落守望风向、鹰巢和山谷中的异常回声。",
+    "EnUS": "The tribe watches wind shifts, eyries, and strange echoes in the valleys."
+  },
+  {
+    "Id": "TXT_DUNGEON_GALE_TOWER_NAME",
+    "ZhCN": "风暴山林",
+    "EnUS": "Stormwood Tower"
+  },
+  {
+    "Id": "TXT_DUNGEON_GALE_TOWER_DESC",
+    "ZhCN": "被风暴包围的塔门不断重排山林路径。",
+    "EnUS": "A storm-ringed tower gate keeps rearranging the forest paths."
+  },
+  {
+    "Id": "TXT_WILD_GALE_GRIFFON_WEAPON_NAME",
+    "ZhCN": "风蚀荒地",
+    "EnUS": "Windscar Waste"
+  },
+  {
+    "Id": "TXT_WILD_GALE_GRIFFON_WEAPON_DESC",
+    "ZhCN": "风蚀荒地中griffon家族残留的塔力正在失控，适合寻找武器。",
+    "EnUS": "Windscar Waste holds unstable tower residue tied to griffon, suited for weapon drops."
+  },
+  {
+    "Id": "TXT_WILD_GALE_SYLPH_CHEST_NAME",
+    "ZhCN": "草原营地",
+    "EnUS": "Grassland Camp"
+  },
+  {
+    "Id": "TXT_WILD_GALE_SYLPH_CHEST_DESC",
+    "ZhCN": "草原营地中sylph家族残留的塔力正在失控，适合寻找上衣。",
+    "EnUS": "Grassland Camp holds unstable tower residue tied to sylph, suited for chest drops."
+  },
+  {
+    "Id": "TXT_WILD_GALE_RAKSHASA_PANTS_NAME",
+    "ZhCN": "风铃山谷",
+    "EnUS": "Windbell Valley"
+  },
+  {
+    "Id": "TXT_WILD_GALE_RAKSHASA_PANTS_DESC",
+    "ZhCN": "风铃山谷中rakshasa家族残留的塔力正在失控，适合寻找裤子。",
+    "EnUS": "Windbell Valley holds unstable tower residue tied to rakshasa, suited for pants drops."
+  },
+  {
+    "Id": "TXT_WILD_GALE_NINJA_SHOES_NAME",
+    "ZhCN": "天鹰巢穴",
+    "EnUS": "Skyhawk Eyrie"
+  },
+  {
+    "Id": "TXT_WILD_GALE_NINJA_SHOES_DESC",
+    "ZhCN": "天鹰巢穴中ninja家族残留的塔力正在失控，适合寻找鞋子。",
+    "EnUS": "Skyhawk Eyrie holds unstable tower residue tied to ninja, suited for shoes drops."
+  },
+  {
+    "Id": "TXT_WILD_GALE_BEAST_HUNTER_HANDS_NAME",
+    "ZhCN": "云雾峰顶",
+    "EnUS": "Cloudpeak"
+  },
+  {
+    "Id": "TXT_WILD_GALE_BEAST_HUNTER_HANDS_DESC",
+    "ZhCN": "云雾峰顶中beast_hunter家族残留的塔力正在失控，适合寻找手部。",
+    "EnUS": "Cloudpeak holds unstable tower residue tied to beast_hunter, suited for hands drops."
+  },
+  {
+    "Id": "TXT_WILD_GALE_DRYAD_ACCESSORY_NAME",
+    "ZhCN": "风神祭坛",
+    "EnUS": "Wind Shrine"
+  },
+  {
+    "Id": "TXT_WILD_GALE_DRYAD_ACCESSORY_DESC",
+    "ZhCN": "风神祭坛中dryad家族残留的塔力正在失控，适合寻找装饰。",
+    "EnUS": "Wind Shrine holds unstable tower residue tied to dryad, suited for accessory drops."
+  },
+  {
+    "Id": "TXT_CHAPTER_DAWN_05_NAME",
+    "ZhCN": "晨光圣庭",
+    "EnUS": "Dawn Sanctum"
+  },
+  {
+    "Id": "TXT_CHAPTER_DAWN_05_DESC",
+    "ZhCN": "圣庭守护者互相审判，光明秩序被塔系统改写成冷酷裁决。",
+    "EnUS": "Sanctum guardians judge one another as tower logic twists order into cold verdicts."
+  },
+  {
+    "Id": "TXT_CHAPTER_DAWN_VILLAGE_NAME",
+    "ZhCN": "圣光修道院",
+    "EnUS": "Dawn Abbey"
+  },
+  {
+    "Id": "TXT_CHAPTER_DAWN_VILLAGE_DESC",
+    "ZhCN": "修士与避难者保存圣庭判决前后的证词。",
+    "EnUS": "Monks and refugees preserve testimonies from before and after the sanctum trials."
+  },
+  {
+    "Id": "TXT_DUNGEON_DAWN_TOWER_NAME",
+    "ZhCN": "圣庭审判",
+    "EnUS": "Sanctum Trial"
+  },
+  {
+    "Id": "TXT_DUNGEON_DAWN_TOWER_DESC",
+    "ZhCN": "审判庭深处的塔门仍在记录正义与服从。",
+    "EnUS": "A tower gate in the trial court still records justice and obedience."
+  },
+  {
+    "Id": "TXT_WILD_DAWN_BEARMAN_WEAPON_NAME",
+    "ZhCN": "晨钟庭院",
+    "EnUS": "Morning Bell Court"
+  },
+  {
+    "Id": "TXT_WILD_DAWN_BEARMAN_WEAPON_DESC",
+    "ZhCN": "晨钟庭院中bearman家族残留的塔力正在失控，适合寻找武器。",
+    "EnUS": "Morning Bell Court holds unstable tower residue tied to bearman, suited for weapon drops."
+  },
+  {
+    "Id": "TXT_WILD_DAWN_PENGUIN_KNIGHT_CHEST_NAME",
+    "ZhCN": "圣像回廊",
+    "EnUS": "Icon Cloister"
+  },
+  {
+    "Id": "TXT_WILD_DAWN_PENGUIN_KNIGHT_CHEST_DESC",
+    "ZhCN": "圣像回廊中penguin_knight家族残留的塔力正在失控，适合寻找上衣。",
+    "EnUS": "Icon Cloister holds unstable tower residue tied to penguin_knight, suited for chest drops."
+  },
+  {
+    "Id": "TXT_WILD_DAWN_EPIKION_PRIEST_PANTS_NAME",
+    "ZhCN": "审判广场",
+    "EnUS": "Judgment Square"
+  },
+  {
+    "Id": "TXT_WILD_DAWN_EPIKION_PRIEST_PANTS_DESC",
+    "ZhCN": "审判广场中epikion_priest家族残留的塔力正在失控，适合寻找裤子。",
+    "EnUS": "Judgment Square holds unstable tower residue tied to epikion_priest, suited for pants drops."
+  },
+  {
+    "Id": "TXT_WILD_DAWN_PALADIN_SHOES_NAME",
+    "ZhCN": "誓约讲堂",
+    "EnUS": "Oath Hall"
+  },
+  {
+    "Id": "TXT_WILD_DAWN_PALADIN_SHOES_DESC",
+    "ZhCN": "誓约讲堂中paladin家族残留的塔力正在失控，适合寻找鞋子。",
+    "EnUS": "Oath Hall holds unstable tower residue tied to paladin, suited for shoes drops."
+  },
+  {
+    "Id": "TXT_WILD_DAWN_VALKYRJA_HANDS_NAME",
+    "ZhCN": "静默墓园",
+    "EnUS": "Silent Graveyard"
+  },
+  {
+    "Id": "TXT_WILD_DAWN_VALKYRJA_HANDS_DESC",
+    "ZhCN": "静默墓园中valkyrja家族残留的塔力正在失控，适合寻找手部。",
+    "EnUS": "Silent Graveyard holds unstable tower residue tied to valkyrja, suited for hands drops."
+  },
+  {
+    "Id": "TXT_WILD_DAWN_ORACLE_ACCESSORY_NAME",
+    "ZhCN": "光辉圣坛",
+    "EnUS": "Radiant Altar"
+  },
+  {
+    "Id": "TXT_WILD_DAWN_ORACLE_ACCESSORY_DESC",
+    "ZhCN": "光辉圣坛中oracle家族残留的塔力正在失控，适合寻找装饰。",
+    "EnUS": "Radiant Altar holds unstable tower residue tied to oracle, suited for accessory drops."
+  },
+  {
+    "Id": "TXT_CHAPTER_GRAVE_06_NAME",
+    "ZhCN": "暗影墓园",
+    "EnUS": "Shadow Graveyard"
+  },
+  {
+    "Id": "TXT_CHAPTER_GRAVE_06_DESC",
+    "ZhCN": "亡者被失败路线的残影唤醒，旧王都战争记忆开始拼合。",
+    "EnUS": "The dead wake under failed-route shadows as memories of the old capital war begin to connect."
+  },
+  {
+    "Id": "TXT_CHAPTER_GRAVE_VILLAGE_NAME",
+    "ZhCN": "矿工避难所",
+    "EnUS": "Miners' Refuge"
+  },
+  {
+    "Id": "TXT_CHAPTER_GRAVE_VILLAGE_DESC",
+    "ZhCN": "幸存矿工守着墓园、矿道和暗河中的旧记录。",
+    "EnUS": "Surviving miners guard old records from graveyards, tunnels, and underground rivers."
+  },
+  {
+    "Id": "TXT_DUNGEON_GRAVE_TOWER_NAME",
+    "ZhCN": "亡者记忆",
+    "EnUS": "Memory of the Dead"
+  },
+  {
+    "Id": "TXT_DUNGEON_GRAVE_TOWER_DESC",
+    "ZhCN": "墓园深处的塔门保存着无法安息的战场记忆。",
+    "EnUS": "A tower gate deep in the graveyard stores battlefield memories that cannot rest."
+  },
+  {
+    "Id": "TXT_WILD_GRAVE_GRIM_REAPER_WEAPON_NAME",
+    "ZhCN": "黑铁矿道",
+    "EnUS": "Blackiron Tunnel"
+  },
+  {
+    "Id": "TXT_WILD_GRAVE_GRIM_REAPER_WEAPON_DESC",
+    "ZhCN": "黑铁矿道中grim_reaper家族残留的塔力正在失控，适合寻找武器。",
+    "EnUS": "Blackiron Tunnel holds unstable tower residue tied to grim_reaper, suited for weapon drops."
+  },
+  {
+    "Id": "TXT_WILD_GRAVE_LICH_CHEST_NAME",
+    "ZhCN": "毒气矿井",
+    "EnUS": "Toxic Mine"
+  },
+  {
+    "Id": "TXT_WILD_GRAVE_LICH_CHEST_DESC",
+    "ZhCN": "毒气矿井中lich家族残留的塔力正在失控，适合寻找上衣。",
+    "EnUS": "Toxic Mine holds unstable tower residue tied to lich, suited for chest drops."
+  },
+  {
+    "Id": "TXT_WILD_GRAVE_MUMMY_PANTS_NAME",
+    "ZhCN": "水晶洞窟",
+    "EnUS": "Crystal Cavern"
+  },
+  {
+    "Id": "TXT_WILD_GRAVE_MUMMY_PANTS_DESC",
+    "ZhCN": "水晶洞窟中mummy家族残留的塔力正在失控，适合寻找裤子。",
+    "EnUS": "Crystal Cavern holds unstable tower residue tied to mummy, suited for pants drops."
+  },
+  {
+    "Id": "TXT_WILD_GRAVE_FRANKENSTEIN_SHOES_NAME",
+    "ZhCN": "废弃营地",
+    "EnUS": "Abandoned Camp"
+  },
+  {
+    "Id": "TXT_WILD_GRAVE_FRANKENSTEIN_SHOES_DESC",
+    "ZhCN": "废弃营地中frankenstein家族残留的塔力正在失控，适合寻找鞋子。",
+    "EnUS": "Abandoned Camp holds unstable tower residue tied to frankenstein, suited for shoes drops."
+  },
+  {
+    "Id": "TXT_WILD_GRAVE_VAMPIRE_HANDS_NAME",
+    "ZhCN": "暗河通道",
+    "EnUS": "Darkriver Passage"
+  },
+  {
+    "Id": "TXT_WILD_GRAVE_VAMPIRE_HANDS_DESC",
+    "ZhCN": "暗河通道中vampire家族残留的塔力正在失控，适合寻找手部。",
+    "EnUS": "Darkriver Passage holds unstable tower residue tied to vampire, suited for hands drops."
+  },
+  {
+    "Id": "TXT_WILD_GRAVE_DEATH_KNIGHT_ACCESSORY_NAME",
+    "ZhCN": "暗影祭坛",
+    "EnUS": "Shadow Altar"
+  },
+  {
+    "Id": "TXT_WILD_GRAVE_DEATH_KNIGHT_ACCESSORY_DESC",
+    "ZhCN": "暗影祭坛中death_knight家族残留的塔力正在失控，适合寻找装饰。",
+    "EnUS": "Shadow Altar holds unstable tower residue tied to death_knight, suited for accessory drops."
+  },
+  {
+    "Id": "TXT_CHAPTER_COLOSSUS_07_NAME",
+    "ZhCN": "巨像遗庭",
+    "EnUS": "Colossus Court"
+  },
+  {
+    "Id": "TXT_CHAPTER_COLOSSUS_07_DESC",
+    "ZhCN": "古代守卫庭院测试承压、防守和阵型，暗示旧王都曾守护过更深的核心。",
+    "EnUS": "Ancient guardian courts test pressure, defense, and formation, hinting at a deeper old-capital core."
+  },
+  {
+    "Id": "TXT_CHAPTER_COLOSSUS_VILLAGE_NAME",
+    "ZhCN": "巨像观测站",
+    "EnUS": "Colossus Watch"
+  },
+  {
+    "Id": "TXT_CHAPTER_COLOSSUS_VILLAGE_DESC",
+    "ZhCN": "观测者记录巨像部件、机库和核心厅的复苏迹象。",
+    "EnUS": "Observers track signs of revival in colossus parts, hangars, and core halls."
+  },
+  {
+    "Id": "TXT_DUNGEON_COLOSSUS_TOWER_NAME",
+    "ZhCN": "古代守卫",
+    "EnUS": "Ancient Guardian"
+  },
+  {
+    "Id": "TXT_DUNGEON_COLOSSUS_TOWER_DESC",
+    "ZhCN": "巨像庭院中央的塔门仍在执行守卫协议。",
+    "EnUS": "The central court tower gate still executes guardian protocols."
+  },
+  {
+    "Id": "TXT_WILD_COLOSSUS_GOLEM_WEAPON_NAME",
+    "ZhCN": "巨像足迹",
+    "EnUS": "Colossus Footprint"
+  },
+  {
+    "Id": "TXT_WILD_COLOSSUS_GOLEM_WEAPON_DESC",
+    "ZhCN": "巨像足迹中golem家族残留的塔力正在失控，适合寻找武器。",
+    "EnUS": "Colossus Footprint holds unstable tower residue tied to golem, suited for weapon drops."
+  },
+  {
+    "Id": "TXT_WILD_COLOSSUS_LIVING_ARMOR_CHEST_NAME",
+    "ZhCN": "断臂庭院",
+    "EnUS": "Broken Arm Court"
+  },
+  {
+    "Id": "TXT_WILD_COLOSSUS_LIVING_ARMOR_CHEST_DESC",
+    "ZhCN": "断臂庭院中living_armor家族残留的塔力正在失控，适合寻找上衣。",
+    "EnUS": "Broken Arm Court holds unstable tower residue tied to living_armor, suited for chest drops."
+  },
+  {
+    "Id": "TXT_WILD_COLOSSUS_MINOTAUROS_PANTS_NAME",
+    "ZhCN": "石甲回廊",
+    "EnUS": "Stoneplate Cloister"
+  },
+  {
+    "Id": "TXT_WILD_COLOSSUS_MINOTAUROS_PANTS_DESC",
+    "ZhCN": "石甲回廊中minotauros家族残留的塔力正在失控，适合寻找裤子。",
+    "EnUS": "Stoneplate Cloister holds unstable tower residue tied to minotauros, suited for pants drops."
+  },
+  {
+    "Id": "TXT_WILD_COLOSSUS_BATTLE_MAMMOTH_SHOES_NAME",
+    "ZhCN": "战鼓广场",
+    "EnUS": "Wardrum Square"
+  },
+  {
+    "Id": "TXT_WILD_COLOSSUS_BATTLE_MAMMOTH_SHOES_DESC",
+    "ZhCN": "战鼓广场中battle_mammoth家族残留的塔力正在失控，适合寻找鞋子。",
+    "EnUS": "Wardrum Square holds unstable tower residue tied to battle_mammoth, suited for shoes drops."
+  },
+  {
+    "Id": "TXT_WILD_COLOSSUS_HIGH_ELEMENTAL_HANDS_NAME",
+    "ZhCN": "远古机库",
+    "EnUS": "Ancient Hangar"
+  },
+  {
+    "Id": "TXT_WILD_COLOSSUS_HIGH_ELEMENTAL_HANDS_DESC",
+    "ZhCN": "远古机库中high_elemental家族残留的塔力正在失控，适合寻找手部。",
+    "EnUS": "Ancient Hangar holds unstable tower residue tied to high_elemental, suited for hands drops."
+  },
+  {
+    "Id": "TXT_WILD_COLOSSUS_CHIMERA_ACCESSORY_NAME",
+    "ZhCN": "核心守卫厅",
+    "EnUS": "Core Guard Hall"
+  },
+  {
+    "Id": "TXT_WILD_COLOSSUS_CHIMERA_ACCESSORY_DESC",
+    "ZhCN": "核心守卫厅中chimera家族残留的塔力正在失控，适合寻找装饰。",
+    "EnUS": "Core Guard Hall holds unstable tower residue tied to chimera, suited for accessory drops."
+  },
+  {
+    "Id": "TXT_CHAPTER_ALCHEMY_08_NAME",
+    "ZhCN": "炼金熔巢",
+    "EnUS": "Alchemy Crucible"
+  },
+  {
+    "Id": "TXT_CHAPTER_ALCHEMY_08_DESC",
+    "ZhCN": "炼金巢窟复现爆破、幻术、重生和盗取技术，暴露复制塔心的失败实验。",
+    "EnUS": "The crucible repeats demolition, illusion, rebirth, and theft experiments, exposing failed tower-heart copies."
+  },
+  {
+    "Id": "TXT_CHAPTER_ALCHEMY_VILLAGE_NAME",
+    "ZhCN": "炼金营地",
+    "EnUS": "Alchemy Camp"
+  },
+  {
+    "Id": "TXT_CHAPTER_ALCHEMY_VILLAGE_DESC",
+    "ZhCN": "营地学者分析熔炉、幻术剧场和伪塔心的遗留记录。",
+    "EnUS": "Camp scholars study records from furnaces, illusion stages, and false tower hearts."
+  },
+  {
+    "Id": "TXT_DUNGEON_ALCHEMY_TOWER_NAME",
+    "ZhCN": "炼金实验",
+    "EnUS": "Alchemy Experiment"
+  },
+  {
+    "Id": "TXT_DUNGEON_ALCHEMY_TOWER_DESC",
+    "ZhCN": "伪塔心室旁的塔门仍在吞吐不稳定能量。",
+    "EnUS": "A tower gate beside the false heart chamber still vents unstable energy."
+  },
+  {
+    "Id": "TXT_WILD_ALCHEMY_DRAGON_WEAPON_NAME",
+    "ZhCN": "爆破试验场",
+    "EnUS": "Blast Range"
+  },
+  {
+    "Id": "TXT_WILD_ALCHEMY_DRAGON_WEAPON_DESC",
+    "ZhCN": "爆破试验场中dragon家族残留的塔力正在失控，适合寻找武器。",
+    "EnUS": "Blast Range holds unstable tower residue tied to dragon, suited for weapon drops."
+  },
+  {
+    "Id": "TXT_WILD_ALCHEMY_PHOENIX_CHEST_NAME",
+    "ZhCN": "幻术剧场",
+    "EnUS": "Illusion Theater"
+  },
+  {
+    "Id": "TXT_WILD_ALCHEMY_PHOENIX_CHEST_DESC",
+    "ZhCN": "幻术剧场中phoenix家族残留的塔力正在失控，适合寻找上衣。",
+    "EnUS": "Illusion Theater holds unstable tower residue tied to phoenix, suited for chest drops."
+  },
+  {
+    "Id": "TXT_WILD_ALCHEMY_KOBOLD_BOMBER_PANTS_NAME",
+    "ZhCN": "余烬熔炉",
+    "EnUS": "Ember Furnace"
+  },
+  {
+    "Id": "TXT_WILD_ALCHEMY_KOBOLD_BOMBER_PANTS_DESC",
+    "ZhCN": "余烬熔炉中kobold_bomber家族残留的塔力正在失控，适合寻找裤子。",
+    "EnUS": "Ember Furnace holds unstable tower residue tied to kobold_bomber, suited for pants drops."
+  },
+  {
+    "Id": "TXT_WILD_ALCHEMY_JOKER_SHOES_NAME",
+    "ZhCN": "盗火密室",
+    "EnUS": "Firetheft Chamber"
+  },
+  {
+    "Id": "TXT_WILD_ALCHEMY_JOKER_SHOES_DESC",
+    "ZhCN": "盗火密室中joker家族残留的塔力正在失控，适合寻找鞋子。",
+    "EnUS": "Firetheft Chamber holds unstable tower residue tied to joker, suited for shoes drops."
+  },
+  {
+    "Id": "TXT_WILD_ALCHEMY_PIERRETTE_HANDS_NAME",
+    "ZhCN": "重生坩埚",
+    "EnUS": "Rebirth Crucible"
+  },
+  {
+    "Id": "TXT_WILD_ALCHEMY_PIERRETTE_HANDS_DESC",
+    "ZhCN": "重生坩埚中pierrette家族残留的塔力正在失控，适合寻找手部。",
+    "EnUS": "Rebirth Crucible holds unstable tower residue tied to pierrette, suited for hands drops."
+  },
+  {
+    "Id": "TXT_WILD_ALCHEMY_PHANTOM_THIEF_ACCESSORY_NAME",
+    "ZhCN": "伪塔心室",
+    "EnUS": "False Heart Room"
+  },
+  {
+    "Id": "TXT_WILD_ALCHEMY_PHANTOM_THIEF_ACCESSORY_DESC",
+    "ZhCN": "伪塔心室中phantom_thief家族残留的塔力正在失控，适合寻找装饰。",
+    "EnUS": "False Heart Room holds unstable tower residue tied to phantom_thief, suited for accessory drops."
+  },
+  {
+    "Id": "TXT_CHAPTER_ARENA_09_NAME",
+    "ZhCN": "逐风刑场",
+    "EnUS": "Gale Execution Ground"
+  },
+  {
+    "Id": "TXT_CHAPTER_ARENA_09_DESC",
+    "ZhCN": "古代竞技刑场筛选可承载塔力的人，速度、技巧和处决被包装成荣耀。",
+    "EnUS": "An old arena selected bodies that could bear tower power, dressing speed, skill, and execution as glory."
+  },
+  {
+    "Id": "TXT_CHAPTER_ARENA_VILLAGE_NAME",
+    "ZhCN": "刑场驿站",
+    "EnUS": "Arena Station"
+  },
+  {
+    "Id": "TXT_CHAPTER_ARENA_VILLAGE_DESC",
+    "ZhCN": "驿站幸存者保存追猎、赏金和武斗试炼的名单。",
+    "EnUS": "Station survivors keep rosters from hunts, bounties, and combat trials."
+  },
+  {
+    "Id": "TXT_DUNGEON_ARENA_TOWER_NAME",
+    "ZhCN": "竞技刑场",
+    "EnUS": "Execution Arena"
+  },
+  {
+    "Id": "TXT_DUNGEON_ARENA_TOWER_DESC",
+    "ZhCN": "刑场中央的塔门仍把战斗结果写成审判记录。",
+    "EnUS": "The arena-center tower gate still writes combat results as trial records."
+  },
+  {
+    "Id": "TXT_WILD_ARENA_AMAZON_WEAPON_NAME",
+    "ZhCN": "追猎跑道",
+    "EnUS": "Hunt Track"
+  },
+  {
+    "Id": "TXT_WILD_ARENA_AMAZON_WEAPON_DESC",
+    "ZhCN": "追猎跑道中amazon家族残留的塔力正在失控，适合寻找武器。",
+    "EnUS": "Hunt Track holds unstable tower residue tied to amazon, suited for weapon drops."
+  },
+  {
+    "Id": "TXT_WILD_ARENA_MAGICAL_ARCHER_CHEST_NAME",
+    "ZhCN": "箭塔废墟",
+    "EnUS": "Arrowtower Ruin"
+  },
+  {
+    "Id": "TXT_WILD_ARENA_MAGICAL_ARCHER_CHEST_DESC",
+    "ZhCN": "箭塔废墟中magical_archer家族残留的塔力正在失控，适合寻找上衣。",
+    "EnUS": "Arrowtower Ruin holds unstable tower residue tied to magical_archer, suited for chest drops."
+  },
+  {
+    "Id": "TXT_WILD_ARENA_BOUNTY_HUNTER_PANTS_NAME",
+    "ZhCN": "赏金营地",
+    "EnUS": "Bounty Camp"
+  },
+  {
+    "Id": "TXT_WILD_ARENA_BOUNTY_HUNTER_PANTS_DESC",
+    "ZhCN": "赏金营地中bounty_hunter家族残留的塔力正在失控，适合寻找裤子。",
+    "EnUS": "Bounty Camp holds unstable tower residue tied to bounty_hunter, suited for pants drops."
+  },
+  {
+    "Id": "TXT_WILD_ARENA_KUNG_FU_GIRL_SHOES_NAME",
+    "ZhCN": "武斗擂台",
+    "EnUS": "Martial Ring"
+  },
+  {
+    "Id": "TXT_WILD_ARENA_KUNG_FU_GIRL_SHOES_DESC",
+    "ZhCN": "武斗擂台中kung_fu_girl家族残留的塔力正在失控，适合寻找鞋子。",
+    "EnUS": "Martial Ring holds unstable tower residue tied to kung_fu_girl, suited for shoes drops."
+  },
+  {
+    "Id": "TXT_WILD_ARENA_DRUNKEN_MASTER_HANDS_NAME",
+    "ZhCN": "醉拳酒棚",
+    "EnUS": "Drunken Fist Tavern"
+  },
+  {
+    "Id": "TXT_WILD_ARENA_DRUNKEN_MASTER_HANDS_DESC",
+    "ZhCN": "醉拳酒棚中drunken_master家族残留的塔力正在失控，适合寻找手部。",
+    "EnUS": "Drunken Fist Tavern holds unstable tower residue tied to drunken_master, suited for hands drops."
+  },
+  {
+    "Id": "TXT_WILD_ARENA_SKY_DANCER_ACCESSORY_NAME",
+    "ZhCN": "天舞高台",
+    "EnUS": "Sky Dance Stage"
+  },
+  {
+    "Id": "TXT_WILD_ARENA_SKY_DANCER_ACCESSORY_DESC",
+    "ZhCN": "天舞高台中sky_dancer家族残留的塔力正在失控，适合寻找装饰。",
+    "EnUS": "Sky Dance Stage holds unstable tower residue tied to sky_dancer, suited for accessory drops."
+  },
+  {
+    "Id": "TXT_CHAPTER_STEEL_10_NAME",
+    "ZhCN": "钢誓堡垒",
+    "EnUS": "Steel Oath Fortress"
+  },
+  {
+    "Id": "TXT_CHAPTER_STEEL_10_DESC",
+    "ZhCN": "半兽、契约者和工匠家族守着封印堡垒，封印材料指向起始之塔。",
+    "EnUS": "Beastkin, contractors, and artisans guard a sealed fortress whose materials point back to the origin tower."
+  },
+  {
+    "Id": "TXT_CHAPTER_STEEL_VILLAGE_NAME",
+    "ZhCN": "钢誓堡垒前哨",
+    "EnUS": "Steel Oath Outpost"
+  },
+  {
+    "Id": "TXT_CHAPTER_STEEL_VILLAGE_DESC",
+    "ZhCN": "前哨记录犬舍、哨道、工坊和封印机房的异常。",
+    "EnUS": "The outpost records anomalies from kennels, sentry roads, workshops, and seal engines."
+  },
+  {
+    "Id": "TXT_DUNGEON_STEEL_TOWER_NAME",
+    "ZhCN": "封印堡垒",
+    "EnUS": "Seal Fortress"
+  },
+  {
+    "Id": "TXT_DUNGEON_STEEL_TOWER_DESC",
+    "ZhCN": "堡垒核心的塔门维持着濒临崩溃的封印循环。",
+    "EnUS": "A core fortress tower gate maintains a collapsing seal loop."
+  },
+  {
+    "Id": "TXT_WILD_STEEL_INUGAMI_WEAPON_NAME",
+    "ZhCN": "契约犬舍",
+    "EnUS": "Contract Kennel"
+  },
+  {
+    "Id": "TXT_WILD_STEEL_INUGAMI_WEAPON_DESC",
+    "ZhCN": "契约犬舍中inugami家族残留的塔力正在失控，适合寻找武器。",
+    "EnUS": "Contract Kennel holds unstable tower residue tied to inugami, suited for weapon drops."
+  },
+  {
+    "Id": "TXT_WILD_STEEL_WEREWOLF_CHEST_NAME",
+    "ZhCN": "狼影哨道",
+    "EnUS": "Wolfshadow Road"
+  },
+  {
+    "Id": "TXT_WILD_STEEL_WEREWOLF_CHEST_DESC",
+    "ZhCN": "狼影哨道中werewolf家族残留的塔力正在失控，适合寻找上衣。",
+    "EnUS": "Wolfshadow Road holds unstable tower residue tied to werewolf, suited for chest drops."
+  },
+  {
+    "Id": "TXT_WILD_STEEL_LIZARDMAN_PANTS_NAME",
+    "ZhCN": "鳞甲水渠",
+    "EnUS": "Scale Canal"
+  },
+  {
+    "Id": "TXT_WILD_STEEL_LIZARDMAN_PANTS_DESC",
+    "ZhCN": "鳞甲水渠中lizardman家族残留的塔力正在失控，适合寻找裤子。",
+    "EnUS": "Scale Canal holds unstable tower residue tied to lizardman, suited for pants drops."
+  },
+  {
+    "Id": "TXT_WILD_STEEL_IMP_CHAMPION_SHOES_NAME",
+    "ZhCN": "冠军训练场",
+    "EnUS": "Champion Yard"
+  },
+  {
+    "Id": "TXT_WILD_STEEL_IMP_CHAMPION_SHOES_DESC",
+    "ZhCN": "冠军训练场中imp_champion家族残留的塔力正在失控，适合寻找鞋子。",
+    "EnUS": "Champion Yard holds unstable tower residue tied to imp_champion, suited for shoes drops."
+  },
+  {
+    "Id": "TXT_WILD_STEEL_BROWNIE_MAGICIAN_HANDS_NAME",
+    "ZhCN": "魔法工坊",
+    "EnUS": "Magic Workshop"
+  },
+  {
+    "Id": "TXT_WILD_STEEL_BROWNIE_MAGICIAN_HANDS_DESC",
+    "ZhCN": "魔法工坊中brownie_magician家族残留的塔力正在失控，适合寻找手部。",
+    "EnUS": "Magic Workshop holds unstable tower residue tied to brownie_magician, suited for hands drops."
+  },
+  {
+    "Id": "TXT_WILD_STEEL_MYSTICWITCH_ACCESSORY_NAME",
+    "ZhCN": "封印机房",
+    "EnUS": "Seal Engine Room"
+  },
+  {
+    "Id": "TXT_WILD_STEEL_MYSTICWITCH_ACCESSORY_DESC",
+    "ZhCN": "封印机房中mysticwitch家族残留的塔力正在失控，适合寻找装饰。",
+    "EnUS": "Seal Engine Room holds unstable tower residue tied to mysticwitch, suited for accessory drops."
+  },
+  {
+    "Id": "TXT_CHAPTER_OBSIDIAN_11_NAME",
+    "ZhCN": "黑曜死城",
+    "EnUS": "Obsidian Dead City"
+  },
+  {
+    "Id": "TXT_CHAPTER_OBSIDIAN_11_DESC",
+    "ZhCN": "终局前夜的死城汇聚诱惑、王权、精灵意志、剑誓和古代契约。",
+    "EnUS": "On the eve of the finale, a dead city gathers temptation, rulership, spirit will, sword oaths, and ancient contracts."
+  },
+  {
+    "Id": "TXT_CHAPTER_OBSIDIAN_VILLAGE_NAME",
+    "ZhCN": "黑曜避难所",
+    "EnUS": "Obsidian Refuge"
+  },
+  {
+    "Id": "TXT_CHAPTER_OBSIDIAN_VILLAGE_DESC",
+    "ZhCN": "避难所保存死城街巷、王座和祭坛中最后的线索。",
+    "EnUS": "The refuge preserves the last clues from dead streets, thrones, and altars."
+  },
+  {
+    "Id": "TXT_DUNGEON_OBSIDIAN_TOWER_NAME",
+    "ZhCN": "终局前夜",
+    "EnUS": "Eve of the End"
+  },
+  {
+    "Id": "TXT_DUNGEON_OBSIDIAN_TOWER_DESC",
+    "ZhCN": "黑曜城深处的塔门指向真正的发源点。",
+    "EnUS": "The tower gate deep in the obsidian city points toward the true origin."
+  },
+  {
+    "Id": "TXT_WILD_OBSIDIAN_SUCCUBUS_WEAPON_NAME",
+    "ZhCN": "魅影街巷",
+    "EnUS": "Phantom Alley"
+  },
+  {
+    "Id": "TXT_WILD_OBSIDIAN_SUCCUBUS_WEAPON_DESC",
+    "ZhCN": "魅影街巷中succubus家族残留的塔力正在失控，适合寻找武器。",
+    "EnUS": "Phantom Alley holds unstable tower residue tied to succubus, suited for weapon drops."
+  },
+  {
+    "Id": "TXT_WILD_OBSIDIAN_NINE_TAILED_FOX_CHEST_NAME",
+    "ZhCN": "狐火庭院",
+    "EnUS": "Foxfire Court"
+  },
+  {
+    "Id": "TXT_WILD_OBSIDIAN_NINE_TAILED_FOX_CHEST_DESC",
+    "ZhCN": "狐火庭院中nine_tailed_fox家族残留的塔力正在失控，适合寻找上衣。",
+    "EnUS": "Foxfire Court holds unstable tower residue tied to nine_tailed_fox, suited for chest drops."
+  },
+  {
+    "Id": "TXT_WILD_OBSIDIAN_SYLPHID_PANTS_NAME",
+    "ZhCN": "风灵残塔",
+    "EnUS": "Sylphid Ruin"
+  },
+  {
+    "Id": "TXT_WILD_OBSIDIAN_SYLPHID_PANTS_DESC",
+    "ZhCN": "风灵残塔中sylphid家族残留的塔力正在失控，适合寻找裤子。",
+    "EnUS": "Sylphid Ruin holds unstable tower residue tied to sylphid, suited for pants drops."
+  },
+  {
+    "Id": "TXT_WILD_OBSIDIAN_SAMURAI_SHOES_NAME",
+    "ZhCN": "血誓王座",
+    "EnUS": "Blood Oath Throne"
+  },
+  {
+    "Id": "TXT_WILD_OBSIDIAN_SAMURAI_SHOES_DESC",
+    "ZhCN": "血誓王座中samurai家族残留的塔力正在失控，适合寻找鞋子。",
+    "EnUS": "Blood Oath Throne holds unstable tower residue tied to samurai, suited for shoes drops."
+  },
+  {
+    "Id": "TXT_WILD_OBSIDIAN_FAIRY_KING_HANDS_NAME",
+    "ZhCN": "妖精王庭",
+    "EnUS": "Fairy King's Court"
+  },
+  {
+    "Id": "TXT_WILD_OBSIDIAN_FAIRY_KING_HANDS_DESC",
+    "ZhCN": "妖精王庭中fairy_king家族残留的塔力正在失控，适合寻找手部。",
+    "EnUS": "Fairy King's Court holds unstable tower residue tied to fairy_king, suited for hands drops."
+  },
+  {
+    "Id": "TXT_WILD_OBSIDIAN_IFRIT_ACCESSORY_NAME",
+    "ZhCN": "伊夫利特祭坛",
+    "EnUS": "Ifrit Altar"
+  },
+  {
+    "Id": "TXT_WILD_OBSIDIAN_IFRIT_ACCESSORY_DESC",
+    "ZhCN": "伊夫利特祭坛中ifrit家族残留的塔力正在失控，适合寻找装饰。",
+    "EnUS": "Ifrit Altar holds unstable tower residue tied to ifrit, suited for accessory drops."
+  },
+  {
+    "Id": "TXT_CHAPTER_ORIGIN_12_NAME",
+    "ZhCN": "回到起点",
+    "EnUS": "Return to the Origin"
+  },
+  {
+    "Id": "TXT_CHAPTER_ORIGIN_12_DESC",
+    "ZhCN": "队伍穿越回灾变开始前，在旧起始之塔阻止阴谋发生。",
+    "EnUS": "The party returns to before the disaster and stops the conspiracy at the old origin tower."
+  },
+  {
+    "Id": "TXT_CHAPTER_ORIGIN_VILLAGE_NAME",
+    "ZhCN": "旧王都临时据点",
+    "EnUS": "Old Capital Camp"
+  },
+  {
+    "Id": "TXT_CHAPTER_ORIGIN_VILLAGE_DESC",
+    "ZhCN": "临时据点连接旧塔、实验室和时间回廊。",
+    "EnUS": "A temporary camp links the old tower, laboratory, and time corridor."
+  },
+  {
+    "Id": "TXT_DUNGEON_ORIGIN_TOWER_NAME",
+    "ZhCN": "旧起始之塔",
+    "EnUS": "Old Origin Tower"
+  },
+  {
+    "Id": "TXT_DUNGEON_ORIGIN_TOWER_DESC",
+    "ZhCN": "一切阴谋开始的旧起始之塔入口。",
+    "EnUS": "The old origin tower entrance where the conspiracy began."
+  },
+  {
+    "Id": "TXT_WILD_ORIGIN_HELLHOUND_WEAPON_NAME",
+    "ZhCN": "贤者实验室",
+    "EnUS": "Sage Laboratory"
+  },
+  {
+    "Id": "TXT_WILD_ORIGIN_HELLHOUND_WEAPON_DESC",
+    "ZhCN": "贤者实验室中hellhound家族残留的塔力正在失控，适合寻找武器。",
+    "EnUS": "Sage Laboratory holds unstable tower residue tied to hellhound, suited for weapon drops."
+  },
+  {
+    "Id": "TXT_WILD_ORIGIN_WARBEAR_CHEST_NAME",
+    "ZhCN": "契约大厅",
+    "EnUS": "Contract Hall"
+  },
+  {
+    "Id": "TXT_WILD_ORIGIN_WARBEAR_CHEST_DESC",
+    "ZhCN": "契约大厅中warbear家族残留的塔力正在失控，适合寻找上衣。",
+    "EnUS": "Contract Hall holds unstable tower residue tied to warbear, suited for chest drops."
+  },
+  {
+    "Id": "TXT_WILD_ORIGIN_HOWL_PANTS_NAME",
+    "ZhCN": "时间回廊",
+    "EnUS": "Time Corridor"
+  },
+  {
+    "Id": "TXT_WILD_ORIGIN_HOWL_PANTS_DESC",
+    "ZhCN": "时间回廊中howl家族残留的塔力正在失控，适合寻找裤子。",
+    "EnUS": "Time Corridor holds unstable tower residue tied to howl, suited for pants drops."
+  },
+  {
+    "Id": "TXT_WILD_ORIGIN_IMP_SHOES_NAME",
+    "ZhCN": "失败路线残影",
+    "EnUS": "Failed Route Shade"
+  },
+  {
+    "Id": "TXT_WILD_ORIGIN_IMP_SHOES_DESC",
+    "ZhCN": "失败路线残影中imp家族残留的塔力正在失控，适合寻找鞋子。",
+    "EnUS": "Failed Route Shade holds unstable tower residue tied to imp, suited for shoes drops."
+  },
+  {
+    "Id": "TXT_WILD_ORIGIN_VAGABOND_HANDS_NAME",
+    "ZhCN": "初始封印室",
+    "EnUS": "First Seal Room"
+  },
+  {
+    "Id": "TXT_WILD_ORIGIN_VAGABOND_HANDS_DESC",
+    "ZhCN": "初始封印室中vagabond家族残留的塔力正在失控，适合寻找手部。",
+    "EnUS": "First Seal Room holds unstable tower residue tied to vagabond, suited for hands drops."
+  },
+  {
+    "Id": "TXT_WILD_ORIGIN_PIXIE_ACCESSORY_NAME",
+    "ZhCN": "旧塔心室",
+    "EnUS": "Old Heart Room"
+  },
+  {
+    "Id": "TXT_WILD_ORIGIN_PIXIE_ACCESSORY_DESC",
+    "ZhCN": "旧塔心室中pixie家族残留的塔力正在失控，适合寻找装饰。",
+    "EnUS": "Old Heart Room holds unstable tower residue tied to pixie, suited for accessory drops."
+  },
+  {
     "Id": "TXT_TOWER_ORIGIN_NAME",
     "ZhCN": "起始之塔",
     "EnUS": ""
@@ -71210,6 +72200,11 @@
     "EnUS": "Cancel"
   },
   {
+    "Id": "TXT_UI_BAG_TAB_ALL",
+    "ZhCN": "全部",
+    "EnUS": "All"
+  },
+  {
     "Id": "TXT_UI_BAG_TAB_EQUIPMENT",
     "ZhCN": "装备",
     "EnUS": "Gear"
@@ -71768,10 +72763,5 @@
     "Id": "TXT_UI_CODEX",
     "ZhCN": "图鉴",
     "EnUS": "Codex"
-  },
-  {
-    "Id": "TXT_UI_BAG_TAB_ALL",
-    "ZhCN": "全部",
-    "EnUS": "All"
   }
 ]

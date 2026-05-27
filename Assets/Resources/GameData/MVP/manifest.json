@@ -2,7 +2,7 @@
   {
     "sheet": "LanguageText",
     "file": "language_text.json",
-    "rows": 14355
+    "rows": 14553
   },
   {
     "sheet": "GlobalConfig",
@@ -82,7 +82,7 @@
   {
     "sheet": "ChapterDefinition",
     "file": "chapter_definition.json",
-    "rows": 1
+    "rows": 12
   },
   {
     "sheet": "ChapterTask",
@@ -92,22 +92,22 @@
   {
     "sheet": "ChapterMapNode",
     "file": "chapter_map_node.json",
-    "rows": 8
+    "rows": 96
   },
   {
     "sheet": "ChapterWildNode",
     "file": "chapter_wild_node.json",
-    "rows": 6
+    "rows": 72
   },
   {
     "sheet": "ChapterWildEnemyPool",
     "file": "chapter_wild_enemy_pool.json",
-    "rows": 84
+    "rows": 942
   },
   {
     "sheet": "ChapterDungeon",
     "file": "chapter_dungeon.json",
-    "rows": 1
+    "rows": 12
   },
   {
     "sheet": "ChapterDungeonEvent",

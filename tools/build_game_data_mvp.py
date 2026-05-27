@@ -6971,6 +6971,16 @@ def main():
 
     characters = sw_character_rows + scenario_monster_rows
 
+    chapter_player_obtainable_extra_families = {
+        "battle_mammoth",
+        "charger_shark",
+        "dryad",
+        "frankenstein",
+        "martial_artist",
+        "mermaid",
+        "mummy",
+    }
+
     def refresh_player_obtainable_flags_from_generated_characters():
         families = {}
         for character in characters:
@@ -7003,6 +7013,7 @@ def main():
         selected.update(families_by_quality["SR"][:r_count * 2])
         selected.update(families_by_quality["SSR"][:round(r_count * 1.5)])
         selected.update(families_by_quality["UR"][:5])
+        selected.update(chapter_player_obtainable_extra_families)
 
         for character in characters:
             character[IDX_PLAYER_OBTAINABLE] = (
@@ -7984,15 +7995,15 @@ def main():
                 return family
         raise ValueError(f"Chapter wild primary family lacks Water/Fire/Wind/Light/Dark coverage: {primary_family_ids}")
 
-    def append_chapter_wild_pool_row(pool_id, character, family_id, pool_role, weight, min_count, max_count, comment):
+    def append_chapter_wild_pool_row(pool_id, character, family_id, pool_role, weight, min_level, max_level, min_count, max_count, comment):
         sheets["ChapterWildEnemyPool"].append([
             pool_id,
             character[IDX_ID],
             family_id,
             pool_role,
             weight,
-            1,
-            9,
+            min_level,
+            max_level,
             min_count,
             max_count,
             character[IDX_DEFAULT_ROW],
@@ -8015,6 +8026,8 @@ def main():
                 family,
                 "FamilyNormal",
                 100,
+                _level_min,
+                _level_max,
                 1,
                 normal_enemy_count,
                 f"第一章{slot_name}野外点：家族普通候选；普通战总数{normal_enemy_count}，运行时从水火风中抽1-3只且不出现光暗",
@@ -8026,6 +8039,8 @@ def main():
                 "monster",
                 "MonsterFill",
                 60 - index * 5,
+                _level_min,
+                _level_max,
                 1,
                 normal_enemy_count,
                 f"第一章{slot_name}野外点：专属怪补位候选；普通战总数{normal_enemy_count}且至少出现1只",
@@ -8037,6 +8052,8 @@ def main():
                 family,
                 "FamilyElite",
                 100,
+                _level_min,
+                _level_max,
                 1,
                 1,
                 f"第一章{slot_name}野外点：精英使用家族光暗属性角色",
@@ -8047,6 +8064,8 @@ def main():
                 family,
                 "FamilyBoss",
                 100,
+                _level_min,
+                _level_max,
                 1,
                 1,
                 f"第一章{slot_name}野外点：首领使用家族光暗属性角色",
@@ -8060,6 +8079,8 @@ def main():
             "MonsterFill",
             60,
             1,
+            9,
+            1,
             5,
             "第一章副本普通战斗：专属怪候选；等级不超过第一章1-9段",
         )
@@ -8071,6 +8092,392 @@ def main():
         ["event_forest_mine_cache", "dungeon_forest_old_mine", "Treasure", "TXT_DUNGEON_EVENT_MINE_CACHE_TITLE", "TXT_DUNGEON_EVENT_MINE_CACHE_DESC", "choice_forest_mine_default", "", "", 1, "drop_chapter_forest_mine_cache", 25, "true", "补给/宝箱事件"],
         ["event_forest_mine_boss", "dungeon_forest_old_mine", "Boss", "TXT_DUNGEON_EVENT_MINE_BOSS_TITLE", "TXT_DUNGEON_EVENT_MINE_BOSS_DESC", "choice_forest_mine_boss", "", "chapter_forest_mine_boss", 0, "drop_chapter_forest_mine_boss", 0, "true", "进度达标后出现的首领事件"],
     ])
+
+    equipment_slot_infos = [
+        (1, "weapon", "武器", "Weapon"),
+        (2, "chest", "上衣", "Chest"),
+        (3, "pants", "裤子", "Pants"),
+        (4, "shoes", "鞋子", "Boots"),
+        (5, "hands", "手部", "Gloves"),
+        (6, "accessory", "装饰", "Accessory"),
+    ]
+    recommended_level_offsets = [(0, 2), (2, 4), (3, 5), (5, 7), (7, 9), (8, 9)]
+    chapter_map_plans = [
+        {
+            "chapter_id": "chapter_tide_02",
+            "slug": "tide",
+            "sort": 2,
+            "name": "潮汐遗迹",
+            "en_name": "Tide Ruins",
+            "desc": "河口与沉船遗迹中的水脉装置开始苏醒，沿岸家族被迫守护失控水路。",
+            "en_desc": "River-mouth and shipwreck ruins awaken as water-channel devices force local families into conflict.",
+            "theme": "Tide",
+            "asset": "worldmap_chapter_tide_02",
+            "village": ("渔人村落", "Fisher Hamlet", "渔民在此交换潮汐、沉船和遗迹水位的线索。", "Fishers trade clues about tides, wrecks, and ruin water levels."),
+            "tower": ("水脉遗迹", "Water Vein Ruin", "被潮汐机关封住的古代水脉塔入口。", "An ancient water-vein tower entrance sealed by tidal mechanisms."),
+            "families": ["fairy", "garuda", "serpent", "undine", "mermaid", "charger_shark"],
+            "regions": ["腐水潭", "蚌壳滩", "沉船湾", "藤蔓迷宫", "毒雾谷", "清泉隐地"],
+            "en_regions": ["Rotwater Marsh", "Shellstrand", "Wreck Bay", "Vine Maze", "Poison Fog Vale", "Clear Spring Refuge"],
+        },
+        {
+            "chapter_id": "chapter_ember_03",
+            "slug": "ember",
+            "sort": 3,
+            "name": "赤炉荒原",
+            "en_name": "Ember Wastes",
+            "desc": "火脉荒原上的熔炉遗迹放大战意，多个好战家族被卷入燃烧试炼。",
+            "en_desc": "Furnace ruins in the fire-vein wastes amplify conflict and pull martial families into a burning trial.",
+            "theme": "Ember",
+            "asset": "worldmap_chapter_ember_03",
+            "village": ("火山守望站", "Volcano Watch", "守望者记录火山、矿洞和熔炉残响的变化。", "Watchers record changes in the volcano, mines, and furnace echoes."),
+            "tower": ("火脉荒原", "Fire Vein Wastes", "熔炉深处的塔门仍在吸收荒原热流。", "A tower gate deep in the furnace still drinks heat from the wastes."),
+            "families": ["salamander", "inferno", "harpu", "harpy", "martialcat", "martial_artist"],
+            "regions": ["灰烬平原", "熔岩河岸", "烟雾峡谷", "焦炭森林", "火晶矿洞", "炎神祭坛"],
+            "en_regions": ["Ash Plain", "Lava Bank", "Smoke Gorge", "Charcoal Woods", "Firecrystal Mine", "Flame Shrine"],
+        },
+        {
+            "chapter_id": "chapter_gale_04",
+            "slug": "gale",
+            "sort": 4,
+            "name": "翠风猎径",
+            "en_name": "Gale Huntway",
+            "desc": "风暴山林形成猎场，速度、伏击和自然守护的家族冲突浮出水面。",
+            "en_desc": "Storm woods turn into a hunting ground where speed, ambush, and guardianship collide.",
+            "theme": "Gale",
+            "asset": "worldmap_chapter_gale_04",
+            "village": ("风语部落", "Windtalker Tribe", "部落守望风向、鹰巢和山谷中的异常回声。", "The tribe watches wind shifts, eyries, and strange echoes in the valleys."),
+            "tower": ("风暴山林", "Stormwood Tower", "被风暴包围的塔门不断重排山林路径。", "A storm-ringed tower gate keeps rearranging the forest paths."),
+            "families": ["griffon", "sylph", "rakshasa", "ninja", "beast_hunter", "dryad"],
+            "regions": ["风蚀荒地", "草原营地", "风铃山谷", "天鹰巢穴", "云雾峰顶", "风神祭坛"],
+            "en_regions": ["Windscar Waste", "Grassland Camp", "Windbell Valley", "Skyhawk Eyrie", "Cloudpeak", "Wind Shrine"],
+        },
+        {
+            "chapter_id": "chapter_dawn_05",
+            "slug": "dawn",
+            "sort": 5,
+            "name": "晨光圣庭",
+            "en_name": "Dawn Sanctum",
+            "desc": "圣庭守护者互相审判，光明秩序被塔系统改写成冷酷裁决。",
+            "en_desc": "Sanctum guardians judge one another as tower logic twists order into cold verdicts.",
+            "theme": "Dawn",
+            "asset": "worldmap_chapter_dawn_05",
+            "village": ("圣光修道院", "Dawn Abbey", "修士与避难者保存圣庭判决前后的证词。", "Monks and refugees preserve testimonies from before and after the sanctum trials."),
+            "tower": ("圣庭审判", "Sanctum Trial", "审判庭深处的塔门仍在记录正义与服从。", "A tower gate in the trial court still records justice and obedience."),
+            "families": ["bearman", "penguin_knight", "epikion_priest", "paladin", "valkyrja", "oracle"],
+            "regions": ["晨钟庭院", "圣像回廊", "审判广场", "誓约讲堂", "静默墓园", "光辉圣坛"],
+            "en_regions": ["Morning Bell Court", "Icon Cloister", "Judgment Square", "Oath Hall", "Silent Graveyard", "Radiant Altar"],
+        },
+        {
+            "chapter_id": "chapter_grave_06",
+            "slug": "grave",
+            "sort": 6,
+            "name": "暗影墓园",
+            "en_name": "Shadow Graveyard",
+            "desc": "亡者被失败路线的残影唤醒，旧王都战争记忆开始拼合。",
+            "en_desc": "The dead wake under failed-route shadows as memories of the old capital war begin to connect.",
+            "theme": "Grave",
+            "asset": "worldmap_chapter_grave_06",
+            "village": ("矿工避难所", "Miners' Refuge", "幸存矿工守着墓园、矿道和暗河中的旧记录。", "Surviving miners guard old records from graveyards, tunnels, and underground rivers."),
+            "tower": ("亡者记忆", "Memory of the Dead", "墓园深处的塔门保存着无法安息的战场记忆。", "A tower gate deep in the graveyard stores battlefield memories that cannot rest."),
+            "families": ["grim_reaper", "lich", "mummy", "frankenstein", "vampire", "death_knight"],
+            "regions": ["黑铁矿道", "毒气矿井", "水晶洞窟", "废弃营地", "暗河通道", "暗影祭坛"],
+            "en_regions": ["Blackiron Tunnel", "Toxic Mine", "Crystal Cavern", "Abandoned Camp", "Darkriver Passage", "Shadow Altar"],
+        },
+        {
+            "chapter_id": "chapter_colossus_07",
+            "slug": "colossus",
+            "sort": 7,
+            "name": "巨像遗庭",
+            "en_name": "Colossus Court",
+            "desc": "古代守卫庭院测试承压、防守和阵型，暗示旧王都曾守护过更深的核心。",
+            "en_desc": "Ancient guardian courts test pressure, defense, and formation, hinting at a deeper old-capital core.",
+            "theme": "Colossus",
+            "asset": "worldmap_chapter_colossus_07",
+            "village": ("巨像观测站", "Colossus Watch", "观测者记录巨像部件、机库和核心厅的复苏迹象。", "Observers track signs of revival in colossus parts, hangars, and core halls."),
+            "tower": ("古代守卫", "Ancient Guardian", "巨像庭院中央的塔门仍在执行守卫协议。", "The central court tower gate still executes guardian protocols."),
+            "families": ["golem", "living_armor", "minotauros", "battle_mammoth", "high_elemental", "chimera"],
+            "regions": ["巨像足迹", "断臂庭院", "石甲回廊", "战鼓广场", "远古机库", "核心守卫厅"],
+            "en_regions": ["Colossus Footprint", "Broken Arm Court", "Stoneplate Cloister", "Wardrum Square", "Ancient Hangar", "Core Guard Hall"],
+        },
+        {
+            "chapter_id": "chapter_alchemy_08",
+            "slug": "alchemy",
+            "sort": 8,
+            "name": "炼金熔巢",
+            "en_name": "Alchemy Crucible",
+            "desc": "炼金巢窟复现爆破、幻术、重生和盗取技术，暴露复制塔心的失败实验。",
+            "en_desc": "The crucible repeats demolition, illusion, rebirth, and theft experiments, exposing failed tower-heart copies.",
+            "theme": "Alchemy",
+            "asset": "worldmap_chapter_alchemy_08",
+            "village": ("炼金营地", "Alchemy Camp", "营地学者分析熔炉、幻术剧场和伪塔心的遗留记录。", "Camp scholars study records from furnaces, illusion stages, and false tower hearts."),
+            "tower": ("炼金实验", "Alchemy Experiment", "伪塔心室旁的塔门仍在吞吐不稳定能量。", "A tower gate beside the false heart chamber still vents unstable energy."),
+            "families": ["dragon", "phoenix", "kobold_bomber", "joker", "pierrette", "phantom_thief"],
+            "regions": ["爆破试验场", "幻术剧场", "余烬熔炉", "盗火密室", "重生坩埚", "伪塔心室"],
+            "en_regions": ["Blast Range", "Illusion Theater", "Ember Furnace", "Firetheft Chamber", "Rebirth Crucible", "False Heart Room"],
+        },
+        {
+            "chapter_id": "chapter_arena_09",
+            "slug": "arena",
+            "sort": 9,
+            "name": "逐风刑场",
+            "en_name": "Gale Execution Ground",
+            "desc": "古代竞技刑场筛选可承载塔力的人，速度、技巧和处决被包装成荣耀。",
+            "en_desc": "An old arena selected bodies that could bear tower power, dressing speed, skill, and execution as glory.",
+            "theme": "Arena",
+            "asset": "worldmap_chapter_arena_09",
+            "village": ("刑场驿站", "Arena Station", "驿站幸存者保存追猎、赏金和武斗试炼的名单。", "Station survivors keep rosters from hunts, bounties, and combat trials."),
+            "tower": ("竞技刑场", "Execution Arena", "刑场中央的塔门仍把战斗结果写成审判记录。", "The arena-center tower gate still writes combat results as trial records."),
+            "families": ["amazon", "magical_archer", "bounty_hunter", "kung_fu_girl", "drunken_master", "sky_dancer"],
+            "regions": ["追猎跑道", "箭塔废墟", "赏金营地", "武斗擂台", "醉拳酒棚", "天舞高台"],
+            "en_regions": ["Hunt Track", "Arrowtower Ruin", "Bounty Camp", "Martial Ring", "Drunken Fist Tavern", "Sky Dance Stage"],
+        },
+        {
+            "chapter_id": "chapter_steel_10",
+            "slug": "steel",
+            "sort": 10,
+            "name": "钢誓堡垒",
+            "en_name": "Steel Oath Fortress",
+            "desc": "半兽、契约者和工匠家族守着封印堡垒，封印材料指向起始之塔。",
+            "en_desc": "Beastkin, contractors, and artisans guard a sealed fortress whose materials point back to the origin tower.",
+            "theme": "Steel",
+            "asset": "worldmap_chapter_steel_10",
+            "village": ("钢誓堡垒前哨", "Steel Oath Outpost", "前哨记录犬舍、哨道、工坊和封印机房的异常。", "The outpost records anomalies from kennels, sentry roads, workshops, and seal engines."),
+            "tower": ("封印堡垒", "Seal Fortress", "堡垒核心的塔门维持着濒临崩溃的封印循环。", "A core fortress tower gate maintains a collapsing seal loop."),
+            "families": ["inugami", "werewolf", "lizardman", "imp_champion", "brownie_magician", "mysticwitch"],
+            "regions": ["契约犬舍", "狼影哨道", "鳞甲水渠", "冠军训练场", "魔法工坊", "封印机房"],
+            "en_regions": ["Contract Kennel", "Wolfshadow Road", "Scale Canal", "Champion Yard", "Magic Workshop", "Seal Engine Room"],
+        },
+        {
+            "chapter_id": "chapter_obsidian_11",
+            "slug": "obsidian",
+            "sort": 11,
+            "name": "黑曜死城",
+            "en_name": "Obsidian Dead City",
+            "desc": "终局前夜的死城汇聚诱惑、王权、精灵意志、剑誓和古代契约。",
+            "en_desc": "On the eve of the finale, a dead city gathers temptation, rulership, spirit will, sword oaths, and ancient contracts.",
+            "theme": "Obsidian",
+            "asset": "worldmap_chapter_obsidian_11",
+            "village": ("黑曜避难所", "Obsidian Refuge", "避难所保存死城街巷、王座和祭坛中最后的线索。", "The refuge preserves the last clues from dead streets, thrones, and altars."),
+            "tower": ("终局前夜", "Eve of the End", "黑曜城深处的塔门指向真正的发源点。", "The tower gate deep in the obsidian city points toward the true origin."),
+            "families": ["succubus", "nine_tailed_fox", "sylphid", "samurai", "fairy_king", "ifrit"],
+            "regions": ["魅影街巷", "狐火庭院", "风灵残塔", "血誓王座", "妖精王庭", "伊夫利特祭坛"],
+            "en_regions": ["Phantom Alley", "Foxfire Court", "Sylphid Ruin", "Blood Oath Throne", "Fairy King's Court", "Ifrit Altar"],
+        },
+        {
+            "chapter_id": "chapter_origin_12",
+            "slug": "origin",
+            "sort": 12,
+            "name": "回到起点",
+            "en_name": "Return to the Origin",
+            "desc": "队伍穿越回灾变开始前，在旧起始之塔阻止阴谋发生。",
+            "en_desc": "The party returns to before the disaster and stops the conspiracy at the old origin tower.",
+            "theme": "Origin",
+            "asset": "worldmap_chapter_origin_12",
+            "village": ("旧王都临时据点", "Old Capital Camp", "临时据点连接旧塔、实验室和时间回廊。", "A temporary camp links the old tower, laboratory, and time corridor."),
+            "tower": ("旧起始之塔", "Old Origin Tower", "一切阴谋开始的旧起始之塔入口。", "The old origin tower entrance where the conspiracy began."),
+            "families": ["hellhound", "warbear", "howl", "imp", "vagabond", "pixie"],
+            "regions": ["贤者实验室", "契约大厅", "时间回廊", "失败路线残影", "初始封印室", "旧塔心室"],
+            "en_regions": ["Sage Laboratory", "Contract Hall", "Time Corridor", "Failed Route Shade", "First Seal Room", "Old Heart Room"],
+            "comment": "第十二章复用起始家族作为历史残影，不新增独占家族配置",
+        },
+    ]
+
+    chapter_node_positions = [(50, 66), (22, 44), (36, 37), (28, 59), (66, 46), (58, 28), (73, 61), (80, 38)]
+
+    def text_key(value):
+        return "".join(character if character.isalnum() else "_" for character in value.upper()).strip("_")
+
+    for plan in chapter_map_plans:
+        level_min = 1 if plan["sort"] == 1 else (plan["sort"] - 1) * 10
+        level_max = 9 if plan["sort"] == 1 else level_min + 9
+        slug = plan["slug"]
+        sort_order = plan["sort"]
+        village_node_id = f"node_{slug}_village"
+        chapter_name_text = f"TXT_CHAPTER_{slug.upper()}_{sort_order:02d}_NAME"
+        chapter_desc_text = f"TXT_CHAPTER_{slug.upper()}_{sort_order:02d}_DESC"
+        village_name_text = f"TXT_CHAPTER_{slug.upper()}_VILLAGE_NAME"
+        village_desc_text = f"TXT_CHAPTER_{slug.upper()}_VILLAGE_DESC"
+        tower_name_text = f"TXT_DUNGEON_{slug.upper()}_TOWER_NAME"
+        tower_desc_text = f"TXT_DUNGEON_{slug.upper()}_TOWER_DESC"
+        text_rows.extend([
+            [chapter_name_text, plan["name"], plan["en_name"], "章节名称"],
+            [chapter_desc_text, plan["desc"], plan["en_desc"], "章节描述"],
+            [village_name_text, plan["village"][0], plan["village"][1], "章节落脚点名称"],
+            [village_desc_text, plan["village"][2], plan["village"][3], "章节落脚点描述"],
+            [tower_name_text, plan["tower"][0], plan["tower"][1], "章节塔副本名称"],
+            [tower_desc_text, plan["tower"][2], plan["tower"][3], "章节塔副本描述"],
+        ])
+        unlock_type = "AfterChapter"
+        unlock_chapter = chapter_map_plans[sort_order - 3]["chapter_id"] if sort_order > 2 else "chapter_forest_01"
+        sheets["ChapterDefinition"].append([
+            plan["chapter_id"],
+            chapter_name_text,
+            chapter_desc_text,
+            level_min,
+            level_max,
+            unlock_type,
+            unlock_chapter,
+            "",
+            village_node_id,
+            plan["theme"],
+            plan["asset"],
+            sort_order,
+            "true",
+            plan.get("comment", f"第{sort_order}章地图骨架；章节等级段为{level_min}-{level_max}"),
+        ])
+
+        sheets["ChapterMapNode"].append([
+            village_node_id,
+            plan["chapter_id"],
+            "Village",
+            village_name_text,
+            village_desc_text,
+            chapter_node_positions[0][0],
+            chapter_node_positions[0][1],
+            "map_node_village",
+            "",
+            village_node_id,
+            "true",
+            f"第{sort_order}章友好落脚点",
+        ])
+
+        for index, family in enumerate(plan["families"]):
+            slot, slot_slug, slot_name, _slot_en = equipment_slot_infos[index]
+            region_name = plan["regions"][index]
+            region_en_name = plan["en_regions"][index]
+            region_key = text_key(f"{slug}_{family}_{slot_slug}")
+            name_text = f"TXT_WILD_{region_key}_NAME"
+            desc_text = f"TXT_WILD_{region_key}_DESC"
+            wild_id = f"wild_{slug}_{family}_{slot_slug}"
+            node_id = f"node_{slug}_{family}"
+            pool_id = f"chapter_{slug}_{family}_pool"
+            offset_min, offset_max = recommended_level_offsets[index]
+            rec_min = min(level_max, level_min + offset_min)
+            rec_max = min(level_max, level_min + offset_max)
+            text_rows.extend([
+                [name_text, region_name, region_en_name, "章节野外点名称"],
+                [desc_text, f"{region_name}中{family}家族残留的塔力正在失控，适合寻找{slot_name}。", f"{region_en_name} holds unstable tower residue tied to {family}, suited for {slot_slug} drops.", "章节野外点描述"],
+            ])
+            x, y = chapter_node_positions[index + 1]
+            sheets["ChapterMapNode"].append([
+                node_id,
+                plan["chapter_id"],
+                "Wild",
+                name_text,
+                desc_text,
+                x,
+                y,
+                f"map_node_wild_{slot_slug}",
+                "",
+                wild_id,
+                "true",
+                f"第{sort_order}章{slot_name}刷怪点",
+            ])
+            ambient = ",".join(other for other in plan["families"] if other != family)[:96]
+            sheets["ChapterWildNode"].append([
+                wild_id,
+                plan["chapter_id"],
+                name_text,
+                desc_text,
+                rec_min,
+                rec_max,
+                slot,
+                family,
+                ambient,
+                f"stage_set_{wild_id}",
+                pool_id,
+                "",
+                "",
+                1.0,
+                "GREEN,BLUE",
+                "true",
+                f"第{sort_order}章{slot_name}偏向野外点；怪物等级参考推荐等级区间",
+            ])
+            primary_family = pick_primary_wild_family(family)
+            for element in ("Water", "Fire", "Wind"):
+                append_chapter_wild_pool_row(
+                    pool_id,
+                    character_by_family_element[(primary_family, element)],
+                    primary_family,
+                    "FamilyNormal",
+                    100,
+                    rec_min,
+                    rec_max,
+                    1,
+                    5,
+                    f"第{sort_order}章{slot_name}野外点：家族普通候选；运行时从水火风中抽1-3只且不出现光暗",
+                )
+            for filler_index, character in enumerate(monster_fillers[:6]):
+                append_chapter_wild_pool_row(
+                    pool_id,
+                    character,
+                    "monster",
+                    "MonsterFill",
+                    60 - filler_index * 5,
+                    rec_min,
+                    rec_max,
+                    1,
+                    5,
+                    f"第{sort_order}章{slot_name}野外点：专属怪补位候选；普通战至少出现1只",
+                )
+            for element in ("Light", "Dark"):
+                append_chapter_wild_pool_row(
+                    pool_id,
+                    character_by_family_element[(primary_family, element)],
+                    primary_family,
+                    "FamilyElite",
+                    100,
+                    rec_min,
+                    rec_max,
+                    1,
+                    1,
+                    f"第{sort_order}章{slot_name}野外点：精英使用家族光暗属性角色",
+                )
+                append_chapter_wild_pool_row(
+                    pool_id,
+                    character_by_family_element[(primary_family, element)],
+                    primary_family,
+                    "FamilyBoss",
+                    100,
+                    rec_min,
+                    rec_max,
+                    1,
+                    1,
+                    f"第{sort_order}章{slot_name}野外点：首领使用家族光暗属性角色",
+                )
+
+        dungeon_id = f"dungeon_{slug}_tower"
+        sheets["ChapterMapNode"].append([
+            f"node_{slug}_tower",
+            plan["chapter_id"],
+            "Dungeon",
+            tower_name_text,
+            tower_desc_text,
+            chapter_node_positions[7][0],
+            chapter_node_positions[7][1],
+            "map_node_dungeon_tower",
+            "",
+            dungeon_id,
+            "true",
+            f"第{sort_order}章塔副本入口",
+        ])
+        sheets["ChapterDungeon"].append([
+            dungeon_id,
+            plan["chapter_id"],
+            tower_name_text,
+            tower_desc_text,
+            max(level_min, level_max - 1),
+            level_max,
+            10,
+            0,
+            3,
+            "",
+            "",
+            "",
+            "true",
+            "true",
+            f"第{sort_order}章塔副本入口骨架；具体roguelike事件后续配置",
+        ])
 
     auto_tower_defs = [
         ("tower_origin", "起始之塔", "Origin", "", "Default", "", 0, ORIGIN_TOWER_MAX_STAGE, "team_tower_origin", "OriginRecover", "", "Origin", "stage_set_origin", 50, 54, "auto_tower_origin", "默认开放训练塔"),
