@@ -3,6 +3,7 @@ using System.Collections;
 using System.Collections.Generic;
 using SuperTower.Runtime.Battle;
 using SuperTower.Runtime.Characters;
+using SuperTower.Runtime.Chapters;
 using SuperTower.Runtime.Data;
 using SuperTower.Runtime.Rewards;
 using SuperTower.Runtime.Tower;
@@ -62,7 +63,7 @@ namespace SuperTower.Runtime.UI
             var layerLayout = battleAnimationLayer.gameObject.AddComponent<LayoutElement>();
             layerLayout.ignoreLayout = true;
             battleAnimationLayer.SetAsLastSibling();
-            if (chapterDialoguePresentation == null)
+            if (chapterDialoguePresentation == null && (activeBattle != null || !HasChapterWorldMap()))
             {
                 BuildBattleBottomHud(stagePanel, stage);
             }
@@ -1016,6 +1017,12 @@ namespace SuperTower.Runtime.UI
                 return;
             }
 
+            if (HasChapterWorldMap())
+            {
+                BuildPlaneChapterStatusField(field);
+                return;
+            }
+
             BuildPlaneBattleBackdrop(field);
             BuildPlaneTeamStatusBackdrop(field);
             var hudRoot = BuildPlaneBattleHud(field, false);
@@ -1037,6 +1044,283 @@ namespace SuperTower.Runtime.UI
 
                 BuildPlaneBattleUnit(field, unit);
             }
+        }
+
+        private void BuildPlaneChapterStatusField(RectTransform parent)
+        {
+            var overview = runtime.GetCurrentChapterOverview();
+            if (overview == null || overview.Chapter == null)
+            {
+                BuildPlaneBattleBackdrop(parent);
+                return;
+            }
+
+            var node = ResolveChapterStatusNode(overview);
+            BuildPlaneChapterStatusBackdrop(parent, overview, node);
+            BuildPlaneChapterStatusActors(parent, node);
+            BuildPlaneChapterStatusHud(parent, overview, node);
+        }
+
+        private ChapterMapNodeRecord ResolveChapterStatusNode(ChapterOverview overview)
+        {
+            if (activeChapterLocationNode != null && IsChapterInlineLocationNodeValid(overview, activeChapterLocationNode))
+            {
+                return activeChapterLocationNode;
+            }
+
+            if (activeChapterWildBattleNode != null)
+            {
+                foreach (var nodeView in overview.Nodes)
+                {
+                    var node = nodeView?.Record;
+                    if (node != null && node.NodeType == "Wild" && node.RefId == activeChapterWildBattleNode.WildNodeId)
+                    {
+                        return node;
+                    }
+                }
+            }
+
+            return ResolveChapterPartyNode(overview);
+        }
+
+        private void BuildPlaneChapterStatusBackdrop(RectTransform parent, ChapterOverview overview, ChapterMapNodeRecord node)
+        {
+            var color = ResolveChapterLocationSceneColor(node);
+            var backdrop = CreatePanel(parent, "ChapterStatusBackdrop", color);
+            Stretch(backdrop);
+            backdrop.GetComponent<Image>().raycastTarget = false;
+
+            var sky = CreatePanel(backdrop, "ChapterStatusSky", ResolveChapterStatusSkyColor(node));
+            sky.anchorMin = new Vector2(0f, 0.46f);
+            sky.anchorMax = new Vector2(1f, 1f);
+            sky.offsetMin = Vector2.zero;
+            sky.offsetMax = Vector2.zero;
+            sky.GetComponent<Image>().raycastTarget = false;
+
+            var ground = CreatePanel(backdrop, "ChapterStatusGround", ResolveChapterStatusGroundColor(node));
+            ground.anchorMin = new Vector2(0f, 0f);
+            ground.anchorMax = new Vector2(1f, 0.48f);
+            ground.offsetMin = Vector2.zero;
+            ground.offsetMax = Vector2.zero;
+            ground.GetComponent<Image>().raycastTarget = false;
+
+            BuildChapterStatusScenery(backdrop, node);
+
+            var shade = CreatePanel(parent, "ChapterStatusShade", new Color(0.035f, 0.022f, 0.014f, 0.20f));
+            Stretch(shade);
+            shade.GetComponent<Image>().raycastTarget = false;
+        }
+
+        private void BuildChapterStatusScenery(RectTransform parent, ChapterMapNodeRecord node)
+        {
+            var type = node?.NodeType;
+            if (type == "Village")
+            {
+                AddVillageBackdropBlock(parent, "ChapterStatusHouse", new Vector2(0.12f, 0.34f), new Vector2(0.36f, 0.70f), new Color(0.36f, 0.22f, 0.10f, 1f));
+                AddVillageBackdropBlock(parent, "ChapterStatusRoof", new Vector2(0.09f, 0.68f), new Vector2(0.39f, 0.78f), new Color(0.58f, 0.36f, 0.14f, 1f));
+                AddVillageBackdropBlock(parent, "ChapterStatusTable", new Vector2(0.58f, 0.24f), new Vector2(0.82f, 0.34f), new Color(0.46f, 0.28f, 0.10f, 1f));
+                return;
+            }
+
+            if (type == "Dungeon")
+            {
+                AddVillageBackdropBlock(parent, "ChapterStatusTower", new Vector2(0.42f, 0.30f), new Vector2(0.62f, 0.78f), new Color(0.24f, 0.20f, 0.28f, 1f));
+                AddVillageBackdropBlock(parent, "ChapterStatusGate", new Vector2(0.46f, 0.30f), new Vector2(0.58f, 0.54f), new Color(0.08f, 0.055f, 0.08f, 1f));
+                AddVillageBackdropBlock(parent, "ChapterStatusTowerTop", new Vector2(0.38f, 0.74f), new Vector2(0.66f, 0.84f), new Color(0.44f, 0.34f, 0.18f, 1f));
+                return;
+            }
+
+            AddVillageBackdropBlock(parent, "ChapterStatusTreesLeft", new Vector2(0.07f, 0.32f), new Vector2(0.18f, 0.72f), new Color(0.10f, 0.28f, 0.11f, 1f));
+            AddVillageBackdropBlock(parent, "ChapterStatusTreesRight", new Vector2(0.78f, 0.30f), new Vector2(0.91f, 0.68f), new Color(0.09f, 0.24f, 0.10f, 1f));
+            AddVillageBackdropBlock(parent, "ChapterStatusCampfire", new Vector2(0.47f, 0.20f), new Vector2(0.53f, 0.32f), AccentColor);
+        }
+
+        private void BuildPlaneChapterStatusActors(RectTransform parent, ChapterMapNodeRecord node)
+        {
+            BuildChapterDialogueStageAvatar(parent, "ChapterStatusPartyAvatar", Tr("TXT_UI_CHAPTER_PLAYER"), "team", AccentColor, new Vector2(0.24f, 0.34f), false);
+
+            if (node != null && node.NodeType == "Village")
+            {
+                BuildChapterDialogueStageAvatar(parent, "ChapterStatusNpcAvatar", Tr("TXT_UI_CHAPTER_ELDER"), "team", new Color(0.76f, 0.54f, 0.24f, 1f), new Vector2(0.72f, 0.35f), true);
+                return;
+            }
+
+            if (node != null && node.NodeType == "Wild")
+            {
+                BuildChapterStatusWildEnemies(parent, node);
+                return;
+            }
+
+            if (node != null && node.NodeType == "Dungeon")
+            {
+                BuildChapterStatusIcon(parent, "tower_gate", new Vector2(0.72f, 0.38f), 96f, new Color(0.14f, 0.10f, 0.18f, 0.92f));
+            }
+        }
+
+        private void BuildChapterStatusWildEnemies(RectTransform parent, ChapterMapNodeRecord node)
+        {
+            if (node == null || !runtime.Store.ChapterWildNodeById.TryGetValue(node.RefId, out var wildNode))
+            {
+                BuildChapterStatusIcon(parent, "battle", new Vector2(0.72f, 0.38f), 88f, new Color(0.18f, 0.09f, 0.055f, 0.92f));
+                return;
+            }
+
+            var root = CreateContainer(parent, "ChapterStatusWildEnemies");
+            root.anchorMin = new Vector2(0.58f, 0.24f);
+            root.anchorMax = new Vector2(0.92f, 0.52f);
+            root.offsetMin = Vector2.zero;
+            root.offsetMax = Vector2.zero;
+            var layout = root.gameObject.AddComponent<HorizontalLayoutGroup>();
+            layout.spacing = 12f;
+            layout.childAlignment = TextAnchor.MiddleCenter;
+            layout.childControlWidth = false;
+            layout.childControlHeight = false;
+
+            var count = 0;
+            if (runtime.Store.ChapterWildEnemyPoolsByPoolId.TryGetValue(wildNode.EnemyPoolId, out var pool))
+            {
+                foreach (var enemy in pool)
+                {
+                    if (enemy == null || count >= 3)
+                    {
+                        continue;
+                    }
+
+                    BuildChapterStatusEnemyIcon(root, wildNode);
+                    count++;
+                }
+            }
+
+            if (count <= 0)
+            {
+                BuildChapterStatusEnemyIcon(root, wildNode);
+            }
+        }
+
+        private void BuildChapterStatusEnemyIcon(RectTransform parent, ChapterWildNodeRecord wildNode)
+        {
+            var icon = CreatePanel(parent, "ChapterStatusEnemyIcon", new Color(0.18f, 0.09f, 0.055f, 0.92f));
+            SetLayout(icon, 86f, 86f, 0f, 0f);
+            var image = icon.GetComponent<Image>();
+            image.sprite = CreateCircleBorderSprite(64, 5);
+            image.type = Image.Type.Simple;
+            image.raycastTarget = false;
+            AddIconImage(icon, "battle", 52f);
+
+            var level = AddOverlayText(icon, FormatChapterNodeLevelText(wildNode.RecommendedLevelMin, wildNode.RecommendedLevelMax), 18, FontStyle.Bold, AccentColor, TextAnchor.LowerCenter);
+            level.rectTransform.anchorMin = new Vector2(0f, -0.02f);
+            level.rectTransform.anchorMax = new Vector2(1f, 0.28f);
+            level.rectTransform.offsetMin = Vector2.zero;
+            level.rectTransform.offsetMax = Vector2.zero;
+            AddTextOutline(level);
+        }
+
+        private void BuildChapterStatusIcon(RectTransform parent, string iconKey, Vector2 anchor, float size, Color color)
+        {
+            var icon = CreatePanel(parent, "ChapterStatusIcon", color);
+            icon.anchorMin = anchor;
+            icon.anchorMax = anchor;
+            icon.pivot = new Vector2(0.5f, 0.5f);
+            icon.sizeDelta = new Vector2(size, size);
+            var image = icon.GetComponent<Image>();
+            image.sprite = CreateCircleBorderSprite(64, 5);
+            image.type = Image.Type.Simple;
+            image.raycastTarget = false;
+            AddIconImage(icon, iconKey, size * 0.62f);
+        }
+
+        private void BuildPlaneChapterStatusHud(RectTransform parent, ChapterOverview overview, ChapterMapNodeRecord node)
+        {
+            var banner = CreatePanel(parent, "ChapterStatusBanner", new Color(0.075f, 0.052f, 0.030f, 0.76f));
+            banner.anchorMin = new Vector2(0.035f, 0.79f);
+            banner.anchorMax = new Vector2(0.55f, 0.95f);
+            banner.offsetMin = Vector2.zero;
+            banner.offsetMax = Vector2.zero;
+            ApplyBattleCardShape(banner, new Color(0.075f, 0.052f, 0.030f, 0.76f));
+
+            var chapterName = runtime.Language.Get(overview.Chapter.NameTextId);
+            var nodeName = node == null ? chapterName : runtime.Language.Get(node.NameTextId);
+            var title = AddOverlayText(banner, node == null ? chapterName : chapterName + "-" + nodeName, 29, FontStyle.Bold, AccentColor, TextAnchor.MiddleLeft);
+            title.rectTransform.anchorMin = new Vector2(0.06f, 0.12f);
+            title.rectTransform.anchorMax = new Vector2(0.94f, 0.88f);
+            title.rectTransform.offsetMin = Vector2.zero;
+            title.rectTransform.offsetMax = Vector2.zero;
+            title.horizontalOverflow = HorizontalWrapMode.Overflow;
+            title.verticalOverflow = VerticalWrapMode.Truncate;
+            title.resizeTextForBestFit = true;
+            title.resizeTextMinSize = 22;
+            title.resizeTextMaxSize = 29;
+            AddTextOutline(title);
+
+            var status = ResolveChapterStatusText(node);
+            if (string.IsNullOrWhiteSpace(status))
+            {
+                return;
+            }
+
+            var text = AddOverlayText(parent, status, 25, FontStyle.Bold, TextColor, TextAnchor.MiddleLeft);
+            text.rectTransform.anchorMin = new Vector2(0.05f, 0.08f);
+            text.rectTransform.anchorMax = new Vector2(0.72f, 0.20f);
+            text.rectTransform.offsetMin = Vector2.zero;
+            text.rectTransform.offsetMax = Vector2.zero;
+            text.horizontalOverflow = HorizontalWrapMode.Wrap;
+            text.verticalOverflow = VerticalWrapMode.Truncate;
+            AddTextOutline(text);
+        }
+
+        private string ResolveChapterStatusText(ChapterMapNodeRecord node)
+        {
+            if (node == null)
+            {
+                return string.Empty;
+            }
+
+            if (node.NodeType == "Village")
+            {
+                return Tr("TXT_UI_CHAPTER_VILLAGE_DETAIL");
+            }
+
+            if (node.NodeType == "Wild")
+            {
+                return Tr("TXT_UI_CHAPTER_WILD_DETAIL");
+            }
+
+            if (node.NodeType == "Dungeon")
+            {
+                return Tr("TXT_UI_CHAPTER_DUNGEON_DETAIL");
+            }
+
+            return string.Empty;
+        }
+
+        private static Color ResolveChapterStatusSkyColor(ChapterMapNodeRecord node)
+        {
+            if (node != null && node.NodeType == "Dungeon")
+            {
+                return new Color(0.11f, 0.09f, 0.14f, 1f);
+            }
+
+            if (node != null && node.NodeType == "Village")
+            {
+                return new Color(0.29f, 0.19f, 0.10f, 1f);
+            }
+
+            return new Color(0.11f, 0.22f, 0.14f, 1f);
+        }
+
+        private static Color ResolveChapterStatusGroundColor(ChapterMapNodeRecord node)
+        {
+            if (node != null && node.NodeType == "Dungeon")
+            {
+                return new Color(0.12f, 0.095f, 0.11f, 1f);
+            }
+
+            if (node != null && node.NodeType == "Village")
+            {
+                return new Color(0.37f, 0.25f, 0.13f, 1f);
+            }
+
+            return new Color(0.16f, 0.21f, 0.10f, 1f);
         }
 
         private void BuildPlaneChapterDialogueField(RectTransform parent)
