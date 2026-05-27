@@ -1232,14 +1232,14 @@ namespace SuperTower.Runtime.UI
 
             var layout = panel.gameObject.AddComponent<VerticalLayoutGroup>();
             layout.padding = new RectOffset(16, 16, 14, 14);
-            layout.spacing = 10f;
+            layout.spacing = 8f;
             layout.childControlWidth = true;
             layout.childControlHeight = false;
             layout.childForceExpandWidth = true;
             layout.childForceExpandHeight = false;
 
             var header = CreateContainer(panel, "ChapterInlineLocationHeader");
-            SetLayout(header, -1f, 62f, 1f, 0f);
+            SetLayout(header, -1f, 54f, 1f, 0f);
             var headerLayout = header.gameObject.AddComponent<HorizontalLayoutGroup>();
             headerLayout.spacing = 10f;
             headerLayout.childControlWidth = true;
@@ -1248,25 +1248,15 @@ namespace SuperTower.Runtime.UI
             headerLayout.childForceExpandHeight = true;
 
             var titleBox = CreateContainer(header, "ChapterInlineLocationTitleBox");
-            SetLayout(titleBox, -1f, 62f, 1f, 0f);
-            var titleLayout = titleBox.gameObject.AddComponent<VerticalLayoutGroup>();
-            titleLayout.spacing = 0f;
-            titleLayout.childControlWidth = true;
-            titleLayout.childControlHeight = false;
+            SetLayout(titleBox, -1f, 54f, 1f, 0f);
 
             var titleText = AddCompactText(titleBox, title, 30, FontStyle.Bold, AccentColor, TextAnchor.MiddleLeft);
-            SetLayout(titleText.rectTransform, -1f, 34f, 1f, 0f);
+            Stretch(titleText.rectTransform);
             titleText.horizontalOverflow = HorizontalWrapMode.Overflow;
             titleText.verticalOverflow = VerticalWrapMode.Truncate;
             AddTextOutline(titleText);
 
-            var subtitleText = AddCompactText(titleBox, subtitle, 20, FontStyle.Bold, MutedTextColor, TextAnchor.MiddleLeft);
-            SetLayout(subtitleText.rectTransform, -1f, 24f, 1f, 0f);
-            subtitleText.horizontalOverflow = HorizontalWrapMode.Overflow;
-            subtitleText.verticalOverflow = VerticalWrapMode.Truncate;
-            AddTextOutline(subtitleText);
-
-            CreateCompactTextButton(header, "X", 62f, 58f, CardColor, delegate
+            CreateCompactTextButton(header, "X", 58f, 52f, CardColor, delegate
             {
                 activeChapterLocationNode = null;
                 activeChapterLocationNpcOptions = false;
@@ -1274,17 +1264,19 @@ namespace SuperTower.Runtime.UI
             });
 
             scene = CreatePanel(panel, "ChapterInlineLocationScene", sceneColor);
-            SetLayout(scene, -1f, 214f, 1f, 0f);
+            SetLayout(scene, -1f, 260f, 1f, 0f);
             ApplyBattleCardShape(scene, sceneColor);
             scene.GetComponent<Image>().raycastTarget = false;
 
-            var sceneWash = CreatePanel(scene, "SceneWash", new Color(0.94f, 0.72f, 0.38f, 0.10f));
+            var sceneWash = CreatePanel(scene, "SceneWash", new Color(0.95f, 0.74f, 0.42f, 0.12f));
             Stretch(sceneWash);
             sceneWash.GetComponent<Image>().raycastTarget = false;
 
+            BuildChapterInlineSceneBackdrop(scene, subtitle);
+
             var body = AddCompactText(scene, desc, 25, FontStyle.Bold, TextColor, TextAnchor.LowerLeft);
-            body.rectTransform.anchorMin = new Vector2(0.045f, 0.08f);
-            body.rectTransform.anchorMax = new Vector2(0.955f, 0.42f);
+            body.rectTransform.anchorMin = new Vector2(0.045f, 0.06f);
+            body.rectTransform.anchorMax = new Vector2(0.955f, 0.26f);
             body.rectTransform.offsetMin = Vector2.zero;
             body.rectTransform.offsetMax = Vector2.zero;
             body.horizontalOverflow = HorizontalWrapMode.Wrap;
@@ -1293,7 +1285,7 @@ namespace SuperTower.Runtime.UI
             AddTextOutline(body);
 
             actions = CreatePanel(panel, "ChapterInlineLocationActions", new Color(0.07f, 0.048f, 0.026f, 0.74f));
-            SetLayout(actions, -1f, 0f, 1f, 1f);
+            SetLayout(actions, -1f, 0f, 1f, 0.88f);
             ApplyBattleCardShape(actions, new Color(0.07f, 0.048f, 0.026f, 0.74f));
             var actionLayout = actions.gameObject.AddComponent<VerticalLayoutGroup>();
             actionLayout.padding = new RectOffset(14, 14, 12, 12);
@@ -1303,6 +1295,32 @@ namespace SuperTower.Runtime.UI
             actionLayout.childForceExpandWidth = true;
             actionLayout.childForceExpandHeight = false;
             return panel;
+        }
+
+        private void BuildChapterInlineSceneBackdrop(RectTransform scene, string subtitle)
+        {
+            var horizon = CreatePanel(scene, "SceneHorizon", new Color(0.08f, 0.055f, 0.030f, 0.36f));
+            horizon.anchorMin = new Vector2(0f, 0.58f);
+            horizon.anchorMax = new Vector2(1f, 1f);
+            horizon.offsetMin = Vector2.zero;
+            horizon.offsetMax = Vector2.zero;
+            horizon.GetComponent<Image>().raycastTarget = false;
+
+            var floor = CreatePanel(scene, "SceneFloor", new Color(0.42f, 0.28f, 0.13f, 0.30f));
+            floor.anchorMin = new Vector2(0f, 0f);
+            floor.anchorMax = new Vector2(1f, 0.34f);
+            floor.offsetMin = Vector2.zero;
+            floor.offsetMax = Vector2.zero;
+            floor.GetComponent<Image>().raycastTarget = false;
+
+            var subtitleText = AddCompactText(scene, subtitle, 22, FontStyle.Bold, MutedTextColor, TextAnchor.UpperLeft);
+            subtitleText.rectTransform.anchorMin = new Vector2(0.045f, 0.82f);
+            subtitleText.rectTransform.anchorMax = new Vector2(0.955f, 0.94f);
+            subtitleText.rectTransform.offsetMin = Vector2.zero;
+            subtitleText.rectTransform.offsetMax = Vector2.zero;
+            subtitleText.horizontalOverflow = HorizontalWrapMode.Overflow;
+            subtitleText.verticalOverflow = VerticalWrapMode.Truncate;
+            AddTextOutline(subtitleText);
         }
 
         private void BuildChapterLocationInfoLine(RectTransform parent, string text, string iconKey)
@@ -1374,23 +1392,32 @@ namespace SuperTower.Runtime.UI
 
         private void BuildChapterLocationButtonRow(RectTransform parent, string label, string iconKey, UnityEngine.Events.UnityAction action)
         {
-            var row = CreateContainer(parent, "ChapterLocationButtonRow");
-            SetLayout(row, -1f, 74f, 1f, 0f);
+            var row = CreatePanel(parent, "ChapterLocationActionCard", new Color(0.16f, 0.095f, 0.043f, 0.92f));
+            SetLayout(row, -1f, 76f, 1f, 0f);
+            ApplyPixelButtonSkin(row, row.GetComponent<Image>(), ResolvePixelButtonStyle(AccentColor), PixelButtonSurface.Standard);
 
-            var button = CreateCompactTextButton(row, label, -1f, 68f, AccentColor, action);
-            var buttonRect = button.GetComponent<RectTransform>();
-            Stretch(buttonRect);
-            buttonRect.sizeDelta = Vector2.zero;
-
-            var icon = AddIconImage(buttonRect, ResolveSafeChapterLocationIconKey(iconKey), 36f);
+            var icon = AddIconImage(row, ResolveSafeChapterLocationIconKey(iconKey), 42f);
             if (icon != null)
             {
-                icon.rectTransform.anchorMin = new Vector2(0.045f, 0.5f);
-                icon.rectTransform.anchorMax = new Vector2(0.045f, 0.5f);
+                icon.rectTransform.anchorMin = new Vector2(0.08f, 0.5f);
+                icon.rectTransform.anchorMax = new Vector2(0.08f, 0.5f);
                 icon.rectTransform.pivot = new Vector2(0.5f, 0.5f);
                 icon.rectTransform.anchoredPosition = Vector2.zero;
-                icon.transform.SetAsFirstSibling();
             }
+
+            var text = AddCompactText(row, label, 25, FontStyle.Bold, TextColor, TextAnchor.MiddleCenter);
+            text.rectTransform.anchorMin = new Vector2(0.18f, 0.14f);
+            text.rectTransform.anchorMax = new Vector2(0.94f, 0.86f);
+            text.rectTransform.offsetMin = Vector2.zero;
+            text.rectTransform.offsetMax = Vector2.zero;
+            text.horizontalOverflow = HorizontalWrapMode.Overflow;
+            text.verticalOverflow = VerticalWrapMode.Truncate;
+            text.resizeTextForBestFit = true;
+            text.resizeTextMinSize = 20;
+            text.resizeTextMaxSize = 25;
+            AddTextOutline(text);
+
+            AddCardButton(row, action);
         }
 
         private string ResolveSafeChapterLocationIconKey(string iconKey)
