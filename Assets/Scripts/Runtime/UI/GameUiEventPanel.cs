@@ -39,7 +39,6 @@ namespace SuperTower.Runtime.UI
         private void BuildEventPanel(RectTransform parent)
         {
             runtime.RefreshEvents();
-            AddSectionHeader(parent, Tr("TXT_UI_EVENT"), "nav_explore");
 
             var panel = CreatePanel(parent, "EventPanel", EventBoardColor);
             ApplyBattleCardShape(panel, EventBoardColor);

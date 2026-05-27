@@ -7,7 +7,6 @@ namespace SuperTower.Runtime.UI
     {
         private void BuildQuestPanel(RectTransform parent)
         {
-            AddSectionHeader(parent, Tr("TXT_UI_ADVENTURE_DIARY_TITLE"), "fusion");
             if (!IsAdventureDiaryUnlocked())
             {
                 BuildEmptyCard(parent, Tr("TXT_UI_ADVENTURE_DIARY_LOCKED_TITLE"), Tr("TXT_UI_ADVENTURE_DIARY_LOCKED_BODY"), "fusion", 220f);

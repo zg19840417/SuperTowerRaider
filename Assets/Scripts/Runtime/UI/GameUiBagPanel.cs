@@ -5,36 +5,31 @@ namespace SuperTower.Runtime.UI
 {
     public sealed partial class GameUiRoot
     {
-        private const int BagGridVisibleSlotMinimum = 30;
-        private const int BagEquipmentCapacity = 300;
-        private const float BagSummaryHeight = 56f;
-        private const float BagTabBarHeight = 72f;
-        private const float BagTabButtonHeight = 56f;
-        private const float BagGridSlotSize = 72f;
+        private const int BagGridVisibleSlotMinimum = 72;
+        private const float BagTabBarHeight = 88f;
+        private const float BagTabButtonHeight = 72f;
         private const float BagItemIconSize = 56f;
         private const float BagPanelPaddingHorizontal = 16f;
-        private const float BagGridPaddingHorizontal = 20f;
+        private const float BagGridPaddingHorizontal = 18f;
         private const float BagGridPaddingVertical = 18f;
-        private const float BagGridSlotSpacing = 14f;
-        private static readonly Color BagBoardColor = new Color(0.725f, 0.565f, 0.325f, 0.94f);
-        private static readonly Color BagSummaryColor = new Color(0.520f, 0.365f, 0.170f, 0.68f);
-        private static readonly Color BagGridColor = new Color(0.790f, 0.650f, 0.405f, 0.42f);
-        private static readonly Color BagSlotColor = new Color(0.705f, 0.505f, 0.240f, 0.88f);
-        private static readonly Color BagSlotEmptyColor = new Color(0.525f, 0.405f, 0.245f, 0.30f);
-        private static readonly Color BagSlotInsetColor = new Color(0.300f, 0.205f, 0.095f, 0.22f);
-        private static readonly Color BagTabsColor = new Color(0.505f, 0.350f, 0.155f, 0.54f);
+        private const float BagGridSlotSpacing = 12f;
+        private static readonly Color BagBoardColor = new Color(0.720f, 0.525f, 0.270f, 0.96f);
+        private static readonly Color BagGridColor = new Color(0.860f, 0.720f, 0.455f, 0.50f);
+        private static readonly Color BagSlotColor = new Color(0.680f, 0.470f, 0.205f, 0.92f);
+        private static readonly Color BagSlotEmptyColor = new Color(0.570f, 0.430f, 0.245f, 0.46f);
+        private static readonly Color BagSlotInsetColor = new Color(0.270f, 0.175f, 0.075f, 0.20f);
+        private static readonly Color BagTabsColor = new Color(0.585f, 0.390f, 0.165f, 0.90f);
 
         private void BuildBagPanel(RectTransform parent)
         {
             NormalizeSelectedBagView();
-            AddSectionHeader(parent, Tr("TXT_UI_BAG_TITLE"), "bag");
 
             var board = CreatePanel(parent, "BagPanel", BagBoardColor);
             ApplyBattleCardShape(board, BagBoardColor);
             SetLayout(board, -1f, -1f, 1f, 1f);
             var layout = board.gameObject.AddComponent<VerticalLayoutGroup>();
-            layout.padding = new RectOffset((int)BagPanelPaddingHorizontal, (int)BagPanelPaddingHorizontal, 14, 12);
-            layout.spacing = 10f;
+            layout.padding = new RectOffset((int)BagPanelPaddingHorizontal, (int)BagPanelPaddingHorizontal, 14, 10);
+            layout.spacing = 0f;
             layout.childControlWidth = true;
             layout.childControlHeight = true;
             layout.childForceExpandWidth = true;
@@ -97,8 +92,6 @@ namespace SuperTower.Runtime.UI
             contentLayout.childForceExpandWidth = true;
             contentLayout.childForceExpandHeight = false;
 
-            BuildBagSummary(content);
-
             if (selectedBagView == BagView.Currency)
             {
                 BuildCurrencyBagPanel(content);
@@ -113,79 +106,6 @@ namespace SuperTower.Runtime.UI
             }
 
             BuildBagTabs(parent);
-        }
-
-        private void BuildBagSummary(RectTransform parent)
-        {
-            var strip = CreatePanel(parent, "BagSummaryStrip", BagSummaryColor);
-            SetLayout(strip, -1f, BagSummaryHeight, 1f, 0f);
-            var image = strip.GetComponent<Image>();
-            image.sprite = GetPixelButtonBodySprite();
-            image.type = Image.Type.Sliced;
-            image.raycastTarget = false;
-
-            var title = AddStyledText(strip, GetSelectedBagViewLabel(), 26, FontStyle.Bold, AccentColor, TextAnchor.MiddleLeft, UiTextStyle.MainTitle, UiTextSurface.Dark);
-            title.rectTransform.anchorMin = new Vector2(0.055f, 0f);
-            title.rectTransform.anchorMax = new Vector2(0.50f, 1f);
-            title.rectTransform.offsetMin = Vector2.zero;
-            title.rectTransform.offsetMax = Vector2.zero;
-            title.raycastTarget = false;
-
-            var count = AddStyledText(strip, GetSelectedBagViewCountText(), 22, FontStyle.Bold, TextColor, TextAnchor.MiddleRight, UiTextStyle.Body, UiTextSurface.Dark);
-            count.rectTransform.anchorMin = new Vector2(0.50f, 0f);
-            count.rectTransform.anchorMax = new Vector2(0.945f, 1f);
-            count.rectTransform.offsetMin = Vector2.zero;
-            count.rectTransform.offsetMax = Vector2.zero;
-            count.raycastTarget = false;
-        }
-
-        private string GetSelectedBagViewLabel()
-        {
-            if (selectedBagView == BagView.Currency)
-            {
-                return Tr("TXT_UI_BAG_TAB_CURRENCY");
-            }
-
-            return selectedBagView == BagView.Other
-                ? Tr("TXT_UI_BAG_TAB_OTHER")
-                : Tr("TXT_UI_BAG_TAB_EQUIPMENT");
-        }
-
-        private string GetSelectedBagViewCountText()
-        {
-            if (selectedBagView == BagView.Equipment)
-            {
-                var count = runtime != null && runtime.State != null && runtime.State.Inscriptions != null
-                    ? runtime.State.Inscriptions.Count
-                    : 0;
-                return count + "/" + BagEquipmentCapacity;
-            }
-
-            if (selectedBagView == BagView.Currency)
-            {
-                return CountCurrencyBagItems().ToString();
-            }
-
-            return "0";
-        }
-
-        private int CountCurrencyBagItems()
-        {
-            var count = 2;
-            if (runtime == null || runtime.Store == null || runtime.Store.StackableItemDefinitions == null)
-            {
-                return count;
-            }
-
-            foreach (var item in runtime.Store.StackableItemDefinitions)
-            {
-                if (item != null && item.ItemType == "Currency")
-                {
-                    count++;
-                }
-            }
-
-            return count;
         }
 
         private void BuildCurrencyBagPanel(RectTransform parent)
@@ -257,9 +177,10 @@ namespace SuperTower.Runtime.UI
             var gridLayout = content.gameObject.AddComponent<GridLayoutGroup>();
             gridLayout.constraint = GridLayoutGroup.Constraint.FixedColumnCount;
             gridLayout.constraintCount = InscriptionBookBagColumns;
-            gridLayout.childAlignment = TextAnchor.UpperCenter;
+            gridLayout.childAlignment = TextAnchor.UpperLeft;
             gridLayout.spacing = new Vector2(BagGridSlotSpacing, BagGridSlotSpacing);
-            gridLayout.cellSize = new Vector2(BagGridSlotSize, BagGridSlotSize);
+            var slotSize = CalculateReferenceBagGridSlotSize();
+            gridLayout.cellSize = new Vector2(slotSize, slotSize);
             gridLayout.padding = new RectOffset((int)BagGridPaddingHorizontal, (int)BagGridPaddingHorizontal, (int)BagGridPaddingVertical, (int)BagGridPaddingVertical);
             var fitter = content.gameObject.AddComponent<ContentSizeFitter>();
             fitter.verticalFit = ContentSizeFitter.FitMode.PreferredSize;
@@ -274,6 +195,15 @@ namespace SuperTower.Runtime.UI
             scrollComponent.inertia = true;
             scrollComponent.decelerationRate = 0.12f;
             return content;
+        }
+
+        private static float CalculateReferenceBagGridSlotSize()
+        {
+            var safeWidth = 1080f - 48f;
+            var contentWidth = safeWidth - 8f;
+            var bagPanelInnerWidth = contentWidth - BagPanelPaddingHorizontal * 2f;
+            var referenceWidth = bagPanelInnerWidth - BagGridPaddingHorizontal * 2f - Mathf.Max(0, InscriptionBookBagColumns - 1) * BagGridSlotSpacing;
+            return referenceWidth / Mathf.Max(1, InscriptionBookBagColumns);
         }
 
         private RectTransform CreateBagItemSlot(RectTransform parent, string name, bool hasItem, Color accent)
@@ -371,8 +301,8 @@ namespace SuperTower.Runtime.UI
             tabsImage.raycastTarget = false;
 
             var layout = tabs.gameObject.AddComponent<HorizontalLayoutGroup>();
-            layout.padding = new RectOffset(10, 10, 8, 8);
-            layout.spacing = 8f;
+            layout.padding = new RectOffset(8, 8, 8, 4);
+            layout.spacing = 6f;
             layout.childControlWidth = true;
             layout.childControlHeight = true;
             layout.childForceExpandWidth = true;
@@ -386,12 +316,19 @@ namespace SuperTower.Runtime.UI
         private void AddBagTabButton(RectTransform parent, BagView view, string label)
         {
             var active = selectedBagView == view;
-            var button = CreateTextButton(parent, label, -1f, BagTabButtonHeight, active ? AccentColor : CardColor, delegate
+            var buttonColor = active ? AccentColor : new Color(0.615f, 0.405f, 0.170f, 0.90f);
+            var button = CreateTextButton(parent, label, -1f, BagTabButtonHeight, buttonColor, delegate
             {
                 selectedBagView = view;
                 RefreshAll();
             });
             SetLayout(button.GetComponent<RectTransform>(), -1f, BagTabButtonHeight, 1f, 0f);
+            var image = button.GetComponent<Image>();
+            if (image != null)
+            {
+                image.sprite = GetPixelButtonBodySprite();
+                image.type = Image.Type.Sliced;
+            }
         }
     }
 }
