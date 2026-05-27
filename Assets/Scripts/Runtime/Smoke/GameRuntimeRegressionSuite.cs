@@ -396,6 +396,14 @@ namespace SuperTower.Runtime.Smoke
             Require(Math.Abs(second.Setup.Enemies[0].HpStatMultiplier - 0.77f) <= 0.001f, "恶犬荒野首领生命应吃首领身份倍率和章节野外首点削弱系数");
             Require(Math.Abs(second.Setup.Enemies[0].AtkStatMultiplier - 0.495f) <= 0.001f, "恶犬荒野首领攻击应吃首领身份倍率和章节野外首点削弱系数");
             Require(second.Battle != null && second.Battle.Logs.Count > 0, "章节野外第2小关应生成可播放的战斗日志");
+
+            var late = runtime.CreateChapterWildBattle("wild_forest_pixie_accessory", 0);
+            Require(late.Setup.Enemies != null && late.Setup.Enemies.Count == 5, "第6个章节野外点普通战应生成5个敌方单位");
+            foreach (var enemy in late.Setup.Enemies)
+            {
+                Require(enemy.HpStatMultiplier > 1f, "第6个章节野外点生命系数应高于1，用于等价怪物装备强度");
+                Require(enemy.AtkStatMultiplier > 1f, "第6个章节野外点攻击系数应高于1，用于等价怪物装备强度");
+            }
         }
 
         private void RequireChapterWildFamilyPoolShape(List<CharacterInstance> enemies, string familyKey)

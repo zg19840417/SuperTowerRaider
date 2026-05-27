@@ -178,15 +178,15 @@ namespace SuperTower.Runtime.Tower
                 case 1:
                     return 0.55f;
                 case 2:
-                    return 0.65f;
-                case 3:
                     return 0.75f;
-                case 4:
-                    return 0.85f;
-                case 5:
+                case 3:
                     return 0.95f;
+                case 4:
+                    return 1.15f;
+                case 5:
+                    return 1.35f;
                 default:
-                    return 1f;
+                    return 1.55f;
             }
         }
 
@@ -197,15 +197,15 @@ namespace SuperTower.Runtime.Tower
                 case 1:
                     return 0.45f;
                 case 2:
-                    return 0.55f;
-                case 3:
                     return 0.65f;
+                case 3:
+                    return 0.85f;
                 case 4:
-                    return 0.75f;
+                    return 1.05f;
                 case 5:
-                    return 0.90f;
+                    return 1.20f;
                 default:
-                    return 1f;
+                    return 1.40f;
             }
         }
 
