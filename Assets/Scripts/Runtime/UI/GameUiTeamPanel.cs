@@ -17,7 +17,7 @@ namespace SuperTower.Runtime.UI
             tutorialTeamDragSourceRect = null;
             tutorialTeamFrontMiddleTargetRect = null;
 
-            var splitRoot = CreatePanel(parent, "TeamSplitRoot", PanelColor);
+            var splitRoot = CreatePanel(parent, "TeamSplitRoot", RoleNotebookBoardColor());
             SetLayout(splitRoot, -1f, -1f, 1f, 1f);
 
             var formationSection = CreateTeamSection(splitRoot, "FormationSection");
@@ -26,7 +26,7 @@ namespace SuperTower.Runtime.UI
             formationSection.offsetMin = new Vector2(0f, 1f);
             formationSection.offsetMax = Vector2.zero;
             BuildTeamPresetTabs(formationSection);
-            var board = CreatePanel(formationSection, "FormationBattlefield", new Color(0.075f, 0.052f, 0.034f, 0.96f));
+            var board = CreatePanel(formationSection, "FormationBattlefield", new Color(0.114f, 0.102f, 0.090f, 0.98f));
             SetLayout(board, -1f, -1f, 1f, 1f);
             BuildTeamBattlefieldBoard(board);
 
@@ -62,7 +62,7 @@ namespace SuperTower.Runtime.UI
             scroll.transform.SetParent(parent, false);
             var scrollRect = scroll.GetComponent<RectTransform>();
             SetLayout(scrollRect, -1f, TeamPresetTabsHeight, 1f, 0f);
-            AddImage(scroll, new Color(0.12f, 0.085f, 0.052f, 0.94f));
+            AddImage(scroll, new Color(0.114f, 0.102f, 0.090f, 0.96f));
 
             var viewport = CreatePanel(scrollRect, "Viewport", TransparentColor);
             Stretch(viewport);
@@ -96,7 +96,7 @@ namespace SuperTower.Runtime.UI
             {
                 var presetId = option.Item1;
                 var selected = selectedTeamPresetId == presetId;
-                CreateCompactTextButton(tabs, option.Item2, 92f, 46f, selected ? AccentColor : CardColor, delegate
+                CreateCompactTextButton(tabs, option.Item2, 92f, 46f, selected ? new Color(0.560f, 0.247f, 0.184f, 0.98f) : new Color(0.190f, 0.158f, 0.130f, 0.92f), delegate
                 {
                     selectedTeamPresetId = presetId;
                     RefreshAll();
@@ -305,11 +305,11 @@ namespace SuperTower.Runtime.UI
         {
             var backRowAnchor = PlaneBattleUnitAnchor(BattleSide.Player, RuntimeGameRules.RowBack, 2);
             var frontRowAnchor = PlaneBattleUnitAnchor(BattleSide.Player, RuntimeGameRules.RowFront, 2);
-            BuildTeamBattlefieldBand(parent, "BackRowBand", backRowAnchor.x, new Color(0.18f, 0.13f, 0.08f, 0.54f));
-            BuildTeamBattlefieldBand(parent, "FrontRowBand", frontRowAnchor.x, new Color(0.24f, 0.17f, 0.09f, 0.64f));
+            BuildTeamBattlefieldBand(parent, "BackRowBand", backRowAnchor.x, new Color(0.145f, 0.125f, 0.106f, 0.58f));
+            BuildTeamBattlefieldBand(parent, "FrontRowBand", frontRowAnchor.x, new Color(0.190f, 0.158f, 0.130f, 0.64f));
             for (var column = 1; column <= 3; column++)
             {
-                var lane = CreatePanel(parent, "BattlefieldLane", new Color(1f, 0.84f, 0.42f, 0.08f));
+                var lane = CreatePanel(parent, "BattlefieldLane", new Color(0.835f, 0.604f, 0.208f, 0.07f));
                 lane.anchorMin = new Vector2(PlaneBattlePlayerSideMinX, TeamBattlefieldLaneAnchorY(column) - 0.01f);
                 lane.anchorMax = new Vector2(PlaneBattlePlayerSideMaxX, TeamBattlefieldLaneAnchorY(column) + 0.01f);
                 lane.offsetMin = Vector2.zero;
@@ -340,14 +340,14 @@ namespace SuperTower.Runtime.UI
 
         private void BuildTeamFormationSlotPad(RectTransform parent, string row, int column, bool empty)
         {
-            var pad = CreatePanel(parent, "FormationSlotPad", empty ? new Color(0.15f, 0.11f, 0.07f, 0.72f) : new Color(0.22f, 0.15f, 0.08f, 0.72f));
+            var pad = CreatePanel(parent, "FormationSlotPad", empty ? new Color(0.145f, 0.125f, 0.106f, 0.76f) : new Color(0.245f, 0.204f, 0.168f, 0.78f));
             pad.anchorMin = new Vector2(0.12f, 0.03f);
             pad.anchorMax = new Vector2(0.88f, 0.24f);
             pad.offsetMin = Vector2.zero;
             pad.offsetMax = Vector2.zero;
             AddTeamSlotDropTarget(pad, row, column);
             var image = pad.GetComponent<Image>();
-            image.sprite = CreateCircleSprite(image.color, new Color(0.36f, 0.24f, 0.11f, empty ? 0.62f : 0.86f));
+            image.sprite = CreateCircleSprite(image.color, new Color(0.460f, 0.380f, 0.290f, empty ? 0.48f : 0.74f));
             image.raycastTarget = true;
         }
 
@@ -355,14 +355,14 @@ namespace SuperTower.Runtime.UI
         {
             var tutorialTarget = IsCurrentTutorialFrontMiddleTarget(row, column);
             var groundLight = CreatePanel(parent, "FormationDropGroundLight", tutorialTarget
-                ? new Color(1f, 0.78f, 0.20f, 0.32f)
-                : new Color(1f, 0.78f, 0.20f, empty ? 0.18f : 0.10f));
+                ? new Color(0.835f, 0.604f, 0.208f, 0.34f)
+                : new Color(0.720f, 0.338f, 0.245f, empty ? 0.16f : 0.10f));
             groundLight.anchorMin = new Vector2(0.20f, 0.06f);
             groundLight.anchorMax = new Vector2(0.80f, 0.20f);
             groundLight.offsetMin = Vector2.zero;
             groundLight.offsetMax = Vector2.zero;
             var groundImage = groundLight.GetComponent<Image>();
-            groundImage.sprite = CreateCircleSprite(groundImage.color, new Color(1f, 0.90f, 0.48f, tutorialTarget ? 0.54f : 0.24f));
+            groundImage.sprite = CreateCircleSprite(groundImage.color, new Color(0.835f, 0.604f, 0.208f, tutorialTarget ? 0.54f : 0.20f));
             groundImage.raycastTarget = false;
 
             if (!tutorialTarget)
@@ -370,7 +370,7 @@ namespace SuperTower.Runtime.UI
                 return;
             }
 
-            var targetGlow = CreatePanel(parent, "TutorialFormationTargetGlow", new Color(1f, 0.86f, 0.30f, 0.14f));
+            var targetGlow = CreatePanel(parent, "TutorialFormationTargetGlow", new Color(0.835f, 0.604f, 0.208f, 0.16f));
             targetGlow.anchorMin = new Vector2(0.10f, 0.02f);
             targetGlow.anchorMax = new Vector2(0.90f, 0.86f);
             targetGlow.offsetMin = Vector2.zero;
@@ -379,7 +379,7 @@ namespace SuperTower.Runtime.UI
             glowImage.sprite = CreateCircleBorderSprite(96, 8);
             glowImage.raycastTarget = false;
 
-            var bottomLight = CreatePanel(parent, "TutorialFormationBottomLight", new Color(1f, 0.78f, 0.22f, 0.58f));
+            var bottomLight = CreatePanel(parent, "TutorialFormationBottomLight", new Color(0.835f, 0.604f, 0.208f, 0.58f));
             bottomLight.anchorMin = new Vector2(0.18f, 0.02f);
             bottomLight.anchorMax = new Vector2(0.82f, 0.02f);
             bottomLight.pivot = new Vector2(0.5f, 0f);
@@ -404,7 +404,7 @@ namespace SuperTower.Runtime.UI
 
         private void BuildTeamEmptyFormationHint(RectTransform parent, string row, int column)
         {
-            var hint = CreatePanel(parent, "FormationEmptyHint", new Color(0f, 0f, 0f, 0.16f));
+            var hint = CreatePanel(parent, "FormationEmptyHint", new Color(0.025f, 0.020f, 0.014f, 0.28f));
             hint.anchorMin = new Vector2(0.18f, 0.22f);
             hint.anchorMax = new Vector2(0.82f, 0.58f);
             hint.offsetMin = Vector2.zero;
@@ -459,9 +459,9 @@ namespace SuperTower.Runtime.UI
 
             if (IsSelectingTeamReplacement())
             {
-                var overlay = CreatePanel(parent, "ReplacementOverlay", new Color(0.98f, 0.76f, 0.18f, 0.34f));
+                var overlay = CreatePanel(parent, "ReplacementOverlay", new Color(0.720f, 0.338f, 0.245f, 0.34f));
                 Stretch(overlay);
-                AddOverlayText(overlay, "替换", 28, FontStyle.Bold, BackgroundColor, TextAnchor.MiddleCenter);
+                AddOverlayText(overlay, "替换", 28, FontStyle.Bold, TextColor, TextAnchor.MiddleCenter);
                 AddCardButton(overlay, delegate { ReplaceDeployedCharacter(character); });
                 AddTeamSlotDropTarget(overlay, row, column);
             }
