@@ -50,11 +50,11 @@ namespace SuperTower.Runtime.UI
                 SetRecruitGraphicRaycastTarget(light, false);
             }
 
-            BuildCharacterRosterSoftEllipse(parent, "RecruitUpperAura", new Vector2(0.5f, 0.63f), new Vector2(760f, 360f), new Color(0.720f, 0.338f, 0.245f, 0.08f));
-            BuildCharacterRosterSoftEllipse(parent, "RecruitFloorAura", new Vector2(0.5f, 0.22f), new Vector2(780f, 210f), new Color(0.835f, 0.604f, 0.208f, 0.14f));
-            BuildCharacterRosterSoftEllipse(parent, "RecruitPortalGlow", new Vector2(0.5f, 0.42f), new Vector2(420f, 360f), new Color(0.835f, 0.604f, 0.208f, 0.18f));
-            BuildRecruitStageRule(parent, "RecruitStageTopRule", 0.78f, 0.34f);
-            BuildRecruitStageRule(parent, "RecruitStageBottomRule", 0.12f, 0.20f);
+            BuildCharacterRosterSoftEllipse(parent, "RecruitUpperAura", new Vector2(0.5f, 0.61f), new Vector2(720f, 320f), new Color(0.720f, 0.338f, 0.245f, 0.08f));
+            BuildCharacterRosterSoftEllipse(parent, "RecruitFloorAura", new Vector2(0.5f, 0.29f), new Vector2(680f, 170f), new Color(0.835f, 0.604f, 0.208f, 0.13f));
+            BuildCharacterRosterSoftEllipse(parent, "RecruitPortalGlow", new Vector2(0.5f, 0.43f), new Vector2(380f, 310f), new Color(0.835f, 0.604f, 0.208f, 0.17f));
+            BuildRecruitStageRule(parent, "RecruitStageTopRule", 0.78f, 0.28f);
+            BuildRecruitStageRule(parent, "RecruitStageBottomRule", 0.19f, 0.22f);
         }
 
         private void BuildRecruitStageRule(RectTransform parent, string name, float y, float alpha)
@@ -70,18 +70,19 @@ namespace SuperTower.Runtime.UI
 
         private void BuildRecruitStageHeader(RectTransform parent)
         {
-            var header = CreatePanel(parent, "RecruitStageHeader", new Color(0.025f, 0.020f, 0.014f, 0.68f));
+            var header = CreatePanel(parent, "RecruitStageHeader", new Color(0.025f, 0.020f, 0.014f, 0.58f));
             SetRecruitGraphicRaycastTarget(header, false);
-            header.anchorMin = new Vector2(0f, 0.82f);
+            header.anchorMin = new Vector2(0f, 0.84f);
             header.anchorMax = new Vector2(1f, 1f);
             header.offsetMin = Vector2.zero;
             header.offsetMax = Vector2.zero;
 
             var title = AddText(header, "常规召唤", 40, FontStyle.Bold, new Color(1f, 0.89f, 0.56f, 1f), TextAnchor.MiddleCenter);
-            title.rectTransform.anchorMin = new Vector2(0.2f, 0.36f);
+            title.rectTransform.anchorMin = new Vector2(0.2f, 0.34f);
             title.rectTransform.anchorMax = new Vector2(0.8f, 0.86f);
             title.rectTransform.offsetMin = Vector2.zero;
             title.rectTransform.offsetMax = Vector2.zero;
+            BuildRecruitStageRule(header, "RecruitHeaderTitleRule", 0.24f, 0.24f);
 
             var help = CreateCompactTextButton(header, "!", 54f, 54f, new Color(0.190f, 0.158f, 0.130f, 0.96f), ShowRecruitHelpModal);
             var helpRect = help.GetComponent<RectTransform>();
@@ -109,8 +110,8 @@ namespace SuperTower.Runtime.UI
             var dockColor = new Color(0.145f, 0.125f, 0.106f, 0.92f);
             var dock = CreatePanel(parent, "RecruitWishDock", dockColor);
             SetRecruitGraphicRaycastTarget(dock, false);
-            dock.anchorMin = new Vector2(0.86f, 0.64f);
-            dock.anchorMax = new Vector2(0.86f, 0.64f);
+            dock.anchorMin = new Vector2(0.83f, 0.58f);
+            dock.anchorMax = new Vector2(0.83f, 0.58f);
             dock.pivot = new Vector2(0.5f, 0.5f);
             dock.sizeDelta = new Vector2(
                 codexCardSpec.Width + dockPadding * 2f,
@@ -168,8 +169,8 @@ namespace SuperTower.Runtime.UI
             {
                 var claim = CreateCompactTextButton(parent, "领取心愿", 140f, 46f, AccentColor, ClaimRecruitWishReward);
                 var claimRect = claim.GetComponent<RectTransform>();
-                claimRect.anchorMin = new Vector2(0.87f, 0.50f);
-                claimRect.anchorMax = new Vector2(0.87f, 0.50f);
+                claimRect.anchorMin = new Vector2(0.84f, 0.44f);
+                claimRect.anchorMax = new Vector2(0.84f, 0.44f);
                 claimRect.pivot = new Vector2(0.5f, 0.5f);
                 claimRect.anchoredPosition = Vector2.zero;
             }
@@ -227,8 +228,8 @@ namespace SuperTower.Runtime.UI
             var bookColor = new Color(0.245f, 0.204f, 0.168f, 0.98f);
             var book = CreatePanel(parent, "RecruitFloatingBook", bookColor);
             SetRecruitGraphicRaycastTarget(book, false);
-            book.anchorMin = new Vector2(0.29f, 0.53f);
-            book.anchorMax = new Vector2(0.71f, 0.70f);
+            book.anchorMin = new Vector2(0.29f, 0.50f);
+            book.anchorMax = new Vector2(0.71f, 0.66f);
             book.offsetMin = Vector2.zero;
             book.offsetMax = Vector2.zero;
             ApplyBattleCardShape(book, bookColor);
@@ -257,12 +258,12 @@ namespace SuperTower.Runtime.UI
             var pedestalColor = new Color(0.190f, 0.158f, 0.130f, 1f);
             var pedestal = CreatePanel(parent, "RecruitPedestal", pedestalColor);
             SetRecruitGraphicRaycastTarget(pedestal, false);
-            pedestal.anchorMin = new Vector2(0.18f, 0.12f);
-            pedestal.anchorMax = new Vector2(0.82f, 0.31f);
+            pedestal.anchorMin = new Vector2(0.20f, 0.21f);
+            pedestal.anchorMax = new Vector2(0.80f, 0.39f);
             pedestal.offsetMin = Vector2.zero;
             pedestal.offsetMax = Vector2.zero;
             ApplyBattleCardShape(pedestal, pedestalColor);
-            BuildCharacterRosterSoftEllipse(pedestal, "PedestalLight", new Vector2(0.5f, 0.60f), new Vector2(380f, 88f), new Color(0.835f, 0.604f, 0.208f, 0.24f));
+            BuildCharacterRosterSoftEllipse(pedestal, "PedestalLight", new Vector2(0.5f, 0.60f), new Vector2(340f, 76f), new Color(0.835f, 0.604f, 0.208f, 0.22f));
             BuildRecruitPlateTrim(pedestal, "RecruitPedestalFrontTrim", 0.18f, 0.28f);
             AddText(pedestal, "召唤法阵", 30, FontStyle.Bold, AccentColor, TextAnchor.MiddleCenter);
         }
@@ -285,20 +286,20 @@ namespace SuperTower.Runtime.UI
             SetLayout(actions, -1f, RecruitActionHeight, 1f, 0f);
             ApplyBattleCardShape(actions, actionsColor);
             var layout = actions.gameObject.AddComponent<VerticalLayoutGroup>();
-            layout.padding = new RectOffset(12, 12, 8, 12);
-            layout.spacing = 8f;
+            layout.padding = new RectOffset(12, 12, 6, 10);
+            layout.spacing = 6f;
             layout.childControlHeight = true;
             layout.childControlWidth = true;
             layout.childForceExpandHeight = false;
 
             var guarantee = AddText(actions, "十连必出 1 张 SR+", 24, FontStyle.Bold, AccentColor, TextAnchor.MiddleCenter);
-            SetLayout(guarantee.rectTransform, -1f, 30f, 1f, 0f);
+            SetLayout(guarantee.rectTransform, -1f, 28f, 1f, 0f);
             AddTextOutline(guarantee);
 
             var buttons = CreateContainer(actions, "RecruitActionButtons");
             SetLayout(buttons, -1f, -1f, 1f, 1f);
             var buttonLayout = buttons.gameObject.AddComponent<HorizontalLayoutGroup>();
-            buttonLayout.spacing = 12f;
+            buttonLayout.spacing = 10f;
             buttonLayout.childControlHeight = true;
             buttonLayout.childControlWidth = true;
             buttonLayout.childForceExpandWidth = true;

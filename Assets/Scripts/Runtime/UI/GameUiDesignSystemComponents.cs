@@ -79,7 +79,7 @@ namespace SuperTower.Runtime.UI
             var buttonObject = new GameObject(actionLabel + "ResourceActionButton", typeof(RectTransform), typeof(Image), typeof(Button));
             buttonObject.transform.SetParent(parent, false);
             var buttonRect = buttonObject.GetComponent<RectTransform>();
-            SetLayout(buttonRect, -1f, 88f, 1f, 0f);
+            SetLayout(buttonRect, -1f, 82f, 1f, 0f);
             var image = AddImage(buttonObject, bodyColor);
             ApplyBattleCardShape(buttonRect, bodyColor);
             AddUiButtonFrame(buttonRect, kind);
@@ -90,8 +90,8 @@ namespace SuperTower.Runtime.UI
             AddButtonClick(button, onClick);
 
             var layout = buttonObject.AddComponent<VerticalLayoutGroup>();
-            layout.padding = new RectOffset(16, 16, 12, 10);
-            layout.spacing = 6f;
+            layout.padding = new RectOffset(14, 14, 9, 8);
+            layout.spacing = 4f;
             layout.childAlignment = TextAnchor.MiddleCenter;
             layout.childControlWidth = true;
             layout.childControlHeight = false;
@@ -99,13 +99,13 @@ namespace SuperTower.Runtime.UI
             layout.childForceExpandHeight = false;
 
             var ticket = CreateUiResourceTicket(buttonRect, iconKey, cost, canAfford);
-            SetLayout(ticket, 126f, 30f, 0f, 0f);
+            SetLayout(ticket, 124f, 28f, 0f, 0f);
 
-            var actionText = AddStyledText(buttonRect, actionLabel, 30, FontStyle.Bold, canAfford ? AccentColor : MutedTextColor, TextAnchor.MiddleCenter, UiTextStyle.Button, UiTextSurface.Dark);
+            var actionText = AddStyledText(buttonRect, actionLabel, 28, FontStyle.Bold, canAfford ? AccentColor : MutedTextColor, TextAnchor.MiddleCenter, UiTextStyle.Button, UiTextSurface.Dark);
             actionText.resizeTextForBestFit = true;
             actionText.resizeTextMinSize = 22;
-            actionText.resizeTextMaxSize = 30;
-            SetLayout(actionText.rectTransform, -1f, 34f, 1f, 0f);
+            actionText.resizeTextMaxSize = 28;
+            SetLayout(actionText.rectTransform, -1f, 30f, 1f, 0f);
             return button;
         }
 
@@ -125,12 +125,12 @@ namespace SuperTower.Runtime.UI
             layout.childControlHeight = false;
             layout.childForceExpandWidth = false;
 
-            AddIconImage(ticket, iconKey, 24f);
-            var costText = AddStyledText(ticket, value.ToString(), 24, FontStyle.Bold, enabled ? TextColor : MutedTextColor, TextAnchor.MiddleLeft, UiTextStyle.Button, UiTextSurface.Dark);
+            AddIconImage(ticket, iconKey, 22f);
+            var costText = AddStyledText(ticket, value.ToString(), 23, FontStyle.Bold, enabled ? TextColor : MutedTextColor, TextAnchor.MiddleLeft, UiTextStyle.Button, UiTextSurface.Dark);
             costText.resizeTextForBestFit = true;
             costText.resizeTextMinSize = 18;
-            costText.resizeTextMaxSize = 24;
-            SetLayout(costText.rectTransform, 78f, 28f, 0f, 0f);
+            costText.resizeTextMaxSize = 23;
+            SetLayout(costText.rectTransform, 78f, 26f, 0f, 0f);
             return ticket;
         }
 
