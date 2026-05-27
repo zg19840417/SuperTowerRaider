@@ -609,8 +609,29 @@ def validate_all(data):
     for row in data["ChapterWildEnemyPool"]:
         sheet = "ChapterWildEnemyPool"
         validate_ref(errors, row, sheet, "CharacterModelId", character_ids, "CharacterModel")
+        pool_role = as_text(row.get("PoolRole"))
+        if pool_role not in {"FamilyNormal", "MonsterFill", "FamilyElite", "FamilyBoss"}:
+            errors.append(f"{sheet} row {row['_Row']} invalid PoolRole")
         if as_text(row.get("RowPreference")) not in {"Front", "Back"}:
             errors.append(f"{sheet} row {row['_Row']} invalid RowPreference")
+        model = character_by_id.get(as_text(row.get("CharacterModelId")))
+        if model:
+            is_monster = model.get("IsMonster") is True
+            element = as_text(model.get("Element"))
+            if pool_role == "FamilyNormal":
+                if is_monster:
+                    errors.append(f"{sheet} row {row['_Row']} FamilyNormal must use non-monster family character")
+                if element not in {"Water", "Fire", "Wind"}:
+                    errors.append(f"{sheet} row {row['_Row']} FamilyNormal must use Water/Fire/Wind character")
+            elif pool_role == "MonsterFill":
+                if not is_monster:
+                    errors.append(f"{sheet} row {row['_Row']} MonsterFill must use monster-only character")
+            elif pool_role == "FamilyElite":
+                if is_monster or element != "Light":
+                    errors.append(f"{sheet} row {row['_Row']} FamilyElite must use non-monster Light family character")
+            elif pool_role == "FamilyBoss":
+                if is_monster or element != "Dark":
+                    errors.append(f"{sheet} row {row['_Row']} FamilyBoss must use non-monster Dark family character")
 
     for row in data["ChapterDungeon"]:
         sheet = "ChapterDungeon"

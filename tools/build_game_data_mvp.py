@@ -4499,7 +4499,7 @@ def main():
         "ChapterTask": [["TaskId", "ChapterId", "TitleTextId", "DescTextId", "TaskType", "AcceptMode", "ObjectiveType", "ObjectiveRefId", "TargetCount", "RewardDropTableId", "NextTaskId", "RequiredTaskIds", "SortOrder", "Enabled", "Comment"]],
         "ChapterMapNode": [["NodeId", "ChapterId", "NodeType", "NameTextId", "DescTextId", "MapX", "MapY", "IconId", "UnlockTaskId", "RefId", "Enabled", "Comment"]],
         "ChapterWildNode": [["WildNodeId", "ChapterId", "NameTextId", "DescTextId", "RecommendedLevelMin", "RecommendedLevelMax", "TargetEquipmentSlot", "PrimaryFamilyIds", "AmbientFamilyIds", "StageSetId", "EnemyPoolId", "BossGroupId", "DropTableId", "GoldMultiplier", "EquipmentQualityCsv", "Enabled", "Comment"]],
-        "ChapterWildEnemyPool": [["PoolId", "CharacterModelId", "FamilyId", "Weight", "MinLevel", "MaxLevel", "MinCount", "MaxCount", "RowPreference", "Comment"]],
+        "ChapterWildEnemyPool": [["PoolId", "CharacterModelId", "FamilyId", "PoolRole", "Weight", "MinLevel", "MaxLevel", "MinCount", "MaxCount", "RowPreference", "Comment"]],
         "ChapterDungeon": [["DungeonId", "ChapterId", "NameTextId", "DescTextId", "RecommendedLevelMin", "RecommendedLevelMax", "FoodCost", "FirstClearFoodCost", "ProgressRequired", "BossEventId", "FirstClearDropTableId", "RepeatDropTableId", "SweepEnabled", "Enabled", "Comment"]],
         "ChapterDungeonEvent": [["EventId", "DungeonId", "EventType", "TitleTextId", "DescTextId", "ChoiceGroupId", "EnemyPoolId", "BossGroupId", "ProgressValue", "DropTableId", "Weight", "Enabled", "Comment"]],
         "AutoTowerDefinition": [["Id", "NameTextId", "TowerType", "Element", "UnlockType", "UnlockTowerId", "UnlockStage", "MaxStage", "TeamPresetId", "RuleType", "RuleElement", "RewardMode", "StageSetId", "MapNodeX", "MapNodeY", "IconId", "Enabled", "Comment"]],
@@ -7964,31 +7964,104 @@ def main():
     ]:
         sheets["ChapterWildNode"].append([wild_id, "chapter_forest_01", name_text, desc_text, level_min, level_max, slot, primary, ambient, f"stage_set_{wild_id}", pool_id, boss_group_id, drop_table_id, 1.0, "GREEN,BLUE", "true", f"第一章{slot_name}偏向野外点；怪物等级参考推荐等级区间"])
 
-    for pool_id, character_model_id, family_id, weight, row_preference in [
-        ("chapter_forest_hellhound_pool", "char_sw_fire_hellhound", "hellhound", 80, "Front"),
-        ("chapter_forest_hellhound_pool", "char_sw_wind_hellhound", "hellhound", 50, "Front"),
-        ("chapter_forest_hellhound_pool", "char_sw_fire_warbear", "warbear", 15, "Front"),
-        ("chapter_forest_warbear_pool", "char_sw_fire_warbear", "warbear", 80, "Front"),
-        ("chapter_forest_warbear_pool", "char_sw_wind_warbear", "warbear", 50, "Front"),
-        ("chapter_forest_warbear_pool", "char_sw_wind_pixie", "pixie", 15, "Back"),
-        ("chapter_forest_howl_pool", "char_sw_water_howl", "howl", 80, "Back"),
-        ("chapter_forest_howl_pool", "char_sw_wind_howl", "howl", 50, "Back"),
-        ("chapter_forest_howl_pool", "char_sw_water_fairy", "fairy", 15, "Back"),
-        ("chapter_forest_imp_pool", "char_sw_wind_imp", "imp", 80, "Back"),
-        ("chapter_forest_imp_pool", "char_sw_fire_imp", "imp", 50, "Back"),
-        ("chapter_forest_imp_pool", "char_sw_wind_hellhound", "hellhound", 15, "Front"),
-        ("chapter_forest_vagabond_pool", "char_sw_wind_vagabond", "vagabond", 80, "Front"),
-        ("chapter_forest_vagabond_pool", "char_sw_water_vagabond", "vagabond", 50, "Front"),
-        ("chapter_forest_vagabond_pool", "char_sw_fire_warbear", "warbear", 15, "Front"),
-        ("chapter_forest_pixie_pool", "char_sw_wind_pixie", "pixie", 80, "Back"),
-        ("chapter_forest_pixie_pool", "char_sw_wind_fairy", "fairy", 50, "Back"),
-        ("chapter_forest_pixie_pool", "char_sw_water_howl", "howl", 15, "Back"),
-        ("chapter_forest_mine_pool", "char_sw_fire_hellhound", "hellhound", 35, "Front"),
-        ("chapter_forest_mine_pool", "char_sw_fire_warbear", "warbear", 35, "Front"),
-        ("chapter_forest_mine_pool", "char_sw_wind_imp", "imp", 25, "Back"),
+    character_by_family_element = {}
+    for character in characters:
+        if character[IDX_IS_MONSTER] != "false" or character[IDX_ENABLED] != "true":
+            continue
+        family = character_family_key(character[IDX_ID])
+        character_by_family_element[(family, character[IDX_ELEMENT])] = character
+
+    monster_fillers = [
+        character for character in monster_characters
+        if character[IDX_ENABLED] == "true" and character[IDX_ELEMENT] in ("Water", "Fire", "Wind")
+    ]
+    monster_fillers = sorted(monster_fillers, key=lambda character: (character[IDX_ELEMENT], character[IDX_PROFESSION], character[IDX_ID]))
+
+    def pick_primary_wild_family(primary_family_ids):
+        candidates = [family.strip() for family in str(primary_family_ids or "").split(",") if family.strip()]
+        for family in candidates:
+            if all((family, element) in character_by_family_element for element in ("Water", "Fire", "Wind", "Light", "Dark")):
+                return family
+        raise ValueError(f"Chapter wild primary family lacks Water/Fire/Wind/Light/Dark coverage: {primary_family_ids}")
+
+    def append_chapter_wild_pool_row(pool_id, character, family_id, pool_role, weight, min_count, max_count, comment):
+        sheets["ChapterWildEnemyPool"].append([
+            pool_id,
+            character[IDX_ID],
+            family_id,
+            pool_role,
+            weight,
+            1,
+            9,
+            min_count,
+            max_count,
+            character[IDX_DEFAULT_ROW],
+            comment,
+        ])
+
+    for wild_id, _name_text, _desc_text, _level_min, _level_max, _slot, primary, _ambient, pool_id, _boss_group_id, _drop_table_id, slot_name in [
+        ("wild_forest_hellhound_weapon", "TXT_WILD_FOREST_HELLHOUND_NAME", "TXT_WILD_FOREST_HELLHOUND_DESC", 1, 3, 1, "hellhound", "warbear,imp", "chapter_forest_hellhound_pool", "chapter_forest_hellhound_boss", "drop_chapter_forest_wild_weapon", "武器"),
+        ("wild_forest_warbear_chest", "TXT_WILD_FOREST_WARBEAR_NAME", "TXT_WILD_FOREST_WARBEAR_DESC", 3, 5, 2, "warbear", "hellhound,pixie", "chapter_forest_warbear_pool", "chapter_forest_warbear_boss", "drop_chapter_forest_wild_chest", "上衣"),
+        ("wild_forest_howl_pants", "TXT_WILD_FOREST_HOWL_NAME", "TXT_WILD_FOREST_HOWL_DESC", 4, 6, 3, "howl", "fairy,garuda", "chapter_forest_howl_pool", "chapter_forest_howl_boss", "drop_chapter_forest_wild_pants", "裤子"),
+        ("wild_forest_imp_shoes", "TXT_WILD_FOREST_IMP_NAME", "TXT_WILD_FOREST_IMP_DESC", 5, 7, 4, "imp", "hellhound,pixie", "chapter_forest_imp_pool", "chapter_forest_imp_boss", "drop_chapter_forest_wild_shoes", "鞋子"),
+        ("wild_forest_vagabond_hands", "TXT_WILD_FOREST_VAGABOND_NAME", "TXT_WILD_FOREST_VAGABOND_DESC", 7, 9, 5, "vagabond", "warbear,hellhound", "chapter_forest_vagabond_pool", "chapter_forest_vagabond_boss", "drop_chapter_forest_wild_hands", "手部"),
+        ("wild_forest_pixie_accessory", "TXT_WILD_FOREST_PIXIE_NAME", "TXT_WILD_FOREST_PIXIE_DESC", 8, 9, 6, "pixie,fairy", "howl,garuda", "chapter_forest_pixie_pool", "chapter_forest_pixie_boss", "drop_chapter_forest_wild_accessory", "装饰"),
     ]:
-        max_count = 1 if pool_id == "chapter_forest_hellhound_pool" else 3
-        sheets["ChapterWildEnemyPool"].append([pool_id, character_model_id, family_id, weight, 1, 9, 1, max_count, row_preference, "章节野外/副本敌人候选；等级不超过第一章1-9段"])
+        family = pick_primary_wild_family(primary)
+        for element in ("Water", "Fire", "Wind"):
+            append_chapter_wild_pool_row(
+                pool_id,
+                character_by_family_element[(family, element)],
+                family,
+                "FamilyNormal",
+                100,
+                1,
+                4,
+                f"第一章{slot_name}野外点：家族普通候选；运行时从水火风中抽1-3只且不出现光暗",
+            )
+        for index, character in enumerate(monster_fillers[:6]):
+            append_chapter_wild_pool_row(
+                pool_id,
+                character,
+                "monster",
+                "MonsterFill",
+                60 - index * 5,
+                1,
+                4,
+                f"第一章{slot_name}野外点：专属怪补位候选；普通战斗至少出现1只",
+            )
+        append_chapter_wild_pool_row(
+            pool_id,
+            character_by_family_element[(family, "Light")],
+            family,
+            "FamilyElite",
+            100,
+            1,
+            1,
+            f"第一章{slot_name}野外点：精英固定使用家族光属性角色",
+        )
+        append_chapter_wild_pool_row(
+            pool_id,
+            character_by_family_element[(family, "Dark")],
+            family,
+            "FamilyBoss",
+            100,
+            1,
+            1,
+            f"第一章{slot_name}野外点：首领固定使用家族暗属性角色",
+        )
+
+    for character in monster_fillers[:6]:
+        append_chapter_wild_pool_row(
+            "chapter_forest_mine_pool",
+            character,
+            "monster",
+            "MonsterFill",
+            60,
+            1,
+            4,
+            "第一章副本普通战斗：专属怪候选；等级不超过第一章1-9段",
+        )
 
     sheets["ChapterDungeon"].append(["dungeon_forest_old_mine", "chapter_forest_01", "TXT_DUNGEON_FOREST_MINE_NAME", "TXT_DUNGEON_FOREST_MINE_DESC", 8, 9, 10, 0, 3, "event_forest_mine_boss", "drop_chapter_forest_mine_first", "drop_chapter_forest_mine_repeat", "true", "true", "第一章手动副本样例；首通免费，重复和扫荡消耗食物"])
     sheets["ChapterDungeonEvent"].extend([

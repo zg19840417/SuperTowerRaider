@@ -303,6 +303,7 @@ namespace SuperTower.Runtime.Data
         public string PoolId;
         public string CharacterModelId;
         public string FamilyId;
+        public string PoolRole;
         public int Weight;
         public int MinLevel;
         public int MaxLevel;

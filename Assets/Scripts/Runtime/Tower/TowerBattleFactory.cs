@@ -21,6 +21,10 @@ namespace SuperTower.Runtime.Tower
     public sealed class TowerBattleFactory
     {
         private const int TimerDrivenBattleRoundLimit = 200;
+        private const string ChapterWildRoleFamilyNormal = "FamilyNormal";
+        private const string ChapterWildRoleMonsterFill = "MonsterFill";
+        private const string ChapterWildRoleFamilyElite = "FamilyElite";
+        private const string ChapterWildRoleFamilyBoss = "FamilyBoss";
         private readonly GameDataStore store;
         private readonly CharacterInstanceFactory characterFactory;
         private readonly CharacterAttributeCalculator attributeCalculator;
@@ -141,8 +145,10 @@ namespace SuperTower.Runtime.Tower
             var encounterType = TowerStageRoute.GetEncounterType(stage.StageId, completedSubStages);
             var encounterLevel = ClampChapterWildLevel(wildNode, wildNode.RecommendedLevelMax);
             var enemies = encounterType == TowerStageRoute.EncounterBoss
-                ? CreateChapterWildBossEnemies(wildNode, pool)
-                : CreateChapterWildEnemies(wildNode, pool, ResolveChapterWildEnemyCount(pool));
+                ? CreateChapterWildSpecialEnemy(wildNode, pool, ChapterWildRoleFamilyBoss, "首领", 1.4f, 1.1f)
+                : encounterType == TowerStageRoute.EncounterElite
+                    ? CreateChapterWildSpecialEnemy(wildNode, pool, ChapterWildRoleFamilyElite, "精英", 1.2f, 1.05f)
+                    : CreateChapterWildEnemies(wildNode, pool, ResolveChapterWildEnemyCount(pool));
             return CreateSetup(stage, completedSubStages + 1, encounterLevel, players, enemies, encounterType);
         }
 
@@ -160,40 +166,132 @@ namespace SuperTower.Runtime.Tower
             return enemyCount;
         }
 
-        private List<CharacterInstance> CreateChapterWildBossEnemies(ChapterWildNodeRecord wildNode, List<ChapterWildEnemyPoolRecord> pool)
+        private List<CharacterInstance> CreateChapterWildSpecialEnemy(ChapterWildNodeRecord wildNode, List<ChapterWildEnemyPoolRecord> pool, string poolRole, string label, float hpMultiplier, float atkMultiplier)
         {
-            var picked = PickWeighted(pool);
-            var boss = characterFactory.CreateEnemyBattleCharacter(
+            var candidates = FilterChapterWildPool(pool, poolRole);
+            if (candidates.Count == 0)
+            {
+                throw new InvalidOperationException("章节野外敌人池缺少职责：" + poolRole);
+            }
+
+            var picked = PickWeighted(candidates);
+            var enemy = characterFactory.CreateEnemyBattleCharacter(
                 picked.CharacterModelId,
                 ClampChapterWildLevel(wildNode, wildNode.RecommendedLevelMax),
                 RuntimeGameRules.RowBack,
                 2,
                 1f,
                 null,
-                "首领");
-            boss.Profession = RuntimeGameRules.ProfessionAllRound;
-            boss.HpStatMultiplier = 1.4f;
-            boss.AtkStatMultiplier = 1.1f;
-            attributeCalculator.RefreshRating(boss);
-            return new List<CharacterInstance> { boss };
+                label);
+            enemy.Profession = RuntimeGameRules.ProfessionAllRound;
+            enemy.HpStatMultiplier = hpMultiplier;
+            enemy.AtkStatMultiplier = atkMultiplier;
+            attributeCalculator.RefreshRating(enemy);
+            return new List<CharacterInstance> { enemy };
         }
 
         private List<CharacterInstance> CreateChapterWildEnemies(ChapterWildNodeRecord wildNode, List<ChapterWildEnemyPoolRecord> pool, int count)
         {
             var enemies = new List<CharacterInstance>(count);
             var usedSlots = new HashSet<string>(StringComparer.Ordinal);
-            for (var i = 0; i < count; i++)
+            var familyPool = FilterChapterWildFamilyNormalPool(pool);
+            var monsterPool = FilterChapterWildPool(pool, ChapterWildRoleMonsterFill);
+            if (familyPool.Count == 0)
             {
-                var picked = PickWeighted(pool);
-                var enemyLevel = RollChapterWildEnemyLevel(wildNode, picked);
-                var row = ResolveChapterWildRow(picked, usedSlots);
-                var column = ResolveColumn(row, usedSlots);
-                var enemy = characterFactory.CreateEnemyBattleCharacter(picked.CharacterModelId, enemyLevel, row, column, 1f, null, "小怪");
-                attributeCalculator.RefreshRating(enemy);
-                enemies.Add(enemy);
+                throw new InvalidOperationException("章节野外敌人池缺少家族普通候选：" + wildNode.EnemyPoolId);
+            }
+
+            if (monsterPool.Count == 0)
+            {
+                throw new InvalidOperationException("章节野外敌人池缺少专属怪补位候选：" + wildNode.EnemyPoolId);
+            }
+
+            var familyCountMax = Math.Min(3, Math.Max(1, count - 1));
+            var familyCount = random.Next(1, familyCountMax + 1);
+            var pickedFamilyElements = new HashSet<string>(StringComparer.Ordinal);
+            while (enemies.Count < familyCount && pickedFamilyElements.Count < 3)
+            {
+                var candidates = new List<ChapterWildEnemyPoolRecord>();
+                foreach (var record in familyPool)
+                {
+                    if (!store.CharacterModelById.TryGetValue(record.CharacterModelId, out var model))
+                    {
+                        continue;
+                    }
+
+                    if (!pickedFamilyElements.Contains(model.Element))
+                    {
+                        candidates.Add(record);
+                    }
+                }
+
+                if (candidates.Count == 0)
+                {
+                    break;
+                }
+
+                var picked = PickWeighted(candidates);
+                if (store.CharacterModelById.TryGetValue(picked.CharacterModelId, out var pickedModel))
+                {
+                    pickedFamilyElements.Add(pickedModel.Element);
+                }
+                enemies.Add(CreateChapterWildEnemy(wildNode, picked, usedSlots, "小怪"));
+            }
+
+            while (enemies.Count < count)
+            {
+                enemies.Add(CreateChapterWildEnemy(wildNode, PickWeighted(monsterPool), usedSlots, "小怪"));
             }
 
             return enemies;
+        }
+
+        private CharacterInstance CreateChapterWildEnemy(ChapterWildNodeRecord wildNode, ChapterWildEnemyPoolRecord picked, HashSet<string> usedSlots, string label)
+        {
+            var enemyLevel = RollChapterWildEnemyLevel(wildNode, picked);
+            var row = ResolveChapterWildRow(picked, usedSlots);
+            var column = ResolveColumn(row, usedSlots);
+            var enemy = characterFactory.CreateEnemyBattleCharacter(picked.CharacterModelId, enemyLevel, row, column, 1f, null, label);
+            attributeCalculator.RefreshRating(enemy);
+            return enemy;
+        }
+
+        private static List<ChapterWildEnemyPoolRecord> FilterChapterWildPool(List<ChapterWildEnemyPoolRecord> pool, string poolRole)
+        {
+            var result = new List<ChapterWildEnemyPoolRecord>();
+            foreach (var record in pool)
+            {
+                if (record != null && record.PoolRole == poolRole)
+                {
+                    result.Add(record);
+                }
+            }
+
+            return result;
+        }
+
+        private List<ChapterWildEnemyPoolRecord> FilterChapterWildFamilyNormalPool(List<ChapterWildEnemyPoolRecord> pool)
+        {
+            var result = new List<ChapterWildEnemyPoolRecord>();
+            foreach (var record in pool)
+            {
+                if (record == null || record.PoolRole != ChapterWildRoleFamilyNormal)
+                {
+                    continue;
+                }
+
+                if (!store.CharacterModelById.TryGetValue(record.CharacterModelId, out var model))
+                {
+                    continue;
+                }
+
+                if (!model.IsMonster && (model.Element == "Water" || model.Element == "Fire" || model.Element == "Wind"))
+                {
+                    result.Add(record);
+                }
+            }
+
+            return result;
         }
 
         private static int ClampChapterWildLevel(ChapterWildNodeRecord wildNode, int level)

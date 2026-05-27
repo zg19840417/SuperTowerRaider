@@ -378,13 +378,41 @@ namespace SuperTower.Runtime.Smoke
             var first = runtime.CreateChapterWildBattle(wildNodeId, 0);
             Require(first.Setup != null && first.Setup.SubStageIndex == 1, "章节野外第1场应创建第1小关");
             Require(first.Setup.EncounterType == TowerStageRoute.EncounterMonster, "章节野外第1小关应为小怪战");
+            Require(first.Setup.Enemies != null && first.Setup.Enemies.Count == 4, "章节野外普通战应生成4个敌方单位");
+            RequireChapterWildFamilyPoolShape(first.Setup.Enemies, "hellhound");
             Require(first.Battle != null && first.Battle.Logs.Count > 0, "章节野外第1小关应生成可播放的战斗日志");
 
             var second = runtime.CreateChapterWildBattle(wildNodeId, 1);
             Require(second.Setup != null && second.Setup.SubStageIndex == 2, "章节野外第2场应创建第2小关");
             Require(second.Setup.EncounterType == TowerStageRoute.EncounterBoss, "恶犬荒野第2小关应进入首领关");
             Require(second.Setup.Enemies != null && second.Setup.Enemies.Count > 0 && second.Setup.Enemies[0].EnemyType == "首领", "章节野外最终小关应生成首领单位");
+            Require(second.Setup.Enemies[0].ModelId.Contains("_hellhound") && second.Setup.Enemies[0].Element == "Dark", "章节野外首领应使用本家族暗属性角色");
             Require(second.Battle != null && second.Battle.Logs.Count > 0, "章节野外第2小关应生成可播放的战斗日志");
+        }
+
+        private void RequireChapterWildFamilyPoolShape(List<CharacterInstance> enemies, string familyKey)
+        {
+            var familyCount = 0;
+            var monsterCount = 0;
+            var familyElements = new HashSet<string>(StringComparer.Ordinal);
+            foreach (var enemy in enemies)
+            {
+                Require(store.CharacterModelById.TryGetValue(enemy.ModelId, out var model), "章节野外敌人模板应存在：" + enemy.ModelId);
+                if (model.IsMonster)
+                {
+                    monsterCount++;
+                    continue;
+                }
+
+                Require(enemy.ModelId.Contains("_" + familyKey), "章节野外家族角色必须来自当前地块家族：" + enemy.ModelId);
+                Require(enemy.Element != "Light" && enemy.Element != "Dark", "章节野外普通家族怪不能出现光暗：" + enemy.ModelId);
+                Require(!familyElements.Contains(enemy.Element), "章节野外普通家族怪水火风元素不能重复：" + enemy.ModelId);
+                familyElements.Add(enemy.Element);
+                familyCount++;
+            }
+
+            Require(familyCount >= 1 && familyCount <= 3, "章节野外普通战应出现1-3只本家族角色");
+            Require(monsterCount >= 1, "章节野外普通战至少应出现1只专属怪补位");
         }
 
         private void TestRepeatClearedTowerStageReachesBoss()
