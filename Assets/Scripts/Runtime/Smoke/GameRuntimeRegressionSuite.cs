@@ -383,8 +383,8 @@ namespace SuperTower.Runtime.Smoke
             RequireChapterWildFamilyPoolShape(first.Setup.Enemies, "hellhound");
             foreach (var enemy in first.Setup.Enemies)
             {
-                Require(Math.Abs(enemy.HpStatMultiplier - 0.55f) <= 0.001f, "恶犬荒野普通怪生命应吃章节野外首点削弱系数");
-                Require(Math.Abs(enemy.AtkStatMultiplier - 0.45f) <= 0.001f, "恶犬荒野普通怪攻击应吃章节野外首点削弱系数");
+                Require(Math.Abs(enemy.HpStatMultiplier - 0.38f) <= 0.001f, "恶犬荒野普通怪生命应吃章节野外首点入场削弱系数");
+                Require(Math.Abs(enemy.AtkStatMultiplier - 0.30f) <= 0.001f, "恶犬荒野普通怪攻击应吃章节野外首点入场削弱系数");
             }
             Require(first.Battle != null && first.Battle.Logs.Count > 0, "章节野外第1小关应生成可播放的战斗日志");
 
@@ -393,17 +393,194 @@ namespace SuperTower.Runtime.Smoke
             Require(second.Setup.EncounterType == TowerStageRoute.EncounterBoss, "恶犬荒野第2小关应进入首领关");
             Require(second.Setup.Enemies != null && second.Setup.Enemies.Count > 0 && second.Setup.Enemies[0].EnemyType == "首领", "章节野外最终小关应生成首领单位");
             Require(second.Setup.Enemies[0].ModelId.Contains("_hellhound") && (second.Setup.Enemies[0].Element == "Light" || second.Setup.Enemies[0].Element == "Dark"), "章节野外首领应使用本家族光暗属性角色");
-            Require(Math.Abs(second.Setup.Enemies[0].HpStatMultiplier - 0.77f) <= 0.001f, "恶犬荒野首领生命应吃首领身份倍率和章节野外首点削弱系数");
-            Require(Math.Abs(second.Setup.Enemies[0].AtkStatMultiplier - 0.495f) <= 0.001f, "恶犬荒野首领攻击应吃首领身份倍率和章节野外首点削弱系数");
+            Require(Math.Abs(second.Setup.Enemies[0].HpStatMultiplier - 0.532f) <= 0.001f, "恶犬荒野首领生命应吃首领身份倍率和章节野外首点入场削弱系数");
+            Require(Math.Abs(second.Setup.Enemies[0].AtkStatMultiplier - 0.33f) <= 0.001f, "恶犬荒野首领攻击应吃首领身份倍率和章节野外首点入场削弱系数");
             Require(second.Battle != null && second.Battle.Logs.Count > 0, "章节野外第2小关应生成可播放的战斗日志");
 
             var late = runtime.CreateChapterWildBattle("wild_forest_pixie_accessory", 0);
             Require(late.Setup.Enemies != null && late.Setup.Enemies.Count == 5, "第6个章节野外点普通战应生成5个敌方单位");
             foreach (var enemy in late.Setup.Enemies)
             {
-                Require(enemy.HpStatMultiplier > 1f, "第6个章节野外点生命系数应高于1，用于等价怪物装备强度");
-                Require(enemy.AtkStatMultiplier > 1f, "第6个章节野外点攻击系数应高于1，用于等价怪物装备强度");
+                Require(Math.Abs(enemy.HpStatMultiplier - ResolveExpectedChapterWildFullEquipmentEquivalent(late.Setup.EncounterLevel, "GREEN,BLUE", true)) <= 0.001f, "第6个章节野外点生命系数应锚定第一章蓝装满装期望");
+                Require(Math.Abs(enemy.AtkStatMultiplier - ResolveExpectedChapterWildFullEquipmentEquivalent(late.Setup.EncounterLevel, "GREEN,BLUE", false)) <= 0.001f, "第6个章节野外点攻击系数应锚定第一章蓝装满装期望");
             }
+        }
+
+        private float ResolveExpectedChapterWildFullEquipmentEquivalent(int level, string equipmentQualityCsv, bool hp)
+        {
+            var qualityIds = SplitIds(equipmentQualityCsv);
+            var total = 0f;
+            var count = 0;
+            foreach (var model in store.CharacterModels)
+            {
+                if (model == null || model.IsMonster || !model.PlayerObtainable || string.IsNullOrWhiteSpace(model.Profession))
+                {
+                    continue;
+                }
+
+                if (!store.CharacterInitRangeById.TryGetValue(model.InitRangeId, out var initRange))
+                {
+                    continue;
+                }
+
+                var naked = CharacterAttributeCalculator.CalculateStatsAtLevel(
+                    new CharacterStats(initRange.HpMax, initRange.AtkMax, 0, initRange.SpdMax, initRange.CritRateMax, initRange.CritDamageMax, initRange.AccuracyMax, initRange.ResistanceMax),
+                    new CharacterAptitudes(initRange.HpMax, initRange.AtkMax, 0, initRange.SpdMax, initRange.CritRateMax, initRange.CritDamageMax, initRange.AccuracyMax, initRange.ResistanceMax),
+                    level);
+                var baseStat = hp ? Math.Max(1, naked.Hp) : Math.Max(1, naked.Atk);
+                var equipmentStat = 0f;
+                for (var slot = 1; slot <= 6; slot++)
+                {
+                    var best = FindBestExpectedEquipmentBook(model.Profession, ResolveExpectedCurrentEquipmentTier(level), level, slot, qualityIds);
+                    if (best != null)
+                    {
+                        equipmentStat += hp ? Math.Max(0f, best.MainMin) : Math.Max(0f, best.MainMax);
+                    }
+                }
+
+                total += 1f + equipmentStat / baseStat + ResolveExpectedRelevantEquipmentAffixPercent(qualityIds);
+                count++;
+            }
+
+            return count <= 0 ? 1f : RoundExpectedMultiplier(total / count);
+        }
+
+        private InscriptionBookRecord FindBestExpectedEquipmentBook(string profession, int currentTier, int level, int slot, string[] qualityIds)
+        {
+            InscriptionBookRecord best = null;
+            foreach (var book in store.InscriptionBooks)
+            {
+                if (book == null
+                    || !book.Enabled
+                    || book.SlotNumber != slot
+                    || !string.Equals(book.FamilyId, profession, StringComparison.Ordinal)
+                    || ResolveExpectedEquipmentRequirementTier(book) != currentTier
+                    || ResolveExpectedEquipmentTier(book) > level
+                    || !ContainsExpectedQuality(qualityIds, book.QualityId))
+                {
+                    continue;
+                }
+
+                if (best == null || ExpectedEquipmentQualityRank(book.QualityId) > ExpectedEquipmentQualityRank(best.QualityId))
+                {
+                    best = book;
+                }
+            }
+
+            return best;
+        }
+
+        private float ResolveExpectedRelevantEquipmentAffixPercent(string[] qualityIds)
+        {
+            var bestQuality = "GREEN";
+            foreach (var qualityId in qualityIds)
+            {
+                if (ExpectedEquipmentQualityRank(qualityId) > ExpectedEquipmentQualityRank(bestQuality))
+                {
+                    bestQuality = qualityId;
+                }
+            }
+
+            var affixCount = ExpectedEquipmentAffixCount(bestQuality);
+            if (affixCount <= 0)
+            {
+                return 0f;
+            }
+
+            var maxPercent = ResolveExpectedConfigPermille("InscriptionAffixPercentMaxPermille", 180) / 1000f;
+            var s = ResolveExpectedConfigPermille("InscriptionTierRateSPermille", 10);
+            var a = ResolveExpectedConfigPermille("InscriptionTierRateAPermille", 30);
+            var b = ResolveExpectedConfigPermille("InscriptionTierRateBPermille", 50);
+            var c = ResolveExpectedConfigPermille("InscriptionTierRateCPermille", 80);
+            var total = s + a + b + c;
+            if (total <= 0)
+            {
+                return 0f;
+            }
+
+            var expectedPercent = maxPercent * (s * 0.9f + a * 0.7f + b * 0.5f + c * 0.3f) / total;
+            return 6f * affixCount * expectedPercent / 7f;
+        }
+
+        private int ResolveExpectedConfigPermille(string id, int fallback)
+        {
+            return store.TryGetConfigInt(id, out var value) && value >= 0 ? value : fallback;
+        }
+
+        private static string[] SplitIds(string csv)
+        {
+            if (string.IsNullOrWhiteSpace(csv))
+            {
+                return new[] { "GREEN" };
+            }
+
+            return csv.Split(new[] { ',' }, StringSplitOptions.RemoveEmptyEntries);
+        }
+
+        private static int ResolveExpectedCurrentEquipmentTier(int level)
+        {
+            return level < 10 ? 1 : Math.Min(90, (level / 10) * 10);
+        }
+
+        private static int ResolveExpectedEquipmentTier(InscriptionBookRecord record)
+        {
+            return record != null && int.TryParse(record.Tier, out var tier) ? Math.Max(1, tier) : 1;
+        }
+
+        private static int ResolveExpectedEquipmentRequirementTier(InscriptionBookRecord record)
+        {
+            return Math.Max(1, ResolveExpectedEquipmentTier(record) - ExpectedEquipmentQualityOffset(record?.QualityId));
+        }
+
+        private static int ExpectedEquipmentQualityOffset(string qualityId)
+        {
+            switch (qualityId)
+            {
+                case "BLUE": return 3;
+                case "PURPLE": return 5;
+                case "ORANGE": return 7;
+                default: return 0;
+            }
+        }
+
+        private static int ExpectedEquipmentQualityRank(string qualityId)
+        {
+            switch (qualityId)
+            {
+                case "ORANGE": return 4;
+                case "PURPLE": return 3;
+                case "BLUE": return 2;
+                default: return 1;
+            }
+        }
+
+        private static int ExpectedEquipmentAffixCount(string qualityId)
+        {
+            switch (qualityId)
+            {
+                case "ORANGE": return 3;
+                case "PURPLE": return 2;
+                case "BLUE": return 1;
+                default: return 0;
+            }
+        }
+
+        private static bool ContainsExpectedQuality(string[] qualityIds, string qualityId)
+        {
+            foreach (var item in qualityIds)
+            {
+                if (string.Equals(item.Trim(), qualityId, StringComparison.Ordinal))
+                {
+                    return true;
+                }
+            }
+
+            return false;
+        }
+
+        private static float RoundExpectedMultiplier(float value)
+        {
+            return (float)Math.Round(value, 2, MidpointRounding.AwayFromZero);
         }
 
         private void RequireChapterWildFamilyPoolShape(List<CharacterInstance> enemies, string familyKey)

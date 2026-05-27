@@ -156,8 +156,8 @@ namespace SuperTower.Runtime.Tower
         private void ApplyChapterWildEnemyMultiplier(List<CharacterInstance> enemies, ChapterWildNodeRecord wildNode)
         {
             var slot = Math.Max(1, Math.Min(6, wildNode.TargetEquipmentSlot));
-            var hpMultiplier = ResolveChapterWildHpMultiplier(slot);
-            var atkMultiplier = ResolveChapterWildAtkMultiplier(slot);
+            var hpMultiplier = ResolveChapterWildHpMultiplier(wildNode, slot);
+            var atkMultiplier = ResolveChapterWildAtkMultiplier(wildNode, slot);
             foreach (var enemy in enemies)
             {
                 if (enemy == null)
@@ -171,42 +171,256 @@ namespace SuperTower.Runtime.Tower
             }
         }
 
-        private static float ResolveChapterWildHpMultiplier(int targetEquipmentSlot)
+        private float ResolveChapterWildHpMultiplier(ChapterWildNodeRecord wildNode, int targetEquipmentSlot)
         {
+            // Slot 6 is anchored to the current data table's full equipment equivalent.
+            // Earlier slots keep onboarding pressure lower because the team enters the node
+            // before farming that node's target equipment slot.
+            var fullEquipmentEquivalent = ResolveChapterWildFullEquipmentEquivalent(wildNode, true);
             switch (targetEquipmentSlot)
             {
                 case 1:
-                    return 0.55f;
+                    return 0.38f;
                 case 2:
-                    return 0.75f;
+                    return 0.70f;
                 case 3:
                     return 0.95f;
                 case 4:
                     return 1.15f;
                 case 5:
-                    return 1.35f;
+                    return RoundMultiplier(Lerp(0.38f, fullEquipmentEquivalent, 4f / 5f));
                 default:
-                    return 1.55f;
+                    return fullEquipmentEquivalent;
             }
         }
 
-        private static float ResolveChapterWildAtkMultiplier(int targetEquipmentSlot)
+        private float ResolveChapterWildAtkMultiplier(ChapterWildNodeRecord wildNode, int targetEquipmentSlot)
         {
+            // Slot 6 is anchored to the current data table's full equipment equivalent.
+            // Earlier slots are discounted for entry flow.
+            var fullEquipmentEquivalent = ResolveChapterWildFullEquipmentEquivalent(wildNode, false);
             switch (targetEquipmentSlot)
             {
                 case 1:
-                    return 0.45f;
+                    return 0.30f;
                 case 2:
-                    return 0.65f;
+                    return RoundMultiplier(Lerp(0.30f, fullEquipmentEquivalent, 1f / 5f));
                 case 3:
-                    return 0.85f;
+                    return RoundMultiplier(Lerp(0.30f, fullEquipmentEquivalent, 2f / 5f));
                 case 4:
-                    return 1.05f;
+                    return RoundMultiplier(Lerp(0.30f, fullEquipmentEquivalent, 3f / 5f));
                 case 5:
-                    return 1.20f;
+                    return RoundMultiplier(Lerp(0.30f, fullEquipmentEquivalent, 4f / 5f));
                 default:
-                    return 1.40f;
+                    return fullEquipmentEquivalent;
             }
+        }
+
+        private float ResolveChapterWildFullEquipmentEquivalent(ChapterWildNodeRecord wildNode, bool hp)
+        {
+            var level = Math.Max(1, wildNode?.RecommendedLevelMax ?? 1);
+            var qualityIds = store.SplitIds(wildNode?.EquipmentQualityCsv);
+            if (qualityIds.Length == 0)
+            {
+                qualityIds = new[] { RuntimeGameRules.InscriptionBookDefaultQualityId };
+            }
+
+            var total = 0f;
+            var count = 0;
+            foreach (var model in store.CharacterModels)
+            {
+                if (model == null || model.IsMonster || !model.PlayerObtainable || string.IsNullOrWhiteSpace(model.Profession))
+                {
+                    continue;
+                }
+
+                if (!store.CharacterInitRangeById.TryGetValue(model.InitRangeId, out var initRange))
+                {
+                    continue;
+                }
+
+                var nakedStat = CharacterAttributeCalculator.CalculateStatsAtLevel(
+                    new CharacterStats(initRange.HpMax, initRange.AtkMax, 0, initRange.SpdMax, initRange.CritRateMax, initRange.CritDamageMax, initRange.AccuracyMax, initRange.ResistanceMax),
+                    new CharacterAptitudes(initRange.HpMax, initRange.AtkMax, 0, initRange.SpdMax, initRange.CritRateMax, initRange.CritDamageMax, initRange.AccuracyMax, initRange.ResistanceMax),
+                    level);
+                var baseStat = hp ? Math.Max(1, nakedStat.Hp) : Math.Max(1, nakedStat.Atk);
+                var equipmentStat = ResolveFullEquipmentFlatStat(model.Profession, level, qualityIds, hp);
+                var expectedAffixPercent = ResolveExpectedRelevantEquipmentAffixPercent(qualityIds, hp);
+                total += 1f + equipmentStat / baseStat + expectedAffixPercent;
+                count++;
+            }
+
+            return count <= 0 ? 1f : RoundMultiplier(total / count);
+        }
+
+        private float ResolveFullEquipmentFlatStat(string profession, int level, string[] qualityIds, bool hp)
+        {
+            var currentTier = ResolveCurrentEquipmentTier(level);
+            var total = 0f;
+            for (var slot = 1; slot <= 6; slot++)
+            {
+                var best = FindBestEquipmentBook(profession, currentTier, level, slot, qualityIds);
+                if (best != null)
+                {
+                    total += hp ? Math.Max(0f, best.MainMin) : Math.Max(0f, best.MainMax);
+                }
+            }
+
+            return total;
+        }
+
+        private InscriptionBookRecord FindBestEquipmentBook(string profession, int currentTier, int level, int slot, string[] qualityIds)
+        {
+            InscriptionBookRecord best = null;
+            foreach (var book in store.InscriptionBooks)
+            {
+                if (book == null
+                    || !book.Enabled
+                    || book.SlotNumber != slot
+                    || !string.Equals(book.FamilyId, profession, StringComparison.Ordinal)
+                    || ResolveEquipmentRequirementTier(book) != currentTier
+                    || ResolveEquipmentTier(book) > level
+                    || !ContainsQuality(qualityIds, book.QualityId))
+                {
+                    continue;
+                }
+
+                if (best == null || EquipmentQualityRank(book.QualityId) > EquipmentQualityRank(best.QualityId))
+                {
+                    best = book;
+                }
+            }
+
+            return best;
+        }
+
+        private float ResolveExpectedRelevantEquipmentAffixPercent(string[] qualityIds, bool hp)
+        {
+            var bestQuality = ResolveBestQuality(qualityIds);
+            var affixCount = EquipmentAffixCount(bestQuality);
+            if (affixCount <= 0)
+            {
+                return 0f;
+            }
+
+            var relevantStatChance = hp ? 1f / 7f : 1f / 7f;
+            return 6f * affixCount * ResolveExpectedPercentAffixValue() * relevantStatChance;
+        }
+
+        private float ResolveExpectedPercentAffixValue()
+        {
+            var maxPercent = ResolveConfigPermille("InscriptionAffixPercentMaxPermille", 180) / 1000f;
+            var s = ResolveConfigPermille("InscriptionTierRateSPermille", 10);
+            var a = ResolveConfigPermille("InscriptionTierRateAPermille", 30);
+            var b = ResolveConfigPermille("InscriptionTierRateBPermille", 50);
+            var c = ResolveConfigPermille("InscriptionTierRateCPermille", 80);
+            var total = s + a + b + c;
+            if (total <= 0)
+            {
+                return 0f;
+            }
+
+            return maxPercent * (s * 0.9f + a * 0.7f + b * 0.5f + c * 0.3f) / total;
+        }
+
+        private int ResolveConfigPermille(string id, int fallback)
+        {
+            return store.TryGetConfigInt(id, out var value) && value >= 0 ? value : fallback;
+        }
+
+        private static int ResolveCurrentEquipmentTier(int level)
+        {
+            return level < 10 ? 1 : Math.Min(90, (level / 10) * 10);
+        }
+
+        private static int ResolveEquipmentTier(InscriptionBookRecord record)
+        {
+            return record != null && int.TryParse(record.Tier, out var tier) ? Math.Max(1, tier) : 1;
+        }
+
+        private static int ResolveEquipmentRequirementTier(InscriptionBookRecord record)
+        {
+            return Math.Max(1, ResolveEquipmentTier(record) - EquipmentQualityOffset(record?.QualityId));
+        }
+
+        private static int EquipmentQualityOffset(string qualityId)
+        {
+            switch (qualityId)
+            {
+                case "BLUE": return 3;
+                case "PURPLE": return 5;
+                case "ORANGE": return 7;
+                default: return 0;
+            }
+        }
+
+        private static int EquipmentQualityRank(string qualityId)
+        {
+            switch (qualityId)
+            {
+                case "ORANGE": return 4;
+                case "PURPLE": return 3;
+                case "BLUE": return 2;
+                default: return 1;
+            }
+        }
+
+        private static int EquipmentAffixCount(string qualityId)
+        {
+            switch (qualityId)
+            {
+                case "ORANGE": return 3;
+                case "PURPLE": return 2;
+                case "BLUE": return 1;
+                default: return 0;
+            }
+        }
+
+        private static string ResolveBestQuality(string[] qualityIds)
+        {
+            var best = RuntimeGameRules.InscriptionBookDefaultQualityId;
+            if (qualityIds == null)
+            {
+                return best;
+            }
+
+            foreach (var qualityId in qualityIds)
+            {
+                if (EquipmentQualityRank(qualityId) > EquipmentQualityRank(best))
+                {
+                    best = qualityId;
+                }
+            }
+
+            return best;
+        }
+
+        private static bool ContainsQuality(string[] qualityIds, string qualityId)
+        {
+            if (qualityIds == null)
+            {
+                return false;
+            }
+
+            foreach (var item in qualityIds)
+            {
+                if (string.Equals(item, qualityId, StringComparison.Ordinal))
+                {
+                    return true;
+                }
+            }
+
+            return false;
+        }
+
+        private static float Lerp(float from, float to, float t)
+        {
+            return from + (to - from) * Math.Max(0f, Math.Min(1f, t));
+        }
+
+        private static float RoundMultiplier(float value)
+        {
+            return (float)Math.Round(value, 2, MidpointRounding.AwayFromZero);
         }
 
         private static int ResolveChapterWildEnemyCount(List<ChapterWildEnemyPoolRecord> pool)
