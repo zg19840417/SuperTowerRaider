@@ -18,10 +18,18 @@ namespace SuperTower.Runtime.UI
         private const float BagGridPaddingHorizontal = 6f;
         private const float BagGridPaddingVertical = 8f;
         private const float BagGridSlotSpacing = 6f;
-        private static readonly Color BagBoardColor = new Color(0.720f, 0.525f, 0.270f, 0.96f);
-        private static readonly Color BagSlotColor = new Color(0.690f, 0.475f, 0.205f, 0.96f);
-        private static readonly Color BagSlotEmptyColor = new Color(0.615f, 0.455f, 0.245f, 0.78f);
-        private static readonly Color BagTabsColor = new Color(0.585f, 0.390f, 0.165f, 0.90f);
+        private static readonly Color BagBoardColor = new Color(0.169f, 0.145f, 0.122f, 0.98f);
+        private static readonly Color BagSlotColor = new Color(0.220f, 0.184f, 0.153f, 0.98f);
+        private static readonly Color BagSlotEmptyColor = new Color(0.145f, 0.125f, 0.106f, 0.86f);
+        private static readonly Color BagTabsColor = new Color(0.114f, 0.102f, 0.090f, 0.96f);
+        private static readonly Color BagTabInactiveColor = new Color(0.220f, 0.184f, 0.153f, 0.96f);
+        private static readonly Color BagSelectedColor = new Color(0.560f, 0.247f, 0.184f, 0.96f);
+        private static readonly Color BagSelectedTopSheenColor = new Color(0.845f, 0.430f, 0.305f, 0.24f);
+        private static readonly Color BagSelectedBottomShadeColor = new Color(0.160f, 0.052f, 0.035f, 0.28f);
+        private static readonly Color BagIronEdgeColor = new Color(0.400f, 0.333f, 0.255f, 0.70f);
+        private static readonly Color BagAntiqueGoldColor = new Color(0.835f, 0.604f, 0.208f, 1f);
+        private static readonly Color BagDiamondColor = new Color(0.298f, 0.510f, 0.851f, 1f);
+        private static readonly Color BagEmptyHintColor = new Color(0.220f, 0.184f, 0.153f, 0.92f);
 
         private void BuildBagPanel(RectTransform parent)
         {
@@ -95,9 +103,9 @@ namespace SuperTower.Runtime.UI
         private int BuildCurrencyBagSlots(RectTransform grid)
         {
             var renderedSlots = 0;
-            BuildCurrencyBagSlot(grid, Tr("TXT_UI_CURRENCY_DIAMOND"), "diamond", runtime.State.Diamond, AccentColor);
+            BuildCurrencyBagSlot(grid, Tr("TXT_UI_CURRENCY_DIAMOND"), "diamond", runtime.State.Diamond, BagDiamondColor);
             renderedSlots++;
-            BuildCurrencyBagSlot(grid, Tr("TXT_UI_CURRENCY_GOLD"), "gold", runtime.State.Gold, new Color(0.94f, 0.62f, 0.16f, 1f));
+            BuildCurrencyBagSlot(grid, Tr("TXT_UI_CURRENCY_GOLD"), "gold", runtime.State.Gold, BagAntiqueGoldColor);
             renderedSlots++;
             foreach (var item in runtime.Store.StackableItemDefinitions)
             {
@@ -199,6 +207,7 @@ namespace SuperTower.Runtime.UI
             image.sprite = GetBattleCardShapeSprite();
             image.type = Image.Type.Sliced;
             image.raycastTarget = hasItem;
+            AddBagIronOutline(slot, hasItem ? 0.70f : 0.38f);
 
             if (hasItem)
             {
@@ -211,7 +220,7 @@ namespace SuperTower.Runtime.UI
                 var markerImage = marker.GetComponent<Image>();
                 markerImage.sprite = GetPixelButtonBodySprite(PixelButtonStyle.Primary);
                 markerImage.type = Image.Type.Sliced;
-                markerImage.color = new Color(accent.r, accent.g, accent.b, 0.72f);
+                markerImage.color = new Color(accent.r, accent.g, accent.b, 0.76f);
                 markerImage.raycastTarget = false;
             }
 
@@ -220,7 +229,7 @@ namespace SuperTower.Runtime.UI
 
         private void AddBagSlotCount(RectTransform slot, string count)
         {
-            var countText = AddStyledText(slot, count, 22, FontStyle.Bold, AccentColor, TextAnchor.LowerRight, UiTextStyle.EmphasisValue, UiTextSurface.Dark);
+            var countText = AddStyledText(slot, count, 22, FontStyle.Bold, BagAntiqueGoldColor, TextAnchor.LowerRight, UiTextStyle.EmphasisValue, UiTextSurface.Dark);
             countText.rectTransform.anchorMin = new Vector2(0.05f, 0.02f);
             countText.rectTransform.anchorMax = new Vector2(0.95f, 0.32f);
             countText.rectTransform.offsetMin = Vector2.zero;
@@ -249,14 +258,15 @@ namespace SuperTower.Runtime.UI
             var grid = CreateBagGrid(panel, "BagEmptyGrid");
             FillBagGridEmptySlots(grid, 0);
 
-            var card = CreatePanel(panel, "BagEmptyHint", new Color(0.700f, 0.545f, 0.305f, 0.86f));
+            var card = CreatePanel(panel, "BagEmptyHint", BagEmptyHintColor);
             var cardLayoutElement = card.gameObject.AddComponent<LayoutElement>();
             cardLayoutElement.ignoreLayout = true;
             card.anchorMin = new Vector2(0.16f, 0.72f);
             card.anchorMax = new Vector2(0.84f, 0.90f);
             card.offsetMin = Vector2.zero;
             card.offsetMax = Vector2.zero;
-            ApplyBattleCardShape(card, new Color(0.700f, 0.545f, 0.305f, 0.86f));
+            ApplyBattleCardShape(card, BagEmptyHintColor);
+            AddBagIronOutline(card, 0.70f);
             card.GetComponent<Image>().raycastTarget = false;
             var layout = card.gameObject.AddComponent<VerticalLayoutGroup>();
             layout.padding = new RectOffset(12, 12, 8, 8);
@@ -296,19 +306,14 @@ namespace SuperTower.Runtime.UI
         private void AddBagTabButton(RectTransform parent, BagView view, string label)
         {
             var active = selectedBagView == view;
-            var buttonColor = active ? AccentColor : new Color(0.520f, 0.330f, 0.135f, 0.94f);
+            var buttonColor = active ? BagSelectedColor : BagTabInactiveColor;
             var button = CreateTextButton(parent, label, -1f, BagTabButtonHeight, buttonColor, delegate
             {
                 selectedBagView = view;
                 RefreshAll();
             });
             SetLayout(button.GetComponent<RectTransform>(), BagTabButtonWidth, BagTabButtonHeight, 0f, 0f);
-            var image = button.GetComponent<Image>();
-            if (image != null)
-            {
-                image.sprite = GetPixelButtonBodySprite();
-                image.type = Image.Type.Sliced;
-            }
+            ApplyBagTabButtonSkin(button, active);
         }
 
         private void AddBagCapacityLabel(RectTransform parent)
@@ -316,7 +321,7 @@ namespace SuperTower.Runtime.UI
             var spacer = CreateContainer(parent, "BagCapacitySpacer");
             SetLayout(spacer, -1f, BagTabButtonHeight, 1f, 0f);
 
-            var label = AddStyledText(parent, GetBagCapacityText(), 25, FontStyle.Bold, AccentColor, TextAnchor.MiddleRight, UiTextStyle.Body, UiTextSurface.Dark);
+            var label = AddStyledText(parent, GetBagCapacityText(), 25, FontStyle.Bold, BagAntiqueGoldColor, TextAnchor.MiddleRight, UiTextStyle.Body, UiTextSurface.Dark);
             SetLayout(label.rectTransform, BagCapacityLabelWidth, BagTabButtonHeight, 0f, 0f);
             label.horizontalOverflow = HorizontalWrapMode.Overflow;
             label.verticalOverflow = VerticalWrapMode.Truncate;
@@ -365,6 +370,62 @@ namespace SuperTower.Runtime.UI
             }
 
             return count;
+        }
+
+        private void ApplyBagTabButtonSkin(Button button, bool active)
+        {
+            if (button == null)
+            {
+                return;
+            }
+
+            var rect = button.GetComponent<RectTransform>();
+            var image = button.GetComponent<Image>();
+            if (image != null)
+            {
+                image.sprite = GetPixelButtonBodySprite();
+                image.type = Image.Type.Sliced;
+                image.color = active ? BagSelectedColor : BagTabInactiveColor;
+            }
+
+            if (rect != null)
+            {
+                RecolorBagButtonLayer(rect, "PixelButtonTopSheen", active ? BagSelectedTopSheenColor : new Color(0.58f, 0.47f, 0.34f, 0.12f));
+                RecolorBagButtonLayer(rect, "PixelButtonBottomShade", active ? BagSelectedBottomShadeColor : new Color(0.07f, 0.055f, 0.045f, 0.24f));
+                AddBagIronOutline(rect, active ? 0.82f : 0.52f);
+            }
+        }
+
+        private static void RecolorBagButtonLayer(RectTransform parent, string layerName, Color color)
+        {
+            var child = parent.Find(layerName);
+            if (child == null)
+            {
+                return;
+            }
+
+            var image = child.GetComponent<Image>();
+            if (image != null)
+            {
+                image.color = color;
+            }
+        }
+
+        private static void AddBagIronOutline(RectTransform target, float alpha)
+        {
+            if (target == null)
+            {
+                return;
+            }
+
+            var outline = target.GetComponent<Outline>();
+            if (outline == null)
+            {
+                outline = target.gameObject.AddComponent<Outline>();
+            }
+
+            outline.effectColor = new Color(BagIronEdgeColor.r, BagIronEdgeColor.g, BagIronEdgeColor.b, alpha);
+            outline.effectDistance = new Vector2(1f, -1f);
         }
     }
 }
