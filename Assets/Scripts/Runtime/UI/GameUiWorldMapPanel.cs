@@ -21,6 +21,8 @@ namespace SuperTower.Runtime.UI
         private int activeChapterWildSubStageIndex;
         private int activeChapterWildSubStageCount;
         private bool chapterWorldMapShowingOverview;
+        private ChapterMapNodeRecord activeChapterLocationNode;
+        private bool activeChapterLocationNpcOptions;
 
         private void BuildWorldMapModule(RectTransform parent, TowerStageRecord stage)
         {
@@ -69,6 +71,12 @@ namespace SuperTower.Runtime.UI
             if (chapterWorldMapShowingOverview)
             {
                 BuildChapterWorldOverview(parent, overview.Chapter);
+                return;
+            }
+
+            if (activeChapterLocationNode != null)
+            {
+                BuildChapterInlineLocationView(parent, overview);
                 return;
             }
 
@@ -212,6 +220,8 @@ namespace SuperTower.Runtime.UI
                 if (result.Success)
                 {
                     chapterWorldMapShowingOverview = false;
+                    activeChapterLocationNode = null;
+                    activeChapterLocationNpcOptions = false;
                     SaveGameSilently();
                     RefreshAutoTowerUi();
                 }
@@ -695,14 +705,124 @@ namespace SuperTower.Runtime.UI
 
         private void ShowChapterWildNodeModal(ChapterMapNodeRecord node)
         {
-            if (modalLayer == null || !runtime.Store.ChapterWildNodeById.TryGetValue(node.RefId, out var wildNode))
+            if (node == null || !runtime.Store.ChapterWildNodeById.ContainsKey(node.RefId))
             {
                 AddLog(Tr("TXT_UI_CHAPTER_ACTION_UNAVAILABLE"), false);
                 return;
             }
 
-            OpenModalLayer();
-            BuildChapterLocationShell(
+            activeChapterLocationNode = node;
+            activeChapterLocationNpcOptions = false;
+            RefreshAutoTowerUi();
+        }
+
+        private void ShowChapterVillageNodeModal(ChapterMapNodeRecord node)
+        {
+            if (node == null)
+            {
+                AddLog(Tr("TXT_UI_CHAPTER_ACTION_UNAVAILABLE"), false);
+                return;
+            }
+
+            activeChapterLocationNode = node;
+            activeChapterLocationNpcOptions = false;
+            RefreshAutoTowerUi();
+        }
+
+        private void ShowChapterVillageNpcOptions(ChapterMapNodeRecord node, ChapterTaskView task)
+        {
+            activeChapterLocationNode = node;
+            activeChapterLocationNpcOptions = true;
+            RefreshAutoTowerUi();
+        }
+
+        private void BuildChapterInlineLocationView(RectTransform parent, ChapterOverview overview)
+        {
+            var node = activeChapterLocationNode;
+            if (node == null)
+            {
+                return;
+            }
+
+            if (!IsChapterInlineLocationNodeValid(overview, node))
+            {
+                activeChapterLocationNode = null;
+                activeChapterLocationNpcOptions = false;
+                BuildChapterWorldMap(parent);
+                return;
+            }
+
+            if (node.NodeType == "Village")
+            {
+                BuildChapterInlineVillageLocation(parent, overview, node);
+                return;
+            }
+
+            if (node.NodeType == "Wild")
+            {
+                BuildChapterInlineWildLocation(parent, node);
+                return;
+            }
+
+            if (node.NodeType == "Dungeon")
+            {
+                BuildChapterInlineDungeonLocation(parent, node);
+            }
+        }
+
+        private bool IsChapterInlineLocationNodeValid(ChapterOverview overview, ChapterMapNodeRecord node)
+        {
+            var view = FindChapterNodeView(overview, node?.NodeId);
+            return view != null && view.Unlocked;
+        }
+
+        private void BuildChapterInlineVillageLocation(RectTransform parent, ChapterOverview overview, ChapterMapNodeRecord node)
+        {
+            var task = FindChapterTaskAtNode(overview, node);
+            var title = activeChapterLocationNpcOptions ? Tr("TXT_UI_CHAPTER_ELDER") : runtime.Language.Get(node.NameTextId);
+            var subtitle = activeChapterLocationNpcOptions ? runtime.Language.Get(node.NameTextId) : Tr("TXT_UI_CHAPTER_VILLAGE_DETAIL");
+            var desc = runtime.Language.Get(node.DescTextId);
+            var shell = BuildChapterInlineLocationShell(parent, title, subtitle, desc, ResolveChapterLocationSceneColor(node), out _, out var actions);
+
+            if (activeChapterLocationNpcOptions)
+            {
+                BuildChapterLocationButtonRow(actions, Tr("TXT_UI_CHAPTER_TALK"), "team", delegate
+                {
+                    StartChapterDialoguePresentation(node, task, false);
+                });
+
+                if (task != null && task.Record != null)
+                {
+                    BuildChapterLocationButtonRow(actions, runtime.Language.Get(task.Record.TitleTextId) + " !", "nav_task", delegate
+                    {
+                        StartChapterDialoguePresentation(node, task, true);
+                    });
+                }
+            }
+            else
+            {
+                var elderLabel = Tr("TXT_UI_CHAPTER_ELDER") + (task != null ? " !" : string.Empty);
+                BuildChapterLocationButtonRow(actions, elderLabel, "nav_task", delegate
+                {
+                    ShowChapterVillageNpcOptions(node, task);
+                });
+            }
+
+            shell.SetAsLastSibling();
+        }
+
+        private void BuildChapterInlineWildLocation(RectTransform parent, ChapterMapNodeRecord node)
+        {
+            if (!runtime.Store.ChapterWildNodeById.TryGetValue(node.RefId, out var wildNode))
+            {
+                AddLog(Tr("TXT_UI_CHAPTER_ACTION_UNAVAILABLE"), false);
+                activeChapterLocationNode = null;
+                activeChapterLocationNpcOptions = false;
+                return;
+            }
+
+            var shell = BuildChapterInlineLocationShell(
+                parent,
                 runtime.Language.Get(wildNode.NameTextId),
                 Tr("TXT_UI_CHAPTER_WILD_DETAIL"),
                 runtime.Language.Get(wildNode.DescTextId),
@@ -720,60 +840,44 @@ namespace SuperTower.Runtime.UI
             });
             BuildChapterLocationButtonRow(actions, Tr("TXT_UI_CHAPTER_START_WILD"), "battle", delegate
             {
-                HideDetailModal();
+                activeChapterLocationNode = null;
+                activeChapterLocationNpcOptions = false;
                 StartChapterWildBattle(wildNode);
             });
+
+            shell.SetAsLastSibling();
         }
 
-        private void ShowChapterVillageNodeModal(ChapterMapNodeRecord node)
+        private void BuildChapterInlineDungeonLocation(RectTransform parent, ChapterMapNodeRecord node)
         {
-            if (modalLayer == null || node == null)
+            if (!runtime.Store.ChapterDungeonById.TryGetValue(node.RefId, out var dungeon))
             {
                 AddLog(Tr("TXT_UI_CHAPTER_ACTION_UNAVAILABLE"), false);
+                activeChapterLocationNode = null;
+                activeChapterLocationNpcOptions = false;
                 return;
             }
 
-            var overview = runtime.GetCurrentChapterOverview();
-            var task = FindChapterTaskAtNode(overview, node);
-            OpenModalLayer();
-            BuildChapterLocationShell(
-                runtime.Language.Get(node.NameTextId),
-                Tr("TXT_UI_CHAPTER_VILLAGE_DETAIL"),
-                runtime.Language.Get(node.DescTextId),
+            var shell = BuildChapterInlineLocationShell(
+                parent,
+                runtime.Language.Get(dungeon.NameTextId),
+                Tr("TXT_UI_CHAPTER_DUNGEON_DETAIL"),
+                runtime.Language.Get(dungeon.DescTextId),
                 ResolveChapterLocationSceneColor(node),
                 out _,
                 out var actions);
 
-            var elderLabel = Tr("TXT_UI_CHAPTER_ELDER") + (task != null ? " !" : string.Empty);
-            BuildChapterLocationButtonRow(actions, elderLabel, "nav_task", delegate
+            BuildChapterLocationInfoLine(actions, string.Format(Tr("TXT_UI_CHAPTER_RECOMMENDED_LEVEL"), dungeon.RecommendedLevelMin, dungeon.RecommendedLevelMax), "battle");
+            BuildChapterLocationInfoLine(actions, string.Format(Tr("TXT_UI_CHAPTER_FOOD_COST"), dungeon.FoodCost), "currency_food");
+            BuildChapterLocationButtonRow(actions, Tr("TXT_UI_CHAPTER_START_DUNGEON"), "tower_gate", delegate
             {
-                ShowChapterVillageNpcOptions(node, task);
-            });
-        }
-
-        private void ShowChapterVillageNpcOptions(ChapterMapNodeRecord node, ChapterTaskView task)
-        {
-            OpenModalLayer();
-            BuildChapterLocationShell(
-                Tr("TXT_UI_CHAPTER_ELDER"),
-                runtime.Language.Get(node.NameTextId),
-                runtime.Language.Get(node.DescTextId),
-                ResolveChapterLocationSceneColor(node),
-                out _,
-                out var actions);
-
-            BuildChapterLocationButtonRow(actions, Tr("TXT_UI_CHAPTER_TALK"), "team", delegate
-            {
-                StartChapterDialoguePresentation(node, task, false);
+                AddLog(Tr("TXT_UI_CHAPTER_DUNGEON_PLACEHOLDER"), false);
+                activeChapterLocationNode = null;
+                activeChapterLocationNpcOptions = false;
+                RefreshAutoTowerUi();
             });
 
-            if (task != null && task.Record != null)
-            {
-                BuildChapterLocationButtonRow(actions, runtime.Language.Get(task.Record.TitleTextId) + " !", "nav_task", delegate
-                {
-                    StartChapterDialoguePresentation(node, task, true);
-                });
-            }
+            shell.SetAsLastSibling();
         }
 
         private void StartChapterDialoguePresentation(ChapterMapNodeRecord node, ChapterTaskView task, bool progressTask)
@@ -800,7 +904,8 @@ namespace SuperTower.Runtime.UI
             };
 
             activePanel = MainPanel.Tower;
-            HideDetailModal();
+            activeChapterLocationNode = null;
+            activeChapterLocationNpcOptions = false;
             chapterDialoguePresentationCoroutine = StartCoroutine(AnimateChapterDialoguePresentation());
         }
 
@@ -1035,28 +1140,15 @@ namespace SuperTower.Runtime.UI
 
         private void ShowChapterDungeonModal(ChapterMapNodeRecord node)
         {
-            if (modalLayer == null || !runtime.Store.ChapterDungeonById.TryGetValue(node.RefId, out var dungeon))
+            if (node == null || !runtime.Store.ChapterDungeonById.ContainsKey(node.RefId))
             {
                 AddLog(Tr("TXT_UI_CHAPTER_ACTION_UNAVAILABLE"), false);
                 return;
             }
 
-            OpenModalLayer();
-            BuildChapterLocationShell(
-                runtime.Language.Get(dungeon.NameTextId),
-                Tr("TXT_UI_CHAPTER_DUNGEON_DETAIL"),
-                runtime.Language.Get(dungeon.DescTextId),
-                ResolveChapterLocationSceneColor(node),
-                out _,
-                out var actions);
-
-            BuildChapterLocationInfoLine(actions, string.Format(Tr("TXT_UI_CHAPTER_RECOMMENDED_LEVEL"), dungeon.RecommendedLevelMin, dungeon.RecommendedLevelMax), "battle");
-            BuildChapterLocationInfoLine(actions, string.Format(Tr("TXT_UI_CHAPTER_FOOD_COST"), dungeon.FoodCost), "currency_food");
-            BuildChapterLocationButtonRow(actions, Tr("TXT_UI_CHAPTER_START_DUNGEON"), "tower_gate", delegate
-            {
-                AddLog(Tr("TXT_UI_CHAPTER_DUNGEON_PLACEHOLDER"), false);
-                HideDetailModal();
-            });
+            activeChapterLocationNode = node;
+            activeChapterLocationNpcOptions = false;
+            RefreshAutoTowerUi();
         }
 
         private RectTransform BuildChapterLocationShell(string title, string subtitle, string desc, Color sceneColor, out RectTransform scene, out RectTransform actions)
@@ -1120,6 +1212,87 @@ namespace SuperTower.Runtime.UI
             AddTextOutline(body);
 
             actions = CreatePanel(panel, "ChapterLocationActions", new Color(0.07f, 0.048f, 0.026f, 0.74f));
+            SetLayout(actions, -1f, 0f, 1f, 1f);
+            ApplyBattleCardShape(actions, new Color(0.07f, 0.048f, 0.026f, 0.74f));
+            var actionLayout = actions.gameObject.AddComponent<VerticalLayoutGroup>();
+            actionLayout.padding = new RectOffset(14, 14, 12, 12);
+            actionLayout.spacing = 10f;
+            actionLayout.childControlWidth = true;
+            actionLayout.childControlHeight = false;
+            actionLayout.childForceExpandWidth = true;
+            actionLayout.childForceExpandHeight = false;
+            return panel;
+        }
+
+        private RectTransform BuildChapterInlineLocationShell(RectTransform parent, string title, string subtitle, string desc, Color sceneColor, out RectTransform scene, out RectTransform actions)
+        {
+            var panel = CreatePanel(parent, "ChapterInlineLocationPanel", PanelColor);
+            Stretch(panel);
+            ApplyBattleCardShape(panel, PanelColor);
+
+            var layout = panel.gameObject.AddComponent<VerticalLayoutGroup>();
+            layout.padding = new RectOffset(16, 16, 14, 14);
+            layout.spacing = 10f;
+            layout.childControlWidth = true;
+            layout.childControlHeight = false;
+            layout.childForceExpandWidth = true;
+            layout.childForceExpandHeight = false;
+
+            var header = CreateContainer(panel, "ChapterInlineLocationHeader");
+            SetLayout(header, -1f, 62f, 1f, 0f);
+            var headerLayout = header.gameObject.AddComponent<HorizontalLayoutGroup>();
+            headerLayout.spacing = 10f;
+            headerLayout.childControlWidth = true;
+            headerLayout.childControlHeight = true;
+            headerLayout.childForceExpandWidth = false;
+            headerLayout.childForceExpandHeight = true;
+
+            var titleBox = CreateContainer(header, "ChapterInlineLocationTitleBox");
+            SetLayout(titleBox, -1f, 62f, 1f, 0f);
+            var titleLayout = titleBox.gameObject.AddComponent<VerticalLayoutGroup>();
+            titleLayout.spacing = 0f;
+            titleLayout.childControlWidth = true;
+            titleLayout.childControlHeight = false;
+
+            var titleText = AddCompactText(titleBox, title, 30, FontStyle.Bold, AccentColor, TextAnchor.MiddleLeft);
+            SetLayout(titleText.rectTransform, -1f, 34f, 1f, 0f);
+            titleText.horizontalOverflow = HorizontalWrapMode.Overflow;
+            titleText.verticalOverflow = VerticalWrapMode.Truncate;
+            AddTextOutline(titleText);
+
+            var subtitleText = AddCompactText(titleBox, subtitle, 20, FontStyle.Bold, MutedTextColor, TextAnchor.MiddleLeft);
+            SetLayout(subtitleText.rectTransform, -1f, 24f, 1f, 0f);
+            subtitleText.horizontalOverflow = HorizontalWrapMode.Overflow;
+            subtitleText.verticalOverflow = VerticalWrapMode.Truncate;
+            AddTextOutline(subtitleText);
+
+            CreateCompactTextButton(header, "X", 62f, 58f, CardColor, delegate
+            {
+                activeChapterLocationNode = null;
+                activeChapterLocationNpcOptions = false;
+                RefreshAutoTowerUi();
+            });
+
+            scene = CreatePanel(panel, "ChapterInlineLocationScene", sceneColor);
+            SetLayout(scene, -1f, 214f, 1f, 0f);
+            ApplyBattleCardShape(scene, sceneColor);
+            scene.GetComponent<Image>().raycastTarget = false;
+
+            var sceneWash = CreatePanel(scene, "SceneWash", new Color(0.94f, 0.72f, 0.38f, 0.10f));
+            Stretch(sceneWash);
+            sceneWash.GetComponent<Image>().raycastTarget = false;
+
+            var body = AddCompactText(scene, desc, 25, FontStyle.Bold, TextColor, TextAnchor.LowerLeft);
+            body.rectTransform.anchorMin = new Vector2(0.045f, 0.08f);
+            body.rectTransform.anchorMax = new Vector2(0.955f, 0.42f);
+            body.rectTransform.offsetMin = Vector2.zero;
+            body.rectTransform.offsetMax = Vector2.zero;
+            body.horizontalOverflow = HorizontalWrapMode.Wrap;
+            body.verticalOverflow = VerticalWrapMode.Truncate;
+            body.lineSpacing = 1.25f;
+            AddTextOutline(body);
+
+            actions = CreatePanel(panel, "ChapterInlineLocationActions", new Color(0.07f, 0.048f, 0.026f, 0.74f));
             SetLayout(actions, -1f, 0f, 1f, 1f);
             ApplyBattleCardShape(actions, new Color(0.07f, 0.048f, 0.026f, 0.74f));
             var actionLayout = actions.gameObject.AddComponent<VerticalLayoutGroup>();
