@@ -14,7 +14,7 @@ namespace SuperTower.Runtime.UI
             characters.Sort(CompareRolePanelCharacters);
 
             var selected = ResolveSelectedRoleCharacter(characters);
-            var splitRoot = CreatePanel(parent, "RoleSplitRoot", PanelColor);
+            var splitRoot = CreatePanel(parent, "RoleSplitRoot", RoleNotebookBoardColor());
             SetLayout(splitRoot, -1f, -1f, 1f, 1f);
 
             var detailModule = CreateContainer(splitRoot, "RoleDetailModule");
@@ -35,7 +35,7 @@ namespace SuperTower.Runtime.UI
 
         private void BuildRoleBagModule(RectTransform parent, List<CharacterInstance> characters, CharacterInstance selected)
         {
-            var panel = CreatePanel(parent, "RoleBagPanel", PanelColor);
+            var panel = CreatePanel(parent, "RoleBagPanel", RoleNotebookBoardColor());
             Stretch(panel);
             var layout = panel.gameObject.AddComponent<VerticalLayoutGroup>();
             layout.padding = new RectOffset(4, 4, 4, 4);

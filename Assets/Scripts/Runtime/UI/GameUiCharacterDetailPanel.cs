@@ -56,27 +56,27 @@ namespace SuperTower.Runtime.UI
 
         private static Color RoleDetailStoragePanelColor()
         {
-            return new Color(0.46f, 0.34f, 0.18f, 0.56f);
+            return new Color(0.145f, 0.125f, 0.106f, 0.92f);
         }
 
         private static Color RoleDetailSectionTitleColor()
         {
-            return new Color(0.60f, 0.43f, 0.19f, 0.74f);
+            return new Color(0.220f, 0.184f, 0.153f, 0.96f);
         }
 
         private static Color RoleDetailStorageCellColor()
         {
-            return new Color(0.42f, 0.31f, 0.17f, 0.78f);
+            return new Color(0.245f, 0.204f, 0.168f, 0.98f);
         }
 
         private static Color RoleDetailSelectedCellColor()
         {
-            return new Color(0.68f, 0.49f, 0.22f, 0.92f);
+            return new Color(0.635f, 0.285f, 0.212f, 0.98f);
         }
 
         private static Color RoleDetailLockedCellColor()
         {
-            return new Color(0.34f, 0.29f, 0.20f, 0.62f);
+            return new Color(0.190f, 0.158f, 0.130f, 0.76f);
         }
 
         private void SelectRoleCharacter(CharacterInstance character)
@@ -189,12 +189,12 @@ namespace SuperTower.Runtime.UI
         private void BuildCharacterBaseNotebookDecorations(RectTransform parent, BattleDisplayUnit unit)
         {
             var element = ElementIconColor(unit.Element);
-            var wash = CreatePanel(parent, "CharacterNotebookWash", new Color(element.r, element.g, element.b, 0.10f));
+            var wash = CreatePanel(parent, "CharacterNotebookWash", new Color(element.r, element.g, element.b, 0.07f));
             Stretch(wash);
             SetOffset(wash, 12f, 12f, -12f, -12f);
             wash.GetComponent<Image>().raycastTarget = false;
 
-            var tape = CreatePanel(parent, "CharacterNotebookTape", new Color(0.86f, 0.62f, 0.28f, 0.46f));
+            var tape = CreatePanel(parent, "CharacterNotebookTape", new Color(0.560f, 0.247f, 0.184f, 0.34f));
             tape.anchorMin = new Vector2(0.10f, 1f);
             tape.anchorMax = new Vector2(0.38f, 1f);
             tape.pivot = new Vector2(0.5f, 1f);
@@ -202,7 +202,7 @@ namespace SuperTower.Runtime.UI
             tape.offsetMax = new Vector2(0f, -8f);
             tape.GetComponent<Image>().raycastTarget = false;
 
-            var sideTab = CreatePanel(parent, "CharacterNotebookSideTab", new Color(element.r, element.g, element.b, 0.38f));
+            var sideTab = CreatePanel(parent, "CharacterNotebookSideTab", new Color(element.r, element.g, element.b, 0.30f));
             sideTab.anchorMin = new Vector2(0f, 0.60f);
             sideTab.anchorMax = new Vector2(0f, 0.82f);
             sideTab.pivot = new Vector2(0f, 0.5f);
@@ -1682,7 +1682,7 @@ namespace SuperTower.Runtime.UI
 
         private void AddCharacterSkillGroupFrame(RectTransform parent, string name)
         {
-            var frame = CreatePanel(parent, name, new Color(0.17f, 0.105f, 0.055f, 0.60f));
+            var frame = CreatePanel(parent, name, new Color(0.114f, 0.102f, 0.090f, 0.72f));
             var image = frame.GetComponent<Image>();
             image.sprite = GetBattleCardShapeSprite();
             image.type = Image.Type.Sliced;
@@ -1696,7 +1696,7 @@ namespace SuperTower.Runtime.UI
             barImage.sprite = GetPixelButtonBodySprite();
             barImage.type = Image.Type.Sliced;
             barImage.raycastTarget = false;
-            var accent = CreatePanel(bar, "CharacterSkillSectionAccent", AccentColor);
+            var accent = CreatePanel(bar, "CharacterSkillSectionAccent", new Color(0.635f, 0.285f, 0.212f, 0.94f));
             accent.anchorMin = new Vector2(1f, 0.08f);
             accent.anchorMax = new Vector2(1f, 0.92f);
             accent.pivot = new Vector2(1f, 0.5f);
@@ -1776,7 +1776,7 @@ namespace SuperTower.Runtime.UI
                 return;
             }
 
-            var glow = CreatePanel(parent, "DetailCellSelectedGlow", new Color(1f, 0.78f, 0.20f, 0.26f));
+            var glow = CreatePanel(parent, "DetailCellSelectedGlow", new Color(0.720f, 0.338f, 0.245f, 0.55f));
             glow.anchorMin = new Vector2(0.12f, 0f);
             glow.anchorMax = new Vector2(0.88f, 0f);
             glow.pivot = new Vector2(0.5f, 0f);
@@ -1816,27 +1816,27 @@ namespace SuperTower.Runtime.UI
         {
             if (selected)
             {
-                return new Color(0.82f, 0.62f, 0.28f, 0.26f);
+                return new Color(0.720f, 0.338f, 0.245f, 0.30f);
             }
 
             return string.IsNullOrWhiteSpace(skillId)
-                ? new Color(0.28f, 0.225f, 0.150f, 0.22f)
-                : new Color(0.64f, 0.48f, 0.245f, 0.18f);
+                ? new Color(0.140f, 0.120f, 0.100f, 0.26f)
+                : new Color(0.580f, 0.455f, 0.285f, 0.16f);
         }
 
         private static Color ResolveInscriptionSlotInsetColor(string slotType, bool selected, bool levelReady, bool activated)
         {
             if (!levelReady)
             {
-                return new Color(0.27f, 0.23f, 0.16f, 0.20f);
+                return new Color(0.120f, 0.105f, 0.090f, 0.24f);
             }
 
             var color = ResolveInscriptionSlotTypeColor(slotType);
-            var alpha = selected ? 0.22f : activated ? 0.16f : 0.10f;
+            var alpha = selected ? 0.24f : activated ? 0.14f : 0.09f;
             return new Color(
-                0.52f + color.r * 0.12f,
-                0.39f + color.g * 0.10f,
-                0.20f + color.b * 0.08f,
+                0.240f + color.r * 0.10f,
+                0.195f + color.g * 0.08f,
+                0.155f + color.b * 0.06f,
                 alpha);
         }
 
@@ -2080,7 +2080,7 @@ namespace SuperTower.Runtime.UI
             var icon = AddDetailGridCellIcon(parent, ResolveInscriptionSlotPartIconKey(slotType), 0f);
             if (icon != null)
             {
-                icon.color = new Color(0f, 0f, 0f, 0.72f);
+                icon.color = new Color(0.720f, 0.650f, 0.520f, 0.55f);
             }
         }
 
@@ -2136,22 +2136,22 @@ namespace SuperTower.Runtime.UI
                 return RoleDetailLockedCellColor();
             }
 
-            var alpha = activated ? 0.18f : 0.12f;
+            var alpha = activated ? 0.12f : 0.08f;
             return new Color(
-                0.42f + color.r * alpha,
-                0.31f + color.g * alpha,
-                0.17f + color.b * alpha,
-                0.82f);
+                0.245f + color.r * alpha,
+                0.204f + color.g * alpha,
+                0.168f + color.b * alpha,
+                0.96f);
         }
 
         private static Color ResolveSelectedInscriptionSlotBackgroundColor(string slotType)
         {
             var color = ResolveInscriptionSlotTypeColor(slotType);
             return new Color(
-                0.60f + color.r * 0.11f,
-                0.42f + color.g * 0.09f,
-                0.20f + color.b * 0.07f,
-                0.94f);
+                0.560f + color.r * 0.06f,
+                0.247f + color.g * 0.05f,
+                0.184f + color.b * 0.04f,
+                0.98f);
         }
 
         private void ApplyInscriptionSlotTypeFrame(RectTransform slot, string slotType, bool selected, bool levelReady)
@@ -2164,7 +2164,7 @@ namespace SuperTower.Runtime.UI
             frame.offsetMax = new Vector2(-10f, -3f);
             var image = frame.GetComponent<Image>();
             var typeColor = ResolveInscriptionSlotTypeColor(slotType);
-            image.color = selected ? new Color(1f, 0.78f, 0.24f, 0.70f) : new Color(typeColor.r, typeColor.g, typeColor.b, levelReady ? 0.44f : 0.20f);
+            image.color = selected ? new Color(0.720f, 0.338f, 0.245f, 0.76f) : new Color(typeColor.r, typeColor.g, typeColor.b, levelReady ? 0.38f : 0.18f);
             image.raycastTarget = false;
         }
 

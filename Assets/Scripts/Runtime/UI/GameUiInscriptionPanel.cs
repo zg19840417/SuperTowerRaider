@@ -1136,7 +1136,7 @@ namespace SuperTower.Runtime.UI
             parent.localScale = Vector3.one * 1.02f;
             parent.anchoredPosition += new Vector2(0f, 4f);
 
-            var wash = CreatePanel(parent, "SelectionCardWash", new Color(1f, 0.82f, 0.30f, 0.10f));
+            var wash = CreatePanel(parent, "SelectionCardWash", new Color(0.720f, 0.338f, 0.245f, 0.16f));
             Stretch(wash);
             wash.offsetMin = new Vector2(3f, 3f);
             wash.offsetMax = new Vector2(-3f, -3f);
@@ -1144,7 +1144,7 @@ namespace SuperTower.Runtime.UI
             var washLayout = wash.gameObject.AddComponent<LayoutElement>();
             washLayout.ignoreLayout = true;
 
-            var bottomLight = CreatePanel(parent, "SelectionBottomLight", new Color(1f, 0.78f, 0.22f, 0.58f));
+            var bottomLight = CreatePanel(parent, "SelectionBottomLight", new Color(0.720f, 0.338f, 0.245f, 0.68f));
             bottomLight.anchorMin = new Vector2(0f, 0f);
             bottomLight.anchorMax = new Vector2(1f, 0f);
             bottomLight.pivot = new Vector2(0.5f, 0f);
@@ -1154,7 +1154,7 @@ namespace SuperTower.Runtime.UI
             var lightLayout = bottomLight.gameObject.AddComponent<LayoutElement>();
             lightLayout.ignoreLayout = true;
 
-            var topSpark = CreatePanel(parent, "SelectionTopPixelLight", new Color(1f, 0.92f, 0.58f, 0.48f));
+            var topSpark = CreatePanel(parent, "SelectionTopPixelLight", new Color(0.835f, 0.604f, 0.208f, 0.42f));
             topSpark.anchorMin = new Vector2(0.18f, 1f);
             topSpark.anchorMax = new Vector2(0.82f, 1f);
             topSpark.pivot = new Vector2(0.5f, 1f);
@@ -1252,7 +1252,7 @@ namespace SuperTower.Runtime.UI
             shadowImage.type = Image.Type.Sliced;
             shadowImage.raycastTarget = false;
 
-            var paperEdge = CreatePanel(parent, "RosterNotebookPaperEdge", new Color(0.70f, 0.49f, 0.24f, selected ? 0.58f : 0.38f));
+            var paperEdge = CreatePanel(parent, "RosterNotebookPaperEdge", new Color(0.460f, 0.380f, 0.290f, selected ? 0.72f : 0.48f));
             Stretch(paperEdge);
             SetOffset(paperEdge, -1f, -1f, 1f, 1f);
             var paperEdgeImage = paperEdge.GetComponent<Image>();
@@ -1285,7 +1285,7 @@ namespace SuperTower.Runtime.UI
                 "RosterUpperGlow",
                 new Vector2(0.5f, 0.82f),
                 new Vector2(164f, 72f),
-                new Color(1f, 0.92f, 0.70f, selected ? (isRoster ? 0.16f : 0.18f) : (isRoster ? 0.08f : 0.10f)));
+                new Color(0.835f, 0.604f, 0.208f, selected ? (isRoster ? 0.10f : 0.18f) : (isRoster ? 0.05f : 0.10f)));
             BuildCharacterRosterSoftEllipse(
                 parent,
                 "RosterLowerShadow",
@@ -1305,8 +1305,8 @@ namespace SuperTower.Runtime.UI
 
             var namePlateColor = profile == CharacterCardProfile.Roster
                 ? selected
-                    ? new Color(0.39f, 0.24f, 0.085f, 0.92f)
-                    : new Color(0.23f, 0.145f, 0.070f, 0.80f)
+                    ? new Color(0.420f, 0.160f, 0.110f, 0.94f)
+                    : new Color(0.120f, 0.100f, 0.080f, 0.88f)
                 : selected
                     ? new Color(0.18f, 0.11f, 0.035f, 0.92f)
                     : new Color(0.055f, 0.038f, 0.026f, 0.82f);
@@ -1451,7 +1451,7 @@ namespace SuperTower.Runtime.UI
 
             var baseColor = RoleNotebookPaperColor(unit);
             return selected
-                ? Color.Lerp(baseColor, new Color(0.95f, 0.70f, 0.28f, 1f), 0.16f)
+                ? Color.Lerp(baseColor, new Color(0.635f, 0.285f, 0.212f, 1f), 0.20f)
                 : baseColor;
         }
 
