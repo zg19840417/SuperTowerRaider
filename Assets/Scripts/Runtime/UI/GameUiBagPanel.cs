@@ -8,18 +8,16 @@ namespace SuperTower.Runtime.UI
         private const int BagGridVisibleSlotMinimum = 72;
         private const float BagTabBarHeight = 112f;
         private const float BagTabButtonHeight = 100f;
-        private const float BagGridSlotSize = 146f;
-        private const float BagItemIconSize = 78f;
-        private const int BagGridVisibleRows = 8;
+        private const float BagGridSlotSize = 160f;
+        private const float BagItemIconSize = 86f;
+        private const int BagGridVisibleRows = 7;
         private const float BagPanelPaddingHorizontal = 16f;
-        private const float BagGridPaddingHorizontal = 14f;
-        private const float BagGridPaddingVertical = 14f;
-        private const float BagGridSlotSpacing = 8f;
+        private const float BagGridPaddingHorizontal = 6f;
+        private const float BagGridPaddingVertical = 8f;
+        private const float BagGridSlotSpacing = 6f;
         private static readonly Color BagBoardColor = new Color(0.720f, 0.525f, 0.270f, 0.96f);
-        private static readonly Color BagGridColor = new Color(0.820f, 0.650f, 0.360f, 0.64f);
         private static readonly Color BagSlotColor = new Color(0.690f, 0.475f, 0.205f, 0.96f);
         private static readonly Color BagSlotEmptyColor = new Color(0.615f, 0.455f, 0.245f, 0.78f);
-        private static readonly Color BagSlotInsetColor = new Color(0.245f, 0.155f, 0.060f, 0.26f);
         private static readonly Color BagTabsColor = new Color(0.585f, 0.390f, 0.165f, 0.90f);
 
         private void BuildBagPanel(RectTransform parent)
@@ -161,9 +159,7 @@ namespace SuperTower.Runtime.UI
             Stretch(scrollRect);
             SetLayout(scrollRect, -1f, -1f, 1f, 1f);
             var scrollImage = scroll.GetComponent<Image>();
-            scrollImage.color = BagGridColor;
-            scrollImage.sprite = GetBattleCardShapeSprite();
-            scrollImage.type = Image.Type.Sliced;
+            scrollImage.color = TransparentColor;
             scrollImage.raycastTarget = false;
 
             var viewport = CreatePanel(scrollRect, "Viewport", Color.white);
@@ -224,13 +220,6 @@ namespace SuperTower.Runtime.UI
             image.sprite = GetBattleCardShapeSprite();
             image.type = Image.Type.Sliced;
             image.raycastTarget = hasItem;
-
-            var inset = CreatePanel(slot, "BagSlotInset", hasItem ? BagSlotInsetColor : new Color(0.095f, 0.066f, 0.036f, 0.18f));
-            inset.anchorMin = new Vector2(0.08f, 0.08f);
-            inset.anchorMax = new Vector2(0.92f, 0.92f);
-            inset.offsetMin = Vector2.zero;
-            inset.offsetMax = Vector2.zero;
-            inset.GetComponent<Image>().raycastTarget = false;
 
             if (hasItem)
             {
