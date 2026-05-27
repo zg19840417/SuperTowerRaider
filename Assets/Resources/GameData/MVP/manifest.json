@@ -2,7 +2,7 @@
   {
     "sheet": "LanguageText",
     "file": "language_text.json",
-    "rows": 14556
+    "rows": 14568
   },
   {
     "sheet": "GlobalConfig",
@@ -87,7 +87,7 @@
   {
     "sheet": "ChapterTask",
     "file": "chapter_task.json",
-    "rows": 3
+    "rows": 8
   },
   {
     "sheet": "ChapterMapNode",

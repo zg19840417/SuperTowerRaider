@@ -33,6 +33,7 @@ namespace SuperTower.Runtime.Smoke
             RunCase(result, "New account first three tower stages", TestNewAccountFirstThreeTowerStages);
             RunCase(result, "Manual tower battle flow advances to boss", TestManualTowerBattleFlowAdvancesToBoss);
             RunCase(result, "Chapter wild battle flow advances to boss", TestChapterWildBattleFlowAdvancesToBoss);
+            RunCase(result, "Chapter one main quest chain", TestChapterOneMainQuestChain);
             RunCase(result, "Chapter wild level and count ramp", TestChapterWildLevelAndCountRamp);
             RunCase(result, "Repeat cleared tower stage reaches boss", TestRepeatClearedTowerStageReachesBoss);
             RunCase(result, "Stage five third progress resolves boss", TestStageFiveThirdProgressResolvesBoss);
@@ -404,6 +405,80 @@ namespace SuperTower.Runtime.Smoke
                 Require(Math.Abs(enemy.HpStatMultiplier - ResolveExpectedChapterWildFullEquipmentEquivalent(late.Setup.EncounterLevel, true)) <= 0.001f, "第6个章节野外点生命系数应锚定第一章橙装满装期望");
                 Require(Math.Abs(enemy.AtkStatMultiplier - ResolveExpectedChapterWildFullEquipmentEquivalent(late.Setup.EncounterLevel, false)) <= 0.001f, "第6个章节野外点攻击系数应锚定第一章橙装满装期望");
             }
+        }
+
+        private void TestChapterOneMainQuestChain()
+        {
+            var runtime = CreateRuntime();
+            runtime.StartNewGame();
+
+            RequireSingleActiveChapterTask(runtime, "task_forest_report");
+            runtime.VisitChapterNode("node_forest_village");
+            RequireSingleActiveChapterTask(runtime, "task_forest_hellhound");
+
+            var wildTasks = new[]
+            {
+                ("wild_forest_hellhound_weapon", "task_forest_warbear"),
+                ("wild_forest_warbear_chest", "task_forest_howl"),
+                ("wild_forest_howl_pants", "task_forest_imp"),
+                ("wild_forest_imp_shoes", "task_forest_vagabond"),
+                ("wild_forest_vagabond_hands", "task_forest_pixie"),
+                ("wild_forest_pixie_accessory", "task_forest_tower_trace"),
+            };
+
+            foreach (var step in wildTasks)
+            {
+                var result = runtime.CompleteChapterWildNode(step.Item1);
+                Require(result != null && result.Success, "第一章主线野外目标应可完成：" + step.Item1);
+                RequireSingleActiveChapterTask(runtime, step.Item2);
+            }
+
+            runtime.VisitChapterNode("node_forest_mine");
+            RequireNoActiveChapterTask(runtime);
+            RequireCompletedChapterTask(runtime, "task_forest_tower_trace");
+        }
+
+        private void RequireSingleActiveChapterTask(GameRuntimeFacade runtime, string taskId)
+        {
+            var overview = runtime.GetCurrentChapterOverview();
+            var activeCount = 0;
+            var found = false;
+            foreach (var task in overview.Tasks)
+            {
+                if (task == null || task.Status != SuperTower.Runtime.Chapters.ChapterService.StatusActive)
+                {
+                    continue;
+                }
+
+                activeCount++;
+                found = task.Record != null && task.Record.TaskId == taskId;
+            }
+
+            Require(activeCount == 1 && found, "当前应只有一个进行中的章节主线任务：" + taskId);
+        }
+
+        private void RequireNoActiveChapterTask(GameRuntimeFacade runtime)
+        {
+            var overview = runtime.GetCurrentChapterOverview();
+            foreach (var task in overview.Tasks)
+            {
+                Require(task == null || task.Status != SuperTower.Runtime.Chapters.ChapterService.StatusActive, "第一章主线结束后不应继续存在进行中任务");
+            }
+        }
+
+        private void RequireCompletedChapterTask(GameRuntimeFacade runtime, string taskId)
+        {
+            var overview = runtime.GetCurrentChapterOverview();
+            foreach (var task in overview.Tasks)
+            {
+                if (task?.Record != null && task.Record.TaskId == taskId)
+                {
+                    Require(task.Status == SuperTower.Runtime.Chapters.ChapterService.StatusCompleted, "章节任务应已完成：" + taskId);
+                    return;
+                }
+            }
+
+            Require(false, "章节任务应存在：" + taskId);
         }
 
         private float ResolveExpectedChapterWildFullEquipmentEquivalent(int level, bool hp)

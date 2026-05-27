@@ -57400,6 +57400,21 @@
     "EnUS": "Unavailable."
   },
   {
+    "Id": "TXT_UI_CHAPTER_WORLD_MAP",
+    "ZhCN": "世界地图",
+    "EnUS": "World"
+  },
+  {
+    "Id": "TXT_UI_CHAPTER_SWITCHED",
+    "ZhCN": "已抵达：{0}",
+    "EnUS": "Arrived: {0}"
+  },
+  {
+    "Id": "TXT_UI_CHAPTER_DUNGEON_PLACEHOLDER",
+    "ZhCN": "副本探索暂未开放。",
+    "EnUS": "Dungeon exploration is not open yet."
+  },
+  {
     "Id": "TXT_CHAPTER_FOREST_01_NAME",
     "ZhCN": "边境森林",
     "EnUS": "Frontier Forest"
@@ -57506,8 +57521,68 @@
   },
   {
     "Id": "TXT_TASK_FOREST_HELLHOUND_DESC",
-    "ZhCN": "在恶犬荒野击败首领，先给队伍补齐基础武器。",
-    "EnUS": "Defeat the boss in the Hound Wastes and secure basic weapons."
+    "ZhCN": "在恶犬荒野击败首领，夺回被地狱犬拖走的武器。",
+    "EnUS": "Defeat the boss in the Hound Wastes and reclaim weapons dragged away by hellhounds."
+  },
+  {
+    "Id": "TXT_TASK_FOREST_WARBEAR_TITLE",
+    "ZhCN": "追查野熊抓痕",
+    "EnUS": "Track the Warbear Scars"
+  },
+  {
+    "Id": "TXT_TASK_FOREST_WARBEAR_DESC",
+    "ZhCN": "在野熊树林击败首领，确认战熊为何被塔力激怒。",
+    "EnUS": "Defeat the boss in Warbear Woods and learn why tower residue enraged the warbears."
+  },
+  {
+    "Id": "TXT_TASK_FOREST_HOWL_TITLE",
+    "ZhCN": "雾泉河岸的低语",
+    "EnUS": "Whispers on the Mist Bank"
+  },
+  {
+    "Id": "TXT_TASK_FOREST_HOWL_DESC",
+    "ZhCN": "在雾泉河岸击败首领，寻找水雾中残留的旧王都记号。",
+    "EnUS": "Defeat the boss on the Mist Spring Bank and find old-capital marks in the fog."
+  },
+  {
+    "Id": "TXT_TASK_FOREST_IMP_TITLE",
+    "ZhCN": "疾风草径的火星",
+    "EnUS": "Sparks on Windgrass Trail"
+  },
+  {
+    "Id": "TXT_TASK_FOREST_IMP_DESC",
+    "ZhCN": "在疾风草径击败首领，阻止小恶魔继续破坏路标。",
+    "EnUS": "Defeat the boss on Windgrass Trail and stop imps from ruining the trail signs."
+  },
+  {
+    "Id": "TXT_TASK_FOREST_VAGABOND_TITLE",
+    "ZhCN": "旧猎人营地",
+    "EnUS": "The Old Hunter Camp"
+  },
+  {
+    "Id": "TXT_TASK_FOREST_VAGABOND_DESC",
+    "ZhCN": "在旧猎人营地击败首领，找回猎人留下的手部装备和记录。",
+    "EnUS": "Defeat the boss at the Old Hunter Camp and recover gloves and hunter records."
+  },
+  {
+    "Id": "TXT_TASK_FOREST_PIXIE_TITLE",
+    "ZhCN": "林间圣泉的封印",
+    "EnUS": "Seal at the Grove Spring"
+  },
+  {
+    "Id": "TXT_TASK_FOREST_PIXIE_DESC",
+    "ZhCN": "在林间圣泉击败首领，确认泉眼旁的封印已经失效。",
+    "EnUS": "Defeat the boss at Grove Spring and confirm the seal by the spring has failed."
+  },
+  {
+    "Id": "TXT_TASK_FOREST_TOWER_TRACE_TITLE",
+    "ZhCN": "起始之塔的痕迹",
+    "EnUS": "Traces of the First Tower"
+  },
+  {
+    "Id": "TXT_TASK_FOREST_TOWER_TRACE_DESC",
+    "ZhCN": "前往废弃矿洞外的塔门，查看残碑、失效封印和被抹去的记录。",
+    "EnUS": "Go to the tower gate outside the mine and inspect the broken stele, failed seal, and erased records."
   },
   {
     "Id": "TXT_TASK_FOREST_MINE_TITLE",
@@ -72763,20 +72838,5 @@
     "Id": "TXT_UI_CODEX",
     "ZhCN": "图鉴",
     "EnUS": "Codex"
-  },
-  {
-    "Id": "TXT_UI_CHAPTER_WORLD_MAP",
-    "ZhCN": "世界地图",
-    "EnUS": "World"
-  },
-  {
-    "Id": "TXT_UI_CHAPTER_SWITCHED",
-    "ZhCN": "已抵达：{0}",
-    "EnUS": "Arrived: {0}"
-  },
-  {
-    "Id": "TXT_UI_CHAPTER_DUNGEON_PLACEHOLDER",
-    "ZhCN": "副本探索暂未开放。",
-    "EnUS": "Dungeon exploration is not open yet."
   }
 ]
