@@ -795,7 +795,8 @@ namespace SuperTower.Runtime.UI
 
         private void AddIcon(string key, string resourceName)
         {
-            var texture = Resources.Load<Texture2D>("UI/Pixel/" + resourceName);
+            var texture = Resources.Load<Texture2D>("UI/FormalPixel/" + resourceName)
+                ?? Resources.Load<Texture2D>("UI/Pixel/" + resourceName);
             if (texture == null)
             {
                 return;
@@ -816,7 +817,8 @@ namespace SuperTower.Runtime.UI
                 return cached;
             }
 
-            var texture = Resources.Load<Texture2D>("UI/PixelTown/" + resourceName)
+            var texture = Resources.Load<Texture2D>("UI/FormalPixel/" + resourceName)
+                ?? Resources.Load<Texture2D>("UI/PixelTown/" + resourceName)
                 ?? Resources.Load<Texture2D>("UI/Pixel/" + resourceName);
             if (texture == null)
             {

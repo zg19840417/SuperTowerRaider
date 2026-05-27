@@ -28,6 +28,31 @@ namespace SuperTower.Runtime.UI
             return panel;
         }
 
+        private void ApplyUiSkin(RectTransform rect, string resourceName, Vector4 border, Color tint)
+        {
+            if (rect == null)
+            {
+                return;
+            }
+
+            var image = rect.GetComponent<Image>();
+            if (image == null)
+            {
+                return;
+            }
+
+            var sprite = LoadUiSkinSprite(resourceName, border);
+            if (sprite == null)
+            {
+                ApplyBattleCardShape(rect, tint);
+                return;
+            }
+
+            image.sprite = sprite;
+            image.type = Image.Type.Sliced;
+            image.color = Color.white;
+        }
+
         private RectTransform CreateUiDivider(RectTransform parent, string name, float preferredHeight = 2f)
         {
             var divider = CreatePanel(parent, name, new Color(0.545f, 0.398f, 0.212f, 0.36f));
@@ -83,7 +108,7 @@ namespace SuperTower.Runtime.UI
             var rect = buttonObject.GetComponent<RectTransform>();
             SetLayout(rect, width, height, width < 0f ? 1f : 0f, 0f);
             var image = AddImage(buttonObject, color);
-            ApplyBattleCardShape(rect, color);
+            ApplyUiSkin(rect, ResolveUiComponentButtonSkinName(kind), new Vector4(34f, 34f, 28f, 28f), color);
             AddUiButtonFrame(rect, kind);
 
             var button = buttonObject.GetComponent<Button>();
@@ -129,7 +154,7 @@ namespace SuperTower.Runtime.UI
             var buttonRect = buttonObject.GetComponent<RectTransform>();
             SetLayout(buttonRect, -1f, 52f, 1f, 0f);
             var image = AddImage(buttonObject, bodyColor);
-            ApplyBattleCardShape(buttonRect, bodyColor);
+            ApplyUiSkin(buttonRect, ResolveUiComponentButtonSkinName(kind), new Vector4(34f, 34f, 28f, 28f), bodyColor);
             AddUiButtonFrame(buttonRect, kind);
 
             var button = buttonObject.GetComponent<Button>();
@@ -190,6 +215,7 @@ namespace SuperTower.Runtime.UI
         private RectTransform CreateUiStorageSlot(RectTransform parent, string name, Color bodyColor, bool interactable, Color? accent = null)
         {
             var slot = CreateUiSurfacePanel(parent, name, bodyColor, interactable);
+            ApplyUiSkin(slot, "ui_slot_item", new Vector4(24f, 24f, 24f, 24f), bodyColor);
             AddUiStorageSlotFrame(slot, interactable ? 0.76f : 0.52f);
             if (accent.HasValue)
             {
@@ -212,7 +238,9 @@ namespace SuperTower.Runtime.UI
 
         private RectTransform CreateUiModalPanel(RectTransform parent, string name)
         {
-            return CreateUiSurfacePanel(parent, name, PanelColor);
+            var panel = CreateUiSurfacePanel(parent, name, PanelColor);
+            ApplyUiSkin(panel, "ui_panel_modal", new Vector4(40f, 40f, 40f, 40f), PanelColor);
+            return panel;
         }
 
         private RectTransform CreateUiListItem(RectTransform parent, string name, Color color, bool interactable = false)
@@ -341,6 +369,25 @@ namespace SuperTower.Runtime.UI
             }
 
             return UiComponentButtonKind.Secondary;
+        }
+
+        private static string ResolveUiComponentButtonSkinName(UiComponentButtonKind kind)
+        {
+            switch (kind)
+            {
+                case UiComponentButtonKind.Primary:
+                case UiComponentButtonKind.ResourceAction:
+                    return "ui_button_primary";
+                case UiComponentButtonKind.Selected:
+                    return "ui_tab_active";
+                case UiComponentButtonKind.Danger:
+                    return "ui_button_danger";
+                case UiComponentButtonKind.Disabled:
+                    return "ui_button_disabled";
+                case UiComponentButtonKind.Secondary:
+                default:
+                    return "ui_button_secondary";
+            }
         }
 
         private static Color ResolveUiComponentButtonTextColor(UiComponentButtonKind kind)
