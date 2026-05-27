@@ -28,6 +28,7 @@ namespace SuperTower.Runtime.UI
             BuildTeamPresetTabs(formationSection);
             var board = CreatePanel(formationSection, "FormationBattlefield", new Color(0.114f, 0.102f, 0.090f, 0.98f));
             SetLayout(board, -1f, -1f, 1f, 1f);
+            ApplyBattleCardShape(board, new Color(0.114f, 0.102f, 0.090f, 0.98f));
             BuildTeamBattlefieldBoard(board);
 
             var standbySection = CreateTeamSection(splitRoot, "StandbySection");
@@ -35,7 +36,7 @@ namespace SuperTower.Runtime.UI
             standbySection.anchorMax = new Vector2(1f, 0.5f);
             standbySection.offsetMin = Vector2.zero;
             standbySection.offsetMax = new Vector2(0f, -1f);
-            AddPlainSectionHeader(standbySection, "待选角色");
+            AddTeamStandbyHeader(standbySection);
             var standbyCharacters = new List<CharacterInstance>();
             foreach (var character in runtime.State.Characters)
             {
@@ -173,13 +174,37 @@ namespace SuperTower.Runtime.UI
             var section = CreatePanel(parent, name, TransparentColor);
             Stretch(section);
             var layout = section.gameObject.AddComponent<VerticalLayoutGroup>();
-            layout.padding = new RectOffset(0, 0, 0, 0);
+            layout.padding = new RectOffset(6, 6, 6, 6);
             layout.spacing = 6f;
             layout.childControlWidth = true;
             layout.childControlHeight = true;
             layout.childForceExpandWidth = true;
             layout.childForceExpandHeight = false;
             return section;
+        }
+
+        private void AddTeamStandbyHeader(RectTransform parent)
+        {
+            var header = CreatePanel(parent, "TeamStandbyHeader", new Color(0.145f, 0.125f, 0.106f, 0.74f));
+            SetLayout(header, -1f, TeamSectionHeaderHeight, 1f, 0f);
+            var image = header.GetComponent<Image>();
+            image.sprite = GetPixelButtonBodySprite();
+            image.type = Image.Type.Sliced;
+            image.raycastTarget = false;
+
+            var accent = CreatePanel(header, "TeamStandbyHeaderAccent", new Color(0.560f, 0.247f, 0.184f, 0.84f));
+            accent.anchorMin = new Vector2(0f, 0.14f);
+            accent.anchorMax = new Vector2(0f, 0.86f);
+            accent.pivot = new Vector2(0f, 0.5f);
+            accent.offsetMin = new Vector2(8f, 0f);
+            accent.offsetMax = new Vector2(12f, 0f);
+            accent.GetComponent<Image>().raycastTarget = false;
+
+            var label = AddCompactText(header, "待选角色", 22, FontStyle.Bold, TextColor, TextAnchor.MiddleLeft);
+            Stretch(label.rectTransform);
+            SetOffset(label.rectTransform, 22f, 0f, -12f, 0f);
+            label.raycastTarget = false;
+            AddTextOutline(label);
         }
 
         private void BuildCharacterSlot(RectTransform parent, string row, int column, CharacterInstance character)
@@ -303,6 +328,7 @@ namespace SuperTower.Runtime.UI
 
         private void BuildTeamBattlefieldBackdrop(RectTransform parent)
         {
+            BuildTeamBattlefieldFrame(parent);
             var backRowAnchor = PlaneBattleUnitAnchor(BattleSide.Player, RuntimeGameRules.RowBack, 2);
             var frontRowAnchor = PlaneBattleUnitAnchor(BattleSide.Player, RuntimeGameRules.RowFront, 2);
             BuildTeamBattlefieldBand(parent, "BackRowBand", backRowAnchor.x, new Color(0.145f, 0.125f, 0.106f, 0.58f));
@@ -316,6 +342,31 @@ namespace SuperTower.Runtime.UI
                 lane.offsetMax = Vector2.zero;
                 lane.GetComponent<Image>().raycastTarget = false;
             }
+        }
+
+        private void BuildTeamBattlefieldFrame(RectTransform parent)
+        {
+            var frame = CreatePanel(parent, "TeamBattlefieldIronFrame", new Color(0.025f, 0.020f, 0.014f, 0.26f));
+            Stretch(frame);
+            SetOffset(frame, 8f, 8f, -8f, -8f);
+            var image = frame.GetComponent<Image>();
+            image.sprite = GetBattleCardBorderSprite();
+            image.type = Image.Type.Sliced;
+            image.raycastTarget = false;
+
+            var topRule = CreatePanel(parent, "TeamBattlefieldTopRule", new Color(0.460f, 0.380f, 0.290f, 0.38f));
+            topRule.anchorMin = new Vector2(0.08f, 0.88f);
+            topRule.anchorMax = new Vector2(0.92f, 0.88f);
+            topRule.offsetMin = new Vector2(0f, 0f);
+            topRule.offsetMax = new Vector2(0f, 3f);
+            topRule.GetComponent<Image>().raycastTarget = false;
+
+            var bottomRule = CreatePanel(parent, "TeamBattlefieldBottomRule", new Color(0.460f, 0.380f, 0.290f, 0.24f));
+            bottomRule.anchorMin = new Vector2(0.08f, 0.05f);
+            bottomRule.anchorMax = new Vector2(0.92f, 0.05f);
+            bottomRule.offsetMin = new Vector2(0f, 0f);
+            bottomRule.offsetMax = new Vector2(0f, 2f);
+            bottomRule.GetComponent<Image>().raycastTarget = false;
         }
 
         private void BuildTeamBattlefieldBand(RectTransform parent, string name, float anchorX, Color color)
@@ -404,13 +455,36 @@ namespace SuperTower.Runtime.UI
 
         private void BuildTeamEmptyFormationHint(RectTransform parent, string row, int column)
         {
-            var hint = CreatePanel(parent, "FormationEmptyHint", new Color(0.025f, 0.020f, 0.014f, 0.28f));
-            hint.anchorMin = new Vector2(0.18f, 0.22f);
-            hint.anchorMax = new Vector2(0.82f, 0.58f);
+            var hint = CreatePanel(parent, "FormationEmptyHint", new Color(0.145f, 0.125f, 0.106f, 0.78f));
+            hint.anchorMin = new Vector2(0.18f, 0.20f);
+            hint.anchorMax = new Vector2(0.82f, 0.62f);
             hint.offsetMin = Vector2.zero;
             hint.offsetMax = Vector2.zero;
             AddTeamSlotDropTarget(hint, row, column);
-            var text = AddText(hint, "拖入", 22, FontStyle.Bold, MutedTextColor, TextAnchor.MiddleCenter);
+            var image = hint.GetComponent<Image>();
+            image.sprite = GetBattleCardShapeSprite();
+            image.type = Image.Type.Sliced;
+            image.raycastTarget = true;
+
+            var plus = CreatePanel(hint, "FormationEmptyPlus", new Color(0.720f, 0.650f, 0.520f, 0.42f));
+            plus.anchorMin = new Vector2(0.50f, 0.50f);
+            plus.anchorMax = new Vector2(0.50f, 0.50f);
+            plus.pivot = new Vector2(0.5f, 0.5f);
+            plus.sizeDelta = new Vector2(26f, 4f);
+            plus.anchoredPosition = new Vector2(0f, 8f);
+            plus.GetComponent<Image>().raycastTarget = false;
+
+            var plusVertical = CreatePanel(hint, "FormationEmptyPlusVertical", new Color(0.720f, 0.650f, 0.520f, 0.42f));
+            plusVertical.anchorMin = new Vector2(0.50f, 0.50f);
+            plusVertical.anchorMax = new Vector2(0.50f, 0.50f);
+            plusVertical.pivot = new Vector2(0.5f, 0.5f);
+            plusVertical.sizeDelta = new Vector2(4f, 26f);
+            plusVertical.anchoredPosition = new Vector2(0f, 8f);
+            plusVertical.GetComponent<Image>().raycastTarget = false;
+
+            var text = AddText(hint, "拖入", 18, FontStyle.Bold, MutedTextColor, TextAnchor.LowerCenter);
+            Stretch(text.rectTransform);
+            SetOffset(text.rectTransform, 0f, 2f, 0f, -2f);
             text.raycastTarget = false;
         }
 
