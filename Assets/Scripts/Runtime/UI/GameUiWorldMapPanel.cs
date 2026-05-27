@@ -1082,20 +1082,18 @@ namespace SuperTower.Runtime.UI
                     SaveGameSilently();
                     RefreshStatus();
                     yield return ShowBattleHudNotice(Tr("TXT_UI_BATTLE_WIN"), null, 1.8f);
+                    yield return new WaitForSeconds(GetScaledTowerWaitSeconds(0.45f));
                     ResetChapterWildBattleRoundState();
                     activeBattle = null;
                     completedSubStages = 0;
                     activeChapterWildSubStageIndex = 1;
-                    RefreshAutoTowerUi();
-                    yield return new WaitForSeconds(GetScaledTowerWaitSeconds(0.45f));
                     continue;
                 }
 
                 yield return ShowBattleHudNotice(Tr("TXT_UI_BATTLE_WIN"), null, 1.0f);
+                yield return new WaitForSeconds(GetScaledTowerWaitSeconds(0.35f));
                 ResetChapterWildBattleRoundState();
                 activeBattle = null;
-                RefreshAutoTowerUi();
-                yield return new WaitForSeconds(GetScaledTowerWaitSeconds(0.35f));
             }
 
             ClearChapterWildBattleState(restartAfterDefeat);
