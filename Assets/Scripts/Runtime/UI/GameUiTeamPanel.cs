@@ -74,7 +74,13 @@ namespace SuperTower.Runtime.UI
             tabs.anchorMax = new Vector2(0f, 0.5f);
             tabs.pivot = new Vector2(0f, 0.5f);
             tabs.anchoredPosition = Vector2.zero;
-            tabs.sizeDelta = new Vector2(options.Count * 92f + Math.Max(0, options.Count - 1) * 6f + 16f, TeamPresetTabsHeight);
+            var tabsWidth = 16f + Math.Max(0, options.Count - 1) * 6f;
+            foreach (var option in options)
+            {
+                tabsWidth += CalculateTeamPresetTabWidth(option.Item2);
+            }
+
+            tabs.sizeDelta = new Vector2(tabsWidth, TeamPresetTabsHeight);
             var tabLayout = tabs.gameObject.AddComponent<HorizontalLayoutGroup>();
             tabLayout.spacing = 6f;
             tabLayout.padding = new RectOffset(8, 8, 5, 5);
@@ -96,12 +102,42 @@ namespace SuperTower.Runtime.UI
             {
                 var presetId = option.Item1;
                 var selected = selectedTeamPresetId == presetId;
-                CreateCompactTextButton(tabs, option.Item2, 92f, 46f, selected ? new Color(0.560f, 0.247f, 0.184f, 0.98f) : new Color(0.190f, 0.158f, 0.130f, 0.92f), delegate
+                var tabWidth = CalculateTeamPresetTabWidth(option.Item2);
+                var tab = CreateCompactTextButton(tabs, option.Item2, tabWidth, 46f, selected ? new Color(0.560f, 0.247f, 0.184f, 0.98f) : new Color(0.190f, 0.158f, 0.130f, 0.92f), delegate
                 {
                     selectedTeamPresetId = presetId;
                     RefreshAll();
                 });
+                SetFixedLayout(tab.GetComponent<RectTransform>(), tabWidth, 46f);
+                FitTeamPresetTabText(tab);
             }
+        }
+
+        private static float CalculateTeamPresetTabWidth(string label)
+        {
+            var length = string.IsNullOrEmpty(label) ? 0 : label.Length;
+            return Mathf.Clamp(70f + length * 20f, 110f, 220f);
+        }
+
+        private static void FitTeamPresetTabText(Button tab)
+        {
+            if (tab == null)
+            {
+                return;
+            }
+
+            var text = tab.GetComponentInChildren<Text>();
+            if (text == null)
+            {
+                return;
+            }
+
+            Stretch(text.rectTransform);
+            text.rectTransform.offsetMin = new Vector2(4f, 2f);
+            text.rectTransform.offsetMax = new Vector2(-4f, -2f);
+            text.resizeTextForBestFit = true;
+            text.resizeTextMinSize = 16;
+            text.resizeTextMaxSize = 20;
         }
 
         private List<Tuple<string, string>> GetTeamPresetOptions()

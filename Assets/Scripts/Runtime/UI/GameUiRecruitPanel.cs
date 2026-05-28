@@ -87,6 +87,7 @@ namespace SuperTower.Runtime.UI
             helpRect.anchorMin = new Vector2(0.90f, 0.48f);
             helpRect.anchorMax = new Vector2(0.90f, 0.48f);
             helpRect.pivot = new Vector2(0.5f, 0.5f);
+            helpRect.sizeDelta = new Vector2(54f, 54f);
             helpRect.anchoredPosition = Vector2.zero;
         }
 
@@ -253,7 +254,15 @@ namespace SuperTower.Runtime.UI
             pedestal.offsetMax = Vector2.zero;
             BuildCharacterRosterSoftEllipse(pedestal, "PedestalLight", new Vector2(0.5f, 0.60f), new Vector2(340f, 76f), new Color(0.835f, 0.604f, 0.208f, 0.22f));
             BuildRecruitPlateTrim(pedestal, "RecruitPedestalFrontTrim", 0.18f, 0.28f);
-            AddText(pedestal, "召唤法阵", 30, FontStyle.Bold, AccentColor, TextAnchor.MiddleCenter);
+            var title = AddText(pedestal, "召唤法阵", 30, FontStyle.Bold, AccentColor, TextAnchor.MiddleCenter);
+            title.rectTransform.anchorMin = new Vector2(0.30f, 0.34f);
+            title.rectTransform.anchorMax = new Vector2(0.70f, 0.78f);
+            title.rectTransform.offsetMin = Vector2.zero;
+            title.rectTransform.offsetMax = Vector2.zero;
+            title.resizeTextForBestFit = true;
+            title.resizeTextMinSize = 24;
+            title.resizeTextMaxSize = 30;
+            AddTextOutline(title);
         }
 
         private void BuildRecruitPlateTrim(RectTransform parent, string name, float y, float alpha)
@@ -280,7 +289,10 @@ namespace SuperTower.Runtime.UI
             layout.childForceExpandHeight = false;
 
             var guarantee = AddText(actions, "十连必出 1 张 SR+", 24, FontStyle.Bold, AccentColor, TextAnchor.MiddleCenter);
-            SetLayout(guarantee.rectTransform, -1f, 24f, 1f, 0f);
+            SetFixedHeightLayout(guarantee.rectTransform, 28f);
+            guarantee.resizeTextForBestFit = true;
+            guarantee.resizeTextMinSize = 18;
+            guarantee.resizeTextMaxSize = 24;
             AddTextOutline(guarantee);
 
             var buttons = CreateContainer(actions, "RecruitActionButtons");
