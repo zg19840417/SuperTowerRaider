@@ -57276,8 +57276,8 @@
   },
   {
     "Id": "TXT_UI_CHAPTER_PLAYER",
-    "ZhCN": "队伍",
-    "EnUS": "Party"
+    "ZhCN": "召唤师",
+    "EnUS": "Summoner"
   },
   {
     "Id": "TXT_UI_CHAPTER_TALK",
@@ -57583,6 +57583,66 @@
     "Id": "TXT_TASK_FOREST_TOWER_TRACE_DESC",
     "ZhCN": "前往废弃矿洞外的塔门，查看残碑、失效封印和被抹去的记录。",
     "EnUS": "Go to the tower gate outside the mine and inspect the broken stele, failed seal, and erased records."
+  },
+  {
+    "Id": "TXT_CHAPTER_DIALOG_TASK_FOREST_REPORT_01_SPEAKER",
+    "ZhCN": "村长",
+    "EnUS": "Elder"
+  },
+  {
+    "Id": "TXT_CHAPTER_DIALOG_TASK_FOREST_REPORT_01_LINE",
+    "ZhCN": "你们终于到了。昨晚开始，边境森林里的兽群像听见了同一个命令，全都往村口靠。",
+    "EnUS": "You finally made it. Since last night, every beast in the frontier forest has moved toward the village as if hearing one command."
+  },
+  {
+    "Id": "TXT_CHAPTER_DIALOG_TASK_FOREST_REPORT_02_SPEAKER",
+    "ZhCN": "召唤师",
+    "EnUS": "Summoner"
+  },
+  {
+    "Id": "TXT_CHAPTER_DIALOG_TASK_FOREST_REPORT_02_LINE",
+    "ZhCN": "只是兽群骚动吗？村口的路标也被烧焦了，看起来不像普通野兽。",
+    "EnUS": "Is it only a beast panic? The road signs by the gate are scorched. That does not look like ordinary beasts."
+  },
+  {
+    "Id": "TXT_CHAPTER_DIALOG_TASK_FOREST_REPORT_03_SPEAKER",
+    "ZhCN": "村长",
+    "EnUS": "Elder"
+  },
+  {
+    "Id": "TXT_CHAPTER_DIALOG_TASK_FOREST_REPORT_03_LINE",
+    "ZhCN": "先去恶犬荒野。地狱犬拖走了巡林人的武器，那里离村子最近，也最危险。",
+    "EnUS": "Start with the Hound Wastes. Hellhounds dragged away the rangers' weapons. It is closest to the village and the most urgent."
+  },
+  {
+    "Id": "TXT_CHAPTER_DIALOG_TASK_FOREST_REPORT_04_SPEAKER",
+    "ZhCN": "召唤师",
+    "EnUS": "Summoner"
+  },
+  {
+    "Id": "TXT_CHAPTER_DIALOG_TASK_FOREST_REPORT_04_LINE",
+    "ZhCN": "清理恶犬荒野后，我们再顺着痕迹往森林深处查。",
+    "EnUS": "After clearing the Hound Wastes, we will follow the trail deeper into the forest."
+  },
+  {
+    "Id": "TXT_CHAPTER_DIALOG_TASK_FOREST_REPORT_05_SPEAKER",
+    "ZhCN": "村长",
+    "EnUS": "Elder"
+  },
+  {
+    "Id": "TXT_CHAPTER_DIALOG_TASK_FOREST_REPORT_05_LINE",
+    "ZhCN": "还有一件事。老矿洞外的塔门最近又亮过一次，但村里的旧记录被人抹掉了。别急着靠近，先把六处异动查完。",
+    "EnUS": "One more thing. The tower gate outside the old mine lit up again, but the village records were erased. Do not rush there. Check all six disturbances first."
+  },
+  {
+    "Id": "TXT_CHAPTER_DIALOG_TASK_FOREST_REPORT_06_SPEAKER",
+    "ZhCN": "召唤师",
+    "EnUS": "Summoner"
+  },
+  {
+    "Id": "TXT_CHAPTER_DIALOG_TASK_FOREST_REPORT_06_LINE",
+    "ZhCN": "明白。我们先夺回武器，稳住边境村。",
+    "EnUS": "Understood. We reclaim the weapons first and secure the village."
   },
   {
     "Id": "TXT_TASK_FOREST_MINE_TITLE",

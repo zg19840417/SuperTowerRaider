@@ -1137,7 +1137,7 @@ namespace SuperTower.Runtime.UI
 
         private void BuildPlaneChapterStatusActors(RectTransform parent, ChapterMapNodeRecord node)
         {
-            BuildChapterDialogueStageAvatar(parent, "ChapterStatusPartyAvatar", Tr("TXT_UI_CHAPTER_PLAYER"), "team", AccentColor, new Vector2(0.24f, 0.34f), false);
+            BuildChapterDialogueStageAvatar(parent, "ChapterStatusPartyAvatar", Tr("TXT_UI_CHAPTER_PLAYER"), "summoner", AccentColor, new Vector2(0.24f, 0.34f), false);
 
             if (node != null && node.NodeType == "Village")
             {
@@ -1393,7 +1393,7 @@ namespace SuperTower.Runtime.UI
         private void BuildPlaneChapterDialogueActors(RectTransform parent, ChapterDialoguePresentation presentation)
         {
             var progress = Mathf.Clamp01(presentation.EnterProgress);
-            BuildChapterDialogueStageAvatar(parent, "PartyStageAvatar", Tr("TXT_UI_CHAPTER_PLAYER"), "team", AccentColor, new Vector2(Mathf.Lerp(0.14f, 0.24f, progress), 0.33f), false);
+            BuildChapterDialogueStageAvatar(parent, "PartyStageAvatar", Tr("TXT_UI_CHAPTER_PLAYER"), "summoner", AccentColor, new Vector2(Mathf.Lerp(0.14f, 0.24f, progress), 0.33f), false);
             BuildChapterDialogueStageAvatar(parent, "ElderStageAvatar", Tr("TXT_UI_CHAPTER_ELDER"), "team", new Color(0.76f, 0.54f, 0.24f, 1f), new Vector2(Mathf.Lerp(1.12f, 0.74f, progress), 0.36f), true);
         }
 
@@ -1422,10 +1422,22 @@ namespace SuperTower.Runtime.UI
             image.sprite = CreateCircleBorderSprite(64, 5);
             image.type = Image.Type.Simple;
             image.raycastTarget = false;
-            var icon = AddIconImage(avatar, iconKey, 54f);
-            if (icon != null && faceLeft)
+            if (iconKey == "summoner")
             {
-                icon.rectTransform.localScale = new Vector3(-1f, 1f, 1f);
+                BuildSummonerStagePortrait(avatar, faceLeft);
+            }
+            else
+            {
+                var icon = AddIconImage(avatar, iconKey, 54f);
+                if (icon != null && faceLeft)
+                {
+                    icon.rectTransform.localScale = new Vector3(-1f, 1f, 1f);
+                }
+            }
+
+            if (iconKey == "summoner")
+            {
+                BuildSummonerStagePartyBadge(root);
             }
 
             var text = AddOverlayText(root, label, 24, FontStyle.Bold, TextColor, TextAnchor.MiddleCenter);
@@ -1436,18 +1448,66 @@ namespace SuperTower.Runtime.UI
             AddTextOutline(text);
         }
 
-        private void BuildPlaneChapterDialogueBubbles(RectTransform parent, ChapterDialoguePresentation presentation)
+        private void BuildSummonerStagePortrait(RectTransform parent, bool faceLeft)
         {
-            var elderLine = runtime.Language.Get(presentation.Node.DescTextId);
-            var partyLine = presentation.Task?.Record == null
-                ? runtime.Language.Get(presentation.Node.NameTextId)
-                : runtime.Language.Get(presentation.Task.Record.DescTextId);
+            var hood = CreatePanel(parent, "SummonerHood", new Color(0.20f, 0.10f, 0.055f, 1f));
+            hood.anchorMin = new Vector2(0.22f, 0.48f);
+            hood.anchorMax = new Vector2(0.78f, 0.84f);
+            hood.offsetMin = Vector2.zero;
+            hood.offsetMax = Vector2.zero;
+            hood.GetComponent<Image>().raycastTarget = false;
 
-            BuildPlaneChapterDialogueBubble(parent, Tr("TXT_UI_CHAPTER_ELDER"), elderLine, new Vector2(0.06f, 0.55f), new Vector2(0.70f, 0.78f), TextAnchor.UpperLeft);
-            BuildPlaneChapterDialogueBubble(parent, Tr("TXT_UI_CHAPTER_PLAYER"), partyLine, new Vector2(0.30f, 0.21f), new Vector2(0.94f, 0.44f), TextAnchor.UpperRight);
+            var face = CreatePanel(parent, "SummonerFace", new Color(0.88f, 0.70f, 0.46f, 1f));
+            face.anchorMin = new Vector2(0.30f, 0.24f);
+            face.anchorMax = new Vector2(0.70f, 0.60f);
+            face.offsetMin = Vector2.zero;
+            face.offsetMax = Vector2.zero;
+            face.GetComponent<Image>().raycastTarget = false;
+
+            var book = CreatePanel(parent, "SummonerContract", new Color(0.95f, 0.76f, 0.34f, 1f));
+            book.anchorMin = faceLeft ? new Vector2(0.62f, 0.22f) : new Vector2(0.12f, 0.22f);
+            book.anchorMax = faceLeft ? new Vector2(0.82f, 0.44f) : new Vector2(0.32f, 0.44f);
+            book.offsetMin = Vector2.zero;
+            book.offsetMax = Vector2.zero;
+            book.GetComponent<Image>().raycastTarget = false;
         }
 
-        private void BuildPlaneChapterDialogueBubble(RectTransform parent, string speakerName, string line, Vector2 min, Vector2 max, TextAnchor alignment)
+        private void BuildSummonerStagePartyBadge(RectTransform parent)
+        {
+            var badge = CreatePanel(parent, "SummonerPartyBadge", new Color(0.045f, 0.028f, 0.016f, 0.94f));
+            badge.anchorMin = new Vector2(0.58f, 0.14f);
+            badge.anchorMax = new Vector2(1.00f, 0.30f);
+            badge.offsetMin = Vector2.zero;
+            badge.offsetMax = Vector2.zero;
+            AddUiStorageSlotFrame(badge, 0.32f);
+            badge.GetComponent<Image>().raycastTarget = false;
+
+            var count = ResolveDeployedPartyCount();
+            for (var index = 0; index < 5; index++)
+            {
+                var dot = CreatePanel(badge, "SummonerPartyDot" + index, index < count ? AccentColor : new Color(0.26f, 0.18f, 0.10f, 1f));
+                dot.anchorMin = new Vector2(0.08f + index * 0.18f, 0.22f);
+                dot.anchorMax = new Vector2(0.20f + index * 0.18f, 0.78f);
+                dot.offsetMin = Vector2.zero;
+                dot.offsetMax = Vector2.zero;
+                dot.GetComponent<Image>().raycastTarget = false;
+            }
+        }
+
+        private void BuildPlaneChapterDialogueBubbles(RectTransform parent, ChapterDialoguePresentation presentation)
+        {
+            var line = ResolveCurrentChapterDialogueLine(presentation);
+            var text = line.Line ?? string.Empty;
+            var visibleChars = Mathf.Clamp(presentation.TypewriterVisibleChars, 0, text.Length);
+            var visibleText = text.Substring(0, visibleChars);
+            var isParty = line.Speaker == Tr("TXT_UI_CHAPTER_PLAYER");
+            var min = isParty ? new Vector2(0.30f, 0.20f) : new Vector2(0.06f, 0.50f);
+            var max = isParty ? new Vector2(0.94f, 0.48f) : new Vector2(0.76f, 0.78f);
+
+            BuildPlaneChapterDialogueBubble(parent, line.Speaker, visibleText, min, max);
+        }
+
+        private void BuildPlaneChapterDialogueBubble(RectTransform parent, string speakerName, string line, Vector2 min, Vector2 max)
         {
             var bubble = CreatePanel(parent, "ChapterStageDialogueBubble", new Color(0.035f, 0.024f, 0.014f, 0.88f));
             bubble.anchorMin = min;
@@ -1456,14 +1516,14 @@ namespace SuperTower.Runtime.UI
             bubble.offsetMax = Vector2.zero;
             ApplyBattleCardShape(bubble, new Color(0.035f, 0.024f, 0.014f, 0.88f));
 
-            var name = AddOverlayText(bubble, speakerName, 25, FontStyle.Bold, AccentColor, alignment);
+            var name = AddOverlayText(bubble, speakerName, 25, FontStyle.Bold, AccentColor, TextAnchor.UpperLeft);
             name.rectTransform.anchorMin = new Vector2(0.05f, 0.62f);
             name.rectTransform.anchorMax = new Vector2(0.95f, 0.92f);
             name.rectTransform.offsetMin = Vector2.zero;
             name.rectTransform.offsetMax = Vector2.zero;
             AddTextOutline(name);
 
-            var body = AddOverlayText(bubble, line, 23, FontStyle.Bold, TextColor, alignment);
+            var body = AddOverlayText(bubble, line, 23, FontStyle.Bold, TextColor, TextAnchor.UpperLeft);
             body.rectTransform.anchorMin = new Vector2(0.05f, 0.10f);
             body.rectTransform.anchorMax = new Vector2(0.95f, 0.58f);
             body.rectTransform.offsetMin = Vector2.zero;
@@ -1494,7 +1554,7 @@ namespace SuperTower.Runtime.UI
 
             CreateCompactTextButton(actions, Tr("TXT_UI_CHAPTER_DIALOG_CONTINUE"), -1f, 58f, AccentColor, delegate
             {
-                FinishChapterDialoguePresentation(true);
+                AdvanceChapterDialoguePresentation(true);
             });
         }
 

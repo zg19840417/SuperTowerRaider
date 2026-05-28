@@ -1,5 +1,6 @@
 using System;
 using System.Collections;
+using System.Collections.Generic;
 using SuperTower.Runtime.Battle;
 using SuperTower.Runtime.Data;
 using SuperTower.Runtime.Chapters;
@@ -17,6 +18,7 @@ namespace SuperTower.Runtime.UI
         private Coroutine chapterWildBattleCoroutine;
         private ChapterDialoguePresentation chapterDialoguePresentation;
         private Coroutine chapterDialoguePresentationCoroutine;
+        private Coroutine chapterDialogueTypewriterCoroutine;
         private ChapterWildNodeRecord activeChapterWildBattleNode;
         private int activeChapterWildSubStageIndex;
         private int activeChapterWildSubStageCount;
@@ -237,17 +239,9 @@ namespace SuperTower.Runtime.UI
             marker.anchorMax = marker.anchorMin;
             marker.pivot = new Vector2(0.5f, 0.5f);
             marker.anchoredPosition = new Vector2(0f, -60f);
-            marker.sizeDelta = new Vector2(70f, 70f);
-            var image = marker.GetComponent<Image>();
-            image.sprite = CreateCircleBorderSprite(64, 5);
-            image.type = Image.Type.Simple;
-            image.raycastTarget = false;
-
-            var face = AddIconImage(marker, "team", 50f);
-            if (face != null)
-            {
-                face.raycastTarget = false;
-            }
+            marker.sizeDelta = new Vector2(92f, 82f);
+            marker.GetComponent<Image>().raycastTarget = false;
+            BuildSummonerPartyMarkerContent(marker, "WorldOverviewSummoner", ResolveDeployedPartyCount());
         }
 
         private void BuildChapterWorldMapTaskPanel(RectTransform parent, ChapterOverview overview)
@@ -889,6 +883,8 @@ namespace SuperTower.Runtime.UI
                 chapterDialoguePresentationCoroutine = null;
             }
 
+            StopChapterDialogueTypewriter();
+
             chapterDialoguePresentation = new ChapterDialoguePresentation
             {
                 Node = node,
@@ -896,6 +892,9 @@ namespace SuperTower.Runtime.UI
                 ProgressTask = progressTask,
                 EnterProgress = 0f,
                 DialogueVisible = false,
+                DialogueLineIndex = 0,
+                TypewriterVisibleChars = 0,
+                TypewriterCharProgress = 0f,
             };
 
             activePanel = MainPanel.Tower;
@@ -925,9 +924,45 @@ namespace SuperTower.Runtime.UI
                 chapterDialoguePresentation.EnterProgress = 1f;
                 chapterDialoguePresentation.DialogueVisible = true;
                 RefreshAutoTowerUi();
+                StartChapterDialogueTypewriter();
             }
 
             chapterDialoguePresentationCoroutine = null;
+        }
+
+        private void AdvanceChapterDialoguePresentation(bool continueTask)
+        {
+            var presentation = chapterDialoguePresentation;
+            if (presentation == null)
+            {
+                return;
+            }
+
+            if (continueTask && presentation.DialogueVisible)
+            {
+                var line = ResolveCurrentChapterDialogueLine(presentation);
+                if (!presentation.TypewriterComplete)
+                {
+                    presentation.TypewriterVisibleChars = line.Line.Length;
+                    presentation.TypewriterComplete = true;
+                    StopChapterDialogueTypewriter();
+                    RefreshAutoTowerUi();
+                    return;
+                }
+
+                if (presentation.DialogueLineIndex < ResolveChapterDialogueLines(presentation).Count - 1)
+                {
+                    presentation.DialogueLineIndex++;
+                    presentation.TypewriterVisibleChars = 0;
+                    presentation.TypewriterCharProgress = 0f;
+                    presentation.TypewriterComplete = false;
+                    RefreshAutoTowerUi();
+                    StartChapterDialogueTypewriter();
+                    return;
+                }
+            }
+
+            FinishChapterDialoguePresentation(continueTask);
         }
 
         private void FinishChapterDialoguePresentation(bool continueTask)
@@ -939,6 +974,7 @@ namespace SuperTower.Runtime.UI
                 chapterDialoguePresentationCoroutine = null;
             }
 
+            StopChapterDialogueTypewriter();
             chapterDialoguePresentation = null;
             if (continueTask && presentation != null && presentation.ProgressTask && presentation.Task?.Record != null)
             {
@@ -976,6 +1012,106 @@ namespace SuperTower.Runtime.UI
             }
         }
 
+        private void StartChapterDialogueTypewriter()
+        {
+            StopChapterDialogueTypewriter();
+            if (chapterDialoguePresentation == null || !chapterDialoguePresentation.DialogueVisible)
+            {
+                return;
+            }
+
+            chapterDialogueTypewriterCoroutine = StartCoroutine(AnimateChapterDialogueTypewriter());
+        }
+
+        private IEnumerator AnimateChapterDialogueTypewriter()
+        {
+            const float charsPerSecond = 24f;
+            while (chapterDialoguePresentation != null)
+            {
+                var line = ResolveCurrentChapterDialogueLine(chapterDialoguePresentation).Line ?? string.Empty;
+                var targetLength = line.Length;
+                if (chapterDialoguePresentation.TypewriterVisibleChars >= targetLength)
+                {
+                    chapterDialoguePresentation.TypewriterVisibleChars = targetLength;
+                    chapterDialoguePresentation.TypewriterComplete = true;
+                    RefreshAutoTowerUi();
+                    break;
+                }
+
+                chapterDialoguePresentation.TypewriterCharProgress = Mathf.Min(
+                    targetLength,
+                    chapterDialoguePresentation.TypewriterCharProgress + charsPerSecond * Time.deltaTime);
+                chapterDialoguePresentation.TypewriterVisibleChars = Mathf.Min(
+                    targetLength,
+                    Mathf.FloorToInt(chapterDialoguePresentation.TypewriterCharProgress));
+                chapterDialoguePresentation.TypewriterComplete = chapterDialoguePresentation.TypewriterVisibleChars >= targetLength;
+                RefreshAutoTowerUi();
+                yield return null;
+            }
+
+            chapterDialogueTypewriterCoroutine = null;
+        }
+
+        private void StopChapterDialogueTypewriter()
+        {
+            if (chapterDialogueTypewriterCoroutine != null)
+            {
+                StopCoroutine(chapterDialogueTypewriterCoroutine);
+                chapterDialogueTypewriterCoroutine = null;
+            }
+        }
+
+        private List<ChapterDialogueLine> ResolveChapterDialogueLines(ChapterDialoguePresentation presentation)
+        {
+            var lines = new List<ChapterDialogueLine>();
+            var baseKey = ResolveChapterDialogueBaseKey(presentation);
+            if (!string.IsNullOrWhiteSpace(baseKey))
+            {
+                for (var index = 1; index <= 20; index++)
+                {
+                    var prefix = baseKey + "_" + index.ToString("00");
+                    var speakerId = prefix + "_SPEAKER";
+                    var lineId = prefix + "_LINE";
+                    if (!runtime.Store.LanguageTextById.ContainsKey(speakerId) || !runtime.Store.LanguageTextById.ContainsKey(lineId))
+                    {
+                        break;
+                    }
+
+                    lines.Add(new ChapterDialogueLine(runtime.Language.Get(speakerId), runtime.Language.Get(lineId)));
+                }
+            }
+
+            if (lines.Count == 0)
+            {
+                lines.Add(new ChapterDialogueLine(Tr("TXT_UI_CHAPTER_ELDER"), runtime.Language.Get(presentation.Node.DescTextId)));
+                if (presentation.Task?.Record != null)
+                {
+                    lines.Add(new ChapterDialogueLine(Tr("TXT_UI_CHAPTER_PLAYER"), runtime.Language.Get(presentation.Task.Record.DescTextId)));
+                }
+            }
+
+            return lines;
+        }
+
+        private ChapterDialogueLine ResolveCurrentChapterDialogueLine(ChapterDialoguePresentation presentation)
+        {
+            var lines = ResolveChapterDialogueLines(presentation);
+            var index = Mathf.Clamp(presentation.DialogueLineIndex, 0, lines.Count - 1);
+            return lines[index];
+        }
+
+        private static string ResolveChapterDialogueBaseKey(ChapterDialoguePresentation presentation)
+        {
+            var taskId = presentation?.Task?.Record?.TaskId;
+            if (!string.IsNullOrWhiteSpace(taskId))
+            {
+                return "TXT_CHAPTER_DIALOG_" + taskId.ToUpperInvariant();
+            }
+
+            var nodeId = presentation?.Node?.NodeId;
+            return string.IsNullOrWhiteSpace(nodeId) ? string.Empty : "TXT_CHAPTER_DIALOG_" + nodeId.ToUpperInvariant();
+        }
+
         private void StartChapterWildBattle(ChapterWildNodeRecord wildNode)
         {
             if (wildNode == null || chapterWildBattleCoroutine != null || battlePlaying || activeBattle != null)
@@ -995,6 +1131,22 @@ namespace SuperTower.Runtime.UI
             public bool ProgressTask;
             public float EnterProgress;
             public bool DialogueVisible;
+            public int DialogueLineIndex;
+            public int TypewriterVisibleChars;
+            public float TypewriterCharProgress;
+            public bool TypewriterComplete;
+        }
+
+        private readonly struct ChapterDialogueLine
+        {
+            public readonly string Speaker;
+            public readonly string Line;
+
+            public ChapterDialogueLine(string speaker, string line)
+            {
+                Speaker = speaker;
+                Line = line;
+            }
         }
 
         private IEnumerator ChapterWildBattleDriver(ChapterWildNodeRecord wildNode)
@@ -1545,17 +1697,9 @@ namespace SuperTower.Runtime.UI
             marker.anchorMax = marker.anchorMin;
             marker.pivot = new Vector2(0.5f, 0.5f);
             marker.anchoredPosition = new Vector2(0f, -56f);
-            marker.sizeDelta = new Vector2(70f, 70f);
-            var image = marker.GetComponent<Image>();
-            image.sprite = CreateCircleBorderSprite(64, 5);
-            image.type = Image.Type.Simple;
-            image.raycastTarget = false;
-
-            var face = AddIconImage(marker, "team", 50f);
-            if (face != null)
-            {
-                face.raycastTarget = false;
-            }
+            marker.sizeDelta = new Vector2(92f, 82f);
+            marker.GetComponent<Image>().raycastTarget = false;
+            BuildSummonerPartyMarkerContent(marker, "ChapterSummoner", ResolveDeployedPartyCount());
 
             var glow = CreatePanel(marker, "PartyMarkerGlow", new Color(1f, 0.74f, 0.26f, 0.32f));
             glow.anchorMin = new Vector2(0.17f, -0.05f);
@@ -1563,6 +1707,71 @@ namespace SuperTower.Runtime.UI
             glow.offsetMin = Vector2.zero;
             glow.offsetMax = Vector2.zero;
             glow.GetComponent<Image>().raycastTarget = false;
+        }
+
+        private void BuildSummonerPartyMarkerContent(RectTransform parent, string prefix, int memberCount)
+        {
+            var portrait = CreatePanel(parent, prefix + "Portrait", AccentColor);
+            portrait.anchorMin = new Vector2(0.15f, 0.12f);
+            portrait.anchorMax = new Vector2(0.77f, 0.82f);
+            portrait.offsetMin = Vector2.zero;
+            portrait.offsetMax = Vector2.zero;
+            var portraitImage = portrait.GetComponent<Image>();
+            portraitImage.sprite = CreateCircleBorderSprite(64, 5);
+            portraitImage.type = Image.Type.Simple;
+            portraitImage.raycastTarget = false;
+
+            var hood = CreatePanel(portrait, prefix + "Hood", new Color(0.20f, 0.10f, 0.055f, 1f));
+            hood.anchorMin = new Vector2(0.24f, 0.48f);
+            hood.anchorMax = new Vector2(0.76f, 0.82f);
+            hood.offsetMin = Vector2.zero;
+            hood.offsetMax = Vector2.zero;
+            hood.GetComponent<Image>().raycastTarget = false;
+
+            var face = CreatePanel(portrait, prefix + "Face", new Color(0.88f, 0.70f, 0.46f, 1f));
+            face.anchorMin = new Vector2(0.30f, 0.24f);
+            face.anchorMax = new Vector2(0.70f, 0.60f);
+            face.offsetMin = Vector2.zero;
+            face.offsetMax = Vector2.zero;
+            face.GetComponent<Image>().raycastTarget = false;
+
+            var badge = CreatePanel(parent, prefix + "PartyBadge", new Color(0.045f, 0.028f, 0.016f, 0.94f));
+            badge.anchorMin = new Vector2(0.58f, 0.05f);
+            badge.anchorMax = new Vector2(0.98f, 0.34f);
+            badge.offsetMin = Vector2.zero;
+            badge.offsetMax = Vector2.zero;
+            AddUiStorageSlotFrame(badge, 0.36f);
+            badge.GetComponent<Image>().raycastTarget = false;
+
+            var count = Mathf.Clamp(memberCount, 1, 5);
+            for (var index = 0; index < 5; index++)
+            {
+                var dot = CreatePanel(badge, prefix + "PartyDot" + index, index < count ? AccentColor : new Color(0.26f, 0.18f, 0.10f, 1f));
+                dot.anchorMin = new Vector2(0.08f + index * 0.18f, 0.26f);
+                dot.anchorMax = new Vector2(0.20f + index * 0.18f, 0.74f);
+                dot.offsetMin = Vector2.zero;
+                dot.offsetMax = Vector2.zero;
+                dot.GetComponent<Image>().raycastTarget = false;
+            }
+        }
+
+        private int ResolveDeployedPartyCount()
+        {
+            if (runtime?.State?.Characters == null)
+            {
+                return 1;
+            }
+
+            var count = 0;
+            foreach (var character in runtime.State.Characters)
+            {
+                if (character != null && character.TeamSlot > 0)
+                {
+                    count++;
+                }
+            }
+
+            return Mathf.Clamp(count, 1, 5);
         }
 
         private ChapterMapNodeRecord ResolveChapterPartyNode(ChapterOverview overview)
