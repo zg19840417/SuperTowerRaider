@@ -13,6 +13,8 @@ namespace SuperTower.Runtime.UI
     public sealed partial class GameUiRoot
     {
         private Sprite autoTowerWorldMapSprite;
+        private Sprite chapterWorldOverviewMapSprite;
+        private Sprite chapterForestMapSprite;
         private Sprite autoTowerWorldMapFogSprite;
         private string chapterTaskModalStatus;
         private Coroutine chapterWildBattleCoroutine;
@@ -2093,17 +2095,47 @@ namespace SuperTower.Runtime.UI
             var image = bg.GetComponent<Image>();
             image.raycastTarget = false;
 
-            var sprite = LoadAutoTowerWorldMapSprite();
+            var sprite = LoadWorldMapModuleBackgroundSprite();
             if (sprite != null)
             {
-                image.sprite = sprite;
-                image.type = Image.Type.Simple;
-                image.preserveAspect = false;
-                image.color = Color.white;
+                ApplyWorldMapBackgroundImage(image, sprite);
                 return;
             }
 
             AddAutoTowerWorldMapFallbackRegions(bg);
+        }
+
+        private Sprite LoadWorldMapModuleBackgroundSprite()
+        {
+            if (HasChapterWorldMap())
+            {
+                if (chapterWorldMapShowingOverview)
+                {
+                    return LoadChapterWorldOverviewMapSprite();
+                }
+
+                var overview = runtime.GetCurrentChapterOverview();
+                var chapterSprite = LoadChapterMapSprite(overview?.Chapter);
+                if (chapterSprite != null)
+                {
+                    return chapterSprite;
+                }
+            }
+
+            return LoadAutoTowerWorldMapSprite();
+        }
+
+        private static void ApplyWorldMapBackgroundImage(Image image, Sprite sprite)
+        {
+            if (image == null || sprite == null)
+            {
+                return;
+            }
+
+            image.sprite = sprite;
+            image.type = Image.Type.Simple;
+            image.preserveAspect = false;
+            image.color = Color.white;
         }
 
         private void AddAutoTowerWorldMapFallbackRegions(RectTransform parent)
@@ -2130,6 +2162,55 @@ namespace SuperTower.Runtime.UI
 
             autoTowerWorldMapSprite = Sprite.Create(texture, new Rect(0, 0, texture.width, texture.height), new Vector2(0.5f, 0.5f), 100f);
             return autoTowerWorldMapSprite;
+        }
+
+        private Sprite LoadChapterWorldOverviewMapSprite()
+        {
+            if (chapterWorldOverviewMapSprite != null)
+            {
+                return chapterWorldOverviewMapSprite;
+            }
+
+            var texture = Resources.Load<Texture2D>("UI/WorldMap/chapter_world_map_story");
+            if (texture == null)
+            {
+                return null;
+            }
+
+            chapterWorldOverviewMapSprite = Sprite.Create(texture, new Rect(0, 0, texture.width, texture.height), new Vector2(0.5f, 0.5f), 100f);
+            return chapterWorldOverviewMapSprite;
+        }
+
+        private Sprite LoadChapterMapSprite(ChapterDefinitionRecord chapter)
+        {
+            if (chapter == null)
+            {
+                return null;
+            }
+
+            if (chapter.ChapterId == "chapter_forest_01")
+            {
+                return LoadChapterForestMapSprite();
+            }
+
+            return null;
+        }
+
+        private Sprite LoadChapterForestMapSprite()
+        {
+            if (chapterForestMapSprite != null)
+            {
+                return chapterForestMapSprite;
+            }
+
+            var texture = Resources.Load<Texture2D>("UI/WorldMap/chapter_forest_01_map_story");
+            if (texture == null)
+            {
+                return null;
+            }
+
+            chapterForestMapSprite = Sprite.Create(texture, new Rect(0, 0, texture.width, texture.height), new Vector2(0.5f, 0.5f), 100f);
+            return chapterForestMapSprite;
         }
 
         private float GetAutoTowerWorldMapAspectRatio()
