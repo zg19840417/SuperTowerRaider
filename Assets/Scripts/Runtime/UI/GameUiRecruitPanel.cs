@@ -9,6 +9,8 @@ namespace SuperTower.Runtime.UI
 {
     public sealed partial class GameUiRoot
     {
+        private Sprite recruitStageBackgroundSprite;
+
         private void BuildRecruitPanel(RectTransform parent)
         {
             var wishName = GetRecruitWishCharacterName();
@@ -29,30 +31,37 @@ namespace SuperTower.Runtime.UI
 
         private void BuildRecruitStageBackdrop(RectTransform parent)
         {
-            var sky = CreatePanel(parent, "RecruitHallSky", new Color(0.082f, 0.071f, 0.060f, 1f));
-            Stretch(sky);
-            SetRecruitGraphicRaycastTarget(sky, false);
-
-            for (var i = 0; i < 4; i++)
+            var backgroundSprite = LoadRecruitStageBackgroundSprite();
+            if (backgroundSprite == null)
             {
-                var x = 0.16f + i * 0.21f;
-                var pillar = CreatePanel(parent, "RecruitWindow" + i, new Color(0.245f, 0.204f, 0.168f, 0.18f));
-                SetRecruitGraphicRaycastTarget(pillar, false);
-                pillar.anchorMin = new Vector2(x, 0.34f);
-                pillar.anchorMax = new Vector2(x + 0.045f, 0.90f);
-                pillar.offsetMin = Vector2.zero;
-                pillar.offsetMax = Vector2.zero;
-                var light = CreatePanel(pillar, "WindowLight", new Color(0.835f, 0.604f, 0.208f, 0.055f));
-                Stretch(light);
-                SetOffset(light, 7f, 10f, -7f, -10f);
-                SetRecruitGraphicRaycastTarget(light, false);
+                return;
             }
 
-            BuildCharacterRosterSoftEllipse(parent, "RecruitUpperAura", new Vector2(0.5f, 0.61f), new Vector2(720f, 320f), new Color(0.720f, 0.338f, 0.245f, 0.08f));
-            BuildCharacterRosterSoftEllipse(parent, "RecruitFloorAura", new Vector2(0.5f, 0.29f), new Vector2(680f, 170f), new Color(0.835f, 0.604f, 0.208f, 0.13f));
-            BuildCharacterRosterSoftEllipse(parent, "RecruitPortalGlow", new Vector2(0.5f, 0.43f), new Vector2(380f, 310f), new Color(0.835f, 0.604f, 0.208f, 0.17f));
-            BuildRecruitStageRule(parent, "RecruitStageTopRule", 0.78f, 0.28f);
-            BuildRecruitStageRule(parent, "RecruitStageBottomRule", 0.19f, 0.22f);
+            var background = CreatePanel(parent, "RecruitStageFormalBackground", Color.white);
+            Stretch(background);
+            SetRecruitGraphicRaycastTarget(background, false);
+            var image = background.GetComponent<Image>();
+            image.sprite = backgroundSprite;
+            image.type = Image.Type.Simple;
+            image.preserveAspect = false;
+            image.color = Color.white;
+        }
+
+        private Sprite LoadRecruitStageBackgroundSprite()
+        {
+            if (recruitStageBackgroundSprite != null)
+            {
+                return recruitStageBackgroundSprite;
+            }
+
+            var texture = Resources.Load<Texture2D>("UI/Recruit/recruit_stage_hall_formal");
+            if (texture == null)
+            {
+                return null;
+            }
+
+            recruitStageBackgroundSprite = Sprite.Create(texture, new Rect(0, 0, texture.width, texture.height), new Vector2(0.5f, 0.5f), 100f);
+            return recruitStageBackgroundSprite;
         }
 
         private void BuildRecruitStageRule(RectTransform parent, string name, float y, float alpha)

@@ -2122,7 +2122,7 @@ namespace SuperTower.Runtime.UI
                 return autoTowerWorldMapSprite;
             }
 
-            var texture = Resources.Load<Texture2D>("UI/WorldMap/auto_tower_world_map");
+            var texture = Resources.Load<Texture2D>("UI/WorldMap/auto_tower_world_map_formal");
             if (texture == null)
             {
                 return null;
