@@ -26,7 +26,6 @@ namespace SuperTower.Runtime.UI
 
             BuildBattleModule(battleArea, stage);
             BuildTowerBottomModule(bottomArea);
-            TryShowEntryStory(stage);
         }
 
         private void BuildTowerBottomModule(RectTransform parent)
