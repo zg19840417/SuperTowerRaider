@@ -34,6 +34,7 @@ namespace SuperTower.Runtime.Smoke
             RunCase(result, "New account first three tower stages", TestNewAccountFirstThreeTowerStages);
             RunCase(result, "Manual tower battle flow advances to boss", TestManualTowerBattleFlowAdvancesToBoss);
             RunCase(result, "Chapter wild battle flow advances to boss", TestChapterWildBattleFlowAdvancesToBoss);
+            RunCase(result, "Chapter wild final settlement advances quest", TestChapterWildFinalSettlementAdvancesQuest);
             RunCase(result, "Chapter one main quest chain", TestChapterOneMainQuestChain);
             RunCase(result, "Chapter wild level and count ramp", TestChapterWildLevelAndCountRamp);
             RunCase(result, "Repeat cleared tower stage reaches boss", TestRepeatClearedTowerStageReachesBoss);
@@ -441,6 +442,25 @@ namespace SuperTower.Runtime.Smoke
                 Require(Math.Abs(enemy.HpStatMultiplier - ResolveExpectedChapterWildFullEquipmentEquivalent(late.Setup.EncounterLevel, true)) <= 0.001f, "第6个章节野外点生命系数应锚定第一章橙装满装期望");
                 Require(Math.Abs(enemy.AtkStatMultiplier - ResolveExpectedChapterWildFullEquipmentEquivalent(late.Setup.EncounterLevel, false)) <= 0.001f, "第6个章节野外点攻击系数应锚定第一章橙装满装期望");
             }
+        }
+
+        private void TestChapterWildFinalSettlementAdvancesQuest()
+        {
+            var runtime = CreateRuntime();
+            runtime.StartNewGame();
+            runtime.VisitChapterNode("node_forest_village");
+            RequireSingleActiveChapterTask(runtime, "task_forest_hellhound");
+
+            var wildNodeId = "wild_forest_hellhound_weapon";
+            var first = runtime.CreateChapterWildBattle(wildNodeId, 0);
+            Require(first.Battle != null && first.Battle.Status == BattleResultStatus.PlayerWin, "恶犬荒野第1小关应能胜利");
+
+            var boss = runtime.CreateChapterWildBattle(wildNodeId, 1);
+            Require(boss.Battle != null && boss.Battle.Status == BattleResultStatus.PlayerWin, "恶犬荒野首领应能胜利");
+            var result = runtime.SettleChapterWildBattle(wildNodeId, boss.Battle);
+            Require(result != null && result.Success, "恶犬荒野首领胜利结算应成功");
+            RequireSingleActiveChapterTask(runtime, "task_forest_warbear");
+            RequireCompletedChapterTask(runtime, "task_forest_hellhound");
         }
 
         private void TestChapterOneMainQuestChain()

@@ -71970,6 +71970,31 @@
     "EnUS": ""
   },
   {
+    "Id": "TXT_TUTORIAL_CHAPTER_001",
+    "ZhCN": "先去边境村。任务会挂在具体地点上，地图上的队伍头像代表我们现在的位置。",
+    "EnUS": ""
+  },
+  {
+    "Id": "TXT_TUTORIAL_CHAPTER_002",
+    "ZhCN": "村内可以和NPC或指令互动。先点村长，看看他有什么委托。",
+    "EnUS": ""
+  },
+  {
+    "Id": "TXT_TUTORIAL_CHAPTER_003",
+    "ZhCN": "带叹号的是当前主线。点村长的委托，剧情会在上半区演出。",
+    "EnUS": ""
+  },
+  {
+    "Id": "TXT_TUTORIAL_CHAPTER_004",
+    "ZhCN": "现在去恶犬荒野。野外区域会显示怪物等级、掉落和挂机入口。",
+    "EnUS": ""
+  },
+  {
+    "Id": "TXT_TUTORIAL_CHAPTER_005",
+    "ZhCN": "点挂机，队伍会从地图状态切到战斗状态，开始清理这个地块。",
+    "EnUS": ""
+  },
+  {
     "Id": "TXT_BATTLE_SPEED_1",
     "ZhCN": "1倍",
     "EnUS": "1x"
@@ -72283,6 +72308,406 @@
     "Id": "TXT_UI_EVENT_STATUS_FREE",
     "ZhCN": "空闲",
     "EnUS": "Free"
+  },
+  {
+    "Id": "TXT_UI_EXPLORATION",
+    "ZhCN": "探险",
+    "EnUS": "Adventure"
+  },
+  {
+    "Id": "TXT_UI_EXPLORATION_CHAPTER_TITLE",
+    "ZhCN": "第{0}章",
+    "EnUS": "Chapter {0}"
+  },
+  {
+    "Id": "TXT_UI_EXPLORATION_ROUTE_TITLE",
+    "ZhCN": "起始之路 {0}-{1}",
+    "EnUS": "Origin Road {0}-{1}"
+  },
+  {
+    "Id": "TXT_UI_EXPLORATION_CONQUERED",
+    "ZhCN": "已征服",
+    "EnUS": "Conquered"
+  },
+  {
+    "Id": "TXT_UI_EXPLORATION_CURRENT",
+    "ZhCN": "当前关卡",
+    "EnUS": "Current"
+  },
+  {
+    "Id": "TXT_UI_EXPLORATION_LOCKED",
+    "ZhCN": "未解锁",
+    "EnUS": "Locked"
+  },
+  {
+    "Id": "TXT_UI_EXPLORATION_TREASURE",
+    "ZhCN": "探险宝箱",
+    "EnUS": "Adventure Chest"
+  },
+  {
+    "Id": "TXT_UI_EXPLORATION_TREASURE_HINT",
+    "ZhCN": "已征服的地块会持续产出资源；第一版先展示入口和领取反馈。",
+    "EnUS": "Conquered nodes produce resources over time. This first pass keeps the entry and claim feedback."
+  },
+  {
+    "Id": "TXT_UI_EXPLORATION_CLAIM_SUCCESS",
+    "ZhCN": "探险宝箱已领取",
+    "EnUS": "Adventure chest claimed"
+  },
+  {
+    "Id": "TXT_UI_EXPLORATION_CHALLENGE",
+    "ZhCN": "挑战",
+    "EnUS": "Challenge"
+  },
+  {
+    "Id": "TXT_UI_EXPLORATION_STAGE_LIST",
+    "ZhCN": "关卡",
+    "EnUS": "Stages"
+  },
+  {
+    "Id": "TXT_UI_EXPLORATION_STAGE_CURRENT",
+    "ZhCN": "当前关卡 {0}/10",
+    "EnUS": "Current stage {0}/10"
+  },
+  {
+    "Id": "TXT_UI_EXPLORATION_REWARD",
+    "ZhCN": "奖励",
+    "EnUS": "Rewards"
+  },
+  {
+    "Id": "TXT_UI_EXPLORATION_LOCK_HINT",
+    "ZhCN": "通关上一关后解锁",
+    "EnUS": "Clear the previous stage to unlock"
+  },
+  {
+    "Id": "TXT_UI_EXPLORATION_MILESTONE",
+    "ZhCN": "第{0}关",
+    "EnUS": "Stage {0}"
+  },
+  {
+    "Id": "TXT_UI_EXPLORATION_PASSED",
+    "ZhCN": "已通关",
+    "EnUS": "Cleared"
+  },
+  {
+    "Id": "TXT_UI_EXPLORATION_OCCUPATION_REWARD",
+    "ZhCN": "占领奖励",
+    "EnUS": "Occupation"
+  },
+  {
+    "Id": "TXT_UI_EXPLORATION_OCCUPY",
+    "ZhCN": "占领",
+    "EnUS": "Occupy"
+  },
+  {
+    "Id": "TXT_UI_EXPLORATION_PREP_TITLE",
+    "ZhCN": "探险队伍",
+    "EnUS": "Adventure Team"
+  },
+  {
+    "Id": "TXT_UI_EXPLORATION_ENEMY_SIDE",
+    "ZhCN": "敌方",
+    "EnUS": "Enemies"
+  },
+  {
+    "Id": "TXT_UI_EXPLORATION_ONE_KEY",
+    "ZhCN": "一键上阵",
+    "EnUS": "Auto Deploy"
+  },
+  {
+    "Id": "TXT_UI_EXPLORATION_DEPLOY_SAVED",
+    "ZhCN": "探险队伍已保存",
+    "EnUS": "Adventure team saved"
+  },
+  {
+    "Id": "TXT_UI_EXPLORATION_START",
+    "ZhCN": "出战",
+    "EnUS": "Deploy"
+  },
+  {
+    "Id": "TXT_UI_EXPLORATION_VICTORY_TITLE",
+    "ZhCN": "战斗胜利",
+    "EnUS": "Victory"
+  },
+  {
+    "Id": "TXT_UI_EXPLORATION_DEFEAT_TITLE",
+    "ZhCN": "战斗失败",
+    "EnUS": "Defeat"
+  },
+  {
+    "Id": "TXT_UI_EXPLORATION_VICTORY_BODY",
+    "ZhCN": "队伍攻下了第{0}关。",
+    "EnUS": "The team cleared stage {0}."
+  },
+  {
+    "Id": "TXT_UI_EXPLORATION_DEFEAT_BODY",
+    "ZhCN": "队伍需要整备后再次挑战。",
+    "EnUS": "The team needs to regroup before trying again."
+  },
+  {
+    "Id": "TXT_UI_EXPLORATION_RETURN_MAP",
+    "ZhCN": "返回地图",
+    "EnUS": "Map"
+  },
+  {
+    "Id": "TXT_UI_EXPLORATION_NEXT_STAGE",
+    "ZhCN": "下一关",
+    "EnUS": "Next Stage"
+  },
+  {
+    "Id": "TXT_UI_EXPLORATION_BATTLE_ROUTE",
+    "ZhCN": "起始之路·{0}-{1}",
+    "EnUS": "Origin Road {0}-{1}"
+  },
+  {
+    "Id": "TXT_UI_EXPLORATION_NO_TEAM",
+    "ZhCN": "探险队伍为空，请先上阵仆从。",
+    "EnUS": "Adventure team is empty. Deploy servants first."
+  },
+  {
+    "Id": "TXT_UI_EXPLORATION_LOCK_SHORT",
+    "ZhCN": "锁",
+    "EnUS": "Lock"
+  },
+  {
+    "Id": "TXT_UI_EXPLORATION_NODE_01",
+    "ZhCN": "营地",
+    "EnUS": "Camp"
+  },
+  {
+    "Id": "TXT_UI_EXPLORATION_NODE_02",
+    "ZhCN": "林口",
+    "EnUS": "Forest Gate"
+  },
+  {
+    "Id": "TXT_UI_EXPLORATION_NODE_03",
+    "ZhCN": "溪桥",
+    "EnUS": "Creek Bridge"
+  },
+  {
+    "Id": "TXT_UI_EXPLORATION_NODE_04",
+    "ZhCN": "哨站",
+    "EnUS": "Outpost"
+  },
+  {
+    "Id": "TXT_UI_EXPLORATION_NODE_05",
+    "ZhCN": "旧寨",
+    "EnUS": "Old Fort"
+  },
+  {
+    "Id": "TXT_UI_EXPLORATION_NODE_06",
+    "ZhCN": "荒丘",
+    "EnUS": "Wasted Hill"
+  },
+  {
+    "Id": "TXT_UI_EXPLORATION_NODE_07",
+    "ZhCN": "石门",
+    "EnUS": "Stone Gate"
+  },
+  {
+    "Id": "TXT_UI_EXPLORATION_NODE_08",
+    "ZhCN": "密林",
+    "EnUS": "Deep Woods"
+  },
+  {
+    "Id": "TXT_UI_EXPLORATION_NODE_09",
+    "ZhCN": "古道",
+    "EnUS": "Old Trail"
+  },
+  {
+    "Id": "TXT_UI_EXPLORATION_NODE_10",
+    "ZhCN": "起始",
+    "EnUS": "Origin"
+  },
+  {
+    "Id": "TXT_UI_FILTER_ALL",
+    "ZhCN": "全",
+    "EnUS": "All"
+  },
+  {
+    "Id": "TXT_UI_ELEMENT_WATER",
+    "ZhCN": "水",
+    "EnUS": "Water"
+  },
+  {
+    "Id": "TXT_UI_ELEMENT_FIRE",
+    "ZhCN": "火",
+    "EnUS": "Fire"
+  },
+  {
+    "Id": "TXT_UI_ELEMENT_WIND",
+    "ZhCN": "风",
+    "EnUS": "Wind"
+  },
+  {
+    "Id": "TXT_UI_LOGIN_TITLE",
+    "ZhCN": "掌上探险团",
+    "EnUS": "Pocket Expedition"
+  },
+  {
+    "Id": "TXT_UI_LOGIN_SUBTITLE",
+    "ZhCN": "起始之路，今日启程",
+    "EnUS": "The origin road begins today"
+  },
+  {
+    "Id": "TXT_UI_LOGIN_AGE",
+    "ZhCN": "16+",
+    "EnUS": "16+"
+  },
+  {
+    "Id": "TXT_UI_LOGIN_AGE_HINT",
+    "ZhCN": "适龄提示",
+    "EnUS": "Age Notice"
+  },
+  {
+    "Id": "TXT_UI_LOGIN_CLEAR_CACHE",
+    "ZhCN": "清理缓存",
+    "EnUS": "Clear"
+  },
+  {
+    "Id": "TXT_UI_LOGIN_CUSTOMER_SERVICE",
+    "ZhCN": "客服",
+    "EnUS": "Support"
+  },
+  {
+    "Id": "TXT_UI_LOGIN_NOTICE",
+    "ZhCN": "公告",
+    "EnUS": "Notice"
+  },
+  {
+    "Id": "TXT_UI_LOGIN_AGREEMENT",
+    "ZhCN": "协议",
+    "EnUS": "Terms"
+  },
+  {
+    "Id": "TXT_UI_LOGIN_PRIVACY",
+    "ZhCN": "隐私",
+    "EnUS": "Privacy"
+  },
+  {
+    "Id": "TXT_UI_LOGIN_SERVER_CURRENT",
+    "ZhCN": "001服 起始之路",
+    "EnUS": "001 Origin Road"
+  },
+  {
+    "Id": "TXT_UI_LOGIN_SERVER_LATEST",
+    "ZhCN": "最新",
+    "EnUS": "Latest"
+  },
+  {
+    "Id": "TXT_UI_LOGIN_SWITCH_SERVER",
+    "ZhCN": "点击换服",
+    "EnUS": "Switch Server"
+  },
+  {
+    "Id": "TXT_UI_LOGIN_ENTER",
+    "ZhCN": "进入游戏",
+    "EnUS": "Enter Game"
+  },
+  {
+    "Id": "TXT_UI_LOGIN_TOWER_RECORD",
+    "ZhCN": "主塔记录：第{0}层",
+    "EnUS": "Tower record: Floor {0}"
+  },
+  {
+    "Id": "TXT_UI_LOGIN_RESET_ACCOUNT",
+    "ZhCN": "重置账号",
+    "EnUS": "Reset Account"
+  },
+  {
+    "Id": "TXT_UI_LOGIN_FOOTER",
+    "ZhCN": "抵制不良游戏，拒绝盗版游戏。注意自我保护，谨防受骗上当。",
+    "EnUS": "Play responsibly. Protect your account and avoid scams."
+  },
+  {
+    "Id": "TXT_UI_LOGIN_PLACEHOLDER",
+    "ZhCN": "该入口暂未开放。",
+    "EnUS": "This entry is not available yet."
+  },
+  {
+    "Id": "TXT_UI_LOGIN_SERVER_LIST",
+    "ZhCN": "服务器列表",
+    "EnUS": "Server List"
+  },
+  {
+    "Id": "TXT_UI_LOGIN_SERVER_RECENT",
+    "ZhCN": "最近登录",
+    "EnUS": "Recent"
+  },
+  {
+    "Id": "TXT_UI_LOGIN_SERVER_RECOMMENDED",
+    "ZhCN": "推荐服",
+    "EnUS": "Recommended"
+  },
+  {
+    "Id": "TXT_UI_LOGIN_SERVER_THEME_01",
+    "ZhCN": "起始之路",
+    "EnUS": "Origin Road"
+  },
+  {
+    "Id": "TXT_UI_LOGIN_SERVER_THEME_02",
+    "ZhCN": "边境风雨",
+    "EnUS": "Frontier Rain"
+  },
+  {
+    "Id": "TXT_UI_LOGIN_SERVER_THEME_03",
+    "ZhCN": "远征前夜",
+    "EnUS": "Expedition Eve"
+  },
+  {
+    "Id": "TXT_UI_LOGIN_SERVER_CARD",
+    "ZhCN": "001服 起始之路",
+    "EnUS": "001 Origin Road"
+  },
+  {
+    "Id": "TXT_UI_LOGIN_SERVER_LEGEND",
+    "ZhCN": "新服  火爆  维护",
+    "EnUS": "New  Hot  Maintenance"
+  },
+  {
+    "Id": "TXT_UI_CAMP_DEFAULT_NAME",
+    "ZhCN": "起始之塔",
+    "EnUS": "Origin Tower"
+  },
+  {
+    "Id": "TXT_UI_CAMP_STAGE_LABEL",
+    "ZhCN": "当前据点",
+    "EnUS": "Current Post"
+  },
+  {
+    "Id": "TXT_UI_CAMP_NAV_HINT",
+    "ZhCN": "整理队伍，继续推进",
+    "EnUS": "Prepare the team and move on"
+  },
+  {
+    "Id": "TXT_UI_CAMP_GOLD",
+    "ZhCN": "金币",
+    "EnUS": "Gold"
+  },
+  {
+    "Id": "TXT_UI_CAMP_CHAPTER",
+    "ZhCN": "章节",
+    "EnUS": "Chapter"
+  },
+  {
+    "Id": "TXT_UI_CAMP_CHARACTERS",
+    "ZhCN": "角色",
+    "EnUS": "Characters"
+  },
+  {
+    "Id": "TXT_UI_CAMP_GO_TOWER",
+    "ZhCN": "前往高塔",
+    "EnUS": "Go Tower"
+  },
+  {
+    "Id": "TXT_UI_CAMP_PROGRESS",
+    "ZhCN": "进度：第{0}/{1}层",
+    "EnUS": "Progress: Floor {0}/{1}"
+  },
+  {
+    "Id": "TXT_UI_CAMP_STAGE_SUFFIX",
+    "ZhCN": "层",
+    "EnUS": "F"
   },
   {
     "Id": "TXT_UI_QUEST_TITLE",
@@ -72838,6 +73263,41 @@
     "Id": "TXT_UI_CODEX_FAMILY_PRESTIGE_VALUE",
     "ZhCN": "家族之力：{0}点",
     "EnUS": "Family Power: {0}"
+  },
+  {
+    "Id": "TXT_UI_NAV_CAMP",
+    "ZhCN": "营地",
+    "EnUS": "Camp"
+  },
+  {
+    "Id": "TXT_UI_NAV_SERVANT",
+    "ZhCN": "角色",
+    "EnUS": "Servants"
+  },
+  {
+    "Id": "TXT_UI_NAV_LEADER",
+    "ZhCN": "队伍",
+    "EnUS": "Team"
+  },
+  {
+    "Id": "TXT_UI_NAV_GUILD",
+    "ZhCN": "任务",
+    "EnUS": "Quest"
+  },
+  {
+    "Id": "TXT_UI_NAV_GAMEPLAY",
+    "ZhCN": "背包",
+    "EnUS": "Bag"
+  },
+  {
+    "Id": "TXT_UI_NAV_RECRUIT",
+    "ZhCN": "招募",
+    "EnUS": "Recruit"
+  },
+  {
+    "Id": "TXT_UI_NAV_EXPLORATION",
+    "ZhCN": "探索",
+    "EnUS": "Exploration"
   },
   {
     "Id": "TXT_UI_SETTINGS",

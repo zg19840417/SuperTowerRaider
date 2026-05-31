@@ -58,6 +58,12 @@ namespace SuperTower.Runtime.UI
             }
 
             runtime.State.TutorialStep = step;
+            if (chapterDialoguePresentation != null)
+            {
+                ConfigureOverlayLayer(tutorialLayer, false, false);
+                return;
+            }
+
             if (IsTutorialStepTemporarilyHidden(step))
             {
                 ConfigureOverlayLayer(tutorialLayer, false, false);
@@ -533,6 +539,14 @@ namespace SuperTower.Runtime.UI
         {
             switch (GetTutorialAction(step).Kind)
             {
+                case TutorialActionKind.OpenChapterVillageNode:
+                case TutorialActionKind.OpenChapterNpcOptions:
+                case TutorialActionKind.StartChapterVillageTask:
+                case TutorialActionKind.OpenChapterWildNode:
+                case TutorialActionKind.StartChapterWildBattle:
+                case TutorialActionKind.OpenChapterDungeonNode:
+                case TutorialActionKind.EnterChapterDungeon:
+                    return MainPanel.Tower;
                 case TutorialActionKind.OpenRolePanel:
                 case TutorialActionKind.OpenTeamPanel:
                 case TutorialActionKind.AdvanceNextStage:
@@ -946,6 +960,11 @@ namespace SuperTower.Runtime.UI
                 return 0;
             }
 
+            if (HasChapterWorldMap())
+            {
+                return ResolveChapterMapTutorialStep(current);
+            }
+
             if (current == 1 && (state.CurrentStage > 1 || state.StageProgress > 0))
             {
                 return 2;
@@ -1069,6 +1088,16 @@ namespace SuperTower.Runtime.UI
             return current;
         }
 
+        private int ResolveChapterMapTutorialStep(int current)
+        {
+            if (current >= 6)
+            {
+                return 0;
+            }
+
+            return Math.Max(1, current);
+        }
+
         private void AdvanceTutorialStep()
         {
             if (runtime == null || runtime.State == null)
@@ -1106,6 +1135,70 @@ namespace SuperTower.Runtime.UI
 
             switch (action.Kind)
             {
+                case TutorialActionKind.OpenChapterVillageNode:
+                    if (TryOpenTutorialChapterVillage())
+                    {
+                        runtime.State.TutorialStep = step + 1;
+                        SaveGameSilently();
+                    }
+
+                    RequestRefreshAll();
+                    return;
+                case TutorialActionKind.OpenChapterNpcOptions:
+                    if (TryShowTutorialChapterNpcOptions())
+                    {
+                        runtime.State.TutorialStep = step + 1;
+                        SaveGameSilently();
+                    }
+
+                    RequestRefreshAll();
+                    return;
+                case TutorialActionKind.StartChapterVillageTask:
+                    if (TryStartTutorialChapterVillageTask())
+                    {
+                        SaveGameSilently();
+                    }
+
+                    RequestRefreshAll();
+                    return;
+                case TutorialActionKind.OpenChapterWildNode:
+                    if (TryOpenTutorialChapterWild("wild_forest_hellhound_weapon"))
+                    {
+                        runtime.State.TutorialStep = step + 1;
+                        SaveGameSilently();
+                    }
+
+                    RequestRefreshAll();
+                    return;
+                case TutorialActionKind.StartChapterWildBattle:
+                    if (TryStartTutorialChapterWildBattle("wild_forest_hellhound_weapon"))
+                    {
+                        runtime.State.TutorialStep = TutorialCompletionStep;
+                        runtime.State.TutorialFullyUnlocked = true;
+                        SaveGameSilently();
+                    }
+
+                    RequestRefreshAll();
+                    return;
+                case TutorialActionKind.OpenChapterDungeonNode:
+                    if (TryOpenTutorialChapterDungeon())
+                    {
+                        runtime.State.TutorialStep = step + 1;
+                        SaveGameSilently();
+                    }
+
+                    RequestRefreshAll();
+                    return;
+                case TutorialActionKind.EnterChapterDungeon:
+                    if (TryEnterTutorialChapterDungeon())
+                    {
+                        runtime.State.TutorialStep = TutorialCompletionStep;
+                        runtime.State.TutorialFullyUnlocked = true;
+                        SaveGameSilently();
+                    }
+
+                    RequestRefreshAll();
+                    return;
                 case TutorialActionKind.OpenRolePanel:
                     activePanel = MainPanel.Role;
                     runtime.State.TutorialStep = step + 1;
@@ -1386,10 +1479,12 @@ namespace SuperTower.Runtime.UI
                 return;
             }
 
+            var beforeStats = CalculateDisplayedFinalStats(character);
             var result = runtime.TrainCharacter(character.InstanceId);
             if (result.Success)
             {
-                MarkRoleLevelFeedback(character.InstanceId, result.NewLevel, result.BreakthroughEquipmentTier > 0);
+                var afterStats = CalculateDisplayedFinalStats(character);
+                MarkRoleLevelFeedback(character.InstanceId, result.NewLevel, BuildCharacterStatDelta(beforeStats, afterStats), result.BreakthroughEquipmentTier > 0);
             }
 
             AddLog(result.Success ? FullCharacterName(character) + " 升级 Lv." + result.NewLevel : "升级失败：" + FormatTrainingReason(result.Reason), false);
@@ -1821,6 +1916,11 @@ namespace SuperTower.Runtime.UI
 
         private TutorialAction GetTutorialAction(int step)
         {
+            if (HasChapterWorldMap())
+            {
+                return GetChapterMapTutorialAction(step);
+            }
+
             switch (step)
             {
                 case 1:
@@ -2447,6 +2547,48 @@ namespace SuperTower.Runtime.UI
         private void ResolveTutorialDynamicTapAnchors(int step, ref Vector2 anchorMin, ref Vector2 anchorMax)
         {
             var actionKind = GetTutorialAction(step).Kind;
+            if (actionKind == TutorialActionKind.OpenChapterVillageNode)
+            {
+                TryResolveNamedRectAnchors("TutorialChapterNode_Village", ref anchorMin, ref anchorMax, 10f, 10f);
+                return;
+            }
+
+            if (actionKind == TutorialActionKind.OpenChapterNpcOptions)
+            {
+                TryResolveNamedRectAnchors("TutorialChapterNpc_Elder", ref anchorMin, ref anchorMax, 10f, 10f);
+                return;
+            }
+
+            if (actionKind == TutorialActionKind.StartChapterVillageTask)
+            {
+                TryResolveNamedRectAnchors("TutorialChapterNpc_Task", ref anchorMin, ref anchorMax, 10f, 10f);
+                return;
+            }
+
+            if (actionKind == TutorialActionKind.OpenChapterWildNode)
+            {
+                TryResolveNamedRectAnchors("TutorialChapterNode_Hellhound", ref anchorMin, ref anchorMax, 10f, 10f);
+                return;
+            }
+
+            if (actionKind == TutorialActionKind.StartChapterWildBattle)
+            {
+                TryResolveNamedRectAnchors("TutorialChapterAction_IdleBattle", ref anchorMin, ref anchorMax, 10f, 10f);
+                return;
+            }
+
+            if (actionKind == TutorialActionKind.OpenChapterDungeonNode)
+            {
+                TryResolveNamedRectAnchors("TutorialChapterNode_Dungeon", ref anchorMin, ref anchorMax, 10f, 10f);
+                return;
+            }
+
+            if (actionKind == TutorialActionKind.EnterChapterDungeon)
+            {
+                TryResolveNamedRectAnchors("TutorialChapterAction_EnterDungeon", ref anchorMin, ref anchorMax, 10f, 10f);
+                return;
+            }
+
             if (actionKind == TutorialActionKind.OpenQuestPanel)
             {
                 TryResolveBottomNavButtonAnchors(MainPanel.Quest, ref anchorMin, ref anchorMax);
@@ -2679,6 +2821,61 @@ namespace SuperTower.Runtime.UI
             }
 
             return null;
+        }
+
+        private TutorialAction GetChapterMapTutorialAction(int step)
+        {
+            switch (step)
+            {
+                case 1:
+                    return new TutorialAction(
+                        TutorialActionKind.OpenChapterVillageNode,
+                        TutorialFreeTapAnchorMin,
+                        TutorialFreeTapAnchorMax,
+                        "TXT_TUTORIAL_CHAPTER_001",
+                        false,
+                        true);
+                case 2:
+                    return new TutorialAction(
+                        TutorialActionKind.OpenChapterNpcOptions,
+                        TutorialFreeTapAnchorMin,
+                        TutorialFreeTapAnchorMax,
+                        "TXT_TUTORIAL_CHAPTER_002",
+                        false,
+                        true);
+                case 3:
+                    return new TutorialAction(
+                        TutorialActionKind.StartChapterVillageTask,
+                        TutorialFreeTapAnchorMin,
+                        TutorialFreeTapAnchorMax,
+                        "TXT_TUTORIAL_CHAPTER_003",
+                        false,
+                        true);
+                case 4:
+                    return new TutorialAction(
+                        TutorialActionKind.OpenChapterWildNode,
+                        TutorialFreeTapAnchorMin,
+                        TutorialFreeTapAnchorMax,
+                        "TXT_TUTORIAL_CHAPTER_004",
+                        false,
+                        true);
+                case 5:
+                    return new TutorialAction(
+                        TutorialActionKind.StartChapterWildBattle,
+                        TutorialFreeTapAnchorMin,
+                        TutorialFreeTapAnchorMax,
+                        "TXT_TUTORIAL_CHAPTER_005",
+                        false,
+                        true);
+                default:
+                    return new TutorialAction(
+                        TutorialActionKind.ContinueBattle,
+                        TutorialFreeTapAnchorMin,
+                        TutorialFreeTapAnchorMax,
+                        "TXT_TUTORIAL_EMPTY",
+                        false,
+                        false);
+            }
         }
 
         private bool TryResolveRoleRosterCardAnchors(string modelId, ref Vector2 anchorMin, ref Vector2 anchorMax)

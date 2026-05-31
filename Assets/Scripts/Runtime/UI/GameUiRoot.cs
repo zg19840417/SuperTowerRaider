@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Collections;
 using System.Collections.Generic;
 using System.Text;
@@ -24,9 +24,11 @@ namespace SuperTower.Runtime.UI
     {
         private enum MainPanel
         {
+            Camp,
             Role,
             Team,
             Event,
+            Exploration,
             Tower,
             Quest,
             Bag,
@@ -99,6 +101,13 @@ namespace SuperTower.Runtime.UI
         private enum TutorialActionKind
         {
             WaitForBattle,
+            OpenChapterVillageNode,
+            OpenChapterNpcOptions,
+            StartChapterVillageTask,
+            OpenChapterWildNode,
+            StartChapterWildBattle,
+            OpenChapterDungeonNode,
+            EnterChapterDungeon,
             OpenRolePanel,
             OpenTeamPanel,
             SelectCharacter,
@@ -532,7 +541,7 @@ namespace SuperTower.Runtime.UI
         private Vector2 activeAnimatedStartPosition;
         private Vector3 activeAnimatedStartScale;
         private Vector3 activeAnimatedStartRotation;
-        private MainPanel activePanel = MainPanel.Tower;
+        private MainPanel activePanel = MainPanel.Camp;
         private string status = "运行中";
         private TowerRunResult activeBattle;
         private Coroutine battleCoroutine;
@@ -580,6 +589,8 @@ namespace SuperTower.Runtime.UI
         private string pendingRoleLevelFeedbackCharacterId;
         private int pendingRoleLevelFeedbackLevel;
         private bool pendingRoleLevelFeedbackBreakthrough;
+        private string pendingRoleLevelFeedbackStatCharacterId;
+        private CharacterStats pendingRoleLevelFeedbackDelta;
         private Coroutine narrativeBannerCoroutine;
         private Coroutine idleChatterCoroutine;
         private Coroutine activeChatterBubbleCoroutine;
@@ -661,9 +672,17 @@ namespace SuperTower.Runtime.UI
             switch (screenId)
             {
                 case "login":
-                    activePanel = MainPanel.Tower;
+                    activePanel = MainPanel.Camp;
                     RefreshAll();
                     ShowLoginScreen();
+                    break;
+                case "camp":
+                    activePanel = MainPanel.Camp;
+                    RefreshAll();
+                    break;
+                case "exploration":
+                    activePanel = MainPanel.Exploration;
+                    RefreshAll();
                     break;
                 case "battle":
                     activePanel = MainPanel.Tower;
@@ -700,7 +719,7 @@ namespace SuperTower.Runtime.UI
                     HideDetailModal();
                     break;
                 default:
-                    activePanel = MainPanel.Tower;
+                    activePanel = MainPanel.Camp;
                     RefreshAll();
                     break;
             }
@@ -1942,13 +1961,6 @@ namespace SuperTower.Runtime.UI
 
             contentRoot = CreatePanel(safe, "Content", new Color(0.090f, 0.078f, 0.068f, 0.68f));
             SetLayout(contentRoot, -1f, -1f, 1f, 1f);
-            var contentLayout = contentRoot.gameObject.AddComponent<VerticalLayoutGroup>();
-            contentLayout.padding = new RectOffset(2, 2, 2, 2);
-            contentLayout.spacing = 2f;
-            contentLayout.childControlHeight = true;
-            contentLayout.childControlWidth = true;
-            contentLayout.childForceExpandWidth = true;
-            contentLayout.childForceExpandHeight = false;
 
             navRoot = CreatePanel(root, "BottomNav", NavTrayColor);
             navRoot.anchorMin = new Vector2(0f, 0f);
@@ -2061,12 +2073,13 @@ namespace SuperTower.Runtime.UI
         {
             ClearChildren(navRoot);
 
-            AddNavButton(MainPanel.Role, "角色", "nav_role");
-            AddNavButton(MainPanel.Team, "队伍", "nav_team");
-            AddNavButton(MainPanel.Event, Tr("TXT_UI_EVENT"), "nav_explore");
-            AddNavButton(MainPanel.Quest, "任务", "nav_quest");
-            AddNavButton(MainPanel.Bag, "背包", "nav_bag");
-            AddNavButton(MainPanel.Recruit, "招募", "nav_recruit");
+            AddNavButton(MainPanel.Camp, Tr("TXT_UI_NAV_CAMP"), "tower");
+            AddNavButton(MainPanel.Role, Tr("TXT_UI_NAV_SERVANT"), "nav_role");
+            AddNavButton(MainPanel.Team, Tr("TXT_UI_NAV_LEADER"), "nav_team");
+            AddNavButton(MainPanel.Quest, Tr("TXT_UI_NAV_GUILD"), "nav_quest");
+            AddNavButton(MainPanel.Bag, Tr("TXT_UI_NAV_GAMEPLAY"), "nav_bag");
+            AddNavButton(MainPanel.Recruit, Tr("TXT_UI_NAV_RECRUIT"), "nav_recruit");
+            AddNavButton(MainPanel.Exploration, Tr("TXT_UI_NAV_EXPLORATION"), "nav_explore");
         }
 
         private void AddNavButton(MainPanel panel, string label, string iconKey)
@@ -2102,7 +2115,7 @@ namespace SuperTower.Runtime.UI
                 ResetCodexScrollPosition();
             }
 
-            activePanel = activePanel == panel ? MainPanel.Tower : panel;
+            activePanel = activePanel == panel ? MainPanel.Camp : panel;
             RequestRefreshAll();
         }
 
@@ -2133,7 +2146,7 @@ namespace SuperTower.Runtime.UI
 
         private bool IsMainPanelUnlockedByTutorial(MainPanel panel)
         {
-            if (panel == MainPanel.Tower || panel == MainPanel.Settings)
+            if (panel == MainPanel.Camp || panel == MainPanel.Tower || panel == MainPanel.Exploration || panel == MainPanel.Settings)
             {
                 return true;
             }
@@ -2158,6 +2171,7 @@ namespace SuperTower.Runtime.UI
                 case MainPanel.Quest:
                     return step >= 39;
                 case MainPanel.Event:
+                case MainPanel.Exploration:
                 case MainPanel.Bag:
                 case MainPanel.Recruit:
                 case MainPanel.Codex:
@@ -2231,9 +2245,14 @@ namespace SuperTower.Runtime.UI
             tutorialInscriptionSlotRectByKey.Clear();
             tutorialInscriptionCandidateRect = null;
             tutorialInscriptionEquipButtonRect = null;
+            EnsureContentRootPageHost();
             ClearChildren(contentRoot);
 
-            if (activePanel == MainPanel.Role)
+            if (activePanel == MainPanel.Camp)
+            {
+                BuildCampPanel(contentRoot);
+            }
+            else if (activePanel == MainPanel.Role)
             {
                 BuildRolePanel(contentRoot);
             }
@@ -2244,6 +2263,10 @@ namespace SuperTower.Runtime.UI
             else if (activePanel == MainPanel.Event)
             {
                 BuildEventPanel(contentRoot);
+            }
+            else if (activePanel == MainPanel.Exploration)
+            {
+                BuildExplorationPanel(contentRoot);
             }
             else if (activePanel == MainPanel.Tower)
             {
@@ -2270,9 +2293,61 @@ namespace SuperTower.Runtime.UI
                 BuildSettingsPanel(contentRoot);
             }
 
+            StretchActiveContentPanel();
             UpdateIdleChatterLoop();
             BuildTutorialOverlay();
             UpdateLoginScreenVisibility();
+        }
+
+        private void EnsureContentRootPageHost()
+        {
+            if (contentRoot == null)
+            {
+                return;
+            }
+
+            RemoveLayoutDriver(contentRoot.GetComponent<VerticalLayoutGroup>());
+            RemoveLayoutDriver(contentRoot.GetComponent<HorizontalLayoutGroup>());
+            RemoveLayoutDriver(contentRoot.GetComponent<GridLayoutGroup>());
+            RemoveLayoutDriver(contentRoot.GetComponent<ContentSizeFitter>());
+        }
+
+        private void RemoveLayoutDriver(Component component)
+        {
+            if (component == null)
+            {
+                return;
+            }
+
+            if (component is Behaviour behaviour)
+            {
+                behaviour.enabled = false;
+            }
+
+            if (Application.isPlaying)
+            {
+                Destroy(component);
+            }
+            else
+            {
+                DestroyImmediate(component);
+            }
+        }
+
+        private void StretchActiveContentPanel()
+        {
+            if (contentRoot == null || contentRoot.childCount == 0)
+            {
+                return;
+            }
+
+            var activeContent = contentRoot.GetChild(0) as RectTransform;
+            if (activeContent == null)
+            {
+                return;
+            }
+
+            Stretch(activeContent);
         }
 
         private void RefreshStatus()
@@ -2410,7 +2485,7 @@ namespace SuperTower.Runtime.UI
 
         private bool IsBattleSpeedUnlocked()
         {
-            return IsTutorialActionUnlocked(TutorialActionKind.UseBattleSpeed);
+            return true;
         }
 
         private bool IsTutorialActionUnlocked(TutorialActionKind actionKind)
@@ -3286,6 +3361,7 @@ namespace SuperTower.Runtime.UI
 
         private void TrainCharacterFromDetail(CharacterInstance character)
         {
+            var beforeStats = CalculateDisplayedFinalStats(character);
             var result = runtime.TrainCharacter(character.InstanceId);
             if (!result.Success)
             {
@@ -3294,11 +3370,12 @@ namespace SuperTower.Runtime.UI
                 return;
             }
 
+            var afterStats = CalculateDisplayedFinalStats(character);
             SaveGameSilently();
             AddLog(result.MaterialCost > 0
                 ? "升级 Lv." + result.NewLevel + " 材料 " + result.MaterialCost
                 : "升级 Lv." + result.NewLevel + " 金币 " + result.GoldCost, false);
-            MarkRoleLevelFeedback(character.InstanceId, result.NewLevel, result.BreakthroughEquipmentTier > 0);
+            MarkRoleLevelFeedback(character.InstanceId, result.NewLevel, BuildCharacterStatDelta(beforeStats, afterStats), result.BreakthroughEquipmentTier > 0);
             RefreshAll();
             ShowCharacterDetailModal(character);
         }
@@ -4239,6 +4316,11 @@ namespace SuperTower.Runtime.UI
 
         private void MarkRoleLevelFeedback(string characterId, int level, bool breakthrough = false)
         {
+            MarkRoleLevelFeedback(characterId, level, CharacterStats.Zero, breakthrough);
+        }
+
+        private void MarkRoleLevelFeedback(string characterId, int level, CharacterStats statDelta, bool breakthrough = false)
+        {
             if (string.IsNullOrWhiteSpace(characterId))
             {
                 return;
@@ -4247,6 +4329,8 @@ namespace SuperTower.Runtime.UI
             pendingRoleLevelFeedbackCharacterId = characterId;
             pendingRoleLevelFeedbackLevel = level;
             pendingRoleLevelFeedbackBreakthrough = breakthrough;
+            pendingRoleLevelFeedbackStatCharacterId = characterId;
+            pendingRoleLevelFeedbackDelta = statDelta;
         }
 
         private IEnumerator ButtonReleaseFeedback(RectTransform rect, Vector3 baseScale)
@@ -5985,7 +6069,7 @@ namespace SuperTower.Runtime.UI
 
         private void ResetUiStateForNewAccount()
         {
-            activePanel = MainPanel.Tower;
+            activePanel = MainPanel.Camp;
             selectedBattleDetailUnitId = string.Empty;
             selectedRoleCharacterId = string.Empty;
             selectedCharacterDetailInfoKind = string.Empty;

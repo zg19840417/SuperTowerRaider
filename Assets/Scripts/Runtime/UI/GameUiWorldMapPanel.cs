@@ -310,7 +310,7 @@ namespace SuperTower.Runtime.UI
         private void BuildChapterWorldMapNode(RectTransform parent, ChapterNodeView view, ChapterOverview overview)
         {
             var node = view.Record;
-            var root = CreatePanel(parent, "ChapterNode_" + node.NodeId, new Color(0f, 0f, 0f, 0.01f));
+            var root = CreatePanel(parent, ResolveChapterNodeObjectName(node), new Color(0f, 0f, 0f, 0.01f));
             root.anchorMin = ResolveChapterMapAnchor(node);
             root.anchorMax = root.anchorMin;
             root.pivot = new Vector2(0.5f, 0.5f);
@@ -447,6 +447,31 @@ namespace SuperTower.Runtime.UI
             {
                 ShowChapterDungeonModal(node);
             }
+        }
+
+        private static string ResolveChapterNodeObjectName(ChapterMapNodeRecord node)
+        {
+            if (node == null)
+            {
+                return "ChapterNode_Unknown";
+            }
+
+            if (node.NodeType == "Village")
+            {
+                return "TutorialChapterNode_Village";
+            }
+
+            if (node.NodeType == "Dungeon")
+            {
+                return "TutorialChapterNode_Dungeon";
+            }
+
+            if (node.NodeType == "Wild" && string.Equals(node.RefId, "wild_forest_hellhound_weapon", StringComparison.Ordinal))
+            {
+                return "TutorialChapterNode_Hellhound";
+            }
+
+            return "ChapterNode_" + node.NodeId;
         }
 
         private ChapterNodeView FindChapterNodeView(ChapterOverview overview, string nodeId)
@@ -777,14 +802,14 @@ namespace SuperTower.Runtime.UI
 
             if (activeChapterLocationNpcOptions)
             {
-                BuildChapterLocationButtonRow(actions, Tr("TXT_UI_CHAPTER_TALK"), "team", delegate
+                BuildChapterLocationButtonRow(actions, "TutorialChapterNpc_Talk", Tr("TXT_UI_CHAPTER_TALK"), "team", delegate
                 {
                     StartChapterDialoguePresentation(node, task, false);
                 });
 
                 if (task != null && task.Record != null)
                 {
-                    BuildChapterLocationButtonRow(actions, runtime.Language.Get(task.Record.TitleTextId) + " !", "nav_task", delegate
+                    BuildChapterLocationButtonRow(actions, "TutorialChapterNpc_Task", runtime.Language.Get(task.Record.TitleTextId) + " !", "nav_task", delegate
                     {
                         StartChapterDialoguePresentation(node, task, true);
                     });
@@ -793,7 +818,7 @@ namespace SuperTower.Runtime.UI
             else
             {
                 var elderLabel = Tr("TXT_UI_CHAPTER_ELDER") + (task != null ? " !" : string.Empty);
-                BuildChapterLocationButtonRow(actions, elderLabel, "nav_task", delegate
+                BuildChapterLocationButtonRow(actions, "TutorialChapterNpc_Elder", elderLabel, "nav_task", delegate
                 {
                     ShowChapterVillageNpcOptions(node, task);
                 });
@@ -829,7 +854,7 @@ namespace SuperTower.Runtime.UI
                 new ChapterLocationInfoItem("bag", Tr("TXT_UI_CHAPTER_POSSIBLE_DROPS")),
                 new ChapterLocationInfoItem("quality_r", Tr("TXT_UI_CHAPTER_DROP_RANDOM_GEAR")),
             });
-            BuildChapterLocationButtonRow(actions, Tr("TXT_UI_CHAPTER_START_WILD"), "battle", delegate
+            BuildChapterLocationButtonRow(actions, "TutorialChapterAction_IdleBattle", Tr("TXT_UI_CHAPTER_START_WILD"), "battle", delegate
             {
                 activeChapterLocationNode = null;
                 activeChapterLocationNpcOptions = false;
@@ -860,12 +885,9 @@ namespace SuperTower.Runtime.UI
 
             BuildChapterLocationInfoLine(actions, string.Format(Tr("TXT_UI_CHAPTER_RECOMMENDED_LEVEL"), dungeon.RecommendedLevelMin, dungeon.RecommendedLevelMax), "battle");
             BuildChapterLocationInfoLine(actions, string.Format(Tr("TXT_UI_CHAPTER_FOOD_COST"), dungeon.FoodCost), "currency_food");
-            BuildChapterLocationButtonRow(actions, Tr("TXT_UI_CHAPTER_START_DUNGEON"), "tower_gate", delegate
+            BuildChapterLocationButtonRow(actions, "TutorialChapterAction_EnterDungeon", Tr("TXT_UI_CHAPTER_START_DUNGEON"), "tower_gate", delegate
             {
-                AddLog(Tr("TXT_UI_CHAPTER_DUNGEON_PLACEHOLDER"), false);
-                activeChapterLocationNode = null;
-                activeChapterLocationNpcOptions = false;
-                RefreshAutoTowerUi();
+                EnterChapterDungeonPlaceholder();
             });
 
             shell.SetAsLastSibling();
@@ -903,6 +925,141 @@ namespace SuperTower.Runtime.UI
             activeChapterLocationNode = null;
             activeChapterLocationNpcOptions = false;
             chapterDialoguePresentationCoroutine = StartCoroutine(AnimateChapterDialoguePresentation());
+        }
+
+        private void EnterChapterDungeonPlaceholder()
+        {
+            AddLog(Tr("TXT_UI_CHAPTER_DUNGEON_PLACEHOLDER"), false);
+            activeChapterLocationNode = null;
+            activeChapterLocationNpcOptions = false;
+            RefreshAutoTowerUi();
+        }
+
+        private bool TryOpenTutorialChapterVillage()
+        {
+            var node = FindCurrentChapterNodeByType("Village", null);
+            if (node == null)
+            {
+                return false;
+            }
+
+            activePanel = MainPanel.Tower;
+            chapterWorldMapShowingOverview = false;
+            OpenChapterNode(node);
+            return true;
+        }
+
+        private bool TryOpenTutorialChapterWild(string wildNodeId)
+        {
+            var node = FindCurrentChapterNodeByType("Wild", wildNodeId);
+            if (node == null)
+            {
+                return false;
+            }
+
+            activePanel = MainPanel.Tower;
+            chapterWorldMapShowingOverview = false;
+            OpenChapterNode(node);
+            return true;
+        }
+
+        private bool TryOpenTutorialChapterDungeon()
+        {
+            var node = FindCurrentChapterNodeByType("Dungeon", null);
+            if (node == null)
+            {
+                return false;
+            }
+
+            activePanel = MainPanel.Tower;
+            chapterWorldMapShowingOverview = false;
+            OpenChapterNode(node);
+            return true;
+        }
+
+        private ChapterMapNodeRecord FindCurrentChapterNodeByType(string nodeType, string refId)
+        {
+            var overview = runtime == null ? null : runtime.GetCurrentChapterOverview();
+            if (overview == null || overview.Nodes == null)
+            {
+                return null;
+            }
+
+            foreach (var view in overview.Nodes)
+            {
+                var node = view?.Record;
+                if (node == null || !string.Equals(node.NodeType, nodeType, StringComparison.Ordinal))
+                {
+                    continue;
+                }
+
+                if (!string.IsNullOrWhiteSpace(refId) && !string.Equals(node.RefId, refId, StringComparison.Ordinal))
+                {
+                    continue;
+                }
+
+                if (view.Unlocked)
+                {
+                    return node;
+                }
+            }
+
+            return null;
+        }
+
+        private bool TryShowTutorialChapterNpcOptions()
+        {
+            var overview = runtime == null ? null : runtime.GetCurrentChapterOverview();
+            var node = activeChapterLocationNode ?? FindCurrentChapterNodeByType("Village", null);
+            if (node == null || !IsChapterInlineLocationNodeValid(overview, node))
+            {
+                return false;
+            }
+
+            activePanel = MainPanel.Tower;
+            ShowChapterVillageNpcOptions(node, FindChapterTaskAtNode(overview, node));
+            return true;
+        }
+
+        private bool TryStartTutorialChapterVillageTask()
+        {
+            var overview = runtime == null ? null : runtime.GetCurrentChapterOverview();
+            var node = activeChapterLocationNode ?? FindCurrentChapterNodeByType("Village", null);
+            if (node == null)
+            {
+                return false;
+            }
+
+            var task = FindChapterTaskAtNode(overview, node);
+            if (task == null || task.Record == null)
+            {
+                return false;
+            }
+
+            activePanel = MainPanel.Tower;
+            StartChapterDialoguePresentation(node, task, true);
+            return true;
+        }
+
+        private bool TryStartTutorialChapterWildBattle(string wildNodeId)
+        {
+            if (string.IsNullOrWhiteSpace(wildNodeId) || !runtime.Store.ChapterWildNodeById.TryGetValue(wildNodeId, out var wildNode))
+            {
+                return false;
+            }
+
+            activePanel = MainPanel.Tower;
+            activeChapterLocationNode = null;
+            activeChapterLocationNpcOptions = false;
+            StartChapterWildBattle(wildNode);
+            return true;
+        }
+
+        private bool TryEnterTutorialChapterDungeon()
+        {
+            activePanel = MainPanel.Tower;
+            EnterChapterDungeonPlaceholder();
+            return true;
         }
 
         private IEnumerator AnimateChapterDialoguePresentation()
@@ -1009,8 +1166,22 @@ namespace SuperTower.Runtime.UI
                 AddLog(FormatChapterActionResult(result), !result.Success);
                 if (result.Success)
                 {
+                    AdvanceChapterMapTutorialAfterVillageTask();
                     SaveGameSilently();
                 }
+            }
+        }
+
+        private void AdvanceChapterMapTutorialAfterVillageTask()
+        {
+            if (runtime == null || runtime.State == null || IsTutorialFullyUnlocked() || !HasChapterWorldMap())
+            {
+                return;
+            }
+
+            if (runtime.State.TutorialStep == 3)
+            {
+                runtime.State.TutorialStep = 4;
             }
         }
 
@@ -1226,6 +1397,7 @@ namespace SuperTower.Runtime.UI
                 var finalSubStage = completedSubStages >= activeChapterWildSubStageCount;
                 if (finalSubStage)
                 {
+                    var wasCurrentObjective = IsChapterWildNodeCurrentObjective(wildNode.WildNodeId);
                     var result = runtime.SettleChapterWildBattle(wildNode.WildNodeId, run.Battle);
                     AddLog(FormatChapterActionResult(result), !result.Success);
                     SaveGameSilently();
@@ -1234,6 +1406,11 @@ namespace SuperTower.Runtime.UI
                     yield return new WaitForSeconds(GetScaledTowerWaitSeconds(0.45f));
                     ResetChapterWildBattleRoundState();
                     activeBattle = null;
+                    if (result.Success && wasCurrentObjective && !IsChapterWildNodeCurrentObjective(wildNode.WildNodeId))
+                    {
+                        break;
+                    }
+
                     completedSubStages = 0;
                     activeChapterWildSubStageIndex = 1;
                     continue;
@@ -1255,6 +1432,36 @@ namespace SuperTower.Runtime.UI
                     chapterWildBattleCoroutine = StartCoroutine(ChapterWildBattleDriver(wildNode));
                 }
             }
+        }
+
+        private bool IsChapterWildNodeCurrentObjective(string wildNodeId)
+        {
+            if (runtime == null || string.IsNullOrWhiteSpace(wildNodeId))
+            {
+                return false;
+            }
+
+            var overview = runtime.GetCurrentChapterOverview();
+            if (overview == null || overview.Tasks == null)
+            {
+                return false;
+            }
+
+            foreach (var task in overview.Tasks)
+            {
+                var record = task?.Record;
+                if (record == null || task.Status != SuperTower.Runtime.Chapters.ChapterService.StatusActive)
+                {
+                    continue;
+                }
+
+                if (record.ObjectiveType == "ClearWildBoss" && record.ObjectiveRefId == wildNodeId)
+                {
+                    return true;
+                }
+            }
+
+            return false;
         }
 
         private int GetChapterWildSubStageCount(ChapterWildNodeRecord wildNode)
@@ -1542,7 +1749,12 @@ namespace SuperTower.Runtime.UI
 
         private void BuildChapterLocationButtonRow(RectTransform parent, string label, string iconKey, UnityEngine.Events.UnityAction action)
         {
-            var row = CreatePanel(parent, "ChapterLocationActionCard", new Color(0.16f, 0.095f, 0.043f, 0.92f));
+            BuildChapterLocationButtonRow(parent, "ChapterLocationActionCard", label, iconKey, action);
+        }
+
+        private void BuildChapterLocationButtonRow(RectTransform parent, string objectName, string label, string iconKey, UnityEngine.Events.UnityAction action)
+        {
+            var row = CreatePanel(parent, objectName, new Color(0.16f, 0.095f, 0.043f, 0.92f));
             SetLayout(row, -1f, 76f, 1f, 0f);
             ApplyPixelButtonSkin(row, row.GetComponent<Image>(), ResolvePixelButtonStyle(AccentColor), PixelButtonSurface.Standard);
 

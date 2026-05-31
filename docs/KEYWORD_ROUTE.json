@@ -1,0 +1,175 @@
+﻿{
+    "背包":  [
+               "ui",
+               "bag",
+               "docs/recipes/change-bag-ui.md"
+           ],
+    "道具":  [
+               "ui",
+               "bag"
+           ],
+    "装备详情":  [
+                 "ui",
+                 "bag",
+                 "equipment"
+             ],
+    "登录":  [
+               "ui",
+               "login"
+           ],
+    "主界面":  [
+                "ui",
+                "main"
+            ],
+    "招募":  [
+               "ui",
+               "recruit"
+           ],
+    "任务":  [
+               "ui",
+               "tasks"
+           ],
+    "战斗界面":  [
+                 "ui",
+                 "battle"
+             ],
+    "队伍":  [
+               "ui",
+               "formation"
+           ],
+    "布阵":  [
+               "ui",
+               "formation"
+           ],
+    "角色详情":  [
+                 "ui",
+                 "servant_detail"
+             ],
+    "探险":  [
+               "ui",
+               "exploration"
+           ],
+    "试炼塔":  [
+                "ui",
+                "trial_tower"
+            ],
+    "语言表":  [
+                "data",
+                "docs/recipes/add-language-text.md"
+            ],
+    "LanguageText":  [
+                         "data",
+                         "docs/recipes/add-language-text.md"
+                     ],
+    "乱码":  [
+               "data"
+           ],
+    "导出":  [
+               "data"
+           ],
+    "Excel":  [
+                  "data",
+                  "data_schema"
+              ],
+    "JSON":  [
+                 "data"
+             ],
+    "技能复刻":  [
+                 "gameplay",
+                 "skill_replica"
+             ],
+    "技能描述":  [
+                 "gameplay",
+                 "skill_replica"
+             ],
+    "战斗":  [
+               "gameplay",
+               "battle_design"
+           ],
+    "Buff":  [
+                 "gameplay",
+                 "battle_design"
+             ],
+    "首领":  [
+               "gameplay",
+               "battle_design"
+           ],
+    "掉落":  [
+               "gameplay",
+               "core_gameplay_rewards",
+               "data"
+           ],
+    "奖励":  [
+               "gameplay",
+               "core_gameplay_rewards",
+               "data"
+           ],
+    "事件":  [
+               "gameplay",
+               "events"
+           ],
+    "章节地图":  [
+                 "gameplay",
+                 "chapter_map",
+                 "chapter_design"
+             ],
+    "角色属性":  [
+                 "gameplay",
+                 "character_stats"
+             ],
+    "家族之力":  [
+                 "gameplay",
+                 "character_rarity"
+             ],
+    "立绘":  [
+               "art"
+           ],
+    "怪物立绘":  [
+                 "art",
+                 "monster_prompts"
+             ],
+    "像素":  [
+               "art"
+           ],
+    "背景":  [
+               "art"
+           ],
+    "截图":  [
+               "verification",
+               "docs/recipes/ui-screenshot-verification.md"
+           ],
+    "验收":  [
+               "verification"
+           ],
+    "完成":  [
+               "verification"
+           ],
+    "参考图":  [
+                "ui",
+                "docs/preview/system-rework/reference-index.json"
+            ],
+    "复刻图":  [
+                "ui",
+                "docs/preview/system-rework/reference-index.json"
+            ],
+    "数据运行时":  [
+                  "code",
+                  "data_runtime"
+              ],
+    "存档":  [
+               "code",
+               "data_runtime"
+           ],
+    "项目瘦身":  [
+                 "code",
+                 "maintenance_slim_audit"
+             ],
+    "模块化审查":  [
+                  "code",
+                  "maintenance_code_data_review"
+              ],
+    "缺失立绘":  [
+                 "art",
+                 "missing_battle_portraits"
+             ]
+}

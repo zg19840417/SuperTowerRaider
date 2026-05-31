@@ -2,15 +2,26 @@
 
 本目录只保留当前有效口径，面向 AI 代理使用。
 
-## 必读顺序
+## 文档读取原则
 
-1. [AI 当前上下文](./AI_CONTEXT.md)
-2. [AI 长期维护规范](./AI_MAINTENANCE.md)
-3. [项目架构健康状态](./ARCHITECTURE_HEALTH.md)
-4. [策划索引](./策划/README.md)
-5. [技术方案索引](./技术方案/README.md)
-6. [数据表索引](./数据表/README.md)
-7. UI 或美术任务再读 [正式 UI 方案](./界面设计/正式UI方案.md) 或 [美术资源索引](./美术资源/README.md)
+本项目不要求每次全量读取文档。AI 收到需求后，必须先读 [AI 任务门禁](./AI_TASK_GATE.md) 和 [AI 文档路由](./AI_DOC_ROUTER.md)，再进入对应 [task pack](./task-packs/)。
+
+动手前必须说明：
+
+- 本次需求类型。
+- 必读文档和章节。
+- 条件读取项。
+- 本次不读取的相邻文档及原因。
+
+若一个需求无法通过路由表定位到具体文档章节，先补路由或拆分文档，再执行需求。
+
+## 常用入口
+
+1. [AI 任务门禁](./AI_TASK_GATE.md)：所有非闲聊任务的压缩硬规则。
+2. [AI 文档路由](./AI_DOC_ROUTER.md)：把需求分流到 task pack。
+3. [Task packs](./task-packs/)：UI、数据、代码、玩法、美术、验收的最小开工包。
+4. [AI 当前上下文](./AI_CONTEXT.md)：总入口，实际内容模块见 [context](./context/)。
+5. [策划索引](./策划/README.md)、[技术方案索引](./技术方案/README.md)、[数据表索引](./数据表/README.md)：仅按 task pack 条件读取。
 
 ## 当前范围
 

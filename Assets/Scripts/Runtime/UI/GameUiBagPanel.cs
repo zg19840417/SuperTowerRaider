@@ -31,6 +31,10 @@ namespace SuperTower.Runtime.UI
         {
             var board = CreateUiSurfacePanel(parent, "BagPanel", BagBoardColor);
             SetLayout(board, -1f, -1f, 1f, 1f);
+            var boardLayout = board.gameObject.GetComponent<LayoutElement>() ?? board.gameObject.AddComponent<LayoutElement>();
+            boardLayout.flexibleWidth = 1f;
+            boardLayout.flexibleHeight = 1f;
+            boardLayout.minHeight = 0f;
             var layout = board.gameObject.AddComponent<VerticalLayoutGroup>();
             layout.padding = new RectOffset((int)BagPanelPaddingHorizontal, (int)BagPanelPaddingHorizontal, 14, 10);
             layout.spacing = 0f;

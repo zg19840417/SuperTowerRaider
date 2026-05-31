@@ -2,7 +2,7 @@
   {
     "sheet": "LanguageText",
     "file": "language_text.json",
-    "rows": 14568
+    "rows": 14672
   },
   {
     "sheet": "GlobalConfig",
@@ -22,7 +22,7 @@
   {
     "sheet": "CharacterSkillBudgetAudit",
     "file": "character_skill_budget_audit.json",
-    "rows": 1455
+    "rows": 1630
   },
   {
     "sheet": "CharacterInitRange",

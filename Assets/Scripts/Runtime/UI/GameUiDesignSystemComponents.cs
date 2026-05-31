@@ -118,6 +118,9 @@ namespace SuperTower.Runtime.UI
 
             var text = AddStyledText(rect, label, fontSize, FontStyle.Bold, ResolveUiComponentButtonTextColor(kind), TextAnchor.MiddleCenter, UiTextStyle.Button, UiTextSurface.Dark);
             Stretch(text.rectTransform);
+            text.rectTransform.offsetMin = new Vector2(12f, 6f);
+            text.rectTransform.offsetMax = new Vector2(-12f, -6f);
+            ApplyUiTextStyle(text, UiTextStyle.Button, UiTextSurface.Button);
             ApplyButtonTextFit(text, fontSize, minFontSize);
             return button;
         }
@@ -392,11 +395,9 @@ namespace SuperTower.Runtime.UI
 
         private static Color ResolveUiComponentButtonTextColor(UiComponentButtonKind kind)
         {
-            return kind == UiComponentButtonKind.Primary
-                ? new Color(0.090f, 0.064f, 0.038f, 1f)
-                : kind == UiComponentButtonKind.Disabled
-                    ? MutedTextColor
-                    : TextColor;
+            return kind == UiComponentButtonKind.Disabled
+                ? new Color(0.68f, 0.62f, 0.52f, 1f)
+                : new Color(1.00f, 0.94f, 0.72f, 1f);
         }
 
         private static void SetUiIgnoreLayout(RectTransform rect)

@@ -1,0 +1,13 @@
+{
+  "login": ["ref-login-001.png", "ref-server-list-001.png"],
+  "main": ["ref-main-newbie-001.png", "ref-camp-entry-001.png"],
+  "servants": ["ref-servant-list-001.png", "ref-servant-gallery-001.png", "ref-filter-collapsed-001.png", "ref-filter-expanded-001.png"],
+  "formation": ["ref-formation-001.png", "ref-formation-bond-info-001.png"],
+  "servant_detail": ["ref-servant-detail-001.png", "ref-skill-detail-popup-001.png", "ref-servant-star-up-001.png", "ref-servant-star-up-success-001.png"],
+  "bag": ["ref-bag-items-001.png", "ref-bag-item-detail-001.png", "ref-bag-equipment-detail-001.png"],
+  "exploration": ["ref-exploration-map-001.png", "ref-exploration-chest-001.png", "ref-exploration-challenge-001.png", "ref-exploration-prebattle-formation-001.png"],
+  "battle": ["ref-battle-fullscreen-001.png", "ref-battle-split-stats-001.png", "ref-battle-victory-summary-001.png"],
+  "tasks": ["ref-tasks-daily-001.png"],
+  "recruit": ["ref-recruit-normal-001.png", "ref-recruit-special-001.png", "ref-recruit-single-result-001.png", "ref-recruit-ssr-showcase-001.png", "ref-recruit-ten-result-001.png"],
+  "trial_tower": ["ref-trial-tower-main-001.png"]
+}

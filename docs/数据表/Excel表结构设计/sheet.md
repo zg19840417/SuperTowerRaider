@@ -1,0 +1,31 @@
+## Sheet
+
+- `LanguageText`：语言文本。
+- `GlobalConfig`：全局配置。
+- `CharacterModel`：角色和怪物模板。
+- `CharacterSkillSlotOverride`：角色固定技能槽位覆盖；默认按原作 1 / 2 / 3 技能顺序，少数需要调整解锁节奏的角色在本表记录 1 / 2 / 3 槽实际技能 ID，生成 `CharacterModel.TemplateSkillIds` 和 `GuaranteedSkillIds` 时按本表覆盖。
+- `CharacterInitRange`：1 级基础属性。当前正式属性为生命、攻击、速度、暴击、精通、效果命中和效果抵抗；防御字段仅作为历史兼容字段保留时必须填 0 且运行时忽略。历史 `CritDamage` 列作为精通字段兼容保留，玩家可见一律显示为精通。速度直接取原作最高觉醒形态速度，不再吸附到归一速度档。
+- `CharacterAptitudeRange`：99 级目标属性。当前正式属性为生命、攻击和速度；防御字段仅作为历史兼容字段保留时必须填 0 且运行时忽略。
+- `CharacterRatingWeight`：评分权重。
+- `CharacterExp`：升级消耗。常规升级金币为固定表，所有角色同一当前等级使用同一个金币值；金币公式为 `本次升级带来的标准总属性点 × 10 × (当前等级 + 9) × 20%`，再按数值规模取整：小于 1000 取整十位，小于 10000 取整百位，10000 及以上取整千位。当目标等级为 10 的倍数时金币为 0，由对应元素材料消耗接管。
+- `Skill`：技能；复刻角色自动导入技能时取原作图鉴链条最高觉醒形态作为锚点，并按原作 1 / 2 / 3 技能槽位顺序直接落表；技能 1 / 2 / 3 当前最高均为 3 级，`PowerLevel1/2/3` 存各级数值，`CooldownLevel1/2/3` 存各级冷却；`PowerSource` 标记倍率来源。
+- `Skill` 使用 `Mechanics` / `MechanicParams` 承载原作专属机制扩展；`Mechanics` 为逗号分隔标签，`MechanicParams` 为分号分隔的 `key=value` 参数。
+- `SkillEffect`：Buff / Debuff / 特殊效果。普通技能施加的 Buff / Debuff 只在这里定义类型和数值，持续回合由 `Skill.Duration` 定义。
+- `InscriptionBook`：装备模板；表名保留内部历史命名。配置装备品质、实际装备类型、出售金币和图标。运行时掉落会实例化为成品装备，并按当前品质结构生成属性和档位。
+- `InscriptionBookQuality`：装备品质、主题色、出售基准和排序。
+- `ChapterDefinition`：世界地图章节定义，配置章节等级段、地图主题、村庄入口和解锁条件。
+- `ChapterTask`：章节任务定义，配置待接受 / 进行中 / 已完成任务链、目标、奖励和后续任务。
+- `ChapterMapNode`：章节地图节点，统一配置村庄、野外刷怪点和副本入口的地图坐标、图标、解锁任务和引用 ID。
+- `ChapterWildNode`：章节野外刷怪点，配置推荐等级、目标装备部位、主家族、混入家族、小关链条、敌人池和掉落口径。
+- `ChapterWildEnemyPool`：章节野外敌人池，配置刷怪点候选敌人、权重、等级范围、数量范围和站位倾向。
+- `ChapterDungeon`：章节副本定义，配置食物消耗、进度目标、Boss 事件、首通 / 重复掉落和扫荡开关。
+- `ChapterDungeonEvent`：章节副本事件定义，配置战斗、宝箱、休整、陷阱、剧情、Boss 等事件候选和进度值。
+- `TowerStage`：塔层。
+- `TowerPowerTarget`：主线成长标准和强度目标；按层记录玩家预期等级、预期人数、技能等级与技能倍率、预期开启装备栏位、预期装备数量和品质、预期永久家族之力等级和倍率、单人成长实力、队伍成长实力，以及小怪 / 精英 / 首领战验收评分。
+- `TowerSubStage`：层内连续小关，配置小关序号、战斗类型、怪物等级、按玩家最多越 3 级打怪目标反推后的敌方生命 / 攻击倍率、可选固定敌阵和掉落表。
+- `TowerEnemyPool`：小怪池。
+- `BossGroup`：首领组；运行时使用表内角色、等级、站位、技能覆盖和 `StatMultiplier` 强度系数，`StatMultiplier` 与首领身份倍率、早期首领战削弱共同相乘。
+- `TowerBossCharacterReward`：首领固定角色奖励；当前只配置第 2 / 5 / 10 层。
+- `FixedEnemyGroup`：自动挂机塔固定敌阵组；配置敌方模型、站位、敌人类型、生命 / 攻击倍率和首领特殊机制图标 ID。
+- `DropTable`：掉落。
+- `InitialPlayerData`：初始玩家数据，当前初始金币 2000、初始钻石 100000。

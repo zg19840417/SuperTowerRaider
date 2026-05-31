@@ -684,6 +684,7 @@ namespace SuperTower.Runtime.UI
             var levelOnly = CalculateDisplayedLevelOnlyStats(character);
             var showBonus = character == null || string.IsNullOrWhiteSpace(character.EnemyType);
             var baseStats = showBonus ? levelOnly : finalStats;
+            var levelUpDelta = ConsumePendingRoleLevelStatFeedback(character);
             var list = CreatePanel(parent, "CharacterBaseStats", CharacterDetailStatsPanelColor());
             list.anchorMin = new Vector2(0f, 0.005f);
             list.anchorMax = new Vector2(1f, 0.35f);
@@ -693,27 +694,31 @@ namespace SuperTower.Runtime.UI
             listImage.sprite = GetBattleCardShapeSprite();
             listImage.type = Image.Type.Sliced;
             listImage.raycastTarget = false;
-            BuildCharacterBaseStatLine(list, 0, "生命", GameUiDisplayRules.FormatLargeNumber(baseStats.Hp), showBonus ? FormatStatBonus(finalStats.Hp - levelOnly.Hp) : string.Empty);
-            BuildCharacterBaseStatLine(list, 1, "攻击", GameUiDisplayRules.FormatLargeNumber(baseStats.Atk), showBonus ? FormatStatBonus(finalStats.Atk - levelOnly.Atk) : string.Empty);
-            BuildCharacterBaseStatLine(list, 2, "速度", baseStats.Spd.ToString(), showBonus ? FormatStatBonus(finalStats.Spd - levelOnly.Spd) : string.Empty);
+            BuildCharacterBaseStatLine(list, 0, "生命", GameUiDisplayRules.FormatLargeNumber(baseStats.Hp), showBonus ? FormatStatBonus(finalStats.Hp - levelOnly.Hp) : string.Empty, levelUpDelta.Hp);
+            BuildCharacterBaseStatLine(list, 1, "攻击", GameUiDisplayRules.FormatLargeNumber(baseStats.Atk), showBonus ? FormatStatBonus(finalStats.Atk - levelOnly.Atk) : string.Empty, levelUpDelta.Atk);
+            BuildCharacterBaseStatLine(list, 2, "速度", baseStats.Spd.ToString(), showBonus ? FormatStatBonus(finalStats.Spd - levelOnly.Spd) : string.Empty, levelUpDelta.Spd);
             BuildCharacterBaseDualStatLine(
                 list,
                 3,
                 "暴击几率",
                 finalStats.CritRate + "%",
                 IsFinalPercentStatCapped("CritRate", finalStats.CritRate),
+                levelUpDelta.CritRate,
                 "效果命中",
                 finalStats.Accuracy + "%",
-                IsFinalPercentStatCapped("Accuracy", finalStats.Accuracy));
+                IsFinalPercentStatCapped("Accuracy", finalStats.Accuracy),
+                levelUpDelta.Accuracy);
             BuildCharacterBaseDualStatLine(
                 list,
                 4,
                 Tr("TXT_UI_STAT_MASTERY"),
                 finalStats.CritDamage + "%",
                 IsFinalPercentStatCapped("CritDamage", finalStats.CritDamage),
+                levelUpDelta.CritDamage,
                 "效果抵抗",
                 finalStats.Resistance + "%",
                 IsFinalPercentStatCapped("Resistance", finalStats.Resistance),
+                levelUpDelta.Resistance,
                 delegate { ShowMasteryStatTip(character, list); });
         }
 
@@ -722,7 +727,7 @@ namespace SuperTower.Runtime.UI
             return new Color(0.36f, 0.265f, 0.145f, 0.58f);
         }
 
-        private void BuildCharacterBaseStatLine(RectTransform parent, int rowIndex, string label, string value, string bonus)
+        private void BuildCharacterBaseStatLine(RectTransform parent, int rowIndex, string label, string value, string bonus, int levelUpDelta)
         {
             var row = CreateContainer(parent, "CharacterBaseStatLine");
             PositionCharacterBaseStatRow(row, rowIndex);
@@ -730,6 +735,7 @@ namespace SuperTower.Runtime.UI
             BuildCharacterBaseStatCell(row, label, 0.02f, 0.30f, 27, TextColor, TextAnchor.MiddleLeft, UiTextStyle.StatLabel);
             BuildCharacterBaseStatCell(row, value, 0.30f, 0.49f, 27, TextColor, TextAnchor.MiddleRight, UiTextStyle.StatValue);
             BuildCharacterBaseStatCell(row, bonus, 0.55f, 0.78f, 27, new Color(0.65f, 1f, 0.32f, 1f), TextAnchor.MiddleLeft, UiTextStyle.StatBonus);
+            BuildCharacterStatDeltaFeedback(row, levelUpDelta, 0.80f, 0.99f);
         }
 
         private static string FormatStatBonus(int value)
@@ -737,15 +743,45 @@ namespace SuperTower.Runtime.UI
             return (value >= 0 ? "+" : "") + GameUiDisplayRules.FormatLargeNumber(value);
         }
 
-        private void BuildCharacterBaseDualStatLine(RectTransform parent, int rowIndex, string leftLabel, string leftValue, bool leftCapped, string rightLabel, string rightValue, bool rightCapped, UnityEngine.Events.UnityAction leftClick = null)
+        private CharacterStats ConsumePendingRoleLevelStatFeedback(CharacterInstance character)
+        {
+            if (character == null
+                || string.IsNullOrWhiteSpace(pendingRoleLevelFeedbackStatCharacterId)
+                || pendingRoleLevelFeedbackStatCharacterId != character.InstanceId)
+            {
+                return CharacterStats.Zero;
+            }
+
+            var delta = pendingRoleLevelFeedbackDelta;
+            pendingRoleLevelFeedbackStatCharacterId = null;
+            pendingRoleLevelFeedbackDelta = CharacterStats.Zero;
+            return delta;
+        }
+
+        private static CharacterStats BuildCharacterStatDelta(CharacterStats beforeStats, CharacterStats afterStats)
+        {
+            return new CharacterStats(
+                Math.Max(0, afterStats.Hp - beforeStats.Hp),
+                Math.Max(0, afterStats.Atk - beforeStats.Atk),
+                Math.Max(0, afterStats.Def - beforeStats.Def),
+                Math.Max(0, afterStats.Spd - beforeStats.Spd),
+                Math.Max(0, afterStats.CritRate - beforeStats.CritRate),
+                Math.Max(0, afterStats.CritDamage - beforeStats.CritDamage),
+                Math.Max(0, afterStats.Accuracy - beforeStats.Accuracy),
+                Math.Max(0, afterStats.Resistance - beforeStats.Resistance));
+        }
+
+        private void BuildCharacterBaseDualStatLine(RectTransform parent, int rowIndex, string leftLabel, string leftValue, bool leftCapped, int leftLevelUpDelta, string rightLabel, string rightValue, bool rightCapped, int rightLevelUpDelta, UnityEngine.Events.UnityAction leftClick = null)
         {
             var row = CreateContainer(parent, "CharacterBaseDualStatLine");
             PositionCharacterBaseStatRow(row, rowIndex);
 
             BuildCharacterBaseStatCell(row, leftLabel, 0.02f, 0.30f, 27, TextColor, TextAnchor.MiddleLeft, UiTextStyle.StatLabel);
             BuildCharacterBaseStatCell(row, leftValue, 0.30f, 0.49f, 27, leftCapped ? StatCapTextColor() : TextColor, TextAnchor.MiddleRight, UiTextStyle.StatValue);
+            BuildCharacterStatDeltaFeedback(row, leftLevelUpDelta, 0.32f, 0.54f);
             BuildCharacterBaseStatCell(row, rightLabel, 0.55f, 0.84f, 27, TextColor, TextAnchor.MiddleLeft, UiTextStyle.StatLabel);
             BuildCharacterBaseStatCell(row, rightValue, 0.84f, 0.98f, 27, rightCapped ? StatCapTextColor() : TextColor, TextAnchor.MiddleRight, UiTextStyle.StatValue);
+            BuildCharacterStatDeltaFeedback(row, rightLevelUpDelta, 0.70f, 0.98f);
             if (leftClick != null)
             {
                 var hotZone = CreatePanel(row, "CharacterBaseDualStatLeftHotZone", new Color(1f, 1f, 1f, 0.001f));
@@ -755,6 +791,68 @@ namespace SuperTower.Runtime.UI
                 hotZone.offsetMax = Vector2.zero;
                 AddCardButton(hotZone, leftClick);
                 hotZone.SetAsLastSibling();
+            }
+        }
+
+        private void BuildCharacterStatDeltaFeedback(RectTransform parent, int delta, float minX, float maxX)
+        {
+            if (parent == null || delta <= 0)
+            {
+                return;
+            }
+
+            var label = AddStyledCompactText(
+                parent,
+                "+" + GameUiDisplayRules.FormatLargeNumber(delta),
+                26,
+                FontStyle.Bold,
+                new Color(1f, 0.68f, 0.24f, 1f),
+                TextAnchor.MiddleCenter,
+                UiTextStyle.StatBonus,
+                UiTextSurface.ElementDark);
+            label.raycastTarget = false;
+            label.horizontalOverflow = HorizontalWrapMode.Overflow;
+            label.verticalOverflow = VerticalWrapMode.Overflow;
+            label.rectTransform.anchorMin = new Vector2(minX, 0f);
+            label.rectTransform.anchorMax = new Vector2(maxX, 1f);
+            label.rectTransform.offsetMin = Vector2.zero;
+            label.rectTransform.offsetMax = Vector2.zero;
+            label.transform.SetAsLastSibling();
+            AddTextOutline(label);
+
+            var group = label.gameObject.AddComponent<CanvasGroup>();
+            group.alpha = 1f;
+            StartCoroutine(AnimateCharacterStatDeltaFeedback(label.rectTransform, group));
+        }
+
+        private static IEnumerator AnimateCharacterStatDeltaFeedback(RectTransform label, CanvasGroup group)
+        {
+            if (label == null)
+            {
+                yield break;
+            }
+
+            var start = label.anchoredPosition;
+            const float duration = 0.92f;
+            var elapsed = 0f;
+            while (elapsed < duration && label != null)
+            {
+                elapsed += Time.unscaledDeltaTime;
+                var t = Mathf.Clamp01(elapsed / duration);
+                var ease = 1f - Mathf.Pow(1f - t, 3f);
+                label.anchoredPosition = start + new Vector2(0f, Mathf.Lerp(0f, 28f, ease));
+                label.localScale = Vector3.one * (t < 0.18f ? Mathf.Lerp(0.82f, 1.12f, t / 0.18f) : Mathf.Lerp(1.12f, 1f, (t - 0.18f) / 0.82f));
+                if (group != null)
+                {
+                    group.alpha = t < 0.64f ? 1f : Mathf.Lerp(1f, 0f, (t - 0.64f) / 0.36f);
+                }
+
+                yield return null;
+            }
+
+            if (label != null)
+            {
+                Destroy(label.gameObject);
             }
         }
 
@@ -2589,6 +2687,7 @@ namespace SuperTower.Runtime.UI
                 return;
             }
 
+            var beforeStats = CalculateDisplayedFinalStats(character);
             var result = runtime.TrainCharacter(character.InstanceId);
             if (!result.Success)
             {
@@ -2597,11 +2696,12 @@ namespace SuperTower.Runtime.UI
                 return;
             }
 
+            var afterStats = CalculateDisplayedFinalStats(character);
             SaveGameSilently();
             AddLog(result.MaterialCost > 0
                 ? "升级 Lv." + result.NewLevel + " 材料 " + result.MaterialCost
                 : "升级 Lv." + result.NewLevel + " 金" + result.GoldCost, false);
-            MarkRoleLevelFeedback(character.InstanceId, result.NewLevel, result.BreakthroughEquipmentTier > 0);
+            MarkRoleLevelFeedback(character.InstanceId, result.NewLevel, BuildCharacterStatDelta(beforeStats, afterStats), result.BreakthroughEquipmentTier > 0);
             RefreshAll();
         }
 

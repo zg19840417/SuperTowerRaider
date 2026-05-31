@@ -34,6 +34,8 @@ namespace SuperTower.Runtime.UI
         private void EnterGameFromLogin()
         {
             loginScreenVisible = false;
+            activePanel = MainPanel.Camp;
+            explorationViewMode = ExplorationViewMode.Map;
             if (loginLayer != null)
             {
                 ClearChildren(loginLayer);
@@ -42,7 +44,6 @@ namespace SuperTower.Runtime.UI
             }
 
             RefreshAll();
-            EnsureTowerAutomationRunning();
         }
 
         private void BuildLoginScreen()
@@ -69,16 +70,17 @@ namespace SuperTower.Runtime.UI
             safe.offsetMin = Vector2.zero;
             safe.offsetMax = Vector2.zero;
 
-            AddLoginTitle(safe);
+            AddLoginAgeBadge(safe);
+            AddLoginUtilityButtons(safe);
+            AddLoginReferenceTitle(safe);
             if (!hasBackgroundArt)
             {
                 AddLoginHeroGroup(safe);
             }
 
-            var actionTray = AddLoginActionTray(safe);
-            AddLoginTowerRecord(actionTray);
-            AddLoginStartButton(actionTray);
-            AddLoginResetButton(actionTray);
+            AddLoginServerSelector(safe);
+            AddLoginEnterButton(safe);
+            AddLoginFooterText(safe);
         }
 
         private bool AddLoginBackgroundArt(RectTransform parent)
@@ -166,7 +168,7 @@ namespace SuperTower.Runtime.UI
 
         private void AddLoginTitle(RectTransform parent)
         {
-            var crest = AddText(parent, "超能爬塔团", 76, FontStyle.Bold, TextColor, TextAnchor.MiddleCenter);
+            var crest = AddText(parent, Tr("TXT_UI_LOGIN_TITLE"), 76, FontStyle.Bold, TextColor, TextAnchor.MiddleCenter);
             crest.rectTransform.anchorMin = new Vector2(0f, 0.80f);
             crest.rectTransform.anchorMax = new Vector2(1f, 0.96f);
             crest.rectTransform.offsetMin = Vector2.zero;
@@ -181,6 +183,283 @@ namespace SuperTower.Runtime.UI
             subtitle.rectTransform.offsetMin = Vector2.zero;
             subtitle.rectTransform.offsetMax = Vector2.zero;
             AddTextOutline(subtitle);
+        }
+
+        private void AddLoginReferenceTitle(RectTransform parent)
+        {
+            var crest = AddText(parent, Tr("TXT_UI_LOGIN_TITLE"), 76, FontStyle.Bold, TextColor, TextAnchor.MiddleCenter);
+            crest.rectTransform.anchorMin = new Vector2(0f, 0.74f);
+            crest.rectTransform.anchorMax = new Vector2(1f, 0.91f);
+            crest.rectTransform.offsetMin = Vector2.zero;
+            crest.rectTransform.offsetMax = Vector2.zero;
+            crest.horizontalOverflow = HorizontalWrapMode.Wrap;
+            crest.verticalOverflow = VerticalWrapMode.Truncate;
+            AddTextOutline(crest);
+
+            var subtitle = AddText(parent, Tr("TXT_UI_LOGIN_SUBTITLE"), 24, FontStyle.Bold, AccentColor, TextAnchor.MiddleCenter);
+            subtitle.rectTransform.anchorMin = new Vector2(0f, 0.715f);
+            subtitle.rectTransform.anchorMax = new Vector2(1f, 0.755f);
+            subtitle.rectTransform.offsetMin = Vector2.zero;
+            subtitle.rectTransform.offsetMax = Vector2.zero;
+            AddTextOutline(subtitle);
+        }
+
+        private void AddLoginAgeBadge(RectTransform parent)
+        {
+            var badge = CreatePanel(parent, "LoginAgeBadge", new Color(0.95f, 0.60f, 0.22f, 0.96f));
+            badge.anchorMin = new Vector2(0.015f, 0.945f);
+            badge.anchorMax = badge.anchorMin;
+            badge.pivot = new Vector2(0f, 1f);
+            badge.sizeDelta = new Vector2(112f, 142f);
+            badge.anchoredPosition = Vector2.zero;
+            ApplyBattleCardShape(badge, badge.GetComponent<Image>().color);
+            var layout = badge.gameObject.AddComponent<VerticalLayoutGroup>();
+            layout.padding = new RectOffset(8, 8, 10, 8);
+            layout.spacing = 1f;
+            layout.childAlignment = TextAnchor.MiddleCenter;
+            layout.childControlWidth = true;
+            layout.childControlHeight = false;
+            AddStyledCompactText(badge, Tr("TXT_UI_LOGIN_AGE"), 42, FontStyle.Bold, Color.white, TextAnchor.MiddleCenter, UiTextStyle.MainTitle, UiTextSurface.Button);
+            AddStyledCompactText(badge, Tr("TXT_UI_LOGIN_AGE_HINT"), 18, FontStyle.Bold, Color.white, TextAnchor.MiddleCenter, UiTextStyle.Hint, UiTextSurface.Button);
+        }
+
+        private void AddLoginUtilityButtons(RectTransform parent)
+        {
+            AddLoginUtilityButton(parent, "settings", Tr("TXT_UI_LOGIN_CLEAR_CACHE"), new Vector2(0.015f, 0.770f), true, delegate { ShowLoginPlaceholderModal("TXT_UI_LOGIN_CLEAR_CACHE"); });
+            AddLoginUtilityButton(parent, "team", Tr("TXT_UI_LOGIN_CUSTOMER_SERVICE"), new Vector2(0.980f, 0.790f), false, delegate { ShowLoginPlaceholderModal("TXT_UI_LOGIN_CUSTOMER_SERVICE"); });
+            AddLoginUtilityButton(parent, "battle", Tr("TXT_UI_LOGIN_NOTICE"), new Vector2(0.980f, 0.690f), false, delegate { ShowLoginPlaceholderModal("TXT_UI_LOGIN_NOTICE"); });
+            AddLoginUtilityButton(parent, "load", Tr("TXT_UI_LOGIN_AGREEMENT"), new Vector2(0.980f, 0.590f), false, delegate { ShowLoginPlaceholderModal("TXT_UI_LOGIN_AGREEMENT"); });
+            AddLoginUtilityButton(parent, "save", Tr("TXT_UI_LOGIN_PRIVACY"), new Vector2(0.980f, 0.490f), false, delegate { ShowLoginPlaceholderModal("TXT_UI_LOGIN_PRIVACY"); });
+        }
+
+        private void AddLoginUtilityButton(RectTransform parent, string iconKey, string label, Vector2 anchor, bool leftSide, UnityEngine.Events.UnityAction onClick)
+        {
+            var root = CreateContainer(parent, "LoginUtilityButton");
+            root.anchorMin = anchor;
+            root.anchorMax = anchor;
+            root.pivot = new Vector2(leftSide ? 0f : 1f, 0.5f);
+            root.sizeDelta = new Vector2(126f, 136f);
+            root.anchoredPosition = Vector2.zero;
+
+            var buttonRect = CreateLoginUtilityIconButton(root, iconKey, onClick);
+            buttonRect.anchorMin = new Vector2(0.5f, 0.62f);
+            buttonRect.anchorMax = buttonRect.anchorMin;
+            buttonRect.pivot = new Vector2(0.5f, 0.5f);
+            buttonRect.anchoredPosition = Vector2.zero;
+
+            var text = AddStyledCompactText(root, label, 20, FontStyle.Bold, Color.white, TextAnchor.MiddleCenter, UiTextStyle.Hint, UiTextSurface.Button);
+            text.rectTransform.anchorMin = new Vector2(0f, 0f);
+            text.rectTransform.anchorMax = new Vector2(1f, 0.28f);
+            text.rectTransform.offsetMin = new Vector2(0f, 0f);
+            text.rectTransform.offsetMax = new Vector2(0f, 0f);
+            text.horizontalOverflow = HorizontalWrapMode.Wrap;
+            text.verticalOverflow = VerticalWrapMode.Truncate;
+            text.resizeTextForBestFit = true;
+            text.resizeTextMinSize = 16;
+            text.resizeTextMaxSize = 20;
+        }
+
+        private RectTransform CreateLoginUtilityIconButton(RectTransform parent, string iconKey, UnityEngine.Events.UnityAction onClick)
+        {
+            var buttonObject = new GameObject(iconKey + "LoginUtilityButton", typeof(RectTransform), typeof(Image), typeof(Button));
+            buttonObject.transform.SetParent(parent, false);
+            var rect = buttonObject.GetComponent<RectTransform>();
+            rect.sizeDelta = new Vector2(88f, 88f);
+
+            var image = AddImage(buttonObject, new Color(0.38f, 0.58f, 0.78f, 0.96f));
+            image.sprite = CreateCircleSprite(new Color(0.38f, 0.58f, 0.78f, 0.96f), new Color(0.66f, 0.80f, 0.92f, 1f));
+            image.type = Image.Type.Simple;
+
+            var button = buttonObject.GetComponent<Button>();
+            button.targetGraphic = image;
+            AddButtonClick(button, onClick);
+
+            var layout = buttonObject.AddComponent<VerticalLayoutGroup>();
+            layout.padding = new RectOffset(12, 12, 12, 12);
+            layout.childAlignment = TextAnchor.MiddleCenter;
+            layout.childControlWidth = false;
+            layout.childControlHeight = false;
+            AddIconImage(rect, iconKey, 52f);
+            return rect;
+        }
+
+        private void AddLoginServerSelector(RectTransform parent)
+        {
+            var serverObject = new GameObject("LoginServerSelector", typeof(RectTransform), typeof(Image), typeof(Button));
+            serverObject.transform.SetParent(parent, false);
+            var rect = serverObject.GetComponent<RectTransform>();
+            rect.anchorMin = new Vector2(0.5f, 0.245f);
+            rect.anchorMax = rect.anchorMin;
+            rect.pivot = new Vector2(0.5f, 0.5f);
+            rect.sizeDelta = new Vector2(560f, 58f);
+            rect.anchoredPosition = Vector2.zero;
+
+            var image = AddImage(serverObject, new Color(0.08f, 0.055f, 0.040f, 0.54f));
+            image.sprite = GetBattleCardShapeSprite();
+            image.type = Image.Type.Sliced;
+
+            var button = serverObject.GetComponent<Button>();
+            button.targetGraphic = image;
+            AddButtonClick(button, ShowLoginServerListModal);
+
+            var latest = AddStyledText(rect, Tr("TXT_UI_LOGIN_SERVER_LATEST"), 24, FontStyle.Bold, new Color(0.45f, 1f, 0.70f, 1f), TextAnchor.MiddleCenter, UiTextStyle.Button, UiTextSurface.Dark);
+            latest.rectTransform.anchorMin = new Vector2(0.06f, 0f);
+            latest.rectTransform.anchorMax = new Vector2(0.23f, 1f);
+            latest.rectTransform.offsetMin = Vector2.zero;
+            latest.rectTransform.offsetMax = Vector2.zero;
+
+            var status = CreatePanel(rect, "LoginServerDot", new Color(1f, 0.22f, 0.10f, 0.96f));
+            status.anchorMin = new Vector2(0.28f, 0.5f);
+            status.anchorMax = status.anchorMin;
+            status.pivot = new Vector2(0.5f, 0.5f);
+            status.sizeDelta = new Vector2(28f, 28f);
+            status.anchoredPosition = Vector2.zero;
+            status.GetComponent<Image>().sprite = CreateCircleSprite(new Color(1f, 0.22f, 0.10f, 0.96f), new Color(1f, 0.70f, 0.28f, 1f));
+            status.GetComponent<Image>().raycastTarget = false;
+
+            var current = AddStyledText(rect, Tr("TXT_UI_LOGIN_SERVER_CURRENT"), 25, FontStyle.Bold, Color.white, TextAnchor.MiddleLeft, UiTextStyle.Button, UiTextSurface.Dark);
+            current.rectTransform.anchorMin = new Vector2(0.33f, 0f);
+            current.rectTransform.anchorMax = new Vector2(0.73f, 1f);
+            current.rectTransform.offsetMin = Vector2.zero;
+            current.rectTransform.offsetMax = Vector2.zero;
+
+            var switchText = AddStyledText(rect, Tr("TXT_UI_LOGIN_SWITCH_SERVER"), 24, FontStyle.Bold, new Color(1f, 0.86f, 0.46f, 1f), TextAnchor.MiddleCenter, UiTextStyle.Button, UiTextSurface.Dark);
+            switchText.rectTransform.anchorMin = new Vector2(0.72f, 0f);
+            switchText.rectTransform.anchorMax = new Vector2(0.97f, 1f);
+            switchText.rectTransform.offsetMin = Vector2.zero;
+            switchText.rectTransform.offsetMax = Vector2.zero;
+        }
+
+        private void AddLoginEnterButton(RectTransform parent)
+        {
+            var enterObject = new GameObject("LoginEnterTextButton", typeof(RectTransform), typeof(Image), typeof(Button));
+            enterObject.transform.SetParent(parent, false);
+            var rect = enterObject.GetComponent<RectTransform>();
+            rect.anchorMin = new Vector2(0.5f, 0.165f);
+            rect.anchorMax = rect.anchorMin;
+            rect.pivot = new Vector2(0.5f, 0.5f);
+            rect.sizeDelta = new Vector2(560f, 92f);
+            rect.anchoredPosition = Vector2.zero;
+
+            var hitArea = AddImage(enterObject, new Color(0f, 0f, 0f, 0.01f));
+            var button = enterObject.GetComponent<Button>();
+            button.targetGraphic = hitArea;
+            AddButtonClick(button, EnterGameFromLogin);
+
+            var leftWing = AddStyledText(rect, "--", 42, FontStyle.Bold, new Color(1f, 0.86f, 0.46f, 0.84f), TextAnchor.MiddleRight, UiTextStyle.Button, UiTextSurface.Button);
+            leftWing.rectTransform.anchorMin = new Vector2(0f, 0f);
+            leftWing.rectTransform.anchorMax = new Vector2(0.23f, 1f);
+            leftWing.rectTransform.offsetMin = Vector2.zero;
+            leftWing.rectTransform.offsetMax = Vector2.zero;
+
+            var label = AddStyledText(rect, Tr("TXT_UI_LOGIN_ENTER"), 46, FontStyle.Bold, new Color(1f, 0.92f, 0.62f, 1f), TextAnchor.MiddleCenter, UiTextStyle.MainTitle, UiTextSurface.Button);
+            label.rectTransform.anchorMin = new Vector2(0.18f, 0f);
+            label.rectTransform.anchorMax = new Vector2(0.82f, 1f);
+            label.rectTransform.offsetMin = Vector2.zero;
+            label.rectTransform.offsetMax = Vector2.zero;
+
+            var rightWing = AddStyledText(rect, "--", 42, FontStyle.Bold, new Color(1f, 0.86f, 0.46f, 0.84f), TextAnchor.MiddleLeft, UiTextStyle.Button, UiTextSurface.Button);
+            rightWing.rectTransform.anchorMin = new Vector2(0.77f, 0f);
+            rightWing.rectTransform.anchorMax = new Vector2(1f, 1f);
+            rightWing.rectTransform.offsetMin = Vector2.zero;
+            rightWing.rectTransform.offsetMax = Vector2.zero;
+        }
+
+        private void AddLoginFooterText(RectTransform parent)
+        {
+            var footer = AddStyledText(parent, Tr("TXT_UI_LOGIN_FOOTER"), 18, FontStyle.Bold, new Color(1f, 0.92f, 0.78f, 0.92f), TextAnchor.LowerCenter, UiTextStyle.Hint, UiTextSurface.Button);
+            footer.rectTransform.anchorMin = new Vector2(0.06f, 0.015f);
+            footer.rectTransform.anchorMax = new Vector2(0.94f, 0.095f);
+            footer.rectTransform.offsetMin = Vector2.zero;
+            footer.rectTransform.offsetMax = Vector2.zero;
+            footer.horizontalOverflow = HorizontalWrapMode.Wrap;
+            footer.verticalOverflow = VerticalWrapMode.Truncate;
+        }
+
+        private void ShowLoginPlaceholderModal(string titleId)
+        {
+            ShowSimpleModal(Tr(titleId), Tr("TXT_UI_LOGIN_PLACEHOLDER"));
+        }
+
+        private void ShowLoginServerListModal()
+        {
+            OpenModalLayer();
+            var mask = CreatePanel(modalLayer, "LoginServerListMask", new Color(0f, 0f, 0f, 0.58f));
+            Stretch(mask);
+            var maskButton = mask.gameObject.AddComponent<Button>();
+            maskButton.targetGraphic = mask.GetComponent<Image>();
+            maskButton.onClick.AddListener(HideDetailModal);
+
+            var panel = CreateUiModalPanel(modalLayer, "LoginServerListPanel");
+            panel.anchorMin = new Vector2(0.06f, 0.5f);
+            panel.anchorMax = new Vector2(0.94f, 0.5f);
+            panel.pivot = new Vector2(0.5f, 0.5f);
+            panel.sizeDelta = new Vector2(0f, 940f);
+
+            var title = AddStyledText(panel, Tr("TXT_UI_LOGIN_SERVER_LIST"), 46, FontStyle.Bold, TextColor, TextAnchor.UpperLeft, UiTextStyle.MainTitle, UiTextSurface.Dark);
+            title.rectTransform.anchorMin = new Vector2(0.05f, 0.88f);
+            title.rectTransform.anchorMax = new Vector2(0.80f, 0.98f);
+            title.rectTransform.offsetMin = Vector2.zero;
+            title.rectTransform.offsetMax = Vector2.zero;
+
+            var close = CreateUiTextButton(panel, Tr("TXT_UI_CLOSE"), 70f, 70f, UiComponentButtonKind.Danger, HideDetailModal);
+            var closeRect = close.GetComponent<RectTransform>();
+            closeRect.anchorMin = new Vector2(0.92f, 0.94f);
+            closeRect.anchorMax = closeRect.anchorMin;
+            closeRect.pivot = new Vector2(0.5f, 0.5f);
+            closeRect.anchoredPosition = Vector2.zero;
+
+            var tabs = CreateContainer(panel, "LoginServerTabs");
+            tabs.anchorMin = new Vector2(0.04f, 0.12f);
+            tabs.anchorMax = new Vector2(0.28f, 0.84f);
+            tabs.offsetMin = Vector2.zero;
+            tabs.offsetMax = Vector2.zero;
+            var tabLayout = tabs.gameObject.AddComponent<VerticalLayoutGroup>();
+            tabLayout.spacing = 14f;
+            tabLayout.childControlWidth = true;
+            tabLayout.childControlHeight = true;
+            foreach (var id in new[] { "TXT_UI_LOGIN_SERVER_RECENT", "TXT_UI_LOGIN_SERVER_RECOMMENDED", "TXT_UI_LOGIN_SERVER_THEME_01", "TXT_UI_LOGIN_SERVER_THEME_02", "TXT_UI_LOGIN_SERVER_THEME_03" })
+            {
+                CreateUiTextButton(tabs, Tr(id), -1f, 76f, id == "TXT_UI_LOGIN_SERVER_RECENT" ? UiComponentButtonKind.Primary : UiComponentButtonKind.Secondary, delegate { });
+            }
+
+            var list = CreatePanel(panel, "LoginServerListBody", new Color(0.86f, 0.91f, 0.92f, 0.96f));
+            list.anchorMin = new Vector2(0.31f, 0.12f);
+            list.anchorMax = new Vector2(0.96f, 0.84f);
+            list.offsetMin = Vector2.zero;
+            list.offsetMax = Vector2.zero;
+            ApplyBattleCardShape(list, list.GetComponent<Image>().color);
+            AddLoginServerCard(list);
+
+            var legend = AddStyledText(panel, Tr("TXT_UI_LOGIN_SERVER_LEGEND"), 24, FontStyle.Bold, new Color(0.30f, 0.44f, 0.52f, 1f), TextAnchor.MiddleCenter, UiTextStyle.Hint, UiTextSurface.Light);
+            legend.rectTransform.anchorMin = new Vector2(0.30f, 0.035f);
+            legend.rectTransform.anchorMax = new Vector2(0.96f, 0.10f);
+            legend.rectTransform.offsetMin = Vector2.zero;
+            legend.rectTransform.offsetMax = Vector2.zero;
+        }
+
+        private void AddLoginServerCard(RectTransform parent)
+        {
+            var card = CreateUiTextButton(parent, Tr("TXT_UI_LOGIN_SERVER_CARD"), 470f, 110f, UiComponentButtonKind.Secondary, delegate
+            {
+                HideDetailModal();
+                BuildLoginScreen();
+            });
+            var rect = card.GetComponent<RectTransform>();
+            rect.anchorMin = new Vector2(0.08f, 0.78f);
+            rect.anchorMax = rect.anchorMin;
+            rect.pivot = new Vector2(0f, 0.5f);
+            rect.anchoredPosition = Vector2.zero;
+
+            var dot = CreatePanel(rect, "LoginServerHotDot", new Color(1f, 0.34f, 0.16f, 1f));
+            dot.anchorMin = new Vector2(0.08f, 0.5f);
+            dot.anchorMax = dot.anchorMin;
+            dot.pivot = new Vector2(0.5f, 0.5f);
+            dot.sizeDelta = new Vector2(24f, 24f);
+            dot.anchoredPosition = Vector2.zero;
+            var dotImage = dot.GetComponent<Image>();
+            dotImage.sprite = CreateCircleSprite(dotImage.color, new Color(0.40f, 0.10f, 0.03f, 1f));
+            dotImage.raycastTarget = false;
         }
 
         private void AddLoginHeroGroup(RectTransform parent)
@@ -306,7 +585,7 @@ namespace SuperTower.Runtime.UI
 
         private void AddLoginStartButton(RectTransform parent)
         {
-            var button = CreateTextButton(parent, "开始游戏", 500f, 96f, new Color(0.72f, 0.39f, 0.13f, 1f), EnterGameFromLogin);
+            var button = CreateTextButton(parent, Tr("TXT_UI_LOGIN_ENTER"), 500f, 96f, new Color(0.72f, 0.39f, 0.13f, 1f), EnterGameFromLogin);
             var rect = button.GetComponent<RectTransform>();
             rect.anchorMin = new Vector2(0.5f, 0.37f);
             rect.anchorMax = new Vector2(0.5f, 0.37f);
@@ -315,7 +594,7 @@ namespace SuperTower.Runtime.UI
             rect.anchoredPosition = Vector2.zero;
             ApplyLoginFlatButtonSkin(rect, button.GetComponent<Image>(), true);
             RemoveLoginButtonTexts(rect);
-            var text = AddText(rect, "开始游戏", 40, FontStyle.Bold, new Color(1f, 0.91f, 0.58f, 1f), TextAnchor.MiddleCenter);
+            var text = AddText(rect, Tr("TXT_UI_LOGIN_ENTER"), 40, FontStyle.Bold, new Color(1f, 0.91f, 0.58f, 1f), TextAnchor.MiddleCenter);
             if (text != null)
             {
                 text.fontSize = 40;
@@ -342,7 +621,7 @@ namespace SuperTower.Runtime.UI
             plateImage.type = Image.Type.Sliced;
             plateImage.raycastTarget = false;
 
-            var record = AddText(plate, "主塔记录：第" + currentStage + "层", 28, FontStyle.Bold, TextColor, TextAnchor.MiddleCenter);
+            var record = AddText(plate, Tr("TXT_UI_LOGIN_TOWER_RECORD", currentStage), 28, FontStyle.Bold, TextColor, TextAnchor.MiddleCenter);
             Stretch(record.rectTransform);
             record.rectTransform.offsetMin = Vector2.zero;
             record.rectTransform.offsetMax = Vector2.zero;
@@ -356,7 +635,7 @@ namespace SuperTower.Runtime.UI
 
         private void AddLoginResetButton(RectTransform parent)
         {
-            var button = CreateTextButton(parent, "重置账号", 232f, 50f, new Color(0.34f, 0.095f, 0.055f, 0.92f), ResetAccount);
+            var button = CreateTextButton(parent, Tr("TXT_UI_LOGIN_RESET_ACCOUNT"), 232f, 50f, new Color(0.34f, 0.095f, 0.055f, 0.92f), ResetAccount);
             var rect = button.GetComponent<RectTransform>();
             rect.anchorMin = new Vector2(0.5f, 0.115f);
             rect.anchorMax = new Vector2(0.5f, 0.115f);
@@ -365,7 +644,7 @@ namespace SuperTower.Runtime.UI
             rect.anchoredPosition = Vector2.zero;
             ApplyLoginFlatButtonSkin(rect, button.GetComponent<Image>(), false);
             RemoveLoginButtonTexts(rect);
-            var text = AddText(rect, "重置账号", 23, FontStyle.Bold, new Color(0.95f, 0.70f, 0.54f, 1f), TextAnchor.MiddleCenter);
+            var text = AddText(rect, Tr("TXT_UI_LOGIN_RESET_ACCOUNT"), 23, FontStyle.Bold, new Color(0.95f, 0.70f, 0.54f, 1f), TextAnchor.MiddleCenter);
             if (text != null)
             {
                 text.fontSize = 23;

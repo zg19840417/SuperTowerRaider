@@ -1,0 +1,66 @@
+﻿{
+    "version":  2,
+    "rules":  {
+                  "default_entry":  "docs/AI_TASK_GATE.md",
+                  "router":  "docs/AI_DOC_ROUTER.md",
+                  "keyword_route":  "docs/KEYWORD_ROUTE.json",
+                  "summary":  "docs/DOC_SUMMARY.md",
+                  "reference_index":  "docs/preview/system-rework/reference-index.json",
+                  "skip_by_default":  [
+                                          "**/archive/**",
+                                          "Assets/Resources/GameData/MVP/**",
+                                          "generated/**"
+                                      ]
+              },
+    "packs":  {
+                  "ui":  "docs/task-packs/ui.md",
+                  "data":  "docs/task-packs/data.md",
+                  "code":  "docs/task-packs/code.md",
+                  "gameplay":  "docs/task-packs/gameplay.md",
+                  "art":  "docs/task-packs/art.md",
+                  "verification":  "docs/task-packs/verification.md"
+              },
+    "content_modules":  {
+                            "core_gameplay":  "docs/context/core-gameplay.md",
+                            "core_gameplay_auto_tower":  "docs/context/core-gameplay/auto-tower.md",
+                            "core_gameplay_rewards":  "docs/context/core-gameplay/rewards-and-drops.md",
+                            "core_gameplay_battle_flow":  "docs/context/core-gameplay/battle-flow.md",
+                            "core_gameplay_tutorial":  "docs/context/core-gameplay/tutorial.md",
+                            "characters":  "docs/context/characters-and-attributes.md",
+                            "character_source":  "docs/context/characters-and-attributes/source-and-roster.md",
+                            "character_rarity":  "docs/context/characters-and-attributes/rarity-and-family.md",
+                            "character_stats":  "docs/context/characters-and-attributes/level-and-stats.md",
+                            "equipment":  "docs/context/equipment.md",
+                            "events":  "docs/context/events.md",
+                            "chapter_map":  "docs/context/chapter-map-current.md",
+                            "battle_design":  "docs/策划/战斗技能与首领.md",
+                            "skill_replica":  "docs/策划/技能复刻与拆分防错指南.md",
+                            "chapter_design":  "docs/策划/当前章节地图与演绎区方案.md",
+                            "battle_tech":  "docs/技术方案/战斗爬塔与敌人.md",
+                            "data_schema":  "docs/数据表/Excel表结构设计.md",
+                            "monster_prompts":  "docs/美术资源/怪物立绘提示词.md",
+                            "data_runtime":  "docs/技术方案/数据与运行时.md",
+                            "maintenance_slim_audit":  "docs/维护/项目瘦身四维一致性审计.md",
+                            "maintenance_code_data_review":  "docs/维护/代码模块化与数据表结构审查.md",
+                            "missing_battle_portraits":  "docs/美术资源/缺失战斗立绘参考清单.md"
+                        },
+    "ui_pages":  {
+                     "bag":  "docs/策划/system-rework/06-bag.md",
+                     "login":  "docs/策划/system-rework/01-login.md",
+                     "main":  "docs/策划/system-rework/02-camp-main.md",
+                     "servants":  "docs/策划/system-rework/03-servants.md",
+                     "formation":  "docs/策划/system-rework/04-formation.md",
+                     "servant_detail":  "docs/策划/system-rework/05-servant-detail.md",
+                     "exploration":  "docs/策划/system-rework/07-exploration.md",
+                     "battle":  "docs/策划/system-rework/08-battle.md",
+                     "tasks":  "docs/策划/system-rework/09-tasks.md",
+                     "recruit":  "docs/策划/system-rework/10-recruit.md",
+                     "trial_tower":  "docs/策划/system-rework/11-trial-tower.md"
+                 },
+    "recipes":  {
+                    "change_bag_ui":  "docs/recipes/change-bag-ui.md",
+                    "add_language_text":  "docs/recipes/add-language-text.md",
+                    "change_character_or_equipment_data":  "docs/recipes/change-character-or-equipment-data.md",
+                    "ui_screenshot_verification":  "docs/recipes/ui-screenshot-verification.md"
+                }
+}
