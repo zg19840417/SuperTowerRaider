@@ -71906,7 +71906,7 @@
   },
   {
     "Id": "TXT_TUTORIAL_STEP_027",
-    "ZhCN": "点这里开启2倍速，让战斗推进更快。",
+    "ZhCN": "",
     "EnUS": ""
   },
   {
@@ -71993,16 +71993,6 @@
     "Id": "TXT_TUTORIAL_CHAPTER_005",
     "ZhCN": "点挂机，队伍会从地图状态切到战斗状态，开始清理这个地块。",
     "EnUS": ""
-  },
-  {
-    "Id": "TXT_BATTLE_SPEED_1",
-    "ZhCN": "1倍",
-    "EnUS": "1x"
-  },
-  {
-    "Id": "TXT_BATTLE_SPEED_2",
-    "ZhCN": "2倍",
-    "EnUS": "2x"
   },
   {
     "Id": "TXT_BATTLE_STATS",
@@ -72798,6 +72788,86 @@
     "Id": "TXT_UI_BAG_OTHER_EMPTY_HINT",
     "ZhCN": "后续无法归类的道具会放在这里。",
     "EnUS": "Unclassified future items will appear here."
+  },
+  {
+    "Id": "TXT_UI_BAG_DETAIL_TYPE_FORMAT",
+    "ZhCN": "类型：{0}",
+    "EnUS": "Type: {0}"
+  },
+  {
+    "Id": "TXT_UI_BAG_DETAIL_OWNED_FORMAT",
+    "ZhCN": "拥有：{0}",
+    "EnUS": "Owned: {0}"
+  },
+  {
+    "Id": "TXT_UI_BAG_DETAIL_RATING_FORMAT",
+    "ZhCN": "评分 {0}",
+    "EnUS": "Rating {0}"
+  },
+  {
+    "Id": "TXT_UI_BAG_DETAIL_INTRO",
+    "ZhCN": "简介",
+    "EnUS": "Intro"
+  },
+  {
+    "Id": "TXT_UI_BAG_DETAIL_BASIC_STATS",
+    "ZhCN": "基础属性",
+    "EnUS": "Base Stats"
+  },
+  {
+    "Id": "TXT_UI_BAG_DETAIL_SOURCES",
+    "ZhCN": "获取途径",
+    "EnUS": "Sources"
+  },
+  {
+    "Id": "TXT_UI_BAG_DETAIL_GOTO",
+    "ZhCN": "前往",
+    "EnUS": "Go"
+  },
+  {
+    "Id": "TXT_UI_BAG_DETAIL_CURRENCY_TYPE",
+    "ZhCN": "货币",
+    "EnUS": "Currency"
+  },
+  {
+    "Id": "TXT_UI_BAG_DETAIL_MATERIAL_TYPE",
+    "ZhCN": "养成材料",
+    "EnUS": "Material"
+  },
+  {
+    "Id": "TXT_UI_BAG_DETAIL_EQUIPMENT_TYPE",
+    "ZhCN": "角色装备",
+    "EnUS": "Character Gear"
+  },
+  {
+    "Id": "TXT_UI_BAG_DETAIL_ITEM_DESC",
+    "ZhCN": "可在角色养成、探索或高塔推进中使用。",
+    "EnUS": "Used for character growth, exploration, or tower progress."
+  },
+  {
+    "Id": "TXT_UI_BAG_DETAIL_CURRENCY_DESC",
+    "ZhCN": "通用资源，可用于招募、养成或后续系统消耗。",
+    "EnUS": "A common resource used for recruiting, growth, or later systems."
+  },
+  {
+    "Id": "TXT_UI_BAG_DETAIL_EQUIPMENT_DESC",
+    "ZhCN": "成品装备，可穿戴到匹配栏位，为角色提供基础属性。",
+    "EnUS": "Finished gear that can be equipped in a matching slot to grant base stats."
+  },
+  {
+    "Id": "TXT_UI_BAG_DETAIL_SOURCE_TOWER",
+    "ZhCN": "起始之塔",
+    "EnUS": "Origin Tower"
+  },
+  {
+    "Id": "TXT_UI_BAG_DETAIL_SOURCE_EXPLORATION",
+    "ZhCN": "探索",
+    "EnUS": "Exploration"
+  },
+  {
+    "Id": "TXT_UI_BAG_DETAIL_SOURCE_QUEST",
+    "ZhCN": "任务",
+    "EnUS": "Quests"
   },
   {
     "Id": "TXT_UI_CHARACTER_LEVEL_CAP",

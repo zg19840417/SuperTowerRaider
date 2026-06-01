@@ -10331,9 +10331,9 @@
     "CooldownLevel3": 0,
     "Mechanics": "",
     "MechanicParams": "effect_unlock_effect_vulnerable_20=1;effect_unlock_effect_poison_10=2;effect_chance_level_effect_vulnerable_20=1:40,3:80",
-    "SkillVfxMotionTag": "CastProjectileSingle",
-    "SkillVfxThemeTag": "ElementOrb",
-    "SkillVfxImpactTag": "ElementBurst"
+    "SkillVfxMotionTag": "MeleeDashSingle",
+    "SkillVfxThemeTag": "BladeWave",
+    "SkillVfxImpactTag": "SlashHit"
   },
   {
     "Id": "skill_sw_auto_dark_inugami_2",

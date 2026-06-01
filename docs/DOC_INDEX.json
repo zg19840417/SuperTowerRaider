@@ -42,7 +42,8 @@
                             "data_runtime":  "docs/技术方案/数据与运行时.md",
                             "maintenance_slim_audit":  "docs/维护/项目瘦身四维一致性审计.md",
                             "maintenance_code_data_review":  "docs/维护/代码模块化与数据表结构审查.md",
-                            "missing_battle_portraits":  "docs/美术资源/缺失战斗立绘参考清单.md"
+                            "missing_battle_portraits":  "docs/美术资源/缺失战斗立绘参考清单.md",
+                            "ui_rules":  "docs/界面设计/UI_RULES.md"
                         },
     "ui_pages":  {
                      "bag":  "docs/策划/system-rework/06-bag.md",

@@ -55,6 +55,7 @@ namespace SuperTower.Runtime
         public PlayerRuntimeState StartNewGame()
         {
             State = playerStateFactory.CreateInitialState();
+            State.BattlePlaybackSpeed = 1.5f;
             AutoTowers.EnsureCurrentTower(State);
             Chapters.EnsureChapterState(State, CurrentUnixSeconds());
             return State;
@@ -71,6 +72,7 @@ namespace SuperTower.Runtime
             if (result.Success)
             {
                 State = loadedState;
+                State.BattlePlaybackSpeed = 1.5f;
                 RefreshAllCharacterRatings();
                 AutoTowers.EnsureCurrentTower(State);
                 Chapters.EnsureChapterState(State, CurrentUnixSeconds());

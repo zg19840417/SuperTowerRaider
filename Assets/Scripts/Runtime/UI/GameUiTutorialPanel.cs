@@ -677,11 +677,7 @@ namespace SuperTower.Runtime.UI
             }
 
             battlePlaybackSpeed = NormalizeBattlePlaybackSpeed(runtime.State.BattlePlaybackSpeed);
-            if (battlePlaybackSpeed < 2f)
-            {
-                battlePlaybackSpeed = 1f;
-                runtime.State.BattlePlaybackSpeed = 1f;
-            }
+            runtime.State.BattlePlaybackSpeed = battlePlaybackSpeed;
 
             SaveGameSilently();
             RequestRefreshAll();
@@ -1341,7 +1337,7 @@ namespace SuperTower.Runtime.UI
                     return;
                 case TutorialActionKind.UseBattleSpeed:
                     activePanel = MainPanel.Tower;
-                    battlePlaybackSpeed = 2f;
+                    battlePlaybackSpeed = NormalizeBattlePlaybackSpeed(battlePlaybackSpeed);
                     SaveBattleSpeedTagPreference(battlePlaybackSpeed);
                     runtime.State.BattlePlaybackSpeed = battlePlaybackSpeed;
                     runtime.State.TutorialStep = step + 1;
@@ -2115,12 +2111,12 @@ namespace SuperTower.Runtime.UI
                         true);
                 case 27:
                     return new TutorialAction(
-                        TutorialActionKind.UseBattleSpeed,
-                        TutorialBattleSpeedAnchorMin,
-                        TutorialBattleSpeedAnchorMax,
-                        "TXT_TUTORIAL_STEP_027",
+                        TutorialActionKind.ContinueBattle,
+                        TutorialFreeTapAnchorMin,
+                        TutorialFreeTapAnchorMax,
+                        "TXT_TUTORIAL_EMPTY",
                         false,
-                        true);
+                        false);
                 case 28:
                     return new TutorialAction(
                         TutorialActionKind.OpenBattleStats,
@@ -2627,7 +2623,8 @@ namespace SuperTower.Runtime.UI
 
             if (actionKind == TutorialActionKind.UseBattleSpeed)
             {
-                TryResolveNamedRectAnchors("BattleSpeedButton", ref anchorMin, ref anchorMax, 8f, 8f);
+                anchorMin = TutorialFreeTapAnchorMin;
+                anchorMax = TutorialFreeTapAnchorMax;
                 return;
             }
 
@@ -3584,7 +3581,6 @@ namespace SuperTower.Runtime.UI
                 "角色",
                 "技能",
                 "战斗统计",
-                "2倍速",
                 "3级",
                 "5级",
                 "首领",

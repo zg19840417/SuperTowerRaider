@@ -112,5 +112,5 @@ AI 在本阶段以“策划记录员 + 架构整理员”的身份参与。
 
 - 本文件只保留跨模块规则、记录方式和当前阶段边界。
 - 单个界面的参考拆解与项目转译写入对应模块文档。
-- 所有截图统一登记到 screenshot-index.md。
+- 所有截图统一登记到 `docs/preview/system-rework/reference-index.json`。
 - 所有仍需要回问的问题统一登记到 pending-questions.md。

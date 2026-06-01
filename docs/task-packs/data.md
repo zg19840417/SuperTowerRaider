@@ -18,7 +18,7 @@ expands: [docs/context/data-rules.md, docs/数据表/README.md]
 ## 条件读取
 
 - 运行时加载或存档：读 `docs/技术方案/数据与运行时.md`。
-- UI 文本迁移：读 `docs/界面设计/UI硬编码中文迁移清单.md`。
+- UI 文本迁移：读 `docs/维护/UI硬编码中文迁移清单.md`。
 - 装备数据：读 `docs/context/equipment.md`。
 - 角色 / 技能数据：读对应 gameplay pack 条目。
 

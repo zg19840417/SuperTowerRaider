@@ -7,7 +7,7 @@
 ## 阅读顺序
 
 1. [00-global-rules.md](00-global-rules.md)：记录方式、拆解原则和当前工作边界。
-2. [screenshot-index.md](screenshot-index.md)：所有已存截图和用途索引。
+2. [reference-index.json](../../preview/system-rework/reference-index.json)：页面到参考图文件名的轻量索引。
 3. [01-login.md](01-login.md)：登录界面、区服选择和进入游戏流程。
 4. [02-camp-main.md](02-camp-main.md)：营地主界面、强制新手引导、入口体系。
 5. [03-servants.md](03-servants.md)：仆从列表、图鉴、通用双维筛选、碎片口径。
@@ -35,6 +35,6 @@
 
 ## 维护规则
 
-- 新截图先存入截图目录并改成语义化文件名，再登记到 [screenshot-index.md](screenshot-index.md)。
+- 新截图先存入截图目录并改成语义化文件名，再登记到 [reference-index.json](../../preview/system-rework/reference-index.json)。
 - 新口径优先追加到对应模块文档；跨模块规则写入 [00-global-rules.md](00-global-rules.md)。
 - 待确认问题统一收敛到 [pending-questions.md](pending-questions.md)，不要散落在长文档末尾。

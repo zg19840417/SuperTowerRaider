@@ -112,6 +112,11 @@ namespace SuperTower.Runtime.UI
                 return effect.Value < 0f ? "受到最终伤害降低" + value : "受到最终伤害提升" + value;
             }
 
+            if (effect.EffectType == "Vulnerable")
+            {
+                return effect.Value < 0f ? "受到最终伤害降低" + value : "受到最终伤害提升" + value;
+            }
+
             if (effect.EffectType == "AtkPercent")
             {
                 return "攻击" + FormatSignedPercentSymbol(effect.Value) + value;
@@ -183,6 +188,17 @@ namespace SuperTower.Runtime.UI
             }
 
             return FormatEffectKind(effect) + FormatEffectValue(effect);
+        }
+
+        public static string GetEffectDescriptionKey(SkillEffectRecord effect, string displayName)
+        {
+            if (effect == null)
+            {
+                return string.Empty;
+            }
+
+            var name = string.IsNullOrWhiteSpace(displayName) ? effect.Id : displayName.Trim();
+            return name + "|" + FormatEffectDetail(effect);
         }
 
         public static string FormatSignedPercentSymbol(float value)

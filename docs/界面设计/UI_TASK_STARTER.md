@@ -3,7 +3,7 @@ applies_to: ui
 must_read_when: ui_layout_or_reference_task
 read_sections: [开工前必须判断, UI 硬规则, 基础控件规则]
 skip_when: non_ui_task
-expands: [docs/界面设计/正式UI方案/, docs/界面设计/基础美术规则索引/]
+expands: [docs/界面设计/UI_RULES.md]
 ---
 
 # UI 任务开工包
@@ -18,15 +18,19 @@ expands: [docs/界面设计/正式UI方案/, docs/界面设计/基础美术规�
 
 ## 开工前必须判断
 
-1. 页面类型：登录页、主界面 Shell、一级导航页、二级面板、弹窗、列表 / 网格、战斗覆盖层、参考图复刻页。
+1. 页面类型：先判定游戏 UI 类型 `LoginStandalone`、`PlayableSceneHUD`、`HomeSceneHub`、`SystemPage`、`ModalOverlay`；再判定具体页面是登录页、主界面 Shell、一级导航页、二级面板、弹窗、列表 / 网格、战斗覆盖层、参考图复刻页。
 2. 容器层级：Shell、PageRoot、PageContent、局部滚动区或局部固定区。
 3. 布局方式：LayoutGroup 主导，还是自由锚点主导。
 4. 控件来源：复用现有组件、扩展现有组件，还是新增专用组件。
-5. 验收证据：参考图、Unity 截图、运行态层级、点击热区、文本溢出。
+5. 游戏画面保护：该页面是否需要保护中心 / 下中区域，常驻 HUD 是否过密，主行动是否唯一。
+6. 验收证据：参考图、Unity 截图、运行态层级、点击热区、文本溢出。
 
 ## UI 硬规则
 
 - UI 口径是暗色清晰、像素硬边、边境冒险、组件固定。
+- 战斗、探索、地图、营地、主页和登录等游戏画面 UI 必须先读 `docs/界面设计/正式UI方案/game-ui-frontend.md`；禁止把游戏画面做成普通后台页面或密集控制台。
+- 每屏只允许一个最高权重主行动；长说明、日志、设置、任务详情和低频功能默认进入抽屉、弹窗、二级页或暂停层。
+- `PlayableSceneHUD` 必须保护中心和下中区域，常驻 UI 默认不超过视口的 20%-25%；`SystemPage` 才允许高信息密度。
 - 全局 Shell 是顶部 HUD、中央 `contentRoot`、底部导航三段；一级页面根节点必须铺满 `contentRoot`。
 - PageRoot 负责铺满内容区，PageContent 负责页面内部分区；不得让 PageContent 反向决定 PageRoot 尺寸。
 - 父对象使用 `VerticalLayoutGroup`、`HorizontalLayoutGroup` 或 `GridLayoutGroup` 时，直接子节点才使用 `LayoutElement` / `SetLayout` 表达尺寸。

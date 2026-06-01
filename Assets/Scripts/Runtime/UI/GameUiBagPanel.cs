@@ -102,15 +102,15 @@ namespace SuperTower.Runtime.UI
         private int BuildCurrencyBagSlots(RectTransform grid)
         {
             var renderedSlots = 0;
-            BuildCurrencyBagSlot(grid, Tr("TXT_UI_CURRENCY_DIAMOND"), "diamond", runtime.State.Diamond, BagDiamondColor);
+            BuildCurrencyBagSlot(grid, Tr("TXT_UI_CURRENCY_DIAMOND"), "diamond", runtime.State.Diamond, BagDiamondColor, "Diamond", "Currency");
             renderedSlots++;
-            BuildCurrencyBagSlot(grid, Tr("TXT_UI_CURRENCY_GOLD"), "gold", runtime.State.Gold, BagAntiqueGoldColor);
+            BuildCurrencyBagSlot(grid, Tr("TXT_UI_CURRENCY_GOLD"), "gold", runtime.State.Gold, BagAntiqueGoldColor, "Gold", "Currency");
             renderedSlots++;
             foreach (var item in runtime.Store.StackableItemDefinitions)
             {
                 if (item != null && item.ItemType == "Currency")
                 {
-                    BuildCurrencyBagSlot(grid, FormatStackableItemName(item.Id), item.IconId, GetStackableItemCount(item.Id), ElementIconColor(item.Element));
+                    BuildCurrencyBagSlot(grid, FormatStackableItemName(item.Id), item.IconId, GetStackableItemCount(item.Id), ElementIconColor(item.Element), item.Id, item.ItemType);
                     renderedSlots++;
                 }
             }
@@ -118,10 +118,10 @@ namespace SuperTower.Runtime.UI
             return renderedSlots;
         }
 
-        private void BuildCurrencyBagSlot(RectTransform parent, string label, string iconKey, int count, Color color)
+        private void BuildCurrencyBagSlot(RectTransform parent, string label, string iconKey, int count, Color color, string itemId, string itemType)
         {
             var slot = CreateBagItemSlot(parent, "CurrencyBagSlot", true, color);
-            AddCardButton(slot, delegate { AddLog(label + "：" + GameUiDisplayRules.FormatLargeNumber(count), false); });
+            AddCardButton(slot, delegate { ShowBagItemDetail(itemId, label, iconKey, itemType, count, color); });
 
             var iconRoot = CreatePanel(slot, "CurrencyIconRoot", Color.clear);
             iconRoot.anchorMin = new Vector2(0.5f, 0.5f);

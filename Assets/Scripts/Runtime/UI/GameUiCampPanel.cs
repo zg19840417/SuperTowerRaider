@@ -13,6 +13,7 @@ namespace SuperTower.Runtime.UI
         {
             var root = CreateUiSurfacePanel(parent, "CampRoot", PanelColor);
             SetLayout(root, -1f, -1f, 1f, 1f);
+            Stretch(root);
             var rootLayout = root.gameObject.GetComponent<LayoutElement>() ?? root.gameObject.AddComponent<LayoutElement>();
             rootLayout.flexibleWidth = 1f;
             rootLayout.flexibleHeight = 1f;
@@ -38,6 +39,7 @@ namespace SuperTower.Runtime.UI
         {
             var panel = CreateUiSurfacePanel(parent, "CampTowerStatus", CampTowerPanelColor);
             SetLayout(panel, -1f, -1f, 1f, 1f);
+            Stretch(panel);
             var panelImage = panel.GetComponent<Image>();
             var chapterArt = LoadChapterForestMapSprite();
             if (chapterArt != null)
@@ -98,6 +100,7 @@ namespace SuperTower.Runtime.UI
         {
             var panel = CreateUiSurfacePanel(parent, "CampInfoPanel", CardColor);
             SetLayout(panel, -1f, -1f, 1f, 1f);
+            Stretch(panel);
 
             var layout = panel.gameObject.AddComponent<VerticalLayoutGroup>();
             layout.padding = new RectOffset(20, 20, 16, 16);

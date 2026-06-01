@@ -98,6 +98,28 @@ namespace SuperTower.Runtime.UI
         private const bool DisableLegacyTowerAutoRunForChapterMapPlaytest = true;
         private const bool DisableForcedTutorialForChapterMapPlaytest = true;
 
+        public static bool ShouldShowChapterStatusInBattleField(bool hasChapterWorldMap, bool chapterDialogueActive)
+        {
+            return false;
+        }
+
+        public static bool ShouldPauseTowerAutoRunForChapterMap(bool hasChapterWorldMap)
+        {
+            return false;
+        }
+
+        public static bool ShouldAnimateTowerTravelAfterBattle(
+            bool tutorialOverlayActive,
+            bool playerWon,
+            bool wasBossBattle,
+            bool towerAutoRunActive)
+        {
+            return !tutorialOverlayActive
+                && playerWon
+                && !wasBossBattle
+                && towerAutoRunActive;
+        }
+
         private enum TutorialActionKind
         {
             WaitForBattle,
@@ -566,7 +588,7 @@ namespace SuperTower.Runtime.UI
         private Coroutine eventBattleCoroutine;
         private Coroutine worldMapMoveCoroutine;
         private Coroutine worldMapTowerCoroutine;
-        private float battlePlaybackSpeed = 1f;
+        private float battlePlaybackSpeed = 1.5f;
         private string selectedBattleDetailUnitId;
         private TowerBottomDefaultContent towerBottomDefaultContent = TowerBottomDefaultContent.WorldMap;
         private bool pendingMonsterTravel;
@@ -2079,7 +2101,6 @@ namespace SuperTower.Runtime.UI
             AddNavButton(MainPanel.Quest, Tr("TXT_UI_NAV_GUILD"), "nav_quest");
             AddNavButton(MainPanel.Bag, Tr("TXT_UI_NAV_GAMEPLAY"), "nav_bag");
             AddNavButton(MainPanel.Recruit, Tr("TXT_UI_NAV_RECRUIT"), "nav_recruit");
-            AddNavButton(MainPanel.Exploration, Tr("TXT_UI_NAV_EXPLORATION"), "nav_explore");
         }
 
         private void AddNavButton(MainPanel panel, string label, string iconKey)
@@ -2245,8 +2266,12 @@ namespace SuperTower.Runtime.UI
             tutorialInscriptionSlotRectByKey.Clear();
             tutorialInscriptionCandidateRect = null;
             tutorialInscriptionEquipButtonRect = null;
-            EnsureContentRootPageHost();
+            EnsureContentRootLayoutHost();
             ClearChildren(contentRoot);
+            if (statusRoot != null)
+            {
+                statusRoot.gameObject.SetActive(activePanel != MainPanel.Camp);
+            }
 
             if (activePanel == MainPanel.Camp)
             {
@@ -2299,17 +2324,30 @@ namespace SuperTower.Runtime.UI
             UpdateLoginScreenVisibility();
         }
 
-        private void EnsureContentRootPageHost()
+        private void EnsureContentRootLayoutHost()
         {
             if (contentRoot == null)
             {
                 return;
             }
 
-            RemoveLayoutDriver(contentRoot.GetComponent<VerticalLayoutGroup>());
             RemoveLayoutDriver(contentRoot.GetComponent<HorizontalLayoutGroup>());
             RemoveLayoutDriver(contentRoot.GetComponent<GridLayoutGroup>());
             RemoveLayoutDriver(contentRoot.GetComponent<ContentSizeFitter>());
+
+            var layout = contentRoot.GetComponent<VerticalLayoutGroup>();
+            if (layout == null)
+            {
+                layout = contentRoot.gameObject.AddComponent<VerticalLayoutGroup>();
+            }
+
+            layout.enabled = true;
+            layout.spacing = 0f;
+            layout.padding = new RectOffset(0, 0, 0, 0);
+            layout.childControlWidth = true;
+            layout.childControlHeight = true;
+            layout.childForceExpandWidth = true;
+            layout.childForceExpandHeight = true;
         }
 
         private void RemoveLayoutDriver(Component component)
@@ -2475,7 +2513,7 @@ namespace SuperTower.Runtime.UI
 
         private string GetBattleSpeedLabel()
         {
-            return battlePlaybackSpeed >= 2f ? Tr("TXT_BATTLE_SPEED_2") : Tr("TXT_BATTLE_SPEED_1");
+            return string.Empty;
         }
 
         private bool IsBattleStatsUnlocked()
@@ -2485,8 +2523,10 @@ namespace SuperTower.Runtime.UI
 
         private bool IsBattleSpeedUnlocked()
         {
-            return true;
+            return BattleSpeedControlEnabled;
         }
+
+        public const bool BattleSpeedControlEnabled = false;
 
         private bool IsTutorialActionUnlocked(TutorialActionKind actionKind)
         {
@@ -2533,28 +2573,25 @@ namespace SuperTower.Runtime.UI
                 DestroyBattleStatsPanel();
             }
 
-            if (!IsBattleSpeedUnlocked() && battlePlaybackSpeed > 1f)
+            battlePlaybackSpeed = NormalizeBattlePlaybackSpeed(battlePlaybackSpeed);
+            SaveBattleSpeedTagPreference(battlePlaybackSpeed);
+            if (runtime != null && runtime.State != null)
             {
-                battlePlaybackSpeed = 1f;
-                SaveBattleSpeedTagPreference(battlePlaybackSpeed);
-                if (runtime != null && runtime.State != null)
-                {
-                    runtime.State.BattlePlaybackSpeed = 1f;
-                }
+                runtime.State.BattlePlaybackSpeed = battlePlaybackSpeed;
             }
         }
 
         private void ResetBattleTagStateForNewAccount()
         {
             battleStatsPanelVisible = false;
-            battlePlaybackSpeed = 1f;
+            battlePlaybackSpeed = NormalizeBattlePlaybackSpeed(1.5f);
             selectedBattleDetailUnitId = string.Empty;
             SaveBattleStatsTagPreference(false);
-            SaveBattleSpeedTagPreference(1f);
+            SaveBattleSpeedTagPreference(battlePlaybackSpeed);
             DestroyBattleStatsPanel();
             if (runtime != null && runtime.State != null)
             {
-                runtime.State.BattlePlaybackSpeed = 1f;
+                runtime.State.BattlePlaybackSpeed = battlePlaybackSpeed;
             }
         }
 
@@ -2577,8 +2614,8 @@ namespace SuperTower.Runtime.UI
         {
             battleStatsPanelVisible = PlayerPrefs.GetInt(BattleStatsTagPrefsKey, 0) == 1;
             var savedSpeed = PlayerPrefs.HasKey(BattleSpeedTagPrefsKey)
-                ? PlayerPrefs.GetFloat(BattleSpeedTagPrefsKey, 1f)
-                : (runtime.State == null ? 1f : runtime.State.BattlePlaybackSpeed);
+                ? PlayerPrefs.GetFloat(BattleSpeedTagPrefsKey, 1.5f)
+                : (runtime.State == null ? 1.5f : runtime.State.BattlePlaybackSpeed);
             battlePlaybackSpeed = NormalizeBattlePlaybackSpeed(savedSpeed);
             if (runtime.State != null)
             {
@@ -2643,39 +2680,17 @@ namespace SuperTower.Runtime.UI
 
         private static float NormalizeBattlePlaybackSpeed(float value)
         {
-            return value >= 2f ? 2f : 1f;
+            return 1.5f;
         }
 
         private void ToggleBattlePlaybackSpeed()
         {
-            if (!IsBattleSpeedUnlocked())
-            {
-                battlePlaybackSpeed = 1f;
-                SaveBattleSpeedTagPreference(battlePlaybackSpeed);
-                if (runtime != null && runtime.State != null)
-                {
-                    runtime.State.BattlePlaybackSpeed = 1f;
-                }
-
-                if (battleSpeedText != null)
-                {
-                    battleSpeedText.text = GetBattleSpeedLabel();
-                }
-
-                return;
-            }
-
-            battlePlaybackSpeed = battlePlaybackSpeed >= 2f ? 1f : 2f;
+            battlePlaybackSpeed = NormalizeBattlePlaybackSpeed(battlePlaybackSpeed);
             SaveBattleSpeedTagPreference(battlePlaybackSpeed);
             if (runtime != null && runtime.State != null)
             {
-                runtime.State.BattlePlaybackSpeed = NormalizeBattlePlaybackSpeed(battlePlaybackSpeed);
+                runtime.State.BattlePlaybackSpeed = battlePlaybackSpeed;
                 SaveGameSilently();
-            }
-
-            if (battleSpeedText != null)
-            {
-                battleSpeedText.text = GetBattleSpeedLabel();
             }
         }
 
@@ -4854,12 +4869,12 @@ namespace SuperTower.Runtime.UI
 
         private float GetBattlePlaybackSpeed()
         {
-            return battlePlaybackSpeed >= 2f ? 1.5f : 1f;
+            return 1.5f;
         }
 
         private float GetNonBattlePlaybackSpeed()
         {
-            return battlePlaybackSpeed >= 2f ? 1.5f : 1f;
+            return 1.5f;
         }
 
         private float GetTowerPlaybackDelta(float deltaSeconds)
@@ -4874,7 +4889,8 @@ namespace SuperTower.Runtime.UI
 
         private bool ShouldPauseLegacyTowerAutoRunForChapterMap()
         {
-            return DisableLegacyTowerAutoRunForChapterMapPlaytest && HasChapterWorldMap();
+            return DisableLegacyTowerAutoRunForChapterMapPlaytest
+                && ShouldPauseTowerAutoRunForChapterMap(HasChapterWorldMap());
         }
 
         private void StartAutomaticTowerRun()
@@ -4945,7 +4961,6 @@ namespace SuperTower.Runtime.UI
 
                     if (ShouldAutoChallengeBoss())
                     {
-                        pendingMonsterTravel = false;
                         AddLog("进度已满，自动挑战首领", false);
                         yield return PlayBattle(true);
                         if (!lastBattlePlayerWon)
@@ -5114,7 +5129,7 @@ namespace SuperTower.Runtime.UI
             displayRound = 0;
             RefreshAutoTowerUi();
 
-            yield return WaitAfterBattleUnlessTutorialActive();
+            yield return WaitAfterBattleUnlessTutorialActive(lastBattlePlayerWon, wasBossBattle);
 
             if (showBossResult)
             {
@@ -5124,8 +5139,24 @@ namespace SuperTower.Runtime.UI
 
         private IEnumerator WaitAfterBattleUnlessTutorialActive()
         {
+            yield return WaitAfterBattleUnlessTutorialActive(false, false);
+        }
+
+        private IEnumerator WaitAfterBattleUnlessTutorialActive(bool playerWon, bool wasBossBattle)
+        {
             if (IsTutorialOverlayActive())
             {
+                yield break;
+            }
+
+            if (ShouldAnimateTowerTravelAfterBattle(false, playerWon, wasBossBattle, autoMonsterRunning)
+                && activePanel == MainPanel.Tower
+                && runtime != null
+                && runtime.State != null
+                && (modalLayer == null || !modalLayer.gameObject.activeSelf))
+            {
+                pendingMonsterTravel = true;
+                yield return AnimateTowerForwardStepWithChatter(TowerTravelSeconds);
                 yield break;
             }
 
@@ -8823,6 +8854,7 @@ namespace SuperTower.Runtime.UI
 
             var parts = new List<string>();
             var describedEffectIds = new HashSet<string>();
+            var describedEffectDescriptionKeys = new HashSet<string>();
             if (!string.IsNullOrWhiteSpace(skill.EffectIds))
             {
                 foreach (var rawEffectId in runtime.Store.SplitIds(skill.EffectIds))
@@ -8833,16 +8865,21 @@ namespace SuperTower.Runtime.UI
                         continue;
                     }
 
-                    AddSkillEffectDescriptionPart(parts, describedEffectIds, effectId);
+                    AddSkillEffectDescriptionPart(parts, describedEffectIds, describedEffectDescriptionKeys, effectId);
                 }
             }
 
-            AddReferencedSkillEffectDescriptions(skill, skillLevel, parts, describedEffectIds);
+            AddReferencedSkillEffectDescriptions(skill, skillLevel, parts, describedEffectIds, describedEffectDescriptionKeys);
 
             return parts.Count == 0 ? string.Empty : string.Join("\n", parts);
         }
 
-        private void AddReferencedSkillEffectDescriptions(SkillRecord skill, int skillLevel, List<string> parts, HashSet<string> describedEffectIds)
+        private void AddReferencedSkillEffectDescriptions(
+            SkillRecord skill,
+            int skillLevel,
+            List<string> parts,
+            HashSet<string> describedEffectIds,
+            HashSet<string> describedEffectDescriptionKeys)
         {
             if (skill == null)
             {
@@ -8876,7 +8913,7 @@ namespace SuperTower.Runtime.UI
                     continue;
                 }
 
-                AddSkillEffectDescriptionPart(parts, describedEffectIds, effect.Id);
+                AddSkillEffectDescriptionPart(parts, describedEffectIds, describedEffectDescriptionKeys, effect.Id);
             }
         }
 
@@ -8906,9 +8943,13 @@ namespace SuperTower.Runtime.UI
             return builder.ToString();
         }
 
-        private void AddSkillEffectDescriptionPart(List<string> parts, HashSet<string> describedEffectIds, string effectId)
+        private void AddSkillEffectDescriptionPart(
+            List<string> parts,
+            HashSet<string> describedEffectIds,
+            HashSet<string> describedEffectDescriptionKeys,
+            string effectId)
         {
-            if (parts == null || describedEffectIds == null || string.IsNullOrWhiteSpace(effectId))
+            if (parts == null || describedEffectIds == null || describedEffectDescriptionKeys == null || string.IsNullOrWhiteSpace(effectId))
             {
                 return;
             }
@@ -8937,6 +8978,11 @@ namespace SuperTower.Runtime.UI
 
             var detail = FormatEffectDetail(effect);
             if (string.IsNullOrWhiteSpace(detail))
+            {
+                return;
+            }
+
+            if (!describedEffectDescriptionKeys.Add(GameUiTextRules.GetEffectDescriptionKey(effect, name)))
             {
                 return;
             }

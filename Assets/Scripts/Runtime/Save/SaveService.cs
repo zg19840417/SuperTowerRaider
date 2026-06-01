@@ -151,7 +151,7 @@ namespace SuperTower.Runtime.Save
                 CurrentAutoTowerId = string.IsNullOrWhiteSpace(data.CurrentAutoTowerId) ? "tower_origin" : data.CurrentAutoTowerId,
                 Gold = data.Gold,
                 Diamond = data.Diamond,
-                BattlePlaybackSpeed = data.BattlePlaybackSpeed,
+                BattlePlaybackSpeed = NormalizeBattlePlaybackSpeed(data.BattlePlaybackSpeed),
                 RecruitWishProgress = data.RecruitWishProgress,
                 RecruitWishCharacterModelId = data.RecruitWishCharacterModelId,
                 CurrentChapterId = string.IsNullOrWhiteSpace(data.CurrentChapterId) ? "chapter_forest_01" : data.CurrentChapterId,
@@ -178,6 +178,11 @@ namespace SuperTower.Runtime.Save
 
             ValidateCharacters(state);
             return state;
+        }
+
+        private static float NormalizeBattlePlaybackSpeed(float speed)
+        {
+            return 1.5f;
         }
 
         private static void ValidateCharacters(PlayerRuntimeState state)

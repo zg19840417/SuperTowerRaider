@@ -20,7 +20,7 @@ namespace SuperTower.Runtime.Save
         public string CurrentAutoTowerId = "tower_origin";
         public int Gold;
         public int Diamond;
-        public float BattlePlaybackSpeed = 1f;
+        public float BattlePlaybackSpeed = 1.5f;
         public int RecruitWishProgress;
         public string RecruitWishCharacterModelId;
         public string CurrentChapterId = "chapter_forest_01";

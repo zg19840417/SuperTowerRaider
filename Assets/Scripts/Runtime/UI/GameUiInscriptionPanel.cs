@@ -53,7 +53,7 @@ namespace SuperTower.Runtime.UI
             var slot = CreateBagItemSlot(parent, "InscriptionBookBagSlot", hasBook, hasBook ? QualityColor(qualityId) : MutedTextColor);
             if (hasBook)
             {
-                AddCardButton(slot, delegate { ShowInscriptionBookDetail(book); });
+                AddCardButton(slot, delegate { ShowBagEquipmentDetail(book); });
             }
 
             var iconKey = ResolveInscriptionBookIconKey(book);

@@ -8,7 +8,7 @@
 
 ## 条件读取
 
-- 竖屏截图基线：`docs/界面设计/Unity竖屏截图基线.md`
+- 竖屏截图基线：`docs/recipes/ui-screenshot-verification/baseline.md`
 - 页面参考记录：当前页面对应 `docs/策划/system-rework/*.md`
 
 ## 验收点
@@ -19,3 +19,6 @@
 - 文本是否溢出或重叠。
 - 连续两轮无变化时，改查运行态层级和父容器。
 
+## 记录位置
+
+- 验收发现统一写入 `docs/维护/验证发现记录.md`。

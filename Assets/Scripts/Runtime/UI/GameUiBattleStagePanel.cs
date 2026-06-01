@@ -809,13 +809,6 @@ namespace SuperTower.Runtime.UI
             battleSpeedText = null;
             battleStatsTagImage = null;
             nextTowerStageButtonRect = null;
-            if (IsBattleSpeedUnlocked())
-            {
-                var speedButton = CreateBattleTagButton(tagRoot, GetBattleSpeedLabel(), CardColor, ToggleBattlePlaybackSpeed);
-                speedButton.GetComponent<RectTransform>().name = "BattleSpeedButton";
-                ApplyBattleHudTagButtonStyle(speedButton.GetComponent<Image>(), false);
-                battleSpeedText = speedButton.GetComponentInChildren<Text>();
-            }
 
             if (IsBattleStatsUnlocked())
             {
@@ -968,6 +961,12 @@ namespace SuperTower.Runtime.UI
 
         private IEnumerator AnimateTowerSearchBeforeBattle()
         {
+            if (pendingMonsterTravel)
+            {
+                pendingMonsterTravel = false;
+                yield break;
+            }
+
             var canShowTowerTravel = activePanel == MainPanel.Tower
                 && runtime != null
                 && runtime.State != null
@@ -1017,7 +1016,7 @@ namespace SuperTower.Runtime.UI
                 return;
             }
 
-            if (HasChapterWorldMap())
+            if (ShouldShowChapterStatusInBattleField(HasChapterWorldMap(), chapterDialoguePresentation != null))
             {
                 BuildPlaneChapterStatusField(field);
                 return;

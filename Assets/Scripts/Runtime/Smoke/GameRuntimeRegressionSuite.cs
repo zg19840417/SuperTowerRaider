@@ -8,6 +8,7 @@ using SuperTower.Runtime.Data;
 using SuperTower.Runtime.Player;
 using SuperTower.Runtime.Save;
 using SuperTower.Runtime.Tower;
+using SuperTower.Runtime.UI;
 
 namespace SuperTower.Runtime.Smoke
 {
@@ -28,6 +29,8 @@ namespace SuperTower.Runtime.Smoke
             RunCase(result, "Deploy failure keeps state", TestDeployFailureKeepsState);
             RunCase(result, "Persistent instance indexes", TestPersistentInstanceIndexes);
             RunCase(result, "Load game resets current tower substage", TestLoadGameResetsCurrentTowerSubStage);
+            RunCase(result, "Battle playback speed is fixed", TestBattlePlaybackSpeedIsFixed);
+            RunCase(result, "Tower battle flow stays continuous with chapter map", TestTowerBattleFlowStaysContinuousWithChapterMap);
             RunCase(result, "Chapter progress persists", TestChapterProgressPersists);
             RunCase(result, "Monster battle chain runs", TestMonsterBattle);
             RunCase(result, "Early monster count ramp", TestEarlyMonsterCountRamp);
@@ -62,6 +65,8 @@ namespace SuperTower.Runtime.Smoke
             RunCase(result, "Skill cooldown persists across battles", TestSkillCooldownPersistsAcrossBattles);
             RunCase(result, "Area damage rolls per target", TestAreaDamageRollsPerTarget);
             RunCase(result, "Same effect buffs merge", TestSameEffectBuffsMerge);
+            RunCase(result, "Vulnerable effect descriptions are canonical", TestVulnerableEffectDescriptionsAreCanonical);
+            RunCase(result, "Inugami claw attacks use melee VFX", TestInugamiClawAttacksUseMeleeVfx);
             RunCase(result, "Damage reductions multiply", TestDamageReductionsMultiply);
             RunCase(result, "Invincible blocks damage and debuffs", TestInvincibleBlocksDamageAndDebuffs);
             RunCase(result, "Poison stacks merge and decay", TestPoisonStacksMergeAndDecay);
@@ -173,7 +178,6 @@ namespace SuperTower.Runtime.Smoke
                 var runtime = CreateRuntime(saveService);
                 var state = runtime.StartNewGame();
                 state.LegionReputation = 3;
-                state.BattlePlaybackSpeed = 2f;
                 var firstCharacterId = state.CreateCharacterInstanceId();
                 var save = runtime.SaveGame();
                 Require(save.Success, "淇濆瓨搴旀垚鍔?");
@@ -182,7 +186,6 @@ namespace SuperTower.Runtime.Smoke
                 var load = loadedRuntime.LoadGame();
                 Require(load.Success, "璇诲彇搴旀垚鍔?");
                 Require(loadedRuntime.State.LegionReputation == 3, "读档后声望应保留");
-                Require(Math.Abs(loadedRuntime.State.BattlePlaybackSpeed - 2f) < 0.01f, "读取后战斗倍速应保留");
                 var nextCharacterId = loadedRuntime.State.CreateCharacterInstanceId();
                 Require(nextCharacterId != firstCharacterId, "璇绘。鍚庡皬浜ID 涓嶅簲閲嶅");
             }
@@ -193,6 +196,46 @@ namespace SuperTower.Runtime.Smoke
                     Directory.Delete(directory, true);
                 }
             }
+        }
+
+        private void TestBattlePlaybackSpeedIsFixed()
+        {
+            var runtime = CreateRuntime();
+            var state = runtime.StartNewGame();
+            Require(Math.Abs(state.BattlePlaybackSpeed - 1.5f) < 0.001f, "新账号战斗播放速度应固定为1.5倍");
+            Require(!GameUiRoot.BattleSpeedControlEnabled, "战斗界面不应创建倍速按钮");
+
+            var directory = Path.Combine(Path.GetTempPath(), "supertower_regression_" + Guid.NewGuid().ToString("N"));
+            var saveService = new SaveService(directory, "save.json");
+            try
+            {
+                var savedRuntime = CreateRuntime(saveService);
+                var savedState = savedRuntime.StartNewGame();
+                savedState.BattlePlaybackSpeed = 2f;
+                var save = savedRuntime.SaveGame();
+                Require(save.Success, "保存旧倍速存档应成功");
+
+                var loadedRuntime = CreateRuntime(saveService);
+                var load = loadedRuntime.LoadGame();
+                Require(load.Success, "读取旧倍速存档应成功");
+                Require(Math.Abs(loadedRuntime.State.BattlePlaybackSpeed - 1.5f) < 0.001f, "旧存档倍速读入后应归一为1.5倍");
+            }
+            finally
+            {
+                if (Directory.Exists(directory))
+                {
+                    Directory.Delete(directory, true);
+                }
+            }
+        }
+
+        private void TestTowerBattleFlowStaysContinuousWithChapterMap()
+        {
+            Require(!GameUiRoot.ShouldShowChapterStatusInBattleField(true, false), "章节地图不应接管主塔战斗上半区空档");
+            Require(!GameUiRoot.ShouldPauseTowerAutoRunForChapterMap(true), "章节地图存在时不应暂停主塔自动战斗链");
+            Require(GameUiRoot.ShouldAnimateTowerTravelAfterBattle(false, true, false, true), "小关胜利且继续自动战斗时应播放关间队伍移动");
+            Require(!GameUiRoot.ShouldAnimateTowerTravelAfterBattle(true, true, false, true), "教程覆盖层存在时不应播放关间队伍移动");
+            Require(!GameUiRoot.ShouldAnimateTowerTravelAfterBattle(false, true, false, false), "首领结算或战斗链停止时不应播放关间队伍移动");
         }
 
         private void TestLoadGameResetsCurrentTowerSubStage()
@@ -1641,6 +1684,29 @@ namespace SuperTower.Runtime.Smoke
             Require(shortShieldSkill.Duration == 2 && longShieldSkill.Duration == 3, "减伤持续回合应由技能定义");
             Require(target.Buffs[0].RemainingRounds == 3, "相同效果合并后应保留较长技能持续回合");
             Require(target.Buffs[0].EffectId == "effect_shield_wall_30", "相同效果合并后应记录统一减伤效果");
+        }
+
+        private void TestVulnerableEffectDescriptionsAreCanonical()
+        {
+            Require(store.SkillEffectById.TryGetValue("effect_def_down_35", out var legacyVulnerable), "历史破防折算易伤效果必须存在");
+            Require(store.SkillEffectById.TryGetValue("effect_vulnerable_20", out var canonicalVulnerable), "标准易伤效果必须存在");
+
+            Require(
+                GameUiTextRules.GetEffectDescriptionKey(legacyVulnerable, "易伤")
+                    == GameUiTextRules.GetEffectDescriptionKey(canonicalVulnerable, "易伤"),
+                "同名易伤效果在技能底部说明中应去重为同一个解释项");
+            Require(
+                GameUiTextRules.FormatEffectDetail(legacyVulnerable) == "受到最终伤害提升20%",
+                "历史破防折算易伤说明应使用最终伤害提升口径");
+            Require(
+                GameUiTextRules.FormatEffectDetail(canonicalVulnerable) == "受到最终伤害提升20%",
+                "标准易伤说明应使用最终伤害提升口径");
+        }
+
+        private void TestInugamiClawAttacksUseMeleeVfx()
+        {
+            Require(store.SkillById.TryGetValue("skill_sw_auto_dark_inugami_1", out var darkInugamiScratch), "暗犬神1技能必须存在");
+            Require(darkInugamiScratch.SkillVfxMotionTag == "MeleeDashSingle", "暗犬神1技能抓伤应使用近战冲刺动画");
         }
 
         private void TestDamageReductionsMultiply()

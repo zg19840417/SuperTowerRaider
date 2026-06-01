@@ -1,60 +1,38 @@
 # AI 协作入口
 
-本项目默认面向 AI 代理协作。新线程先读本文件，再读 `docs/AI_TASK_GATE.md` 和 `docs/AI_DOC_ROUTER.md`，最后只读取本次需求需要的最小文档集合。本文件只保留入口指向和项目专用技能触发；日常硬门禁以 `docs/AI_TASK_GATE.md` 为准，产品细节以路由后的领域文档为准。
+本项目默认面向 AI 代理协作。新线程先读本文件；非闲聊任务再读 `docs/AI_TASK_GATE.md` 和 `docs/AI_DOC_ROUTER.md`，按路由只读取本次需要的最小文档集合。
 
-## 最高优先级协作方法
+## 文档路由
 
-本项目的文档系统必须同时满足两点：
-
-1. 当项目负责人提出需求时，AI 必须能拆解到需要参考哪些文档的哪些章节。
-2. AI 必须最小化读取范围，不得为了保险扩大读取面浪费上下文。
-
-若现有文档无法支持这两点，先补 `docs/AI_DOC_ROUTER.md`、`docs/task-packs/`、领域 `README.md` 或拆分过长文档，再继续执行需求。实际内容文档可以且应当拆成“总文档 + 多个子文档”结构：总文档只保留快速口径、模块索引和读取规则，细节放入同名子目录。除纯闲聊、极简单问答外，动手前必须先给出本次文档路由：需求类型、必读文档章节、条件读取项、本次不读的相邻文档及原因。
-
-## 动手前硬门禁
-
-凡是会新增、替换或修改项目代码、数据、配置、文档、美术资源、生成脚本或运行时资源的任务，必须先读 `docs/AI_TASK_GATE.md`，再按 `docs/AI_DOC_ROUTER.md` 进入对应 task pack。禁止绕过 task pack 直接读取整套领域文档。
+- 非闲聊任务开头说明本次文档路由：需求类型、必读文档、条件读取、本次不读及原因。
+- 禁止为了保险读取整套领域文档；扩展读取必须说明缺什么证据、补哪份文档、读完决定什么。
+- 若路由无法覆盖需求，先补 `docs/AI_DOC_ROUTER.md`、`docs/task-packs/`、领域 `README.md` 或拆分过长文档，再继续。
 
 ## 当前产品口径
 
-- 游戏是原始爬塔战斗：打小怪、挑战首领、进入下一层。
-- 队伍最大 5 人。
-- 角色固定 3 个常规技能；不使用队长技能。
-- 常规角色职业只有 `Defense`、`Attack`、`Support`；精英 / 首领等敌方特殊单位可使用 `AllRound`。
-- 角色属性包含生命、攻击、速度、暴击、精通、效果命中、效果抵抗。
-- 除非明确要求，不连接 Unity 调试。
+- 原始爬塔战斗：打小怪、挑战首领、进入下一层。
+- 队伍最大 5 人；角色固定 3 个常规技能；不使用队长技能。
+- 常规职业为 `Defense`、`Attack`、`Support`；敌方特殊单位可用 `AllRound`。
+- 属性包含生命、攻击、速度、暴击、精通、效果命中、效果抵抗。
+- 除非明确要求，不连接 Unity、MCP 或模拟器自动化。
 
 ## 工作规则
 
 - 默认中文，回答简洁。
 - 项目硬规则见 `docs/AI_TASK_GATE.md` 和 `docs/rules/`。
 - 仅当本次改动改变既有口径时更新文档；不做无关同步。
+- 数据、文本、UI、美术、Git、架构等硬规则以 `docs/AI_TASK_GATE.md` 为准。
 
-## 项目专用技能触发
+## Superpowers 触发
 
-- Unity 运行态调试：明确允许连接 Unity / MCP 时使用 `unity-mcp-debugging`，并优先用运行态证据验证 UI、战斗、新手引导、掉落和存档状态。
-- 原作客户端验证：当审查《魔灵召唤》原作技能、最高觉醒形态、技能文本、图鉴链条或复刻正确性时，必须优先考虑本机 MuMu 模拟器中的原作客户端作为一手验证链路；MuMu Player 12 安装路径为 `D:\Program Files\Netease\MuMu Player 12`。除非用户明确要求或已允许使用相关自动化 / 运行态工具，不主动操控模拟器；但不能忽略这条链路，只用缓存表或记忆下结论。
-- UI 设计系统：新增或修改按钮、面板、气泡、指针、导航、通用控件时使用 `territory-ui-design-system`，先判断是否需要复用或抽成控件。
-- UI 验收：处理布局、重叠、文字溢出、点击热区、动效反馈、新手引导表现时使用 `territory-ui-qa`。
-- 参考图还原：用户提供截图/参考图并要求像、还原、1:1、或指出丑/变形时使用 `territory-reference-match`，先分析形状、比例、导入、缩放、材质、遮罩和后处理，再决定是否重画。
-- 数值平衡：处理主塔、怪物强度、金币/钻石、印记掉落、通关时间、策略队/纯色队时使用 `territory-balance-review`。
-- 需求同步：多轮改口径、旧新规则可能冲突、或大改动前使用 `territory-requirement-sync`，只保留当前有效口径。
-- 完成前验收：非简单代码、UI、数据、战斗、奖励、引导、存档改动完成前使用 `territory-verification` 做收尾检查。
+- 需求、玩法、UI、资产方案或参考图还原：先用 `brainstorming` 明确目标、约束和验收。
+- 报错、异常、测试失败、显示不对：先用 `systematic-debugging` 定位根因。
+- 高风险实现或修 bug：优先用 `test-driven-development`；无法写测试时说明替代验证。
+- 多个独立任务：可用 `dispatching-parallel-agents` 或 `subagent-driven-development`，但不得并行改同一文件、数据链路或共享状态。
+- 完成前：非简单代码、UI、数据、战斗、奖励、引导、存档、美术资源改动都用 `verification-before-completion` 做收尾验证。
 
-## 长期协作规范
+## 项目证据链
 
-- 详细规则见 `docs/AI_MAINTENANCE.md`。
-
-## Agent skills
-
-### Issue tracker
-
-Issues and PRDs for this repo live in GitHub Issues. See `docs/agents/issue-tracker.md`.
-
-### Triage labels
-
-Use the default mattpocock/skills triage label vocabulary. See `docs/agents/triage-labels.md`.
-
-### Domain docs
-
-Single-context repo using `AGENTS.md` and `docs/AI_CONTEXT.md` as the required project context. See `docs/agents/domain.md`.
+- 原作复刻相关问题优先考虑本机 MuMu 模拟器中的《魔灵召唤》原作客户端作为一手验证链路；MuMu Player 12 路径：`D:\Program Files\Netease\MuMu Player 12`。
+- 未经明确允许，不主动操控 Unity、MCP、模拟器或外部自动化；但不能只凭记忆或缓存表下结论。
+- 长期维护入口见 `docs/AI_MAINTENANCE.md`；产品细节以路由后的领域文档为准。
